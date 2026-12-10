@@ -99,7 +99,7 @@ describe("the identity proposal", () => {
     ).length;
     for (const theme of ["light", "dark"]) {
       const band = page.querySelector(`[data-theme="${theme}"]`);
-      const tiles = band?.querySelectorAll("figure") ?? [];
+      const tiles = band?.querySelectorAll("ul:not([data-scene]) figure") ?? [];
       expect(tiles).toHaveLength(areaCount);
       for (const tile of tiles) {
         expect(tile.querySelector("figcaption")?.textContent).toMatch(
@@ -110,6 +110,41 @@ describe("the identity proposal", () => {
         );
       }
     }
+  });
+
+  it("draws a selected feature crossing a route, a selected route and a hovered area in each theme", () => {
+    const page = identityPage();
+    for (const theme of ["light", "dark"]) {
+      const captions = [
+        ...page.querySelectorAll(
+          `[data-theme="${theme}"] [data-scene="selection"] figcaption`,
+        ),
+      ].map((caption) => caption.textContent);
+      expect(captions.length).toBeGreaterThan(0);
+      for (const caption of captions) {
+        expect(caption).toMatch(/selected area across a route/);
+        expect(caption).toMatch(/selected route/);
+        expect(caption).toMatch(/hovered area/);
+      }
+    }
+  });
+
+  it("marks the proposed selected row with a check as well as its tint", () => {
+    const page = identityPage();
+    for (const theme of ["light", "dark"]) {
+      const row = page.querySelector(
+        `[data-theme="${theme}"] [data-sample-row="proposed"]`,
+      );
+      expect(row).not.toBeNull();
+      expect(row?.querySelector("[data-check]")).not.toBeNull();
+    }
+  });
+
+  it("points to the issue that holds the colour-vision check", () => {
+    const link = identityPage().querySelector(
+      'a[href="https://github.com/MapCairn/mapcairn/issues/1552"]',
+    );
+    expect(link?.textContent?.length).toBeGreaterThan(0);
   });
 
   it("draws the measure ink of the theme each band carries", () => {

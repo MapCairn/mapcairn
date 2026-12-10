@@ -134,6 +134,22 @@ export const selectionLine = style({
   ...roundStroke,
 });
 
+/** The halo under a hovered feature's thin outline, so it reads on any basemap. */
+export const hoverHalo = style({
+  fill: "none",
+  stroke: mapOverlayTokens.halo,
+  strokeWidth: `calc(${outlineWidth} + 2 * ${tokens.focus.innerWidth})`,
+  ...roundStroke,
+});
+
+/** A hovered feature's outline: thin and solid, with no dashes and no badge, so hover differs from selection by shape. */
+export const hoverLine = style({
+  fill: "none",
+  stroke: tokens.color.mapSelection,
+  strokeWidth: outlineWidth,
+  ...roundStroke,
+});
+
 /** The disc of a selection's check badge. */
 export const selectionBadge = style({
   fill: tokens.color.mapSelection,
@@ -229,10 +245,37 @@ export const rowNow = style({
   backgroundColor: tokens.color.accentTint,
 });
 
-/** A selected row on the proposed role. */
+/**
+ * A selected row on the proposed role, with an accent edge at its start and a
+ * check, so selection does not rest on the tint alone. Under forced colours the
+ * tint becomes `Canvas` and the edge `Highlight`, which carries the selection.
+ */
 export const rowProposed = style({
   ...row,
+  flexDirection: "row",
+  alignItems: "center",
+  gap: tokens.space.sm,
   backgroundColor: tokens.color.selectedRow,
+  borderInlineStart: `${tokens.space.xxs} solid ${tokens.color.accent}`,
+});
+
+/** The label and secondary text of a row sample, stacked. */
+export const rowText = style({
+  display: "flex",
+  flexDirection: "column",
+  flex: "1 1 auto",
+});
+
+/** The check of the proposed selected row, in the accent. */
+export const rowCheck = style({
+  flexShrink: 0,
+  inlineSize: tokens.space.md,
+  blockSize: tokens.space.md,
+  fill: "none",
+  stroke: tokens.color.accent,
+  strokeWidth: tokens.focus.innerWidth,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
 });
 
 /** The secondary line of a row sample. */

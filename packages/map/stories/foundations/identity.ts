@@ -22,6 +22,17 @@ const MEASURE_VERTEX_SIDE = 9;
 const LABEL_WIDTH = 64;
 const LABEL_HEIGHT = 22;
 
+/** A rectangle in tile units. */
+interface Box {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+/** A line through points, in tile units. */
+type Path = readonly (readonly [number, number])[];
+
 /** The shapes each tile draws, in tile units. */
 const DRAWN_SHAPE = [
   [20, 24],
@@ -42,9 +53,32 @@ const MEASURE = [
   [222, 116],
 ] as const;
 const LABEL_CENTRE = [196, 140] as const;
+/** The selection scene: a route with a selected area across it, a selected route and a hovered area. */
+const CROSSED_ROUTE: Path = [
+  [16, 60],
+  [70, 44],
+  [128, 64],
+];
+const AREA_ACROSS_ROUTE: Box = { x: 52, y: 26, width: 44, height: 40 };
+const SELECTED_ROUTE: Path = [
+  [16, 128],
+  [80, 108],
+  [140, 126],
+];
+/** How far the selected route's dashed outline sits above the route. */
+const SELECTED_ROUTE_OFFSET = 12;
+const HOVERED_AREA: Box = { x: 166, y: 40, width: 56, height: 64 };
+/** The issue that holds the decision record and the colour-vision check. */
+const DECISION_ISSUE = "https://github.com/MapCairn/mapcairn/issues/1552";
 /** The tick inside a check badge, relative to the badge's centre. */
 const TICK = "M-4 0 L-1 3 L4 -3";
-/** The distance the proposal's label shows: a sample figure. */
+/** The box the tick is drawn in when it stands alone, centred on the origin. */
+const CHECK_VIEW_BOX = "-6 -6 12 12";
+/**
+ * The distance the proposal's label shows: a sample figure, in English only.
+ * A tool that draws the label formats it through the message catalogue, so
+ * Afrikaans shows a decimal comma.
+ */
 const SAMPLE_DISTANCE = "1.24 km";
 
 /** The themes in the order the page shows them. */
@@ -96,9 +130,20 @@ function drawnShape(): SVGElement {
   );
 }
 
+/** A check badge centred on a point: the mark that says "selected" beside the dashes. */
+function badge(x: number, y: number): SVGElement {
+  return svgElement(
+    "g",
+    undefined,
+    { transform: `translate(${x} ${y})` },
+    svgElement("circle", identity.selectionBadge, { r: BADGE_RADIUS }),
+    svgElement("path", identity.selectionCheck, { d: TICK }),
+  );
+}
+
 /** A selected area: its tint, a dashed outline on a halo and a check badge. */
-function selectedArea(): SVGElement {
-  const { x, y, width, height } = SELECTED_AREA;
+function selectedArea(area: Box = SELECTED_AREA): SVGElement {
+  const { x, y, width, height } = area;
   const box = { x, y, width, height };
   return svgElement(
     "g",
@@ -107,21 +152,30 @@ function selectedArea(): SVGElement {
     svgElement("rect", identity.selectionFill, box),
     svgElement("rect", identity.halo, box),
     svgElement("rect", identity.selectionLine, box),
-    svgElement(
-      "g",
-      undefined,
-      { transform: `translate(${x + width} ${y})` },
-      svgElement("circle", identity.selectionBadge, { r: BADGE_RADIUS }),
-      svgElement("path", identity.selectionCheck, { d: TICK }),
-    ),
+    badge(x + width, y),
+  );
+}
+
+/** A hovered area: the tint and a thin solid outline, with no dashes and no badge. */
+function hoveredArea(area: Box): SVGElement {
+  const { x, y, width, height } = area;
+  const box = { x, y, width, height };
+  return svgElement(
+    "g",
+    undefined,
+    {},
+    svgElement("rect", identity.selectionFill, box),
+    svgElement("rect", identity.hoverHalo, box),
+    svgElement("rect", identity.hoverLine, box),
   );
 }
 
 /** A route: its casing, its line and lettered stops at each end. */
-function route(): SVGElement {
-  const line = points(ROUTE);
-  const [start, , , end] = ROUTE;
-  const ends = [start, end] as const;
+function route(path: Path = ROUTE): SVGElement {
+  const line = points(path);
+  const start = path[0];
+  const end = path[path.length - 1];
+  const ends = start && end ? ([start, end] as const) : [];
   const stops = ends.map(([cx, cy], index) =>
     svgElement(
       "g",
@@ -211,6 +265,66 @@ function tile(theme: ThemeName, name: string, colour: string): HTMLElement {
   );
 }
 
+/** A selected route: the route, with a dashed outline on a halo above it and a badge. */
+function selectedRoute(): SVGElement {
+  const outline: Path = SELECTED_ROUTE.map(([x, y]) => [
+    x,
+    y - SELECTED_ROUTE_OFFSET,
+  ]);
+  const line = points(outline);
+  // The badge sits on the outline's middle vertex, clear of the stops at the ends.
+  const [badgeX, badgeY] = outline[1] ?? [0, 0];
+  return svgElement(
+    "g",
+    undefined,
+    {},
+    route(SELECTED_ROUTE),
+    svgElement("polyline", identity.halo, { points: line }),
+    svgElement("polyline", identity.selectionLine, { points: line }),
+    badge(badgeX, badgeY),
+  );
+}
+
+/** The basemap areas the selection scene is drawn over: the light and dark defaults' land, and the water that is hardest for a light ink. */
+const SELECTION_AREAS: readonly (readonly [string, string])[] = [
+  ["bright land", tokenValues.basemapAreas.bright.land],
+  ["liberty water", tokenValues.basemapAreas.liberty.water],
+  ["fiord land", tokenValues.basemapAreas.fiord.land],
+  ["dark land", tokenValues.basemapAreas.dark.land],
+];
+
+/** One tile of the selection scene: shape, not hue, tells selection from the route. */
+function selectionTile(name: string, colour: string): HTMLElement {
+  const art = svgElement(
+    "svg",
+    identity.tileArt,
+    {
+      viewBox: `0 0 ${TILE_WIDTH} ${TILE_HEIGHT}`,
+      "aria-hidden": "true",
+      focusable: "false",
+    },
+    route(CROSSED_ROUTE),
+    selectedArea(AREA_ACROSS_ROUTE),
+    selectedRoute(),
+    hoveredArea(HOVERED_AREA),
+  );
+  art.style.backgroundColor = colour;
+  return make(
+    "li",
+    undefined,
+    make(
+      "figure",
+      identity.tile,
+      art,
+      make(
+        "figcaption",
+        undefined,
+        `${name} (${colour}): a selected area across a route, a selected route and a hovered area`,
+      ),
+    ),
+  );
+}
+
 /** Every basemap area as `basemap area` and its colour. */
 function areas(): readonly (readonly [string, string])[] {
   return Object.entries(tokenValues.basemapAreas).flatMap(([basemap, fills]) =>
@@ -218,6 +332,34 @@ function areas(): readonly (readonly [string, string])[] {
       ([area, colour]) => [`${basemap} ${area}`, colour] as const,
     ),
   );
+}
+
+/**
+ * The proposed selected row: its tint, an accent edge and a check, so the
+ * selection does not rest on a tint that stands only 1.18:1 off the dark
+ * surface.
+ */
+function proposedRow(): HTMLElement {
+  const check = svgElement(
+    "svg",
+    identity.rowCheck,
+    { viewBox: CHECK_VIEW_BOX, "aria-hidden": "true", focusable: "false" },
+    svgElement("path", undefined, { d: TICK }),
+  );
+  check.dataset.check = "";
+  const row = make(
+    "span",
+    identity.rowProposed,
+    make(
+      "span",
+      identity.rowText,
+      "Selected row, proposed",
+      make("span", identity.rowMuted, "Secondary text"),
+    ),
+    check,
+  );
+  row.dataset.sampleRow = "proposed";
+  return row;
 }
 
 /** The chrome samples of the accent split: the current role beside the proposed one. */
@@ -236,18 +378,24 @@ function accentSplit(): HTMLElement {
         "Selected row now",
         make("span", identity.rowMuted, "Secondary text"),
       ),
-      make(
-        "span",
-        identity.rowProposed,
-        "Selected row, proposed",
-        make("span", identity.rowMuted, "Secondary text"),
-      ),
+      proposedRow(),
       make("span", identity.link, "Link text"),
     ),
   );
 }
 
-/** A band for one theme: the accent split, then every basemap area as a tile. */
+/** The selection scene over a few areas, as a list of tiles. */
+function selectionScene(): HTMLElement {
+  const list = make(
+    "ul",
+    identity.tiles,
+    ...SELECTION_AREAS.map(([name, colour]) => selectionTile(name, colour)),
+  );
+  list.dataset.scene = "selection";
+  return list;
+}
+
+/** A band for one theme: the accent split, every basemap area as a tile, then the selection scene. */
 function themeSection(theme: ThemeName): HTMLElement {
   const band = make(
     "div",
@@ -258,6 +406,7 @@ function themeSection(theme: ThemeName): HTMLElement {
       identity.tiles,
       ...areas().map(([name, colour]) => tile(theme, name, colour)),
     ),
+    selectionScene(),
   );
   band.dataset.theme = theme;
   return section(theme === "light" ? "Light theme" : "Dark theme", band);
@@ -317,8 +466,40 @@ function rolesTable(): HTMLElement {
 export function identityPage(): HTMLElement {
   return page(
     "Identity (proposal)",
-    "The proposed map roles and the split accent, in both themes over the area colours of each basemap: magenta for what you draw (round vertices), amber for what you measure (dashed, square vertices, a label), blue for what is selected (dashes and a badge) and for the route (a casing and lettered stops).",
+    "The proposed map roles and the split accent, in both themes, over the area colours of each basemap.",
+    section(
+      "How to read it",
+      make(
+        "ul",
+        undefined,
+        make("li", undefined, "Magenta is what you draw: round vertices."),
+        make(
+          "li",
+          undefined,
+          "Amber is what you measure: dashes, square vertices and a label.",
+        ),
+        make(
+          "li",
+          undefined,
+          "Blue is what is selected and the route. Shape tells them apart: a selection has dashes and a check badge, a route has a casing and lettered stops, and a hovered area has a tint and a thin solid outline.",
+        ),
+        make(
+          "li",
+          undefined,
+          "The colour-vision check, including magenta against the danger red, is in ",
+          issueLink(),
+          ".",
+        ),
+      ),
+    ),
     section("Roles", rolesTable()),
     ...THEMES.map(themeSection),
   );
+}
+
+/** The link to the decision record. */
+function issueLink(): HTMLAnchorElement {
+  const link = make("a", identity.link, "the decision record on issue 1552");
+  link.href = DECISION_ISSUE;
+  return link;
 }
