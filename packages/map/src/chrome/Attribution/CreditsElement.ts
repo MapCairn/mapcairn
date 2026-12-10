@@ -3,6 +3,7 @@
 import type { ViewState } from "@mapcairn/core";
 import { html, nothing, type PropertyDeclarations } from "lit";
 import { repeat } from "lit/directives/repeat.js";
+import { isMapHost } from "../../host/pointerTargets";
 import { heldWhile } from "../../lit/heldWhile";
 import { INFO_ICON } from "../../lit/icons.generated";
 import { defineUnderFreeName, PrivateElement } from "../../lit/PrivateElement";
@@ -78,6 +79,7 @@ export class CreditsElement extends PrivateElement {
     view: { attribute: false },
     reducedMotion: { attribute: false },
     onUserZoom: { attribute: false },
+    onCursorLeave: { attribute: false },
   };
 
   /** Every word and link, or null before the parent has handed it over. */
@@ -91,6 +93,12 @@ export class CreditsElement extends PrivateElement {
   declare reducedMotion: boolean;
   /** Calls a listener on each zoom the person makes, and returns how to stop. */
   declare onUserZoom: CreditsInputs["onUserZoom"];
+  /**
+   * Called when the pointer leaves the popover for anything but the map. The
+   * map keeps the cursor position while the pointer goes onto the popover,
+   * which can rise under a resting pointer, so this clears it.
+   */
+  declare onCursorLeave: (() => void) | undefined;
 
   readonly #session = createCreditsSession({
     changed: () => this.requestUpdate(),
@@ -115,6 +123,7 @@ export class CreditsElement extends PrivateElement {
     this.view = null;
     this.reducedMotion = false;
     this.onUserZoom = NO_ZOOMS;
+    this.onCursorLeave = undefined;
   }
 
   override connectedCallback(): void {
@@ -180,6 +189,7 @@ export class CreditsElement extends PrivateElement {
       data-chrome="attribution-popover"
       data-closing=${fading ? "true" : nothing}
       class=${styles.popover}
+      @pointerleave=${this.#onPopoverPointerLeave}
     ><ul class=${styles.list}>${repeat(
       content.entries,
       (entry) => entry.text,
@@ -283,6 +293,12 @@ export class CreditsElement extends PrivateElement {
     if (this.#session.state.open && event.key === "Escape") {
       event.preventDefault();
       this.#session.close();
+    }
+  }
+
+  #onPopoverPointerLeave(event: PointerEvent): void {
+    if (!isMapHost(event.relatedTarget)) {
+      this.onCursorLeave?.();
     }
   }
 

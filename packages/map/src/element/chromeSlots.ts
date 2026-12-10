@@ -392,6 +392,7 @@ export function viewSlots(inputs: ChromeSlotInputs): ViewSlots {
       view: map.view,
       reducedMotion,
       onUserZoom: map.onUserZoom,
+      onCursorLeave: inputs.onCursorLeave,
     },
   };
 }

@@ -61,7 +61,10 @@ function userZooms() {
 }
 
 type Settable = Partial<
-  Pick<CreditsElement, "content" | "view" | "started" | "reducedMotion">
+  Pick<
+    CreditsElement,
+    "content" | "view" | "started" | "reducedMotion" | "onCursorLeave"
+  >
 > & { readonly onUserZoom?: CreditsElement["onUserZoom"] };
 
 function create(properties: Settable = {}): CreditsElement {
@@ -418,6 +421,30 @@ describe("opening and closing the credits", () => {
     expect(popover(element).hidden).toBe(true);
     expect(document.activeElement).toBe(button());
   });
+
+  it.each([
+    ["anything but the map", false, 1],
+    ["the map", true, 0],
+  ])(
+    "reports the cursor as gone when the pointer leaves the popover for %s",
+    async (_name, toMap, calls) => {
+      const onCursorLeave = vi.fn();
+      const element = await collapsed({ onCursorLeave });
+      await press(element);
+      const next = document.createElement("div");
+      if (toMap) {
+        next.setAttribute("data-map-host", "");
+      }
+      document.body.append(next);
+
+      popover(element).dispatchEvent(
+        new PointerEvent("pointerleave", { relatedTarget: next }),
+      );
+
+      expect(onCursorLeave).toHaveBeenCalledTimes(calls);
+      next.remove();
+    },
+  );
 
   it("does not take focus back when it was already elsewhere", async () => {
     const elsewhere = document.createElement("button");

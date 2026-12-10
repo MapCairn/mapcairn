@@ -511,6 +511,63 @@ test("cursor coordinates stay shown under a pointer resting where the readout gr
   expect(blanks, "frames without coordinates").toEqual([]);
 });
 
+/** The viewports below 768 px where the coordinates stack under the scale bar. */
+const STACKED_READOUT_VIEWPORTS = [
+  { width: 320, height: 568 },
+  { width: 360, height: 640 },
+] as const;
+
+/** How far above the open credits popover's top the resting pointer is put. */
+const ABOVE_POPOVER_PX = 4;
+
+for (const viewport of STACKED_READOUT_VIEWPORTS) {
+  test(`cursor coordinates stay shown under a pointer resting just above the open credits at ${viewport.width}x${viewport.height}`, async ({
+    page,
+    mapPage,
+    isMobile,
+  }) => {
+    test.skip(isMobile, "The cursor coordinates need a fine pointer.");
+    await page.setViewportSize(viewport);
+    await mapPage.goto(WIDEST_COORDINATES_VIEW);
+    await collapseCredits(mapPage);
+    await mapPage.creditsButton.click();
+    await expect(mapPage.creditsRegion).toBeVisible();
+    // The popover's top before the coordinates make the readout taller: the
+    // pointer rests just above it, where the rise puts the popover under it.
+    const popover = await mapPage.creditsRegion.boundingBox();
+    if (!popover) {
+      throw new Error("The credits popover has no box.");
+    }
+    const point = {
+      x: Math.floor(popover.x + popover.width / 2),
+      y: Math.floor(popover.y) - ABOVE_POPOVER_PX,
+    };
+
+    await page.mouse.move(point.x, point.y - STEP_BEFORE_HOVER_PX * 2);
+    await page.mouse.move(point.x, point.y, { steps: 3 });
+    const blanks: number[] = [];
+    for (let nudge = 0; nudge < RESTING_NUDGES; nudge += 1) {
+      await page.mouse.move(point.x + (nudge % 2), point.y);
+      blanks.push(
+        ...(await page.evaluate(async (frames) => {
+          const element = document.querySelector('[data-testid="map-readout"]');
+          const empty: number[] = [];
+          for (let frame = 0; frame < frames; frame += 1) {
+            await new Promise((resolve) => requestAnimationFrame(resolve));
+            if (
+              !/-?\d+\.\d{5}, -?\d+\.\d{5}/.test(element?.textContent ?? "")
+            ) {
+              empty.push(frame);
+            }
+          }
+          return empty;
+        }, RESTING_FRAMES / RESTING_NUDGES)),
+      );
+    }
+    expect(blanks, "frames without coordinates").toEqual([]);
+  });
+}
+
 test("the cursor coordinates can be selected with the pointer that showed them", async ({
   page,
   mapPage,
