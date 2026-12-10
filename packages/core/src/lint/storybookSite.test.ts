@@ -26,7 +26,10 @@ import {
   verifySite,
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
 } from "../../../../scripts/storybookSite.mjs";
-import { HEALTH_BODY as DOCS_HEALTH_BODY } from "../../../../sites/docs/scripts/securityHeaders";
+import {
+  HEALTH_BODY as DOCS_HEALTH_BODY,
+  buildContentSecurityPolicy as docsPolicy,
+} from "../../../../sites/docs/scripts/securityHeaders";
 
 const MANAGER_HTML = `<!doctype html><html><head>
 <link href="./sb-manager/runtime.js" rel="modulepreload" />
@@ -40,6 +43,8 @@ const PREVIEW_HTML = `<!doctype html><html><head>
 <script type="module" src="./vite-inject-mocker-entry.js"></script>
 <script>window.CONFIG_TYPE = 'PRODUCTION';</script>
 </head><body><div id="storybook-root"></div></body></html>`;
+
+const DOCS_POLICY = docsPolicy([]);
 
 let work: string;
 let source: string;
@@ -115,11 +120,35 @@ describe("buildContentSecurityPolicy", () => {
   );
 
   it("allows inline scripts one by one, by hash, never with unsafe-inline or unsafe-eval", () => {
-    expect(directives["script-src"]).toEqual(["'self'", "'sha256-abc='"]);
+    expect(directives["script-src"]).toEqual([
+      "'self'",
+      "'sha256-abc='",
+      "https://static.cloudflareinsights.com",
+    ]);
   });
 
-  it("names no other origin", () => {
-    expect(policy).not.toMatch(/https?:|\*/);
+  it("names no origin but the two the documentation site allows for the page count", () => {
+    expect(policy.match(/https?:\/\/[^\s;]+/g)).toEqual([
+      "https://static.cloudflareinsights.com",
+      "https://cloudflareinsights.com",
+      "https://static.cloudflareinsights.com",
+    ]);
+    expect(policy).not.toContain("*");
+  });
+
+  it("allows the page count origins exactly as the documentation site does", () => {
+    const docs = Object.fromEntries(
+      (DOCS_POLICY as string).split("; ").map((part) => {
+        const [name, ...sources] = part.split(" ");
+        return [name, sources];
+      }),
+    );
+    expect(directives["connect-src"]).toEqual(docs["connect-src"]);
+    const origins = (sources: string[]) =>
+      sources.filter((entry) => entry.startsWith("https://"));
+    expect(origins(directives["script-src"])).toEqual(
+      origins(docs["script-src"]),
+    );
   });
 
   it("allows no data or blob source, and inline style only where the workbench injects it", () => {
@@ -140,7 +169,6 @@ describe("buildContentSecurityPolicy", () => {
     expect(directives["object-src"]).toEqual(["'none'"]);
     expect(directives["base-uri"]).toEqual(["'self'"]);
     expect(directives["form-action"]).toEqual(["'none'"]);
-    expect(directives["connect-src"]).toEqual(["'self'"]);
   });
 });
 

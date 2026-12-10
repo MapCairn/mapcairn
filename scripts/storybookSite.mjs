@@ -42,6 +42,15 @@ export const SITE_BUILD = path.join(ROOT, "sites", "storybook", "build");
 /** The `robots.txt` body: the workbench is not documentation, so no crawler is invited. */
 export const ROBOTS_BODY = "User-agent: *\nDisallow: /\n";
 
+/**
+ * The two origins the zone's cookieless Cloudflare Web Analytics script and
+ * beacon use, the same two the reference host and the documentation site allow
+ * (`PRIVACY.md`, "Analytics"). The script is injected into proxied HTML by the
+ * zone, so no page carries it in code.
+ */
+const PAGE_COUNT_SCRIPT = "https://static.cloudflareinsights.com";
+const PAGE_COUNT_BEACON = "https://cloudflareinsights.com";
+
 /** A year, in seconds, for files whose names carry a content hash. */
 const IMMUTABLE_SECONDS = 31536000;
 
@@ -99,7 +108,9 @@ export function inlineScriptHashes(html) {
 
 /**
  * The workbench's Content-Security-Policy. Everything comes from the same
- * origin and no other origin is named. The manager and the preview carry a few
+ * origin except the two page count origins above, which are allowed exactly
+ * as the documentation site allows them (`script-src` and `connect-src`) and
+ * nothing wider. The manager and the preview carry a few
  * inline scripts that Storybook writes (its feature list and its module
  * imports), allowed one by one by hash, so `script-src` has no
  * `'unsafe-inline'` and no `'unsafe-eval'`. The manager's UI library and the
@@ -118,11 +129,11 @@ export function buildContentSecurityPolicy(scriptHashes) {
   const hashes = [...new Set(scriptHashes)].sort();
   return [
     "default-src 'self'",
-    `script-src ${["'self'", ...hashes.map((hash) => `'${hash}'`)].join(" ")}`,
+    `script-src ${["'self'", ...hashes.map((hash) => `'${hash}'`), PAGE_COUNT_SCRIPT].join(" ")}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self'",
     "font-src 'self'",
-    "connect-src 'self'",
+    `connect-src 'self' ${PAGE_COUNT_BEACON} ${PAGE_COUNT_SCRIPT}`,
     "worker-src 'self'",
     "frame-src 'self'",
     "object-src 'none'",
