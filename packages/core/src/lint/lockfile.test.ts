@@ -460,12 +460,18 @@ describe("lockedVersions", () => {
     "      react-dom:",
     "        specifier: ^19.3.1",
     "        version: 19.3.1(react@19.3.1)",
+    "      x:",
+    "        specifier: ^1.0.0",
+    "        version: 1.0.0",
     "",
     "  packages/map:",
     "    dependencies:",
     "      lit:",
     "        specifier: ^3.0.0",
     "        version: 3.0.0",
+    "      only-in-map:",
+    "        specifier: ^4.0.0",
+    "        version: 4.0.0",
     "",
     "packages:",
     "",
@@ -474,7 +480,11 @@ describe("lockedVersions", () => {
     "",
     "snapshots:",
     "",
-    "  lit@3.0.0: {}",
+    "  lit@3.0.0:",
+    "    dependencies:",
+    "      deep@9.9.9: {}",
+    "",
+    "  x@2.0.0: {}",
     "",
     "  webpack@5.9.0(esbuild@0.28.2):",
     "    dependencies: {}",
@@ -497,8 +507,20 @@ describe("lockedVersions", () => {
     expect(lockedVersions(text, ["webpack"])).toEqual({ webpack: "5.10.0" });
   });
 
-  it("ignores another workspace's dependency and the environment document", () => {
+  it("prefers the root's own dependency to a newer installed version", () => {
+    expect(lockedVersions(text, ["x"])).toEqual({ x: "1.0.0" });
+  });
+
+  it("ignores the environment document", () => {
     expect(() => lockedVersions(text, ["pnpm"])).toThrow(/pnpm/);
+  });
+
+  it("ignores a dependency of another workspace that no snapshot holds", () => {
+    expect(() => lockedVersions(text, ["only-in-map"])).toThrow(/only-in-map/);
+  });
+
+  it("ignores an indented line that holds an @, and a package listed only under packages", () => {
+    expect(() => lockedVersions(text, ["deep"])).toThrow(/deep/);
     expect(() => lockedVersions(text, ["other"])).toThrow(/other/);
   });
 
