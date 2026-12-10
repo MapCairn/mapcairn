@@ -3,13 +3,18 @@
 /// <reference types="vite/client" />
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { storyNameFromExport, toId } from "storybook/internal/csf";
+import { sortStoriesV7 } from "storybook/internal/preview-api";
+import type { IndexEntry } from "storybook/internal/types";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import main from "../.storybook/main";
 import * as managerThemes from "../.storybook/managerThemes";
+import preview from "../.storybook/preview";
 import * as scheme from "../.storybook/scheme";
 import { COMPONENT_NAMES } from "../e2e/fixture/componentNames";
 import { MAP_TOOLS } from "../src/element/tools";
 import { named } from "./drive";
+import { LANDING_ID, SHARED_EXAMPLE, START_LINKS, storyHref } from "./landing";
 import * as elements from "./Map.stories";
 import * as components from "./Primitives.stories";
 import { scenarioStory } from "./scenario";
@@ -262,5 +267,109 @@ describe("the workbench's coverage of every tool and panel", () => {
     expect(named("chrome.bar.draw").test("Draw")).toBe(true);
     expect(named("chrome.bar.draw").test("Teken")).toBe(true);
     expect(named("chrome.bar.draw").test("Drawing")).toBe(false);
+  });
+});
+
+describe("the workbench's landing page and story order", () => {
+  const files = import.meta.glob<Record<string, unknown>>(
+    ["./*.stories.ts", "./foundations/*.stories.ts"],
+    { eager: true },
+  );
+
+  /** Every story the workbench has, as the index would list it. */
+  function indexEntries(): IndexEntry[] {
+    return Object.entries(files).flatMap(([path, module]) => {
+      const { title } = module.default as { title: string };
+      return Object.keys(module)
+        .filter((key) => key !== "default")
+        .map((key) => ({
+          type: "story" as const,
+          subtype: "story" as const,
+          id: toId(title, storyNameFromExport(key)),
+          name: storyNameFromExport(key),
+          title,
+          importPath: path,
+          tags: [],
+        }));
+    });
+  }
+
+  it("links only to stories that exist, one for each part of the workbench", () => {
+    const ids = indexEntries().map((entry) => entry.id);
+    for (const id of [
+      ...START_LINKS.map((item) => item.id),
+      SHARED_EXAMPLE.id,
+    ]) {
+      expect(ids, id).toContain(id);
+    }
+    expect(START_LINKS.map((item) => item.label)).toEqual([
+      "Foundations",
+      "Map element",
+      "Tools",
+      "Panels",
+      "Notices",
+      "Primitives",
+    ]);
+  });
+
+  it("builds addresses relative to the workbench root, so they work hosted and local", () => {
+    expect(storyHref("tools-commands--palette")).toBe(
+      "./?path=/story/tools-commands--palette",
+    );
+    expect(
+      storyHref("tools-commands--palette", { theme: "dark", locale: "af" }),
+    ).toBe(
+      "./?path=/story/tools-commands--palette&globals=theme:dark;locale:af",
+    );
+  });
+
+  it("shares a story only with toolbar globals and values the preview offers", () => {
+    const toolbars = preview.globalTypes ?? {};
+    for (const [key, value] of Object.entries(SHARED_EXAMPLE.globals)) {
+      const items = (toolbars[key]?.toolbar?.items ?? []) as {
+        value: string;
+      }[];
+      expect(
+        items.map((item) => item.value),
+        key,
+      ).toContain(value);
+    }
+  });
+
+  it("sorts the sidebar with the landing page first, then the parts in reading order", () => {
+    expect(main.storySorts).toEqual([
+      {
+        order: [
+          "Introduction",
+          "Foundations",
+          "Map element",
+          "Tools",
+          "Panels",
+          "Notices",
+          "Primitives",
+          "*",
+        ],
+      },
+    ]);
+  });
+
+  it("makes the Introduction the first entry of the sorted index, so the bare address opens it", () => {
+    const [storySort] = Array.isArray(main.storySorts) ? main.storySorts : [];
+    const sorted = sortStoriesV7(indexEntries(), storySort, Object.keys(files));
+    expect(sorted[0]?.id).toBe(LANDING_ID);
+    const titles = [...new Set(sorted.map((entry) => entry.title))];
+    expect(titles.slice(0, 4)).toEqual([
+      "Introduction",
+      "Foundations",
+      "Map element",
+      "Tools/Commands",
+    ]);
+  });
+
+  it("has one landing story and no other story titled Introduction", () => {
+    const landing = indexEntries().filter(
+      (entry) => entry.title === "Introduction",
+    );
+    expect(landing.map((entry) => entry.id)).toEqual([LANDING_ID]);
   });
 });

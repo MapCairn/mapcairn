@@ -20,6 +20,24 @@ const config: StorybookConfig = {
   stories: ["../stories/**/*.stories.ts"],
   addons: ["@storybook/addon-a11y"],
   staticDirs: ["./public"],
+  // The server sorts the index with this, not the preview's `storySort`. The
+  // landing page comes first, so the bare address, which opens the first story
+  // of the index, shows it; the parts follow in reading order and `*` is the
+  // rest.
+  storySorts: [
+    {
+      order: [
+        "Introduction",
+        "Foundations",
+        "Map element",
+        "Tools",
+        "Panels",
+        "Notices",
+        "Primitives",
+        "*",
+      ],
+    },
+  ],
   // The onboarding checklist suggests publishing and giving feedback, which
   // this workbench does not do.
   features: {
