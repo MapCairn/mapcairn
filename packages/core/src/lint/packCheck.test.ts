@@ -653,11 +653,38 @@ describe("files the build did not make", () => {
     expect(
       problems(
         [...GOOD_FILES, "dist/vendor/@scope/pkg/dist/run-abc.esm.js"],
-        {},
+        { mapcairn: { inline: ["@scope/pkg"] } },
         1000,
         { "dist/index.js.map": sourceMap() },
       ),
     ).toEqual([]);
+  });
+
+  it.each([
+    [
+      "a package the manifest does not list to inline",
+      { mapcairn: { inline: ["@scope/other"] } },
+    ],
+    ["a manifest that lists none", {}],
+  ])(
+    "fails a file under dist/vendor that belongs to %s",
+    (_case, overrides) => {
+      const found = problems(
+        [...GOOD_FILES, "dist/vendor/@scope/pkg/dist/run-abc.esm.js"],
+        overrides,
+      );
+      expect(found.join("\n")).toContain(
+        "dist/vendor/@scope/pkg/dist/run-abc.esm.js: not the module of a package listed in mapcairn.inline",
+      );
+    },
+  );
+
+  it("does not take a package whose name only starts like an inlined one", () => {
+    const found = problems(
+      [...GOOD_FILES, "dist/vendor/@scope/pkg-evil/run.js"],
+      { mapcairn: { inline: ["@scope/pkg"] } },
+    );
+    expect(found.join("\n")).toContain("dist/vendor/@scope/pkg-evil/run.js");
   });
 
   it("lets a module compiled from a stylesheet-only .css.ts file have no map when it holds nothing but the empty-css comment, because there is nothing to map", () => {

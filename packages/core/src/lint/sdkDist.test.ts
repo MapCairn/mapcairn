@@ -347,9 +347,10 @@ describe("@mapcairn/map dist", () => {
     for (const file of distFiles("map").filter((f) =>
       /\.(js|d\.ts)$/.test(f),
     )) {
-      expect(read("map", file), file).not.toMatch(
-        /(?:from|import)\s*\(?\s*["']@vanilla-extract/,
-      );
+      // Any quoted mention: an import, a dynamic import, a require, a
+      // reference directive. A path such as `../vendor/@vanilla-extract/...`
+      // does not start at a quote.
+      expect(read("map", file), file).not.toMatch(/["']@vanilla-extract\//);
     }
   });
 

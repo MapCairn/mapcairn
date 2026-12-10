@@ -15,7 +15,12 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
-import { bundleOf, NOTICES_FILE, VENDOR_FOLDER } from "../bundleSettings.mjs";
+import {
+  bundleOf,
+  inlinedPackagesOf,
+  NOTICES_FILE,
+  VENDOR_FOLDER,
+} from "../bundleSettings.mjs";
 import { isEntryPoint } from "../entryPoint.mjs";
 import { iconSettingsOf } from "../icons.mjs";
 import {
@@ -463,6 +468,28 @@ function sourceMapProblems({
 }
 
 /**
+ * What is wrong with the files under `dist/vendor`: each one must be a module
+ * of a package the manifest lists in `mapcairn.inline`, since these files have
+ * no source map to say what they were built from.
+ *
+ * @param {string[]} paths Paths in the tarball.
+ * @param {readonly string[]} inlined The packages the manifest lists to inline.
+ * @returns {string[]}
+ */
+function vendorProblems(paths, inlined) {
+  const folder = `dist/${VENDOR_FOLDER}/`;
+  return paths
+    .filter((file) => file.startsWith(folder))
+    .filter(
+      (file) => !inlined.some((name) => file.startsWith(`${folder}${name}/`)),
+    )
+    .map(
+      (file) =>
+        `${file}: not the module of a package listed in mapcairn.inline`,
+    );
+}
+
+/**
  * What is wrong with the files under `dist`, beyond their names: a script
  * needs a readable source map that names files in `src` (an entry point,
  * rolldown's helper module and an inlined package's module are the
@@ -835,6 +862,7 @@ export function checkPackage({
       prefix,
     }),
   );
+  problems.push(...vendorProblems(paths, inlinedPackagesOf(manifest)));
   problems.push(
     ...sizeProblems({
       paths,
