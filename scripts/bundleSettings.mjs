@@ -5,6 +5,9 @@ import path from "node:path";
 /** The file the bundle build writes at the root of the package, and the manifest lists in `files`. */
 export const NOTICES_FILE = "THIRD-PARTY-NOTICES.md";
 
+/** Where the modules of an inlined package are written in `dist`, since npm never packs a `node_modules` folder. */
+export const VENDOR_FOLDER = "vendor";
+
 /**
  * @typedef {object} BundleSettings
  * @property {string[]} entries The output names built as a bundle, such as `browser` and `browser-element`.
@@ -32,6 +35,19 @@ export function bundleOf(manifest) {
     );
   }
   return { entries, main: bundle.main, embed: bundle.embed ?? {} };
+}
+
+/**
+ * The packages a manifest asks the build to write into `dist`
+ * (`mapcairn.inline`). They are development dependencies, so an adopter
+ * installs none of them, and their licence texts go in the package's notices
+ * file (`iconStep` in `icons.mjs`).
+ *
+ * @param {Record<string, any>} manifest The package manifest.
+ * @returns {string[]} The package names.
+ */
+export function inlinedPackagesOf(manifest) {
+  return manifest.mapcairn?.inline ?? [];
 }
 
 /**

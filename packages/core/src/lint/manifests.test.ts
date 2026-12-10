@@ -238,6 +238,7 @@ interface Manifest {
   readonly peerDependenciesMeta?: Readonly<
     Record<string, { readonly optional?: boolean }>
   >;
+  readonly mapcairn?: { readonly inline?: readonly string[] };
 }
 
 function manifestOf(name: string): Manifest {
@@ -296,15 +297,22 @@ function importedPackages(file: string): Set<string> {
 }
 
 /**
+ * The modules, besides `*.css.ts` files, that only a stylesheet module imports,
+ * so they are compiled away with it: `@mapcairn/map`'s wrapper around `recipe`.
+ */
+const STYLESHEET_HELPERS = ["primitiveRecipe.ts"];
+
+/**
  * The packages a source file may import: those the package declares, plus the
- * build-time ones for a stylesheet module.
+ * build-time ones for a stylesheet module or its helper.
  */
 function allowedImports(
   file: string,
   declared: ReadonlySet<string>,
   buildTime: readonly string[],
 ): ReadonlySet<string> {
-  return file.endsWith(".css.ts")
+  return file.endsWith(".css.ts") ||
+    STYLESHEET_HELPERS.some((helper) => file.endsWith(`/${helper}`))
     ? new Set([...declared, ...buildTime])
     : declared;
 }
@@ -318,6 +326,9 @@ describe("SDK package manifests", () => {
         manifest.name,
         ...Object.keys(manifest.dependencies ?? {}),
         ...Object.keys(manifest.peerDependencies ?? {}),
+        // The build writes an inlined package into `dist`, so it is no
+        // runtime dependency of the package.
+        ...(manifest.mapcairn?.inline ?? []),
       ]);
       // A `*.css.ts` file is compiled away in `dist`, so what it imports from
       // vanilla-extract is a build-time dependency, kept in devDependencies.
@@ -454,6 +465,16 @@ describe("SDK package manifests", () => {
       }
     },
   );
+
+  it("@mapcairn/map bundles the recipe runtime and installs no vanilla-extract package for an adopter", () => {
+    const manifest = manifestOf("map");
+    expect(manifest.mapcairn?.inline).toEqual(["@vanilla-extract/recipes"]);
+    for (const name of ["@vanilla-extract/css", "@vanilla-extract/recipes"]) {
+      expect(manifest.devDependencies).toHaveProperty(name);
+      expect(manifest.dependencies ?? {}).not.toHaveProperty(name);
+      expect(manifest.peerDependencies ?? {}).not.toHaveProperty(name);
+    }
+  });
 
   it("@mapcairn/core declares what its contracts entry point imports as optional peers", () => {
     const manifest = manifestOf("core");

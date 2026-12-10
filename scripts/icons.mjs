@@ -21,6 +21,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { assertBundledLicences, noticesOf } from "./bundleLicences.mjs";
+import { inlinedPackagesOf } from "./bundleSettings.mjs";
 import { isEntryPoint } from "./entryPoint.mjs";
 import { ALLOWLIST_FILE } from "./sdkLicences.mjs";
 
@@ -170,7 +171,36 @@ const weightOf = (/** @type {string} */ name) =>
   name.endsWith(SOLID_ENDING) ? SOLID_WEIGHT : ICON_WEIGHT;
 
 /**
- * What the icon step makes for one package: the module's text and the notices.
+ * The folders of the packages a manifest asks the build to inline
+ * (`mapcairn.inline`), as the package finds them.
+ *
+ * @param {string} folder The package folder.
+ * @param {Record<string, any>} manifest
+ * @returns {string[]}
+ */
+function inlinedFolders(folder, manifest) {
+  return inlinedPackagesOf(manifest).map((name) =>
+    iconPackageFolder(folder, name),
+  );
+}
+
+/**
+ * What the notices file says the package takes from the packages it credits.
+ *
+ * @param {Record<string, any>} manifest A manifest that names icons.
+ * @returns {string}
+ */
+export function noticesIntroduction(manifest) {
+  if (inlinedPackagesOf(manifest).length === 0) {
+    return `The icons that \`${manifest.name}\` draws are copied from the package below, under the licence shown.`;
+  }
+  return `\`${manifest.name}\` copies the icons it draws, and writes code it runs into its own files, from the packages below, under the licences shown.`;
+}
+
+/**
+ * What the icon step makes for one package: the module's text and the notices,
+ * which credit the icon package and every package the manifest inlines (a
+ * package that inlines code and copies no icons gets no notices from this step).
  *
  * @param {string} folder The package folder.
  * @param {Parameters<typeof assertBundledLicences>[1]} allowlist
@@ -186,17 +216,19 @@ export function iconStep(folder, allowlist) {
     throw new Error(`${manifest.name} names no icons in mapcairn.icons.`);
   }
   const directory = iconPackageFolder(folder, settings.from);
-  const source = JSON.parse(
-    readFileSync(path.join(directory, "package.json"), "utf8"),
-  );
-  const copied = [
-    {
-      name: source.name,
-      version: source.version,
-      licence: source.license,
-      directory,
+  const copied = [directory, ...inlinedFolders(folder, manifest)].map(
+    (packageFolder) => {
+      const source = JSON.parse(
+        readFileSync(path.join(packageFolder, "package.json"), "utf8"),
+      );
+      return {
+        name: source.name,
+        version: source.version,
+        licence: source.license,
+        directory: packageFolder,
+      };
     },
-  ];
+  );
   assertBundledLicences(copied, allowlist);
   return {
     module: iconModuleSource(
@@ -208,11 +240,7 @@ export function iconStep(folder, allowlist) {
         ),
       settings.notices,
     ),
-    notices: noticesOf(
-      copied,
-      allowlist,
-      `The icons that \`${manifest.name}\` draws are copied from the package below, under the licence shown.`,
-    ),
+    notices: noticesOf(copied, allowlist, noticesIntroduction(manifest)),
   };
 }
 

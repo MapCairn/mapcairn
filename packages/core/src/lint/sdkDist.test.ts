@@ -343,12 +343,33 @@ describe("@mapcairn/map dist", () => {
     expect(firstBlock).toBeGreaterThan(declaration);
   });
 
-  it("imports no style runtime but recipes, in code or declarations", () => {
+  it("imports no vanilla-extract package, in code or declarations, so an adopter installs none", () => {
     for (const file of distFiles("map").filter((f) =>
       /\.(js|d\.ts)$/.test(f),
     )) {
-      expect(read("map", file), file).not.toMatch(/@vanilla-extract\/css/);
+      // Any quoted mention: an import, a dynamic import, a require, a
+      // reference directive. A path such as `../vendor/@vanilla-extract/...`
+      // does not start at a quote.
+      expect(read("map", file), file).not.toMatch(/["']@vanilla-extract\//);
     }
+  });
+
+  it("holds the recipe runtime inside the package, where the compiled recipes import it by a relative path", () => {
+    const button = read("map", "ui/Button/Button.styles.js");
+    const runtime = /import \{[^}]*createRuntimeFn \} from "(\.[^"]+)"/.exec(
+      button,
+    )?.[1];
+    expect(runtime, "Button.styles.js imports createRuntimeFn").toBeDefined();
+    const target = path.join(
+      REPO,
+      "packages/map/dist/ui/Button",
+      String(runtime),
+    );
+    expect(existsSync(target), String(runtime)).toBe(true);
+    const text = readFileSync(target, "utf8");
+    expect(text).toContain("createRuntimeFn");
+    expect(text).not.toMatch(/node_modules|sourceMappingURL/);
+    expect(existsSync(`${target}.map`)).toBe(false);
   });
 });
 

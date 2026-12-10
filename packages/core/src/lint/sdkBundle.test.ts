@@ -292,7 +292,7 @@ describe("THIRD-PARTY-NOTICES.md", () => {
 
   it("names what the bundle holds, each with its licence and text, and nothing it does not hold", () => {
     const text = notices();
-    for (const name of ["maplibre-gl", "lit"]) {
+    for (const name of ["maplibre-gl", "lit", "@vanilla-extract/recipes"]) {
       expect(text, name).toMatch(
         new RegExp(`^## ${name.replace("/", "\\/")} \\d`, "m"),
       );

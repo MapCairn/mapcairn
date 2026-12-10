@@ -19,9 +19,12 @@ import {
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
 } from "../../../../scripts/buildInputs.mjs";
 import {
+  builtFileName,
   entryPointsOf,
+  inlinedPackagesOf,
   isExternal,
   stylesheetOf,
+  vendoredText,
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
 } from "../../../../scripts/buildPackage.mjs";
 import {
@@ -351,6 +354,49 @@ describe("isExternal", () => {
     ["\0virtual:module", false],
   ])("treats %s as external: %s", (id, expected) => {
     expect(isExternal(id)).toBe(expected);
+  });
+
+  it.each([
+    ["@vanilla-extract/recipes", false],
+    ["@vanilla-extract/recipes/createRuntimeFn", false],
+    ["@vanilla-extract/css", true],
+    ["@vanilla-extract/recipes-other", true],
+    ["lit", true],
+  ])(
+    "treats %s as external: %s when the manifest lists @vanilla-extract/recipes to inline",
+    (id, expected) => {
+      expect(isExternal(id, ["@vanilla-extract/recipes"])).toBe(expected);
+    },
+  );
+});
+
+describe("builtFileName", () => {
+  it.each([
+    ["ui/Button/Button", "ui/Button/Button.js"],
+    ["tokens.css", "tokens.styles.js"],
+    [
+      "../../node_modules/.pnpm/x@1/node_modules/@scope/pkg/dist/run-abc.esm",
+      "vendor/@scope/pkg/dist/run-abc.esm.js",
+    ],
+  ])("writes the chunk %s to %s", (name, expected) => {
+    expect(builtFileName(name)).toBe(expected);
+  });
+});
+
+describe("vendoredText", () => {
+  it("drops the install-tree path comment and the source map link, and keeps the code", () => {
+    const written =
+      "// ../../node_modules/.pnpm/x@1/node_modules/x/dist/a.esm.js\nfunction f() {}\nexport { f as c };\n\n//# sourceMappingURL=a.esm.js.map";
+    expect(vendoredText(written)).toBe("function f() {}\nexport { f as c };\n");
+  });
+});
+
+describe("inlinedPackagesOf", () => {
+  it("lists the packages a manifest asks the build to inline, and none by default", () => {
+    expect(
+      inlinedPackagesOf({ mapcairn: { inline: ["@vanilla-extract/recipes"] } }),
+    ).toEqual(["@vanilla-extract/recipes"]);
+    expect(inlinedPackagesOf({})).toEqual([]);
   });
 });
 
