@@ -3,6 +3,7 @@
 import { existsSync } from "node:fs";
 import { defineConfig, devices, type Project } from "@playwright/test";
 import type { MapCairnOptions } from "./e2e/fixtures";
+import { e2ePorts } from "./e2e/support/ports";
 
 // Claude Code's remote/web sessions preinstall a fixed Chromium revision under
 // /opt/pw-browsers rather than the revision this project's @playwright/test
@@ -15,15 +16,19 @@ const executablePath = existsSync(remoteSessionChromium)
   : undefined;
 
 // Set MAPCAIRN_E2E_PORT to run beside another checkout's server. The `start`
-// script (scripts/startE2e.mjs) reads the same variable.
-const port = process.env.MAPCAIRN_E2E_PORT || "4173";
+// script (scripts/startE2e.mjs) reads the same variable. It also moves the two
+// servers below to the ports ten and twenty above it, unless their own
+// variables say otherwise (e2e/support/ports.ts); unset, all three keep the
+// fixed defaults.
+const ports = e2ePorts(process.env);
+const port = ports.host;
 const baseURL = `http://localhost:${port}`;
 
 // The browser-route checks (e2e/browser-route) drive plain pages that load
 // the SDK's browser bundle, served on a port of their own by
-// scripts/serveBrowserRoute.mjs, which reads the same variable. They run in
-// their own projects, so the host's projects leave them out.
-const browserPort = process.env.MAPCAIRN_BROWSER_E2E_PORT || "4892";
+// scripts/serveBrowserRoute.mjs, which reads MAPCAIRN_BROWSER_E2E_PORT. They
+// run in their own projects, so the host's projects leave them out.
+const browserPort = ports.browser;
 const browserBaseURL = `http://127.0.0.1:${browserPort}`;
 const BROWSER_ROUTE_SPECS = /browser-route\/[\w-]+\.spec\.ts$/;
 const BROWSER_ROUTE_WALK = /browser-route\/walk\.spec\.ts$/;
@@ -34,7 +39,7 @@ const BROWSER_ROUTE_WALK = /browser-route\/walk\.spec\.ts$/;
 // package's Vite config reads from the same variable. Its specs run in their
 // own projects, so they are part of `pnpm run e2e` and `pnpm run a11y` and of the
 // CI shards, and the host's projects leave them out by their test directory.
-const fixturePort = process.env.MAPCAIRN_FIXTURE_PORT || "4894";
+const fixturePort = ports.fixture;
 const fixtureBaseURL = `http://127.0.0.1:${fixturePort}`;
 const FIXTURE_TEST_DIR = "../map/e2e";
 
@@ -271,12 +276,14 @@ export default defineConfig<MapCairnOptions>({
       command: "node scripts/serveBrowserRoute.mjs",
       url: `${browserBaseURL}/function.html`,
       reuseExistingServer: !process.env.CI,
+      env: { ...process.env, MAPCAIRN_BROWSER_E2E_PORT: browserPort },
       timeout: 60_000,
     },
     {
       command: "pnpm --filter @mapcairn/map run fixture:start",
       url: fixtureBaseURL,
       reuseExistingServer: !process.env.CI,
+      env: { ...process.env, MAPCAIRN_FIXTURE_PORT: fixturePort },
       timeout: 120_000,
     },
   ],

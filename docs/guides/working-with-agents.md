@@ -101,7 +101,7 @@ Run <the named checks> and report each result, and each check you did not run.
 Before you report: merge the project's main again, re-run lint and the formatter, and re-read your pull request description against the current state.
 When a command is blocked or you are unsure, stop and report what you wanted to run. Do not reword it or find another way round.
 No assistant attribution in pull requests, issues or comments. Plain, neutral voice, no @mentions.
-Stop every server or browser you start and check its port is free.
+Stop every server or browser you start and check its port is free. For an e2e run, give it a port of your own (`MAPCAIRN_E2E_PORT`; the browser-route and fixture servers follow at ten and twenty ports above it) and a log file of its own.
 Report with the five headings PR, Checks, Seen, Deviations, Issues to file.
 ```
 
