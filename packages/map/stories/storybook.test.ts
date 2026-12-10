@@ -170,7 +170,7 @@ describe("the Storybook workbench", () => {
         "Layers",
         "Icons",
         "Motion",
-        "IdentityProposal",
+        "Identity",
       ],
     );
   });

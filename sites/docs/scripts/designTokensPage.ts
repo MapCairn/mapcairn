@@ -190,7 +190,7 @@ const SYNTAX_SAMPLES = new Map([
 function syntaxSection(source: ThemeSource, theme: Theme): string {
   return themeBlock(theme, [
     `### Code colours, ${theme} theme`,
-    "Code is the one place hues beyond the accent appear. The ratio is measured on the code block's background, the raised surface over the page.",
+    "On the pages, code is the one place hues beyond the accent appear; on the map, the map identity roles do. The ratio is measured on the code block's background, the raised surface over the page.",
     table(
       ["Role", "Value", "Ratio", `${TEXT_RATIO}:1`],
       syntaxRows(source, theme).map(({ role, value, ratio }) => [

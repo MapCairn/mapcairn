@@ -22,7 +22,8 @@ import { compareVersions, parseVersion } from "./release/semver.mjs";
 /**
  * The `yaml` package is read when a lockfile is parsed, not when this file
  * loads: the release jobs that import the consumer check run in a checkout with
- * nothing installed.
+ * nothing installed. `lockedVersions` is what such a job calls, because it
+ * needs no parser.
  */
 const require = createRequire(import.meta.url);
 
@@ -460,4 +461,122 @@ function sourceOf(root) {
 export function readLockfile(root) {
   const lock = parsePnpmLock(readFileSync(path.join(root, LOCKFILE), "utf8"));
   return { packages: packagesFromPnpmLock(lock, sourceOf(root)) };
+}
+
+/** What separates the documents of a `pnpm-lock.yaml`. */
+const DOCUMENT_SEPARATOR = "\n---\n";
+/** A key of a section's children, such as `  react@19.3.1(peer@1.0.0):`. */
+const SNAPSHOT_KEY = /^ {2}(?! )'?((?:@[^/@']+\/)?[^@']+)@([^(':]+)/;
+/** A dependency of an importer: its name line, then its `version:` line. */
+const IMPORTER_DEPENDENCY = /^ {6}'?([^':]+)'?:$/;
+const IMPORTER_VERSION = /^ {8}version: (\S+)$/;
+/**
+ * How many lines below a dependency's name its `version:` is: pnpm writes
+ * `specifier` first, then `version`.
+ */
+const VERSION_OFFSET = 2;
+/** Moves from the newline before the last document separator to the separator. */
+const PAST_NEWLINE = 1;
+
+/**
+ * The lines of a top-level section of the project's document, as pnpm writes
+ * them.
+ *
+ * @param {string[]} lines The project's lines.
+ * @param {string} key The section name, such as `importers`.
+ * @returns {string[]}
+ */
+function sectionOf(lines, key) {
+  const start = lines.indexOf(`${key}:`);
+  if (start === -1) {
+    return [];
+  }
+  const end = lines.findIndex(
+    (line, index) => index > start && /^\S/.test(line),
+  );
+  return lines.slice(start + 1, end === -1 ? undefined : end);
+}
+
+/**
+ * The versions the root workspace depends on, without peer suffixes.
+ *
+ * @param {string[]} lines The project's lines.
+ * @returns {Map<string, string>}
+ */
+function rootVersions(lines) {
+  const importers = sectionOf(lines, "importers");
+  const start = importers.indexOf(`  ${ROOT_IMPORTER}:`);
+  if (start === -1) {
+    return new Map();
+  }
+  const end = importers.findIndex(
+    (line, index) => index > start && /^ {2}\S/.test(line),
+  );
+  const block = importers.slice(start + 1, end === -1 ? undefined : end);
+  /** @type {Map<string, string>} */
+  const versions = new Map();
+  block.forEach((line, index) => {
+    const name = IMPORTER_DEPENDENCY.exec(line)?.[1];
+    const version = IMPORTER_VERSION.exec(
+      block[index + VERSION_OFFSET] ?? "",
+    )?.[1];
+    if (name !== undefined && version !== undefined) {
+      versions.set(name, version.split("(")[0]);
+    }
+  });
+  return versions;
+}
+
+/**
+ * The newest installed version of each package in the snapshots.
+ *
+ * @param {string[]} lines The project's lines.
+ * @returns {Map<string, string>}
+ */
+function newestSnapshots(lines) {
+  /** @type {Map<string, string>} */
+  const newest = new Map();
+  for (const line of sectionOf(lines, "snapshots")) {
+    const match = SNAPSHOT_KEY.exec(line);
+    if (match === null) {
+      continue;
+    }
+    const held = newest.get(match[1]);
+    if (held === undefined || isNewer(match[2], held)) {
+      newest.set(match[1], match[2]);
+    }
+  }
+  return newest;
+}
+
+/**
+ * The locked version of each named package, read from the text of
+ * `pnpm-lock.yaml` with no YAML parser, for a job that has nothing installed.
+ * For a package from the registry it gives what `readLockfile` gives as
+ * `node_modules/<name>`: the root workspace's own dependency, else the newest
+ * installed version, which is how a package that only a dependency brings
+ * (`webpack`) is found. A URL or an npm alias is not normalised. It relies on
+ * the layout pnpm writes, where a dependency's `specifier` comes before its
+ * `version`. A test holds the two readers to the same answer for the tools the
+ * consumer check pins.
+ *
+ * @param {string} text The lockfile's text.
+ * @param {string[]} names The package names.
+ * @returns {Record<string, string>}
+ */
+export function lockedVersions(text, names) {
+  const lines = text
+    .slice(text.lastIndexOf(DOCUMENT_SEPARATOR) + PAST_NEWLINE)
+    .split("\n");
+  const root = rootVersions(lines);
+  const newest = newestSnapshots(lines);
+  return Object.fromEntries(
+    names.map((name) => {
+      const version = root.get(name) ?? newest.get(name);
+      if (version === undefined) {
+        throw new Error(`${name} is not in the root lockfile.`);
+      }
+      return [name, version];
+    }),
+  );
 }
