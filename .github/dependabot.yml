@@ -42,6 +42,13 @@ updates:
       npm:
         patterns:
           - "*"
+    # Qwik, which `examples/typings` type-checks, accepts Vite 5 to 7 only, so that
+    # example pins `vite` to ^7. An ignore cannot name one manifest, so this skips every
+    # major Vite update; the root's own Vite major is raised by hand. Remove it when
+    # Qwik accepts Vite 8.
+    ignore:
+      - dependency-name: "vite"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
