@@ -232,7 +232,7 @@ describe("areaOptions", () => {
     expect(options.map((option) => option.minutes)).toEqual([...AREA_MINUTES]);
     expect(options[0]?.label).toBe(`${AREA_MINUTES[0]} min`);
     expect(options[0]?.description).toBe(
-      `Show the area reachable within ${AREA_MINUTES[0]} minutes`,
+      `Show the area reachable in ${AREA_MINUTES[0]} min`,
     );
   });
 });
