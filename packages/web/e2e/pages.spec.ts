@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import { expect, test } from "./fixtures";
 import { axeViolations, inspectControls } from "./support/a11y";
+import { setTextSize } from "./support/states";
 
 test.describe("other pages", () => {
   test("an unknown address shows Page not found with a way back to the map", async ({
@@ -20,6 +21,28 @@ test.describe("other pages", () => {
     await expect(page).toHaveURL(/\/map$/);
     await expect(page.getByTestId("map-host")).toBeVisible();
   });
+
+  for (const language of [null, "af"] as const) {
+    test.describe(`Page not found on a small phone in ${language ?? "English"}`, () => {
+      test.use({ language, viewport: { width: 320, height: 568 } });
+
+      test("shows the cairn at the usual text size, and gives its room to the way back to the map at 200%", async ({
+        page,
+      }) => {
+        await page.goto("/this-route-does-not-exist");
+        await expect(page.getByTestId("error-cairn")).toBeVisible();
+        await setTextSize(page, 200);
+
+        await expect(page.getByTestId("error-cairn")).toBeHidden();
+        await expect(page.locator('main a[href="/map"]')).toBeInViewport({
+          ratio: 1,
+        });
+        await expect(page.getByRole("heading", { level: 1 })).toBeInViewport({
+          ratio: 1,
+        });
+      });
+    });
+  }
 
   // Request-only cases, so one project is enough.
   test.describe("expected client errors", () => {

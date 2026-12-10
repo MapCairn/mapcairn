@@ -5,7 +5,7 @@
  * design tokens for everything else, so the page follows the toolbar's theme.
  */
 import { focusRing, tokens } from "@mapcairn/theme";
-import { style } from "@vanilla-extract/css";
+import { globalStyle, style } from "@vanilla-extract/css";
 
 /** The mark beside the name, sized from the name's own type size. */
 export const hero = style({
@@ -26,14 +26,14 @@ export const mark = style({
   blockSize: "2em",
 });
 
-/** A stone and the halo that draws the line between stones. */
-export const stone = style({
+/** A stone of the master file, in the accent. */
+globalStyle(`${mark} .stone`, {
   fill: tokens.color.accent,
   stroke: tokens.color.accent,
 });
 
-/** The halo is the page colour, so it must sit on the page. */
-export const halo = style({
+/** The halo that draws the line between stones: the page colour, so it must sit on the page. */
+globalStyle(`${mark} .halo`, {
   fill: tokens.color.pageBackground,
   stroke: tokens.color.pageBackground,
 });

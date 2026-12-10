@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
+/// <reference types="vite/client" />
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
+import logoMark from "../../../docs/brand/logo-mark.svg?raw";
 import * as fixture from "../e2e/fixture/fixture.css";
+import { inlineSvg } from "./brand/brand";
 import * as styles from "./Introduction.css";
 import {
   GUIDE_LINKS,
@@ -24,36 +27,11 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** The SVG namespace, which `createElementNS` needs. */
-const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
+/** The master mark file, as text, read at build time. */
+const LOGO_MARK: string = logoMark;
 
-/**
- * The cairn's four stones, from `docs/brand/logo-mark.svg`: the points of each
- * stone and where it is moved to. Each is drawn twice, a halo under the stone,
- * so a thin line of the page colour shows between stones.
- */
-const STONES = [
-  {
-    points: "80,430 96,384 150,368 330,376 410,372 436,420 410,452 110,456",
-    move: "0 0",
-  },
-  {
-    points: "206,350 192,306 230,274 322,258 378,274 396,316 380,352",
-    move: "0 0",
-  },
-  {
-    points: "166,238 152,208 184,182 290,176 318,200 310,238",
-    move: "20 14",
-  },
-  {
-    points: "240,150 232,122 262,104 312,110 330,136 316,156",
-    move: "-8 22",
-  },
-] as const;
-
-/** The stroke widths of the halo and the stone, in the mark's own units. */
-const HALO_STROKE = "30";
-const STONE_STROKE = "16";
+/** The width the artwork is drawn at before the stylesheet sizes it to the name. */
+const MARK_ARTWORK_WIDTH = 64;
 
 /** Makes an element with a class and children. */
 function make<Tag extends keyof HTMLElementTagNameMap>(
@@ -69,39 +47,14 @@ function make<Tag extends keyof HTMLElementTagNameMap>(
   return element;
 }
 
-/** One polygon of the mark, with its class and stroke width. */
-function polygon(
-  points: string,
-  className: string,
-  strokeWidth: string,
-): SVGPolygonElement {
-  const shape = document.createElementNS(SVG_NAMESPACE, "polygon");
-  shape.setAttribute("class", className);
-  shape.setAttribute("points", points);
-  shape.setAttribute("stroke-width", strokeWidth);
-  return shape;
-}
-
-/** The cairn mark. It sits beside the name, so it is hidden from assistive technology. */
+/**
+ * The cairn mark, drawn from the master file `docs/brand/logo-mark.svg`, so it
+ * follows the brand's geometry. It sits beside the name, so it is hidden from
+ * assistive technology; the page's stylesheet paints its stones and halo.
+ */
 function cairn(): SVGSVGElement {
-  const svg = document.createElementNS(SVG_NAMESPACE, "svg");
+  const svg = inlineSvg(LOGO_MARK, MARK_ARTWORK_WIDTH);
   svg.setAttribute("class", styles.mark);
-  svg.setAttribute("viewBox", "56 56 400 392");
-  svg.setAttribute("aria-hidden", "true");
-  svg.setAttribute("focusable", "false");
-  const group = document.createElementNS(SVG_NAMESPACE, "g");
-  group.setAttribute("transform", "translate(0 -35)");
-  group.setAttribute("stroke-linejoin", "round");
-  for (const { points, move } of STONES) {
-    const stone = document.createElementNS(SVG_NAMESPACE, "g");
-    stone.setAttribute("transform", `translate(${move})`);
-    stone.append(
-      polygon(points, styles.halo, HALO_STROKE),
-      polygon(points, styles.stone, STONE_STROKE),
-    );
-    group.append(stone);
-  }
-  svg.append(group);
   return svg;
 }
 

@@ -1,7 +1,7 @@
 {
   "name": "@mapcairn/sdk",
   "version": "0.4.0",
-  "description": "One install and one import for the MapCairn SDK: core, map and theme, with the MapLibre adapter and a browser build for pages with no build step at subpaths",
+  "description": "Mark the way. One install and one import for the MapCairn SDK: core, map and theme, with the MapLibre adapter and a browser build for pages with no build step at subpaths",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
