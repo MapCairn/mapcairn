@@ -15,11 +15,11 @@ export interface ConceptNote {
   readonly assessment: string;
 }
 
-/** The issue where the choice is made, named on the pages. */
+/** The issue where the choice was made, named on the pages. */
 export const DECISION_ISSUE = "#1552";
 
-/** The line that says nothing here is chosen yet and where to comment. */
-export const NOT_CHOSEN = `Nothing is chosen yet: the choice is made on issue ${DECISION_ISSUE}, where comments are welcome.`;
+/** The line that records the decision and where it was made. */
+export const DECISION = `Decided on issue ${DECISION_ISSUE}: Direction A became the mark, and no mascot was adopted.`;
 
 /** The three logo directions, each a refinement of the current cairn. */
 export const DIRECTION_NOTES = {

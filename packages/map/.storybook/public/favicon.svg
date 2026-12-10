@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <title>MapCairn Storybook</title>
-  <!-- Workbench favicon: the MapCairn cairn, selected in a design tool. A dashed selection
+  <!-- Workbench favicon: the small cut of the MapCairn cairn, selected in a design tool. A dashed selection
        frame with four square corner handles surrounds the stones. Light: #0d70d4 tile, white
        stones and frame. Dark: #94c1fa tile, #062d59 stones and frame. -->
   <style>
@@ -19,19 +19,13 @@
   </style>
   <rect class="tile" width="512" height="512" rx="112"/>
   <rect class="frame" x="84" y="84" width="344" height="344" stroke-width="14" stroke-dasharray="34 26" stroke-linecap="butt"/>
-  <g transform="translate(256 256) scale(0.82) translate(-258 -323)" stroke-linejoin="round">
-    <g>
-      <polygon class="halo" stroke-width="32" points="80,430 96,384 150,368 330,376 410,372 436,420 410,452 110,456"/>
-      <polygon class="stone" stroke-width="18" points="80,430 96,384 150,368 330,376 410,372 436,420 410,452 110,456"/>
-    </g>
-    <g>
-      <polygon class="halo" stroke-width="32" points="206,350 192,306 230,274 322,258 378,274 396,316 380,352"/>
-      <polygon class="stone" stroke-width="18" points="206,350 192,306 230,274 322,258 378,274 396,316 380,352"/>
-    </g>
-    <g transform="translate(20 14)">
-      <polygon class="halo" stroke-width="32" points="166,238 152,208 184,182 290,176 318,200 310,238"/>
-      <polygon class="stone" stroke-width="18" points="166,238 152,208 184,182 290,176 318,200 310,238"/>
-    </g>
+  <g transform="translate(256 256) scale(0.62) translate(-256 -256)" stroke-linejoin="round">
+    <polygon class="halo" stroke-width="96" points="74,368 95,322 245,315 415,322 438,366 412,401 257,410 114,403"/>
+    <polygon class="stone" stroke-width="16" points="74,368 95,322 245,315 415,322 438,366 412,401 257,410 114,403"/>
+    <polygon class="halo" stroke-width="96" points="140,302 150,247 203,216 286,210 347,227 366,265 352,300 251,304"/>
+    <polygon class="stone" stroke-width="16" points="140,302 150,247 203,216 286,210 347,227 366,265 352,300 251,304"/>
+    <polygon class="halo" stroke-width="96" points="194,199 202,144 240,109 286,102 316,129 320,175 293,201 236,203"/>
+    <polygon class="stone" stroke-width="16" points="194,199 202,144 240,109 286,102 316,129 320,175 293,201 236,203"/>
   </g>
   <g class="handles" stroke-width="12">
     <rect class="handle" x="62" y="62" width="44" height="44" rx="6"/>

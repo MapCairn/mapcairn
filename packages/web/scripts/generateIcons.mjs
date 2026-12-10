@@ -2,7 +2,8 @@
 // Copyright MapCairn contributors
 /**
  * Renders the MapCairn icon set in `public/` from the hand-written master SVGs
- * in `scripts/icons/`.
+ * in `scripts/icons/`: the small cut of the cairn for the favicons, and the
+ * four-stone mark for the icons of 150 px and more.
  *
  * @remarks
  * Run with `node scripts/generateIcons.mjs` from `packages/web` after a master
@@ -37,13 +38,13 @@ const PNG_TARGETS = [
   },
   {
     out: "android-chrome-192x192.png",
-    master: "mark.svg",
+    master: "mark-large.svg",
     size: 192,
     transparent: true,
   },
   {
     out: "android-chrome-512x512.png",
-    master: "mark.svg",
+    master: "mark-large.svg",
     size: 512,
     transparent: true,
   },
