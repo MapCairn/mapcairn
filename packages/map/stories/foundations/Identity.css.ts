@@ -4,8 +4,8 @@
  * Styles for the identity proposal page: the proposed map roles drawn the way
  * the overlays draw them (a line on a wider halo, round vertices for a drawn
  * shape, square ones for a measurement), and the split accent roles on chrome
- * samples. Every colour is a token; the measure ink, which is not a role yet,
- * is set on each mark from `measureInk` (`identityProposal.ts`) by the page.
+ * samples. Every colour is a token; the measure ink is set on each mark from
+ * its theme's `mapMeasureLine` value by the page.
  */
 import { mapOverlayTokens, tokens } from "@mapcairn/theme";
 import { style } from "@vanilla-extract/css";

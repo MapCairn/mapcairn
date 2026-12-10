@@ -18,7 +18,7 @@ import {
 
 afterEach(destroyMounted);
 
-const PREVIEW = '[class*="measurePreview"]';
+const PREVIEW = '[class*="drawPreview"]';
 const POINTER = { x: 120, y: 80 };
 
 async function mounted(more: readonly "settings"[] = []) {

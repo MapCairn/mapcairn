@@ -124,8 +124,8 @@ export const halo = style({
 
 /** A stone of the cairn, in the logo's blue. */
 export const stone = style({
-  fill: tokens.color.mapMeasureLine,
-  stroke: tokens.color.mapMeasureLine,
+  fill: tokens.color.mapPin,
+  stroke: tokens.color.mapPin,
   "@media": {
     [FORCED]: { fill: "CanvasText", stroke: "CanvasText" },
   },
@@ -153,7 +153,7 @@ export const pinDot = style({
 /** The measured line itself. */
 export const measureLine = style({
   ...stroke(BOLD),
-  stroke: tokens.color.mapMeasureLine,
+  stroke: tokens.color.mapPin,
   strokeDasharray: DASH,
   strokeLinecap: "round",
   "@media": {

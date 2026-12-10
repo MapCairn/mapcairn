@@ -8,10 +8,10 @@ import {
 import { parseColour, toHex, tokenValues } from "@mapcairn/theme";
 
 /**
- * The shapes as a drawing for a saved map image, in the overlay's colours for
- * the light theme, whatever theme is showing: the white halo under them shows
- * on every basemap, light or dark, so the image reads the same everywhere. Undefined when there is nothing to draw, so the image is the map
- * alone.
+ * The shapes as a drawing for a saved map image, in the light theme's draw ink
+ * and halo, whatever theme is showing: the white halo under them shows on
+ * every basemap, light or dark, so the image reads the same everywhere.
+ * Undefined when there is nothing to draw, so the image is the map alone.
  *
  * @internal
  */
@@ -24,7 +24,7 @@ export function drawingForImage(
   }
   const colours = tokenValues.themeValues.light.colour;
   return {
-    colour: toHex(parseColour(colours.mapMeasureLine)),
+    colour: toHex(parseColour(colours.mapDrawLine)),
     halo: toHex(parseColour(colours.mapHalo)),
     marks,
   };

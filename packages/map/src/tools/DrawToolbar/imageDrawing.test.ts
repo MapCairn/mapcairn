@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { DrawShape } from "@mapcairn/core";
+import { parseColour, toHex, tokenValues } from "@mapcairn/theme";
 import { describe, expect, it } from "vitest";
 import { drawingForImage } from "./imageDrawing";
 
@@ -26,5 +27,12 @@ describe("drawingForImage", () => {
     expect(drawing?.colour).toMatch(/^#[0-9a-f]{6}$/i);
     expect(drawing?.halo).toMatch(/^#[0-9a-f]{6}$/i);
     expect(drawing?.colour).not.toBe(drawing?.halo);
+  });
+
+  it("draws the shapes in the light theme's draw ink, as the map does", () => {
+    const light = tokenValues.themeValues.light.colour;
+    expect(drawingForImage([shape])?.colour).toBe(
+      toHex(parseColour(light.mapDrawLine)),
+    );
   });
 });

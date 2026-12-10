@@ -1,23 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { ThemeName } from "@mapcairn/theme";
-
-/**
- * The measure tool's proposed ink: amber, dark in the light theme (its white
- * halo shows nothing over pale water) and light in the dark theme. Hex, so it
- * is inside the sRGB gamut by construction. It is not a token yet: the change
- * that moves the measure tool to its own roles makes it the value of
- * `mapMeasureLine`, where the token tests hold it.
- */
-export const measureInk: Readonly<Record<ThemeName, string>> = {
-  light: "#964d09",
-  dark: "#f5b75b",
-};
-
 /**
  * The area colours of the basemaps the SDK defines: land, water and common
- * land cover of each. `identityProposal.test.ts` holds the map identity roles
- * and the measure ink to 3:1 over every one, and the workbench draws them.
+ * land cover of each. `identityProposal.test.ts` holds the map identity roles,
+ * the measure ink and the pin to 3:1 over every one, and the workbench draws them.
  * The vector basemaps' values are the fill colours of their style documents
  * (OpenFreeMap, and VersaTiles for Colorful); `osm` is the OpenStreetMap
  * standard raster layer. Plain hex, as the styles write them, with a

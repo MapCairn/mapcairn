@@ -13,6 +13,7 @@ import {
 } from "./contrast";
 import { AA_NON_TEXT, contrastPairs, measurePair } from "./contrastPairs";
 import {
+  type ColourRoles,
   colourRoleNames,
   representativeBackdrops,
   type ThemeName,
@@ -245,30 +246,56 @@ const themeNames: ThemeName[] = ["light", "dark"];
 const colourSets = ["colour", "opaque", "contrastMore"] as const;
 
 /**
- * The overlay roles the map draws on a halo: the pin's stroke, the halo under
- * a measure line and under the accuracy outline (`overlays.css.ts`). Only a
- * role listed here earns halo credit below, so a mark drawn without one must
- * clear 3:1 against the map itself.
+ * The overlay roles the map draws on a halo, each with the halo it is drawn
+ * on: the pin's stroke, the halo under the measure, draw and selection lines
+ * and under the accuracy outline (`overlays.css.ts`, `Layers.css.ts`), and the
+ * casing under the route. Only a role listed here earns halo credit below, so
+ * a mark drawn without one must clear 3:1 against the map itself.
  */
-const drawnWithHalo: Readonly<Record<string, boolean>> = {
-  mapPin: true,
-  mapMeasureLine: true,
-  mapAccuracy: true,
+const drawnWithHalo: Readonly<Record<string, keyof ColourRoles>> = {
+  mapPin: "mapHalo",
+  mapMeasureLine: "mapHalo",
+  mapAccuracy: "mapHalo",
+  mapDrawLine: "mapHalo",
+  mapSelection: "mapHalo",
+  mapRoute: "mapRouteCasing",
 };
+
+/**
+ * The basemap areas where a white halo shows least: the palest water and
+ * green of the light basemaps, where the mark itself has to clear 3:1, and
+ * Fiord's water and its park at the park layer's opaque colour (the bound for
+ * any stack of its translucent parks). The values are the fill colours of the
+ * basemaps' style documents; the full list, over every area of every basemap
+ * the SDK defines, is beside the workbench
+ * (`packages/map/stories/foundations/identityProposal.ts`), which this package
+ * cannot import.
+ */
+const hardMapAreas = {
+  brightWater: "#aecfe2",
+  libertyWater: "#9ebdff",
+  libertyGrass: "#b0d59a",
+  positronWater: "#c2c8ca",
+  osmWater: "#aad3df",
+  osmForest: "#add19e",
+  fiordWater: "#38435c",
+  fiordPark: "#4a5c68",
+} as const;
 
 /** The contrast an overlay mark has over a backdrop, by itself or by its halo. */
 function overlayContrast(
-  roles: { readonly mapHalo: string } & Record<string, string>,
+  roles: Record<string, string>,
   role: string,
   backdrop: string,
 ): number {
   const direct = contrastRatio(roles[role] as string, backdrop);
-  if (drawnWithHalo[role] !== true) {
+  const halo = drawnWithHalo[role];
+  if (halo === undefined) {
     return direct;
   }
   const byHalo = Math.min(
-    contrastRatio(roles.mapHalo, backdrop),
-    contrastRatio(roles[role] as string, roles.mapHalo),
+    contrastRatio(roles[halo] as string, backdrop),
+    contrastRatio(roles[role] as string, roles[halo] as string),
   );
   return Math.max(direct, byHalo);
 }
@@ -334,14 +361,15 @@ describe.each(themeNames)("%s theme tokens", (theme) => {
     // A pin, a line or a vertex is drawn on its halo, so it shows on a map
     // when it clears 3:1 against the map itself, or when its halo clears 3:1
     // against the map and the mark clears 3:1 against its halo.
-    it("keeps map overlays visible on light and dark basemaps, by the mark or by its halo", () => {
-      for (const role of ["mapPin", "mapMeasureLine", "mapAccuracy"] as const) {
+    it("keeps map overlays visible on light and dark basemaps, water and green areas, by the mark or by its halo", () => {
+      for (const role of Object.keys(drawnWithHalo)) {
         for (const [name, backdrop] of Object.entries({
           white,
           black,
           lightMap,
           defaultBasemap,
           defaultDarkBasemap,
+          ...hardMapAreas,
         })) {
           expect(
             overlayContrast(roles, role, backdrop),
@@ -352,12 +380,12 @@ describe.each(themeNames)("%s theme tokens", (theme) => {
     });
 
     it("separates pins and lines from their halo", () => {
-      expect(contrastRatio(roles.mapPin, roles.mapHalo)).toBeGreaterThanOrEqual(
-        AA_NON_TEXT,
-      );
-      expect(
-        contrastRatio(roles.mapMeasureLine, roles.mapHalo),
-      ).toBeGreaterThanOrEqual(AA_NON_TEXT);
+      for (const [role, halo] of Object.entries(drawnWithHalo)) {
+        expect(
+          contrastRatio(roles[role as keyof ColourRoles], roles[halo]),
+          `${role} on ${halo}`,
+        ).toBeGreaterThanOrEqual(AA_NON_TEXT);
+      }
     });
   });
 
