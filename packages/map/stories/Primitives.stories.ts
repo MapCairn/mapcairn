@@ -12,6 +12,7 @@ import { loadPrivateTags } from "./support";
 
 const meta = {
   title: "Primitives",
+  tags: ["!autodocs"],
   parameters: { layout: "padded" },
   loaders: [async () => ({ tags: await loadPrivateTags() })],
 } satisfies Meta;
