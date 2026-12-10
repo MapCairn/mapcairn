@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
+import { tokenValues } from "@mapcairn/theme";
 import { create } from "storybook/theming/create";
 
 /** The brand blue the site already uses, for the light theme. */
@@ -40,6 +41,21 @@ export const dark = create({
   colorPrimary: DARK_BLUE,
   colorSecondary: DARK_BLUE,
 });
+
+/**
+ * The theme of the docs pages, which draw in the preview: the manager's colours
+ * with the design system's own typeface, which the preview declares
+ * (`stories/plexFace.ts`), in place of Storybook's default.
+ */
+export function docsThemeForScheme(prefersDark: boolean) {
+  return create({
+    base: prefersDark ? "dark" : "light",
+    colorPrimary: prefersDark ? DARK_BLUE : LIGHT_BLUE,
+    colorSecondary: prefersDark ? DARK_BLUE : LIGHT_BLUE,
+    fontBase: tokenValues.fontFamily,
+    fontCode: tokenValues.fontFamilyMono,
+  });
+}
 
 /** Picks the manager theme that matches the system scheme. */
 export function themeForScheme(prefersDark: boolean) {

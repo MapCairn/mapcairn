@@ -8,14 +8,14 @@ import {
 } from "../e2e/fixture/vite.config.ts";
 
 /**
- * The local workbench for the map element's states. It draws the package's
+ * The workbench for the map element's states, hosted at storybook.mapcairn.com
+ * and run on your machine with `pnpm run storybook`. It draws the package's
  * source over the core fakes, with no network and no map engine, and reuses the
  * component-states fixture's Vite setup (the vanilla-extract plugin and the
  * `@mapcairn/source` condition). Storybook's telemetry and update notices are
  * off. It has two addons: the accessibility panel (axe) and the docs addon,
  * which gives the element, tool, panel and notice stories a docs tab and
- * renders the guide pages in `stories/guides`. Run it with
- * `pnpm run storybook`.
+ * renders the guide pages in `stories/guides`.
  */
 const config: StorybookConfig = {
   framework: "@storybook/web-components-vite",
@@ -25,12 +25,18 @@ const config: StorybookConfig = {
   // The server sorts the index with this, not the preview's `storySort`. The
   // landing page comes first, so the bare address, which opens the first story
   // of the index, shows it; the parts follow in reading order and `*` is the
-  // rest. The guides come right after the introduction.
+  // rest. The guides come right after the introduction, with the designer start page first.
   storySorts: [
     {
       order: [
         "Introduction",
         "Guides",
+        [
+          "For designers",
+          "Reviewing a component",
+          "Using the tokens",
+          "The accessibility checklist",
+        ],
         "Foundations",
         "Map element",
         "Tools",

@@ -14,19 +14,27 @@ export const HEADLINE = "MapCairn workbench";
 /** The brand tagline. */
 export const TAGLINE = "Mark the way.";
 
-/** One plain sentence on what the workbench is. */
+/** Two plain sentences on what the workbench is for. */
 export const SUMMARY =
-  "Every part of the map interface, in every state, in light and dark, at the sizes people use.";
+  "This workbench draws every part of the MapCairn map interface in every state, so you can review it in light and dark, in English and Afrikaans, and at the sizes people use. It needs no network and no map engine.";
 
 /** A link into the workbench: the first story of one part, and what it shows. */
 export interface StartLink {
   readonly label: string;
   readonly id: string;
   readonly note: string;
+  /** `docs` for a guide page, which has no story; a story otherwise. */
+  readonly view?: "docs";
 }
 
 /** Where to start, one link for each part of the sidebar. */
 export const START_LINKS: readonly StartLink[] = [
+  {
+    label: "For designers",
+    id: "guides-for-designers--docs",
+    view: "docs",
+    note: "What to open first, how to review a component and where the design tokens file is.",
+  },
   {
     label: "Foundations",
     id: "foundations--colour",
@@ -56,6 +64,11 @@ export const START_LINKS: readonly StartLink[] = [
     label: "Primitives",
     id: "primitives--icon-button",
     note: "Each small control in every state it has.",
+  },
+  {
+    label: "Brand",
+    id: "brand--logo",
+    note: "The logo files at every size, and the logo and mascot directions that were explored.",
   },
 ] as const;
 
@@ -94,16 +107,18 @@ export const GUIDE_LINKS = [
 
 /**
  * The address of a story, relative to the workbench root, so it works on the
- * hosted site and from a local server. Choices for the toolbars go in the
- * `globals` query, as Storybook writes them.
+ * hosted site and from a server on your own machine. Choices for the toolbars go in the
+ * `globals` query, as Storybook writes them. A guide page opens with the
+ * `docs` view.
  */
 export function storyHref(
   id: string,
   globals: Readonly<Record<string, string>> = {},
+  view: "story" | "docs" = "story",
 ): string {
   const choices = Object.entries(globals).map(
     ([key, value]) => `${key}:${value}`,
   );
   const suffix = choices.length > 0 ? `&globals=${choices.join(";")}` : "";
-  return `./?path=/story/${id}${suffix}`;
+  return `./?path=/${view}/${id}${suffix}`;
 }

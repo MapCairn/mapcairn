@@ -267,7 +267,7 @@ export function decidedPage(): HTMLElement {
   const [mark, lockups, mono] = DECIDED_HEADINGS;
   return page(
     "Brand: the cairn",
-    `The mark is a cairn of four stones in a calm taper, with a thin stone that overhangs the one under it. At 16 and 32 pixels it uses a small cut of three heavier stones. ${DECISION} The files are in docs/brand.`,
+    `This page shows the MapCairn logo files at every size and on every surface. The mark is a cairn of four stones in a calm taper, with a thin stone that overhangs the one under it. At 16 and 32 pixels it uses a small cut of three heavier stones. ${DECISION} The files are in docs/brand, and the rules for using them are on the Brand page of the documentation site.`,
     section(
       mark,
       cellList(
@@ -331,7 +331,7 @@ export function decidedPage(): HTMLElement {
 export function logoPage(): HTMLElement {
   return page(
     "Brand history: logo directions",
-    `Three refinements of the cairn that were explored, each shown from 16 to 256 pixels on light, dark and busy map-like surfaces, in one colour and beside the name. ${DECISION}`,
+    `This page keeps the three logo directions explored before the mark was chosen. Each is shown from 16 to 256 pixels on light, dark and busy map-like surfaces, in one colour and beside the name. ${DECISION}`,
     referenceSection(),
     directionSection("a", DIRECTION_NOTES.a.name),
     directionSection("b", DIRECTION_NOTES.b.name),
@@ -356,7 +356,7 @@ export function mascotPage(): HTMLElement {
   const { stoneling } = MASCOT_ART;
   return page(
     "Brand history: mascot concepts",
-    `Three mascot concepts built from the cairn that were explored, each with no text in the artwork and drawn from a few flat shapes. Nothing here is used by the product. ${DECISION}`,
+    `This page keeps the three mascot concepts explored from the cairn, each drawn from a few flat shapes with no text in the artwork. The product uses none of them. ${DECISION}`,
     section(
       MASCOT_NOTES.stoneling.name,
       noteFor(MASCOT_NOTES.stoneling),
