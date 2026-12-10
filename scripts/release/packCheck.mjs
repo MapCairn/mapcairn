@@ -464,8 +464,9 @@ function sourceMapProblems({
 
 /**
  * What is wrong with the files under `dist`, beyond their names: a script
- * needs a readable source map that names files in `src` (an entry point and
- * rolldown's helper module are the two exceptions), a map needs its script,
+ * needs a readable source map that names files in `src` (an entry point,
+ * rolldown's helper module and an inlined package's module are the
+ * exceptions), a map needs its script,
  * and a declaration or stylesheet must be one an export names. A file
  * a build did not make, such as a stray `dist/secret.js`, has none of these.
  *
