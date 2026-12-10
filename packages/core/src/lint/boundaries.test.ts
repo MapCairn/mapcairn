@@ -13,6 +13,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { linkWorkspaceModules } from "../../../../scripts/workspaceModules.mjs";
 
 const REPO = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -233,11 +234,9 @@ describe("dependency-cruiser boundaries", () => {
   beforeAll(() => {
     root = mkdtempSync(path.join(tmpdir(), "mapcairn-depcruise-"));
     writeTree(root, files);
-    symlinkSync(
-      path.join(REPO, "node_modules"),
-      path.join(root, "node_modules"),
-      "junction",
-    );
+    // The fixtures import packages that different workspaces install. The
+    // workspace's own packages are linked below, one consumer at a time.
+    linkWorkspaceModules(REPO, root, (name) => !name.startsWith("@mapcairn/"));
     // The example finds the fixture's map package by name, through a link
     // like the one an npm workspace makes.
     mkdirSync(path.join(root, "examples/demo/node_modules/@mapcairn"), {

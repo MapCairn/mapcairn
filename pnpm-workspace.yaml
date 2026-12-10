@@ -8,11 +8,6 @@ packages:
 # the packages' exact-version ranges on each other expect.
 linkWorkspacePackages: true
 
-# The repository's scripts and tool configs import tools that no manifest names,
-# as npm's flat `node_modules` allowed, so every package is also linked at the
-# top of `node_modules`.
-shamefullyHoist: true
-
 # No minimum release age: pnpm's default delay of one day is switched off.
 minimumReleaseAge: 0
 

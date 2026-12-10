@@ -11,6 +11,7 @@ import {
   symlinkSync,
   writeFileSync,
 } from "node:fs";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -36,7 +37,11 @@ const REPORT_SUFFIX = ".api.md";
 const TSDOC_CONFIG = {
   $schema:
     "https://developer.microsoft.com/json-schemas/tsdoc/v0/tsdoc.schema.json",
-  extends: ["@microsoft/api-extractor/extends/tsdoc-base.json"],
+  extends: [
+    createRequire(import.meta.url).resolve(
+      "@microsoft/api-extractor/extends/tsdoc-base.json",
+    ),
+  ],
   tagDefinitions: [{ tagName: "@since", syntaxKind: "block" }],
   supportForTags: { "@since": true },
 };
@@ -120,9 +125,10 @@ export async function generateReports(folder) {
       mkdirSync(path.dirname(copied), { recursive: true });
       copyFileSync(declaration, copied);
       // A star re-export of another package (the umbrella's) is resolved to
-      // list its names, so the scratch folder finds the workspace's packages.
+      // list its names, so the scratch folder finds what the package itself
+      // depends on.
       symlinkSync(
-        path.join(REPO, "node_modules"),
+        path.join(folder, "node_modules"),
         path.join(scratch, name, "node_modules"),
         "junction",
       );

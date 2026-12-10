@@ -6,11 +6,11 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
-  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { linkWorkspaceModules } from "../../../scripts/workspaceModules.mjs";
 
 /** The marker on a fence's info string that sends its code to the compiler. */
 export const CHECK_MARK = "check";
@@ -210,11 +210,11 @@ function findingsFrom(output: string, checked: readonly Snippet[]): string[] {
  * Compiles every block marked `check` as an app outside the repository would,
  * against the packages' built output, and returns one finding for each error
  * with its page and line (none when everything compiles). Each block is its
- * own module in a scratch folder whose `node_modules` is the repository's, so
- * `@mapcairn/sdk` resolves through its `exports` to `dist`. The folder has
- * no `vite/client` types of its own: a block that needs them brings the
- * `/// <reference types="vite/client" />` line, as a user's file does. The
- * folder links the repository's hoisted modules, so a block that imports a
+ * own module in a scratch folder whose `node_modules` links what the
+ * workspaces install, so `@mapcairn/sdk` resolves through its `exports` to
+ * `dist`. The folder has no `vite/client` types of its own: a block that
+ * needs them brings the `/// <reference types="vite/client" />` line, as a
+ * user's file does. The folder links every workspace's modules, so a block that imports a
  * package its page does not install still compiles; `installFindings` checks
  * the page's install line for that.
  * @param repo - Absolute path of the repository root.
@@ -230,11 +230,7 @@ export function typeCheckSnippets(
   }
   const scratch = mkdtempSync(join(tmpdir(), "mapcairn-docs-snippets-"));
   try {
-    symlinkSync(
-      join(repo, "node_modules"),
-      join(scratch, "node_modules"),
-      "junction",
-    );
+    linkWorkspaceModules(repo, scratch);
     const files = checked.map(({ code, language }, number) => {
       const file = `snippet-${number}.${language}`;
       // A trailing export makes a block with no import its own module.
