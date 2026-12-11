@@ -12,6 +12,7 @@ import {
   SHARE_IMAGE_URL,
   SHARE_IMAGE_WIDTH,
   SITE_ORIGIN,
+  STORYBOOK_URL,
 } from "./siteConfig";
 
 const HOST_PAGE_META = readFileSync(
@@ -34,6 +35,12 @@ describe("siteConfig", () => {
   it("names the documentation origin the reference site links to", () => {
     expect(HOST_SITE_CONFIG).toContain(
       `export const DOCS_URL = "${SITE_ORIGIN}/";`,
+    );
+  });
+
+  it("names the Storybook workbench's address, which the reference site's footer links too", () => {
+    expect(HOST_SITE_CONFIG).toContain(
+      `export const STORYBOOK_URL = "${STORYBOOK_URL}";`,
     );
   });
 
