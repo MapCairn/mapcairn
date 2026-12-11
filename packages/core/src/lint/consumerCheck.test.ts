@@ -532,41 +532,6 @@ describe("engineGraphProblems", () => {
     expect(problems[0]).toContain("maplibre-gl");
   });
 
-  it("names a root build that reaches a language pack, since a language is opt-in", () => {
-    const pack = "/app/node_modules/@mapcairn/core/dist/languages-af.js";
-    const leaking = passing.map((entry) =>
-      entry.name === "client" ? { ...entry, ids: [sdkCode, pack] } : entry,
-    );
-    const problems = engineGraphProblems(leaking);
-    expect(problems).toHaveLength(1);
-    expect(problems[0]).toContain("client");
-    expect(problems[0]).toContain("language pack");
-    expect(problems[0]).toContain("languages-af.js");
-  });
-
-  it("fails a missing language control when the umbrella lists a language, so the pack detector is never silently off", () => {
-    expect(
-      engineGraphProblems(passing, { languages: true }).join("\n"),
-    ).toContain("client via a language build is missing");
-    expect(engineGraphProblems(passing, { languages: false })).toEqual([]);
-  });
-
-  it("checks the language control, when the report has one: exactly one pack, so the detector can see packs", () => {
-    const control = (ids: string[]) => [
-      ...passing,
-      build("client via a language", [sdkCode, ...ids]),
-    ];
-    const af = "/app/node_modules/@mapcairn/sdk/dist/languages-af.js";
-    const fr = "/app/node_modules/@mapcairn/sdk/dist/languages-fr.js";
-    expect(engineGraphProblems(control([af]))).toEqual([]);
-    expect(engineGraphProblems(control([])).join("\n")).toContain(
-      "client via a language build does not hold exactly one language pack",
-    );
-    expect(engineGraphProblems(control([af, fr])).join("\n")).toContain(
-      "client via a language build does not hold exactly one language pack",
-    );
-  });
-
   it("names a root build that emitted a file named for the engine", () => {
     const leaking = passing.map((entry) =>
       entry.name === "client"

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
+import { existsSync, readdirSync } from "node:fs";
+import path from "node:path";
 
 /** The export condition that points this repository's build tools at source. */
 export const SOURCE_CONDITION = "@mapcairn/source";
@@ -50,6 +52,22 @@ export const SUBPATH_ONLY_PACKAGES = Object.freeze(["adapter-maplibre"]);
  * it with the release after that.
  */
 export const UNRELEASED_SDK_PACKAGES = Object.freeze([]);
+
+/**
+ * The workspace folders directly under `packages/`: each directory that holds
+ * a `package.json`. A `node_modules` folder, a cache folder or a stray file
+ * there is no workspace and is left out.
+ *
+ * @param {string} root The repository root.
+ * @returns {string[]} The folder names.
+ */
+export function workspaceFolders(root) {
+  const packages = path.join(root, "packages");
+  return readdirSync(packages, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && entry.name !== "node_modules")
+    .map((entry) => entry.name)
+    .filter((name) => existsSync(path.join(packages, name, "package.json")));
+}
 
 /** Every package that builds to `dist`, in build order: the release set, then the unreleased ones. */
 export const BUILT_SDK_PACKAGES = Object.freeze([
