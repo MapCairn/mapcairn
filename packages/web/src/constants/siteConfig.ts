@@ -34,6 +34,14 @@ export const PRIVACY_PATH = "/privacy";
  */
 export const DOCS_URL = "https://docs.mapcairn.com/";
 
+/**
+ * Where the Storybook workbench of the map element's interface is served, with
+ * a trailing slash. A third Worker answers it (`sites/storybook`) on its own
+ * hostname. The documentation site names the same address
+ * (`sites/docs/src/siteConfig.ts`).
+ */
+export const STORYBOOK_URL = "https://storybook.mapcairn.com/";
+
 /** The public repository that holds the site's source code, linked from Help. */
 export const SOURCE_REPOSITORY_URL = "https://github.com/MapCairn/mapcairn";
 

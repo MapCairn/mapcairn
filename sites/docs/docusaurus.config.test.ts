@@ -12,6 +12,7 @@ import {
   SHARE_IMAGE_URL,
   SHARE_IMAGE_WIDTH,
   SITE_ORIGIN,
+  STORYBOOK_URL,
 } from "./src/siteConfig";
 
 describe("docusaurus.config", () => {
@@ -43,6 +44,14 @@ describe("docusaurus.config", () => {
       `checked against <code>@mapcairn/sdk</code> ${SDK_VERSION}`,
     );
     expect(footer.copyright).not.toContain("%sdkVersion%");
+  });
+
+  it("links the Storybook workbench from the footer", () => {
+    const footer = config.themeConfig?.footer as {
+      links: { items: { label?: string; href?: string }[] }[];
+    };
+    const items = footer.links.flatMap((group) => group.items);
+    expect(items).toContainEqual({ label: "Storybook", href: STORYBOOK_URL });
   });
 
   it("gives every page the reference site's share image, with its size and alt text", () => {
