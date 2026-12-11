@@ -155,6 +155,24 @@ test.describe("data layers", () => {
     await expect(page.getByTestId("layer-retry-earthquakes")).toBeVisible();
   });
 
+  test("a refused sign-in says so and offers Try again", async ({
+    page,
+    mapPage,
+  }) => {
+    await page.route(/earthquake\.usgs\.gov/, (route) =>
+      route.fulfill({ status: 401, body: "" }),
+    );
+    await mapPage.goto("#layers=earthquakes");
+    await mapPage.openMapOptions();
+    await expect(page.getByTestId("layer-status-earthquakes")).toContainText(
+      "Could not load. Sign in again.",
+    );
+    await expect(page.getByTestId("layer-retry-earthquakes")).toBeVisible();
+    await expect
+      .poll(() => mapPage.announcements())
+      .toContainEqual(expect.stringContaining("access was refused"));
+  });
+
   test("shows an alert's affected area on request", async ({
     page,
     mapPage,

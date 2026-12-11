@@ -372,6 +372,13 @@ describe("PhotonSuggestionProvider", () => {
       expect((error as SearchError).message).toContain("503");
     });
 
+    it("has failed, not unauthorised, on a 403 that signing in would not fix", async () => {
+      const { scripted, provider } = setup();
+      scripted.answerWith(() => Promise.resolve(jsonResponse({}, 403)));
+      const error = await provider.suggest("a").catch((e: unknown) => e);
+      expect((error as SearchError).kind).toBe("failed");
+    });
+
     it("has failed when the body is not JSON", async () => {
       const { scripted, provider } = setup({ isOnline: () => false });
       scripted.answerWith(() =>

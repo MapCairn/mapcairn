@@ -413,6 +413,21 @@ test.describe("search", () => {
         .toContain("Too many searches. Wait a moment.");
     });
 
+    test("says a refused sign-in and offers Try again", async ({
+      page,
+      mapPage,
+    }) => {
+      await page.route(GEOCODER_SEARCH_PATTERN, (route) =>
+        route.fulfill({ status: 401, body: "" }),
+      );
+      await mapPage.goto();
+      await mapPage.search("Soweto");
+      await expect(mapPage.searchRetry).toBeVisible();
+      await expect
+        .poll(() => mapPage.announcements())
+        .toContain("Search was refused. Sign in again.");
+    });
+
     test("reports being offline when the network is down", async ({
       page,
       context,

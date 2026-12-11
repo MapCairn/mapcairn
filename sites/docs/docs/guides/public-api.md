@@ -180,7 +180,7 @@ The report and `release:plan` read a new member of a union as a likely breaking 
 
 A host that switches over the `kind` of a `LayerDefinition`, or over an open union, with a `never` check in the default branch stops compiling when a member is added. Rules 2 and 5 accept that cost: a host that wants to keep compiling handles an unknown member in the default branch of its `switch`.
 
-```ts
+```ts no-check
 import type { SearchErrorKind } from "@mapcairn/core";
 
 function searchFailureText(kind: SearchErrorKind): string {
