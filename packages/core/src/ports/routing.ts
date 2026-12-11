@@ -3,7 +3,11 @@
 import type { LatLng } from "./geometry";
 import type { DefinitionText } from "./messages";
 
-/** How the traveller moves, which decides the roads and the speed. */
+/**
+ * How the traveller moves, which decides the roads and the speed. More may be
+ * added in a minor release, so a provider rejects a mode it does not offer
+ * with `RoutingError` `unsupported`.
+ */
 export type TravelMode = "drive" | "walk" | "cycle";
 
 /**

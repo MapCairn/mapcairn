@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import {
   type AreaGeometry,
+  failureKindForStatus,
   type LatLng,
   PortAbortError,
   type ReachableAreaFeature,
@@ -50,9 +51,6 @@ const NO_ROUTE_TEXT = /no path|no suitable edges|unable to find|no route/i;
 const COSTING_TEXT = /costing/i;
 /** Valhalla codes 124 and 125: the costing model is missing or not offered. */
 const COSTING_CODES: ReadonlySet<number> = new Set([124, 125]);
-
-/** Statuses that mean the server is busy or limiting callers, so trying later may work. */
-const BUSY_STATUSES: ReadonlySet<number> = new Set([429, 503, 504]);
 
 /** Options for {@link ValhallaRoutingProvider}. */
 export interface ValhallaRoutingProviderOptions {
@@ -256,8 +254,9 @@ function toAreas(body: unknown, minutes: number): ReachableAreaResult {
 }
 
 /**
- * Sorts a failed response (a 4xx or any other status that is not OK) into a
- * {@link RoutingError}, using the `error_code` and `error` text of the JSON
+ * Sorts a failed response that `failureKindForStatus` calls `invalid` (a 4xx
+ * other than 401, 403 and 429, or a status that is neither a success nor an
+ * error) into a {@link RoutingError}, using the `error_code` and `error` text of the JSON
  * body Valhalla sends with a refusal.
  */
 function classifyRefusal(status: number, body: unknown): RoutingError {
@@ -269,15 +268,15 @@ function classifyRefusal(status: number, body: unknown): RoutingError {
     (typeof code === "number" && NO_ROUTE_CODES.has(code)) ||
     NO_ROUTE_TEXT.test(text)
   ) {
-    return new RoutingError("no-route", message);
+    return new RoutingError("no-route", message, { status });
   }
   if (
     (typeof code === "number" && COSTING_CODES.has(code)) ||
     COSTING_TEXT.test(text)
   ) {
-    return new RoutingError("unsupported", message);
+    return new RoutingError("unsupported", message, { status });
   }
-  return new RoutingError("invalid", message);
+  return new RoutingError("invalid", message, { status });
 }
 
 /**
@@ -307,17 +306,16 @@ function classifyRefusal(status: number, body: unknown): RoutingError {
  *
  *   Errors follow the port. A fetch that fails other than by abort is
  *   `network`, and an aborted signal is `aborted` at every stage (queued,
- *   during the fetch, or while the body is read). By HTTP status:
- *   - 429, 503 and 504 are `rate-limited`, because they mean the shared
- *     server is limiting or too busy and a later request may work.
- *   - Any other 5xx is `network`, a fault between the visitor and the server
- *     that is not about how often they ask.
- *   - A 4xx whose `error_code` is 170, 171, 442 or 443, or whose `error` text
- *     says "No path", "No suitable edges", "Unable to find" or "No route", is
- *     `no-route`.
- *   - A 4xx whose `error_code` is 124 or 125, or whose `error` text mentions
- *     the costing model, is `unsupported`.
- *   - Any other 4xx is `invalid`.
+ *   during the fetch, or while the body is read). An error status carries
+ *   its `status`, and is sorted by HTTP status:
+ *   - 401 and 403 are `unauthorised`, 429 is `rate-limited` and a 5xx is
+ *     `server`, as `failureKindForStatus` says.
+ *   - Another 4xx whose `error_code` is 170, 171, 442 or 443, or whose
+ *     `error` text says "No path", "No suitable edges", "Unable to find" or
+ *     "No route", is `no-route`.
+ *   - Another 4xx whose `error_code` is 124 or 125, or whose `error` text
+ *     mentions the costing model, is `unsupported`.
+ *   - Any other status is `invalid`.
  *
  *   A 200 whose body is not the documented shape, or is larger than
  *   `maxResponseBytes`, is `invalid`, and an
@@ -454,18 +452,15 @@ export class ValhallaRoutingProvider implements RoutingProvider {
     signal: AbortSignal | undefined,
   ): Promise<RoutingError> {
     const { status } = response;
-    if (BUSY_STATUSES.has(status)) {
+    const kind = failureKindForStatus(status);
+    if (kind !== "invalid") {
       return new RoutingError(
-        "rate-limited",
-        `The routing service is busy: HTTP ${status}.`,
+        kind,
+        `The routing service answered HTTP ${status}.`,
+        { status },
       );
     }
-    if (status >= 500 || status < 400) {
-      return new RoutingError(
-        "network",
-        `The routing service failed: HTTP ${status}.`,
-      );
-    }
+    // Valhalla explains a request it cannot answer in the body.
     let body: unknown;
     try {
       body = await readJsonWithin(response, this.#maxResponseBytes);

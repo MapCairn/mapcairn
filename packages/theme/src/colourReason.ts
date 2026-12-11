@@ -14,6 +14,8 @@ export type ThemeColours = Record<ThemeColourRole, string>;
 /**
  * Why a proposed colour could not be checked. `unparseable` means it is not a
  * string, or not hex, `rgb()`/`rgba()` or `oklch()`: the only syntaxes read.
+ * More reasons may be added in a minor release, so a reader treats one it
+ * does not know as a colour that could not be checked.
  */
 export type InvalidColourReason =
   | "unknown-role"

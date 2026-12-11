@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import {
   type Bounds,
+  failureKindForStatus,
   type LatLng,
   PortAbortError,
   SearchError,
@@ -54,13 +55,8 @@ export interface PlaceProviderOptions {
   /** The service address. Defaults to {@link PLACES_ENDPOINT}. */
   readonly endpoint?: string;
   /**
-   * Whether the browser believes it is online, which tells "offline" from
-   * "failed" after a network error. Defaults to `navigator.onLine`.
-   */
-  readonly isOnline?: () => boolean;
-  /**
    * The most bytes of an answer that are read before the request fails as
-   * `"failed"`. Defaults to 64 KiB, far more than a short list of places.
+   * `"invalid"`. Defaults to 64 KiB, far more than a short list of places.
    */
   readonly maxResponseBytes?: number;
 }
@@ -78,7 +74,7 @@ async function readJsonWithin(
 ): Promise<unknown> {
   const reader = response.body?.getReader();
   if (!reader) {
-    throw new SearchError("failed", "The answer has no body.");
+    throw new SearchError("invalid", "The answer has no body.");
   }
   const decoder = new TextDecoder();
   let text = "";
@@ -88,16 +84,12 @@ async function readJsonWithin(
     received += chunk.value.byteLength;
     if (received > maxBytes) {
       await reader.cancel();
-      throw new SearchError("failed", "The answer is too large.");
+      throw new SearchError("invalid", "The answer is too large.");
     }
     text += decoder.decode(chunk.value, { stream: true });
     chunk = await reader.read();
   }
   return JSON.parse(text + decoder.decode());
-}
-
-function browserIsOnline(): boolean {
-  return typeof navigator === "undefined" || navigator.onLine !== false;
 }
 
 function isAbortError(error: unknown): boolean {
@@ -157,7 +149,7 @@ function toSearchResult(raw: unknown): SearchResult | null {
 function toSearchResults(body: unknown): readonly SearchResult[] {
   const results = (body as { results?: unknown } | null)?.results;
   if (!Array.isArray(results)) {
-    throw new SearchError("failed");
+    throw new SearchError("invalid");
   }
   return results
     .map(toSearchResult)
@@ -166,9 +158,10 @@ function toSearchResults(body: unknown): readonly SearchResult[] {
 
 /**
  * Requests one path of the service and returns its parsed JSON. Turns every
- * failure into the port's errors: a cancelled signal is a `PortAbortError`, a
- * network failure is `offline` or `failed`, HTTP 429 is `rate-limited`, and
- * any other bad status or an unreadable body is `failed`.
+ * failure into the port's errors: a cancelled signal is a `PortAbortError`,
+ * no answer is `network`, an error status is the kind `failureKindForStatus`
+ * gives, and an unreadable body is `invalid`. Whether the device is offline
+ * is the map's to say, not the provider's.
  */
 async function getJson(
   options: PlaceProviderOptions,
@@ -188,14 +181,14 @@ async function getJson(
     if (signal?.aborted || isAbortError(error)) {
       throw new PortAbortError();
     }
-    const online = options.isOnline ?? browserIsOnline;
-    throw new SearchError(online() ? "failed" : "offline");
-  }
-  if (response.status === 429) {
-    throw new SearchError("rate-limited");
+    throw new SearchError("network");
   }
   if (!response.ok) {
-    throw new SearchError("failed", `Search failed: HTTP ${response.status}.`);
+    throw new SearchError(
+      failureKindForStatus(response.status),
+      `Search failed: HTTP ${response.status}.`,
+      { status: response.status },
+    );
   }
   try {
     return await readJsonWithin(
@@ -206,7 +199,7 @@ async function getJson(
     if (signal?.aborted || isAbortError(error)) {
       throw new PortAbortError();
     }
-    throw error instanceof SearchError ? error : new SearchError("failed");
+    throw error instanceof SearchError ? error : new SearchError("invalid");
   }
 }
 
@@ -270,7 +263,7 @@ export class PlaceSearchProvider implements SearchProvider {
       options.signal,
     );
     if (typeof body !== "object" || body === null || !("result" in body)) {
-      throw new SearchError("failed");
+      throw new SearchError("invalid");
     }
     return toSearchResult(body.result);
   }

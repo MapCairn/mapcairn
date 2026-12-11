@@ -85,7 +85,9 @@ export const MAX_IMPORT_POINTS = 10_000;
 
 /**
  * Why a whole file was refused. `drawing-full` is the caller's, when the
- * shapes would take the drawing past `MAX_DRAWING_SHAPES`.
+ * shapes would take the drawing past `MAX_DRAWING_SHAPES`. More may be added
+ * in a minor release, so a reader treats a refusal it does not know as a file
+ * that could not be read.
  */
 export type ShapeImportRefusal =
   | "drawing-full"
@@ -100,7 +102,9 @@ export type ShapeImportRefusal =
   | "too-many-points";
 
 /**
- * Why one shape in a file was skipped while the rest were imported.
+ * Why one shape in a file was skipped while the rest were imported. More may
+ * be added in a minor release, so a reader counts a reason it does not know
+ * as a skipped shape.
  */
 export type ShapeImportSkip =
   | DrawIssue

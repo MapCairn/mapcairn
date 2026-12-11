@@ -5,6 +5,7 @@ import {
   type IdentifyTarget,
   identifyUrl,
   type LayerDefinition,
+  type RequestFailureKind,
   SAMPLE_ALERT_LAYER,
   SAMPLE_FEED_LAYER,
   SAMPLE_IDENTIFY_LAYER,
@@ -160,12 +161,22 @@ const contractLine = {
 };
 
 /** What a failing `fetch` does for each kind of failure the contract asks for. */
-const failure = (kind: "network" | "invalid"): Reply =>
-  kind === "network"
-    ? async () => {
+const failure = (kind: RequestFailureKind): Reply => {
+  switch (kind) {
+    case "network":
+      return async () => {
         throw new TypeError("Failed to fetch");
-      }
-    : async () => new Response("<html>not json</html>");
+      };
+    case "invalid":
+      return async () => new Response("<html>not json</html>");
+    case "unauthorised":
+      return async () => new Response("sign in", { status: 401 });
+    case "rate-limited":
+      return async () => new Response("slow down", { status: 429 });
+    case "server":
+      return async () => new Response("broken", { status: 500 });
+  }
+};
 
 /** The limit the contract subject lowers its source to, so an oversize answer stays small. */
 const CONTRACT_LIMIT_BYTES = 2048;
@@ -289,7 +300,7 @@ describe("FetchLayerSource", () => {
         now,
         area: { west: 177, south: -19, east: 183, north: -15 },
       }),
-    ).rejects.toMatchObject({ kind: "network" });
+    ).rejects.toMatchObject({ kind: "server", status: 500 });
   });
 
   it("stops the other request when one side of the antimeridian fails, and shows no partial result", async () => {
@@ -308,7 +319,7 @@ describe("FetchLayerSource", () => {
         now,
         area: { west: 177, south: -19, east: 183, north: -15 },
       }),
-    ).rejects.toMatchObject({ kind: "network" });
+    ).rejects.toMatchObject({ kind: "server", status: 500 });
     expect(net.inits[1]?.signal?.aborted).toBe(true);
   });
 
@@ -333,13 +344,19 @@ describe("FetchLayerSource", () => {
     ]);
   });
 
-  it("treats an error status as a network failure", async () => {
+  it.each([
+    [401, "unauthorised"],
+    [403, "unauthorised"],
+    [404, "invalid"],
+    [429, "rate-limited"],
+    [500, "server"],
+  ] as const)("treats a %d as %s, with its status", async (status, kind) => {
     const net = scriptedFetch();
-    net.replyWith(async () => new Response("gone", { status: 404 }));
+    net.replyWith(async () => new Response("gone", { status }));
     const source = new FetchLayerSource({ fetch: net.fetch });
     await expect(
       source.load({ definition: SAMPLE_FEED_LAYER, controls: {}, now }),
-    ).rejects.toMatchObject({ kind: "network" });
+    ).rejects.toMatchObject({ kind, status });
   });
 
   it("applies the definition's filter", async () => {
@@ -537,16 +554,19 @@ describe("FetchLayerSource identify", () => {
     });
   });
 
-  it.each([401, 403, 404, 500])(
-    "treats a %i answer as a network failure",
-    async (status) => {
-      const net = scriptedFetch();
-      net.replyWith(async () => new Response("no", { status }));
-      await expect(
-        ask(new FetchLayerSource({ fetch: net.fetch })),
-      ).rejects.toMatchObject({ kind: "network" });
-    },
-  );
+  it.each([
+    [401, "unauthorised"],
+    [403, "unauthorised"],
+    [404, "invalid"],
+    [429, "rate-limited"],
+    [500, "server"],
+  ] as const)("treats a %i answer as %s", async (status, kind) => {
+    const net = scriptedFetch();
+    net.replyWith(async () => new Response("no", { status }));
+    await expect(
+      ask(new FetchLayerSource({ fetch: net.fetch })),
+    ).rejects.toMatchObject({ kind, status });
+  });
 
   it("refuses an identify URL that is not https, without asking", async () => {
     const net = scriptedFetch();

@@ -7,6 +7,7 @@ import {
   type SearchErrorKind,
 } from "../ports/errors";
 import type { SearchProvider, SearchResult } from "../ports/search";
+import { expectServiceError } from "./serviceErrorExpectation";
 
 /**
  * How the search contract scripts a provider. A real adapter implements these
@@ -53,10 +54,14 @@ const OTHER_PLACE: SearchResult = {
   bounds: { south: -33.94, west: 18.38, north: -33.93, east: 18.4 },
 };
 
+// Written out, not read from REQUEST_FAILURE_KINDS: a suite must not start
+// requiring a kind added in a minor release.
 const ERROR_KINDS: readonly SearchErrorKind[] = [
-  "offline",
+  "network",
+  "unauthorised",
   "rate-limited",
-  "failed",
+  "server",
+  "invalid",
 ];
 
 /**
@@ -119,27 +124,24 @@ export function runSearchProviderContract(
         const error = await provider
           .search("mountain")
           .catch((e: unknown) => e);
-        expect(error).toBeInstanceOf(SearchError);
-        expect((error as SearchError).kind).toBe(kind);
+        expectServiceError(error, SearchError, kind);
       });
     }
 
-    it("refuses a search answer larger than the provider's limit as failed", async () => {
+    it("refuses a search answer larger than the provider's limit as invalid", async () => {
       const { provider, controls } = create();
       controls.respondWithOversizeAnswer();
       const error = await provider.search("mountain").catch((e: unknown) => e);
-      expect(error).toBeInstanceOf(SearchError);
-      expect((error as SearchError).kind).toBe("failed");
+      expectServiceError(error, SearchError, "invalid");
     });
 
-    it("refuses a reverse answer larger than the provider's limit as failed", async () => {
+    it("refuses a reverse answer larger than the provider's limit as invalid", async () => {
       const { provider, controls } = create();
       controls.respondWithOversizeAnswer();
       const error = await provider
         .reverse(PLACE.centre)
         .catch((e: unknown) => e);
-      expect(error).toBeInstanceOf(SearchError);
-      expect((error as SearchError).kind).toBe("failed");
+      expectServiceError(error, SearchError, "invalid");
     });
 
     it("rejects with PortAbortError when the signal is already aborted", async () => {
@@ -185,8 +187,7 @@ export function runSearchProviderContract(
         const error = await provider
           .reverse(PLACE.centre)
           .catch((e: unknown) => e);
-        expect(error).toBeInstanceOf(SearchError);
-        expect((error as SearchError).kind).toBe(kind);
+        expectServiceError(error, SearchError, kind);
       });
     }
 

@@ -148,8 +148,8 @@ describe("createServices", () => {
     );
   });
 
-  describe("the online signal", () => {
-    it("is the one source for search and suggestions, whichever preferences are in use", async () => {
+  describe("a dropped connection", () => {
+    it("is a network failure for search and suggestions, whatever the online preference says", async () => {
       vi.spyOn(globalThis, "fetch").mockRejectedValue(new TypeError("boom"));
       const preferences = new FakeDevicePreferences({ online: false });
       const { search, suggestions } = createServices({
@@ -160,9 +160,9 @@ describe("createServices", () => {
           await search.search("x").catch((e: unknown) => e),
           await suggestions?.suggest("x").catch((e: unknown) => e),
         ].map((error) => (error as { kind: string }).kind);
-      expect(await kinds()).toEqual(["offline", "offline"]);
+      expect(await kinds()).toEqual(["network", "network"]);
       preferences.set({ online: true });
-      expect(await kinds()).toEqual(["failed", "failed"]);
+      expect(await kinds()).toEqual(["network", "network"]);
     });
   });
 

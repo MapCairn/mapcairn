@@ -250,12 +250,21 @@ function errorText(
   online: boolean,
   { t }: MessageCatalogue,
 ): string {
-  if (status.error === "invalid") {
-    return t("layers.status.loadFailedInvalid", {});
+  switch (status.error) {
+    case "network":
+      return status.offline === true && !online
+        ? t("layers.status.loadFailedOffline", {})
+        : t("layers.status.loadFailedNetwork", {});
+    case "unauthorised":
+      return t("layers.status.loadFailedUnauthorised", {});
+    case "rate-limited":
+      return t("layers.status.loadFailedRateLimited", {});
+    case "server":
+      return t("layers.status.loadFailedServer", {});
+    default:
+      // `invalid`, and a kind added in a later release, as the port says.
+      return t("layers.status.loadFailedInvalid", {});
   }
-  return status.offline === true && !online
-    ? t("layers.status.loadFailedOffline", {})
-    : t("layers.status.loadFailedNetwork", {});
 }
 
 /** The plain words of the status line for a layer that is on, or null when it says none. */

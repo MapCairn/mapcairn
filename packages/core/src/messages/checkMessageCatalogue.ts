@@ -28,6 +28,9 @@ import { parsePluralForms, pluralFormsOf } from "./pluralForms";
  *   for a key English does not have, or for which neither value has forms.
  * - `conflictingOptions`: a key in both `pluralKeys` and `notPlural`. It is
  *   then read as if it were in neither.
+ *
+ * More kinds may be added in a minor release, so a reader handles a kind it
+ * does not know as a problem to report.
  */
 export type MessageCatalogueProblemKind =
   | "missing"

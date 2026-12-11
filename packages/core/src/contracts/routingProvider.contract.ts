@@ -9,6 +9,7 @@ import type {
   RoutingProvider,
   TravelMode,
 } from "../ports/routing";
+import { expectServiceError } from "./serviceErrorExpectation";
 
 /** The failures a provider can be scripted to report. The others need no script. */
 export type ScriptedRoutingFailure = Exclude<
@@ -103,11 +104,15 @@ const AREA: ReachableAreaResult = {
 
 const MODES: readonly TravelMode[] = ["drive", "walk", "cycle"];
 
+// Written out, not read from REQUEST_FAILURE_KINDS: a suite must not start
+// requiring a kind added in a minor release.
 const SCRIPTED_FAILURES: readonly ScriptedRoutingFailure[] = [
   "network",
   "no-route",
   "rate-limited",
   "unsupported",
+  "unauthorised",
+  "server",
 ];
 
 const NOT_ON_THE_GLOBE: readonly LatLng[] = [
@@ -126,7 +131,9 @@ async function failureKind(promise: Promise<unknown>): Promise<string> {
     (reason: unknown) => reason,
   );
   expect(error).toBeInstanceOf(RoutingError);
-  return (error as RoutingError).kind;
+  const { kind } = error as RoutingError;
+  expectServiceError(error, RoutingError, kind);
+  return kind;
 }
 
 /**

@@ -140,6 +140,8 @@ export class DirectionsPanelElement extends PrivateElement {
   declare reducedMotion: boolean;
   /** The provider of the place search. */
   declare searchProvider: SearchProvider;
+  /** Whether the device says it is online, which words a place search that got no answer. */
+  online: boolean | undefined = undefined;
   /** The catalogue the place search words each place with. */
   declare messages: MessageCatalogue;
   /** Speaks the place search's outcomes. */
@@ -337,6 +339,7 @@ export class DirectionsPanelElement extends PrivateElement {
     search.content = words;
     search.full = this.stopsWords.full;
     search.searchProvider = this.searchProvider;
+    search.online = this.online;
     search.messages = this.messages;
     search.announce = this.announce;
     search.getBias = () => this.getBias?.();

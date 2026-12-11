@@ -58,6 +58,8 @@ export interface SearchPillProps {
   readonly announce: Announce;
   /** Looks places up when the person submits. */
   readonly searchProvider: SearchProvider;
+  /** Whether the device says it is online, which words a search that got no answer. */
+  readonly online?: boolean;
   /**
    * Suggests places as the person types. Without it the pill keeps
    * submit-only search.

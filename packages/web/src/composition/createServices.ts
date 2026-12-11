@@ -59,15 +59,12 @@ function definedEntries(
  *   Precedence, lowest first: real adapters, the test seam, `options.overrides`.
  */
 export function createServices(options: CreateServicesOptions = {}): Services {
-  // Read from the services in use, so a replaced `preferences` and the
-  // searches that name "offline" can never disagree.
-  const isOnline = () => services.preferences.get().online !== false;
   const real: Services = {
     // The adapter loads MapLibre lazily, so building one costs nothing
     // until it mounts.
     createMapAdapter: () => createMapLibreMapAdapter({ loadWorkerUrl }),
-    search: new NominatimSearchProvider({ isOnline }),
-    suggestions: new PhotonSuggestionProvider({ isOnline }),
+    search: new NominatimSearchProvider(),
+    suggestions: new PhotonSuggestionProvider(),
     location: new BrowserLocationProvider(),
     settings: new LocalStorageSettingsStore(),
     clipboard: new BrowserClipboard(),

@@ -499,7 +499,7 @@ describe("createSuggestionsSession", () => {
       const { session, ask, fake } = setup({}, services);
       ask("cape");
       await advance(SUGGEST_DEBOUNCE_MS);
-      fake.failWith("failed");
+      fake.failWith("invalid");
       ask("cape t");
       await advance(SUGGEST_DEBOUNCE_MS);
       expect(session.getSnapshot().suggestions).toEqual([]);
@@ -507,7 +507,7 @@ describe("createSuggestionsSession", () => {
 
     it("stays silent for a failure or two", async () => {
       const { ask, fake, spoken } = setup();
-      fake.failWith("failed");
+      fake.failWith("invalid");
       await typeAndFail(ask, SUGGEST_FAILURE_LIMIT - 1);
       expect(fake.suggestCalls).toHaveLength(SUGGEST_FAILURE_LIMIT - 1);
       expect(spoken).toEqual([]);
@@ -515,7 +515,7 @@ describe("createSuggestionsSession", () => {
 
     it("stops asking after repeated failures, and says so once, politely", async () => {
       const { ask, fake, spoken } = setup();
-      fake.failWith("failed");
+      fake.failWith("invalid");
       await typeAndFail(ask, SUGGEST_FAILURE_LIMIT);
       expect(spoken).toEqual([{ text: UNAVAILABLE, priority: "polite" }]);
       await typeAndFail(ask, 3, "during");
@@ -528,7 +528,7 @@ describe("createSuggestionsSession", () => {
 
     it("does not ask a moment before the cooldown ends", async () => {
       const { ask, fake } = setup();
-      fake.failWith("failed");
+      fake.failWith("invalid");
       await typeAndFail(ask, SUGGEST_FAILURE_LIMIT);
       fake.clearFailure();
       await advance(SUGGEST_COOLDOWN_MS - SUGGEST_DEBOUNCE_MS - 1);
@@ -539,7 +539,7 @@ describe("createSuggestionsSession", () => {
 
     it("asks again at the moment the cooldown ends", async () => {
       const { ask, fake } = setup();
-      fake.failWith("failed");
+      fake.failWith("invalid");
       await typeAndFail(ask, SUGGEST_FAILURE_LIMIT);
       fake.clearFailure();
       await advance(SUGGEST_COOLDOWN_MS - SUGGEST_DEBOUNCE_MS);
@@ -550,7 +550,7 @@ describe("createSuggestionsSession", () => {
 
     it("shows what comes back after the cooldown", async () => {
       const { session, ask, fake } = setup();
-      fake.failWith("failed");
+      fake.failWith("invalid");
       await typeAndFail(ask, SUGGEST_FAILURE_LIMIT);
       fake.clearFailure();
       fake.setDefaultResults([CAPE_TOWN]);
@@ -563,7 +563,7 @@ describe("createSuggestionsSession", () => {
       const services = createFakeServices();
       services.fakes.suggestions.setDefaultResults([CAPE_TOWN]);
       const { session, ask, fake } = setup({}, services);
-      fake.failWith("failed");
+      fake.failWith("invalid");
       await typeAndFail(ask, SUGGEST_FAILURE_LIMIT);
       fake.clearFailure();
       await advance(SUGGEST_COOLDOWN_MS);
@@ -578,12 +578,12 @@ describe("createSuggestionsSession", () => {
 
     it("says so again if it fails again after a request has worked", async () => {
       const { ask, fake, spoken } = setup();
-      fake.failWith("failed");
+      fake.failWith("invalid");
       await typeAndFail(ask, SUGGEST_FAILURE_LIMIT);
       fake.clearFailure();
       await advance(SUGGEST_COOLDOWN_MS);
       await typeAndFail(ask, 1, "works");
-      fake.failWith("failed");
+      fake.failWith("invalid");
       await typeAndFail(ask, SUGGEST_FAILURE_LIMIT, "later");
       expect(spoken.filter((said) => said.text === UNAVAILABLE)).toHaveLength(
         2,
@@ -617,7 +617,7 @@ describe("createSuggestionsSession", () => {
 
     it("does not pause for one non-rate-limit search error", async () => {
       const failing: SuggestionProvider = {
-        suggest: () => Promise.reject(new SearchError("offline")),
+        suggest: () => Promise.reject(new SearchError("network")),
       };
       const { session, spoken } = setup();
       session.update({ query: "cape", enabled: true, provider: failing });
@@ -627,11 +627,11 @@ describe("createSuggestionsSession", () => {
 
     it("counts only failures that follow one another", async () => {
       const { ask, fake, spoken } = setup();
-      fake.failWith("failed");
+      fake.failWith("invalid");
       await typeAndFail(ask, SUGGEST_FAILURE_LIMIT - 1);
       fake.clearFailure();
       await typeAndFail(ask, 1, "works");
-      fake.failWith("failed");
+      fake.failWith("invalid");
       await typeAndFail(ask, SUGGEST_FAILURE_LIMIT - 1, "fails");
       expect(fake.suggestCalls).toHaveLength(
         2 * (SUGGEST_FAILURE_LIMIT - 1) + 1,
@@ -672,7 +672,7 @@ describe("createSuggestionsSession", () => {
         });
         await advance(SUGGEST_DEBOUNCE_MS);
         session.update({ query: "ca", enabled: true, provider: slow });
-        reject(new SearchError("failed"));
+        reject(new SearchError("invalid"));
         await advance(0);
       }
       ask("cape");

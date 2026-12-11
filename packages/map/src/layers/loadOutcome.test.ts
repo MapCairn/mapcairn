@@ -68,6 +68,42 @@ describe("outcomeOfFeatures", () => {
   });
 });
 
+describe("outcomeOfFeatures given a load result", () => {
+  it("reads a result with no truncated flag as not capped", () => {
+    const { result } = outcomeOfFeatures(
+      SAMPLE_QUERY_LAYER,
+      { features: points(2) },
+      NOW,
+    );
+    expect(result.status).toEqual({ kind: "ready", count: 2, updatedAt: NOW });
+  });
+
+  it("says a query layer is capped when the source says more exist, with no extra feature", () => {
+    const { result, spoken } = outcomeOfFeatures(
+      SAMPLE_QUERY_LAYER,
+      { features: points(3), truncated: true },
+      NOW,
+    );
+    expect(result.status).toEqual({
+      kind: "ready",
+      count: 3,
+      updatedAt: NOW,
+      capped: true,
+    });
+    expect(result.features).toEqual(points(3));
+    expect(spoken.state).toBe("capped");
+  });
+
+  it("ignores truncated for a layer that is not a query layer", () => {
+    const { result } = outcomeOfFeatures(
+      SAMPLE_FEED_LAYER,
+      { features: points(2), truncated: true },
+      NOW,
+    );
+    expect(result.status).toEqual({ kind: "ready", count: 2, updatedAt: NOW });
+  });
+});
+
 describe("outcomeOfFailure", () => {
   it("is nothing for an aborted load", () => {
     expect(
@@ -128,6 +164,29 @@ describe("outcomeOfFailure", () => {
     });
   });
 
+  it("says a refused credential is that, assertively, even offline", () => {
+    expect(
+      inEnglish(
+        outcomeOfFailure(
+          SAMPLE_FEED_LAYER,
+          new LayerError("unauthorised"),
+          NOW,
+          true,
+        ),
+      ),
+    ).toEqual({
+      result: {
+        status: { kind: "error", error: "unauthorised" },
+        features: [],
+      },
+      spoken: {
+        state: "error",
+        message: "Sample points could not load: access was refused.",
+        priority: "assertive",
+      },
+    });
+  });
+
   it("keeps the wording for a response that was wrong, even offline", () => {
     expect(
       outcomeOfFailure(SAMPLE_FEED_LAYER, new LayerError("invalid"), NOW, true)
@@ -135,11 +194,11 @@ describe("outcomeOfFailure", () => {
     ).toEqual({ kind: "error", error: "invalid" });
   });
 
-  it("counts anything unexpected as an invalid response", () => {
+  it("counts an error that is not a layer error as no answer", () => {
     expect(
-      outcomeOfFailure(SAMPLE_FEED_LAYER, new Error("boom"), NOW)?.result
+      outcomeOfFailure(SAMPLE_FEED_LAYER, new TypeError("boom"), NOW)?.result
         .status,
-    ).toEqual({ kind: "error", error: "invalid" });
+    ).toEqual({ kind: "error", error: "network" });
   });
 });
 

@@ -71,7 +71,7 @@ The interface gives each new kind its own words, one announcement through `LiveR
 ### Ids and the load result
 
 - **Stable ids.** `LayerFeature.id` is the string of the provider's `fields.id` value, unchanged across loads and the same in a `FeatureRef` a server keeps, when that value is unique in the provider's answers. The ids the SDK makes take a form no provider id can: a feature with no usable id (`decoders.ts`) becomes `~<position>`, a duplicate kept when two answers are joined across the antimeridian (`joinResponses` in `feed.ts`) becomes `~<n>~<id>`, and a provider id that starts with `~` gains one more `~`. A tapped feature and an identify answer use the same id.
-- **The load result.** `LayerSource.load` resolves to `readonly LayerFeature[]`, as today, or to `{ features, truncated? }`, where `truncated` says more exist without the extra feature that `{limit}` asks for. A host's existing source keeps compiling.
+- **The load result.** `LayerSource.load` resolves to `readonly LayerFeature[]`, as today, or to `{ features, truncated? }`, where `truncated` says more exist without the extra feature that `{limit}` asks for. A host's existing source keeps compiling. `FakeLayerSource` cannot script `truncated` yet; the interface test builds the result directly.
 - **Filters stay strings.** `ControlValues` stays `Record<string, string>`, so every control value can reach a server as a URL parameter (`#62`).
 
 ### Options rejected
@@ -90,7 +90,7 @@ The interface gives each new kind its own words, one announcement through `LiveR
 ## Order of work
 
 1. **The error family** (breaking). `ports/errors.ts`, the `LayerSource` remark in `ports/layers.ts`, contracts, fakes, `messages/en-GB.ts`, the layer, search and routing messages in `packages/map`, `packages/web/src/adapters`, `public-api.md`, `apiChanges.mjs`, API reports. Tests 1 to 3.
-2. **Ids and the load result** (breaking). `decoders.ts`, `feed.ts`, `ports/layers.ts`, `ports/selection.ts`, the interface's reading of the result. Test 4 and the result part of test 3. This step's pull request deletes this plan and its entry in `docs/plans/README.md`, and moves what still governs the code into `ARCHITECTURE.md`.
+2. **Ids and the load result** (breaking). `decoders.ts`, `feed.ts`, `ports/layers.ts`, `ports/selection.ts`, the interface's reading of the result. Test 4 and the result part of test 3. The pull request of whichever step merges last deletes this plan and its entry in `docs/plans/README.md`, and moves what still governs the code into `ARCHITECTURE.md`.
 
 ## Documents to update
 

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
+import { isRequestFailureKind, ServiceError } from "../ports/errors";
 import type {
   CatalogueFailure,
   CatalogueState,
@@ -20,7 +21,9 @@ export interface RuntimeLayerCatalogueOptions {
    * catalogue treats the result as untrusted: a value that is not a list is a
    * failure, and each entry is validated on its own. Reject for a failed
    * request, including a session that has expired, rather than resolve with
-   * an empty list. `signal` fires only when the catalogue is disposed.
+   * an empty list: with a `ServiceError` whose kind says why (such as
+   * `unauthorised`, from `failureKindForStatus`), or with anything else for
+   * `network`. `signal` fires only when the catalogue is disposed.
    */
   readonly load: (signal: AbortSignal) => Promise<unknown>;
   /** The decoders and formatters the definitions may name. */
@@ -48,7 +51,17 @@ const LOADING: CatalogueState = Object.freeze({ status: "loading" });
 
 type Outcome =
   | { readonly loaded: true; readonly payload: unknown }
-  | { readonly loaded: false };
+  | { readonly loaded: false; readonly reason: CatalogueFailure };
+
+/**
+ * Why a load that threw failed: the kind of a {@link ServiceError} the host's
+ * `load` threw, when it is a request failure, and `network` for anything else.
+ */
+function failureOf(error: unknown): CatalogueFailure {
+  return error instanceof ServiceError && isRequestFailureKind(error.kind)
+    ? error.kind
+    : "network";
+}
 
 /** The state a catalogue is in while it asks for its definitions. */
 function loadingFrom(state: CatalogueState): CatalogueState {
@@ -85,9 +98,11 @@ function failedFrom(
  *   only when the host calls `refresh`.
  *
  *   Each entry is validated alone (see `partitionDefinitions`), so a bad
- *   definition costs one layer. A rejected load is `failed` with `network`, a
- *   result that is not a list is `failed` with `invalid`, and either keeps
- *   the list a refresh already had.
+ *   definition costs one layer. A load that rejects with a `ServiceError`
+ *   whose kind is a `RequestFailureKind` is `failed` with that kind, any
+ *   other rejection is `failed` with `network`, a result that is not a list
+ *   is `failed` with `invalid`, and each keeps the list a refresh already
+ *   had.
  */
 export function createRuntimeLayerCatalogue({
   load,
@@ -145,8 +160,8 @@ export function createRuntimeLayerCatalogue({
         resolve(load(controller.signal));
       });
       return { loaded: true, payload };
-    } catch {
-      return { loaded: false };
+    } catch (error) {
+      return { loaded: false, reason: failureOf(error) };
     }
   }
 
@@ -159,7 +174,7 @@ export function createRuntimeLayerCatalogue({
     publish(
       outcome.loaded
         ? accept(outcome.payload)
-        : failedFrom(store.getState(), "network"),
+        : failedFrom(store.getState(), outcome.reason),
     );
   }
 

@@ -47,9 +47,21 @@ function failing(kind: SearchErrorKind): Scenario {
 
 /** The states of the search box, which has an error for each way the provider can fail. */
 export const SEARCH_ERRORS: Readonly<Record<SearchErrorKind, Scenario>> = {
-  offline: failing("offline"),
+  network: failing("network"),
+  unauthorised: failing("unauthorised"),
   "rate-limited": failing("rate-limited"),
-  failed: failing("failed"),
+  server: failing("server"),
+  invalid: failing("invalid"),
+};
+
+/** A search that gets no answer while the device says it is offline. */
+const OFFLINE: Scenario = {
+  tools: "search",
+  script: ({ fakes }) => {
+    fakes.preferences.set({ online: false });
+    fakes.search.failWith("network");
+  },
+  play: ({ element }) => search(element),
 };
 
 /** The states of the search box. */
@@ -83,7 +95,7 @@ export const SEARCH_SCENARIOS = {
     script: ({ fakes }) => fakes.search.setDefaultResults([]),
     play: ({ element }) => search(element),
   },
-  Offline: SEARCH_ERRORS.offline,
+  Offline: OFFLINE,
   RateLimited: SEARCH_ERRORS["rate-limited"],
-  Failed: SEARCH_ERRORS.failed,
+  Failed: SEARCH_ERRORS.invalid,
 } as const satisfies Record<string, Scenario>;

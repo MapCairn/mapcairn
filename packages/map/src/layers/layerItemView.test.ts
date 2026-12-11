@@ -23,7 +23,7 @@ import {
   layerItemView,
   type SliderView,
 } from "./layerItemView";
-import type { LayerStatus } from "./layerStatus";
+import type { LayerFailure, LayerStatus } from "./layerStatus";
 import type { DataLayerState } from "./layerTypes";
 
 const NOW = Date.UTC(2026, 10, 9, 12);
@@ -202,6 +202,25 @@ describe("layerItemView", () => {
       });
       expect(statusOf({ kind: "error", error: "network" })).toMatchObject({
         text: messages.t("layers.status.loadFailedNetwork", {}),
+      });
+      expect(statusOf({ kind: "error", error: "unauthorised" })).toMatchObject({
+        text: "Could not load: access was refused.",
+        tryAgain: "Try again",
+      });
+      expect(statusOf({ kind: "error", error: "server" })).toMatchObject({
+        text: "Could not load: the provider had a problem.",
+        tryAgain: "Try again",
+      });
+      expect(statusOf({ kind: "error", error: "rate-limited" })).toMatchObject({
+        text: "Could not load: too many requests. Wait a moment.",
+        tryAgain: "Try again",
+      });
+    });
+
+    it("words a failure kind it does not know as invalid", () => {
+      const later = "from-a-later-release" as LayerFailure;
+      expect(statusOf({ kind: "error", error: later })).toMatchObject({
+        text: messages.t("layers.status.loadFailedInvalid", {}),
       });
     });
 

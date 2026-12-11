@@ -432,7 +432,7 @@ Without `records`, a decoder other than the built-in `geojson` gets the answer a
 
 ### Ids
 
-`id` and `title` are required fields. Map `fields.id` to an attribute the service keeps stable, such as its own identifier. A feature with a missing, `null` or empty id takes its position in the answer. That is unique within one answer but can differ from one tap to the next, so it is not a stable id, and a host should avoid relying on it.
+`id` and `title` are required fields. Map `fields.id` to an attribute the service keeps stable, such as its own identifier. A feature with a missing, `null` or empty id takes `~` and its position in the answer, such as `~0`, and a provider id that starts with `~` gains one more `~`, so an id made here never equals a provider's. An id made here is unique within one answer but can differ from one tap to the next, so it is not a stable id, and a host should avoid relying on it.
 
 ### Limits
 

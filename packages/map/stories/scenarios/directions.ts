@@ -50,6 +50,8 @@ export const DIRECTIONS_ERRORS: Readonly<Record<FakeRoutingFailure, Scenario>> =
     "no-route": failing("no-route"),
     "rate-limited": failing("rate-limited"),
     unsupported: failing("unsupported"),
+    unauthorised: failing("unauthorised"),
+    server: failing("server"),
   };
 
 /** The states of the directions tool. */

@@ -91,7 +91,17 @@ const config: Config = {
           editUrl: `${REPOSITORY_URL}/edit/main/sites/docs/`,
           remarkPlugins: [remarkSdkVersion(sdkVersion), remarkFlowchart()],
         },
-        blog: false,
+        blog: {
+          routeBasePath: "blog",
+          path: "./blog",
+          authorsMapPath: "authors.yml",
+          onInlineAuthors: "throw",
+          onUntruncatedBlogPosts: "throw",
+          archiveBasePath: null,
+          showReadingTime: false,
+          feedOptions: { type: ["rss", "atom"] },
+          editUrl: `${REPOSITORY_URL}/edit/main/sites/docs/`,
+        },
         pages: false,
         theme: {
           customCss: [
@@ -124,6 +134,7 @@ const config: Config = {
       links: [
         {
           items: [
+            { label: "Blog", to: "/blog/" },
             { label: "Source code", href: REPOSITORY_URL },
             { label: "Storybook", href: STORYBOOK_URL },
             {

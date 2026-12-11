@@ -20,6 +20,7 @@ export type DirectionsPartServices = Pick<
   | "units"
   | "reducedMotion"
   | "searchProvider"
+  | "online"
   | "hasPlaceSearch"
   | "direction"
   | "centre"
