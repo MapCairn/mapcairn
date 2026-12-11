@@ -313,6 +313,23 @@ describe("verifyBuild", () => {
     expect(verifyBuild(withPages, [ONE], [])).toEqual([]);
   });
 
+  it("allows each blog page the same allowance as an API page", () => {
+    const script = randomBytes(SCRIPT_BUDGET_BYTES + 5_000);
+    const pages = Object.fromEntries(
+      Array.from({ length: 100 }, (_, index) => [
+        `blog/post${index}/index.html`,
+        "<p>post</p>",
+      ]),
+    );
+    const tag =
+      '<script src="/assets/js/main.js" defer></script><script>one()</script>';
+    const withPages = builtSite(tag, {
+      "assets/js/main.js": script,
+      ...pages,
+    });
+    expect(verifyBuild(withPages, [ONE], [])).toEqual([]);
+  });
+
   it("reports a front page that loads more script than the budget", () => {
     const heavy = randomBytes(SCRIPT_BUDGET_BYTES + 20_000).toString("latin1");
     const root = builtSite('<script src="/assets/js/main.js" defer></script>', {

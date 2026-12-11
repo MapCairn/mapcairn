@@ -9,6 +9,7 @@ import {
   type MapCairnMapElement,
 } from "@mapcairn/sdk";
 import { createMapLibreMapAdapter } from "@mapcairn/sdk/adapter-maplibre";
+import { TOOLS } from "./tools";
 
 /** What the check reads back from the page. */
 interface Reports {
@@ -52,6 +53,7 @@ const map = document.createElement("mapcairn-map") as MapCairnMapElement;
 map.setAttribute("latitude", "0");
 map.setAttribute("longitude", "0");
 map.setAttribute("zoom", "2");
+map.setAttribute("tools", TOOLS.join(" "));
 map.basemaps = [BASEMAP];
 map.addEventListener("mapcairn-error", (event) => {
   const { detail } = event;

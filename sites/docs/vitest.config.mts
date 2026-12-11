@@ -7,6 +7,7 @@ export default defineProject({
     name: "@mapcairn/docs",
     environment: "node",
     include: [
+      "docusaurus.config.test.ts",
       "scripts/**/*.test.ts",
       "src/**/*.test.ts",
       "plugins/**/*.test.ts",

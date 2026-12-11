@@ -5,10 +5,12 @@ import {
   chromeSkeletonHtml,
   createFakeServices,
 } from "@mapcairn/sdk";
+import { TOOLS } from "./tools";
 
 /** The page's markup as a server draws it: the skeleton of the controls, on the SDK's fakes. */
 export function render(): string {
   return chromeSkeletonHtml({
     copy: chromeSkeletonCopy(createFakeServices().messages),
+    tools: TOOLS,
   });
 }

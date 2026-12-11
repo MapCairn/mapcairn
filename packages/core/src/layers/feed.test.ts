@@ -85,7 +85,35 @@ describe("geojsonDecoder", () => {
       { features: [point("", {}), { ...point("", {}), id: undefined }] },
       { id: "missing", title: "properties.title" },
     );
-    expect(features.map((f) => f.id)).toEqual(["0", "1"]);
+    expect(features.map((f) => f.id)).toEqual(["~0", "~1"]);
+  });
+
+  it("never gives a feature with no id the id of a provider's feature", () => {
+    const withId = (id: unknown) => ({ ...point("", {}), id });
+    const features = geojsonDecoder(
+      {
+        features: [
+          withId(undefined),
+          withId(0),
+          withId("~0"),
+          withId("1"),
+          withId(undefined),
+        ],
+      },
+      { id: "id", title: "properties.title" },
+    );
+    expect(features.map((f) => f.id)).toEqual(["~0", "0", "~~0", "1", "~4"]);
+    expect(features.map((f) => f.fields.id)).toEqual(features.map((f) => f.id));
+  });
+
+  it("keeps a unique provider id as it is, in every load", () => {
+    const answer = { features: [point("a", {}), point("42", {})] };
+    const ids = () =>
+      geojsonDecoder(answer, { id: "id", title: "properties.title" }).map(
+        (f) => f.id,
+      );
+    expect(ids()).toEqual(["a", "42"]);
+    expect(ids()).toEqual(ids());
   });
 
   it("keeps lines and polygons, dropping any third coordinate", () => {
@@ -196,6 +224,30 @@ describe("matchesFilter", () => {
 
 describe("decodeFeed", () => {
   const decoders = createDecoderRegistry();
+
+  it("keeps ids unique inside one answer, renaming a later feature that repeats an id", () => {
+    const kept = decodeFeed(
+      SAMPLE_FEED_LAYER,
+      {
+        features: [
+          point("a", { title: "One", kind: "keep" }, [1, 1]),
+          point("a", { title: "Two", kind: "keep" }, [2, 2]),
+          point("a", { title: "Three", kind: "keep" }, [3, 3]),
+          point("~1~a", { title: "Four", kind: "keep" }, [4, 4]),
+        ],
+      },
+      decoders,
+    );
+    expect(kept.map((feature) => feature.id)).toEqual([
+      "a",
+      "~1~a",
+      "~2~a",
+      "~~1~a",
+    ]);
+    expect(kept.map((feature) => feature.fields.id)).toEqual(
+      kept.map((feature) => feature.id),
+    );
+  });
   const doc = {
     features: [
       point("a", { title: "Alpha", kind: "keep" }),
@@ -422,7 +474,21 @@ describe("decodeFeeds", () => {
     );
     expect(kept).toHaveLength(2);
     expect(kept[0]?.id).toBe("a");
-    expect(kept[1]?.id).not.toBe("a");
+    expect(kept[1]?.id).toBe("~1~a");
+    expect(kept[1]?.fields.id).toBe("~1~a");
+  });
+
+  it("renames a joined duplicate to a form no provider id can take", () => {
+    const at = (id: string, lng: number) => point(id, { title: id }, [lng, 1]);
+    const kept = decodeFeeds(
+      SAMPLE_QUERY_LAYER,
+      [
+        { type: "FeatureCollection", features: [at("~0", 179.5)] },
+        { type: "FeatureCollection", features: [at("~0", -179.5)] },
+      ],
+      registry,
+    );
+    expect(idsOf(kept)).toEqual(["~~0", "~1~~~0"]);
   });
 
   it("is not stopped by one response with nothing in it", () => {

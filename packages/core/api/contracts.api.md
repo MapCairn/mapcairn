@@ -23,7 +23,7 @@ import type { IdentifiableLayerDefinition } from '@mapcairn/core';
 import type { LatLng } from '@mapcairn/core';
 import type { LayerCatalogue } from '@mapcairn/core';
 import type { LayerDefinition } from '@mapcairn/core';
-import type { LayerSource } from '@mapcairn/core';
+import { LayerSource } from '@mapcairn/core';
 import { LocationErrorKind } from '@mapcairn/core';
 import type { LocationFix } from '@mapcairn/core';
 import type { LocationProvider } from '@mapcairn/core';

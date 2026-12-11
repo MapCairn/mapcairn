@@ -11,6 +11,7 @@ import {
   type LayerDefinition,
   loadsFeatures,
 } from "./definition";
+import { joinedId } from "./featureIds";
 import { matchesFilter } from "./filter";
 import { jsonEqual } from "./jsonEqual";
 import { queryBoxes } from "./query";
@@ -89,8 +90,9 @@ function decodeOrNothing(
  * already kept is the same feature, seen from both boxes, and is dropped.
  * A different feature that has the same id (a provider that reuses one, or
  * the position a decoder gives a feature with no id of its own, which starts
- * again in each response) is kept under a new id, so ids stay unique in the
- * layer.
+ * again in each response) is kept under `~`, a number and `~` before its id,
+ * a form no provider id takes, so ids stay unique in the layer and no other
+ * id changes.
  */
 function joinResponses(responses: readonly LayerFeature[][]): LayerFeature[] {
   const kept = new Map<string, LayerFeature>();
@@ -102,7 +104,7 @@ function joinResponses(responses: readonly LayerFeature[][]): LayerFeature[] {
       }
       let id = feature.id;
       for (let n = response; kept.has(id); n += 1) {
-        id = `${feature.id}#${n}`;
+        id = joinedId(n, feature.id);
       }
       kept.set(id, { ...feature, id, fields: { ...feature.fields, id } });
     }
