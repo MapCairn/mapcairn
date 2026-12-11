@@ -253,7 +253,7 @@ Human-only steps, which stay the maintainer's and happen after the contract has 
 
 ### Decision: nothing in this plan gates 1.0.0
 
-Status: proposed after the architecture review, 11 December 2026, for the maintainer to confirm. It narrows the earlier decision that the written contract lands before 1.0.0.
+Status: decided, by the maintainer, 11 December 2026, after the architecture review. It replaces the earlier decision that the written contract lands before 1.0.0.
 Choice: the 1.0.0 gate is plan 0023's SDK shapes. The contract page changes nothing in the SDK, so it is the first step of the "Server contract" milestone, ranked right after plan 0023's steps.
 
 ### Decision: the fetching layer source lives outside core, after 1.0.0
@@ -263,5 +263,7 @@ Choice: `@mapcairn/sdk/layer-source`, taking plan 0023's `requests` options; see
 
 ### Open questions
 
-1. **Routes: OGC API Routes or processes?** Recommendation: processes, held until an adopter asks; a later class can adopt Routes once it is approved.
-2. **The "Server contract" milestone and its rank under Later.** The maintainer's call.
+Both stay open for later; neither blocks the plan or any step before the contract page.
+
+1. **Routes: OGC API Routes or processes?** Recommendation: processes, held until an adopter asks; a later class can adopt Routes once it is approved. Open until an adopter asks for routes.
+2. **The "Server contract" milestone and its rank under Later.** The maintainer's call, open until the plan merges and the milestone is created.
