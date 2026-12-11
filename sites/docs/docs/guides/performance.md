@@ -210,7 +210,7 @@ About 0.5 s of first paint for each 100 KB of script, and from 5.0 s a first pai
 
 | Candidate                                                                                                                                                 | KB  | Projected |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------- | --- | --------- |
-| The tools' code in `page-map.js`: draw, import and export (WKT, KML, GPX, XML), image export, directions and its provider, the WebMCP tools, measure      | 83  | +1.2      |
+| The tools' code in `page-map.js`: draw, import and export (WKT, KML, GPX, XML), image export, directions and its provider, measure                        | 83  | +1.2      |
 | The panels' elements in `elements.js`: directions, settings, draw, layers, shapes, pin (the help card stays)                                              | 54  | +0.8      |
 | Layer definitions and their validation (`core/layers`, the host's definitions), which the services need to start                                          | 58  | no change |
 | The English message catalogue, which the first render needs                                                                                               | 57  | no change |
