@@ -278,7 +278,7 @@ describe("decodeIdentify", () => {
     },
   );
 
-  it("gives a feature with no id its position in the answer", () => {
+  it("gives a feature with no id its position in the answer, marked as made here", () => {
     const ids = decode(
       collection(
         pointFeature(null, "First", 1),
@@ -286,7 +286,14 @@ describe("decodeIdentify", () => {
         pointFeature(undefined, "Third", 3),
       ),
     ).map((feature) => feature.id);
-    expect(ids).toEqual(["0", "2"]);
+    expect(ids).toEqual(["~0", "~2"]);
+  });
+
+  it("keeps ids unique inside one answer, renaming a later feature that repeats an id", () => {
+    const ids = decode(
+      collection(pointFeature("a", "One", 1), pointFeature("a", "Two", 2)),
+    ).map((feature) => feature.id);
+    expect(ids).toEqual(["a", "~1~a"]);
   });
 
   it("reads a document with no features list as nothing found", () => {

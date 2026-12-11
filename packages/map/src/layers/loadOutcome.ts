@@ -8,8 +8,10 @@ import {
   announceLayerOffline,
   isQueryLayer,
   type LayerFeature,
+  type LayerLoadResult,
   type LayerSource,
   type Message,
+  readLoadResult,
   textOrMessage,
 } from "@mapcairn/core";
 import type { AnnouncePriority } from "../ui/LiveRegion";
@@ -38,30 +40,34 @@ export interface LoadOutcome {
   readonly spoken: Spoken;
 }
 
-/** The features a layer draws: a query layer draws at most `maxFeatures` of what came back. */
+/**
+ * The features a layer draws: a query layer draws at most `maxFeatures` of
+ * what came back, and is capped when more than that came back or the source
+ * says more exist.
+ */
 function drawn(
   definition: LoadableLayer,
   loaded: readonly LayerFeature[],
+  truncated: boolean,
 ): { readonly features: readonly LayerFeature[]; readonly capped: boolean } {
-  if (
-    isQueryLayer(definition) &&
-    loaded.length > definition.source.maxFeatures
-  ) {
-    return {
-      features: loaded.slice(0, definition.source.maxFeatures),
-      capped: true,
-    };
+  if (!isQueryLayer(definition)) {
+    return { features: loaded, capped: false };
   }
-  return { features: loaded, capped: false };
+  const { maxFeatures } = definition.source;
+  return {
+    features: loaded.slice(0, maxFeatures),
+    capped: truncated || loaded.length > maxFeatures,
+  };
 }
 
 /** The outcome of a load that returned features, saying so when a query layer drew only the first. */
 export function outcomeOfFeatures(
   definition: LoadableLayer,
-  loaded: readonly LayerFeature[],
+  loaded: readonly LayerFeature[] | LayerLoadResult,
   now: number,
 ): LoadOutcome {
-  const { features, capped } = drawn(definition, loaded);
+  const { features: all, truncated } = readLoadResult(loaded);
+  const { features, capped } = drawn(definition, all, truncated);
   return {
     result: {
       status: {
