@@ -10,5 +10,6 @@ import { tokens } from "@mapcairn/theme";
 
 const html = chromeSkeletonHtml({
   copy: chromeSkeletonCopy(createFakeServices().messages),
+  tools: ["search", "locate"],
 });
 process.stdout.write(JSON.stringify({ html, fontFamily: tokens.type.family }));

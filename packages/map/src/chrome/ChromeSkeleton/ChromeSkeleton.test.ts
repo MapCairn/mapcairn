@@ -6,6 +6,7 @@ import {
   PANEL_MIN_WIDTH,
 } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
+import { MAP_TOOLS, type MapTool } from "../../element/tools";
 import * as searchPill from "../../tools/SearchPill/SearchPill.css";
 import { panelLayoutQuery } from "../MapChrome/MapChrome.css";
 import * as toolBar from "../ToolBar/ToolBar.css";
@@ -43,8 +44,10 @@ describe("chromeSkeletonHtml", () => {
     expect(root).toHaveAttribute("inert");
   });
 
-  it("draws every control the real chrome shows by default, in its slots", () => {
-    const skeleton = skeletonOf(chromeSkeletonHtml({ copy: COPY }));
+  it("draws every control the real chrome shows for the tools it is given, in its slots", () => {
+    const skeleton = skeletonOf(
+      chromeSkeletonHtml({ copy: COPY, tools: ["search", "locate"] }),
+    );
     const slot = (name: string) =>
       skeleton.querySelector(`[data-skeleton-slot="${name}"]`);
 
@@ -73,7 +76,12 @@ describe("chromeSkeletonHtml", () => {
   });
 
   it("draws the end stack's group with Locate me, and the bar with Layers and Settings, in the slots the live chrome uses", () => {
-    const skeleton = skeletonOf(chromeSkeletonHtml({ copy: COPY }));
+    const skeleton = skeletonOf(
+      chromeSkeletonHtml({
+        copy: COPY,
+        tools: ["layers", "settings", "locate"],
+      }),
+    );
     const labels = [
       ...skeleton.querySelectorAll('[data-skeleton="controls"] button'),
     ].map((button) => button.getAttribute("aria-label"));
@@ -87,17 +95,12 @@ describe("chromeSkeletonHtml", () => {
     expect(skeleton).toHaveAttribute("data-bar", "true");
   });
 
-  it("draws the Directions and Draw buttons of the bar only when the host offers them, in the live bar's order", () => {
-    const labelsOf = (options: object) =>
-      barLabels(skeletonOf(chromeSkeletonHtml({ copy: COPY, ...options })));
-    expect(labelsOf({})).toEqual(["Layers", "Settings"]);
-    expect(labelsOf({ directions: true })).toEqual([
-      "Layers",
-      "Directions",
-      "Settings",
-    ]);
-    expect(labelsOf({ draw: true })).toEqual(["Layers", "Draw", "Settings"]);
-    expect(labelsOf({ directions: true, draw: true })).toEqual([
+  it("draws the bar's buttons for the tools it is given, in the live bar's order whatever the order of the list", () => {
+    const labelsOf = (tools: readonly MapTool[]) =>
+      barLabels(skeletonOf(chromeSkeletonHtml({ copy: COPY, tools })));
+    expect(labelsOf(["layers", "settings"])).toEqual(["Layers", "Settings"]);
+    expect(labelsOf(["directions"])).toEqual(["Directions"]);
+    expect(labelsOf(["settings", "draw", "directions", "layers"])).toEqual([
       "Layers",
       "Directions",
       "Draw",
@@ -105,48 +108,118 @@ describe("chromeSkeletonHtml", () => {
     ]);
   });
 
-  it("draws the Commands button in the search pill, before Search, and last in the bar, each left out where the other shows, only when the host offers it and the copy has its label", () => {
-    const skeleton = (options: object, copy = COPY) =>
-      skeletonOf(chromeSkeletonHtml({ copy, ...options }));
-    const pillLabels = (options: object, copy = COPY) =>
+  it("draws no Layers or Settings button when the list names neither", () => {
+    const labels = barLabels(
+      skeletonOf(chromeSkeletonHtml({ copy: COPY, tools: ["draw"] })),
+    );
+    expect(labels).toEqual(["Draw"]);
+  });
+
+  it("draws each part only for its tool: no pill without search, no Locate me without locate, no bar without a bar tool", () => {
+    const skeleton = skeletonOf(
+      chromeSkeletonHtml({ copy: COPY, tools: ["search"] }),
+    );
+    expect(skeleton.querySelector('[data-skeleton="search"]')).not.toBeNull();
+    expect(skeleton.querySelector('[data-skeleton="bar"]')).toBeNull();
+    expect(skeleton.querySelector('[data-skeleton="controls"]')).toBeNull();
+    expect(skeleton.querySelector('[data-skeleton="zoom"]')).not.toBeNull();
+    expect(skeleton).toHaveAttribute("data-bar", "false");
+
+    const bare = skeletonOf(chromeSkeletonHtml({ copy: COPY, tools: [] }));
+    expect(bare.querySelector('[data-skeleton="search"]')).toBeNull();
+    expect(bare.querySelector('[data-skeleton="bar"]')).toBeNull();
+    expect(bare.querySelector('[data-skeleton="controls"]')).toBeNull();
+    expect(bare.querySelector('[data-skeleton="zoom"]')).not.toBeNull();
+    expect(bare.querySelector('[data-skeleton="credits"]')).not.toBeNull();
+    expect(bare).toHaveAttribute("data-bar", "false");
+  });
+
+  it("draws what the element draws when no list is given: no tools", () => {
+    expect(chromeSkeletonHtml({ copy: COPY })).toBe(
+      chromeSkeletonHtml({ copy: COPY, tools: [] }),
+    );
+  });
+
+  it("draws Locate me when the list names locate", () => {
+    const skeleton = skeletonOf(
+      chromeSkeletonHtml({ copy: COPY, tools: ["locate"] }),
+    );
+    expect(
+      skeleton.querySelector('[data-skeleton="controls"] button'),
+    ).toHaveAttribute("aria-label", "Locate me");
+  });
+
+  describe("the Commands button", () => {
+    const skeleton = (tools: readonly MapTool[], copy = COPY) =>
+      skeletonOf(chromeSkeletonHtml({ copy, tools }));
+    const pillLabels = (tools: readonly MapTool[], copy = COPY) =>
       [
-        ...skeleton(options, copy).querySelectorAll(
+        ...skeleton(tools, copy).querySelectorAll(
           '[data-skeleton="search"] button',
         ),
       ].map((button) => button.getAttribute("aria-label"));
-    expect(pillLabels({})).toEqual(["Search"]);
-    expect(pillLabels({ commands: true })).toEqual(["Commands", "Search"]);
-    expect(barLabels(skeleton({ commands: true }))).toEqual([
-      "Layers",
-      "Settings",
-      "Commands",
-    ]);
-    const drawn = skeleton({ commands: true });
-    expect(
-      drawn
-        .querySelector('[data-skeleton="search"] [aria-label="Commands"]')
-        ?.classList.contains(searchPill.commandsLeftOutWhenNarrow),
-    ).toBe(true);
-    expect(
-      [...drawn.querySelectorAll('[data-skeleton="bar"] button')]
-        .find((button) => button.textContent === "Commands")
-        ?.classList.contains(toolBar.commandsLeftOutWhenWide),
-    ).toBe(true);
-    // An older host's copy has no label for it, and the skeleton draws no button without one.
-    const older = { ...COPY, bar: { ...COPY.bar, commands: undefined } };
-    expect(pillLabels({ commands: true }, older)).toEqual(["Search"]);
-    expect(barLabels(skeleton({ commands: true }, older))).toEqual([
-      "Layers",
-      "Settings",
-    ]);
-    expect(chromeSkeletonHtml({ copy: COPY, commands: false })).toBe(
-      chromeSkeletonHtml({ copy: COPY }),
-    );
+    const barButton = (drawn: Element, label: string) =>
+      [...drawn.querySelectorAll('[data-skeleton="bar"] button')].find(
+        (button) => button.textContent === label,
+      );
+
+    it("is in the pill before Search, and last in the bar, each left out where the other shows, when there is a search and a bar tool", () => {
+      const tools: MapTool[] = ["search", "layers", "commands"];
+      expect(pillLabels(tools)).toEqual(["Commands", "Search"]);
+      expect(barLabels(skeleton(tools))).toEqual(["Layers", "Commands"]);
+      const drawn = skeleton(tools);
+      expect(
+        drawn
+          .querySelector('[data-skeleton="search"] [aria-label="Commands"]')
+          ?.classList.contains(searchPill.commandsLeftOutWhenNarrow),
+      ).toBe(true);
+      expect(
+        barButton(drawn, "Commands")?.classList.contains(
+          toolBar.commandsLeftOutWhenWide,
+        ),
+      ).toBe(true);
+    });
+
+    it("is only in the pill, and always there, when the search has no bar tool to share the bar with", () => {
+      const drawn = skeleton(["search", "commands"]);
+      expect(pillLabels(["search", "commands"])).toEqual([
+        "Commands",
+        "Search",
+      ]);
+      expect(
+        drawn
+          .querySelector('[data-skeleton="search"] [aria-label="Commands"]')
+          ?.classList.contains(searchPill.commandsLeftOutWhenNarrow),
+      ).toBe(false);
+      expect(drawn.querySelector('[data-skeleton="bar"]')).toBeNull();
+      expect(drawn).toHaveAttribute("data-bar", "false");
+    });
+
+    it("is alone in the bar, and always there, when there is no search", () => {
+      const drawn = skeleton(["commands"]);
+      expect(barLabels(drawn)).toEqual(["Commands"]);
+      expect(
+        barButton(drawn, "Commands")?.classList.contains(
+          toolBar.commandsLeftOutWhenWide,
+        ),
+      ).toBe(false);
+      expect(drawn.querySelector('[data-skeleton="search"]')).toBeNull();
+    });
+
+    it("is not drawn when the copy has no label for it, as with a copy written before the button existed", () => {
+      const older = { ...COPY, bar: { ...COPY.bar, commands: undefined } };
+      expect(pillLabels(["search", "layers", "commands"], older)).toEqual([
+        "Search",
+      ]);
+      expect(
+        barLabels(skeleton(["search", "layers", "commands"], older)),
+      ).toEqual(["Layers"]);
+    });
   });
 
   it("gives each bar button a visible label, which is its name, with no aria-label to differ from it", () => {
     const skeleton = skeletonOf(
-      chromeSkeletonHtml({ copy: COPY, directions: true, draw: true }),
+      chromeSkeletonHtml({ copy: COPY, tools: MAP_TOOLS }),
     );
     for (const found of skeleton.querySelectorAll(
       '[data-skeleton="bar"] button',
@@ -158,7 +231,7 @@ describe("chromeSkeletonHtml", () => {
 
   it("draws each icon as a decorative svg holding one path", () => {
     const skeleton = skeletonOf(
-      chromeSkeletonHtml({ copy: COPY, directions: true, draw: true }),
+      chromeSkeletonHtml({ copy: COPY, tools: MAP_TOOLS }),
     );
     const icons = skeleton.querySelectorAll("button svg");
     expect(icons).toHaveLength(skeleton.querySelectorAll("button").length);
@@ -172,7 +245,7 @@ describe("chromeSkeletonHtml", () => {
 
   it("offers nothing to tab to or click, because it is inert", () => {
     const skeleton = skeletonOf(
-      chromeSkeletonHtml({ copy: COPY, directions: true, draw: true }),
+      chromeSkeletonHtml({ copy: COPY, tools: MAP_TOOLS }),
     );
     for (const button of skeleton.querySelectorAll("button")) {
       expect(button).toHaveAttribute("tabindex", "-1");
@@ -186,28 +259,27 @@ describe("chromeSkeletonHtml", () => {
   });
 
   it("writes no style attribute and no script", () => {
-    const html = chromeSkeletonHtml({
-      copy: COPY,
-      directions: true,
-      draw: true,
-    });
+    const html = chromeSkeletonHtml({ copy: COPY, tools: MAP_TOOLS });
     expect(html).not.toMatch(/\sstyle=/i);
     expect(html).not.toMatch(/<script/i);
     expect(html).not.toMatch(/\son[a-z]+=/i);
   });
 
   it.each([
-    { directions: false, draw: false },
-    { directions: true, draw: false },
-    { directions: false, draw: true },
-    { directions: true, draw: true },
-    { directions: true, draw: true, commands: true },
-  ])("keeps the markup the server writes for %j", (options) => {
-    expect(chromeSkeletonHtml({ copy: COPY, ...options })).toMatchSnapshot();
-  });
+    ["no tools", []],
+    ["every tool", MAP_TOOLS],
+    ["a bar without Layers or Settings", ["search", "draw", "locate"]],
+    ["search and commands only", ["search", "commands"]],
+    ["commands without search", ["commands", "layers"]],
+  ] as const)(
+    "keeps the markup the server writes for a list of: %s",
+    (_name, tools) => {
+      expect(chromeSkeletonHtml({ copy: COPY, tools })).toMatchSnapshot();
+    },
+  );
 
   it("is a pure function: the same options give the same string", () => {
-    const options = { copy: COPY, directions: true, draw: true };
+    const options = { copy: COPY, tools: MAP_TOOLS };
     expect(chromeSkeletonHtml(options)).toBe(chromeSkeletonHtml(options));
   });
 });
@@ -228,7 +300,10 @@ describe("chromeSkeletonHtml words", () => {
       }),
     );
     const skeleton = skeletonOf(
-      chromeSkeletonHtml({ copy: words, directions: true, draw: true }),
+      chromeSkeletonHtml({
+        copy: words,
+        tools: ["search", "layers", "directions", "draw", "settings", "locate"],
+      }),
     );
     expect(skeleton.querySelector("input")).toHaveAttribute(
       "placeholder",
@@ -293,9 +368,7 @@ describe("chromeSkeletonHtml escaping", () => {
   it("escapes every word, so none of it becomes markup", () => {
     const html = chromeSkeletonHtml({
       copy: planted(),
-      directions: true,
-      draw: true,
-      commands: true,
+      tools: MAP_TOOLS,
     });
     expect(html).not.toContain("<img");
     expect(html).not.toContain("<b>");
@@ -314,7 +387,10 @@ describe("chromeSkeletonHtml escaping", () => {
       credits: null as unknown as string,
       endStack: { ...COPY.endStack, locate: 42 as unknown as string },
     };
-    const html = chromeSkeletonHtml({ copy: missing });
+    const html = chromeSkeletonHtml({
+      copy: missing,
+      tools: ["search", "locate"],
+    });
     const skeleton = skeletonOf(html);
     expect(skeleton.querySelector("input")?.hasAttribute("placeholder")).toBe(
       false,
@@ -333,9 +409,7 @@ describe("chromeSkeletonHtml escaping", () => {
     const skeleton = skeletonOf(
       chromeSkeletonHtml({
         copy: planted(),
-        directions: true,
-        draw: true,
-        commands: true,
+        tools: MAP_TOOLS,
       }),
     );
     expect(skeleton.querySelector("input")?.getAttribute("placeholder")).toBe(

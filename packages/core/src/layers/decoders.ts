@@ -8,13 +8,16 @@ import type {
   Position,
 } from "../ports/layers";
 import type { FieldMap } from "./definition";
+import { positionId, providerId, withUniqueIds } from "./featureIds";
 import { readPath } from "./paths";
 import { createNamedRegistry, type NamedRegistry } from "./registry";
 
 /**
  * Turns a raw response into features, mapping fields by the definition's
  * paths. It knows a format, never a provider. It throws when the response is
- * not in its format at all; single features it cannot read are skipped.
+ * not in its format at all; single features it cannot read are skipped. A
+ * decoder gives each feature the string of the provider's own id when it has
+ * one, and an id it makes itself starts with `~` (see `LayerFeature`).
  */
 export type Decoder = (raw: unknown, fields: FieldMap) => LayerFeature[];
 
@@ -93,13 +96,23 @@ function toGeometry(value: unknown): LayerGeometry | null {
   }
 }
 
+/** The id of a decoded feature: the provider's `value` as a string, or its position when it has none. */
+function featureId(value: FieldValue | undefined, position: number): string {
+  if (value === null || value === undefined || value === "") {
+    return positionId(position);
+  }
+  return providerId(String(value));
+}
+
 /**
  * The built-in decoder for GeoJSON feature collections, and for documents
  * that are GeoJSON-like (a `features` list of objects with a `geometry`).
  * Fields are read by dotted path from each feature, so the same decoder
  * serves any provider. Only strings, numbers and booleans are kept; any
- * other value becomes null. A feature with no usable `id` gets its position
- * in the list. Features without a drawable geometry are skipped.
+ * other value becomes null. A feature with no usable `id` gets `~` and its
+ * position in the list, and a provider `id` that starts with `~` gains one
+ * more `~`, so an id made here never equals a provider's (see
+ * `LayerFeature`). Features without a drawable geometry are skipped.
  *
  * @throws When the document has no `features` list.
  */
@@ -119,7 +132,7 @@ export const geojsonDecoder: Decoder = (raw, fields) => {
       values[name] = toFieldValue(readPath(feature, path));
     }
     const id = values.id;
-    const key = id === null || id === "" ? String(index) : String(id);
+    const key = featureId(id, index);
     decoded.push({ id: key, geometry, fields: { ...values, id: key } });
   });
   return decoded;
@@ -148,7 +161,7 @@ export function decodeWith(
     throw new LayerError("invalid", `No decoder is registered as "${name}".`);
   }
   try {
-    return decoder(prepare(raw), fields);
+    return withUniqueIds(decoder(prepare(raw), fields));
   } catch (error) {
     throw new LayerError(
       "invalid",

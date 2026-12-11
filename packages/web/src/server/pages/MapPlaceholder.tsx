@@ -3,7 +3,7 @@
 // Copyright MapCairn contributors
 import type { MessageCatalogue } from "@mapcairn/core";
 import { chromeSkeletonCopy, chromeSkeletonHtml } from "@mapcairn/map";
-import { MAP_REGION_ID } from "../../app/mapElementContent";
+import { MAP_REGION_ID, MAP_TOOLS } from "../../app/mapElementContent";
 import { mapPlaceholder, placeholderChrome } from "../../app/shell.css";
 import { MAP_PLACEHOLDER_ATTRIBUTE } from "../../host/pageMarkup";
 import { VisuallyHidden } from "../parts/VisuallyHidden";
@@ -43,9 +43,7 @@ export function MapPlaceholder({
           dangerouslySetInnerHTML={{
             __html: chromeSkeletonHtml({
               copy: chromeSkeletonCopy(messages),
-              directions: true,
-              draw: true,
-              commands: true,
+              tools: MAP_TOOLS,
             }),
           }}
         />

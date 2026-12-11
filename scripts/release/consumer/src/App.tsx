@@ -17,6 +17,7 @@ export function App() {
       dangerouslySetInnerHTML={{
         __html: chromeSkeletonHtml({
           copy: chromeSkeletonCopy(services.messages),
+          tools: ["search", "locate"],
         }),
       }}
     />

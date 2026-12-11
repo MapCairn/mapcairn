@@ -60,6 +60,8 @@ export const AUDITED_PAGES: readonly AuditedPage[] = [
   { name: "Design tokens, visually", path: "/design/visual-tokens/" },
   { name: "Extend the SDK", path: "/guides/extending/" },
   { name: "Layer definitions", path: "/guides/layer-definitions/" },
+  { name: "blog index", path: "/blog/" },
+  { name: "blog post", path: "/blog/what-mapcairn-is/" },
   { name: "404", path: "/this-page-does-not-exist/" },
 ];
 

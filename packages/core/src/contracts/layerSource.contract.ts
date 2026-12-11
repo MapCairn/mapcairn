@@ -6,10 +6,11 @@ import type {
   IdentifiableLayerDefinition,
 } from "../layers/definition";
 import { LayerError, type RequestFailureKind } from "../ports/errors";
-import type {
-  IdentifyTarget,
-  LayerFeature,
-  LayerSource,
+import {
+  type IdentifyTarget,
+  type LayerFeature,
+  type LayerSource,
+  readLoadResult,
 } from "../ports/layers";
 import { expectServiceError } from "./serviceErrorExpectation";
 
@@ -209,7 +210,7 @@ export function runLayerSourceContract(
     it("loads decoded point features with their ids and fields", async () => {
       const { source, controls } = create();
       controls.respondWith(POINTS);
-      const features = await source.load(request());
+      const { features } = readLoadResult(await source.load(request()));
       expect(features.map((f) => f.id)).toEqual(["a", "b"]);
       expect(features[0]?.geometry).toEqual({
         type: "Point",
@@ -223,7 +224,9 @@ export function runLayerSourceContract(
       controls.respondWith(POINTS);
       await source.load(request());
       controls.respondWith([{ id: "c", title: "Gamma", lng: 20, lat: -30 }]);
-      const features = await source.load({ ...request(), fresh: true });
+      const { features } = readLoadResult(
+        await source.load({ ...request(), fresh: true }),
+      );
       expect(features.map((f) => f.id)).toEqual(["c"]);
     });
 
@@ -302,7 +305,8 @@ export function runLayerSourceContract(
       it("loads a feed answer within the limit", async () => {
         const { source, controls } = create();
         controls.respondWith(POINTS);
-        await expect(source.load(request())).resolves.toHaveLength(2);
+        const { features } = readLoadResult(await source.load(request()));
+        expect(features).toHaveLength(2);
       });
 
       it("loads a detail answer within the limit", async () => {

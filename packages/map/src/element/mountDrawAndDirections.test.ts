@@ -23,6 +23,7 @@ import {
 } from "@mapcairn/core";
 import { parseColour, toHex, tokenValues } from "@mapcairn/theme";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { SAVE_VIEW_DELAY_MS } from "../controller/linkAndSavedView";
 import { defineMapCairnElement } from "./defineMapCairnElement";
 import {
   button,
@@ -42,6 +43,9 @@ import { mountMapCairn } from "./mount";
 import type { MapCairnOptions, MapHandle } from "./types";
 
 afterEach(destroyMounted);
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 /** A shared link's shapes, as written: one line across the antimeridian. */
 const LINKED_SHAPES = "lgkh9BgkztgBA_nm7gC";
@@ -695,6 +699,7 @@ describe("the directions tool on a mounted map", () => {
   });
 
   it("draws the route again in the dark route blue when only the system theme changes, with a saved basemap", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     const theme = new FakeThemeSource("light");
     const settings = new MemorySettingsStore({
       initial: { basemapId: "liberty", theme: "system" },
@@ -721,10 +726,10 @@ describe("the directions tool on a mounted map", () => {
       ).toContain(":route"),
     );
     // The map has settled once it has saved the view the route fitted to,
-    // which would otherwise redraw the route on its own.
-    await vi.waitFor(() =>
-      expect(settings.get().lastView?.center.lng).toBeCloseTo(1.5),
-    );
+    // which would otherwise redraw the route on its own. The save waits for a
+    // quiet spell, so the clock is moved past it instead of waited out.
+    await vi.advanceTimersByTimeAsync(SAVE_VIEW_DELAY_MS);
+    expect(settings.get().lastView?.center.lng).toBeCloseTo(1.5);
     const set = vi.spyOn(mounted.adapter(), "setShapeLayer");
     const settingsChanged = vi.fn();
     settings.subscribe(settingsChanged);

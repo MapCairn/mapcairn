@@ -68,6 +68,42 @@ describe("outcomeOfFeatures", () => {
   });
 });
 
+describe("outcomeOfFeatures given a load result", () => {
+  it("reads a result with no truncated flag as not capped", () => {
+    const { result } = outcomeOfFeatures(
+      SAMPLE_QUERY_LAYER,
+      { features: points(2) },
+      NOW,
+    );
+    expect(result.status).toEqual({ kind: "ready", count: 2, updatedAt: NOW });
+  });
+
+  it("says a query layer is capped when the source says more exist, with no extra feature", () => {
+    const { result, spoken } = outcomeOfFeatures(
+      SAMPLE_QUERY_LAYER,
+      { features: points(3), truncated: true },
+      NOW,
+    );
+    expect(result.status).toEqual({
+      kind: "ready",
+      count: 3,
+      updatedAt: NOW,
+      capped: true,
+    });
+    expect(result.features).toEqual(points(3));
+    expect(spoken.state).toBe("capped");
+  });
+
+  it("ignores truncated for a layer that is not a query layer", () => {
+    const { result } = outcomeOfFeatures(
+      SAMPLE_FEED_LAYER,
+      { features: points(2), truncated: true },
+      NOW,
+    );
+    expect(result.status).toEqual({ kind: "ready", count: 2, updatedAt: NOW });
+  });
+});
+
 describe("outcomeOfFailure", () => {
   it("is nothing for an aborted load", () => {
     expect(

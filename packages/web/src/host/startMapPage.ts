@@ -179,7 +179,7 @@ function buildMapPage(
       attributes: {
         "region-id": MAP_REGION_ID,
         "main-landmark": true,
-        tools: MAP_TOOLS,
+        tools: MAP_TOOLS.join(" "),
         ...START_VIEW,
       },
       properties: {

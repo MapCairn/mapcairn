@@ -18,7 +18,7 @@ The SDK server-renders a stand-in for the map's controls, but not the map. The m
 - The packages import on a server without a browser. The root of `@mapcairn/sdk` carries no map engine, and the MapLibre adapter loads `maplibre-gl` only when a map draws, so importing the adapter in server code starts no engine. On a server, `defineMapCairnElement()` does nothing.
 - `chromeSkeletonHtml` returns the stand-in for the map's controls as a string of HTML: the search box, the buttons and the credits button, in the places the live controls use, so nothing moves when the map takes over. Every word you give it is escaped, so it adds no markup of its own to what you pass. That guarantee holds only for the string the function returns: do not join your own text to it before you write it into the page, because that text is not escaped. It is decorative, so it is hidden from assistive technology and cannot take focus, and it sets no `style` attribute and no script, so a strict Content Security Policy accepts it. It is a plain function: it needs no browser, and a server calls it as it calls any other.
 - The element draws nothing until its `services` property is set, and leaves what is inside it alone until then, so the server's markup is the first paint and does not wait for the engine. Once `services` is set, the element replaces what is inside it with its own markup, which draws nothing until a part of the interface has loaded, so for a moment, longer on a slow connection, the element shows only its background colour. The placeholder is not on screen during that moment.
-- The skeleton draws the controls of a map that names the tools `search`, `layers`, `locate` and `settings`. Pass `directions: true`, `draw: true` or `commands: true` to `chromeSkeletonHtml` when the `tools` attribute names `directions`, `draw` or `commands`, so each button is where the live one will be.
+- The skeleton draws the controls of the tools you give it in its `tools` option: the same list as the element's `tools` attribute (`search` for the search box, `layers`, `directions`, `draw` and `settings` for the bar, `locate` for Locate me and `commands` for the Commands button), so each button is where the live one will be. With no list it draws none of the tools, as the element does. It cannot tell which services you will give the element, so give both the same list.
 
 ## Render the placeholder inside the element
 
@@ -30,7 +30,11 @@ import {
   chromeSkeletonHtml,
   createMessageCatalogue,
   EN_GB_CATALOGUE,
+  type MapTool,
 } from "@mapcairn/sdk";
+
+/** The tools the map offers, for the skeleton and for the element's `tools` attribute alike. */
+const TOOLS: readonly MapTool[] = ["search", "layers", "locate", "settings"];
 
 /** The whole page for a request: the tag with its placeholder, inside the shell. */
 export function renderPage(): string {
@@ -40,7 +44,10 @@ export function renderPage(): string {
     EN_GB_CATALOGUE,
   );
   // The function escapes every word it writes, so the markup is its own.
-  const skeleton = chromeSkeletonHtml({ copy: chromeSkeletonCopy(messages) });
+  const skeleton = chromeSkeletonHtml({
+    copy: chromeSkeletonCopy(messages),
+    tools: TOOLS,
+  });
   return `<!doctype html>
 <html lang="en-GB" dir="ltr">
   <head>
@@ -50,7 +57,7 @@ export function renderPage(): string {
     <link rel="stylesheet" href="/assets/app.css" />
   </head>
   <body>
-    <mapcairn-map latitude="-33.92" longitude="18.42" zoom="11" tools="search layers locate settings">${skeleton}</mapcairn-map>
+    <mapcairn-map latitude="-33.92" longitude="18.42" zoom="11" tools="${TOOLS.join(" ")}">${skeleton}</mapcairn-map>
     <noscript><p>The map needs JavaScript.</p></noscript>
     <script type="module" src="/assets/client.js"></script>
   </body>
@@ -113,7 +120,7 @@ Rendering the map itself on the server, or producing a map image where no one is
 - **The map cannot start.** A device with no WebGL 2, or a map whose interface could not load, is said in the map's place, in a region named as the map is. A map whose engine could not start or stopped shows the `engineNotice` you gave it, and none if you gave none. Either way the element sends a `mapcairn-error` event. [Troubleshooting](../troubleshooting.md#the-map-does-not-start) lists each message and fix.
 - **The page's script never runs.** The server's placeholder stays, and it does nothing. Put a `<noscript>` note beside it that says the map needs script.
 - **Nothing draws and there is no error.** The element waits for `services`. Check the script ran, and that it set `services` on the element in the page and not on a copy.
-- **The placeholder and the map differ in layout.** Pass `directions` and `draw` to `chromeSkeletonHtml` to match the `tools` attribute, as above.
+- **The placeholder and the map differ in layout.** Give `chromeSkeletonHtml` the same `tools` list as the element, as above.
 
 ## Related
 
