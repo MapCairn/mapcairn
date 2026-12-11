@@ -48,13 +48,7 @@ export function chromeSkeletonHtml(options: ChromeSkeletonOptions): string;
 
 // @public
 export interface ChromeSkeletonOptions {
-    // @deprecated
-    readonly commands?: boolean;
     readonly copy: ChromeSkeletonCopy;
-    // @deprecated
-    readonly directions?: boolean;
-    // @deprecated
-    readonly draw?: boolean;
     readonly tools?: readonly MapTool[];
 }
 

@@ -25,7 +25,11 @@ import {
   toolBarContent,
 } from "../chrome";
 import type { FocusTargets } from "../chrome/focusTargets";
-import { commandsInBar, hasBarTools } from "../chrome/ToolBar/barLayout";
+import {
+  commandsInBar,
+  commandsInPill,
+  hasBarTools,
+} from "../chrome/ToolBar/barLayout";
 import type { SheetGroup } from "../controller/surfaces";
 import type { MapController, MapControllerState } from "../controller/types";
 import type { MapContextValue } from "../host";
@@ -498,7 +502,7 @@ export function chromeSlots(inputs: ChromeSlotInputs): ChromeSlots {
           onRequestTaken: controller.searchTaken,
           onFocus: controller.searchFocused,
           onBlur: controller.searchBlurred,
-          commands: tools.has("commands")
+          commands: commandsInPill(tools)
             ? { ...commandsOf(inputs), fallsBackToBar: hasBarTools(tools) }
             : undefined,
         }

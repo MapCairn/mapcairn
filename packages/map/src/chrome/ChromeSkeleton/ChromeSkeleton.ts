@@ -125,74 +125,20 @@ export interface ChromeSkeletonOptions {
    * `"directions"`, `"draw"` and `"settings"` in the bar's own order whatever
    * the order of the list, Locate me for `"locate"` and the Commands button
    * for `"commands"`, each where the live chrome draws it, so the controls do
-   * not move when the map mounts. Zoom, the credits and the scale are always
-   * drawn. It draws no tool when left out, as the element does. The skeleton
+   * not move when the map mounts. The zoom group (where the device has a fine
+   * pointer) and the credits button are always drawn; the search pill, the
+   * bar and Locate me follow the list. It draws no tool when left out, as the
+   * element does. The skeleton
    * cannot know which providers the host will supply: give the list the
    * element is given, and a tool the element drops for a missing provider is
    * drawn here too.
    */
   readonly tools?: readonly MapTool[];
-  /**
-   * Draws the Directions button.
-   *
-   * @deprecated Name `"directions"` in {@link ChromeSkeletonOptions.tools}.
-   *   Ignored when `tools` is given. Read only for a skeleton made with one of
-   *   the three deprecated options and no `tools`, which draws what it drew
-   *   before the list: the search pill, Layers, Settings and Locate me, and
-   *   each of the three that is true.
-   */
-  readonly directions?: boolean;
-  /**
-   * Draws the Draw button.
-   *
-   * @deprecated Name `"draw"` in {@link ChromeSkeletonOptions.tools}. See
-   *   {@link ChromeSkeletonOptions.directions}.
-   */
-  readonly draw?: boolean;
-  /**
-   * Draws the Commands button in the search pill and, for a chrome too narrow
-   * for the pill's, in the bar.
-   *
-   * @deprecated Name `"commands"` in {@link ChromeSkeletonOptions.tools}. See
-   *   {@link ChromeSkeletonOptions.directions}.
-   */
-  readonly commands?: boolean;
 }
 
-/** What a skeleton drew whatever its options, before it took a list of tools. */
-const LEGACY_TOOLS: readonly MapTool[] = [
-  "search",
-  "layers",
-  "settings",
-  "locate",
-];
-
-/**
- * The tools to draw: the list when there is one, the tools the deprecated
- * options named (with the ones the skeleton always drew) when one of them is
- * set, and none otherwise, as the element has.
- */
-function toolsOf({
-  tools,
-  directions,
-  draw,
-  commands,
-}: ChromeSkeletonOptions): ReadonlySet<MapTool> {
-  if (tools !== undefined) {
-    return new Set(tools);
-  }
-  const flags = [
-    ["directions", directions],
-    ["draw", draw],
-    ["commands", commands],
-  ] as const;
-  if (flags.every(([, flag]) => flag === undefined)) {
-    return new Set();
-  }
-  const flagged = flags.flatMap(([tool, flag]) =>
-    flag === true ? [tool] : [],
-  );
-  return new Set([...LEGACY_TOOLS, ...flagged]);
+/** The tools to draw: the list, or none when it is left out, as the element has. */
+function toolsOf({ tools }: ChromeSkeletonOptions): ReadonlySet<MapTool> {
+  return new Set(tools);
 }
 
 /** The drawing of an icon, as `icons.generated.ts` holds it. */
@@ -459,9 +405,10 @@ function slotHtml(name: string, className: string, content: string): string {
 
 /**
  * The server-rendered stand-in for the chrome element, as a string of HTML: the
- * search pill, the bar, the map controls, the zoom group on a device with a
- * fine pointer and the credits button, those of them that the `tools` list
- * names, each in the slot and grid the live chrome uses, so the live chrome replaces it in the same boxes. A host writes the
+ * search pill, the bar and the Locate me group, each only when the `tools`
+ * list names its tool, with the zoom group on a device with a fine pointer and
+ * the credits button, which are always drawn, each in the slot and grid the
+ * live chrome uses, so the live chrome replaces it in the same boxes. A host writes the
  * string into its page over the map's background colour, as the first paint
  * before the map mounts (inside a wrapper that takes no box of its own,
  * `display: contents`, when the host sets it as HTML).

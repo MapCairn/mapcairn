@@ -266,16 +266,6 @@ describe("chromeSkeletonHtml", () => {
   });
 
   it.each([
-    { directions: false, draw: false },
-    { directions: true, draw: false },
-    { directions: false, draw: true },
-    { directions: true, draw: true },
-    { directions: true, draw: true, commands: true },
-  ])("keeps the markup the server writes for %j", (options) => {
-    expect(chromeSkeletonHtml({ copy: COPY, ...options })).toMatchSnapshot();
-  });
-
-  it.each([
     ["no tools", []],
     ["every tool", MAP_TOOLS],
     ["a bar without Layers or Settings", ["search", "draw", "locate"]],
@@ -291,35 +281,6 @@ describe("chromeSkeletonHtml", () => {
   it("is a pure function: the same options give the same string", () => {
     const options = { copy: COPY, tools: MAP_TOOLS };
     expect(chromeSkeletonHtml(options)).toBe(chromeSkeletonHtml(options));
-  });
-});
-
-describe("chromeSkeletonHtml with the deprecated booleans", () => {
-  const LEGACY_TOOLS: readonly MapTool[] = [
-    "search",
-    "layers",
-    "settings",
-    "locate",
-  ];
-
-  it("draws search, Layers, Settings and Locate me with the ones that are true, as the list for the same tools does", () => {
-    const flagged = (options: object) =>
-      chromeSkeletonHtml({ copy: COPY, ...options });
-    expect(flagged({ directions: false })).toBe(
-      chromeSkeletonHtml({ copy: COPY, tools: LEGACY_TOOLS }),
-    );
-    expect(flagged({ directions: true, draw: true, commands: true })).toBe(
-      chromeSkeletonHtml({
-        copy: COPY,
-        tools: [...LEGACY_TOOLS, "directions", "draw", "commands"],
-      }),
-    );
-  });
-
-  it("gives way to the list when both are given", () => {
-    expect(
-      chromeSkeletonHtml({ copy: COPY, tools: ["draw"], directions: true }),
-    ).toBe(chromeSkeletonHtml({ copy: COPY, tools: ["draw"] }));
   });
 });
 
