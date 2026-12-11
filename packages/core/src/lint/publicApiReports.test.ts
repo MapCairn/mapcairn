@@ -76,6 +76,9 @@ describe("isPublicExport", () => {
       true,
     );
     expect(
+      isPublicExport(read, "@mapcairn/sdk/browser", "defineMapCairnElement"),
+    ).toBe(true);
+    expect(
       isPublicExport(read, "@mapcairn/sdk/browser", "defineMapElement"),
     ).toBe(true);
     expect(

@@ -9,7 +9,7 @@ import {
 import { mountMapCairn } from "@mapcairn/map";
 import { expect, vi } from "vitest";
 import { bundleDefaults } from "./services";
-import type { MapHandle, MountMapOptions } from "./types";
+import type { MapCairnOptions, MapHandle } from "./types";
 
 /** What {@link mount} draws a map with besides the bundle's defaults. */
 export interface MountDependencies {
@@ -28,7 +28,7 @@ export interface Harness {
 /** `mountMap` over an engine the test gives, which it can also look at the services of. */
 export function mount(
   element: HTMLElement,
-  options: MountMapOptions,
+  options: MapCairnOptions,
   { createMapAdapter, decorateServices }: MountDependencies,
 ): MapHandle {
   const defaults = bundleDefaults(createMapAdapter);
@@ -82,7 +82,7 @@ const mounted: MapHandle[] = [];
 export function mountOn(
   element: HTMLElement,
   tools: Harness,
-  options: MountMapOptions = {},
+  options: MapCairnOptions = {},
 ): MapHandle {
   return remember(mount(element, options, tools.dependencies));
 }

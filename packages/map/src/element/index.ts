@@ -23,6 +23,7 @@ export type {
 export type { MapTool } from "./tools";
 export type {
   MapCairnOptions,
+  MapCairnServices,
   MapHandle,
   MapHandleEvents,
   MapOverlay,

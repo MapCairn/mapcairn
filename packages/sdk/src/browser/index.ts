@@ -145,6 +145,7 @@ export type {
   MountMapErrorKind,
 } from "@mapcairn/map";
 export { MountMapError } from "@mapcairn/map";
+export { defineMapCairnElement } from "./element/defineMapCairnElement";
 export { defineMapElement } from "./element/defineMapElement";
 export type {
   MapCairnMapElement,
@@ -153,8 +154,11 @@ export type {
 } from "./element/types";
 export { mountMap } from "./mountMap";
 export type {
+  MapCairnOptions,
+  MapCairnServices,
   MapEvents,
   MapHandle,
+  MapHandleEvents,
   MapOverlay,
   MapUpdate,
   MountAbout,

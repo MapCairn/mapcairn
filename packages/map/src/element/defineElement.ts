@@ -28,7 +28,7 @@ const RESERVED_NAMES = [
  * The definition behind a class of this element that names none: the browser
  * bundle of an earlier release, which was then the only definition.
  */
-const UNNAMED_DEFINITION = "defineMapElement from @mapcairn/sdk/browser";
+const UNNAMED_DEFINITION = "defineMapCairnElement from @mapcairn/sdk/browser";
 
 /**
  * The class already registered under `name`, when this definition made it.
@@ -54,7 +54,7 @@ function sameDefinition(
   if (registered !== definition) {
     throw new MountMapError(
       "invalid-option",
-      `"${name}" is already registered by ${registered}, so ${definition} cannot register it too. A page uses one of the two: remove one of the calls (importing @mapcairn/sdk/browser/element is a call of its defineMapElement), or give one of them another name.`,
+      `"${name}" is already registered by ${registered}, so ${definition} cannot register it too. A page uses one of the two: remove one of the calls (importing @mapcairn/sdk/browser/element is a call of its defineMapCairnElement), or give one of them another name.`,
     );
   }
   return existing as MapCairnMapElementClass;

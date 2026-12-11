@@ -43,7 +43,7 @@ export function bundleDefaults(
   createMapAdapter: MapAdapterFactory,
 ): MapDefaults {
   return {
-    definition: "defineMapElement from @mapcairn/sdk/browser",
+    definition: "defineMapCairnElement from @mapcairn/sdk/browser",
     waitsForServices: false,
     // The map follows the device again.
     themeWhenRemoved: "system",

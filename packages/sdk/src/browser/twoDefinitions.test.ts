@@ -6,8 +6,13 @@
  * page, so a page that registers one name through both is told, and does not
  * get whichever came first.
  */
-import { defineMapCairnElement, MountMapError } from "@mapcairn/map";
+import {
+  defineMapCairnElement as defineMapPackageElement,
+  MountMapError,
+} from "@mapcairn/map";
 import { describe, expect, it } from "vitest";
+import { defineMapCairnElement as defineBundleElement } from "./element/defineMapCairnElement";
+// biome-ignore lint/suspicious/noDeprecatedImports: this file tests the deprecated alias
 import { defineMapElement } from "./element/defineMapElement";
 
 /** What a call threw, as the error it must be. */
@@ -25,26 +30,26 @@ function refusal(define: () => unknown): MountMapError {
 function expectBothNamed(message: string, name: string): void {
   expect(message).toContain(`"${name}"`);
   expect(message).toContain("defineMapCairnElement from @mapcairn/map");
-  expect(message).toContain("defineMapElement from @mapcairn/sdk/browser");
+  expect(message).toContain("defineMapCairnElement from @mapcairn/sdk/browser");
 }
 
 describe("registering both definitions on one page", () => {
   it("fails naming the two entries when the bundle's comes second", () => {
-    defineMapCairnElement("test-map-first");
-    const { message } = refusal(() => defineMapElement("test-map-first"));
+    defineMapPackageElement("test-map-first");
+    const { message } = refusal(() => defineBundleElement("test-map-first"));
     expectBothNamed(message, "test-map-first");
   });
 
   it("fails naming the two entries when the map package's comes second", () => {
-    defineMapElement("test-bundle-first");
+    defineBundleElement("test-bundle-first");
     const { message } = refusal(() =>
-      defineMapCairnElement("test-bundle-first"),
+      defineMapPackageElement("test-bundle-first"),
     );
     expectBothNamed(message, "test-bundle-first");
   });
 
   it("keeps the 0.2.0 mark off the map package's element, so a 0.2.0 bundle that comes second says the name is taken", () => {
-    defineMapCairnElement("test-map-before-earlier");
+    defineMapPackageElement("test-map-before-earlier");
     const registered = customElements.get("test-map-before-earlier");
     // What 0.2.0's `defineElement` asks of a class that has the name: with this
     // mark it takes the class for its own and says nothing, and its tags stay
@@ -53,7 +58,7 @@ describe("registering both definitions on one page", () => {
   });
 
   it("keeps the 0.2.0 mark on the bundle's element, so two releases of it do not throw", () => {
-    defineMapElement("test-bundle-before-earlier");
+    defineBundleElement("test-bundle-before-earlier");
     const registered = customElements.get("test-bundle-before-earlier");
     expect(Reflect.has(registered as object, "mapcairnMapElement")).toBe(true);
   });
@@ -64,9 +69,9 @@ describe("registering both definitions on one page", () => {
       static readonly mapcairnMapElement = true;
     }
     customElements.define("test-earlier-bundle", Earlier);
-    expect(defineMapElement("test-earlier-bundle")).toBe(Earlier);
+    expect(defineBundleElement("test-earlier-bundle")).toBe(Earlier);
     const { message } = refusal(() =>
-      defineMapCairnElement("test-earlier-bundle"),
+      defineMapPackageElement("test-earlier-bundle"),
     );
     expectBothNamed(message, "test-earlier-bundle");
   });
@@ -74,8 +79,12 @@ describe("registering both definitions on one page", () => {
 
 describe("calling one definition twice", () => {
   it.each([
-    ["defineMapCairnElement", defineMapCairnElement, "test-map-twice"],
-    ["defineMapElement", defineMapElement, "test-bundle-twice"],
+    ["defineMapCairnElement of map", defineMapPackageElement, "test-map-twice"],
+    [
+      "defineMapCairnElement of the bundle",
+      defineBundleElement,
+      "test-bundle-twice",
+    ],
   ])(
     "%s leaves the name as it is and answers with its class",
     (_, define, name) => {
@@ -84,4 +93,16 @@ describe("calling one definition twice", () => {
       expect(define(name)).toBe(first);
     },
   );
+});
+
+describe("the deprecated defineMapElement", () => {
+  it("registers the same element as defineMapCairnElement, through the same definition", () => {
+    const registered = defineMapElement("test-deprecated-name");
+    expect(registered).toBeDefined();
+    expect(defineBundleElement("test-deprecated-name")).toBe(registered);
+    const { message } = refusal(() =>
+      defineMapPackageElement("test-deprecated-name"),
+    );
+    expectBothNamed(message, "test-deprecated-name");
+  });
 });
