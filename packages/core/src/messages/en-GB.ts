@@ -325,7 +325,6 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "host.map.roleDescription": "map",
   "ui.skipToMap": "Skip to map",
   "ui.dismiss": "Dismiss",
-  "panels.basemap.title": "Basemap",
   "panels.basemap.groupLabel": "Basemap",
   "panels.basemap.unavailable": "Not available right now",
   "panels.shapes.title": "Shapes",
@@ -366,7 +365,6 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "panels.export.description":
     "A PNG with layers and credits, made in your browser. Nothing is sent.",
   "panels.export.save": "Save image",
-  "panels.export.error": "The map image could not be saved. Try again.",
   "app.reload": "Reload",
   "app.tryAgain": "Try again",
   "app.loadingMap": "Loading the map",
@@ -463,7 +461,6 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "tools.draw.movePoint": "Move point to map centre",
   "tools.draw.addPointLabel": "Add point",
   "tools.draw.movePointLabel": "Move point",
-  "tools.draw.shapesLabel": "Shapes",
   "tools.draw.insertPointLabel": "Add after",
   "tools.draw.selectPointFirst": "Select a point first",
   "tools.draw.atFewestPoints": "A line keeps two points, an area three",
@@ -507,8 +504,6 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "tools.pin.noAddress": "No address found here.",
   "tools.pin.lookUp": "Look up address",
   "tools.pin.lookingUp": "Looking up the address",
-  "tools.pin.lookupFailed":
-    "Could not look up the address. Check your connection and try again.",
   "tools.pin.lookupNote":
     "Sends the pin's position, to about 11 m, to the address service.",
   "tools.pin.copy": "Copy coordinates",
@@ -541,8 +536,6 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "tools.directions.addAtCentre": "Add stop at map centre",
   "tools.directions.addPin": "Add dropped pin",
   "tools.directions.droppedPin": "Dropped pin",
-  "tools.directions.full":
-    "You can add up to {max} stops. Remove one to add another.",
   "tools.directions.route": "Route",
   "tools.directions.travelMode": "Travel mode",
   "tools.directions.getRoute": "Get route",
@@ -783,7 +776,6 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "palette.input.label": "Find a place or a command",
   "palette.input.labelCommands": "Find a command",
   "palette.runFailed": "That command could not run.",
-  "palette.site.about": "About MapCairn",
   "palette.site.source": "Source code",
   "palette.site.sourceDetail": "Opens GitHub",
   "palette.group.tools": "Tools",
@@ -834,7 +826,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "privacy.hosting.link": "Cloudflare's own privacy policy",
   "privacy.tiles.heading": "Map tiles and location search",
   "privacy.tiles.body":
-    "The basemap tile providers, OpenFreeMap and, when you choose the Streets basemap, the OpenStreetMap Foundation, may log tile requests, including your IP address, as part of serving the map. This is standard for any web map. Your browser makes those requests itself: they carry your IP address, its usual request headers (such as its user agent) and this site's address as the referrer, and nothing this site has stored about you. Tiles are requested for the part of the map on screen, so the basemap's provider, and the provider of any tile layer you turn on, can tell roughly which area you are looking at, and after Locate me roughly where you are. When you search (by pressing Enter or the Search button), your query is sent to OpenStreetMap's Nominatim geocoding service, which may likewise log the query and your IP address. As you type, the text so far is also sent to Photon, a search-as-you-type geocoding service that komoot runs on OpenStreetMap data, to suggest places. A request goes out each time you pause after typing at least three characters, so one search can send several partial versions of it, and Photon may log them with your IP address. Your browser sends no cookies with these requests. A search or an address lookup sent to Nominatim also carries this site's address as the referrer: the address of the site only, not the page you are on, because the service asks for one. The suggestions sent to Photon carry no referrer. Picking a suggestion sends nothing more, and if suggestions stop working, Enter and the Search button still search through Nominatim. A search that reads as coordinates — a pair of decimal degrees or degrees, minutes and seconds, a UTM reference or an MGRS reference — is read in your browser and is not sent to the geocoder; showing the place requests map tiles for that area, as any move of the map does. Text that does not read as coordinates, such as a typo or a reference that is out of range, is searched by name. If an assistant in your browser uses this site's search or measuring tools (through WebMCP), the place names it gives are sent to Nominatim in the same way, and coordinates are again read in your browser.",
+    "The basemap tile providers, OpenFreeMap and, when you choose the Streets basemap, the OpenStreetMap Foundation, may log tile requests, including your IP address, as part of serving the map. This is standard for any web map. Your browser makes those requests itself: they carry your IP address, its usual request headers (such as its user agent) and this site's address as the referrer, and nothing this site has stored about you. Tiles are requested for the part of the map on screen, so the basemap's provider, and the provider of any tile layer you turn on, can tell roughly which area you are looking at, and after Locate me roughly where you are. When you search (by pressing Enter or the Search button), your query is sent to OpenStreetMap's Nominatim geocoding service, which may likewise log the query and your IP address. As you type, the text so far is also sent to Photon, a search-as-you-type geocoding service that komoot runs on OpenStreetMap data, to suggest places. A request goes out each time you pause after typing at least three characters, so one search can send several partial versions of it, and Photon may log them with your IP address. Your browser sends no cookies with these requests. A search or an address lookup sent to Nominatim also carries this site's address as the referrer: the address of the site only, not the page you are on, because the service asks for one. The suggestions sent to Photon carry no referrer. Picking a suggestion sends nothing more, and if suggestions stop working, Enter and the Search button still search through Nominatim. A search that reads as coordinates — a pair of decimal degrees or degrees, minutes and seconds, a UTM reference or an MGRS reference — is read in your browser and is not sent to the geocoder; showing the place requests map tiles for that area, as any move of the map does. Text that does not read as coordinates, such as a typo or a reference that is out of range, is searched by name.",
   "privacy.layers.heading": "Data layers",
   "privacy.layers.body":
     "Every data layer is off until you turn it on, and nothing is requested before that. Turning a layer on, changing its controls or pressing Try again sends a request from your browser straight to that layer's provider, which may log it with your IP address: the US Geological Survey (USGS) for earthquakes, NASA's Global Imagery Browse Services for its imagery layers (satellite imagery, rainfall, fire hotspots, where people live, Earth at night and sea temperature), the Global Disaster Alert and Coordination System (GDACS) for fire, flood, tropical cyclone, volcano and drought alerts, and the jsDelivr content delivery network for the country boundaries. Show affected area sends one more request to GDACS for that event only. Tile layers request images for the part of the map you are looking at, so the provider can tell roughly where you are looking. Their tile requests carry no referrer, unlike basemap tile requests, which keep this site's address as the referrer because a basemap provider may ask for one. Nothing passes through this site, and nothing is stored beyond the page you have open. The layers you turn on are written into the page address so a link can be shared; they are not sent anywhere else. Opening a link that has layers turned on requests those layers straight away, because the link turns them on.",

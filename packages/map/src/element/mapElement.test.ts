@@ -15,7 +15,7 @@ import type { ElementMount, MapCairnMapElement } from "./elementTypes";
 import { MountMapError } from "./MountMapError";
 import type { HostSlots } from "./mount";
 import { NO_LAYERS } from "./stores";
-import type { MapHandle, MapCairnOptions as MountMapOptions } from "./types";
+import type { MapCairnOptions, MapHandle } from "./types";
 
 let names = 0;
 
@@ -58,7 +58,7 @@ interface Setup {
   readonly name: string;
   readonly mountFn: ReturnType<typeof vi.fn>;
   readonly handles: MapHandle[];
-  readonly options: MountMapOptions[];
+  readonly options: MapCairnOptions[];
   readonly adapters: ReturnType<typeof harness>["adapters"];
 }
 
@@ -68,9 +68,9 @@ function setup(): Setup {
   const name = `test-map-${names}`;
   const tools = harness();
   const handles: MapHandle[] = [];
-  const options: MountMapOptions[] = [];
+  const options: MapCairnOptions[] = [];
   const mountFn = vi.fn(
-    (element: HTMLElement, given: MountMapOptions, slots?: HostSlots) => {
+    (element: HTMLElement, given: MapCairnOptions, slots?: HostSlots) => {
       options.push(given);
       const handle = mount(element, given, tools.dependencies, slots);
       vi.spyOn(handle, "setView");
@@ -167,7 +167,7 @@ describe("an element that exists before it is defined", () => {
     document.body.append(element);
     await settle();
     const tools = harness();
-    const options: MountMapOptions[] = [];
+    const options: MapCairnOptions[] = [];
     defineElement(name, (host, given) => {
       options.push(given);
       return mount(host, given, tools.dependencies);
@@ -196,7 +196,7 @@ describe("an element upgraded with a view set before it was defined", () => {
     (element as unknown as { map: string }).map = "mine";
     document.body.append(element);
     const tools = harness();
-    const options: MountMapOptions[] = [];
+    const options: MapCairnOptions[] = [];
     const Base = createElementClass(
       drawing((host, given) => {
         options.push(given);
@@ -242,7 +242,7 @@ describe("an element upgraded with a view set before it was defined", () => {
     element.basemaps = basemaps;
     element.languages = languages;
     document.body.append(element);
-    const options: MountMapOptions[] = [];
+    const options: MapCairnOptions[] = [];
     const stub = {
       ...NO_LAYER_STORE,
       getView: () => ({ center: { lat: 0, lng: 0 }, zoom: 1, bearing: 0 }),
@@ -711,7 +711,7 @@ describe("data properties", () => {
       on: () => () => {},
       destroy: () => {},
     } as unknown as MapHandle;
-    const mountFn = vi.fn((_element: HTMLElement, options: MountMapOptions) => {
+    const mountFn = vi.fn((_element: HTMLElement, options: MapCairnOptions) => {
       if (options.services === undefined) {
         throw new MountMapError("invalid-option", "Pass services.");
       }
@@ -758,7 +758,7 @@ describe("data properties", () => {
     const test = setup();
     const element = make(test);
     const services = some({ search });
-    const layers: MountMapOptions["layers"] = [];
+    const layers: MapCairnOptions["layers"] = [];
     element.services = services;
     element.layers = layers;
     document.body.append(element);
@@ -1048,7 +1048,7 @@ describe("the page structure and the brand container", () => {
     element.mainLandmark = true;
     document.body.append(element);
     const tools = harness();
-    const options: MountMapOptions[] = [];
+    const options: MapCairnOptions[] = [];
     defineElement(name, (host, given) => {
       options.push(given);
       return mount(host, given, tools.dependencies);
@@ -1188,7 +1188,7 @@ describe("the words and links a page gives as properties", () => {
     element.notes = { routing: "Early." };
     document.body.append(element);
     const tools = harness();
-    const options: MountMapOptions[] = [];
+    const options: MapCairnOptions[] = [];
     defineElement(name, (host, given) => {
       options.push(given);
       return mount(host, given, tools.dependencies);

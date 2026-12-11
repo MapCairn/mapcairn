@@ -23,8 +23,6 @@ import { mapElement } from "../app/shell.css";
 import { type SiteLinks, siteCommands } from "../app/siteCommands";
 import { ENGLISH } from "../i18n/hostLanguages";
 import { MAP_TITLE } from "../i18n/pageTitle";
-import { registerMapModelContextTools } from "../webmcp/mapModelContextTools";
-import { createMapToolActions } from "../webmcp/mapToolActions";
 import { followHostLanguage } from "./followHostLanguage";
 import { createHostMapElement } from "./hostMapElement";
 import { installSkipLinks } from "./installSkipLinks";
@@ -124,7 +122,7 @@ function showStartFailure(
  * the tab title and the page's own words), make the `<mapcairn-map>` over the
  * services with the host's words and links, put the brand in its sheet,
  * hand the placeholder's place to the drawn map, reload when the notice for a
- * map that cannot run asks, and offer the map's WebMCP tools.
+ * map that cannot run asks.
  *
  * @remarks Reporting starts first, so a fault in the rest is reported. The
  *   element is put in the stage before the placeholder, in the same grid cell,
@@ -132,10 +130,7 @@ function showStartFailure(
  *   is also shown: the placeholder gives way to the notice the element shows
  *   for a map that cannot start, in the visitor's language once the message
  *   store exists and in English before it, and the fault is thrown again for
- *   the reporter. A fault after the element is in the stage (a broken basemap
- *   catalogue, say) shows the same notice, over the element, since the
- *   placeholder is still stacked above it; failing to register the WebMCP
- *   tools is not one, as that registration logs and never throws.
+ *   the reporter.
  */
 export function startMapPage(deps: MapPageDependencies): void {
   const { document: doc } = deps;
@@ -201,8 +196,4 @@ function buildMapPage(
   element.addEventListener(NOTICE_ACTION_EVENT, () => deps.reload());
   stage.prepend(element);
   handOver(element, placeholder);
-  registerMapModelContextTools({
-    provider: services.search,
-    ...createMapToolActions(() => element, services),
-  });
 }

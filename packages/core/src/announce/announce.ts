@@ -28,6 +28,9 @@ import { describeArea, describeDistance } from "../units/measurement";
  * can pin it, and the one place that speaks it formats it with the active
  * catalogue. The English is in `messages/en-GB.ts`: plain, neutral British
  * English, each error saying what happened and what to do next.
+ *
+ * Every export here is `@internal`: the interface speaks these, and a host
+ * changes the words through the message catalogue, not by calling them.
  */
 
 const SEARCH_ERROR_MESSAGES = {
@@ -53,32 +56,56 @@ const PROJECTION_MESSAGES = {
   globe: message("announce.projection.globe", {}),
 } as const satisfies Readonly<Record<MapProjection, Message>>;
 
-/** A feed layer loaded: "Earthquakes: 43 shown on the map." */
+/**
+ * A feed layer loaded: "Earthquakes: 43 shown on the map."
+ *
+ * @internal
+ */
 export function announceLayerLoaded(name: MessagePart, count: number): Message {
   return message("announce.layerLoaded", { name, count });
 }
 
-/** The map image was handed to the browser to save. */
+/**
+ * The map image was handed to the browser to save.
+ *
+ * @internal
+ */
 export function announceImageSaved(): Message {
   return message("announce.imageSaved", {});
 }
 
-/** The map image could not be made. */
+/**
+ * The map image could not be made.
+ *
+ * @internal
+ */
 export function announceImageFailed(): Message {
   return message("announce.imageFailed", {});
 }
 
-/** The keyboard route found no feature at the centre of the map. */
+/**
+ * The keyboard route found no feature at the centre of the map.
+ *
+ * @internal
+ */
 export function announceNoFeaturesHere(): Message {
   return message("announce.noFeaturesHere", {});
 }
 
-/** A tap or the keyboard found several features together, and a list opened to choose one. */
+/**
+ * A tap or the keyboard found several features together, and a list opened to choose one.
+ *
+ * @internal
+ */
 export function announceFeaturesFound(count: number): Message {
   return message("announce.featuresFound", { count });
 }
 
-/** What one tap on raster layers that answer a tap came to, for {@link announceIdentified}. */
+/**
+ * What one tap on raster layers that answer a tap came to, for {@link announceIdentified}.
+ *
+ * @internal
+ */
 export interface IdentifyReport {
   /** How many features the layers that answered found, in all. */
   readonly found: number;
@@ -90,7 +117,11 @@ export interface IdentifyReport {
   readonly failed: readonly MessagePart[];
 }
 
-/** What to say about one tap, and how urgently. */
+/**
+ * What to say about one tap, and how urgently.
+ *
+ * @internal
+ */
 export interface IdentifyAnnouncement {
   /** What to say. */
   readonly message: Message;
@@ -108,6 +139,8 @@ export interface IdentifyAnnouncement {
  * is assertive only when every layer asked failed, because then the person
  * has learned nothing. Null when there is nothing to say, including when no
  * layer was asked.
+ *
+ * @internal
  */
 export function announceIdentified({
   found,
@@ -137,7 +170,11 @@ export function announceIdentified({
     : { message: said, priority: everyoneFailed ? "assertive" : "polite" };
 }
 
-/** A query layer drew only the first of more features than it shows. */
+/**
+ * A query layer drew only the first of more features than it shows.
+ *
+ * @internal
+ */
 export function announceLayerCapped(name: MessagePart, shown: number): Message {
   return message("announce.layerCapped", { name, shown });
 }
@@ -165,17 +202,27 @@ function levelToZoomOutBelow(level: number): number {
  * The status line of a layer that is too far out to load, naming the
  * normalised zoom level to zoom in to. The level comes from the layer's
  * definition, so a layer without a zoom window never gets this line.
+ *
+ * @internal
  */
 export function describeZoomIn(level: number): Message {
   return message("describe.zoomIn", { level: levelToZoomInTo(level) });
 }
 
-/** The status line of a layer that is too far in to show, naming the level to zoom out to. */
+/**
+ * The status line of a layer that is too far in to show, naming the level to zoom out to.
+ *
+ * @internal
+ */
 export function describeZoomOut(level: number): Message {
   return message("describe.zoomOut", { level: levelToZoomOutBelow(level) });
 }
 
-/** A layer is too far out to load, in the words of {@link describeZoomIn}. */
+/**
+ * A layer is too far out to load, in the words of {@link describeZoomIn}.
+ *
+ * @internal
+ */
 export function announceLayerZoomIn(name: MessagePart, level: number): Message {
   return message("announce.layerZoomIn", {
     name,
@@ -183,7 +230,11 @@ export function announceLayerZoomIn(name: MessagePart, level: number): Message {
   });
 }
 
-/** A layer is too far in to show, in the words of {@link describeZoomOut}. */
+/**
+ * A layer is too far in to show, in the words of {@link describeZoomOut}.
+ *
+ * @internal
+ */
 export function announceLayerZoomOut(
   name: MessagePart,
   level: number,
@@ -194,22 +245,38 @@ export function announceLayerZoomOut(
   });
 }
 
-/** A tile layer was turned on. */
+/**
+ * A tile layer was turned on.
+ *
+ * @internal
+ */
 export function announceLayerOn(name: MessagePart): Message {
   return message("announce.layerOn", { name });
 }
 
-/** One action turned several layers off, and the interface offers an Undo for a few seconds. */
+/**
+ * One action turned several layers off, and the interface offers an Undo for a few seconds.
+ *
+ * @internal
+ */
 export function announceLayersTurnedOff(count: number): Message {
   return message("announce.layersTurnedOff", { count });
 }
 
-/** An undo turned layers that one action had turned off back on. */
+/**
+ * An undo turned layers that one action had turned off back on.
+ *
+ * @internal
+ */
 export function announceLayersTurnedBackOn(count: number): Message {
   return message("announce.layersTurnedBackOn", { count });
 }
 
-/** What a change to the layer catalogue did, for {@link announceCatalogueChange}. */
+/**
+ * What a change to the layer catalogue did, for {@link announceCatalogueChange}.
+ *
+ * @internal
+ */
 export interface CatalogueChange {
   /** The names of enabled layers the catalogue no longer holds, which were turned off. */
   readonly turnedOff: readonly MessagePart[];
@@ -225,27 +292,47 @@ export interface CatalogueChange {
   readonly empty: boolean;
 }
 
-/** The catalogue's layers are still being fetched. */
+/**
+ * The catalogue's layers are still being fetched.
+ *
+ * @internal
+ */
 export function describeLayersLoading(): Message {
   return message("describe.layersLoading", {});
 }
 
-/** The catalogue could not be loaded at all. */
+/**
+ * The catalogue could not be loaded at all.
+ *
+ * @internal
+ */
 export function describeLayersLoadFailed(): Message {
   return message("describe.layersLoadFailed", {});
 }
 
-/** The catalogue loaded and holds no layers. */
+/**
+ * The catalogue loaded and holds no layers.
+ *
+ * @internal
+ */
 export function describeNoLayers(): Message {
   return message("describe.noLayers", {});
 }
 
-/** A refresh failed, so the list from before stays. */
+/**
+ * A refresh failed, so the list from before stays.
+ *
+ * @internal
+ */
 export function describeLayersRefreshFailed(): Message {
   return message("describe.layersRefreshFailed", {});
 }
 
-/** How many of the host's definitions were left out, as a phrase with no full stop. */
+/**
+ * How many of the host's definitions were left out, as a phrase with no full stop.
+ *
+ * @internal
+ */
 export function describeLayersSkipped(count: number): Message {
   return message("describe.layersSkipped", { count });
 }
@@ -276,6 +363,8 @@ function describeLayerChanges(added: number, removed: number): Message {
  * many definitions could not be shown, what a refresh added and removed, and
  * that the first list is empty. Null when none of them applies. A transition
  * is one message, so the live region speaks the whole change in one go.
+ *
+ * @internal
  */
 export function announceCatalogueChange(
   change: CatalogueChange,
@@ -309,12 +398,20 @@ export function announceCatalogueChange(
  * replaced.
  */
 
-/** One feature was added to the selection: "Added Gauge 4. 5 selected." */
+/**
+ * One feature was added to the selection: "Added Gauge 4. 5 selected."
+ *
+ * @internal
+ */
 export function announceFeatureSelected(title: string, total: number): Message {
   return message("announce.featureSelected", { title, total });
 }
 
-/** Several features, or one with no title to give, were added to the selection. */
+/**
+ * Several features, or one with no title to give, were added to the selection.
+ *
+ * @internal
+ */
 export function announceFeaturesSelected(
   count: number,
   total: number,
@@ -322,7 +419,11 @@ export function announceFeaturesSelected(
   return message("announce.featuresSelected", { count, total });
 }
 
-/** One feature was removed from the selection: "Removed Gauge 4. 4 selected." */
+/**
+ * One feature was removed from the selection: "Removed Gauge 4. 4 selected."
+ *
+ * @internal
+ */
 export function announceFeatureDeselected(
   title: string,
   total: number,
@@ -330,7 +431,11 @@ export function announceFeatureDeselected(
   return message("announce.featureDeselected", { title, total });
 }
 
-/** Several features, or one with no title to give, were removed from the selection. */
+/**
+ * Several features, or one with no title to give, were removed from the selection.
+ *
+ * @internal
+ */
 export function announceFeaturesDeselected(
   count: number,
   total: number,
@@ -338,17 +443,29 @@ export function announceFeaturesDeselected(
   return message("announce.featuresDeselected", { count, total });
 }
 
-/** The selection was emptied. */
+/**
+ * The selection was emptied.
+ *
+ * @internal
+ */
 export function announceSelectionCleared(): Message {
   return message("announce.selectionCleared", {});
 }
 
-/** An addition was refused whole because the selection would pass its `limit`. */
+/**
+ * An addition was refused whole because the selection would pass its `limit`.
+ *
+ * @internal
+ */
 export function announceSelectionFull(limit: number): Message {
   return message("announce.selectionFull", { limit });
 }
 
-/** A feed layer loaded with nothing in it, in the layer's own words. */
+/**
+ * A feed layer loaded with nothing in it, in the layer's own words.
+ *
+ * @internal
+ */
 export function announceLayerEmpty(
   name: MessagePart,
   emptyText: MessagePart,
@@ -356,12 +473,20 @@ export function announceLayerEmpty(
   return message("announce.layerStatus", { name, status: emptyText });
 }
 
-/** A layer did not load because the device is offline, and what to do next. */
+/**
+ * A layer did not load because the device is offline, and what to do next.
+ *
+ * @internal
+ */
 export function announceLayerOffline(name: MessagePart): Message {
   return message("announce.layerOffline", { name });
 }
 
-/** A layer could not load, and what to do next. */
+/**
+ * A layer could not load, and what to do next.
+ *
+ * @internal
+ */
 export function announceLayerError(
   name: MessagePart,
   kind: "network" | "invalid",
@@ -375,6 +500,8 @@ export function announceLayerError(
  * The status line of a tile layer whose tiles all failed. `when` is the
  * layer's chosen date or time in words, or null for a layer with none to
  * choose, which can only say that it did not load.
+ *
+ * @internal
  */
 export function describeTilesUnavailable(when: Message | null): Message {
   return when === null
@@ -382,7 +509,11 @@ export function describeTilesUnavailable(when: Message | null): Message {
     : message("describe.tilesNoImagery", { when });
 }
 
-/** A tile layer's tiles all failed, in the words of {@link describeTilesUnavailable}. */
+/**
+ * A tile layer's tiles all failed, in the words of {@link describeTilesUnavailable}.
+ *
+ * @internal
+ */
 export function announceTilesUnavailable(
   name: MessagePart,
   when: Message | null,
@@ -397,6 +528,8 @@ export function announceTilesUnavailable(
  * The status line of a tile layer that has had tiles asked for and none has
  * loaded yet. It does not say the layer failed: the provider has not answered,
  * and may still.
+ *
+ * @internal
  */
 export function describeTilesSlow(): Message {
   return message("describe.tilesSlow", {});
@@ -406,12 +539,18 @@ export function describeTilesSlow(): Message {
  * The status line of a vector tile layer whose tiles the map could not read
  * in the encoding its source declares, because the service answers in
  * another.
+ *
+ * @internal
  */
 export function describeTilesWrongFormat(): Message {
   return message("describe.tilesWrongFormat", {});
 }
 
-/** A vector tile layer's tiles are in another format, in the words of {@link describeTilesWrongFormat}. */
+/**
+ * A vector tile layer's tiles are in another format, in the words of {@link describeTilesWrongFormat}.
+ *
+ * @internal
+ */
 export function announceTilesWrongFormat(name: MessagePart): Message {
   return message("announce.layerStatus", {
     name,
@@ -419,7 +558,11 @@ export function announceTilesWrongFormat(name: MessagePart): Message {
   });
 }
 
-/** A tile layer is still waiting for its first tile, in the words of {@link describeTilesSlow}. */
+/**
+ * A tile layer is still waiting for its first tile, in the words of {@link describeTilesSlow}.
+ *
+ * @internal
+ */
 export function announceTilesSlow(name: MessagePart): Message {
   return message("announce.layerStatus", {
     name,
@@ -427,27 +570,47 @@ export function announceTilesSlow(name: MessagePart): Message {
   });
 }
 
-/** A tile layer that was slow or had found no tiles loaded one, so its status has gone. */
+/**
+ * A tile layer that was slow or had found no tiles loaded one, so its status has gone.
+ *
+ * @internal
+ */
 export function announceTilesRecovered(name: MessagePart): Message {
   return message("announce.tilesRecovered", { name });
 }
 
-/** "Show on map" centred the map on a feature. */
+/**
+ * "Show on map" centred the map on a feature.
+ *
+ * @internal
+ */
 export function announceShowingFeature(title: string): Message {
   return message("announce.showingFeature", { title });
 }
 
-/** A feature's affected area is on the map. */
+/**
+ * A feature's affected area is on the map.
+ *
+ * @internal
+ */
 export function announceDetailShown(title: string): Message {
   return message("announce.detailShown", { title });
 }
 
-/** A feature's affected area could not load. */
+/**
+ * A feature's affected area could not load.
+ *
+ * @internal
+ */
 export function announceDetailError(): Message {
   return message("announce.detailError", {});
 }
 
-/** "3 results" or "1 result". */
+/**
+ * "3 results" or "1 result".
+ *
+ * @internal
+ */
 export function announceSearchResults(count: number): Message {
   return message("announce.searchResults", { count });
 }
@@ -456,6 +619,8 @@ export function announceSearchResults(count: number): Message {
  * Announced when a search finds exactly one place and the map goes to it
  * without a list to choose from. It names the place, which the count would
  * not.
+ *
+ * @internal
  */
 export function announceSearchPicked(label: string): Message {
   return message("announce.searchPicked", { label });
@@ -464,6 +629,8 @@ export function announceSearchPicked(label: string): Message {
 /**
  * Announced when a search is answered by one pair of coordinates. It names the
  * place, so a second pair is never mistaken for a repeat of the first.
+ *
+ * @internal
  */
 export function announceCoordinateResult(label: string): Message {
   return message("announce.coordinateResult", {
@@ -472,32 +639,56 @@ export function announceCoordinateResult(label: string): Message {
   });
 }
 
-/** Announced when a search finds nothing. */
+/**
+ * Announced when a search finds nothing.
+ *
+ * @internal
+ */
 export function announceNoResults(): Message {
   return message("announce.noResults", {});
 }
 
-/** Says what went wrong with a search and what to do next. */
+/**
+ * Says what went wrong with a search and what to do next.
+ *
+ * @internal
+ */
 export function announceSearchError(kind: SearchErrorKind): Message {
   return SEARCH_ERROR_MESSAGES[kind];
 }
 
-/** "3 suggestions" or "1 suggestion", announced as the person types. */
+/**
+ * "3 suggestions" or "1 suggestion", announced as the person types.
+ *
+ * @internal
+ */
 export function announceSuggestions(count: number): Message {
   return message("announce.suggestions", { count });
 }
 
-/** Announced when typing finds no suggestion. */
+/**
+ * Announced when typing finds no suggestion.
+ *
+ * @internal
+ */
 export function announceNoSuggestions(): Message {
   return message("announce.noSuggestions", {});
 }
 
-/** Announced once when suggestions stop working, so the person knows Enter still searches. */
+/**
+ * Announced once when suggestions stop working, so the person knows Enter still searches.
+ *
+ * @internal
+ */
 export function announceSuggestionsUnavailable(): Message {
   return message("announce.suggestionsUnavailable", {});
 }
 
-/** Announced when a location fix arrives, with its accuracy in the user's units. */
+/**
+ * Announced when a location fix arrives, with its accuracy in the user's units.
+ *
+ * @internal
+ */
 export function announceLocationFound(
   accuracyMetres: number,
   units: UnitSystem,
@@ -507,59 +698,103 @@ export function announceLocationFound(
   });
 }
 
-/** Says why finding the location failed and what to do next. */
+/**
+ * Says why finding the location failed and what to do next.
+ *
+ * @internal
+ */
 export function announceLocationError(kind: LocationErrorKind): Message {
   return LOCATION_ERROR_MESSAGES[kind];
 }
 
-/** Announced after an attempt to copy coordinates. */
+/**
+ * Announced after an attempt to copy coordinates.
+ *
+ * @internal
+ */
 export function announceCopied(ok: boolean): Message {
   return ok
     ? message("announce.copied", {})
     : message("announce.copyFailed", {});
 }
 
-/** Announced when a pin is placed, with its coordinates. */
+/**
+ * Announced when a pin is placed, with its coordinates.
+ *
+ * @internal
+ */
 export function announcePinDropped(position: LatLng): Message {
   return message("announce.pinDropped", { position: formatLatLng(position) });
 }
 
-/** Announced when the pin is removed. */
+/**
+ * Announced when the pin is removed.
+ *
+ * @internal
+ */
 export function announcePinCleared(): Message {
   return message("announce.pinCleared", {});
 }
 
-/** Announced when the basemap changes. */
+/**
+ * Announced when the basemap changes.
+ *
+ * @internal
+ */
 export function announceBasemap(name: string): Message {
   return message("announce.basemapChanged", { name });
 }
 
-/** Announced when the map is switched between flat and globe. */
+/**
+ * Announced when the map is switched between flat and globe.
+ *
+ * @internal
+ */
 export function announceProjection(projection: MapProjection): Message {
   return PROJECTION_MESSAGES[projection];
 }
 
-/** Announced when the zoom level settles. The level is shown to one decimal. */
+/**
+ * Announced when the zoom level settles. The level is shown to one decimal.
+ *
+ * @internal
+ */
 export function announceZoom(zoom: number): Message {
   return message("announce.zoom", { level: Math.round(zoom * 10) / 10 });
 }
 
-/** Announced when the bottom panel moves to a new height. */
+/**
+ * Announced when the bottom panel moves to a new height.
+ *
+ * @internal
+ */
 export function announceDetent(detent: "peek" | "half" | "full"): Message {
   return DETENT_MESSAGES[detent];
 }
 
-/** Announced when a panel, dialog or sheet opens. */
+/**
+ * Announced when a panel, dialog or sheet opens.
+ *
+ * @internal
+ */
 export function announceSurfaceOpened(name: string): Message {
   return message("announce.surfaceOpened", { name });
 }
 
-/** Announced when a panel, dialog or sheet closes. */
+/**
+ * Announced when a panel, dialog or sheet closes.
+ *
+ * @internal
+ */
 export function announceSurfaceClosed(name: string): Message {
   return message("announce.surfaceClosed", { name });
 }
 
-/** Announced when map tiles fail to load. */
+/**
+ * Announced when map tiles fail to load.
+ *
+ * @internal
+ */
 export function announceTileError(): Message {
   return message("announce.tileError", {});
 }
@@ -568,27 +803,45 @@ export function announceTileError(): Message {
  * The words for the device going offline. The reference host shows them in
  * its connection notice, a status message that is its own live region, so it
  * is not also sent to the announcer; a host without one can announce it.
+ *
+ * @internal
  */
 export function announceOffline(): Message {
   return message("announce.offline", {});
 }
 
-/** Announced when an address lookup finds the address at a pin. */
+/**
+ * Announced when an address lookup finds the address at a pin.
+ *
+ * @internal
+ */
 export function announceAddressFound(address: string): Message {
   return message("announce.addressFound", { address });
 }
 
-/** Announced when an address lookup finds no address at a pin. */
+/**
+ * Announced when an address lookup finds no address at a pin.
+ *
+ * @internal
+ */
 export function announceAddressNotFound(): Message {
   return message("announce.addressNotFound", {});
 }
 
-/** Says an address lookup failed and what to do next. */
+/**
+ * Says an address lookup failed and what to do next.
+ *
+ * @internal
+ */
 export function announceAddressError(): Message {
   return message("announce.addressError", {});
 }
 
-/** Announced when a stop is added to the directions. `index` counts from zero. */
+/**
+ * Announced when a stop is added to the directions. `index` counts from zero.
+ *
+ * @internal
+ */
 export function announceStopAdded(index: number, total: number): Message {
   return message("announce.stopAdded", {
     letter: stopLetter(index),
@@ -596,17 +849,29 @@ export function announceStopAdded(index: number, total: number): Message {
   });
 }
 
-/** Announced when a stop cannot be added because the directions hold `max` already. */
+/**
+ * Announced when a stop cannot be added because the directions hold `max` already.
+ *
+ * @internal
+ */
 export function announceStopLimit(max: number): Message {
   return message("announce.stopLimit", { max });
 }
 
-/** Announced when a stop is removed from the directions. `index` counts from zero. */
+/**
+ * Announced when a stop is removed from the directions. `index` counts from zero.
+ *
+ * @internal
+ */
 export function announceStopRemoved(index: number): Message {
   return message("announce.stopRemoved", { letter: stopLetter(index) });
 }
 
-/** Announced when a stop moves to a new place in the list. `index` counts from zero. */
+/**
+ * Announced when a stop moves to a new place in the list. `index` counts from zero.
+ *
+ * @internal
+ */
 export function announceStopMoved(index: number, total: number): Message {
   return message("announce.stopMoved", {
     position: index + 1,
@@ -615,7 +880,11 @@ export function announceStopMoved(index: number, total: number): Message {
   });
 }
 
-/** Announced when a route is found: how far, how long, and how it is travelled. */
+/**
+ * Announced when a route is found: how far, how long, and how it is travelled.
+ *
+ * @internal
+ */
 export function announceRouteFound(
   metres: number,
   seconds: number,
@@ -629,7 +898,11 @@ export function announceRouteFound(
   });
 }
 
-/** Announced when a reachable area is found: how long it is for, the mode and its size. */
+/**
+ * Announced when a reachable area is found: how long it is for, the mode and its size.
+ *
+ * @internal
+ */
 export function announceAreaFound(
   minutes: number,
   squareMetres: number,
@@ -643,7 +916,11 @@ export function announceAreaFound(
   });
 }
 
-/** Announced when a route or area request fails, saying what to do next. */
+/**
+ * Announced when a route or area request fails, saying what to do next.
+ *
+ * @internal
+ */
 export function announceRoutingError(
   kind: Exclude<RoutingErrorKind, "aborted">,
   request: RoutingRequestKind,
@@ -651,12 +928,20 @@ export function announceRoutingError(
   return routingErrorMessage(kind, request);
 }
 
-/** Announced when the person cancels a route or area request. */
+/**
+ * Announced when the person cancels a route or area request.
+ *
+ * @internal
+ */
 export function announceRoutingCancelled(): Message {
   return message("announce.routingCancelled", {});
 }
 
-/** Announced when the stops and the route or area are cleared. */
+/**
+ * Announced when the stops and the route or area are cleared.
+ *
+ * @internal
+ */
 export function announceDirectionsCleared(): Message {
   return message("announce.directionsCleared", {});
 }
@@ -664,6 +949,8 @@ export function announceDirectionsCleared(): Message {
 /**
  * Announced when a chosen time is not offered and the layer moves to the
  * nearest slot that is. `slot` is that slot's value.
+ *
+ * @internal
  */
 export function announceTimeMoved(slot: string): Message {
   return message("announce.timeMoved", { time: describeSlotStart(slot) });

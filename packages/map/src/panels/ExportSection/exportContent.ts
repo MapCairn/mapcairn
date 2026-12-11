@@ -20,6 +20,6 @@ export function exportContent({ t }: MessageCatalogue): ExportContent {
     title: t("panels.export.title", {}),
     description: t("panels.export.description", {}),
     save: t("panels.export.save", {}),
-    error: t("panels.export.error", {}),
+    error: t("announce.imageFailed", {}),
   };
 }

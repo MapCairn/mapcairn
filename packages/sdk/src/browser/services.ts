@@ -43,6 +43,8 @@ export function bundleDefaults(
   createMapAdapter: MapAdapterFactory,
 ): MapDefaults {
   return {
+    // A stable id shared with the published bundles, which stamp it on their
+    // class: it is not the name of a function.
     definition: "defineMapElement from @mapcairn/sdk/browser",
     waitsForServices: false,
     // The map follows the device again.

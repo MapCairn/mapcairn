@@ -1,6 +1,6 @@
 # `@mapcairn/example-embed`
 
-A one-page Vite and React app that uses the SDK the way an outside app does: it imports `@mapcairn/core`, `@mapcairn/map` and `@mapcairn/theme` by package name and nothing else from this repository. It draws each map with the `<mapcairn-map>` element and gives it the services (`@mapcairn/core`'s fakes) as a property; the app's own code holds the page, the services and a WebMCP tool. It runs on the SDK's fakes, so it requests nothing and loads no map engine. Its search runs over a few invented places held in memory. [Extending MapCairn](https://docs.mapcairn.com/guides/extending/) says what an app of your own provides.
+A one-page Vite and React app that uses the SDK the way an outside app does: it imports `@mapcairn/core`, `@mapcairn/map` and `@mapcairn/theme` by package name and nothing else from this repository. It draws each map with the `<mapcairn-map>` element and gives it the services (`@mapcairn/core`'s fakes) as a property; the app's own code holds the page and the services. It runs on the SDK's fakes, so it requests nothing and loads no map engine. Its search runs over a few invented places held in memory. [Extending MapCairn](https://docs.mapcairn.com/guides/extending/) says what an app of your own provides.
 
 It builds against the packages' `dist` (each script builds them first with `pnpm run build:sdk`) and needs no vanilla-extract plugin: `src/main.tsx` imports `@mapcairn/theme/tokens.css` and `@mapcairn/map/styles.css`, and `src/page.css` is a plain stylesheet whose rules (a box model, the page height, the grid that holds the two maps) change no primitive, so it needs no cascade layer (see the extending guide for an app whose base styles do).
 
@@ -16,10 +16,6 @@ The page shows two maps, each inside a wrapper with its own class (`map-pine` an
 ## The element
 
 `src/ExampleApp.tsx` defines the element once with `defineMapCairnElement()` before anything renders, because React 19 sets an object as a property only on an element that is already defined. Each map is a `<mapcairn-map>` with `label`, `region-id`, `tools` and the starting view as attributes, and the shared `services` and a `notes` object (the privacy note in Settings) as properties. React does not know the tag, so `src/mapElementJsx.ts` types it for this app. Both maps share one set of services, so the theme, the language and the selected features are one choice for the page; `services.selection` is the store of selected features, which a host reads with `getState()` and `subscribe(listener)`. In `0.3.0`, the element has `layersState`, a store of which layers are on, and `setLayerEnabled(id, enabled)`.
-
-## WebMCP
-
-`src/modelContext.ts` is this app's own small registration code: `registerModelContextTool(definition)` registers one tool with `document.modelContext` and returns the function that removes it, and `useModelContextTool` keeps it registered while a component is mounted. Nothing is exported by the SDK for this. Each map registers a tool that turns the Cairns layer on: it reads the element's `layersState` to say the map has not drawn yet, and otherwise calls `setLayerEnabled`.
 
 ## Layers
 

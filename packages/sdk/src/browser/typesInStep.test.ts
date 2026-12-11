@@ -46,10 +46,10 @@ describe("the types the bundle declares beside map's", () => {
   });
 
   it("have the same options, apart from what services takes and messageStore", () => {
-    expectTypeOf<keyof browser.MountMapOptions>().toEqualTypeOf<
+    expectTypeOf<keyof browser.MapCairnOptions>().toEqualTypeOf<
       Exclude<keyof map.MapCairnOptions, "messageStore">
     >();
-    expectTypeOf<Omit<browser.MountMapOptions, "services">>().toEqualTypeOf<
+    expectTypeOf<Omit<browser.MapCairnOptions, "services">>().toEqualTypeOf<
       Omit<map.MapCairnOptions, "services" | "messageStore">
     >();
   });
@@ -64,8 +64,20 @@ describe("the types the bundle declares beside map's", () => {
   });
 
   it("take as providers a part of Services, member for member", () => {
-    expectTypeOf<browser.MountServices>().toEqualTypeOf<
+    expectTypeOf<browser.MapCairnProviders>().toEqualTypeOf<
       Pick<Partial<Services>, Provider>
     >();
+  });
+});
+
+describe("the names both routes share", () => {
+  it("are the same types, so a value of one is a value of the other", () => {
+    expectTypeOf<browser.MapHandleEvents>().toEqualTypeOf<map.MapHandleEvents>();
+  });
+
+  it("are taken by mountMap", () => {
+    expectTypeOf<typeof browser.mountMap>()
+      .parameter(1)
+      .toEqualTypeOf<browser.MapCairnOptions | undefined>();
   });
 });

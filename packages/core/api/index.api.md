@@ -15,196 +15,196 @@ import type { Position as Position_2 } from 'geojson';
 // @public
 export function addStop(stops: readonly DirectionStop[], stop: DirectionStop): readonly DirectionStop[];
 
-// @public
+// @internal
 export function announceAddressError(): Message;
 
-// @public
+// @internal
 export function announceAddressFound(address: string): Message;
 
-// @public
+// @internal
 export function announceAddressNotFound(): Message;
 
-// @public
+// @internal
 export function announceAreaFound(minutes: number, squareMetres: number, mode: TravelMode, units: UnitSystem): Message;
 
-// @public
+// @internal
 export function announceBasemap(name: string): Message;
 
-// @public
+// @internal
 export function announceCatalogueChange(change: CatalogueChange): Message | null;
 
-// @public
+// @internal
 export function announceCoordinateResult(label: string): Message;
 
-// @public
+// @internal
 export function announceCopied(ok: boolean): Message;
 
-// @public
+// @internal
 export function announceDetailError(): Message;
 
-// @public
+// @internal
 export function announceDetailShown(title: string): Message;
 
-// @public
+// @internal
 export function announceDetent(detent: "peek" | "half" | "full"): Message;
 
-// @public
+// @internal
 export function announceDirectionsCleared(): Message;
 
-// @public
+// @internal
 export function announceDrawEvent(event: DrawEvent | null, shapes: readonly DrawShape[], units: UnitSystem): Message | null;
 
-// @public
+// @internal
 export function announceFeatureDeselected(title: string, total: number): Message;
 
-// @public
+// @internal
 export function announceFeaturesDeselected(count: number, total: number): Message;
 
-// @public
+// @internal
 export function announceFeatureSelected(title: string, total: number): Message;
 
-// @public
+// @internal
 export function announceFeaturesFound(count: number): Message;
 
-// @public
+// @internal
 export function announceFeaturesSelected(count: number, total: number): Message;
 
-// @public
+// @internal
 export function announceIdentified(input: IdentifyReport): IdentifyAnnouncement | null;
 
-// @public
+// @internal
 export function announceImageFailed(): Message;
 
-// @public
+// @internal
 export function announceImageSaved(): Message;
 
-// @public
+// @internal
 export function announceLayerCapped(name: MessagePart, shown: number): Message;
 
-// @public
+// @internal
 export function announceLayerEmpty(name: MessagePart, emptyText: MessagePart): Message;
 
-// @public
+// @internal
 export function announceLayerError(name: MessagePart, kind: "network" | "invalid"): Message;
 
-// @public
+// @internal
 export function announceLayerLoaded(name: MessagePart, count: number): Message;
 
-// @public
+// @internal
 export function announceLayerOffline(name: MessagePart): Message;
 
-// @public
+// @internal
 export function announceLayerOn(name: MessagePart): Message;
 
-// @public
+// @internal
 export function announceLayersTurnedBackOn(count: number): Message;
 
-// @public
+// @internal
 export function announceLayersTurnedOff(count: number): Message;
 
-// @public
+// @internal
 export function announceLayerZoomIn(name: MessagePart, level: number): Message;
 
-// @public
+// @internal
 export function announceLayerZoomOut(name: MessagePart, level: number): Message;
 
-// @public
+// @internal
 export function announceLocationError(kind: LocationErrorKind): Message;
 
-// @public
+// @internal
 export function announceLocationFound(accuracyMetres: number, units: UnitSystem): Message;
 
-// @public
+// @internal
 export function announceNoFeaturesHere(): Message;
 
-// @public
+// @internal
 export function announceNoResults(): Message;
 
-// @public
+// @internal
 export function announceNoSuggestions(): Message;
 
-// @public
+// @internal
 export function announceOffline(): Message;
 
-// @public
+// @internal
 export function announcePinCleared(): Message;
 
-// @public
+// @internal
 export function announcePinDropped(position: LatLng): Message;
 
-// @public
+// @internal
 export function announceProjection(projection: MapProjection): Message;
 
-// @public
+// @internal
 export function announceRouteFound(metres: number, seconds: number, mode: TravelMode, units: UnitSystem): Message;
 
-// @public
+// @internal
 export function announceRoutingCancelled(): Message;
 
-// @public
+// @internal
 export function announceRoutingError(kind: Exclude<RoutingErrorKind, "aborted">, request: RoutingRequestKind): Message;
 
-// @public
+// @internal
 export function announceSearchError(kind: SearchErrorKind): Message;
 
-// @public
+// @internal
 export function announceSearchPicked(label: string): Message;
 
-// @public
+// @internal
 export function announceSearchResults(count: number): Message;
 
-// @public
+// @internal
 export function announceSelectionCleared(): Message;
 
-// @public
+// @internal
 export function announceSelectionFull(limit: number): Message;
 
-// @public
+// @internal
 export function announceShowingFeature(title: string): Message;
 
-// @public
+// @internal
 export function announceStopAdded(index: number, total: number): Message;
 
-// @public
+// @internal
 export function announceStopLimit(max: number): Message;
 
-// @public
+// @internal
 export function announceStopMoved(index: number, total: number): Message;
 
-// @public
+// @internal
 export function announceStopRemoved(index: number): Message;
 
-// @public
+// @internal
 export function announceSuggestions(count: number): Message;
 
-// @public
+// @internal
 export function announceSuggestionsUnavailable(): Message;
 
-// @public
+// @internal
 export function announceSurfaceClosed(name: string): Message;
 
-// @public
+// @internal
 export function announceSurfaceOpened(name: string): Message;
 
-// @public
+// @internal
 export function announceTileError(): Message;
 
-// @public
+// @internal
 export function announceTilesRecovered(name: MessagePart): Message;
 
-// @public
+// @internal
 export function announceTilesSlow(name: MessagePart): Message;
 
-// @public
+// @internal
 export function announceTilesUnavailable(name: MessagePart, when: Message | null): Message;
 
-// @public
+// @internal
 export function announceTilesWrongFormat(name: MessagePart): Message;
 
-// @public
+// @internal
 export function announceTimeMoved(slot: string): Message;
 
-// @public
+// @internal
 export function announceZoom(zoom: number): Message;
 
 // @public
@@ -281,10 +281,10 @@ export type BasemapSource = {
     readonly labelOmitLayers?: readonly string[];
 };
 
-// @public
+// @internal
 export function blurSearch(): SurfaceAction;
 
-// @public
+// @internal
 export interface BottomSlotLayout {
     readonly bottomEndTranslateY: number;
     readonly bottomStartTranslateX: number;
@@ -352,7 +352,7 @@ export interface CachedResponse<T> {
 // @public
 export function canAddStop(stops: readonly DirectionStop[]): boolean;
 
-// @public
+// @internal
 export function canRemoveVertex(shape: DrawShape): boolean;
 
 // @public
@@ -371,7 +371,7 @@ export interface CardSpec {
     readonly title: LayerTemplate;
 }
 
-// @public
+// @internal
 export interface CatalogueChange {
     readonly added: number;
     readonly empty: boolean;
@@ -429,37 +429,37 @@ export function checkDefinitionTexts(definitions: readonly unknown[], definition
 // @public
 export function checkMessageCatalogue(language: string, catalogue: Readonly<Partial<Record<string, string>>>, english: Readonly<Record<string, string>>, options?: MessageCatalogueCheckOptions): readonly MessageCatalogueProblem[];
 
-// @public
+// @internal
 export function chooseLayout(viewport: {
     width: number;
     height: number;
 }): ChromeLayout;
 
-// @public
+// @internal
 export type ChromeLayout = "sheet" | "panel";
 
 // @internal
 export const CIRCLE_EXPORT_STEPS = 72;
 
-// @public
+// @internal
 export function circleArea(radiusMetres: number): number;
 
-// @public
+// @internal
 export function circleCircumference(radiusMetres: number): number;
 
-// @public
+// @internal
 export function circleRing(centre: LatLng, radiusMetres: number, steps: number): LatLng[];
 
-// @public
+// @internal
 export function clampHeight(height: number, heights: DetentHeights): number;
 
 // @public
 export function clampZoom(zoom: number, min: number, max: number): number;
 
-// @public
+// @internal
 export function clearPin(): SurfaceAction;
 
-// @public
+// @internal
 export function clearsInlineEnd(anchor: {
     left: number;
     right: number;
@@ -486,10 +486,10 @@ export type ClipboardResult = {
     readonly reason: "denied" | "unsupported" | "failed";
 };
 
-// @public
+// @internal
 export function closeSurface(): SurfaceAction;
 
-// @public
+// @internal
 export function computeBottomSlotLayout(input: {
     layout: ChromeLayout | "none";
     viewportWidth: number;
@@ -501,13 +501,13 @@ export function computeBottomSlotLayout(input: {
     inset: number;
 }): BottomSlotLayout;
 
-// @public
+// @internal
 export function computeDetentHeights(input: {
     viewportHeight: number;
     insetBottom: number;
 }): DetentHeights;
 
-// @public
+// @internal
 export function computeEndStackMaxHeight(input: {
     viewportHeight: number;
     topOffset: number;
@@ -563,10 +563,10 @@ export function createBasemapCatalogue(basemaps: readonly BasemapDefinition[], d
 // @public
 export function createDecoderRegistry(extra?: Readonly<Record<string, Decoder>>): DecoderRegistry;
 
-// @public
+// @internal
 export function createDrawReducer(labels?: Pick<MessageCatalogue, "t">): (state: DrawState, action: DrawAction) => DrawState;
 
-// @public
+// @beta
 export function createFakeMapAdapterFactory(onCreate?: (adapter: FakeMapAdapter) => void): MapAdapterFactory;
 
 // @public
@@ -617,7 +617,7 @@ export function creditsLine(basemap: BasemapDefinition, layerCredits?: readonly 
     readonly text: string;
 }[]): string;
 
-// @public
+// @internal
 export function cycleDetent(current: SheetDetent): SheetDetent;
 
 // @public
@@ -712,7 +712,7 @@ export const DEFAULT_HEATMAP_OPACITY = 0.8;
 // @public
 export const DEFAULT_IDENTIFY_TOLERANCE_PX = 12;
 
-// @public
+// @internal
 export const DEFAULT_IMAGE_PIXEL_RATIO = 1;
 
 // @public
@@ -769,7 +769,7 @@ export interface DerivedVariable {
 // @public
 export function describeArea(squareMetres: number, units: UnitSystem): Message<AreaUnitMessageKey>;
 
-// @public
+// @internal
 export function describeAxisSuggestion(suggested: WktAxisOrder): Message;
 
 // @public
@@ -787,25 +787,25 @@ export function describeDistanceReading(value: number, unit: DistanceUnit): Mess
 // @public
 export function describeDuration(seconds: number): Message;
 
-// @public
+// @internal
 export function describeLayersLoadFailed(): Message;
 
-// @public
+// @internal
 export function describeLayersLoading(): Message;
 
-// @public
+// @internal
 export function describeLayersRefreshFailed(): Message;
 
-// @public
+// @internal
 export function describeLayersSkipped(count: number): Message;
 
-// @public
+// @internal
 export function describeNoLayers(): Message;
 
-// @public
+// @internal
 export function describeShapeImport(result: ShapeImport): Message;
 
-// @public
+// @internal
 export function describeShapeMeasure(shape: DrawShape, units: UnitSystem): Message | null;
 
 // @public
@@ -817,22 +817,22 @@ export function describeSlotStart(value: string): Message<"format.timeOnDay">;
 // @public
 export function describeStop(index: number, stop: DirectionStop): Message<"directions.stop">;
 
-// @public
+// @internal
 export function describeTilesSlow(): Message;
 
-// @public
+// @internal
 export function describeTilesUnavailable(when: Message | null): Message;
 
-// @public
+// @internal
 export function describeTilesWrongFormat(): Message;
 
-// @public
+// @internal
 export function describeZoomIn(level: number): Message;
 
-// @public
+// @internal
 export function describeZoomOut(level: number): Message;
 
-// @public
+// @internal
 export function destinationPoint(from: LatLng, bearing: number, metres: number): LatLng;
 
 // @public
@@ -848,7 +848,7 @@ export interface DetailSource {
 // @public
 export function detailUrl(definition: LayerDefinition, feature: LayerFeature): string | null;
 
-// @public
+// @internal
 export type DetentHeights = Readonly<Record<SheetDetent, number>>;
 
 // @public
@@ -875,7 +875,7 @@ export interface DirectionStop {
     readonly position: LatLng;
 }
 
-// @public
+// @internal
 export function distanceMetres(from: LatLng, to: LatLng): number;
 
 // @public
@@ -884,16 +884,16 @@ export type DistanceUnit = "m" | "km" | "ft" | "mi";
 // @public
 export type DistanceUnitMessageKey = "units.metre" | "units.kilometre" | "units.foot" | "units.mile";
 
-// @public
+// @internal
 export function draftOf(state: DrawState): DrawShape | null;
 
-// @public
+// @internal
 export function dragHandle(gesture: HandleGesture, at: PixelPoint): HandleGesture;
 
 // @internal
 export const DRAW_HISTORY_LIMIT = 100;
 
-// @public
+// @internal
 export const DRAW_ISSUE_MESSAGES: {
     readonly "too-few-vertices": {
         readonly key: "draw.issue.too-few-vertices";
@@ -927,7 +927,7 @@ export const DRAW_ISSUE_MESSAGES: {
     };
 };
 
-// @public
+// @internal
 export const DRAW_KEY_HELP: readonly ShippedKeyHelpEntry[];
 
 // @internal
@@ -936,7 +936,7 @@ export const DRAW_NUDGE_PX = 8;
 // @internal
 export const DRAW_NUDGE_PX_LARGE = 32;
 
-// @public
+// @internal
 export type DrawAction = {
     readonly type: "setMode";
     readonly kind: DrawKind;
@@ -994,7 +994,7 @@ export type DrawAction = {
     readonly shapes: readonly DrawShapeInput[];
 };
 
-// @public
+// @internal
 export type DrawEvent = {
     readonly type: "mode";
     readonly kind: DrawKind;
@@ -1045,7 +1045,7 @@ export type DrawEvent = {
     readonly type: "imported";
 };
 
-// @public
+// @internal
 export interface DrawHistoryEntry {
     readonly selection: DrawSelection | null;
     readonly shapes: readonly DrawShape[];
@@ -1054,7 +1054,7 @@ export interface DrawHistoryEntry {
 // @public
 export type DrawIssue = "too-few-vertices" | "self-intersecting" | "degenerate" | "radius-missing" | "radius-too-large";
 
-// @public
+// @internal
 export type DrawKeyCommand = {
     readonly type: "dispatch";
     readonly action: DrawAction;
@@ -1066,10 +1066,10 @@ export type DrawKeyCommand = {
     readonly type: "placeAtCentre";
 };
 
-// @public
+// @internal
 export function drawKeyCommand(state: DrawState, event: DrawKeyEvent): DrawKeyCommand | null;
 
-// @public
+// @internal
 export type DrawKeyEvent = MapKeyEvent;
 
 // @public
@@ -1103,13 +1103,13 @@ export type DrawnLayer = {
     readonly count: number;
 };
 
-// @public
+// @internal
 export const drawReducer: (state: DrawState, action: DrawAction) => DrawState;
 
-// @public
+// @internal
 export type DrawRefusal = DrawIssue | "drawing-full";
 
-// @public
+// @internal
 export interface DrawSelection {
     readonly shapeId: string;
     readonly vertex: number | null;
@@ -1132,7 +1132,7 @@ export interface DrawShapeInput {
     readonly vertices: readonly LatLng[];
 }
 
-// @public
+// @internal
 export interface DrawState {
     readonly coalesce: string | null;
     readonly future: readonly DrawHistoryEntry[];
@@ -1145,13 +1145,13 @@ export interface DrawState {
     readonly shapes: readonly DrawShape[];
 }
 
-// @public
+// @internal
 export function dropPin(): SurfaceAction;
 
-// @public
+// @internal
 export const EARTH_RADIUS_METRES = 6371008.8;
 
-// @public
+// @internal
 export function editHandlesFor(shapes: readonly DrawShape[], selection: DrawSelection | null, projection?: MapProjection): MapEditHandle[];
 
 // @public
@@ -1172,7 +1172,7 @@ export const ENGINE_ZOOM_OFFSET = -1;
 // @public
 export const EQUATOR_METRES_PER_PIXEL_AT_ZOOM_0 = 156543.03392804097;
 
-// @public
+// @internal
 export function escapeAction(state: DrawState): DrawAction | null;
 
 // @public
@@ -1181,7 +1181,7 @@ export function evaluatePointStyle(style: PointStyle, fields: Readonly<Record<st
 // @public
 export function evaluateShapeStyle(style: FeedShapeStyle, fields: Readonly<Record<string, FieldValue>>, catalogue: MessageCatalogue): ShapeLook;
 
-// @public
+// @internal
 export function exportableShapes(shapes: readonly DrawShape[]): readonly DrawShape[];
 
 // @public
@@ -1297,7 +1297,7 @@ export interface FakeLocationProviderOptions {
     readonly supportsWatch?: boolean;
 }
 
-// @public
+// @beta
 export class FakeMapAdapter implements MapAdapter {
     constructor(options?: FakeMapAdapterOptions);
     animationEnabled: boolean;
@@ -1372,12 +1372,12 @@ export class FakeMapAdapter implements MapAdapter {
     zoomOut(): void;
 }
 
-// @public
+// @beta
 export interface FakeMapAdapterOptions {
     readonly failMount?: MapEngineErrorReason;
 }
 
-// @public
+// @beta
 export class FakeMapHost implements MapHostElement {
     constructor(
     width?: number,
@@ -1467,6 +1467,7 @@ export interface FakeServiceHandles {
     readonly layers: FakeLayerCatalogue;
     readonly layerSource: FakeLayerSource;
     readonly location: FakeLocationProvider;
+    // @beta
     readonly maps: FakeMapAdapter[];
     readonly messages: FakeMessageCatalogue;
     readonly preferences: FakeDevicePreferences;
@@ -1663,10 +1664,7 @@ export interface FixedColour {
     readonly label: DefinitionText;
 }
 
-// @public
-export const FOCUS_TARGETS: readonly ["layers", "settings", "search", "draw", "draw-shapes", "pin", "directions"];
-
-// @public
+// @internal
 export type FocusTarget = "layers" | "settings" | "search" | "draw" | "draw-shapes" | "pin" | "directions";
 
 // @public
@@ -1711,7 +1709,7 @@ export function formatMgrs(position: LatLng): string | null;
 // @public
 export function formatNumber(value: number, locale: string, options?: Intl.NumberFormatOptions): string;
 
-// @public
+// @internal
 export function formatShapeMeasure(shape: DrawShape, units: UnitSystem, messages: MessageCatalogue): string;
 
 // @public
@@ -1789,7 +1787,7 @@ export const HANDLE_HIT_RADIUS_MOUSE_PX = 12;
 // @internal
 export const HANDLE_HIT_RADIUS_TOUCH_PX = 22;
 
-// @public
+// @internal
 export interface HandleGesture {
     readonly id: string;
     readonly moved: boolean;
@@ -1800,7 +1798,7 @@ export interface HandleGesture {
 // @public
 export type HandlePointer = "mouse" | "touch";
 
-// @public
+// @internal
 export function handleReach(pointer: HandlePointer): number;
 
 // @public
@@ -1868,10 +1866,10 @@ export interface Hemispheres {
 // @public
 export function hemispheresFor(catalogue: MessageCatalogue): Hemispheres;
 
-// @public
+// @internal
 export function hintFor(kind: DrawKind): Message;
 
-// @public
+// @internal
 export function hitTestHandle(handles: readonly ProjectedHandle[], at: PixelPoint, tolerancePx: number): ProjectedHandle | null;
 
 // @public
@@ -1891,13 +1889,13 @@ export interface IdentifiableLayerDefinition extends TileLayerDefinition {
 // @public
 export const IDENTIFY_VARIABLES: readonly string[];
 
-// @public
+// @internal
 export interface IdentifyAnnouncement {
     readonly message: Message;
     readonly priority: "polite" | "assertive";
 }
 
-// @public
+// @internal
 export interface IdentifyReport {
     readonly asked: number;
     readonly available: number;
@@ -1927,16 +1925,16 @@ export interface IdentifyTarget {
 // @public
 export function identifyUrl(definition: IdentifiableLayerDefinition, controls: ControlValues, now: number, at: IdentifyTarget): string;
 
-// @public
+// @internal
 export function imageMarksFor(shapes: readonly DrawShape[]): MapImageMark[];
 
-// @public
+// @internal
 export const initialDrawState: DrawState;
 
-// @public
+// @internal
 export const initialSurfaceState: SurfaceState;
 
-// @public
+// @internal
 export function inlineDistanceToFarEdge(input: {
     offsetLeft: number;
     offsetWidth: number;
@@ -1950,7 +1948,7 @@ export function intersect(first: GeometryInput, second: GeometryInput): Polygona
 // @public
 export function isCategoricalSlot(value: unknown): value is CategoricalSlot;
 
-// @public
+// @internal
 export function isCompactViewport(viewport: {
     width: number;
     height: number;
@@ -1998,7 +1996,7 @@ export function isQueryLayer(definition: LayerDefinition): definition is QueryLa
 // @public
 export function isRasterTileLayer(definition: LayerDefinition): definition is TileLayerDefinition;
 
-// @public
+// @internal
 export function isSettingsSection(section: SheetSection | null): boolean;
 
 // @public
@@ -2248,13 +2246,13 @@ export interface LocationWatchHandlers {
 // @internal
 export const LOOKUP_DECIMAL_PLACES = 4;
 
-// @public
+// @internal
 export const MAP_KEY_HELP: readonly ShippedKeyHelpEntry[];
 
 // @public
 export const MAP_SHAPE_ATTRIBUTE = "data-map-shape";
 
-// @public
+// @beta
 export interface MapAdapter {
     destroy(): void;
     featuresAt(point: PixelPoint): readonly MapFeatureHit[];
@@ -2270,7 +2268,6 @@ export interface MapAdapter {
     on<K extends keyof MapEvents>(event: K, handler: (payload: MapEvents[K]) => void): () => void;
     panBy(dx: number, dy: number, options?: MapMoveOptions): void;
     project(latlng: LatLng): PixelPoint;
-    // @beta
     refreshLayer?(id: string): void;
     removeLayer(id: string): void;
     resetBearing(options?: MapMoveOptions): void;
@@ -2293,7 +2290,7 @@ export interface MapAdapter {
     zoomOut(options?: MapMoveOptions): void;
 }
 
-// @public
+// @beta
 export type MapAdapterFactory = () => MapAdapter;
 
 // @public
@@ -2303,14 +2300,14 @@ export interface MapClickEvent {
     readonly point: PixelPoint;
 }
 
-// @public
+// @beta
 export interface MapEditHandle {
     readonly id: string;
     readonly kind: MapEditHandleKind;
     readonly position: LatLng;
 }
 
-// @public
+// @beta
 export type MapEditHandleKind = "vertex" | "midpoint" | "radius";
 
 // @public
@@ -2344,7 +2341,7 @@ export interface MapEvents {
     zoom: ViewState;
 }
 
-// @public
+// @beta
 export interface MapFeature {
     readonly colour: string;
     readonly id: string;
@@ -2364,7 +2361,7 @@ export interface MapFeatureTap extends MapFeatureHit {
     readonly hits: readonly MapFeatureHit[];
 }
 
-// @public
+// @beta
 export interface MapFitOptions extends MapMoveOptions {
     readonly maxZoom?: number;
     readonly padding?: {
@@ -2383,13 +2380,13 @@ export interface MapHandleDrag {
     readonly phase: "start" | "move" | "end";
 }
 
-// @public
+// @beta
 export interface MapHeatmap {
     readonly source: MapHeatmapSource;
     readonly style: MapHeatmapStyle;
 }
 
-// @public
+// @beta
 export type MapHeatmapSource = {
     readonly kind: "points";
     readonly points: readonly {
@@ -2405,7 +2402,7 @@ export type MapHeatmapSource = {
     readonly maxzoom?: number;
 };
 
-// @public
+// @beta
 export interface MapHeatmapStyle {
     readonly intensity: number;
     readonly opacity: number;
@@ -2413,7 +2410,7 @@ export interface MapHeatmapStyle {
     readonly ramp: readonly string[];
 }
 
-// @public
+// @beta
 export interface MapHostElement {
     focus(options?: {
         preventScroll?: boolean;
@@ -2426,7 +2423,7 @@ export interface MapHostElement {
     };
 }
 
-// @public
+// @beta
 export interface MapImageDrawing {
     readonly colour: string;
     readonly halo: string;
@@ -2454,7 +2451,7 @@ export interface MapImageLegendEntry {
     readonly label: string;
 }
 
-// @public
+// @beta
 export type MapImageMark = {
     readonly kind: "path";
     readonly positions: readonly LatLng[];
@@ -2466,17 +2463,14 @@ export type MapImageMark = {
     readonly position: LatLng;
 };
 
-// @public
+// @beta
 export interface MapImageOptions {
     readonly attribution?: string;
     readonly drawing?: MapImageDrawing;
-    // @beta
     readonly legend?: MapImageLegend;
     readonly pixelRatio?: number;
-    // @beta
     readonly scaleBar?: MapImageScaleBar;
     readonly size?: MapImageSize;
-    // @beta
     readonly title?: string;
     readonly view?: MapImageView;
 }
@@ -2487,13 +2481,13 @@ export interface MapImageScaleBar {
     readonly units: UnitSystem;
 }
 
-// @public
+// @beta
 export interface MapImageSize {
     readonly height: number;
     readonly width: number;
 }
 
-// @public
+// @beta
 export type MapImageView = {
     readonly bounds: Bounds;
 } | {
@@ -2501,7 +2495,7 @@ export type MapImageView = {
     readonly zoom: number;
 };
 
-// @public
+// @internal
 export type MapKeyAction = {
     type: "pan";
     dx: number;
@@ -2523,10 +2517,10 @@ export type MapKeyAction = {
     type: "escape";
 };
 
-// @public
+// @internal
 export function mapKeyAction(event: MapKeyEvent): MapKeyAction | null;
 
-// @public
+// @internal
 export interface MapKeyEvent {
     readonly altKey: boolean;
     readonly ctrlKey: boolean;
@@ -2535,16 +2529,16 @@ export interface MapKeyEvent {
     readonly shiftKey: boolean;
 }
 
-// @public
+// @internal
 export function mapKeyHelp(input?: MapKeyOptions): readonly ShippedKeyHelpEntry[];
 
-// @public
+// @internal
 export interface MapKeyHelpEntry {
     readonly description: DefinitionText;
     readonly keys: DefinitionText;
 }
 
-// @public
+// @internal
 export interface MapKeyOptions {
     readonly identify?: boolean;
     readonly pin?: boolean;
@@ -2553,7 +2547,7 @@ export interface MapKeyOptions {
 // @public
 export const MAPLIBRE_CREDIT: BasemapAttributionEntry;
 
-// @public
+// @beta
 export type MapLookRule = {
     readonly kind: "fixed";
     readonly look: MapShapeLook;
@@ -2577,7 +2571,7 @@ export type MapLookRule = {
 // @public
 export function mapMetresPerPixel(projection: MapProjection, latitude: number, centreLatitude: number, zoom: number): number;
 
-// @public
+// @beta
 export interface MapMountOptions {
     readonly basemap: BasemapDefinition;
     readonly projection?: MapProjection;
@@ -2585,7 +2579,7 @@ export interface MapMountOptions {
     readonly view: ViewState;
 }
 
-// @public
+// @beta
 export interface MapMoveOptions {
     readonly animate?: boolean;
 }
@@ -2601,7 +2595,7 @@ export interface MapPlacement {
 // @public
 export type MapProjection = "flat" | "globe";
 
-// @public
+// @beta
 export interface MapShapeLook {
     readonly colour: string;
     readonly dash: LineDash;
@@ -2610,16 +2604,15 @@ export interface MapShapeLook {
     readonly width: number;
 }
 
-// @public
+// @beta
 export interface MapShapes {
     readonly colour: string;
-    // @beta
     readonly dash?: LineDash;
     readonly geometries: readonly LayerGeometry[];
     readonly lineWidth?: number;
 }
 
-// @public
+// @beta
 export interface MapStyledShape {
     readonly geometry: LayerGeometry;
     readonly id: string;
@@ -2627,7 +2620,7 @@ export interface MapStyledShape {
     readonly look: MapShapeLook;
 }
 
-// @public
+// @beta
 export interface MapStyledShapes {
     readonly geometry: "area" | "line";
     readonly labelMinZoom?: number;
@@ -2649,7 +2642,7 @@ export interface MapTileLayerUnavailable {
 // @public
 export type MapTileLayerWrongFormat = MapTileLayerUnavailable;
 
-// @public
+// @beta
 export interface MapTileOverlay {
     readonly bounds?: readonly [number, number, number, number];
     readonly maxzoom: number;
@@ -2658,7 +2651,7 @@ export interface MapTileOverlay {
     readonly tileSize: 256 | 512;
 }
 
-// @public
+// @beta
 export interface MapVectorSource {
     readonly encoding?: VectorTileEncoding;
     readonly maxzoom: number;
@@ -2666,7 +2659,7 @@ export interface MapVectorSource {
     readonly tiles: string;
 }
 
-// @public
+// @beta
 export interface MapVectorSourceLayer {
     readonly geometry: "area" | "line";
     readonly label?: {
@@ -2679,7 +2672,7 @@ export interface MapVectorSourceLayer {
     readonly sourceLayer: string;
 }
 
-// @public
+// @beta
 export interface MapVectorTiles {
     readonly layers: readonly MapVectorSourceLayer[];
     readonly maxzoom?: number;
@@ -2704,10 +2697,10 @@ export function matchesFilter(feature: LayerFeature, filter: FeatureFilter): boo
 // @internal
 export function matchPalette(query: string, candidates: readonly PaletteCandidate[]): readonly PaletteMatch[];
 
-// @public
+// @internal
 export const MAX_AXIS_SCAN_CHARACTERS = 4096;
 
-// @public
+// @internal
 export const MAX_CIRCLE_RADIUS_METRES = 10000000;
 
 // @internal
@@ -2722,7 +2715,7 @@ export const MAX_CSV_CELL_CHARACTERS = 32767;
 // @public
 export const MAX_DIRECTION_STOPS = 10;
 
-// @public
+// @internal
 export const MAX_DRAWING_SHAPES = 1000;
 
 // @public
@@ -2734,25 +2727,25 @@ export const MAX_IDENTIFIED_FEATURES = 20;
 // @public
 export const MAX_IDENTIFY_TOLERANCE_PX = 20;
 
-// @public
+// @beta
 export const MAX_IMAGE_PIXELS = 16777216;
 
-// @public
+// @beta
 export const MAX_IMAGE_SIDE_PX = 8192;
 
-// @public
+// @internal
 export const MAX_IMPORT_BYTES = 1000000;
 
 // @internal
 export const MAX_IMPORT_DEPTH = 32;
 
-// @public
+// @internal
 export const MAX_IMPORT_POINTS = 10000;
 
-// @public
+// @internal
 export const MAX_IMPORT_SHAPE_POINTS = 1000;
 
-// @public
+// @internal
 export const MAX_IMPORT_SHAPES = 500;
 
 // @public
@@ -2764,10 +2757,10 @@ export const MAX_MINUTES_AGO = 52596000;
 // @public
 export const MAX_SAVED_FEATURES = 5000;
 
-// @public
+// @internal
 export const MAX_SHARE_LENGTH = 2000;
 
-// @public
+// @internal
 export const MAX_SHARE_SHAPES = 50;
 
 // @public
@@ -2785,7 +2778,7 @@ export interface MeasurementReading<Unit extends string> {
 // @public
 export function measurePolygonArea(positions: readonly Position_2[]): number | null;
 
-// @public
+// @internal
 export function measureShape(shape: DrawShape): ShapeMeasure;
 
 // @beta
@@ -2889,7 +2882,7 @@ export type MessageCatalogueProblemKind = "missing" | "unknown" | "emptyForm" | 
 export type MessageJoiner = "common.followedBy" | "common.commaJoined" | "common.dotJoined";
 
 // @public
-export type MessageKey = "settings.theme.label" | "settings.theme.system" | "settings.theme.light" | "settings.theme.dark" | "settings.units.label" | "settings.units.metric" | "settings.units.imperial" | "settings.mapShape.label" | "settings.mapShape.flat" | "settings.mapShape.globe" | "settings.zoomButtons.label" | "settings.zoomButtons.description" | "settings.notSaved" | "settings.privacy.heading" | "settings.privacy.link" | "settings.privacy.default" | "common.followedBy" | "common.commaJoined" | "common.dotJoined" | "format.hemisphereNorth" | "format.hemisphereSouth" | "format.hemisphereEast" | "format.hemisphereWest" | "format.wordNorth" | "format.wordSouth" | "format.wordEast" | "format.wordWest" | "format.wordDegree" | "format.wordMinute" | "format.wordSecond" | "format.day" | "format.utcTime" | "format.utcRange" | "format.timeOnDay" | "search.coordinatesLabel" | "units.metre" | "units.kilometre" | "units.foot" | "units.mile" | "units.squareMetre" | "units.hectare" | "units.squareKilometre" | "units.squareFoot" | "units.acre" | "units.squareMile" | "units.symbol.metre" | "units.symbol.kilometre" | "units.symbol.foot" | "units.symbol.mile" | "units.symbol.squareMetre" | "units.symbol.hectare" | "units.symbol.squareKilometre" | "units.symbol.squareFoot" | "units.symbol.acre" | "units.symbol.squareMile" | "units.reading" | "duration.day" | "duration.hour" | "duration.minute" | "duration.underMinute" | "scale.label" | "error.search.offline" | "error.search.rate-limited" | "error.search.failed" | "error.location.denied" | "error.location.unavailable" | "error.location.timeout" | "error.routing.network" | "error.routing.rateLimited" | "error.routing.noRoute" | "error.routing.noReachableArea" | "error.routing.invalid" | "error.routing.unsupported" | "directions.participle.drive" | "directions.participle.walk" | "directions.participle.cycle" | "describe.zoomIn" | "describe.zoomOut" | "describe.layersLoading" | "describe.layersLoadFailed" | "describe.noLayers" | "describe.layersRefreshFailed" | "describe.layersSkipped" | "describe.tilesNoImagery" | "describe.tilesUnavailable" | "describe.tilesSlow" | "describe.tilesWrongFormat" | "announce.layerLoaded" | "announce.layerStatus" | "announce.layerCapped" | "announce.layerZoomIn" | "announce.layerZoomOut" | "announce.layerOn" | "announce.layersTurnedOff" | "announce.layersTurnedBackOn" | "announce.layerLoadFailed" | "announce.layerInvalid" | "announce.layerOffline" | "announce.tilesRecovered" | "announce.imageSaved" | "announce.imageFailed" | "announce.noFeaturesHere" | "announce.featuresFound" | "announce.nothingFoundHere" | "announce.layersDidNotAnswer" | "announce.askedOfAvailable" | "announce.layerUnavailable" | "announce.layersUnavailable" | "announce.linkLayersUnavailable" | "announce.layersSkipped" | "announce.layersAdded" | "announce.layersRemoved" | "announce.layersUpdated" | "announce.featureSelected" | "announce.featuresSelected" | "announce.featureDeselected" | "announce.featuresDeselected" | "announce.selectionCleared" | "announce.selectionFull" | "announce.showingFeature" | "announce.detailShown" | "announce.detailError" | "announce.searchResults" | "announce.searchPicked" | "announce.coordinateResult" | "announce.noResults" | "announce.suggestions" | "announce.noSuggestions" | "announce.suggestionsUnavailable" | "announce.locationFound" | "announce.copied" | "announce.copyFailed" | "announce.pinDropped" | "announce.pinCleared" | "announce.basemapChanged" | "announce.projection.flat" | "announce.projection.globe" | "announce.zoom" | "announce.detent.peek" | "announce.detent.half" | "announce.detent.full" | "announce.surfaceOpened" | "announce.surfaceClosed" | "announce.tileError" | "announce.offline" | "announce.addressFound" | "announce.addressNotFound" | "announce.addressError" | "announce.stopAdded" | "announce.stopLimit" | "announce.stopRemoved" | "announce.stopMoved" | "announce.routeFound" | "announce.areaFound" | "announce.routingCancelled" | "announce.directionsCleared" | "announce.timeMoved" | "draw.hint.point" | "draw.hint.line" | "draw.hint.polygon" | "draw.hint.circle" | "draw.issue.too-few-vertices" | "draw.issue.self-intersecting" | "draw.issue.degenerate" | "draw.issue.radius-missing" | "draw.issue.radius-too-large" | "draw.measure.circle" | "draw.measure.line" | "draw.measure.polygonArea" | "draw.measure.polygon" | "draw.measure.radiusAndArea" | "draw.sentence.circle" | "draw.sentence.line" | "draw.sentence.polygonArea" | "draw.sentence.polygon" | "draw.vertexAdded" | "draw.vertexAddedTo" | "draw.circleChanged" | "draw.pointMoved" | "draw.vertexMoved" | "draw.vertexInserted" | "draw.vertexRemoved" | "draw.pointAdded" | "draw.finished" | "draw.vertexSelected" | "draw.pathSelected" | "draw.shapeSelected" | "draw.discarded.point" | "draw.discarded.line" | "draw.discarded.polygon" | "draw.discarded.circle" | "draw.deleted" | "draw.clearedOne" | "draw.clearedAll" | "draw.undone" | "draw.redone" | "draw.loaded" | "draw.import.refusal.drawing-full" | "draw.import.refusal.empty" | "draw.import.refusal.too-large" | "draw.import.refusal.too-deep" | "draw.import.refusal.not-recognised" | "draw.import.refusal.wkt-unreadable" | "draw.import.refusal.gpx-unreadable" | "draw.import.refusal.kml-unreadable" | "draw.import.refusal.too-many-shapes" | "draw.import.refusal.too-many-points" | "draw.import.refusalWithDetail" | "draw.import.skip.self-intersecting" | "draw.import.skip.degenerate" | "draw.import.skip.too-few-vertices" | "draw.import.skip.radius-missing" | "draw.import.skip.radius-too-large" | "draw.import.skip.out-of-range" | "draw.import.skip.too-many-points" | "draw.import.skip.malformed" | "draw.import.skip.unsupported" | "draw.import.skip.other-srid" | "draw.import.skipped" | "draw.import.noShapes" | "draw.import.noneImported" | "draw.import.imported" | "draw.import.holesLeftOut" | "draw.import.axisHint.lat-lng" | "draw.import.axisHint.lng-lat" | "common.itemCount" | "settings.language.label" | "settings.language.autoNamed" | "settings.language.changed" | "settings.language.loadFailed" | "chrome.endStack.label" | "chrome.endStack.resetBearing" | "chrome.endStack.controls" | "chrome.endStack.locate" | "chrome.endStack.zoomControls" | "chrome.endStack.zoomIn" | "chrome.endStack.zoomOut" | "chrome.attribution.label" | "chrome.readout.label" | "chrome.readout.zoomShort" | "chrome.readout.zoomSpoken" | "chrome.readout.zoomSpokenAfterPosition" | "chrome.sheet.resize" | "chrome.sheet.close" | "chrome.sheet.back" | "host.map.label" | "host.map.named" | "host.map.announcement" | "host.map.roleDescription" | "ui.skipToMap" | "ui.dismiss" | "panels.basemap.title" | "panels.basemap.groupLabel" | "panels.basemap.unavailable" | "panels.shapes.title" | "panels.shapes.empty" | "panels.shapes.listLabel" | "panels.shapes.unfinished" | "panels.shapes.deleteSelected" | "panels.shapes.deleteAll" | "panels.shapes.importHeading" | "panels.shapes.import" | "panels.shapes.axisOrderLabel" | "panels.shapes.axisOrder.lng-lat" | "panels.shapes.axisOrder.lat-lng" | "panels.shapes.axisReread.lat-lng" | "panels.shapes.axisReread.lng-lat" | "panels.shapes.exportHeading" | "panels.shapes.downloadGeoJson" | "panels.shapes.downloadCsv" | "panels.shapes.downloadWkt" | "panels.shapes.copyLink" | "panels.shapes.storageNote" | "panels.shapes.storageNoteWithoutLink" | "panels.help.title" | "panels.help.searchHeading" | "panels.help.searchDescription" | "panels.help.keyboardHeading" | "panels.help.drawingHeading" | "panels.help.accessibilityHeading" | "panels.help.accessibilityDescription" | "panels.pin.title" | "panels.pin.drop" | "panels.pin.show" | "panels.export.title" | "panels.export.description" | "panels.export.save" | "panels.export.error" | "app.reload" | "app.tryAgain" | "app.loadingMap" | "app.sheetTitle.directions" | "app.sheetTitle.settings" | "app.error.notFound.title" | "app.error.notFound.message" | "app.error.notFound.link" | "app.error.unexpected.title" | "app.error.unexpected.message" | "app.banner.engineFailed" | "app.banner.engineStopped" | "app.banner.basemapFailed" | "app.banner.basemapUnavailable" | "app.banner.online" | "app.banner.usePreviousBasemap" | "app.webgl.title" | "app.webgl.advice" | "duration.short.day" | "duration.short.hour" | "duration.short.minute" | "duration.short.underMinute" | "directions.mode.drive" | "directions.mode.walk" | "directions.mode.cycle" | "directions.stop" | "draw.shapeLabel.point" | "draw.shapeLabel.line" | "draw.shapeLabel.polygon" | "draw.shapeLabel.circle" | "wkt.atPosition" | "wkt.unexpectedCharacter" | "wkt.unexpectedText" | "wkt.expectedKeyword" | "wkt.expectedNumber" | "wkt.invalidNumber" | "wkt.zNeedsThree" | "wkt.expectedSrid" | "wkt.sridDigits" | "wkt.expectedType" | "wkt.unknownType" | "wkt.unexpectedWord" | "wkt.nestedTooDeep" | "wkt.mixedBrackets" | "wkt.measureUnsupported" | "wkt.typeUnsupported" | "wkt.onlySrid" | "layers.formatter.agoDay" | "layers.formatter.agoHour" | "layers.formatter.agoMinute" | "layers.formatter.inDay" | "layers.formatter.inHour" | "layers.formatter.inMinute" | "layers.formatter.justNow" | "layers.interval.upTo" | "layers.interval.andAbove" | "layers.interval.range" | "tools.done" | "tools.addPointAtCentre" | "tools.draw.region" | "tools.draw.toolbar" | "tools.draw.shapeToDraw" | "tools.draw.mode.point" | "tools.draw.mode.line" | "tools.draw.mode.polygon" | "tools.draw.mode.circle" | "tools.draw.selectedPoints" | "tools.draw.circleGroup" | "tools.draw.previousPoint" | "tools.draw.nextPoint" | "tools.draw.insertPoint" | "tools.draw.pointOf" | "tools.draw.removePoint" | "tools.draw.removePointLabel" | "tools.draw.smallerRadius" | "tools.draw.smallerRadiusLabel" | "tools.draw.largerRadius" | "tools.draw.largerRadiusLabel" | "tools.draw.radiusToCentre" | "tools.draw.radiusToCentreLabel" | "tools.draw.movePoint" | "tools.draw.addPointLabel" | "tools.draw.movePointLabel" | "tools.draw.shapesLabel" | "tools.draw.insertPointLabel" | "tools.draw.selectPointFirst" | "tools.draw.atFewestPoints" | "tools.draw.cancelShape" | "tools.draw.deleteShape" | "tools.draw.undo" | "tools.draw.nothingToUndo" | "tools.draw.redo" | "tools.draw.nothingToRedo" | "tools.draw.selectShapeFirst" | "tools.draw.shapesAndExport" | "tools.draw.finish" | "tools.draw.selectedHint" | "tools.draw.status.empty" | "tools.draw.status.drawing" | "tools.draw.status.shapes" | "tools.draw.file.unreadable" | "tools.draw.file.unsupported" | "tools.draw.linkLimitNote" | "tools.draw.nothingToExport" | "tools.draw.saved" | "tools.draw.saveFailed" | "tools.draw.tooManyToShare" | "tools.draw.nothingToShare" | "tools.draw.nothingToCopy" | "tools.draw.linkCopied" | "tools.draw.linkCopiedLeftOut" | "tools.draw.linkCopyFailed" | "tools.pin.heading" | "tools.pin.close" | "tools.pin.noAddress" | "tools.pin.lookUp" | "tools.pin.lookingUp" | "tools.pin.lookupFailed" | "tools.pin.lookupNote" | "tools.pin.copy" | "tools.pin.clear" | "tools.pin.copied" | "tools.pin.copyFailed" | "tools.search.label" | "tools.search.places" | "tools.search.clear" | "tools.search.suggestions" | "tools.search.results" | "tools.search.searching" | "tools.search.nothingMatched" | "tools.search.unavailable" | "tools.locate.locating" | "tools.directions.note" | "tools.directions.stops" | "tools.directions.stopsHint" | "tools.directions.stopPrefix" | "tools.directions.moveUp" | "tools.directions.moveDown" | "tools.directions.remove" | "tools.directions.addAtCentre" | "tools.directions.addPin" | "tools.directions.droppedPin" | "tools.directions.full" | "tools.directions.route" | "tools.directions.travelMode" | "tools.directions.getRoute" | "tools.directions.cancel" | "tools.directions.needTwo" | "tools.directions.searchHeading" | "tools.directions.searchForm" | "tools.directions.searchInput" | "tools.directions.searchPlaceholder" | "tools.directions.placesFound" | "tools.directions.addPlace" | "tools.directions.areaHeading" | "tools.directions.areaHint" | "tools.directions.showArea" | "tools.directions.findingRoute" | "tools.directions.findingArea" | "tools.directions.clear" | "tools.directions.legs" | "tools.directions.reachesArea" | "tools.directions.routeSummary" | "tools.directions.leg" | "layers.title" | "layers.intro" | "layers.theFeature" | "layers.usesCost" | "layers.keyFor" | "layers.status.loading" | "layers.status.updated" | "layers.status.updatedCapped" | "layers.status.updatedEmpty" | "layers.status.loadFailedNetwork" | "layers.status.loadFailedOffline" | "layers.status.loadFailedInvalid" | "layers.identify.hint" | "layers.identify.cap" | "layers.identify.lookingUp" | "layers.list.summary" | "layers.list.sortBy" | "layers.list.showOnMap" | "layers.list.showAll" | "layers.save.group" | "layers.save.geojson" | "layers.save.csv" | "layers.save.note" | "layers.save.done" | "layers.save.doneCapped" | "layers.save.failed" | "layers.card.close" | "layers.card.opensInNewTab" | "layers.card.back" | "layers.card.showOnMap" | "layers.card.hideArea" | "layers.card.areaFailed" | "layers.choices.heading" | "layers.choices.close" | "layers.choices.hint" | "layers.choices.openDetails" | "layers.turnOff.all" | "layers.turnOff.count" | "layers.turnOff.none" | "layers.turnOff.group" | "layers.turnOff.doneAll" | "layers.turnOff.undo" | "layers.turnOff.undoAll" | "layers.turnOff.doneGroup" | "layers.turnOff.undoGroup" | "layers.key.title" | "layers.key.toggle" | "layers.key.chip" | "layers.key.scrolling" | "layers.key.showing" | "layers.key.nameKey" | "layers.time.date" | "layers.time.time" | "layers.time.status" | "layer.cyclones.name" | "layer.cyclones.description" | "layer.cyclones.emptyText" | "layer.group.floodsStormsAndDroughts" | "layer.drought-alerts.name" | "layer.drought-alerts.description" | "layer.drought-alerts.emptyText" | "layer.group.imagery" | "layer.control.opacity" | "layer.earthquakes.name" | "layer.earthquakes.description" | "layer.earthquakes.emptyText" | "layer.group.earthquakesAndVolcanoes" | "layer.earthquakes.control.window.label" | "layer.earthquakes.control.window.option.hour" | "layer.earthquakes.control.window.option.day" | "layer.earthquakes.control.window.option.week" | "layer.earthquakes.control.small.label" | "layer.earthquakes.control.small.description" | "layer.earthquakes.key.1" | "layer.earthquakes.key.2" | "layer.earthquakes.key.3" | "layer.earthquakes.key.4" | "layer.earthquakes.key.5" | "layer.earthquakes.card.link" | "layer.earthquakes.sort.newest" | "layer.earthquakes.sort.strongest" | "layer.fire-alerts.name" | "layer.fire-alerts.description" | "layer.fire-alerts.emptyText" | "layer.group.fires" | "layer.fire-hotspots-viirs.name" | "layer.fire-hotspots-viirs.description" | "layer.control.date" | "layer.fire-hotspots.name" | "layer.fire-hotspots.description" | "layer.flood-alerts.name" | "layer.flood-alerts.description" | "layer.flood-alerts.emptyText" | "layer.imagery.name" | "layer.imagery.description" | "layer.population.name" | "layer.population.description" | "layer.group.people" | "layer.rainfall-half-hourly.name" | "layer.rainfall-half-hourly.description" | "layer.rainfall-half-hourly.disclaimer" | "layer.rainfall-half-hourly.control.time.label" | "layer.rainfall-half-hourly.control.time.description" | "layer.rainfall.name" | "layer.rainfall.description" | "layer.rainfall.disclaimer" | "layer.rainfall.control.date.description" | "layer.rainfall.key.1" | "layer.rainfall.key.2" | "layer.rainfall.key.3" | "layer.rainfall.key.4" | "layer.rainfall.key.5" | "layer.rainfall.key.6" | "layer.sea-temperature-anomaly.name" | "layer.sea-temperature-anomaly.description" | "layer.group.oceans" | "layer.volcano-alerts.name" | "layer.volcano-alerts.description" | "layer.volcano-alerts.emptyText" | "layer.world-countries.name" | "layer.world-countries.description" | "layer.world-countries.disclaimer" | "layer.world-countries.emptyText" | "layer.group.boundaries" | "layer.world-countries.key.1" | "layer.world-countries.key.2" | "layer.world-countries.key.3" | "layer.world-countries.key.4" | "layer.world-countries.key.5" | "layer.world-countries.sort.name" | "layer.world-countries.sort.population" | "layer.gdacs.disclaimer" | "layer.gdacs.key.1" | "layer.gdacs.key.2" | "layer.gdacs.key.3" | "layer.gdacs.key.4" | "layer.gdacs.card.link" | "layer.gdacs.sort.newest" | "layer.gdacs.sort.alert" | "layer.gdacs.detail.label" | "layer.gdacs.detail.dataCost" | "basemap.bright.name" | "basemap.liberty.name" | "basemap.colorful.name" | "basemap.fiord.name" | "basemap.dark.name" | "basemap.positron.name" | "basemap.osm.name" | "keyHelp.keys.arrowKeys" | "keyHelp.keys.shiftUpDown" | "keyHelp.keys.shiftLeftRight" | "keyHelp.keys.plusMinus" | "keyHelp.keys.homeOr0" | "keyHelp.keys.p" | "keyHelp.keys.i" | "keyHelp.keys.escape" | "keyHelp.keys.space" | "keyHelp.keys.enter" | "keyHelp.keys.squareBrackets" | "keyHelp.keys.deleteBackspace" | "keyHelp.keys.undo" | "keyHelp.keys.paletteCtrl" | "keyHelp.keys.paletteMeta" | "keyHelp.map.pan" | "keyHelp.map.panFurther" | "keyHelp.map.rotate" | "keyHelp.map.zoom" | "keyHelp.map.north" | "keyHelp.map.pin" | "keyHelp.map.identify" | "keyHelp.map.escape" | "keyHelp.map.palette" | "keyHelp.draw.addPoint" | "keyHelp.draw.finish" | "keyHelp.draw.nudge" | "keyHelp.draw.selectPoint" | "keyHelp.draw.remove" | "keyHelp.draw.undo" | "keyHelp.draw.escape" | "palette.title" | "palette.input.label" | "palette.input.labelCommands" | "palette.runFailed" | "palette.site.about" | "palette.site.source" | "palette.site.sourceDetail" | "palette.group.tools" | "palette.group.places" | "palette.open.layers" | "palette.open.directions" | "palette.open.draw" | "palette.open.settings" | "palette.layer.on" | "palette.layer.off" | "palette.detail.current" | "palette.unavailable.location" | "palette.unavailable.layer" | "palette.search" | "palette.onlySearch" | "palette.alreadyOpen" | "host.map.keyInstruction" | "host.notes.privacy" | "host.notes.pinLookup" | "host.notes.routing" | "host.credits.fixTheMap" | "host.credits.about" | "host.title.map" | "privacy.title" | "privacy.updated" | "privacy.intro" | "privacy.cookies.heading" | "privacy.cookies.body" | "privacy.storage.heading" | "privacy.storage.body" | "privacy.analytics.heading" | "privacy.analytics.body" | "privacy.errors.heading" | "privacy.errors.body" | "privacy.hosting.heading" | "privacy.hosting.body" | "privacy.hosting.link" | "privacy.tiles.heading" | "privacy.tiles.body" | "privacy.layers.heading" | "privacy.layers.body" | "privacy.pins.heading" | "privacy.pins.body" | "privacy.routes.heading" | "privacy.routes.body" | "privacy.location.heading" | "privacy.location.body" | "privacy.contact.heading" | "privacy.contact.body" | "privacy.contact.issuesLink" | "privacy.backToProduct" | "privacy.back" | "host.about.heading" | "host.about.text" | "host.about.link" | "host.about.product" | "host.map.summary" | "app.sheetTitle.layers" | "panels.mapStyle.title" | "layers.details.summary" | "layers.details.label" | "chrome.bar.label" | "chrome.bar.layers" | "chrome.bar.directions" | "chrome.bar.draw" | "chrome.bar.settings" | "chrome.bar.commands" | "host.map.noScript";
+export type MessageKey = "settings.theme.label" | "settings.theme.system" | "settings.theme.light" | "settings.theme.dark" | "settings.units.label" | "settings.units.metric" | "settings.units.imperial" | "settings.mapShape.label" | "settings.mapShape.flat" | "settings.mapShape.globe" | "settings.zoomButtons.label" | "settings.zoomButtons.description" | "settings.notSaved" | "settings.privacy.heading" | "settings.privacy.link" | "settings.privacy.default" | "common.followedBy" | "common.commaJoined" | "common.dotJoined" | "format.hemisphereNorth" | "format.hemisphereSouth" | "format.hemisphereEast" | "format.hemisphereWest" | "format.wordNorth" | "format.wordSouth" | "format.wordEast" | "format.wordWest" | "format.wordDegree" | "format.wordMinute" | "format.wordSecond" | "format.day" | "format.utcTime" | "format.utcRange" | "format.timeOnDay" | "search.coordinatesLabel" | "units.metre" | "units.kilometre" | "units.foot" | "units.mile" | "units.squareMetre" | "units.hectare" | "units.squareKilometre" | "units.squareFoot" | "units.acre" | "units.squareMile" | "units.symbol.metre" | "units.symbol.kilometre" | "units.symbol.foot" | "units.symbol.mile" | "units.symbol.squareMetre" | "units.symbol.hectare" | "units.symbol.squareKilometre" | "units.symbol.squareFoot" | "units.symbol.acre" | "units.symbol.squareMile" | "units.reading" | "duration.day" | "duration.hour" | "duration.minute" | "duration.underMinute" | "scale.label" | "error.search.offline" | "error.search.rate-limited" | "error.search.failed" | "error.location.denied" | "error.location.unavailable" | "error.location.timeout" | "error.routing.network" | "error.routing.rateLimited" | "error.routing.noRoute" | "error.routing.noReachableArea" | "error.routing.invalid" | "error.routing.unsupported" | "directions.participle.drive" | "directions.participle.walk" | "directions.participle.cycle" | "describe.zoomIn" | "describe.zoomOut" | "describe.layersLoading" | "describe.layersLoadFailed" | "describe.noLayers" | "describe.layersRefreshFailed" | "describe.layersSkipped" | "describe.tilesNoImagery" | "describe.tilesUnavailable" | "describe.tilesSlow" | "describe.tilesWrongFormat" | "announce.layerLoaded" | "announce.layerStatus" | "announce.layerCapped" | "announce.layerZoomIn" | "announce.layerZoomOut" | "announce.layerOn" | "announce.layersTurnedOff" | "announce.layersTurnedBackOn" | "announce.layerLoadFailed" | "announce.layerInvalid" | "announce.layerOffline" | "announce.tilesRecovered" | "announce.imageSaved" | "announce.imageFailed" | "announce.noFeaturesHere" | "announce.featuresFound" | "announce.nothingFoundHere" | "announce.layersDidNotAnswer" | "announce.askedOfAvailable" | "announce.layerUnavailable" | "announce.layersUnavailable" | "announce.linkLayersUnavailable" | "announce.layersSkipped" | "announce.layersAdded" | "announce.layersRemoved" | "announce.layersUpdated" | "announce.featureSelected" | "announce.featuresSelected" | "announce.featureDeselected" | "announce.featuresDeselected" | "announce.selectionCleared" | "announce.selectionFull" | "announce.showingFeature" | "announce.detailShown" | "announce.detailError" | "announce.searchResults" | "announce.searchPicked" | "announce.coordinateResult" | "announce.noResults" | "announce.suggestions" | "announce.noSuggestions" | "announce.suggestionsUnavailable" | "announce.locationFound" | "announce.copied" | "announce.copyFailed" | "announce.pinDropped" | "announce.pinCleared" | "announce.basemapChanged" | "announce.projection.flat" | "announce.projection.globe" | "announce.zoom" | "announce.detent.peek" | "announce.detent.half" | "announce.detent.full" | "announce.surfaceOpened" | "announce.surfaceClosed" | "announce.tileError" | "announce.offline" | "announce.addressFound" | "announce.addressNotFound" | "announce.addressError" | "announce.stopAdded" | "announce.stopLimit" | "announce.stopRemoved" | "announce.stopMoved" | "announce.routeFound" | "announce.areaFound" | "announce.routingCancelled" | "announce.directionsCleared" | "announce.timeMoved" | "draw.hint.point" | "draw.hint.line" | "draw.hint.polygon" | "draw.hint.circle" | "draw.issue.too-few-vertices" | "draw.issue.self-intersecting" | "draw.issue.degenerate" | "draw.issue.radius-missing" | "draw.issue.radius-too-large" | "draw.measure.circle" | "draw.measure.line" | "draw.measure.polygonArea" | "draw.measure.polygon" | "draw.measure.radiusAndArea" | "draw.sentence.circle" | "draw.sentence.line" | "draw.sentence.polygonArea" | "draw.sentence.polygon" | "draw.vertexAdded" | "draw.vertexAddedTo" | "draw.circleChanged" | "draw.pointMoved" | "draw.vertexMoved" | "draw.vertexInserted" | "draw.vertexRemoved" | "draw.pointAdded" | "draw.finished" | "draw.vertexSelected" | "draw.pathSelected" | "draw.shapeSelected" | "draw.discarded.point" | "draw.discarded.line" | "draw.discarded.polygon" | "draw.discarded.circle" | "draw.deleted" | "draw.clearedOne" | "draw.clearedAll" | "draw.undone" | "draw.redone" | "draw.loaded" | "draw.import.refusal.drawing-full" | "draw.import.refusal.empty" | "draw.import.refusal.too-large" | "draw.import.refusal.too-deep" | "draw.import.refusal.not-recognised" | "draw.import.refusal.wkt-unreadable" | "draw.import.refusal.gpx-unreadable" | "draw.import.refusal.kml-unreadable" | "draw.import.refusal.too-many-shapes" | "draw.import.refusal.too-many-points" | "draw.import.refusalWithDetail" | "draw.import.skip.self-intersecting" | "draw.import.skip.degenerate" | "draw.import.skip.too-few-vertices" | "draw.import.skip.radius-missing" | "draw.import.skip.radius-too-large" | "draw.import.skip.out-of-range" | "draw.import.skip.too-many-points" | "draw.import.skip.malformed" | "draw.import.skip.unsupported" | "draw.import.skip.other-srid" | "draw.import.skipped" | "draw.import.noShapes" | "draw.import.noneImported" | "draw.import.imported" | "draw.import.holesLeftOut" | "draw.import.axisHint.lat-lng" | "draw.import.axisHint.lng-lat" | "common.itemCount" | "settings.language.label" | "settings.language.autoNamed" | "settings.language.changed" | "settings.language.loadFailed" | "chrome.endStack.label" | "chrome.endStack.resetBearing" | "chrome.endStack.controls" | "chrome.endStack.locate" | "chrome.endStack.zoomControls" | "chrome.endStack.zoomIn" | "chrome.endStack.zoomOut" | "chrome.attribution.label" | "chrome.readout.label" | "chrome.readout.zoomShort" | "chrome.readout.zoomSpoken" | "chrome.readout.zoomSpokenAfterPosition" | "chrome.sheet.resize" | "chrome.sheet.close" | "chrome.sheet.back" | "host.map.label" | "host.map.named" | "host.map.announcement" | "host.map.roleDescription" | "ui.skipToMap" | "ui.dismiss" | "panels.basemap.groupLabel" | "panels.basemap.unavailable" | "panels.shapes.title" | "panels.shapes.empty" | "panels.shapes.listLabel" | "panels.shapes.unfinished" | "panels.shapes.deleteSelected" | "panels.shapes.deleteAll" | "panels.shapes.importHeading" | "panels.shapes.import" | "panels.shapes.axisOrderLabel" | "panels.shapes.axisOrder.lng-lat" | "panels.shapes.axisOrder.lat-lng" | "panels.shapes.axisReread.lat-lng" | "panels.shapes.axisReread.lng-lat" | "panels.shapes.exportHeading" | "panels.shapes.downloadGeoJson" | "panels.shapes.downloadCsv" | "panels.shapes.downloadWkt" | "panels.shapes.copyLink" | "panels.shapes.storageNote" | "panels.shapes.storageNoteWithoutLink" | "panels.help.title" | "panels.help.searchHeading" | "panels.help.searchDescription" | "panels.help.keyboardHeading" | "panels.help.drawingHeading" | "panels.help.accessibilityHeading" | "panels.help.accessibilityDescription" | "panels.pin.title" | "panels.pin.drop" | "panels.pin.show" | "panels.export.title" | "panels.export.description" | "panels.export.save" | "app.reload" | "app.tryAgain" | "app.loadingMap" | "app.sheetTitle.directions" | "app.sheetTitle.settings" | "app.error.notFound.title" | "app.error.notFound.message" | "app.error.notFound.link" | "app.error.unexpected.title" | "app.error.unexpected.message" | "app.banner.engineFailed" | "app.banner.engineStopped" | "app.banner.basemapFailed" | "app.banner.basemapUnavailable" | "app.banner.online" | "app.banner.usePreviousBasemap" | "app.webgl.title" | "app.webgl.advice" | "duration.short.day" | "duration.short.hour" | "duration.short.minute" | "duration.short.underMinute" | "directions.mode.drive" | "directions.mode.walk" | "directions.mode.cycle" | "directions.stop" | "draw.shapeLabel.point" | "draw.shapeLabel.line" | "draw.shapeLabel.polygon" | "draw.shapeLabel.circle" | "wkt.atPosition" | "wkt.unexpectedCharacter" | "wkt.unexpectedText" | "wkt.expectedKeyword" | "wkt.expectedNumber" | "wkt.invalidNumber" | "wkt.zNeedsThree" | "wkt.expectedSrid" | "wkt.sridDigits" | "wkt.expectedType" | "wkt.unknownType" | "wkt.unexpectedWord" | "wkt.nestedTooDeep" | "wkt.mixedBrackets" | "wkt.measureUnsupported" | "wkt.typeUnsupported" | "wkt.onlySrid" | "layers.formatter.agoDay" | "layers.formatter.agoHour" | "layers.formatter.agoMinute" | "layers.formatter.inDay" | "layers.formatter.inHour" | "layers.formatter.inMinute" | "layers.formatter.justNow" | "layers.interval.upTo" | "layers.interval.andAbove" | "layers.interval.range" | "tools.done" | "tools.addPointAtCentre" | "tools.draw.region" | "tools.draw.toolbar" | "tools.draw.shapeToDraw" | "tools.draw.mode.point" | "tools.draw.mode.line" | "tools.draw.mode.polygon" | "tools.draw.mode.circle" | "tools.draw.selectedPoints" | "tools.draw.circleGroup" | "tools.draw.previousPoint" | "tools.draw.nextPoint" | "tools.draw.insertPoint" | "tools.draw.pointOf" | "tools.draw.removePoint" | "tools.draw.removePointLabel" | "tools.draw.smallerRadius" | "tools.draw.smallerRadiusLabel" | "tools.draw.largerRadius" | "tools.draw.largerRadiusLabel" | "tools.draw.radiusToCentre" | "tools.draw.radiusToCentreLabel" | "tools.draw.movePoint" | "tools.draw.addPointLabel" | "tools.draw.movePointLabel" | "tools.draw.insertPointLabel" | "tools.draw.selectPointFirst" | "tools.draw.atFewestPoints" | "tools.draw.cancelShape" | "tools.draw.deleteShape" | "tools.draw.undo" | "tools.draw.nothingToUndo" | "tools.draw.redo" | "tools.draw.nothingToRedo" | "tools.draw.selectShapeFirst" | "tools.draw.shapesAndExport" | "tools.draw.finish" | "tools.draw.selectedHint" | "tools.draw.status.empty" | "tools.draw.status.drawing" | "tools.draw.status.shapes" | "tools.draw.file.unreadable" | "tools.draw.file.unsupported" | "tools.draw.linkLimitNote" | "tools.draw.nothingToExport" | "tools.draw.saved" | "tools.draw.saveFailed" | "tools.draw.tooManyToShare" | "tools.draw.nothingToShare" | "tools.draw.nothingToCopy" | "tools.draw.linkCopied" | "tools.draw.linkCopiedLeftOut" | "tools.draw.linkCopyFailed" | "tools.pin.heading" | "tools.pin.close" | "tools.pin.noAddress" | "tools.pin.lookUp" | "tools.pin.lookingUp" | "tools.pin.lookupNote" | "tools.pin.copy" | "tools.pin.clear" | "tools.pin.copied" | "tools.pin.copyFailed" | "tools.search.label" | "tools.search.places" | "tools.search.clear" | "tools.search.suggestions" | "tools.search.results" | "tools.search.searching" | "tools.search.nothingMatched" | "tools.search.unavailable" | "tools.locate.locating" | "tools.directions.note" | "tools.directions.stops" | "tools.directions.stopsHint" | "tools.directions.stopPrefix" | "tools.directions.moveUp" | "tools.directions.moveDown" | "tools.directions.remove" | "tools.directions.addAtCentre" | "tools.directions.addPin" | "tools.directions.droppedPin" | "tools.directions.route" | "tools.directions.travelMode" | "tools.directions.getRoute" | "tools.directions.cancel" | "tools.directions.needTwo" | "tools.directions.searchHeading" | "tools.directions.searchForm" | "tools.directions.searchInput" | "tools.directions.searchPlaceholder" | "tools.directions.placesFound" | "tools.directions.addPlace" | "tools.directions.areaHeading" | "tools.directions.areaHint" | "tools.directions.showArea" | "tools.directions.findingRoute" | "tools.directions.findingArea" | "tools.directions.clear" | "tools.directions.legs" | "tools.directions.reachesArea" | "tools.directions.routeSummary" | "tools.directions.leg" | "layers.title" | "layers.intro" | "layers.theFeature" | "layers.usesCost" | "layers.keyFor" | "layers.status.loading" | "layers.status.updated" | "layers.status.updatedCapped" | "layers.status.updatedEmpty" | "layers.status.loadFailedNetwork" | "layers.status.loadFailedOffline" | "layers.status.loadFailedInvalid" | "layers.identify.hint" | "layers.identify.cap" | "layers.identify.lookingUp" | "layers.list.summary" | "layers.list.sortBy" | "layers.list.showOnMap" | "layers.list.showAll" | "layers.save.group" | "layers.save.geojson" | "layers.save.csv" | "layers.save.note" | "layers.save.done" | "layers.save.doneCapped" | "layers.save.failed" | "layers.card.close" | "layers.card.opensInNewTab" | "layers.card.back" | "layers.card.showOnMap" | "layers.card.hideArea" | "layers.card.areaFailed" | "layers.choices.heading" | "layers.choices.close" | "layers.choices.hint" | "layers.choices.openDetails" | "layers.turnOff.all" | "layers.turnOff.count" | "layers.turnOff.none" | "layers.turnOff.group" | "layers.turnOff.doneAll" | "layers.turnOff.undo" | "layers.turnOff.undoAll" | "layers.turnOff.doneGroup" | "layers.turnOff.undoGroup" | "layers.key.title" | "layers.key.toggle" | "layers.key.chip" | "layers.key.scrolling" | "layers.key.showing" | "layers.key.nameKey" | "layers.time.date" | "layers.time.time" | "layers.time.status" | "layer.cyclones.name" | "layer.cyclones.description" | "layer.cyclones.emptyText" | "layer.group.floodsStormsAndDroughts" | "layer.drought-alerts.name" | "layer.drought-alerts.description" | "layer.drought-alerts.emptyText" | "layer.group.imagery" | "layer.control.opacity" | "layer.earthquakes.name" | "layer.earthquakes.description" | "layer.earthquakes.emptyText" | "layer.group.earthquakesAndVolcanoes" | "layer.earthquakes.control.window.label" | "layer.earthquakes.control.window.option.hour" | "layer.earthquakes.control.window.option.day" | "layer.earthquakes.control.window.option.week" | "layer.earthquakes.control.small.label" | "layer.earthquakes.control.small.description" | "layer.earthquakes.key.1" | "layer.earthquakes.key.2" | "layer.earthquakes.key.3" | "layer.earthquakes.key.4" | "layer.earthquakes.key.5" | "layer.earthquakes.card.link" | "layer.earthquakes.sort.newest" | "layer.earthquakes.sort.strongest" | "layer.fire-alerts.name" | "layer.fire-alerts.description" | "layer.fire-alerts.emptyText" | "layer.group.fires" | "layer.fire-hotspots-viirs.name" | "layer.fire-hotspots-viirs.description" | "layer.control.date" | "layer.fire-hotspots.name" | "layer.fire-hotspots.description" | "layer.flood-alerts.name" | "layer.flood-alerts.description" | "layer.flood-alerts.emptyText" | "layer.imagery.name" | "layer.imagery.description" | "layer.population.name" | "layer.population.description" | "layer.group.people" | "layer.rainfall-half-hourly.name" | "layer.rainfall-half-hourly.description" | "layer.rainfall-half-hourly.disclaimer" | "layer.rainfall-half-hourly.control.time.label" | "layer.rainfall-half-hourly.control.time.description" | "layer.rainfall.name" | "layer.rainfall.description" | "layer.rainfall.disclaimer" | "layer.rainfall.control.date.description" | "layer.rainfall.key.1" | "layer.rainfall.key.2" | "layer.rainfall.key.3" | "layer.rainfall.key.4" | "layer.rainfall.key.5" | "layer.rainfall.key.6" | "layer.sea-temperature-anomaly.name" | "layer.sea-temperature-anomaly.description" | "layer.group.oceans" | "layer.volcano-alerts.name" | "layer.volcano-alerts.description" | "layer.volcano-alerts.emptyText" | "layer.world-countries.name" | "layer.world-countries.description" | "layer.world-countries.disclaimer" | "layer.world-countries.emptyText" | "layer.group.boundaries" | "layer.world-countries.key.1" | "layer.world-countries.key.2" | "layer.world-countries.key.3" | "layer.world-countries.key.4" | "layer.world-countries.key.5" | "layer.world-countries.sort.name" | "layer.world-countries.sort.population" | "layer.gdacs.disclaimer" | "layer.gdacs.key.1" | "layer.gdacs.key.2" | "layer.gdacs.key.3" | "layer.gdacs.key.4" | "layer.gdacs.card.link" | "layer.gdacs.sort.newest" | "layer.gdacs.sort.alert" | "layer.gdacs.detail.label" | "layer.gdacs.detail.dataCost" | "basemap.bright.name" | "basemap.liberty.name" | "basemap.colorful.name" | "basemap.fiord.name" | "basemap.dark.name" | "basemap.positron.name" | "basemap.osm.name" | "keyHelp.keys.arrowKeys" | "keyHelp.keys.shiftUpDown" | "keyHelp.keys.shiftLeftRight" | "keyHelp.keys.plusMinus" | "keyHelp.keys.homeOr0" | "keyHelp.keys.p" | "keyHelp.keys.i" | "keyHelp.keys.escape" | "keyHelp.keys.space" | "keyHelp.keys.enter" | "keyHelp.keys.squareBrackets" | "keyHelp.keys.deleteBackspace" | "keyHelp.keys.undo" | "keyHelp.keys.paletteCtrl" | "keyHelp.keys.paletteMeta" | "keyHelp.map.pan" | "keyHelp.map.panFurther" | "keyHelp.map.rotate" | "keyHelp.map.zoom" | "keyHelp.map.north" | "keyHelp.map.pin" | "keyHelp.map.identify" | "keyHelp.map.escape" | "keyHelp.map.palette" | "keyHelp.draw.addPoint" | "keyHelp.draw.finish" | "keyHelp.draw.nudge" | "keyHelp.draw.selectPoint" | "keyHelp.draw.remove" | "keyHelp.draw.undo" | "keyHelp.draw.escape" | "palette.title" | "palette.input.label" | "palette.input.labelCommands" | "palette.runFailed" | "palette.site.source" | "palette.site.sourceDetail" | "palette.group.tools" | "palette.group.places" | "palette.open.layers" | "palette.open.directions" | "palette.open.draw" | "palette.open.settings" | "palette.layer.on" | "palette.layer.off" | "palette.detail.current" | "palette.unavailable.location" | "palette.unavailable.layer" | "palette.search" | "palette.onlySearch" | "palette.alreadyOpen" | "host.map.keyInstruction" | "host.notes.privacy" | "host.notes.pinLookup" | "host.notes.routing" | "host.credits.fixTheMap" | "host.credits.about" | "host.title.map" | "privacy.title" | "privacy.updated" | "privacy.intro" | "privacy.cookies.heading" | "privacy.cookies.body" | "privacy.storage.heading" | "privacy.storage.body" | "privacy.analytics.heading" | "privacy.analytics.body" | "privacy.errors.heading" | "privacy.errors.body" | "privacy.hosting.heading" | "privacy.hosting.body" | "privacy.hosting.link" | "privacy.tiles.heading" | "privacy.tiles.body" | "privacy.layers.heading" | "privacy.layers.body" | "privacy.pins.heading" | "privacy.pins.body" | "privacy.routes.heading" | "privacy.routes.body" | "privacy.location.heading" | "privacy.location.body" | "privacy.contact.heading" | "privacy.contact.body" | "privacy.contact.issuesLink" | "privacy.backToProduct" | "privacy.back" | "host.about.heading" | "host.about.text" | "host.about.link" | "host.about.product" | "host.map.summary" | "app.sheetTitle.layers" | "panels.mapStyle.title" | "layers.details.summary" | "layers.details.label" | "chrome.bar.label" | "chrome.bar.layers" | "chrome.bar.directions" | "chrome.bar.draw" | "chrome.bar.settings" | "chrome.bar.commands" | "host.map.noScript";
 
 // Warning: (ae-forgotten-export) The symbol "MessageParamOverrides" needs to be exported by the entry point index.d.ts
 //
@@ -2960,7 +2953,7 @@ export interface NamedRegistry<T> {
 // @public
 export function nearestLongitude(lng: number, reference: number): number;
 
-// @public
+// @internal
 export function nextDetent(current: SheetDetent, direction: "up" | "down"): SheetDetent;
 
 // @public
@@ -2981,10 +2974,10 @@ export interface OpenedFile {
     readonly text: string;
 }
 
-// @public
+// @internal
 export function openSearch(): SurfaceAction;
 
-// @public
+// @internal
 export function openSheet(section?: SheetSection): SurfaceAction;
 
 // @public
@@ -3056,7 +3049,7 @@ export type PaletteSlot = string;
 // @public
 export type PaletteSource = () => readonly PaletteCommand[];
 
-// @public
+// @internal
 export const PANEL_MAX_HEIGHT_EXCLUSIVE = 500;
 
 // @public
@@ -3065,14 +3058,14 @@ export const PANEL_MIN_WIDTH = 768;
 // @public
 export function parseCoordinates(text: string, hemispheres?: Hemispheres, words?: CoordinateWords): LatLng | null;
 
-// @public
+// @internal
 export interface ParsedHandleId {
     readonly index: number;
     readonly kind: MapEditHandleKind;
     readonly shapeId: string;
 }
 
-// @public
+// @internal
 export function parseHandleId(id: string): ParsedHandleId | null;
 
 // @public
@@ -3107,7 +3100,7 @@ export interface PartitionedDefinitions {
     readonly skipped: readonly SkippedDefinition[];
 }
 
-// @public
+// @internal
 export function pickShape(shapes: readonly DrawShape[], at: PixelPoint, placement: MapPlacement, tolerancePx: number, interior?: boolean): string | null;
 
 // @public
@@ -3131,7 +3124,7 @@ export function placePath(positions: readonly LatLng[], closed: boolean, placeme
 // @public
 export function placePoint(position: LatLng, placement: MapPlacement): PixelPoint | null;
 
-// @public
+// @beta
 export function planRequestedImage(options: MapImageOptions, visible: VisibleMap): RequestedImage | undefined;
 
 // @public
@@ -3158,7 +3151,7 @@ export interface PointStyle {
 // @public
 export type PolygonalGeometry = Polygon | MultiPolygon;
 
-// @public
+// @internal
 export function polygonSelfIntersects(vertices: readonly LatLng[]): boolean;
 
 // @public
@@ -3169,13 +3162,13 @@ export class PortAbortError extends Error {
 // @public
 export type Position = readonly [number, number];
 
-// @public
+// @internal
 export function pressEscape(): SurfaceAction;
 
-// @public
+// @internal
 export function pressHandle(handles: readonly ProjectedHandle[], at: PixelPoint, pointer: HandlePointer): HandleGesture | null;
 
-// @public
+// @internal
 export interface ProjectedHandle {
     readonly id: string;
     readonly kind: MapEditHandleKind;
@@ -3304,7 +3297,7 @@ export interface RecordedSuggestCall {
     readonly query: string;
 }
 
-// @public
+// @internal
 export function refuseBoxOnGlobe(view: MapImageView, projection: MapProjection): void;
 
 // @public
@@ -3320,7 +3313,7 @@ export interface RelativeTime {
 // @public
 export function removeStop(stops: readonly DirectionStop[], id: string): readonly DirectionStop[];
 
-// @public
+// @beta
 export interface RequestedImage {
     readonly pixelHeight: number;
     readonly pixelRatio: number;
@@ -3350,7 +3343,7 @@ export function resolveLayerTemplate(template: LayerTemplate, catalogue: Message
 // @public
 export function resolveSlot(control: DateTimeControlDefinition, value: string, now: number): string | undefined;
 
-// @public
+// @internal
 export function resolveSnap(input: {
     heights: DetentHeights;
     currentHeight: number;
@@ -3363,7 +3356,7 @@ export function resolveText(catalogue: MessageCatalogue, text: DefinitionText): 
 // @public
 export function resolveTheme(choice: ThemeChoice, systemTheme: ResolvedTheme): ResolvedTheme;
 
-// @public
+// @internal
 export function ringSignedArea(ring: readonly LatLng[]): number;
 
 // @public
@@ -3430,7 +3423,7 @@ export interface RoutingProvider {
 // @public
 export type RoutingRequestKind = "route" | "area";
 
-// @public
+// @internal
 export function rubberBand(overshoot: number): number;
 
 // @public
@@ -3445,46 +3438,46 @@ export interface RuntimeLayerCatalogueOptions {
     readonly options: ValidationOptions;
 }
 
-// @public
+// @internal
 export const SAMPLE_ALERT_LAYER: FeedLayerDefinition<PointStyle>;
 
-// @public
+// @internal
 export const SAMPLE_AREA_LAYER: FeedLayerDefinition<ShapeStyle>;
 
 // @public
 export const SAMPLE_FEED_LAYER: FeedLayerDefinition<PointStyle>;
 
-// @public
+// @internal
 export const SAMPLE_HEATMAP_LAYER: HeatmapLayerDefinition;
 
-// @public
+// @internal
 export const SAMPLE_IDENTIFY_LAYER: IdentifiableLayerDefinition;
 
-// @public
+// @internal
 export const SAMPLE_LAYERS: readonly [FeedLayerDefinition<PointStyle>, FeedLayerDefinition<PointStyle>, TileLayerDefinition];
 
-// @public
+// @internal
 export const SAMPLE_LINE_LAYER: FeedLayerDefinition<ShapeStyle>;
 
-// @public
+// @internal
 export const SAMPLE_QUERY_LAYER: FeedLayerDefinition<PointStyle>;
 
-// @public
+// @internal
 export const SAMPLE_TILE_LAYER: TileLayerDefinition;
 
-// @public
+// @internal
 export const SAMPLE_TIME_LAYER: TileLayerDefinition;
 
-// @public
+// @internal
 export const SAMPLE_VECTOR_LAYER: VectorTileLayerDefinition;
 
-// @public
+// @internal
 export function sampleArea(id: string, fields?: LayerFeature["fields"], centre?: readonly [number, number], half?: number): LayerFeature;
 
-// @public
+// @internal
 export function sampleLine(id: string, fields?: LayerFeature["fields"], from?: readonly [number, number], to?: readonly [number, number]): LayerFeature;
 
-// @public
+// @internal
 export function samplePoint(id: string, fields?: LayerFeature["fields"], position?: readonly [number, number]): LayerFeature;
 
 // @public
@@ -3571,7 +3564,7 @@ export interface SegmentedOption {
     readonly value: string;
 }
 
-// @public
+// @internal
 export function selectedShape(state: DrawState): DrawShape | null;
 
 // @beta
@@ -3587,6 +3580,7 @@ export function serialiseUrlHash(value: UrlStateValue): string;
 export interface Services {
     readonly basemaps?: BasemapCatalogue;
     readonly clipboard: ClipboardPort;
+    // @beta
     readonly createMapAdapter: MapAdapterFactory;
     // @beta
     readonly featureQuery?: FeatureQuery;
@@ -3607,7 +3601,7 @@ export interface Services {
     readonly url: UrlState;
 }
 
-// @public
+// @internal
 export function setDetent(detent: SheetDetent): SurfaceAction;
 
 // @public
@@ -3629,7 +3623,7 @@ export interface SettingsStore {
     subscribe(listener: (settings: Settings) => void): () => void;
 }
 
-// @public
+// @internal
 export const SHAPE_FILE_TYPES: readonly string[];
 
 // @public
@@ -3681,7 +3675,7 @@ export interface ShapeFixedColour extends ShapeMarks {
     readonly label: DefinitionText;
 }
 
-// @public
+// @internal
 export function shapeGeometry(shape: DrawShape): Geometry | null;
 
 // @public
@@ -3707,7 +3701,7 @@ export type ShapeImportRefusal = "drawing-full" | "empty" | "too-large" | "too-d
 // @public
 export type ShapeImportSkip = DrawIssue | "out-of-range" | "too-many-points" | "malformed" | "unsupported" | "other-srid";
 
-// @public
+// @internal
 export function shapeInputBounds(inputs: readonly DrawShapeInput[]): Bounds | undefined;
 
 // @public
@@ -3744,16 +3738,16 @@ export interface ShapeMarks {
     readonly width?: number;
 }
 
-// @public
+// @internal
 export interface ShapeMeasure {
     readonly areaMetres: number | null;
     readonly lengthMetres: number | null;
 }
 
-// @public
+// @internal
 export function shapeRing(shape: DrawShape): LatLng[];
 
-// @public
+// @internal
 export const SHAPES_CSV_HEADER = "id,type,area_m2,length_m,geometry,radius_m,centre_lng,centre_lat";
 
 // @public
@@ -3770,16 +3764,16 @@ export interface ShapeStepColour {
     readonly steps: readonly ShapeStep[];
 }
 
-// @public
+// @internal
 export function shapesToCsv(shapes: readonly DrawShape[]): string;
 
-// @public
+// @internal
 export function shapesToGeoJson(shapes: readonly DrawShape[]): FeatureCollection;
 
-// @public
+// @internal
 export function shapesToGeoJsonText(shapes: readonly DrawShape[]): string;
 
-// @public
+// @internal
 export function shapesToWkt(shapes: readonly DrawShape[]): string;
 
 // @public
@@ -3793,7 +3787,7 @@ export interface ShapeStyle<T extends LayerTemplate = string> {
     readonly width?: number;
 }
 
-// @public
+// @internal
 export const SHARE_PATTERN: RegExp;
 
 // @public
@@ -3816,16 +3810,13 @@ export const SHEET_DETENTS: readonly SheetDetent[];
 // @internal
 export const SHEET_FLING_VELOCITY = 600;
 
-// @public
-export const SHEET_SECTIONS: readonly ["basemap", "pin", "settings", "help", "layers", "shapes"];
-
-// @public
+// @internal
 export type SheetDetent = "peek" | "half" | "full";
 
-// @public
+// @internal
 export type SheetSection = "basemap" | "pin" | "settings" | "help" | "layers" | "shapes";
 
-// @public
+// @internal
 export interface ShippedKeyHelpEntry extends MapKeyHelpEntry {
     readonly description: MessageKey;
     readonly keys: MessageKey;
@@ -3837,7 +3828,7 @@ export function shortestLongitudeSpan(lngs: readonly number[]): {
     readonly east: number;
 } | undefined;
 
-// @public
+// @internal
 export function shouldShowZoomButtons(input: {
     setting: boolean | null;
     finePointer: boolean;
@@ -3888,10 +3879,10 @@ export function squareMetresToSquareKilometres(squareMetres: number): number;
 // @public
 export function squareMetresToSquareMiles(squareMetres: number): number;
 
-// @public
+// @internal
 export function startDirections(): SurfaceAction;
 
-// @public
+// @internal
 export function startDraw(): SurfaceAction;
 
 // @public
@@ -3908,10 +3899,10 @@ export interface StepColour {
     }[];
 }
 
-// @public
+// @internal
 export function stopDirections(): SurfaceAction;
 
-// @public
+// @internal
 export function stopDraw(): SurfaceAction;
 
 // @public
@@ -3936,16 +3927,13 @@ export interface SuggestOptions {
     readonly signal?: AbortSignal;
 }
 
-// @public
+// @internal
 export function suggestWktAxisOrder(text: string, order: WktAxisOrder): WktAxisOrder | null;
 
 // @public
 export const SUPPORTED_WKT_SRID = 4326;
 
-// @public
-export const SURFACE_KINDS: readonly ["none", "sheet", "search", "draw", "pin", "directions"];
-
-// @public
+// @internal
 export type SurfaceAction = {
     readonly type: "openSheet";
     readonly section: SheetSection;
@@ -3974,13 +3962,13 @@ export type SurfaceAction = {
     readonly type: "blurSearch";
 };
 
-// @public
+// @internal
 export type SurfaceKind = "none" | "sheet" | "search" | "draw" | "pin" | "directions";
 
-// @public
+// @internal
 export function surfaceReducer(state: SurfaceState, action: SurfaceAction): SurfaceState;
 
-// @public
+// @internal
 export interface SurfaceState {
     readonly hasPin: boolean;
     readonly resumeDraw: boolean;
@@ -4120,7 +4108,7 @@ export interface ValidateOptions {
     readonly geographic?: boolean;
 }
 
-// @public
+// @internal
 export function validateShape(shape: DrawShape): DrawIssue | null;
 
 // @public
@@ -4171,7 +4159,7 @@ export interface VectorTileSource {
     readonly tiles: string;
 }
 
-// @public
+// @internal
 export function verticesCollinear(vertices: readonly LatLng[]): boolean;
 
 // @public
@@ -4181,7 +4169,7 @@ export interface ViewState {
     readonly zoom: number;
 }
 
-// @public
+// @beta
 export interface VisibleMap {
     readonly size: MapImageSize;
     readonly view: ViewState;
@@ -4211,7 +4199,7 @@ export type WktAxisOrder = "lng-lat" | "lat-lng";
 // @public
 export function wrapLongitude(lng: number): number;
 
-// @public
+// @internal
 export interface ZoomButtonVisibility {
     readonly show: boolean;
     readonly yieldedToHeight: boolean;

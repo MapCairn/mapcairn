@@ -31,6 +31,8 @@ import type {
  * What the map contract needs besides the adapter itself. A real adapter
  * supplies its own: a host in jsdom or a browser, and ways to make its engine
  * report clicks, loading, tile errors, zoom gestures and a failure after load.
+ *
+ * @beta Part of the `MapAdapter` port, which can still change in a 1.x release.
  */
 export interface MapAdapterControls {
   /** The element the adapter mounts into. */
@@ -137,7 +139,11 @@ export interface MapAdapterControls {
   failNextBasemap?(): void;
 }
 
-/** One map adapter under test, with its controls. */
+/**
+ * One map adapter under test, with its controls.
+ *
+ * @beta Part of the `MapAdapter` port, which can still change in a 1.x release.
+ */
 export interface MapAdapterSubject {
   /** The map adapter under test. */
   readonly adapter: MapAdapter;
@@ -152,6 +158,8 @@ const NO_ANIMATION = { animate: false } as const;
  * Runs the shared behavioural suite for a `MapAdapter`. Every test calls
  * `create` for a fresh, unmounted subject, so tests never share state.
  * A real adapter passes the same suite with its own controls.
+ *
+ * @beta Part of the `MapAdapter` port, which can still change in a 1.x release.
  */
 export function runMapAdapterContract(
   name: string,

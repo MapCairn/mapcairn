@@ -2,7 +2,11 @@
 // Copyright MapCairn contributors
 import type { DefinitionText, MessageKey } from "../ports/messages";
 
-/** What a key press on the focused map should do. */
+/**
+ * What a key press on the focused map should do.
+ *
+ * @internal
+ */
 export type MapKeyAction =
   | { type: "pan"; dx: number; dy: number }
   | { type: "zoomIn" }
@@ -13,7 +17,11 @@ export type MapKeyAction =
   | { type: "identify" }
   | { type: "escape" };
 
-/** The parts of a keyboard event the map shortcuts read. */
+/**
+ * The parts of a keyboard event the map shortcuts read.
+ *
+ * @internal
+ */
 export interface MapKeyEvent {
   /** The key's value, as `KeyboardEvent.key` gives it. */
   readonly key: string;
@@ -54,6 +62,8 @@ const ARROW_DIRECTIONS: Readonly<Record<string, { x: number; y: number }>> = {
  *   and the map view moves the way the arrow points: ArrowRight shows more
  *   of the map to the right. Shift with left or right rotates; Shift with up
  *   or down pans further.
+ *
+ * @internal
  */
 export function mapKeyAction(event: MapKeyEvent): MapKeyAction | null {
   if (event.ctrlKey || event.metaKey || event.altKey) {
@@ -102,6 +112,8 @@ export function mapKeyAction(event: MapKeyEvent): MapKeyAction | null {
  * One line of the keyboard help. Both parts are a `DefinitionText`: a message
  * key (the SDK's own lines), a host-keyed text or a plain string (a host's
  * own extra lines).
+ *
+ * @internal
  */
 export interface MapKeyHelpEntry {
   /** The key or keys, such as `Shift + arrows`. */
@@ -110,7 +122,11 @@ export interface MapKeyHelpEntry {
   readonly description: DefinitionText;
 }
 
-/** A line of the SDK's own keyboard help, written in message keys only. */
+/**
+ * A line of the SDK's own keyboard help, written in message keys only.
+ *
+ * @internal
+ */
 export interface ShippedKeyHelpEntry extends MapKeyHelpEntry {
   /** The message key for the key or keys. */
   readonly keys: MessageKey;
@@ -118,7 +134,11 @@ export interface ShippedKeyHelpEntry extends MapKeyHelpEntry {
   readonly description: MessageKey;
 }
 
-/** Which of the optional map keys a host has wired. Each defaults to true. */
+/**
+ * Which of the optional map keys a host has wired. Each defaults to true.
+ *
+ * @internal
+ */
 export interface MapKeyOptions {
   /** The P key, which drops a pin. Without a pin tool, set false. */
   readonly pin?: boolean;
@@ -139,6 +159,8 @@ const IDENTIFY_KEY_HELP: ShippedKeyHelpEntry = {
 /**
  * The keyboard shortcuts of the map region, in display order, as message keys,
  * leaving out the P and I lines for a host that has no pin or identify.
+ *
+ * @internal
  */
 export function mapKeyHelp({
   pin = true,
@@ -156,5 +178,9 @@ export function mapKeyHelp({
   ];
 }
 
-/** Every keyboard shortcut of the map region, in display order, as message keys. */
+/**
+ * Every keyboard shortcut of the map region, in display order, as message keys.
+ *
+ * @internal
+ */
 export const MAP_KEY_HELP: readonly ShippedKeyHelpEntry[] = mapKeyHelp();

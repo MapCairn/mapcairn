@@ -53,6 +53,6 @@ export const MAP_SHAPE_GROUP: PaletteGroup = {
 /** One command for each finished drawn shape. */
 export const SHAPES_GROUP: PaletteGroup = {
   id: "shapes",
-  title: "tools.draw.shapesLabel",
+  title: "panels.shapes.title",
   order: 6,
 };

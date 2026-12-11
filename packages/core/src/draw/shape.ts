@@ -27,10 +27,16 @@ export const CIRCLE_EXPORT_STEPS = 72;
 /**
  * The most shapes the drawing may hold. The reducer refuses a shape, an import
  * or a load that would pass it, with the `drawing-full` issue.
+ *
+ * @internal
  */
 export const MAX_DRAWING_SHAPES = 1_000;
 
-/** The largest radius a circle may have, in metres (10,000 km). */
+/**
+ * The largest radius a circle may have, in metres (10,000 km).
+ *
+ * @internal
+ */
 export const MAX_CIRCLE_RADIUS_METRES = 10_000_000;
 
 const SHAPE_LABEL_KEYS = {
@@ -110,6 +116,8 @@ function validateCircle(shape: DrawShape): DrawIssue | null {
  *   positions, a polygon three that are not on one line and whose edges do
  *   not cross or touch, and a circle a radius above zero and within
  *   {@link MAX_CIRCLE_RADIUS_METRES}. Lines may cross themselves.
+ *
+ * @internal
  */
 export function validateShape(shape: DrawShape): DrawIssue | null {
   if (!finite(shape.vertices) || shape.vertices.length === 0) {
@@ -131,6 +139,8 @@ export function validateShape(shape: DrawShape): DrawIssue | null {
  * The outline of an area shape as an open ring: a polygon's vertices, or the
  * points around a circle. Empty for a point, a line and a circle with no
  * radius yet.
+ *
+ * @internal
  */
 export function shapeRing(shape: DrawShape): LatLng[] {
   if (shape.kind === "polygon") {
@@ -173,6 +183,8 @@ function circleMeasure(shape: DrawShape): ShapeMeasure {
  * three vertices has a length but no area. A circle's area is that of the
  * spherical cap and its length the circumference, not those of the polygon it
  * is exported as.
+ *
+ * @internal
  */
 export function measureShape(shape: DrawShape): ShapeMeasure {
   switch (shape.kind) {

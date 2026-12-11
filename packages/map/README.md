@@ -87,7 +87,7 @@ It takes the attributes `latitude`, `longitude`, `zoom`, `bearing`, `basemap`, `
 
 **Give each thing once.** The catalogues in `services` are used as they are, and the same one cannot also be plain data. With `layers` and a catalogue in `services.layers`, `basemaps` and `services.basemaps`, or `languages` and `services.languages`, the element draws no map and sends a `mapcairn-error` carrying a `MountMapError` that says which to remove. For layers, only `emptyLayerCatalogue` itself counts as no catalogue. An empty catalogue of your own counts as given, and so does the one `createFakeServices` makes, so pass `emptyLayerCatalogue` as `services.layers` to use plain `layers`. `basemaps` and `languages` count as given whenever `services` has them.
 
-`@mapcairn/sdk/browser` has the other definition, `defineMapElement`, which draws with defaults of its own and takes only your providers as `services`. A page uses one of the two: registering one element name through both throws a `MountMapError` that names them. `defineMapCairnElementWith`, `mountMapCairn`, `MapDefaults` and `MapServicesInput` are internal, for `@mapcairn/sdk/browser`, and are not supported outside it.
+`@mapcairn/sdk/browser` has the other definition, also called `defineMapCairnElement`, which draws with defaults of its own and takes only your providers as `services`. A page uses one of the two: registering one element name through both throws a `MountMapError` that names them. `defineMapCairnElementWith`, `mountMapCairn`, `MapDefaults` and `MapServicesInput` are internal, for `@mapcairn/sdk/browser`, and are not supported outside it.
 
 ## What it exports
 
