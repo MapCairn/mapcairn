@@ -10,5 +10,6 @@ import {
 export function render(): string {
   return chromeSkeletonHtml({
     copy: chromeSkeletonCopy(createFakeServices().messages),
+    tools: ["search", "locate"],
   });
 }
