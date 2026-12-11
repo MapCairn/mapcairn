@@ -1,6 +1,6 @@
 # 0024: A server contract and its conformance suite
 
-Status: proposed. Tracking issue: [#1](https://github.com/MapCairn/mapcairn/issues/1) for now; a tracking issue of its own is filed when the plan merges (see "Order of work").
+Status: proposed. Tracking issue: none of its own yet; the pull request is Part of #1, and a tracking issue is filed when the plan merges (see "Order of work").
 
 ## Goal
 
@@ -16,10 +16,10 @@ The reference site does not change. It stays client-side by choice: its browser 
 - **The fewest public API changes before 1.0.0.** Every endpoint backs a port that exists already. A new export, a new optional member and a new type are additive in 1.x (`sites/docs/docs/guides/public-api.md`, "How the API grows within 1.x"). A new member of a union that a host only reads, such as an error kind, breaks after 1.0.0, so such a member lands before the cut-off or not at all in 1.x.
 - **Open standards first.** OGC API parts are followed exactly where they cover a need. MapCairn extends only where they do not, and each extension is small, namespaced and optional, so an existing OGC API server works with few or no changes.
 - **General or not at all.** Nothing enters the contract unless it helps more teams than one. A need that only one team has stays in that team's own server or in a sample.
-- **Credentials, the request hook and the error family belong to plan 0023, requests through a host server** (Part of #45, its own pull request). This plan uses them and does not restate them. "The other plan" below means plan 0023.
+- **Credentials, the request hook and the error family belong to plan 0023, requests through a host server** (Part of #45, in pull request [#1601](https://github.com/MapCairn/mapcairn/pull/1601)). This plan uses them and does not restate them. "The other plan" below means plan 0023.
 - **npm only.** The browser side, the contract documents and the conformance CLI are npm packages. A .NET team copies files into `wwwroot` and generates its own C# from the contract's documents. The .NET server and the Blazor wrapper are source a team copies or forks, not packages.
 - **Ask first:** a new published npm package, a runtime dependency of an SDK package, and a sample project that adds third-party dependencies, NuGet ones included.
-- **The SDK's own limits become contract rules**, not new features: features in CRS84 longitude and latitude, tiles on the Web Mercator grid only, `https` only, CORS on errors as well as answers, at most 5000 features drawn per query layer (`maxFeatures`), and a 4 MiB cap on each feed, query or detail answer that `FetchLayerSource` reads (`sites/docs/docs/guides/serving-layers.md`).
+- **The SDK's own limits become contract rules**, not new features: features in CRS84 longitude and latitude, tiles on the Web Mercator grid only, `https` only, CORS on errors as well as answers, up to 5000 features drawn per query layer (the most `maxFeatures` a definition may set), and the read caps of the reference host's `FetchLayerSource`: 4 MiB by default for a feed, query or detail answer, and 1 MiB for an identify answer (`sites/docs/docs/guides/serving-layers.md`).
 - Neutral voice and no product names. The server format in `examples/embed/src/serverMetadata.ts` is made up, and stays so.
 
 ## Design
@@ -73,7 +73,7 @@ OGC's own project pages, read on 11 December 2026, give these statuses: Common P
 - **Stable ids.** A feature's `id` is the same in every answer about it: items in a box, one item, an identify and a within query. Today `LayerFeature.id` promises only "unique inside one load". The contract asks more of the server, because a `FeatureRef` (a layer id and a feature id, `packages/core/src/ports/selection.ts`) has to find the same feature again after a reload or in a shared link. The layer id is the collection id, or a function of it that the host's `load` applies and documents.
 - **Truncation.** A query layer asks for `limit` as `maxFeatures + 1`, and a `FeatureQuery` caller asks for one more than it has room for, so one extra feature already says that more exist. Part 1's `numberReturned` and `next` link say the same: a MapCairn server sends `numberReturned` on every page and a `next` link when it stops early. The SDK follows no `next` link. A process answer has no `next`, so it carries `truncated` in its `mapcairn` member.
 - **Order.** Items come back in a stable order, so the first `maxFeatures` are the same features on each request.
-- **Size.** An answer stays under 4 MiB, by honouring `limit`, by simplifying geometry for the scale, or by serving tiles.
+- **Size.** An answer stays under the read caps above (4 MiB, and 1 MiB for an identify answer), by honouring `limit`, by simplifying geometry for the scale, or by serving tiles.
 - **Antimeridian.** The SDK sends a view across the line as two boxes, each within -180 to 180, so a server never receives a wrapped `bbox` from it.
 
 **Extensions.** Each is one object called `mapcairn`, nested in the OGC object it extends, which a client that does not know it ignores. Each belongs to a MapCairn conformance class with a URI under `https://docs.mapcairn.com/spec/server/1.0/conf/`, declared in `/conformance`.
@@ -98,9 +98,9 @@ No port gains a method. The host wires each endpoint to a port it already suppli
 
 Before the cut-off, because each is a new member of a union a host reads:
 
-- The error family of plan 0023: `unauthorised`, `rate-limited` and `server` on the layer, search, routing and feature query errors and on `CatalogueFailure`, so that a `401`, a `429` or a `500` from a MapCairn server reaches the person as its own kind. This plan adds no kind of its own and depends on that step. If plan 0023 settles on `unauthorised` alone, this plan asks for `rate-limited` on `LayerErrorKind` and `CatalogueFailure` in the same step, because a server under load answers `429`.
+- The error family of plan 0023: `unauthorised`, `rate-limited` and `server` on `LayerErrorKind`, `FeatureQueryErrorKind` and `CatalogueFailure`, and `unauthorised` and `server` on `SearchErrorKind` and `RoutingErrorKind`, which have `rate-limited` already, so that a `401`, a `429` or a `500` from a MapCairn server reaches the person as its own kind. This plan adds no kind of its own and depends on that step. If plan 0023 settles on `unauthorised` alone, this plan asks for `rate-limited` on `LayerErrorKind` and `CatalogueFailure` in the same step, because a server under load answers `429`.
 
-Before 1.0.0, with no break: the stable-id rule in the TSDoc of `LayerFeature.id` and `FeatureRef`, as what a host's server should give, without changing what the SDK checks.
+The stable-id wording in the TSDoc of `LayerFeature.id` and in `ARCHITECTURE.md` is plan 0023's too (its "Stable ids"); the profile rule here is the server's side of it.
 
 Nothing else. The edit record, its save errors, the ready signal and the host helpers (a `load` that reads `/collections`, and a `FeatureQuery`, `RoutingProvider` and `SearchProvider` backed by processes) are new types, members and exports, so they are additive in 1.x. They are reserved in writing on the contract page, not as code.
 
@@ -206,7 +206,7 @@ Each step is one pull request with the build green. `split-plan` files one issue
 
 1. This plan.
 2. **Before 17 December 2026, in plan 0023:** its error-kinds step, which this plan depends on. No pull request of this plan's own, unless plan 0023 drops `rate-limited` (see "What must land before 1.0.0").
-3. The stable-id rule in the TSDoc of `LayerFeature.id` and `FeatureRef` (`packages/core/src/ports/layers.ts`, `selection.ts`), no break.
+3. **In plan 0023:** the stable-id wording on `LayerFeature.id`; this plan adds nothing to it.
 4. The contract page, `sites/docs/docs/guides/server-contract.md`: the OGC parts, the profile, the extensions, versioning, and the reserved edits and image routes. Conformance class URIs under `https://docs.mapcairn.com/spec/server/1.0/conf/` resolve to sections of it.
 
 **B. 1.x additions (milestone "Server contract"):**
@@ -240,7 +240,7 @@ The pull request for the last step deletes this plan and folds what still govern
 ## Risks
 
 - **Two plans, one error family.** Both touch error kinds. Contained by putting every error kind in the other plan and listing only the dependency here.
-- **Too little time before 1.0.0.** Nothing in this plan is breaking: the breaking step is plan 0023's. Steps 3 and 4 are wording and a page, and everything else is 1.x.
+- **Too little time before 1.0.0.** Nothing in this plan is breaking: the breaking step is plan 0023's. Step 4 is a page, and everything else is 1.x.
 - **A draft OGC part changes.** Features Part 4 and Routes are drafts: edits sit behind a MapCairn class and routes use processes, so the contract moves when the standards do. The contract page names the edition of each part it relies on.
 - **A served definition outlives the SDK version that validated it.** The 1.x rule that a definition valid on 1.0.0 validates on every 1.x covers it.
 - **A served definition that points at another origin.** The host's content security policy still decides what the page may fetch, and the suite checks that each definition's URLs point at the server itself.
