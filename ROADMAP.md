@@ -8,7 +8,7 @@ This is what MapCairn intends to do over the next twelve months, and what it wil
 
 MapCairn is the open map front end for any GIS server, with an open contract in the middle. The product is the client SDK: an accessible, themeable, tested map element that works in any framework, Blazor included, and is built from parts that can each be adopted on their own.
 
-- **The contract.** The contract between the map and a server is built on OGC API (Features, Tiles, and Maps or Processes where they fit) with small optional extensions, so an existing server often works with little or no change. It is written down and its names are reserved before 1.0.0. A conformance suite and sample server recipes follow as 1.x additions. None of it is built yet.
+- **The contract.** The contract between the map and a server is built on OGC API (Features, Tiles, and Maps or Processes where they fit) with small optional extensions, so an existing server often works with little or no change. 1.0.0 settles the client API and the request and error shapes the contract will use. The written contract, a conformance suite and sample server recipes follow 1.0.0 as additions that break nothing. None of it is built yet.
 - **Server code.** Server code in this repository is recipes and a reference sample that prove the contract. It is not a supported server product.
 - **Where the work happens.** The map is drawn in the browser. The server prepares the data (filters, vector or raster tiles, routes, images and saved edits), so heavy work belongs on the server and the client receives only what it needs.
 - **The reference site.** The reference site is one client-side implementation of the SDK, kept client-side by choice: no accounts, no tracking and no proxying. Its [non-goals](#non-goals) describe that site only, not what the SDK offers a host. It stays small and public, and it does not adopt a capability just because the SDK offers it.
@@ -17,7 +17,6 @@ MapCairn is the open map front end for any GIS server, with an open contract in 
 Everything on this roadmap works towards the 1.0.0 release of the SDK packages, and work that 1.0.0 does not need is ranked after it. The packages are on npm at `0.x`, where a minor release may break the public API ([what counts as the public API](https://docs.mapcairn.com/guides/public-api/)). After 1.0.0 a breaking change needs a new major version. 1.0.0 needs:
 
 - **A stable public API.** The ways of using the SDK without its interface or without a build step, the selection port and the theming hook are settled, each export is stabilised or tagged `@beta` on purpose ([#1444](https://github.com/MapCairn/mapcairn/issues/1444)), the rules for changing the API in 1.x are written down, and every member of the API catalogue has a description.
-- **The server contract written down.** The contract's requests, responses and reserved names are documented, so that 1.x can add a conformance suite and sample server recipes without a breaking change.
 - **Documentation.** A generated API reference, a getting-started page for each way to use the SDK, and a review of every README as an adopter would read it.
 - **Accessibility.** Announcements confirmed with a screen reader, the custom element checked with the main front-end frameworks, and the mobile navigation menu fixed.
 - **Privacy and terms.** The credit wording on the reference site matches each provider's terms, and the privacy position in [`PRIVACY.md`](PRIVACY.md) does not change.
@@ -53,7 +52,7 @@ These wait until after 1.0.0 and are ranked in the order they are meant to be do
 - **Site, [Output and printing](https://github.com/MapCairn/mapcairn/milestone/11).** Visitors can export the map as an image and print it.
 - **SDK, [Host-side services](https://github.com/MapCairn/mapcairn/milestone/12).** A host can add its own search, nearby queries, short links, agent tools and analytics.
 - **Site, [Terrain and view](https://github.com/MapCairn/mapcairn/milestone/13).** The map can show terrain and carry its tilt in the shared link.
-- **SDK, [Server contract](https://github.com/MapCairn/mapcairn/milestone/17).** A host with its own server can feed the map from its data through an open contract built on OGC API, checked by a conformance suite, with a sample server and recipes.
+- **SDK, [Server contract](https://github.com/MapCairn/mapcairn/milestone/17).** A host with its own server can feed the map from its data through an open contract built on OGC API, checked by a conformance suite, with a sample server and recipes. It starts with the written contract page.
 
 ## Intentions
 
