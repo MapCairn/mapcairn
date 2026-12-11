@@ -36,6 +36,12 @@ export const SHARE_IMAGE_HEIGHT = 630;
 export const SHARE_IMAGE_ALT =
   "MapCairn: an accessible map element for MapLibre. Search, measuring, drawing and layers built in, in any framework or none, beside a survey sheet of contour lines with a pin, a measured line and a cairn.";
 
+/**
+ * Where the Storybook workbench is served, with a trailing slash;
+ * `siteConfig.test.ts` keeps it equal to the reference site's own constant.
+ */
+export const STORYBOOK_URL = "https://storybook.mapcairn.com/";
+
 /** Where the site is served on its origin, with both slashes. */
 export const BASE_URL = "/";
 
