@@ -3,6 +3,11 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
+  LLMS_FILE,
+  LLMS_LABEL,
+  VIEW_AS_MARKDOWN_LABEL,
+} from "../src/markdownLinks";
+import {
   type CopyContext,
   type DocPage,
   LLMS_INDEX_CEILING,
@@ -95,6 +100,12 @@ function crawlerFindings(build: string, context: CopyContext): string[] {
     findings.push(
       "robots.txt is missing, blocks a crawler or does not name the sitemap.",
     );
+  } else if (
+    !robots.includes(`${context.origin}${context.baseUrl}${LLMS_FILE}`)
+  ) {
+    findings.push(
+      `robots.txt does not name the index of Markdown copies, ${LLMS_FILE}.`,
+    );
   }
   if (!existsSync(join(build, "sitemap.xml"))) {
     findings.push("sitemap.xml was not built.");
@@ -116,10 +127,49 @@ function pageFindings(
     findings.push(...copyFindings(page, copy));
   }
   const html = readIfExists(join(build, page.permalink.slice(1), "index.html"));
-  const link = `rel="alternate" type="text/markdown" href="${context.baseUrl}${page.copyPath}"`;
-  if (html !== null && !html.includes(link)) {
+  if (html !== null) {
+    findings.push(...linkFindings(html, page, context));
+  }
+  return findings;
+}
+
+/** Whether the HTML holds an anchor with the given address and visible text. */
+function hasAnchor(html: string, href: string, label: string): boolean {
+  const anchors = html.matchAll(/<a\b[^>]*>[^<]*<\/a>/g);
+  return [...anchors].some(
+    ([anchor]) =>
+      anchor.includes(`href="${href}"`) && anchor.endsWith(`>${label}</a>`),
+  );
+}
+
+/**
+ * What is wrong with the links of one page's HTML: the head link to its
+ * Markdown copy, the visible link in the page, and the footer's link to the
+ * index. The copy and the index are checked to exist elsewhere, so a link to
+ * the right address is a link to a file.
+ */
+function linkFindings(
+  html: string,
+  page: DocPage,
+  context: CopyContext,
+): string[] {
+  const findings: string[] = [];
+  const copy = `${context.baseUrl}${page.copyPath}`;
+  const alternate = `rel="alternate" type="text/markdown" href="${copy}"`;
+  if (!html.includes(alternate)) {
     findings.push(
       `${page.permalink} has no alternate link to its Markdown copy.`,
+    );
+  }
+  if (!hasAnchor(html, copy, VIEW_AS_MARKDOWN_LABEL)) {
+    findings.push(
+      `${page.permalink} has no "${VIEW_AS_MARKDOWN_LABEL}" link to its Markdown copy.`,
+    );
+  }
+  const index = `${context.baseUrl}${LLMS_FILE}`;
+  if (!hasAnchor(html, index, LLMS_LABEL)) {
+    findings.push(
+      `${page.permalink} has no "${LLMS_LABEL}" footer link to ${index}.`,
     );
   }
   return findings;

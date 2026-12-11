@@ -31,13 +31,53 @@ describe("the documentation Worker", () => {
     expect(assets.requested).toEqual(["/guides/theming.md"]);
   });
 
-  it("is reached only for the endpoint's path: every other request is served from the files first", () => {
+  it("answers a page's address with its Markdown copy when the request asks for Markdown", async () => {
+    const assets = fakeAssets(SAMPLE_FILES);
+
+    const response = await worker.fetch(
+      new Request(`${SITE_ORIGIN}/guides/theming/`, {
+        headers: { Accept: "text/markdown" },
+      }),
+      { ASSETS: assets },
+    );
+
+    expect(await response.text()).toBe("# Theming\n\nChange the accent.\n");
+    expect(response.headers.get("Vary")).toBe("Accept");
+    expect(response.headers.get("Content-Security-Policy")).toContain(
+      "default-src 'self'",
+    );
+  });
+
+  it("is reached for the endpoint and for page addresses only: files, the build's assets and /health are served first", () => {
     const { worker: config } = cloudflareConfig as {
       worker: { assets: { runWorkerFirst: unknown }; entrypoint: string };
     };
 
-    expect(config.assets.runWorkerFirst).toEqual([MCP_PATH]);
+    expect(config.assets.runWorkerFirst).toEqual([
+      "/*",
+      "!/assets/*",
+      "!/health",
+      "!/*.md",
+      "!/*.txt",
+      "!/*.json",
+      "!/*.xml",
+      "!/*.svg",
+      "!/*.html",
+    ]);
     expect(config.entrypoint).toBe("./workers/app.ts");
+  });
+
+  it("leaves nothing out that matches the MCP endpoint's path", () => {
+    const { worker: config } = cloudflareConfig as {
+      worker: { assets: { runWorkerFirst: string[] } };
+    };
+    const leftOut = config.assets.runWorkerFirst
+      .filter((pattern) => pattern.startsWith("!"))
+      .map(
+        (pattern) => new RegExp(`^${pattern.slice(1).replace(/\*/g, ".*")}$`),
+      );
+
+    expect(leftOut.some((pattern) => pattern.test(MCP_PATH))).toBe(false);
   });
 
   it("reads and prepares the index once for the Worker instance, even when each request brings its own bindings", async () => {

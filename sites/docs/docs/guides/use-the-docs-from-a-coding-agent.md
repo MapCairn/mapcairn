@@ -17,7 +17,21 @@ That address is a read-only MCP (Model Context Protocol) server for these pages,
 - read a page as Markdown;
 - read an API member, such as `/api/core/BASEMAPS/`, by the path a search gives.
 
-It cannot change anything: the server is read-only, has no write tool, needs no account, key or sign-in, and does no tracking. What Cloudflare logs for it is below, and the site's [privacy policy](https://mapcairn.com/privacy) covers the rest.
+It cannot change anything: the server is read-only, has no write tool, needs no account, key or sign-in, and does no tracking. What Cloudflare logs for the server, and for a request for a page, is below, and the site's [privacy policy](https://mapcairn.com/privacy) covers the rest.
+
+## Read a page as Markdown
+
+You do not need the server to give an agent a page. Every documentation page has a Markdown copy, and there are three ways to reach it:
+
+- **The link.** Each page has a "View as Markdown" link above its text. It opens the page's copy, which is the page's address without its trailing slash and with `.md` on the end: `/tasks/choose-a-basemap/` has its copy at `/tasks/choose-a-basemap.md`.
+- **The footer.** The "LLMs" link in the footer of every page opens [`/llms.txt`](https://docs.mapcairn.org/llms.txt), the index of the Markdown copies, which also names this server.
+- **The `Accept` header.** A request for a page's address with `Accept: text/markdown` is answered with the page's Markdown copy instead of the HTML, and a request without it gets the HTML. Both answers carry `Vary: Accept`, so a cache keeps them apart. The HTML answer also carries a `Link` header that names the copy (`rel="alternate"`, `type="text/markdown"`), and each page's head has the same link.
+
+```bash
+curl -H "Accept: text/markdown" https://docs.mapcairn.org/tasks/choose-a-basemap/
+```
+
+`robots.txt` names the index in a comment, so a crawler that reads it finds the copies too.
 
 ## Add it to your agent
 
@@ -111,12 +125,12 @@ The server answers the current revision of the protocol, `2026-07-28`, and the e
 
 The server writes no log line of its own, so the text of a search and the path of a page you read are not logged. Both travel in the request body.
 
-The Worker that serves the site keeps Cloudflare's own log of each request to `/mcp`, and a trace of one request in ten (its observability settings are in `sites/docs/cloudflare.config.ts` in the repository). Cloudflare's [invocation logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/#invocation-logs) record the method, the address, the request headers (which include your IP address and user agent), some of Cloudflare's request properties, such as the country, and the response status, and they never record a request or response body. Its [traces](https://developers.cloudflare.com/workers/observability/traces/spans-and-attributes/) record the address, the user agent and the sizes of the bodies. Cloudflare [keeps logs and traces for seven days](https://developers.cloudflare.com/observability/pricing/) by default.
+The Worker that serves the site keeps Cloudflare's own log of each request it runs, which are the requests to `/mcp` and to a page's address, and a trace of one request in ten (its observability settings are in `sites/docs/cloudflare.config.ts` in the repository). Cloudflare's [invocation logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/#invocation-logs) record the method, the address, the request headers (which include your IP address and user agent), some of Cloudflare's request properties, such as the country, and the response status, and they never record a request or response body. Its [traces](https://developers.cloudflare.com/workers/observability/traces/spans-and-attributes/) record the address, the user agent and the sizes of the bodies. Cloudflare [keeps logs and traces for seven days](https://developers.cloudflare.com/observability/pricing/) by default.
 
-A request for a page of the site, rather than for `/mcp`, runs no code and is not in those logs. The site's pages use cookieless page-view analytics, as the [privacy policy](https://mapcairn.com/privacy) describes; the MCP server adds none.
+A request for a page's address runs the Worker because it chooses between the page and its Markdown copy by the `Accept` header, so what that paragraph says holds for it too. The Worker reads only the path and that header: it keeps nothing and sets no cookie. A request for a file (a script, a stylesheet, an image, a Markdown copy fetched by its `.md` address, `/llms.txt` or a JSON file) runs no code and is not in those logs. The site's pages use cookieless page-view analytics, as the [privacy policy](https://mapcairn.com/privacy) describes; the MCP server adds none.
 
 ## Limits
 
 Each body holds one request. The server sets no rate limit of its own; Cloudflare's [Workers limits](https://developers.cloudflare.com/workers/platform/limits/) apply to it as to any Worker.
 
-The same text is also published as files, with no server involved: see [Machine-readable data](machine-readable-data.md) for `llms.txt`, the Markdown copies and the JSON files.
+The same text is also published as files, with no server involved: see [Machine-readable data](machine-readable-data.md) for `llms.txt`, the Markdown copies and the JSON files. [Read a page as Markdown](#read-a-page-as-markdown) says how to reach them without the server.

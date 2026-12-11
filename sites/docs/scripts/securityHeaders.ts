@@ -94,6 +94,22 @@ export const MCP_RESPONSE_HEADERS: Readonly<Record<string, string>> = {
 };
 
 /**
+ * The security headers of a page: the site's headers and its
+ * Content-Security-Policy. `_headers` gives them to the files; the Worker sets
+ * them itself on the answers it chooses (`workers/pageNegotiation.ts`) when the
+ * platform has not, so the pages carry the same policy whichever runs.
+ * @param scriptHashes - Hashes of the inline scripts the pages carry.
+ */
+export function siteResponseHeaders(
+  scriptHashes: readonly string[],
+): Record<string, string> {
+  return {
+    ...SITE_SECURITY_HEADERS,
+    "Content-Security-Policy": buildContentSecurityPolicy(scriptHashes),
+  };
+}
+
+/**
  * The text of the `_headers` file for the built site: the reference site's
  * security headers with the policy above, and a long cache for the hashed
  * build assets, and for `/health` a JSON type (the file has no extension to give
@@ -101,12 +117,11 @@ export const MCP_RESPONSE_HEADERS: Readonly<Record<string, string>> = {
  * @param scriptHashes - Hashes of the inline scripts the pages carry.
  */
 export function buildHeadersFile(scriptHashes: readonly string[]): string {
-  const lines = Object.entries(SITE_SECURITY_HEADERS).map(
+  const lines = Object.entries(siteResponseHeaders(scriptHashes)).map(
     ([name, value]) => `  ${name}: ${value}`,
   );
   return `/*
 ${lines.join("\n")}
-  Content-Security-Policy: ${buildContentSecurityPolicy(scriptHashes)}
 
 ${BASE_URL}assets/*
   Cache-Control: public, max-age=${IMMUTABLE_SECONDS}, immutable

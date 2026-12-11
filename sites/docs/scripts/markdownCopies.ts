@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { SDK_VERSION_TOKEN } from "../plugins/remarkSdkVersion";
+import { LLMS_FILE, markdownCopyPath } from "../src/markdownLinks";
 
 /** One documentation page, read from its source file. */
 export interface DocPage {
@@ -94,7 +95,7 @@ export function parseDocSource(id: string, source: string): DocPage {
     title,
     description,
     permalink,
-    copyPath: permalink === "/" ? "index.md" : `${permalink.slice(1, -1)}.md`,
+    copyPath: markdownCopyPath(permalink).slice(1),
     body: source.replace(FRONT_MATTER, "").trimStart(),
   };
 }
@@ -397,9 +398,12 @@ export function llmsFullIndexTxt(
 }
 
 /**
- * `robots.txt` for the site: every crawler is welcome, and the sitemap is named.
+ * `robots.txt` for the site: every crawler is welcome, the sitemap is named,
+ * and a comment says where the Markdown copies are indexed and where the MCP
+ * server is. The comment adds no rule.
  * @param context - The site's origin and base path.
  */
 export function robotsTxt(context: CopyContext): string {
-  return `# Open source documentation. Search engines and AI crawlers are welcome.\nUser-agent: *\nAllow: /\n\nSitemap: ${context.origin}${context.baseUrl}sitemap.xml\n`;
+  const base = `${context.origin}${context.baseUrl}`;
+  return `# Open source documentation. Search engines and AI crawlers are welcome.\n# Every page is also a Markdown file, indexed in ${base}${LLMS_FILE}; a read-only MCP server for coding agents is at ${base}mcp.\nUser-agent: *\nAllow: /\n\nSitemap: ${base}sitemap.xml\n`;
 }

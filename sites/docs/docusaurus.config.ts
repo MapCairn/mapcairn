@@ -9,6 +9,7 @@ import { remarkSdkVersion } from "./plugins/remarkSdkVersion";
 import searchIndexPlugin from "./plugins/searchIndexPlugin";
 import securityHeadersPlugin from "./plugins/securityHeadersPlugin";
 import { SDK_VERSION as sdkVersion } from "./scripts/sdkVersion";
+import { LLMS_FILE, LLMS_LABEL } from "./src/markdownLinks";
 import {
   BASE_URL,
   HOST_ORIGIN,
@@ -38,6 +39,14 @@ const classOnlyPrismTheme = { plain: {}, styles: [] };
 function hostLink(path: string, label: string, className: string): string {
   return `<a class="${className}" href="${HOST_ORIGIN}${path}">${label}</a>`;
 }
+
+/**
+ * The footer's link to the index of Markdown copies. It is a plain link to a
+ * file the build writes after the framework checks its links, so it is
+ * written as HTML, which the framework leaves as written, and
+ * `verifyBuild.ts` checks that every page carries it and that the file exists.
+ */
+const llmsLink = `<a class="footer__link-item" href="${BASE_URL}${LLMS_FILE}">${LLMS_LABEL}</a>`;
 
 const config: Config = {
   title: "MapCairn documentation",
@@ -149,6 +158,7 @@ const config: Config = {
             {
               html: hostLink("/privacy", "Privacy policy", "footer__link-item"),
             },
+            { html: llmsLink },
           ],
         },
       ],

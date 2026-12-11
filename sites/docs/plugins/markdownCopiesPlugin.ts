@@ -29,8 +29,9 @@ export function readDocPages(docsDir: string): DocPage[] {
 /**
  * Writes the agent-facing files into a finished build: a Markdown copy of
  * every page, `llms.txt`, the `llms-full-<area>` files, an `llms-full.txt` that only points to them, and `robots.txt`, and, in each
- * page's head, a link to its copy. All static files: nothing negotiates on a
- * request header.
+ * page's head, a link to its copy. All static files; the Worker
+ * (`workers/pageNegotiation.ts`) chooses between a page and its copy by the
+ * request's `Accept` header.
  * @param outDir - The build folder.
  * @param pages - Every page, in sidebar order.
  * @param context - The site's origin, base path, version and names.
