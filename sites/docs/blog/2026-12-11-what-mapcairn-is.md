@@ -6,7 +6,7 @@ description: An introduction to MapCairn and to the person who writes most of it
 authors: [maintainers]
 ---
 
-Hello. I'm Timothy Brits, a software developer in Pretoria, South Africa, and I write most of MapCairn. I make open-source tools, mostly for maps, because I think software should belong to the people who use it. Away from the keyboard I like science fiction and strategy games.
+Hello. I'm a software developer in Pretoria, South Africa, and I write most of MapCairn. I make open-source tools, mostly for maps, because I think software should belong to the people who use it. Away from the keyboard I like science fiction and strategy games.
 
 This blog is for release notes, the reasons behind decisions and how-tos. I'll say "we" for the project and "I" when it's me. First, the short version of what we are building.
 
@@ -28,7 +28,7 @@ That means the heavy work can live on your own server. You serve vector tiles or
 
 ## Where we are
 
-The latest published release is 0.5.0. The SDK is pre-1.0, so a minor release can break the public API, and the [changelog](https://github.com/MapCairn/mapcairn/blob/main/CHANGELOG.md) names each break. Plenty is not built yet. The roadmap says which parts are plans. You can draw the element in an app with a bundler, or on a page with no build step from files copied out of `@mapcairn/sdk/browser`. The map can be flat or a globe. The playground at mapcairn.com is built from the same packages if you want to see it working.
+The latest published release is 0.5.0. The SDK is pre-1.0, so a minor release can break the public API, and the [changelog](https://github.com/MapCairn/mapcairn/blob/main/CHANGELOG.md) names each break. Plenty is not built yet. The roadmap says which parts are plans. You can draw the element in an app with a bundler, or on a page with no build step from files copied out of `@mapcairn/sdk/browser`. The map can be flat or a globe. The playground, linked in the footer, is built from the same packages if you want to see it working.
 
 ## Where we are going
 
