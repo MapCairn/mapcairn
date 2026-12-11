@@ -72,7 +72,7 @@ export function basemapPickerContent(
   return {
     title: messages.t("panels.mapStyle.title", {}),
     summary: resolveText(messages, shown.name),
-    groupLabel: messages.t("panels.basemap.title", {}),
+    groupLabel: messages.t("panels.basemap.groupLabel", {}),
     unavailableNote: messages.t("panels.basemap.unavailable", {}),
     tryAgain: messages.t("app.tryAgain", {}),
     offerRetry: unavailable.size > 0,

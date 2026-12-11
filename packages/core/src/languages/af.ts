@@ -350,7 +350,7 @@ export const AFRIKAANS: LanguagePack = {
     "host.map.roleDescription": "kaart",
     "ui.skipToMap": "Spring na die kaart",
     "ui.dismiss": "Maak toe",
-    "panels.basemap.title": "Basiskaart",
+    "panels.basemap.groupLabel": "Basiskaart",
     "panels.basemap.unavailable": "Nou nie beskikbaar nie",
     "panels.shapes.title": "Vorms",
     "panels.shapes.empty":

@@ -325,7 +325,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "host.map.roleDescription": "map",
   "ui.skipToMap": "Skip to map",
   "ui.dismiss": "Dismiss",
-  "panels.basemap.title": "Basemap",
+  "panels.basemap.groupLabel": "Basemap",
   "panels.basemap.unavailable": "Not available right now",
   "panels.shapes.title": "Shapes",
   "panels.shapes.empty": "Nothing drawn yet. Choose Draw on the map to start.",

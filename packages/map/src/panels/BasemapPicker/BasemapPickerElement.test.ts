@@ -628,7 +628,7 @@ describe("the private basemap picker element", () => {
   it("looks the words up in the content, in another language", async () => {
     const afrikaans = new FakeMessageCatalogue({
       overrides: {
-        "panels.basemap.title": "Kaart",
+        "panels.basemap.groupLabel": "Kaart",
         "panels.basemap.unavailable": "Nie nou beskikbaar nie",
         "app.tryAgain": "Probeer weer",
       },

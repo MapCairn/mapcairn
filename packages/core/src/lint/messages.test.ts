@@ -277,7 +277,7 @@ const EXPECTED_PLACEHOLDERS: Record<MessageKey, readonly string[]> = {
   "host.map.roleDescription": [],
   "ui.skipToMap": [],
   "ui.dismiss": [],
-  "panels.basemap.title": [],
+  "panels.basemap.groupLabel": [],
   "panels.basemap.unavailable": [],
   "panels.shapes.title": [],
   "panels.shapes.empty": [],
