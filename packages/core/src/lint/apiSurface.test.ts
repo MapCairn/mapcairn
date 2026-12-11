@@ -68,7 +68,7 @@ describe("the public surface the API reports freeze", () => {
       "drawReducer",
       "pressHandle",
       "SAMPLE_TILE_LAYER",
-      "PANEL_MIN_WIDTH",
+      "chooseLayout",
       "SheetSection",
       "FocusTarget",
     ]) {
@@ -79,7 +79,8 @@ describe("the public surface the API reports freeze", () => {
   it("no longer exports lists that nothing read", () => {
     const core = report("packages/core/api/index.api.md");
     for (const name of ["SHEET_SECTIONS", "FOCUS_TARGETS", "SURFACE_KINDS"]) {
-      expect(tagOf(core, name), name).toBeUndefined();
+      expect(core.includes(`export const ${name}`), name).toBe(false);
+      expect(new RegExp(`\\b${name}\\b`).test(core), name).toBe(false);
     }
   });
 
@@ -90,8 +91,22 @@ describe("the public surface the API reports freeze", () => {
       "DEFAULT_BASEMAP_ID",
       "THEME_COLOR_META",
       "createFakeServices",
+      "PANEL_MIN_WIDTH",
+      "SAMPLE_FEED_LAYER",
+      "unsharableShapes",
     ]) {
       expect(tagOf(core, name), name).toBe("public");
+    }
+  });
+
+  it("tags the image plan an adapter author needs @beta, with the port", () => {
+    const core = report("packages/core/api/index.api.md");
+    for (const name of [
+      "planRequestedImage",
+      "MAX_IMAGE_SIDE_PX",
+      "MAX_IMAGE_PIXELS",
+    ]) {
+      expect(tagOf(core, name), name).toBe("beta");
     }
   });
 

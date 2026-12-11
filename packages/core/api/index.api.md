@@ -2724,10 +2724,10 @@ export const MAX_IDENTIFIED_FEATURES = 20;
 // @public
 export const MAX_IDENTIFY_TOLERANCE_PX = 20;
 
-// @internal
+// @beta
 export const MAX_IMAGE_PIXELS = 16777216;
 
-// @internal
+// @beta
 export const MAX_IMAGE_SIDE_PX = 8192;
 
 // @internal
@@ -3049,7 +3049,7 @@ export type PaletteSource = () => readonly PaletteCommand[];
 // @internal
 export const PANEL_MAX_HEIGHT_EXCLUSIVE = 500;
 
-// @internal
+// @public
 export const PANEL_MIN_WIDTH = 768;
 
 // @public
@@ -3121,7 +3121,7 @@ export function placePath(positions: readonly LatLng[], closed: boolean, placeme
 // @public
 export function placePoint(position: LatLng, placement: MapPlacement): PixelPoint | null;
 
-// @internal
+// @beta
 export function planRequestedImage(options: MapImageOptions, visible: VisibleMap): RequestedImage | undefined;
 
 // @public
@@ -3310,7 +3310,7 @@ export interface RelativeTime {
 // @public
 export function removeStop(stops: readonly DirectionStop[], id: string): readonly DirectionStop[];
 
-// @internal
+// @beta
 export interface RequestedImage {
     readonly pixelHeight: number;
     readonly pixelRatio: number;
@@ -3441,7 +3441,7 @@ export const SAMPLE_ALERT_LAYER: FeedLayerDefinition<PointStyle>;
 // @internal
 export const SAMPLE_AREA_LAYER: FeedLayerDefinition<ShapeStyle>;
 
-// @internal
+// @public
 export const SAMPLE_FEED_LAYER: FeedLayerDefinition<PointStyle>;
 
 // @internal
@@ -4068,7 +4068,7 @@ export function union(geometries: readonly GeometryInput[]): PolygonalGeometry;
 // @public
 export type UnitSystem = "metric" | "imperial";
 
-// @internal
+// @public
 export function unsharableShapes(shapes: readonly DrawShape[]): readonly DrawShape[];
 
 // @public
@@ -4167,7 +4167,7 @@ export interface ViewState {
     readonly zoom: number;
 }
 
-// @internal
+// @beta
 export interface VisibleMap {
     readonly size: MapImageSize;
     readonly view: ViewState;

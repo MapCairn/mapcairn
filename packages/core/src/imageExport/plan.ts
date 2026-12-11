@@ -22,7 +22,7 @@ const FULL_WORLD_DEGREES = 360;
  * allow, and a smaller GPU limit is reported as `too-large` rather than
  * silently lowering the size.
  *
- * @internal
+ * @beta Part of the map adapter port, which can still change in a 1.x release.
  */
 export const MAX_IMAGE_SIDE_PX = 8192;
 
@@ -31,7 +31,7 @@ export const MAX_IMAGE_SIDE_PX = 8192;
  * four bytes a pixel, twice (the engine's and the copy), and Safari refuses a
  * canvas of more than this many pixels.
  *
- * @internal
+ * @beta Part of the map adapter port, which can still change in a 1.x release.
  */
 export const MAX_IMAGE_PIXELS = 16_777_216;
 
@@ -45,7 +45,7 @@ export const DEFAULT_IMAGE_PIXEL_RATIO = 1;
 /**
  * The map on screen, which a request falls back to where it names no size or view.
  *
- * @internal
+ * @beta Part of the map adapter port, which can still change in a 1.x release.
  */
 export interface VisibleMap {
   /** The map's size in CSS pixels. */
@@ -57,7 +57,7 @@ export interface VisibleMap {
 /**
  * A request with every default filled in and its size checked.
  *
- * @internal
+ * @beta Part of the map adapter port, which can still change in a 1.x release.
  */
 export interface RequestedImage {
   /** The map's size in CSS pixels. */
@@ -90,7 +90,7 @@ export interface RequestedImage {
  *   {@link MAX_IMAGE_SIDE_PX} on a side or {@link MAX_IMAGE_PIXELS} in all. It
  *   throws before any engine work.
  *
- * @internal
+ * @beta Part of the map adapter port, which can still change in a 1.x release.
  */
 export function planRequestedImage(
   options: MapImageOptions,

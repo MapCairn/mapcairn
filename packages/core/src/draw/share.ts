@@ -119,8 +119,6 @@ function linkPart(shape: DrawShape): string | null {
  * link cannot carry them: a circle of under a metre, and a line or polygon
  * too small to keep its shape when its positions are whole units of
  * 0.00001 degrees (about a metre). A caller says so, and offers a file.
- *
- * @internal
  */
 export function unsharableShapes(
   shapes: readonly DrawShape[],

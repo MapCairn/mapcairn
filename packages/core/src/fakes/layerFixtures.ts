@@ -16,8 +16,6 @@ import type { LayerFeature } from "../ports/layers";
  * segmented and a conditional switch control, a derived URL variable, colour
  * steps with sizes, a card, a list and a filter. Generic names on purpose:
  * tests must not depend on any real provider.
- *
- * @internal
  */
 export const SAMPLE_FEED_LAYER: FeedLayerDefinition<PointStyle> = {
   id: "sample-points",

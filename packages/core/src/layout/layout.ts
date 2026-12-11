@@ -11,8 +11,6 @@ export type ChromeLayout = "sheet" | "panel";
 
 /**
  * Width from which the surface is a side panel rather than a bottom sheet.
- *
- * @internal
  */
 export const PANEL_MIN_WIDTH = 768;
 

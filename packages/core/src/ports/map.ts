@@ -732,8 +732,10 @@ export interface MapEvents {
  *   engine's own key handling off for that reason.
  *
  * @beta The adapter port is still open: its members and the types they take
- *   can change in a minor release while more engines and hosts use it. A host
- *   that only draws a map through the element or `mountMap` does not meet it.
+ *   can change in a minor release while more engines and hosts use it. Only a
+ *   host that draws with `mountMap` avoids it in its own code: the element
+ *   routes call `createMapLibreMapAdapter` and set `Services.createMapAdapter`,
+ *   both `@beta`.
  */
 export interface MapAdapter {
   /**
