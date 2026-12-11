@@ -6,6 +6,7 @@ import {
   buildContentSecurityPolicy,
   buildHeadersFile,
   HEALTH_BODY,
+  MCP_RESPONSE_HEADERS,
   parseDirectives,
 } from "./securityHeaders";
 
@@ -105,6 +106,33 @@ describe("buildHeadersFile", () => {
     expect(file).toContain(
       "/health\n  Content-Type: application/json\n  Cache-Control: no-store\n",
     );
+  });
+});
+
+describe("MCP_RESPONSE_HEADERS", () => {
+  const file = buildHeadersFile([]);
+
+  it("carries every security header the pages carry, other than their policy", () => {
+    const siteLines = file
+      .split("\n\n")[0]
+      ?.split("\n")
+      .slice(1)
+      .map((line) => line.trim())
+      .filter((line) => !line.startsWith("Content-Security-Policy:"));
+
+    expect(siteLines?.length).toBeGreaterThan(0);
+    for (const line of siteLines ?? []) {
+      const [name = "", ...value] = line.split(": ");
+      expect(MCP_RESPONSE_HEADERS[name], name).toBe(value.join(": "));
+    }
+  });
+
+  it("allows the answer to load nothing and to be framed by nothing, and is never cached", () => {
+    expect(MCP_RESPONSE_HEADERS["Content-Security-Policy"]).toBe(
+      "default-src 'none'; frame-ancestors 'none'",
+    );
+    expect(MCP_RESPONSE_HEADERS["Cache-Control"]).toBe("no-store");
+    expect(MCP_RESPONSE_HEADERS["X-Content-Type-Options"]).toBe("nosniff");
   });
 });
 

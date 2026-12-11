@@ -11,13 +11,15 @@ The JSON files the site publishes for tools and agents that read these docs, wha
 
 ## The files
 
-Each file is a static file at a fixed address, written when the site is built from the same sources as the pages. Nothing is fetched from a third party and nothing runs on a request, so a file is as current as the last deploy.
+Each file is a static file at a fixed address, written when the site is built from the same sources as the pages. Nothing is fetched from a third party and no code runs for a request for one of them, so a file is as current as the last deploy. An agent that would rather search than download can use the site's MCP server instead, described in [Use the docs from your coding agent](use-the-docs-from-a-coding-agent.md).
 
 | File                 | What it holds                                                           |
 | -------------------- | ----------------------------------------------------------------------- |
 | `/pages.json`        | Every page: title, address, description, headings and the Markdown copy |
 | `/api.json`          | Every export of the SDK packages, one entry each                        |
 | `/search-index.json` | The sections of every page, which the site's search box reads           |
+
+The build also writes `/mcp-index.json`, which only the MCP server reads. Its shape can change with any deploy, so read the files above instead.
 
 The plain-text files sit beside them: [`/llms.txt`](https://docs.mapcairn.org/llms.txt) is the index to read first: it lists each page with a one-line description, a link to its Markdown copy and the copy's size in bytes, and the full text in files split by area (`llms-full-guides-1.txt`, `llms-full-core-1.txt` and so on; an area that fits in one file has no number, as `llms-full-react.txt`. There is one set for each of the guides, the changelog, the architecture, the design system and each package's API reference), each with its size. The architecture and the design system are long documents, so the site shows each as an overview page and a page for each section (a section that is still long is cut into numbered parts), and each of those pages has its own Markdown copy and line in `llms.txt`. No file is larger than 150,000 bytes unless it holds a single page, so a reader with a small context can fetch only the part it needs. The API reference has a page for every export, so `llms.txt` lists only its front page and each package's page, which links the members; their text is in the package's files. [`/llms-full.txt`](https://docs.mapcairn.org/llms-full.txt) is the address that once held all the text in one file; it now only lists the split files with their sizes. Every page also has a Markdown copy at its own address with `.md` on the end, such as `/tasks/choose-a-basemap.md`.
 

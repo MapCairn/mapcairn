@@ -26,6 +26,7 @@ import {
 import { machineDataFindings } from "./machineDataChecks";
 import { markdownFindings } from "./markdownChecks";
 import type { DocPage } from "./markdownCopies";
+import { mcpIndexFindings } from "./mcpIndexChecks";
 import { noticeFindings } from "./noticeChecks";
 import { roadmapFindings } from "./roadmapChecks";
 import { SDK_VERSION } from "./sdkVersion";
@@ -138,7 +139,8 @@ function searchIndexSize(build: string): number {
  * script that is not on the committed list (or one on it that is gone), a
  * resource from another origin, a framework class the stylesheet targets that
  * the pages no longer carry, a page without its Markdown copy or a place in
- * the llms files (`markdownChecks.ts`), a package with no API reference
+ * the llms files (`markdownChecks.ts`), an MCP endpoint index that is
+ * missing, empty, without a page or over its ceiling (`mcpIndexChecks.ts`), a package with no API reference
  * section, a roadmap page that is missing or incomplete
  * (`roadmapChecks.ts`), a visual design page that is missing or shows one
  * theme (`designTokensChecks.ts`), `pages.json` or `api.json` missing or without a
@@ -214,6 +216,7 @@ export function verifyBuild(
   if (searchIndexSize(build) === 0) {
     findings.push("search-index.json is missing or holds no sections.");
   }
+  findings.push(...mcpIndexFindings(build, pages));
   findings.push(
     ...markdownFindings(build, pages, {
       origin: SITE_ORIGIN,

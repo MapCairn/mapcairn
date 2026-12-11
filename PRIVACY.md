@@ -32,7 +32,7 @@ cookieless, does not fingerprint visitors, does not track you across sites and s
 no personal data. Requests are made to
 `static.cloudflareinsights.com` and `cloudflareinsights.com`. The documentation site
 and the Storybook workbench at `storybook.mapcairn.org` use the same cookieless
-analytics.
+analytics. The documentation site also answers a read-only endpoint at docs.mapcairn.org/mcp for coding agents. Its logs keep the request headers (your address and user agent), the country, the status and the time, and one request in ten is traced. They do not keep the request body or what was searched for, and Cloudflare holds them for no more than seven days.
 
 ## Error reporting
 

@@ -67,6 +67,33 @@ const IMMUTABLE_SECONDS = 31536000;
 export { HEALTH_BODY } from "../../../scripts/healthBody.mjs";
 
 /**
+ * The security headers every answer of the site carries, other than the
+ * Content-Security-Policy: the reference site's.
+ */
+const SITE_SECURITY_HEADERS: Readonly<Record<string, string>> = {
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "Permissions-Policy":
+    "geolocation=(), camera=(), microphone=(), interest-cohort=(), browsing-topics=()",
+  "Cross-Origin-Opener-Policy": "same-origin",
+  "Cross-Origin-Resource-Policy": "same-origin",
+  "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload",
+};
+
+/**
+ * The headers of every answer from the MCP endpoint (`workers/mcpEndpoint.ts`).
+ * `_headers` applies only to static files, so the Worker sets these itself: the
+ * site's security headers, a policy that lets the answer load nothing and be
+ * framed by nothing (it is JSON, never a page), and no caching.
+ */
+export const MCP_RESPONSE_HEADERS: Readonly<Record<string, string>> = {
+  ...SITE_SECURITY_HEADERS,
+  "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+  "Cache-Control": "no-store",
+};
+
+/**
  * The text of the `_headers` file for the built site: the reference site's
  * security headers with the policy above, and a long cache for the hashed
  * build assets, and for `/health` a JSON type (the file has no extension to give
@@ -74,14 +101,11 @@ export { HEALTH_BODY } from "../../../scripts/healthBody.mjs";
  * @param scriptHashes - Hashes of the inline scripts the pages carry.
  */
 export function buildHeadersFile(scriptHashes: readonly string[]): string {
+  const lines = Object.entries(SITE_SECURITY_HEADERS).map(
+    ([name, value]) => `  ${name}: ${value}`,
+  );
   return `/*
-  X-Content-Type-Options: nosniff
-  X-Frame-Options: DENY
-  Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: geolocation=(), camera=(), microphone=(), interest-cohort=(), browsing-topics=()
-  Cross-Origin-Opener-Policy: same-origin
-  Cross-Origin-Resource-Policy: same-origin
-  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+${lines.join("\n")}
   Content-Security-Policy: ${buildContentSecurityPolicy(scriptHashes)}
 
 ${BASE_URL}assets/*

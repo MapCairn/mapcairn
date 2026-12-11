@@ -24,6 +24,7 @@ import {
 import { htmlFiles, inlineScriptHashes } from "./builtSite";
 import { MACHINE_DATA_SCHEMA_VERSION } from "./machineData";
 import { parseDocSource } from "./markdownCopies";
+import { MCP_INDEX_FILE } from "./mcpIndex";
 import { PRIORITY_NOT_SCHEDULE } from "./roadmapPage";
 import { SDK_VERSION } from "./sdkVersion";
 import { buildHeadersFile, HEALTH_BODY } from "./securityHeaders";
@@ -79,6 +80,13 @@ function builtSite(
   writeFileSync(join(root, "_headers"), buildHeadersFile([ONE.hash]));
   writeFileSync(join(root, "health"), HEALTH_BODY);
   writeFileSync(join(root, "search-index.json"), JSON.stringify([{ id: "/" }]));
+  writeFileSync(
+    join(root, MCP_INDEX_FILE),
+    JSON.stringify({
+      pages: [{ path: "/" }],
+      sections: [{ page: 0, heading: "", anchor: "", text: "Home." }],
+    }),
+  );
   writeFileSync(join(root, "sitemap.xml"), "<urlset></urlset>");
   writeMarkdownFiles(root, [], CONTEXT);
   writeFileSync(
@@ -193,6 +201,23 @@ describe("verifyBuild", () => {
     });
     expect(verifyBuild(empty, [ONE], []).join("\n")).toContain(
       "search-index.json",
+    );
+  });
+
+  it("fails when the MCP endpoint's index is missing or holds nothing", () => {
+    const missing = builtSite("<script>one()</script>");
+    rmSync(join(missing, MCP_INDEX_FILE));
+    expect(verifyBuild(missing, [ONE], [])).toContain(
+      `${MCP_INDEX_FILE} is missing or is not valid JSON.`,
+    );
+    const empty = builtSite("<script>one()</script>", {
+      [MCP_INDEX_FILE]: JSON.stringify({ pages: [], sections: [] }),
+    });
+    expect(verifyBuild(empty, [ONE], [])).toEqual(
+      expect.arrayContaining([
+        `${MCP_INDEX_FILE} holds no pages.`,
+        `${MCP_INDEX_FILE} holds no sections.`,
+      ]),
     );
   });
 

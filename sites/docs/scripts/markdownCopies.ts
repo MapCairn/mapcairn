@@ -376,7 +376,7 @@ export function llmsTxt(
       (page) =>
         `- [${page.title}](${copyUrl(page, context)}): ${page.description} (${byteLength(copyText(page, pages, context))} bytes)`,
     );
-  return `${header(context)}\nEvery page is also a plain Markdown file, linked below with its size. The full text is split by area into the files listed first, none larger than ${LLMS_FULL_CEILING} bytes unless it is a single page: read this index, then fetch only the file or page you need. The API reference has a page for every export, so only its front page and each package's page are listed here; a package's page links its members, and their text is in that package's files. The pages and the API reference are also data, in ${base}pages.json and ${base}api.json; the Machine-readable data page describes them.\n\n## Full text by area\n\n${files.join("\n")}\n\n## Pages\n\n${lines.join("\n")}\n`;
+  return `${header(context)}\nEvery page is also a plain Markdown file, linked below with its size. The full text is split by area into the files listed first, none larger than ${LLMS_FULL_CEILING} bytes unless it is a single page: read this index, then fetch only the file or page you need. The API reference has a page for every export, so only its front page and each package's page are listed here; a package's page links its members, and their text is in that package's files. The pages and the API reference are also data, in ${base}pages.json and ${base}api.json; the Machine-readable data page describes them. An agent can also search and read these pages through the MCP server at ${base}mcp; ${base}guides/use-the-docs-from-a-coding-agent.md says how to add it to an agent.\n\n## Full text by area\n\n${files.join("\n")}\n\n## Pages\n\n${lines.join("\n")}\n`;
 }
 
 /**

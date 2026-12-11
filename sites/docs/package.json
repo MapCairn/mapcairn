@@ -7,10 +7,11 @@
   "scripts": {
     "generate": "node --import tsx scripts/generateTheme.ts && node --import tsx scripts/generateDesignTokens.ts && node --import tsx scripts/generateApi.ts && node --import tsx scripts/generateRoadmap.ts && node --import tsx scripts/generateRepositoryDocs.ts && node --import tsx scripts/generateChangelog.ts",
     "roadmap:counts": "node --import tsx scripts/refreshRoadmapCounts.ts",
-    "deploy": "cf deploy ./build",
-    "deploy:preview": "cf previews deploy ./build",
+    "deploy": "cf deploy --prebuilt",
+    "deploy:preview": "cf previews deploy",
     "dev": "pnpm run generate && docusaurus start --port 4410",
-    "build": "pnpm --dir ../.. run build:sdk && pnpm run generate && docusaurus build && node --import tsx scripts/verifyBuild.ts",
+    "build": "pnpm --dir ../.. run build:sdk && pnpm run generate && docusaurus build && node --import tsx scripts/verifyBuild.ts && pnpm run mcp:smoke && cf build",
+    "mcp:smoke": "node --import tsx scripts/mcpSmoke.ts",
     "typecheck": "pnpm --dir ../.. run build:sdk && pnpm run generate && tsc --noEmit",
     "serve": "node --import tsx scripts/serve.ts",
     "test:e2e": "playwright test",
@@ -25,14 +26,17 @@
     "@mapcairn/core": "0.5.0",
     "@mapcairn/theme": "0.5.0",
     "@mdx-js/react": "^3.1.1",
+    "@modelcontextprotocol/server": "^2.4.0",
     "@phosphor-icons/react": "^2.1.10",
     "clsx": "^2.1.1",
     "minisearch": "^7.2.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@cloudflare/vite-plugin": "2.0.0-rc.10",
     "@docusaurus/faster": "^3.10.2",
     "@docusaurus/module-type-aliases": "^3.10.2",
     "@docusaurus/theme-classic": "^3.10.2",
@@ -44,6 +48,7 @@
     "cf": "1.0.0-rc.7",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
+    "vite": "^8.4.1",
     "vitest": "^5.1.0"
   }
 }

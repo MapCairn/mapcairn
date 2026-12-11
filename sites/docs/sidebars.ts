@@ -104,6 +104,7 @@ export const sidebar: SidebarEntry[] = [
       "guides/capability-matrix",
       "guides/performance",
       "guides/machine-readable-data",
+      "guides/use-the-docs-from-a-coding-agent",
       "troubleshooting",
     ],
   },

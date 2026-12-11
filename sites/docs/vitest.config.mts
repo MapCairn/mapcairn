@@ -11,6 +11,7 @@ export default defineProject({
       "scripts/**/*.test.ts",
       "src/**/*.test.ts",
       "plugins/**/*.test.ts",
+      "workers/**/*.test.ts",
     ],
   },
 });
