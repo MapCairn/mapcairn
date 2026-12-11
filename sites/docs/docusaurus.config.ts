@@ -3,6 +3,7 @@
 import type { Config } from "@docusaurus/types";
 import machineDataPlugin from "./plugins/machineDataPlugin";
 import markdownCopiesPlugin from "./plugins/markdownCopiesPlugin";
+import mcpIndexPlugin from "./plugins/mcpIndexPlugin";
 import { remarkFlowchart } from "./plugins/remarkFlowchart";
 import { remarkSdkVersion } from "./plugins/remarkSdkVersion";
 import searchIndexPlugin from "./plugins/searchIndexPlugin";
@@ -78,6 +79,7 @@ const config: Config = {
   plugins: [
     searchIndexPlugin,
     machineDataPlugin,
+    mcpIndexPlugin,
     securityHeadersPlugin,
     markdownCopiesPlugin(sdkVersion),
   ],

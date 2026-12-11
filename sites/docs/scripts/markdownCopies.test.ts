@@ -213,6 +213,13 @@ describe("the llms files and robots.txt", () => {
     );
   });
 
+  it("llms.txt names the MCP server and the page that says how to add it", () => {
+    const text = llmsTxt([GUIDE, HOME], CONTEXT);
+    expect(text).toContain(
+      "through the MCP server at https://example.test/docs/mcp; https://example.test/docs/guides/use-the-docs-from-a-coding-agent.md says how to add it to an agent.",
+    );
+  });
+
   it("llms.txt lists each full-text file with its size and page count", () => {
     const pages = [HOME, GUIDE];
     const text = llmsTxt(pages, CONTEXT);

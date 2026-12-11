@@ -19,6 +19,6 @@
       "@docusaurus/theme-classic"
     ]
   },
-  "include": ["**/*.ts", "**/*.tsx"],
+  "include": ["**/*.ts", "**/*.tsx", "**/*.mts"],
   "exclude": [".docusaurus", "build", "node_modules"]
 }

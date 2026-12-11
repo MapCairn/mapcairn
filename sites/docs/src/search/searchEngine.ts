@@ -7,8 +7,8 @@ import type { SearchRecord } from "../../scripts/searchRecords";
 export const DEFAULT_RESULT_LIMIT = 8;
 
 /** How much a match in a heading, and in a page title, counts beside one in body text. */
-const HEADING_BOOST = 4;
-const PAGE_BOOST = 3;
+export const HEADING_BOOST = 4;
+export const PAGE_BOOST = 3;
 
 /** The longest excerpt shown under a result, in characters. */
 const EXCERPT_WIDTH = 140;

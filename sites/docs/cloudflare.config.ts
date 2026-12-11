@@ -1,22 +1,25 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { defineConfig } from "cf/config";
+import { bindings, defineConfig } from "cf/config";
 
 /**
- * The documentation site's Worker: static assets only, no Worker code. It is
- * read by `cf build` and `cf deploy`; the assets are the output of the
- * Docusaurus build (`build/`).
+ * The documentation site's Worker, read by `cf build` and `cf deploy`
+ * through the Cloudflare Vite plugin (`vite.config.mts`). The static assets
+ * are the output of the Docusaurus build (`build/`), and they answer every
+ * address but the MCP endpoint, `/mcp`, without running any code. Only that
+ * path runs the Worker (`workers/app.ts`, which `app.test.ts` keeps equal to
+ * `runWorkerFirst`), which reads the build's files through the `ASSETS`
+ * binding.
  *
  * The Worker owns `docs.mapcairn.com` as a Custom Domain and serves the
  * assets from the root of it. The reference site's Worker redirects the old
  * `/docs/...` addresses on its own hostnames here, so a link in a published
  * README keeps working. The settings follow the reference site's Worker
- * (`packages/web/cloudflare.config.ts`) wherever they apply to a Worker with
- * no code.
+ * (`packages/web/cloudflare.config.ts`) wherever they apply.
  *
- * The hostname is written here and not imported, because `cf` loads this file
- * as a bare ES module, which resolves no extensionless import.
- * `siteConfig.test.ts` keeps it equal to `src/siteConfig.ts`.
+ * The hostname and the paths are written here and not imported, because `cf`
+ * loads this file as a bare ES module, which resolves no extensionless import.
+ * `siteConfig.test.ts` keeps the hostname equal to `src/siteConfig.ts`.
  */
 const compatibilityDate = "2026-09-08";
 const hostname = "docs.mapcairn.com";
@@ -25,10 +28,13 @@ export default defineConfig({
   worker: {
     name: "mapcairn-docs",
     compatibilityDate,
+    entrypoint: "./workers/app.ts",
     assets: {
       htmlHandling: "auto-trailing-slash",
       notFoundHandling: "404-page",
+      runWorkerFirst: ["/mcp"],
     },
+    env: { ASSETS: bindings.assets() },
     workersDev: false,
     previewUrls: true,
     placement: { mode: "smart" },
