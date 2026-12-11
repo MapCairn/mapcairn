@@ -7,6 +7,7 @@ import {
   decodeFeeds,
   decodeIdentify,
   detailUrl,
+  failureKindForStatus,
   feedUrls,
   identifyRequestUrl,
   type LayerDetailRequest,
@@ -216,9 +217,9 @@ export class FetchLayerSource implements LayerSource {
    * referrer and no storage: the one fetch every request goes through.
    *
    * @throws `LayerError` `aborted` when `signal` fires, before or during the
-   *   request or while the body is read; `network` when the request fails or
-   *   the status is not 2xx; `invalid` when the body is over `maxBytes` or
-   *   is not JSON.
+   *   request or while the body is read; `network` when no answer came; the
+   *   kind `failureKindForStatus` gives, with the status, when the status is
+   *   not 2xx; `invalid` when the body is over `maxBytes` or is not JSON.
    */
   async #fetchJson(
     url: string,
@@ -245,8 +246,9 @@ export class FetchLayerSource implements LayerSource {
     }
     if (!response.ok) {
       throw new LayerError(
-        "network",
+        failureKindForStatus(response.status),
         `The provider answered ${response.status}.`,
+        { status: response.status },
       );
     }
     try {

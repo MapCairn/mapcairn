@@ -6,7 +6,7 @@ import {
   type LatLng,
   MAX_DIRECTION_STOPS,
   type MessageCatalogue,
-  type SearchErrorKind,
+  type SearchFailure,
   type SearchProvider,
   type SearchResult,
 } from "@mapcairn/core";
@@ -92,12 +92,16 @@ export class PlaceSearchElement extends SectionElement {
   /** Called with the centre and the label of the place a person chose. */
   addStop: ((centre: LatLng, label: string) => void) | undefined = undefined;
 
+  /** Whether the device says it is online, read when a search gets no answer. Undefined is online. */
+  online: boolean | undefined = undefined;
+
   readonly #search: SearchSession = createSearchSession({
     provider: () => this.searchProvider,
     announce: () => this.announce,
     messages: () => this.messages,
     getBias: () => this.getBias?.(),
     onPick: () => undefined,
+    isOffline: () => this.online === false,
   });
 
   #stopListening: (() => void) | undefined = undefined;
@@ -178,7 +182,7 @@ export class PlaceSearchElement extends SectionElement {
     </section>`;
   }
 
-  #failed(kind: SearchErrorKind): TemplateResult {
+  #failed(kind: SearchFailure): TemplateResult {
     const { content } = this;
     return html`<p class=${statusLine}>${iconTemplate({ icon: WARNING_ICON, className: errorIcon })}<span>${content.errors[kind]}</span>${buttonTemplate(
       {

@@ -28,7 +28,9 @@ export interface DrawShape {
 }
 
 /**
- * Why a shape, or an edit of one, is not allowed.
+ * Why a shape, or an edit of one, is not allowed. More may be added in a
+ * minor release, so a reader treats an issue it does not know as a shape
+ * that is not allowed.
  */
 export type DrawIssue =
   | "too-few-vertices"

@@ -5,6 +5,8 @@ import {
   createFakeServices,
   formatMessage,
   PortAbortError,
+  SearchError,
+  type SearchErrorKind,
   type SearchResult,
 } from "@mapcairn/core";
 import { describe, expect, it, vi } from "vitest";
@@ -208,7 +210,7 @@ describe("createSearchSession", () => {
 
   it("searches again for the same text after a failure", async () => {
     const { session, services } = setup();
-    services.fakes.search.failWith("failed");
+    services.fakes.search.failWith("invalid");
     await searchFor(session, "cape");
     services.fakes.search.clearFailure();
     session.submit();
@@ -327,9 +329,11 @@ describe("createSearchSession", () => {
   });
 
   it.each([
-    ["offline", "You seem to be offline. Check your connection."],
+    ["network", "Search service not reachable. Check your connection."],
+    ["unauthorised", "Access to search was refused."],
     ["rate-limited", "Too many searches. Wait a moment."],
-    ["failed", "Search failed. Try again."],
+    ["server", "Search had a problem. Try later."],
+    ["invalid", "Search failed. Try again."],
   ] as const)(
     "maps a %s failure to an error state and an assertive announcement",
     async (kind, text) => {
@@ -341,7 +345,33 @@ describe("createSearchSession", () => {
     },
   );
 
-  it("treats an unexpected error as a failed search", async () => {
+  it("says offline only when no answer came and the device says it is offline", async () => {
+    const { session, services, spoken } = setup({ isOffline: () => true });
+    services.fakes.search.failWith("network");
+    await searchFor(session, "cape");
+    expect(session.getSnapshot().state).toEqual({
+      status: "error",
+      kind: "offline",
+    });
+    expect(spoken).toEqual([
+      {
+        text: "You seem to be offline. Check your connection.",
+        priority: "assertive",
+      },
+    ]);
+  });
+
+  it("says what the service said, not offline, when an answer came while the device says it is offline", async () => {
+    const { session, services } = setup({ isOffline: () => true });
+    services.fakes.search.failWith("server");
+    await searchFor(session, "cape");
+    expect(session.getSnapshot().state).toEqual({
+      status: "error",
+      kind: "server",
+    });
+  });
+
+  it("treats an unexpected error as no answer", async () => {
     const services = createFakeServices({
       search: {
         search: () => Promise.reject(new Error("boom")),
@@ -352,7 +382,23 @@ describe("createSearchSession", () => {
     await searchFor(session, "cape");
     expect(session.getSnapshot().state).toEqual({
       status: "error",
-      kind: "failed",
+      kind: "network",
+    });
+  });
+
+  it("shows a kind added in a later release as invalid", async () => {
+    const later = new SearchError("from-a-later-release" as SearchErrorKind);
+    const services = createFakeServices({
+      search: {
+        search: () => Promise.reject(later),
+        reverse: () => Promise.resolve(null),
+      },
+    });
+    const { session } = setup({}, services);
+    await searchFor(session, "cape");
+    expect(session.getSnapshot().state).toEqual({
+      status: "error",
+      kind: "invalid",
     });
   });
 
@@ -424,7 +470,7 @@ describe("createSearchSession", () => {
 
   it("retry searches again at once for the trimmed text and cancels the request before it", async () => {
     const { session, services } = setup();
-    services.fakes.search.failWith("failed");
+    services.fakes.search.failWith("invalid");
     await searchFor(session, " cape ");
     services.fakes.search.clearFailure();
     services.fakes.search.setResults("cape", [CAPE_TOWN]);

@@ -5,13 +5,24 @@ import type {
   FeedLayerDefinition,
   IdentifiableLayerDefinition,
 } from "../layers/definition";
-import { LayerError } from "../ports/errors";
+import { LayerError, type RequestFailureKind } from "../ports/errors";
 import {
   type IdentifyTarget,
   type LayerFeature,
   type LayerSource,
   readLoadResult,
 } from "../ports/layers";
+import { expectServiceError } from "./serviceErrorExpectation";
+
+// Written out, not read from REQUEST_FAILURE_KINDS: a suite must not start
+// requiring a kind added in a minor release.
+const REQUEST_FAILURES: readonly RequestFailureKind[] = [
+  "network",
+  "unauthorised",
+  "rate-limited",
+  "server",
+  "invalid",
+];
 
 /**
  * The feed layer every layer source is checked with: the `geojson` decoder,
@@ -123,7 +134,7 @@ export interface LayerSourceControls {
    */
   respondWithOversizeAnswer(kind: "feed" | "detail"): void;
   /** Makes the next loads fail the way a source fails for that kind. */
-  failWith(kind: "network" | "invalid"): void;
+  failWith(kind: RequestFailureKind): void;
   /** Makes the next loads wait until the returned function is called. */
   hold(): () => void;
   /**
@@ -133,7 +144,7 @@ export interface LayerSourceControls {
    */
   respondToIdentifyWith(points: readonly ContractPoint[]): void;
   /** Makes the next identifies fail the way a source fails for that kind. */
-  failIdentifyWith(kind: "network" | "invalid"): void;
+  failIdentifyWith(kind: RequestFailureKind): void;
   /**
    * Makes the next identifies of {@link CONTRACT_IDENTIFY_LAYER} alone wait
    * until the returned function is called. The other identifiable layer is
@@ -225,17 +236,17 @@ export function runLayerSourceContract(
       expect((await rejection(source.load(request()))).kind).toBe("empty");
     });
 
-    it("rejects with network when the request fails", async () => {
-      const { source, controls } = create();
-      controls.failWith("network");
-      expect((await rejection(source.load(request()))).kind).toBe("network");
-    });
-
-    it("rejects with invalid when the response cannot be decoded", async () => {
-      const { source, controls } = create();
-      controls.failWith("invalid");
-      expect((await rejection(source.load(request()))).kind).toBe("invalid");
-    });
+    for (const kind of REQUEST_FAILURES) {
+      it(`rejects a ${kind} load with a LayerError of that kind`, async () => {
+        const { source, controls } = create();
+        controls.failWith(kind);
+        expectServiceError(
+          await rejection(source.load(request())),
+          LayerError,
+          kind,
+        );
+      });
+    }
 
     it("rejects with aborted when the signal has already fired", async () => {
       const { source, controls } = create();
@@ -349,19 +360,17 @@ export function runLayerSourceContract(
         await expect(source.identify(identify())).resolves.toEqual([]);
       });
 
-      it("rejects with network when the request fails", async () => {
-        const { source, controls } = create();
-        controls.failIdentifyWith("network");
-        const error = await rejection(source.identify(identify()));
-        expect(error.kind).toBe("network");
-      });
-
-      it("rejects with invalid when the answer cannot be decoded", async () => {
-        const { source, controls } = create();
-        controls.failIdentifyWith("invalid");
-        const error = await rejection(source.identify(identify()));
-        expect(error.kind).toBe("invalid");
-      });
+      for (const kind of REQUEST_FAILURES) {
+        it(`rejects a ${kind} identify with a LayerError of that kind`, async () => {
+          const { source, controls } = create();
+          controls.failIdentifyWith(kind);
+          expectServiceError(
+            await rejection(source.identify(identify())),
+            LayerError,
+            kind,
+          );
+        });
+      }
 
       it("rejects with aborted when the signal has already fired", async () => {
         const { source, controls } = create();

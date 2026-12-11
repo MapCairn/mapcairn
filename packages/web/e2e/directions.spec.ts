@@ -568,10 +568,29 @@ test.describe("directions failures", () => {
     await expect(page.getByTestId("directions-error")).toHaveCount(0);
   });
 
-  test("an overloaded service is also reported as busy", async ({ page }) => {
+  test("a refused sign-in says so, announces it and offers Try again", async ({
+    page,
+    mapPage,
+  }) => {
+    routing.mode = "unauthorised";
+    await getRoute(page).click();
+    await expect(page.getByTestId("directions-error")).toContainText(
+      "Access to the routing service was refused.",
+    );
+    await expect
+      .poll(() => mapPage.announcements())
+      .toContainEqual(expect.stringContaining("was refused"));
+    await expect(page.getByTestId("directions-retry")).toBeVisible();
+  });
+
+  test("an overloaded service is reported as a problem on its side", async ({
+    page,
+  }) => {
     routing.mode = "unavailable";
     await getRoute(page).click();
-    await expect(page.getByTestId("directions-error")).toContainText("busy");
+    await expect(page.getByTestId("directions-error")).toContainText(
+      "Routing service had a problem. Try later.",
+    );
     await expect(page.getByTestId("directions-retry")).toBeVisible();
   });
 

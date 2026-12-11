@@ -11,6 +11,7 @@ import { describeSlotStart } from "../layers/dateTime";
 import { joinMessages, message } from "../messages/formatMessage";
 import type {
   LocationErrorKind,
+  RequestFailureKind,
   RoutingErrorKind,
   SearchErrorKind,
 } from "../ports/errors";
@@ -33,11 +34,32 @@ import { describeArea, describeDistance } from "../units/measurement";
  * changes the words through the message catalogue, not by calling them.
  */
 
-const SEARCH_ERROR_MESSAGES = {
+/**
+ * What a failed search tells a person: the kind of the error, or `offline`
+ * when no answer came (`network`) and the device says it is offline.
+ *
+ * @internal
+ */
+export type SearchFailure = SearchErrorKind | "offline";
+
+const SEARCH_ERROR_MESSAGES: Readonly<Record<SearchFailure, Message>> = {
   offline: message("error.search.offline", {}),
+  network: message("error.search.network", {}),
   "rate-limited": message("error.search.rate-limited", {}),
-  failed: message("error.search.failed", {}),
-} as const satisfies Readonly<Record<SearchErrorKind, Message>>;
+  server: message("error.search.server", {}),
+  invalid: message("error.search.invalid", {}),
+  unauthorised: message("error.search.unauthorised", {}),
+};
+
+const LAYER_ERROR_MESSAGES: Readonly<
+  Record<RequestFailureKind, (name: MessagePart) => Message>
+> = {
+  network: (name) => message("announce.layerLoadFailed", { name }),
+  invalid: (name) => message("announce.layerInvalid", { name }),
+  unauthorised: (name) => message("announce.layerUnauthorised", { name }),
+  server: (name) => message("announce.layerServerFailed", { name }),
+  "rate-limited": (name) => message("announce.layerRateLimited", { name }),
+};
 
 const LOCATION_ERROR_MESSAGES = {
   denied: message("error.location.denied", {}),
@@ -489,11 +511,10 @@ export function announceLayerOffline(name: MessagePart): Message {
  */
 export function announceLayerError(
   name: MessagePart,
-  kind: "network" | "invalid",
+  kind: RequestFailureKind,
 ): Message {
-  return kind === "network"
-    ? message("announce.layerLoadFailed", { name })
-    : message("announce.layerInvalid", { name });
+  // A kind added in a later release is worded as `invalid`, as the port says.
+  return (LAYER_ERROR_MESSAGES[kind] ?? LAYER_ERROR_MESSAGES.invalid)(name);
 }
 
 /**
@@ -649,12 +670,13 @@ export function announceNoResults(): Message {
 }
 
 /**
- * Says what went wrong with a search and what to do next.
+ * Says what went wrong with a search and what to do next. A kind added in a
+ * later release is worded as `invalid`, as the port says.
  *
  * @internal
  */
-export function announceSearchError(kind: SearchErrorKind): Message {
-  return SEARCH_ERROR_MESSAGES[kind];
+export function announceSearchError(failure: SearchFailure): Message {
+  return SEARCH_ERROR_MESSAGES[failure] ?? SEARCH_ERROR_MESSAGES.invalid;
 }
 
 /**

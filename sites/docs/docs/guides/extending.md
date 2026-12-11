@@ -170,7 +170,7 @@ The mapper does not check what it makes. A layer it cannot use becomes a candida
 
 The Directions tool appears only when `services.routing` exists, and the SDK ships no provider. To offer directions, write one adapter and pass it as `routing` in the `Services` your app builds, as "Register it" under "Write a search provider" shows.
 
-1. Implement `RoutingProvider` from `@mapcairn/core`. `route({ stops, mode, signal })` returns one line feature for each leg with its distance in metres and time in seconds, and `reachableArea({ origin, minutes, mode, signal })` returns polygon features. Reject only with `RoutingError` (`network`, `invalid`, `no-route`, `rate-limited`, `aborted`, `unsupported`), and honour the `AbortSignal`. Keep to the service's usage limits inside the adapter and send no cookies.
+1. Implement `RoutingProvider` from `@mapcairn/core`. `route({ stops, mode, signal })` returns one line feature for each leg with its distance in metres and time in seconds, and `reachableArea({ origin, minutes, mode, signal })` returns polygon features. Reject only with `RoutingError`: a request failure kind (`network`, `unauthorised`, `rate-limited`, `server`, `invalid`, see [Errors and cancellation](#errors-and-cancellation)), or `no-route`, `unsupported` or `aborted`. Honour the `AbortSignal`. Keep to the service's usage limits inside the adapter and send no cookies.
 2. Run `runRoutingProviderContract` against it with a scripted `fetch`, and add recorded sample responses as fixtures. Read every body, an error body included, through a bounded reader with a limit that fits the service, and make the contract subject lower it so `respondWithOversizeAnswer()` stays small: an answer over the limit must fail as `invalid`.
 3. Register it as `routing` in the `Services` your app builds. Nothing else in the app names it.
 4. Say what your service asks you to credit. In releases after `0.2.0` (the `credits` member is not in `0.2.0` or any earlier release), give the provider a `credits` list, such as `[{ text: "Routing by Example", url: "https://example.org/terms" }]`. `<mapcairn-map>` lists them in the map credits while a route or area is drawn; a `text` may be a message key or a host text, shown in the active language.
@@ -213,10 +213,24 @@ The provider owns what is particular to its service: building the request, mappi
 
 Reject only with these two, and do not let a raw `TypeError` or `SyntaxError` escape:
 
-- `SearchError`, with a `kind`: `offline` (the request could not be made because the device has no connection), `rate-limited` (the service answered HTTP 429, or its equivalent) or `failed` (anything else, including a bad status, a body that is not what the service documents and a timeout). The search box shows a message for each kind and a "Try again" button, and treats any other error as `failed`.
+- `SearchError`, with a `kind` and, when an answer came, its HTTP `status`. The kinds are the `RequestFailureKind`s every port's error shares: `network` (no answer: a refused connection, CORS, a timeout or a device with no connection), `unauthorised` (401 or 403, such as a service behind a login whose session has ended), `rate-limited` (429), `server` (5xx) and `invalid` (any other status, or a body that is not what the service documents). `failureKindForStatus(response.status)` gives the kind for an error status. Do not try to tell whether the device is offline: the search box reads that from `DevicePreferences` and says so for a `network` failure. It shows a message for each kind and a "Try again" button, treats any other error as `network`, and a kind it does not know as `invalid`. More kinds may be added in a minor release (see [Public API](public-api.md#how-the-api-grows-within-1x)), so code of your own that switches over `kind` handles an unknown one in its `default` branch.
 - `PortAbortError`, when the `AbortSignal` fires. The search box ignores it: an aborted request never changes what is shown or reaches the live region.
 
-To honour the signal, throw `PortAbortError` at the start if `signal.aborted` is already true, pass the signal to `fetch`, and turn the `AbortError` that `fetch` rejects with (or any failure after `signal.aborted` became true) into `PortAbortError`. `getJson` in the sample's `placeSearch.ts` does all three, and tells `offline` from `failed` with `navigator.onLine`.
+To honour the signal, throw `PortAbortError` at the start if `signal.aborted` is already true, pass the signal to `fetch`, and turn the `AbortError` that `fetch` rejects with (or any failure after `signal.aborted` became true) into `PortAbortError`. `getJson` in the sample's `placeSearch.ts` does all three. Before and after, for a provider written against an earlier release:
+
+```ts no-check
+// Before
+throw new SearchError(navigator.onLine ? "failed" : "offline");
+if (!response.ok) throw new SearchError("failed");
+
+// After
+throw new SearchError("network");
+if (!response.ok) {
+  throw new SearchError(failureKindForStatus(response.status), undefined, {
+    status: response.status,
+  });
+}
+```
 
 ### Map an answer to results
 
@@ -286,7 +300,7 @@ runSearchProviderContract("MySearchProvider", () => {
     provider: new MySearchProvider({ fetch: scripted.fetch, maxResponseBytes: 1024 }),
     controls: {
       willReturn: (results) => scripted.answerWith(results),
-      willFail: (kind) => scripted.failWith(kind), // "offline", "rate-limited" or "failed"
+      willFail: (kind) => scripted.failWith(kind), // "network", "unauthorised", "rate-limited", "server" or "invalid"
       respondWithOversizeAnswer: () => scripted.answerWithBytes(2048),
       hold: () => scripted.holdUntilAborted(),
     },
@@ -324,7 +338,7 @@ The words are the host's. The element takes `notes.pinLookup` for the line under
 
 The search box suggests places as the person types only when `services.suggestions` exists, and the SDK ships no provider, because a service built for typing has its own terms. To offer suggestions, write one adapter and register it, as for routing:
 
-1. Implement `SuggestionProvider` from `@mapcairn/core`. `suggest(query, { limit, signal })` resolves `SearchResult`s, each with a centre and optionally an extent, so picking one needs no second lookup. Reject only with `SearchError` (`offline`, `rate-limited`, `failed`) or `PortAbortError`, give each request a timeout, keep to the service's usage limits inside the adapter, and send no cookies or referrer.
+1. Implement `SuggestionProvider` from `@mapcairn/core`. `suggest(query, { limit, signal })` resolves `SearchResult`s, each with a centre and optionally an extent, so picking one needs no second lookup. Reject only with `SearchError` (`network`, `unauthorised`, `rate-limited`, `server`, `invalid`) or `PortAbortError`, give each request a timeout, keep to the service's usage limits inside the adapter, and send no cookies or referrer.
 2. Run `runSuggestionProviderContract` against it with a scripted `fetch`.
 3. Register it as `suggestions` in the `Services` your app builds. Leave it out and the search box keeps submit-only search.
 4. Allow its origin in `connect-src`, and say in your privacy text that the text typed so far goes to the service as the person types. That is more than a submitted search sends.

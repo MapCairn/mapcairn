@@ -116,7 +116,7 @@ describe("the pin card session", () => {
 
     it("is an error, said at once and assertively, when the lookup fails", async () => {
       const { session, search, announce } = setup();
-      search.failWith("offline");
+      search.failWith("network");
       session.lookUp();
       await settle();
       expect(session.getSnapshot().address).toEqual({ status: "error" });
@@ -127,7 +127,7 @@ describe("the pin card session", () => {
 
     it("tries again from an error with the same rounded position", async () => {
       const { session, search } = setup();
-      search.failWith("failed");
+      search.failWith("invalid");
       session.lookUp();
       await settle();
       search.clearFailure();
@@ -332,7 +332,7 @@ describe("the pin card session", () => {
 
     it("forgets an error when the pin moves", async () => {
       const { session, search, move } = setup();
-      search.failWith("failed");
+      search.failWith("invalid");
       session.lookUp();
       await settle();
       move(MOVED);

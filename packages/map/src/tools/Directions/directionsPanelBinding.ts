@@ -57,6 +57,8 @@ export interface DirectionsPanelInputs {
   readonly reducedMotion: boolean;
   /** What the place search asks. */
   readonly searchProvider: SearchProvider;
+  /** Whether the device says it is online, which words a place search that got no answer. */
+  readonly online?: boolean;
   /** Whether the search provider is more than a stand-in. Without one there is no place search. */
   readonly hasPlaceSearch: boolean;
 }
@@ -102,6 +104,7 @@ export function createDirectionsPanelBinding(): PartBinding<
       panel.direction = inputs.direction;
       panel.reducedMotion = inputs.reducedMotion;
       panel.searchProvider = inputs.searchProvider;
+      panel.online = inputs.online;
       panel.messages = messages;
       panel.announce = announce;
       panel.getBias = inputs.getBias;

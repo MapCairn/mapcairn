@@ -83,6 +83,7 @@ export type {
   ReachableAreaResult,
   RelativeDate,
   RelativeTime,
+  RequestFailureKind,
   RouteLeg,
   RouteLineGeometry,
   RouteRequest,
@@ -96,6 +97,7 @@ export type {
   SearchResult,
   SegmentedControlDefinition,
   SegmentedOption,
+  ServiceErrorOptions,
   ShapeCategory,
   ShapeCategoryColour,
   ShapeColour,
@@ -125,12 +127,14 @@ export type {
   ViewState,
 } from "@mapcairn/core";
 export {
+  failureKindForStatus,
   LayerError,
   LocationError,
   MapEngineError,
   PortAbortError,
   RoutingError,
   SearchError,
+  ServiceError,
 } from "@mapcairn/core";
 
 import "@mapcairn/theme/tokens.css";

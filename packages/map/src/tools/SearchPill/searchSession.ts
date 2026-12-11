@@ -8,11 +8,12 @@ import {
   announceSearchResults,
   type Bounds,
   coordinateSearchResult,
+  isRequestFailureKind,
   type Message,
   type MessageCatalogue,
   PortAbortError,
   SearchError,
-  type SearchErrorKind,
+  type SearchFailure,
   type SearchProvider,
   type SearchResult,
 } from "@mapcairn/core";
@@ -35,7 +36,22 @@ export type SearchState =
   | { readonly status: "loading" }
   | { readonly status: "results"; readonly results: readonly SearchResult[] }
   | { readonly status: "empty" }
-  | { readonly status: "error"; readonly kind: SearchErrorKind };
+  | { readonly status: "error"; readonly kind: SearchFailure };
+
+const NEVER_OFFLINE = () => false;
+
+/**
+ * What a failed search shows: `offline` when no answer came and the device
+ * says it is offline, the error's kind otherwise, `network` for a throw that
+ * is not a `SearchError`, and `invalid` for a kind added in a later release.
+ */
+function failureOf(error: unknown, isOffline: () => boolean): SearchFailure {
+  const kind = error instanceof SearchError ? error.kind : "network";
+  if (kind === "network") {
+    return isOffline() ? "offline" : "network";
+  }
+  return isRequestFailureKind(kind) ? kind : "invalid";
+}
 
 /** What a search session holds. Replaced, never changed, so a change can be seen by identity. */
 export interface SearchSnapshot {
@@ -64,6 +80,12 @@ export interface SearchSessionInputs {
    * `undefined` when the host takes none. It returns `false` to decline.
    */
   readonly onPick: () => ((result: SearchResult) => boolean) | undefined;
+  /**
+   * Whether the device says it is offline, asked when a search gets no
+   * answer, so the failure is worded by what was true then. Absent, it never
+   * is.
+   */
+  readonly isOffline?: () => boolean;
 }
 
 /** A place search that can be observed, and the text and state it moves through. */
@@ -162,8 +184,7 @@ export function createSearchSession(
   }
 
   function failed(error: unknown): void {
-    const kind: SearchErrorKind =
-      error instanceof SearchError ? error.kind : "failed";
+    const kind = failureOf(error, inputs.isOffline ?? NEVER_OFFLINE);
     showState({ status: "error", kind });
     announceOnce(announceSearchError(kind), "assertive");
   }

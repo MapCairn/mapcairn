@@ -245,12 +245,13 @@ test.describe("search", () => {
     await scriptSearch(page, { fail: true });
     await mapPage.goto();
     await mapPage.search("cape");
+    // The scripted provider throws a plain error, which reads as no answer.
     await expect(mapPage.searchPanel).toContainText(
-      "Search failed. Try again.",
+      "Search service not reachable. Check your connection.",
     );
     await expect
       .poll(() => mapPage.announcements())
-      .toContain("Search failed. Try again.");
+      .toContain("Search service not reachable. Check your connection.");
     // The message takes the room that is left: the button's words stay together.
     await expect.poll(() => linesOfText(mapPage.searchRetry)).toBe(1);
 
@@ -411,6 +412,21 @@ test.describe("search", () => {
       await expect
         .poll(() => mapPage.announcements())
         .toContain("Too many searches. Wait a moment.");
+    });
+
+    test("says a refused sign-in and offers Try again", async ({
+      page,
+      mapPage,
+    }) => {
+      await page.route(GEOCODER_SEARCH_PATTERN, (route) =>
+        route.fulfill({ status: 401, body: "" }),
+      );
+      await mapPage.goto();
+      await mapPage.search("Soweto");
+      await expect(mapPage.searchRetry).toBeVisible();
+      await expect
+        .poll(() => mapPage.announcements())
+        .toContain("Access to search was refused.");
     });
 
     test("reports being offline when the network is down", async ({

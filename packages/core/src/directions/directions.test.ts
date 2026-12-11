@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { FakeMessageCatalogue } from "../fakes/FakeMessageCatalogue";
 import { formatMessage } from "../messages/formatMessage";
+import type { RoutingErrorKind } from "../ports/errors";
 import type { Message } from "../ports/messages";
 import type { ReachableAreaFeature, RouteLeg } from "../ports/routing";
 import {
@@ -284,6 +285,22 @@ describe("routing error messages", () => {
     expect(english(routingErrorMessage("unsupported", "area"))).toMatch(
       /another/i,
     );
+    expect(english(routingErrorMessage("unauthorised", "route"))).toBe(
+      "Access to the routing service was refused.",
+    );
+    expect(english(routingErrorMessage("server", "route"))).toBe(
+      "Routing service had a problem. Try later.",
+    );
+  });
+
+  it("words a kind it does not know as network, as the port says", () => {
+    const later = "from-a-later-release" as Exclude<
+      RoutingErrorKind,
+      "aborted"
+    >;
+    expect(english(routingErrorMessage(later, "route"))).toBe(
+      english(routingErrorMessage("network", "route")),
+    );
   });
 
   it("words a missing result for the route or the area", () => {
@@ -311,6 +328,7 @@ describe("routing error messages", () => {
       "no-route",
       "rate-limited",
       "unsupported",
+      "unauthorised",
     ] as const) {
       expect(
         english(routingErrorMessage(kind, "route")).length,

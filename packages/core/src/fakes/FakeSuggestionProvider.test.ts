@@ -18,7 +18,7 @@ runSuggestionProviderContract(
       controls: {
         willReturn: (results) => provider.setDefaultResults(results),
         willFail: (kind) => provider.failWith(kind),
-        respondWithOversizeAnswer: () => provider.failWith("failed"),
+        respondWithOversizeAnswer: () => provider.failWith("invalid"),
         hold: () => {
           provider.holdNext();
         },
@@ -43,7 +43,7 @@ describe("FakeSuggestionProvider", () => {
   it("answers a blank query with nothing and uses no script", async () => {
     const provider = new FakeSuggestionProvider();
     provider.setDefaultResults([A]);
-    provider.failWith("failed");
+    provider.failWith("invalid");
     expect(await provider.suggest("  ")).toEqual([]);
   });
 
@@ -72,7 +72,7 @@ describe("FakeSuggestionProvider", () => {
     expect(await pending).toEqual([B]);
     const second = provider.holdNext();
     const failing = provider.suggest("a");
-    second.reject(new SearchError("failed"));
+    second.reject(new SearchError("invalid"));
     await expect(failing).rejects.toBeInstanceOf(SearchError);
   });
 

@@ -11,6 +11,9 @@ import { isHostText } from "./hostText";
  * - `blank`: the catalogue's entry is blank or not text, so the source text
  *   is shown and `resolveText` warns.
  * - `unused`: the catalogue has an entry that none of the definitions uses.
+ *
+ * More kinds may be added in a minor release, so a reader handles a kind it
+ * does not know as a problem to report.
  */
 export type DefinitionTextProblemKind = "missing" | "blank" | "unused";
 

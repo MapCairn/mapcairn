@@ -33,7 +33,7 @@ describe("listedOptions", () => {
   it.each([
     { status: "loading" },
     { status: "empty" },
-    { status: "error", kind: "failed" },
+    { status: "error", kind: "invalid" },
   ] as const)(
     "is empty while the search is %o, so no old suggestion shows",
     (state) => {

@@ -8,6 +8,7 @@ import type {
   QueryArea,
   SelectionHit,
 } from "../ports/featureQuery";
+import { expectServiceError } from "./serviceErrorExpectation";
 
 /**
  * The failures a query can be scripted to report. The others need no script.
@@ -94,8 +95,13 @@ const BRIDGE_HITS: readonly SelectionHit[] = ["x", "y"].map((id) =>
 );
 const ALL_HITS: readonly SelectionHit[] = [...GAUGE_HITS, ...BRIDGE_HITS];
 
+// Written out, not read from REQUEST_FAILURE_KINDS: a suite must not start
+// requiring a kind added in a minor release.
 const SCRIPTED_FAILURES: readonly ScriptedFeatureQueryFailure[] = [
   "network",
+  "unauthorised",
+  "rate-limited",
+  "server",
   "invalid",
   "unsupported",
 ];
@@ -172,7 +178,9 @@ async function failure(
     (reason: unknown) => reason,
   );
   expect(error).toBeInstanceOf(FeatureQueryError);
-  return (error as FeatureQueryError).kind;
+  const { kind } = error as FeatureQueryError;
+  expectServiceError(error, FeatureQueryError, kind);
+  return kind;
 }
 
 function ask(

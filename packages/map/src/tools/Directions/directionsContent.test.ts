@@ -25,6 +25,7 @@ import {
 } from "./directionsContent";
 import type {
   AreaOutcome,
+  DirectionsFailure,
   DirectionsState,
   RouteOutcome,
 } from "./directionsSession";
@@ -299,6 +300,10 @@ describe("errorContent", () => {
     const { format } = setup();
     expect(errorContent(format, "network", "route").retryable).toBe(true);
     expect(errorContent(format, "rate-limited", "area").retryable).toBe(true);
+    expect(errorContent(format, "unauthorised", "route").retryable).toBe(true);
+    expect(errorContent(format, "server", "route").retryable).toBe(true);
+    const later = "from-a-later-release" as DirectionsFailure;
+    expect(errorContent(format, later, "route").retryable).toBe(true);
     expect(errorContent(format, "no-route", "route").retryable).toBe(false);
     expect(errorContent(format, "invalid", "route").retryable).toBe(false);
     expect(errorContent(format, "unsupported", "area").retryable).toBe(false);

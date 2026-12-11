@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import {
   type Bounds,
+  failureKindForStatus,
   type LatLng,
   PortAbortError,
   SearchError,
@@ -44,12 +45,6 @@ export interface NominatimSearchProviderOptions {
   /** Results per search when the caller gives no limit. Defaults to 6. */
   readonly defaultLimit?: number;
   /**
-   * Whether the browser believes it is online, used to tell "offline" from
-   * "failed" after a network error. The host passes its device
-   * preferences' `online` signal; defaults to always online.
-   */
-  readonly isOnline?: () => boolean;
-  /**
    * The least time between the starts of two requests, searches and reverse
    * lookups alike. Defaults to 1000, Nominatim's published limit of one
    * request per second.
@@ -71,10 +66,6 @@ const DEFAULT_MIN_INTERVAL_MS = 1000;
  * send.
  */
 const DEFAULT_MAX_RESPONSE_BYTES = 256 * 1024;
-
-function alwaysOnline(): boolean {
-  return true;
-}
 
 function toBounds(
   boundingbox: NominatimItem["boundingbox"],
@@ -158,11 +149,10 @@ function toSearchResult(item: NominatimItem): SearchResult | null {
  *   the OpenStreetMap Foundation's Nominatim usage policy requires. A signal
  *   that fires while a request is queued abandons it without sending it.
  *
- *   Errors follow the port: a network failure is `SearchError("offline")`
- *   when `isOnline` says the device is offline and `"failed"` otherwise, HTTP 429 is
- *   `"rate-limited"`, any other non-OK response, or a body that is not what
- *   Nominatim documents or is larger than `maxResponseBytes`, is `"failed"`, and an aborted signal is a
- *   {@link PortAbortError}. A blank query resolves to no results without a
+ *   Errors follow the port: no answer is `SearchError("network")`, an error
+ *   status is the kind `failureKindForStatus` gives, with the status, a body
+ *   that is not what Nominatim documents or is larger than `maxResponseBytes`
+ *   is `"invalid"`, and an aborted signal is a {@link PortAbortError}. A blank query resolves to no results without a
  *   request.
  */
 export class NominatimSearchProvider implements SearchProvider {
@@ -170,7 +160,6 @@ export class NominatimSearchProvider implements SearchProvider {
   readonly #endpoint: string;
   readonly #countryCodes: string | undefined;
   readonly #defaultLimit: number;
-  readonly #isOnline: () => boolean;
   readonly #spacer: RequestSpacer;
   readonly #maxResponseBytes: number;
 
@@ -184,7 +173,6 @@ export class NominatimSearchProvider implements SearchProvider {
     this.#endpoint = (options.endpoint ?? DEFAULT_ENDPOINT).replace(/\/$/, "");
     this.#countryCodes = options.countryCodes;
     this.#defaultLimit = options.defaultLimit ?? DEFAULT_LIMIT;
-    this.#isOnline = options.isOnline ?? alwaysOnline;
   }
 
   async search(
@@ -211,7 +199,7 @@ export class NominatimSearchProvider implements SearchProvider {
     }
     const payload = await this.#get("search", params, options.signal);
     if (!Array.isArray(payload)) {
-      throw new SearchError("failed");
+      throw new SearchError("invalid");
     }
     return payload
       .map((item) => toSearchResult(item as NominatimItem))
@@ -256,15 +244,13 @@ export class NominatimSearchProvider implements SearchProvider {
       if (signal?.aborted || isAbortError(error)) {
         throw new PortAbortError();
       }
-      throw new SearchError(this.#isOnline() ? "failed" : "offline");
-    }
-    if (response.status === 429) {
-      throw new SearchError("rate-limited");
+      throw new SearchError("network");
     }
     if (!response.ok) {
       throw new SearchError(
-        "failed",
+        failureKindForStatus(response.status),
         `Search failed: HTTP ${response.status}.`,
+        { status: response.status },
       );
     }
     try {
@@ -273,7 +259,7 @@ export class NominatimSearchProvider implements SearchProvider {
       if (signal?.aborted) {
         throw new PortAbortError();
       }
-      throw new SearchError("failed", bodyFailureMessage(error));
+      throw new SearchError("invalid", bodyFailureMessage(error));
     }
   }
 }

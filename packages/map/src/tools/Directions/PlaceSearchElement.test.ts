@@ -346,7 +346,7 @@ describe("the private place search element", () => {
 
   it("says why the search failed, and Try again asks again at once", async () => {
     const { element, services } = await mountSearch();
-    services.fakes.search.failWith("failed");
+    services.fakes.search.failWith("invalid");
     await search(element, "Nowhere");
 
     expect(screen.getByText("Search failed. Try again.")).toBeInTheDocument();
@@ -363,8 +363,10 @@ describe("the private place search element", () => {
   });
 
   it.each([
-    ["offline", "You seem to be offline. Check your connection."],
+    ["network", "Search service not reachable. Check your connection."],
     ["rate-limited", "Too many searches. Wait a moment."],
+    ["unauthorised", "Access to search was refused."],
+    ["server", "Search had a problem. Try later."],
   ] as const)(
     "shows what is announced for a %s failure",
     async (kind, said) => {
@@ -380,7 +382,7 @@ describe("the private place search element", () => {
 
   it("marks the unavailable line's icon with the error class and hides it from assistive technology", async () => {
     const { element, services } = await mountSearch();
-    services.fakes.search.failWith("failed");
+    services.fakes.search.failWith("invalid");
     await search(element, "Nowhere");
 
     const line = screen
@@ -404,7 +406,7 @@ describe("the private place search element", () => {
 
   it("announces a failure again when Try again fails again, which a second search for the same text does not", async () => {
     const { element, services, spoken } = await mountSearch();
-    services.fakes.search.failWith("failed");
+    services.fakes.search.failWith("invalid");
     await search(element, "Nowhere");
     expect(spoken).toHaveLength(1);
 

@@ -234,7 +234,7 @@ describe("the private search pill element", () => {
 
     it("adds no live regions of its own and sets no inline styles", async () => {
       const { element, services } = await mountPill();
-      services.fakes.search.failWith("failed");
+      services.fakes.search.failWith("invalid");
 
       await user(element).search("cape");
 
@@ -560,9 +560,9 @@ describe("the private search pill element", () => {
     });
 
     it.each([
-      ["offline", "You seem to be offline. Check your connection."],
+      ["network", "Search service not reachable. Check your connection."],
       ["rate-limited", "Too many searches. Wait a moment."],
-      ["failed", "Search failed. Try again."],
+      ["invalid", "Search failed. Try again."],
     ] as const)(
       "shows what is announced for a %s failure, with Try again",
       async (kind, said) => {
@@ -581,9 +581,21 @@ describe("the private search pill element", () => {
       },
     );
 
+    it("says offline for a search that got no answer while the device says it is offline", async () => {
+      const { element, services } = await mountPill();
+      element.online = false;
+      services.fakes.search.failWith("network");
+
+      await user(element).search("cape");
+
+      expect(screen.getByTestId("location-search-panel").textContent).toContain(
+        "You seem to be offline. Check your connection.",
+      );
+    });
+
     it("retries when Try again is pressed and keeps focus in the input", async () => {
       const { element, services } = await mountPill();
-      services.fakes.search.failWith("failed");
+      services.fakes.search.failWith("invalid");
       const act = user(element);
       await act.focus(input());
       await act.search("cape");
@@ -605,7 +617,7 @@ describe("the private search pill element", () => {
 
     it("lets a keyboard user Tab to Try again without closing the panel", async () => {
       const { element, services } = await mountPill();
-      services.fakes.search.failWith("failed");
+      services.fakes.search.failWith("invalid");
       const act = user(element);
       await act.focus(input());
       await act.search("cape");
@@ -1595,7 +1607,7 @@ describe("the private search pill element", () => {
 
     it("shows nothing and keeps Enter working when the provider fails", async () => {
       const { act, services } = await withSuggestions();
-      services.fakes.suggestions.failWith("failed");
+      services.fakes.suggestions.failWith("invalid");
       services.fakes.search.setDefaultResults([CAPE_TOWN, CAPRICORN]);
       await act.focus(input());
 

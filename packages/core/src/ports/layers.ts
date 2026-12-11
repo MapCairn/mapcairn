@@ -4,6 +4,7 @@ import type {
   IdentifiableLayerDefinition,
   LayerDefinition,
 } from "../layers/definition";
+import type { RequestFailureKind } from "./errors";
 import type { Bounds, LatLng } from "./geometry";
 
 /** A decoded field value. Anything else in a response is dropped. */
@@ -167,19 +168,17 @@ export function readLoadResult(
  * definition, so a new layer needs no new source.
  *
  * @remarks `load` and `loadDetail` reject only with a `LayerError`:
- *   `network` when the request failed, `invalid` when the response could not
- *   be decoded or is larger than the source's limit on the size of an answer,
- *   `empty` when it decoded to no features, and `aborted` when the signal fired
- *   first.
+ *   `network` when no answer came, the kind `failureKindForStatus` gives for
+ *   an error status (`unauthorised`, `rate-limited`, `server` or `invalid`),
+ *   with that status, `invalid` when the response could not be decoded or is
+ *   larger than the source's limit on the size of an answer, `empty` when it
+ *   decoded to no features, and `aborted` when the signal fired first.
  *
- *   `identify` rejects only with a `LayerError` too, but never with `empty`:
- *   nothing found is the common answer, so it resolves to an empty list.
- *   `network` includes a service that answered with an error status, which
- *   until an `unauthorised` kind exists includes 401 and 403. `invalid` is a
- *   URL that cannot be built or is not `https` (see `identifyRequestUrl`),
- *   an answer that is not a document the decoder reads, and an answer larger
- *   than the source's limit. A source keeps nothing an `identify` was answered
- *   with: every tap asks again.
+ *   `identify` rejects only with a `LayerError` too, the same way, but never
+ *   with `empty`: nothing found is the common answer, so it resolves to an
+ *   empty list. `invalid` also covers a URL that cannot be built or is not
+ *   `https` (see `identifyRequestUrl`). A source keeps nothing an `identify`
+ *   was answered with: every tap asks again.
  *
  *   The size of an answer belongs to the source: one that reads from a network
  *   applies a limit of its own to every `load`, `loadDetail` and `identify`
@@ -200,8 +199,13 @@ export interface LayerSource {
   identify(request: LayerIdentifyRequest): Promise<readonly LayerFeature[]>;
 }
 
-/** Why a catalogue could not be loaded: the request failed, or its payload was not a list. */
-export type CatalogueFailure = "network" | "invalid";
+/**
+ * Why a catalogue could not be loaded: the kind of the `ServiceError` its
+ * loader threw, `network` for any other throw, or `invalid` when the payload
+ * was not a list. More may be added in a minor release, so a reader treats a
+ * failure it does not know as `network`.
+ */
+export type CatalogueFailure = RequestFailureKind;
 
 /**
  * Where a refresh of a catalogue that already has a list has got to. A failed

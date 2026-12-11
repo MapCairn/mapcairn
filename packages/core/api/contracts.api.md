@@ -34,6 +34,7 @@ import type { MessageKey } from '@mapcairn/core';
 import type { OpenedFile } from '@mapcairn/core';
 import type { QueryArea } from '@mapcairn/core';
 import type { ReachableAreaResult } from '@mapcairn/core';
+import { RequestFailureKind } from '@mapcairn/core';
 import type { ResolvedTheme } from '@mapcairn/core';
 import type { RouteResult } from '@mapcairn/core';
 import { RoutingErrorKind } from '@mapcairn/core';
@@ -181,8 +182,8 @@ export interface LayerCatalogueSubject {
 
 // @public
 export interface LayerSourceControls {
-    failIdentifyWith(kind: "network" | "invalid"): void;
-    failWith(kind: "network" | "invalid"): void;
+    failIdentifyWith(kind: RequestFailureKind): void;
+    failWith(kind: RequestFailureKind): void;
     hold(): () => void;
     holdIdentify(): () => void;
     respondToIdentifyWith(points: readonly ContractPoint[]): void;

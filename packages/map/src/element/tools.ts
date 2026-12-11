@@ -13,6 +13,9 @@ import { MountMapError } from "./MountMapError";
  * `"settings"`. `"commands"` adds the Commands button and its keyboard
  * shortcut, which open the command palette, and needs no provider. Zoom, the
  * compass, the credits and the scale are always there.
+ *
+ * More tools may be added in a minor release, so a page that reads a tool
+ * name handles one it does not know.
  */
 export type MapTool =
   | "search"
