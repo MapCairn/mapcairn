@@ -4,8 +4,9 @@ import { describe, expect, it, vi } from "vitest";
 import type { FeatureRef, FeatureSelection } from "../ports/selection";
 
 /**
- * The limit the contract asks `FeatureSelectionSubject` factories for. Beta
- * with `FeatureSelection`.
+ * The limit the contract asks `FeatureSelectionSubject` factories for. Beta,
+ * as the whole suite is: how a test scripts a selection may still change
+ * while the selection interface is built (#49).
  *
  * @beta
  */
@@ -13,7 +14,7 @@ export const CONTRACT_SELECTION_LIMIT = 3;
 
 /**
  * What the feature selection contract needs besides the store itself. Beta
- * with `FeatureSelection`.
+ * with the suite (see {@link CONTRACT_SELECTION_LIMIT}).
  *
  * @beta
  */
@@ -28,8 +29,8 @@ export interface FeatureSelectionControls {
 }
 
 /**
- * One feature selection under test, with its controls. Beta with
- * `FeatureSelection`.
+ * One feature selection under test, with its controls. Beta with the suite
+ * (see {@link CONTRACT_SELECTION_LIMIT}).
  *
  * @beta
  */
@@ -41,8 +42,8 @@ export interface FeatureSelectionSubject {
 }
 
 /**
- * Options the contract passes to the factory it is given. Beta with
- * `FeatureSelection`.
+ * Options the contract passes to the factory it is given. Beta with the
+ * suite (see {@link CONTRACT_SELECTION_LIMIT}).
  *
  * @beta
  */
@@ -72,7 +73,7 @@ function counter(selection: FeatureSelection): () => number {
 /**
  * Runs the shared behavioural suite for a `FeatureSelection`. Every test
  * calls `create` for a fresh, empty subject with a limit of
- * {@link CONTRACT_SELECTION_LIMIT}. Beta with `FeatureSelection`.
+ * {@link CONTRACT_SELECTION_LIMIT}, which also says why the suite is beta.
  *
  * @beta
  */

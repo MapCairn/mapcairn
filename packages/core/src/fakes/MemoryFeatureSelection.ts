@@ -17,6 +17,9 @@ import {
  * it hydrates a saved set or restores one after a failed save. Its
  * `getState` and `subscribe` are arrow properties, so they work unbound.
  *
+ * Beta: how a test scripts a selection may still change while the selection
+ * interface is built (#49).
+ *
  * @beta
  */
 export class MemoryFeatureSelection implements FeatureSelection {

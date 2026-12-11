@@ -153,7 +153,8 @@ export interface PortContractRunners {
   /** The contract suite for the routing provider. */
   readonly routing: typeof runRoutingProviderContract;
   /**
-   * The contract suite for the feature selection. Beta with `FeatureSelection`.
+   * The contract suite for the feature selection. Beta with the suite (see
+   * `CONTRACT_SELECTION_LIMIT`).
    *
    * @beta
    */
