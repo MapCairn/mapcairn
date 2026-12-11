@@ -44,3 +44,39 @@ describe("Get started", () => {
     expect(guide).toContain("using-the-reference-site.md");
   });
 });
+
+describe("the section on using the public services", () => {
+  const guide = read("sites/docs/docs/guides/extending.md");
+  const heading = "## Use the public services responsibly";
+  const start = guide.indexOf(heading);
+  const section = start === -1 ? "" : guide.slice(start).split(/\n## /)[0];
+
+  it("is in Extend the SDK", () => {
+    expect(start, "extending.md has the section").toBeGreaterThan(-1);
+  });
+
+  it.each([
+    "https://operations.osmfoundation.org/policies/nominatim/",
+    "https://operations.osmfoundation.org/policies/tiles/",
+    "https://fossgis.de/arbeitsgruppen/osm-server/nutzungsbedingungen",
+    "https://photon.komoot.io",
+  ])("links the policy at %s", (url) => {
+    expect(section).toContain(url);
+  });
+
+  it("points at the host adapters as reference code", () => {
+    expect(section).toContain("packages/web/src/adapters");
+  });
+
+  it("says autocomplete must not be built on Nominatim", () => {
+    expect(section).toMatch(/auto-?complete/i);
+  });
+
+  it("is linked from the routing and suggestion steps", () => {
+    const anchor = "#use-the-public-services-responsibly";
+    expect(
+      read("sites/docs/docs/guides/add-to-the-reference-site.md"),
+    ).toContain(anchor);
+    expect(guide.split(anchor).length - 1).toBeGreaterThanOrEqual(2);
+  });
+});
