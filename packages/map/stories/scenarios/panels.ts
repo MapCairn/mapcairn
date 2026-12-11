@@ -116,7 +116,7 @@ export const PIN_SCENARIOS = {
   },
   AddressLookupFailed: {
     tools: SHEET_TOOLS,
-    script: ({ fakes }) => fakes.search.failWith("failed"),
+    script: ({ fakes }) => fakes.search.failWith("invalid"),
     play: async (steps) => {
       await lookUp(steps);
       await byTestId(steps.element, "pin-address-error");

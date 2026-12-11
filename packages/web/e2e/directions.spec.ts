@@ -575,18 +575,22 @@ test.describe("directions failures", () => {
     routing.mode = "unauthorised";
     await getRoute(page).click();
     await expect(page.getByTestId("directions-error")).toContainText(
-      "Routing service refused access. Sign in again.",
+      "Access to the routing service was refused.",
     );
     await expect
       .poll(() => mapPage.announcements())
-      .toContainEqual(expect.stringContaining("refused access"));
+      .toContainEqual(expect.stringContaining("was refused"));
     await expect(page.getByTestId("directions-retry")).toBeVisible();
   });
 
-  test("an overloaded service is also reported as busy", async ({ page }) => {
+  test("an overloaded service is reported as a problem on its side", async ({
+    page,
+  }) => {
     routing.mode = "unavailable";
     await getRoute(page).click();
-    await expect(page.getByTestId("directions-error")).toContainText("busy");
+    await expect(page.getByTestId("directions-error")).toContainText(
+      "Routing service had a problem. Try later.",
+    );
     await expect(page.getByTestId("directions-retry")).toBeVisible();
   });
 

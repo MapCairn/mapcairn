@@ -90,9 +90,12 @@ export const AFRIKAANS: LanguagePack = {
     "scale.label": "Skaal: {distance}",
     // Errors
     "error.search.offline": "Jy lyk aflyn. Kyk na jou verbinding.",
+    "error.search.network":
+      "Soekdiens is nie bereikbaar nie. Kyk na jou verbinding.",
     "error.search.rate-limited": "Te veel soektogte. Wag 'n oomblik.",
-    "error.search.failed": "Soektog het misluk. Probeer weer.",
-    "error.search.unauthorised": "Soektog is geweier. Teken weer aan.",
+    "error.search.server": "Soektog het 'n probleem gehad. Probeer later.",
+    "error.search.invalid": "Soektog het misluk. Probeer weer.",
+    "error.search.unauthorised": "Toegang tot soektog is geweier.",
     "error.location.denied":
       "Ligging is geblokkeer. Laat dit toe in blaaierinstellings, of soek 'n plek.",
     "error.location.unavailable":
@@ -110,8 +113,9 @@ export const AFRIKAANS: LanguagePack = {
       "Daardie stoppe kan nie gebruik word nie. Skuif hulle.",
     "error.routing.unsupported":
       "Daardie manier van reis is nie hier beskikbaar nie. Kies 'n ander een.",
-    "error.routing.unauthorised":
-      "Roetediens het toegang geweier. Teken weer aan.",
+    "error.routing.unauthorised": "Toegang tot die roetediens is geweier.",
+    "error.routing.server":
+      "Die roetediens het 'n probleem gehad. Probeer later.",
     // Directions
     "directions.participle.drive": "met die motor",
     "directions.participle.walk": "te voet",
@@ -153,7 +157,11 @@ export const AFRIKAANS: LanguagePack = {
       "{name} kon nie laai nie: die verskaffer het swak data gestuur. Probeer later.",
     "announce.layerOffline": "{name} het nie gelaai nie: jy is aflyn.",
     "announce.layerUnauthorised":
-      "{name} kon nie laai nie: toegang is geweier. Teken weer aan.",
+      "{name} kon nie laai nie: toegang is geweier.",
+    "announce.layerServerFailed":
+      "{name} kon nie laai nie: die verskaffer het 'n probleem gehad.",
+    "announce.layerRateLimited":
+      "{name} kon nie laai nie: te veel versoeke. Wag 'n oomblik.",
     "announce.tilesRecovered": "{name}: die beelde wys weer.",
     "announce.imageSaved": "Kaartprent gestoor.",
     "announce.imageFailed":
@@ -620,7 +628,12 @@ export const AFRIKAANS: LanguagePack = {
     "layers.status.loadFailedOffline": "Kon nie laai nie. Jy is aflyn.",
     "layers.status.loadFailedInvalid":
       "Kon nie laai nie: die verskaffer het iets onverwags gestuur.",
-    "layers.status.loadFailedUnauthorised": "Kon nie laai nie. Teken weer aan.",
+    "layers.status.loadFailedUnauthorised":
+      "Kon nie laai nie: toegang is geweier.",
+    "layers.status.loadFailedServer":
+      "Kon nie laai nie: die verskaffer het 'n probleem gehad.",
+    "layers.status.loadFailedRateLimited":
+      "Kon nie laai nie: te veel versoeke. Wag 'n oomblik.",
     "layers.identify.hint":
       "Tik op die kaart om besonderhede vir hierdie laag te sien.",
     "layers.identify.cap":

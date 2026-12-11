@@ -18,7 +18,10 @@ export type DirectionsServiceReads = Omit<
 /** What {@link directionsServiceReadsOf} reads from the services. */
 export interface DirectionsServiceInputs {
   readonly settings: Pick<Settings, "units">;
-  readonly preferences: Pick<DevicePreferencesValue, "reducedMotion">;
+  readonly preferences: Pick<
+    DevicePreferencesValue,
+    "reducedMotion" | "online"
+  >;
   readonly searchProvider: SearchProvider;
   /** Whether the search port only stands in for one. */
   readonly searchIsStandIn: boolean;
@@ -34,6 +37,7 @@ export function directionsServiceReadsOf({
   return {
     units: settings.units,
     reducedMotion: preferences.reducedMotion,
+    online: preferences.online,
     searchProvider,
     hasPlaceSearch: !searchIsStandIn,
   };

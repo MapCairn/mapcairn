@@ -14,6 +14,7 @@ export const searchPillPart: LeafPart<"search", SearchPillPartProps> = {
   configure(pill, props) {
     pill.content = props.content;
     pill.searchProvider = props.searchProvider;
+    pill.online = props.online;
     pill.suggestionProvider = props.suggestionProvider;
     pill.messages = props.messages;
     pill.announce = props.announce;

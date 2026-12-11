@@ -13,29 +13,107 @@ export class PortAbortError extends Error {
 }
 
 /**
- * Why a place search failed: the device is `offline`, the service refused
- * for now (`rate-limited`), it refused the request for want of valid
- * credentials (`unauthorised`), or anything else (`failed`). A cancelled
- * search rejects with {@link PortAbortError}, not with a kind.
+ * What went wrong with a request, the same for every port: no answer came
+ * (`network`: a refused connection, CORS, or a device that is offline), the
+ * service refused the caller's credentials (`unauthorised`, from 401 or 403),
+ * it refused for now (`rate-limited`, from 429), it failed itself (`server`,
+ * from 5xx), or the request or the answer did not fit (`invalid`: any other
+ * status, or an answer that could not be read).
  *
  * More kinds may be added in a minor release, so a reader treats a kind it
- * does not know as `failed`.
+ * does not know as `invalid`.
  */
-export type SearchErrorKind =
-  | "offline"
+export type RequestFailureKind =
+  | "network"
+  | "unauthorised"
   | "rate-limited"
-  | "failed"
-  | "unauthorised";
+  | "server"
+  | "invalid";
+
+/** What a {@link ServiceError} may carry besides its kind and message. */
+export interface ServiceErrorOptions {
+  /** The HTTP status, when an answer came. Never a URL or a header. */
+  readonly status?: number;
+  /** What caused the error, as for any `Error`. */
+  readonly cause?: unknown;
+}
+
+/**
+ * The base of every port error that a request can cause: a
+ * `SearchError`, `LayerError`, `RoutingError` or `FeatureQueryError`. A reader that handles a `ServiceError` handles
+ * them all.
+ */
+export class ServiceError<K extends string = string> extends Error {
+  /** What went wrong. Each port names its own kinds. */
+  readonly kind: K;
+  /** The HTTP status, when an answer came. */
+  readonly status?: number;
+
+  constructor(kind: K, message: string, options: ServiceErrorOptions = {}) {
+    super(
+      message,
+      options.cause === undefined ? undefined : { cause: options.cause },
+    );
+    this.name = "ServiceError";
+    this.kind = kind;
+    if (options.status !== undefined) {
+      this.status = options.status;
+    }
+  }
+}
+
+const SUCCESS_MIN = 200;
+const SUCCESS_MAX = 299;
+const HTTP_UNAUTHORISED = 401;
+const HTTP_FORBIDDEN = 403;
+const HTTP_TOO_MANY_REQUESTS = 429;
+const SERVER_MIN = 500;
+const SERVER_MAX = 599;
+
+/**
+ * The kind for an HTTP status that is not a success: 401 and 403 are
+ * `unauthorised`, 429 `rate-limited`, 5xx `server`, and every other status
+ * `invalid`, including 400, 404, 1xx and a 3xx that reached the caller. It
+ * never returns `network`, which is a request that got no answer.
+ *
+ * @throws RangeError for a 2xx status, which is not a failure.
+ */
+export function failureKindForStatus(status: number): RequestFailureKind {
+  if (status >= SUCCESS_MIN && status <= SUCCESS_MAX) {
+    throw new RangeError(`${status} is a success, not a failure.`);
+  }
+  if (status === HTTP_UNAUTHORISED || status === HTTP_FORBIDDEN) {
+    return "unauthorised";
+  }
+  if (status === HTTP_TOO_MANY_REQUESTS) {
+    return "rate-limited";
+  }
+  if (status >= SERVER_MIN && status <= SERVER_MAX) {
+    return "server";
+  }
+  return "invalid";
+}
+
+/**
+ * Why a place search failed: one of the {@link RequestFailureKind}s. A
+ * cancelled search rejects with {@link PortAbortError}, not with a kind.
+ * Whether the device is offline is the interface's to read, from
+ * `DevicePreferences`, not the provider's to say.
+ *
+ * More kinds may be added in a minor release, so a reader treats a kind it
+ * does not know as `invalid`.
+ */
+export type SearchErrorKind = RequestFailureKind;
 
 /** The only error a search provider throws, apart from {@link PortAbortError}. */
-export class SearchError extends Error {
-  /** What went wrong: `offline`, `rate-limited`, `unauthorised` or `failed`. */
-  readonly kind: SearchErrorKind;
-
-  constructor(kind: SearchErrorKind, message?: string) {
-    super(message ?? `Search failed: ${kind}.`);
+export class SearchError extends ServiceError<SearchErrorKind> {
+  constructor(
+    kind: SearchErrorKind,
+    message?: string,
+    options?: ServiceErrorOptions,
+  ) {
+    super(kind, message ?? `Search failed: ${kind}.`, options);
     this.name = "SearchError";
-    this.kind = kind;
   }
 }
 
@@ -60,72 +138,62 @@ export class LocationError extends Error {
 }
 
 /**
- * Why a layer could not load: the request failed (`network`), the response
- * could not be decoded (`invalid`), it held no features (`empty`, which only
- * `load` and `loadDetail` use: `identify` resolves to an empty list), the
- * caller cancelled it (`aborted`, which callers ignore), or the provider
- * refused it for want of valid credentials (`unauthorised`).
+ * Why a layer could not load: one of the {@link RequestFailureKind}s, where
+ * `invalid` also covers a response that could not be decoded; or it held no
+ * features (`empty`, which only `load` and `loadDetail` use: `identify`
+ * resolves to an empty list), or the caller cancelled it (`aborted`, which
+ * callers ignore).
  *
  * More kinds may be added in a minor release, so a reader treats a kind it
  * does not know as `invalid`.
  */
-export type LayerErrorKind =
-  | "network"
-  | "invalid"
-  | "empty"
-  | "aborted"
-  | "unauthorised";
+export type LayerErrorKind = RequestFailureKind | "empty" | "aborted";
 
 /** The only error a layer source rejects with. */
-export class LayerError extends Error {
-  /** What went wrong: `network`, `invalid`, `empty`, `aborted` or `unauthorised`. */
-  readonly kind: LayerErrorKind;
-
-  constructor(kind: LayerErrorKind, message?: string) {
-    super(message ?? `The layer could not load: ${kind}.`);
+export class LayerError extends ServiceError<LayerErrorKind> {
+  constructor(
+    kind: LayerErrorKind,
+    message?: string,
+    options?: ServiceErrorOptions,
+  ) {
+    super(kind, message ?? `The layer could not load: ${kind}.`, options);
     this.name = "LayerError";
-    this.kind = kind;
   }
 }
 
 /**
- * Why a route or a travel-time area could not be found: the request failed
- * (`network`), it was not valid (`invalid`), no route links the stops
- * (`no-route`), the service refused for now (`rate-limited`), the caller
- * cancelled it (`aborted`, which callers ignore), the provider does not
- * offer what was asked, such as a travel mode (`unsupported`), or it refused
- * the request for want of valid credentials (`unauthorised`).
+ * Why a route or a travel-time area could not be found: one of the
+ * {@link RequestFailureKind}s; or no route links the stops (`no-route`), the
+ * provider does not offer what was asked, such as a travel mode
+ * (`unsupported`), or the caller cancelled it (`aborted`, which callers
+ * ignore).
  *
  * More kinds may be added in a minor release, so a reader treats a kind it
  * does not know as `network`.
  */
 export type RoutingErrorKind =
-  | "network"
-  | "invalid"
+  | RequestFailureKind
   | "no-route"
-  | "rate-limited"
-  | "aborted"
   | "unsupported"
-  | "unauthorised";
+  | "aborted";
 
 /** The only error a routing provider rejects with. */
-export class RoutingError extends Error {
-  /** What went wrong: `network`, `invalid`, `no-route`, `rate-limited`, `unsupported`, `unauthorised` or `aborted`. */
-  readonly kind: RoutingErrorKind;
-
-  constructor(kind: RoutingErrorKind, message?: string) {
-    super(message ?? `Routing failed: ${kind}.`);
+export class RoutingError extends ServiceError<RoutingErrorKind> {
+  constructor(
+    kind: RoutingErrorKind,
+    message?: string,
+    options?: ServiceErrorOptions,
+  ) {
+    super(kind, message ?? `Routing failed: ${kind}.`, options);
     this.name = "RoutingError";
-    this.kind = kind;
   }
 }
 
 /**
- * Why a query for the features inside an area failed: the request failed
- * (`network`), it was not valid or the answer could not be read (`invalid`),
- * the host cannot answer for the layers or the area asked about
- * (`unsupported`), or the caller cancelled it (`aborted`, which callers
- * ignore).
+ * Why a query for the features inside an area failed: one of the
+ * {@link RequestFailureKind}s; or the host cannot answer for the layers or
+ * the area asked about (`unsupported`), or the caller cancelled it
+ * (`aborted`, which callers ignore).
  *
  * More kinds may be added in a minor release, so a reader treats a kind it
  * does not know as `invalid`.
@@ -135,8 +203,7 @@ export class RoutingError extends Error {
  * @beta
  */
 export type FeatureQueryErrorKind =
-  | "network"
-  | "invalid"
+  | RequestFailureKind
   | "unsupported"
   | "aborted";
 
@@ -145,14 +212,14 @@ export type FeatureQueryErrorKind =
  *
  * @beta
  */
-export class FeatureQueryError extends Error {
-  /** What went wrong: `network`, `invalid`, `unsupported` or `aborted`. */
-  readonly kind: FeatureQueryErrorKind;
-
-  constructor(kind: FeatureQueryErrorKind, message?: string) {
-    super(message ?? `The feature query failed: ${kind}.`);
+export class FeatureQueryError extends ServiceError<FeatureQueryErrorKind> {
+  constructor(
+    kind: FeatureQueryErrorKind,
+    message?: string,
+    options?: ServiceErrorOptions,
+  ) {
+    super(kind, message ?? `The feature query failed: ${kind}.`, options);
     this.name = "FeatureQueryError";
-    this.kind = kind;
   }
 }
 

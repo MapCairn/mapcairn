@@ -120,6 +120,8 @@ function scriptedFetch() {
             return Promise.resolve(jsonResponse({}, 429));
           case "unauthorised":
             return Promise.resolve(jsonResponse({}, 401));
+          case "server":
+            return Promise.resolve(jsonResponse({}, 500));
           case "unsupported":
             return Promise.resolve(jsonResponse(errorUnsupportedCosting, 400));
           default:
@@ -724,13 +726,14 @@ describe("ValhallaRoutingProvider errors", () => {
     RoutingErrorKind,
   ])[] = [
     ["401", 401, {}, "unauthorised"],
-    ["403, which signing in would not fix", 403, {}, "invalid"],
+    ["403", 403, {}, "unauthorised"],
     ["429", 429, {}, "rate-limited"],
-    ["503", 503, "busy", "rate-limited"],
-    ["504", 504, "", "rate-limited"],
-    ["500", 500, {}, "network"],
-    ["502", 502, {}, "network"],
-    ["501", 501, {}, "network"],
+    ["503", 503, "busy", "server"],
+    ["504", 504, "", "server"],
+    ["500", 500, {}, "server"],
+    ["502", 502, {}, "server"],
+    ["501", 501, errorNoPath, "server"],
+    ["a 3xx that reached the caller", 302, {}, "invalid"],
     ["400 with code 442", 400, errorNoPath, "no-route"],
     [
       "400 with code 443",
@@ -810,6 +813,20 @@ describe("ValhallaRoutingProvider errors", () => {
       ).toBe(kind);
     },
   );
+
+  it.each([
+    [401, {}],
+    [400, errorNoPath],
+    [503, {}],
+  ])("keeps the status of a %i answer on the error", async (status, body) => {
+    const provider = new ValhallaRoutingProvider({
+      fetch: vi.fn().mockResolvedValue(jsonResponse(body, status)),
+      minIntervalMs: 0,
+    });
+    await expect(
+      provider.route({ stops: [PARIS, LYON], mode: "walk" }),
+    ).rejects.toMatchObject({ status });
+  });
 
   it("maps a fetch that throws, when it was not an abort, to network", async () => {
     const fetchMock = vi.fn().mockRejectedValue(new TypeError("boom"));

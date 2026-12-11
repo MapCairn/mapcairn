@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import {
   type Bounds,
+  failureKindForStatus,
   PortAbortError,
   SearchError,
   type SearchErrorKind,
@@ -9,12 +10,7 @@ import {
   type SuggestionProvider,
   type SuggestOptions,
 } from "@mapcairn/core";
-import {
-  defaultFetch,
-  HTTP_UNAUTHORISED,
-  isAbortError,
-  throwIfAborted,
-} from "../shared/fetch";
+import { defaultFetch, isAbortError, throwIfAborted } from "../shared/fetch";
 import { RequestSpacer } from "../shared/RequestSpacer";
 import { bodyFailureMessage, readJsonWithin } from "../shared/readJson";
 
@@ -76,19 +72,13 @@ export interface PhotonSuggestionProviderOptions {
   readonly endpoint?: string;
   /** Suggestions per request when the caller gives no limit. Defaults to 5. */
   readonly defaultLimit?: number;
-  /**
-   * Whether the browser believes it is online, used to tell "offline" from
-   * "failed" after a network error. The host passes its device
-   * preferences' `online` signal; defaults to always online.
-   */
-  readonly isOnline?: () => boolean;
   /** The least time between the starts of two requests. Defaults to 250. */
   readonly minIntervalMs?: number;
   /** How long a request may take before it fails. Defaults to 4000. */
   readonly timeoutMs?: number;
   /**
    * The most bytes of an answer that are read before the request fails as
-   * `"failed"`. Defaults to 256 KiB.
+   * `"invalid"`. Defaults to 256 KiB.
    */
   readonly maxResponseBytes?: number;
 }
@@ -98,10 +88,6 @@ export interface PhotonSuggestionProviderOptions {
  * default), so this is far past what the service means to send.
  */
 const DEFAULT_MAX_RESPONSE_BYTES = 256 * 1024;
-
-function alwaysOnline(): boolean {
-  return true;
-}
 
 function isFiniteNumber(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value);
@@ -211,11 +197,11 @@ function toSearchResult(feature: PhotonFeature): SearchResult | null {
  *   `timeoutMs`. A signal that fires while a request is queued abandons it
  *   without sending it.
  *
- *   Errors follow the port: a network failure is `SearchError("offline")` when
- *   `isOnline` says the device is offline and `"failed"` otherwise, HTTP 429 is
- *   `"rate-limited"`, a timeout, any other non-OK response, or a body that is
- *   not Photon's GeoJSON or is larger than `maxResponseBytes` is `"failed"`, and an aborted signal is a
- *   {@link PortAbortError}. A blank query resolves to no suggestions without a
+ *   Errors follow the port: no answer, or none in `timeoutMs`, is
+ *   `SearchError("network")`, an error status is the kind
+ *   `failureKindForStatus` gives, with the status, a body that is not
+ *   Photon's GeoJSON or is larger than `maxResponseBytes` is `"invalid"`, and
+ *   an aborted signal is a {@link PortAbortError}. A blank query resolves to no suggestions without a
  *   request. Features that are not a point with a name or a street are left
  *   out.
  */
@@ -223,7 +209,6 @@ export class PhotonSuggestionProvider implements SuggestionProvider {
   readonly #fetch: typeof fetch;
   readonly #endpoint: string;
   readonly #defaultLimit: number;
-  readonly #isOnline: () => boolean;
   readonly #timeoutMs: number;
   readonly #maxResponseBytes: number;
   readonly #spacer: RequestSpacer;
@@ -234,7 +219,6 @@ export class PhotonSuggestionProvider implements SuggestionProvider {
     this.#fetch = options.fetch ?? defaultFetch;
     this.#endpoint = options.endpoint ?? DEFAULT_ENDPOINT;
     this.#defaultLimit = options.defaultLimit ?? DEFAULT_LIMIT;
-    this.#isOnline = options.isOnline ?? alwaysOnline;
     this.#timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
     this.#spacer = new RequestSpacer(
       options.minIntervalMs ?? DEFAULT_MIN_INTERVAL_MS,
@@ -261,7 +245,7 @@ export class PhotonSuggestionProvider implements SuggestionProvider {
     const payload = await this.#get(params, options.signal);
     const features = (payload as { features?: unknown } | null)?.features;
     if (!Array.isArray(features)) {
-      throw new SearchError("failed");
+      throw new SearchError("invalid");
     }
     const seen = new Set<string>();
     return features
@@ -300,7 +284,7 @@ export class PhotonSuggestionProvider implements SuggestionProvider {
         return new PortAbortError();
       }
       if (timedOut) {
-        return new SearchError("failed", "Suggestions timed out.");
+        return new SearchError("network", "Suggestions timed out.");
       }
       if (isAbortError(error)) {
         return new PortAbortError();
@@ -317,24 +301,19 @@ export class PhotonSuggestionProvider implements SuggestionProvider {
           referrerPolicy: "no-referrer",
         });
       } catch (error) {
-        throw failure(error, this.#isOnline() ? "failed" : "offline");
-      }
-      if (response.status === 429) {
-        throw new SearchError("rate-limited");
-      }
-      if (response.status === HTTP_UNAUTHORISED) {
-        throw new SearchError("unauthorised");
+        throw failure(error, "network");
       }
       if (!response.ok) {
         throw new SearchError(
-          "failed",
+          failureKindForStatus(response.status),
           `Suggestions failed: HTTP ${response.status}.`,
+          { status: response.status },
         );
       }
       try {
         return await readJsonWithin(response, this.#maxResponseBytes);
       } catch (error) {
-        throw failure(error, "failed", bodyFailureMessage(error));
+        throw failure(error, "invalid", bodyFailureMessage(error));
       }
     } finally {
       clearTimeout(timer);

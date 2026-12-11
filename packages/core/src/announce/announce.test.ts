@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { FakeMessageCatalogue } from "../fakes/FakeMessageCatalogue";
 import { describeSlotStart } from "../layers/dateTime";
 import { formatMessage } from "../messages/formatMessage";
+import type { RequestFailureKind, SearchErrorKind } from "../ports/errors";
 import type { Message } from "../ports/messages";
 import {
   announceAddressError,
@@ -130,11 +131,24 @@ describe("search announcements", () => {
     expect(english(announceSearchError("rate-limited"))).toBe(
       "Too many searches. Wait a moment.",
     );
-    expect(english(announceSearchError("failed"))).toBe(
+    expect(english(announceSearchError("network"))).toBe(
+      "Search service not reachable. Check your connection.",
+    );
+    expect(english(announceSearchError("server"))).toBe(
+      "Search had a problem. Try later.",
+    );
+    expect(english(announceSearchError("invalid"))).toBe(
       "Search failed. Try again.",
     );
     expect(english(announceSearchError("unauthorised"))).toBe(
-      "Search was refused. Sign in again.",
+      "Access to search was refused.",
+    );
+  });
+
+  it("words a search error kind it does not know as invalid", () => {
+    const later = "from-a-later-release" as SearchErrorKind;
+    expect(english(announceSearchError(later))).toBe(
+      "Search failed. Try again.",
     );
   });
 });
@@ -439,7 +453,20 @@ describe("layer announcements", () => {
       "Earthquakes could not load: the provider sent bad data. Try later.",
     );
     expect(english(announceLayerError("Earthquakes", "unauthorised"))).toBe(
-      "Earthquakes could not load: access was refused. Sign in again.",
+      "Earthquakes could not load: access was refused.",
+    );
+    expect(english(announceLayerError("Earthquakes", "server"))).toBe(
+      "Earthquakes could not load: the provider had a problem.",
+    );
+    expect(english(announceLayerError("Earthquakes", "rate-limited"))).toBe(
+      "Earthquakes could not load: too many requests. Wait a moment.",
+    );
+  });
+
+  it("words a layer failure it does not know as invalid", () => {
+    const later = "from-a-later-release" as RequestFailureKind;
+    expect(english(announceLayerError("Earthquakes", later))).toBe(
+      "Earthquakes could not load: the provider sent bad data. Try later.",
     );
   });
 

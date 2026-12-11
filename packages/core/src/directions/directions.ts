@@ -170,8 +170,6 @@ export function routingErrorMessage(
   request: RoutingRequestKind,
 ): Message {
   switch (kind) {
-    case "network":
-      return message("error.routing.network", {});
     case "rate-limited":
       return message("error.routing.rateLimited", {});
     case "no-route":
@@ -184,5 +182,10 @@ export function routingErrorMessage(
       return message("error.routing.unsupported", {});
     case "unauthorised":
       return message("error.routing.unauthorised", {});
+    case "server":
+      return message("error.routing.server", {});
+    default:
+      // `network`, and a kind added in a later release, as the port says.
+      return message("error.routing.network", {});
   }
 }

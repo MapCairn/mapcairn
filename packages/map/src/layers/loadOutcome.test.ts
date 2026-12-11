@@ -145,8 +145,7 @@ describe("outcomeOfFailure", () => {
       },
       spoken: {
         state: "error",
-        message:
-          "Sample points could not load: access was refused. Sign in again.",
+        message: "Sample points could not load: access was refused.",
         priority: "assertive",
       },
     });

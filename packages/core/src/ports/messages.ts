@@ -84,8 +84,10 @@ export type MessageKey =
   | "scale.label"
   // Errors
   | "error.search.offline"
+  | "error.search.network"
   | "error.search.rate-limited"
-  | "error.search.failed"
+  | "error.search.server"
+  | "error.search.invalid"
   | "error.search.unauthorised"
   | "error.location.denied"
   | "error.location.unavailable"
@@ -97,6 +99,7 @@ export type MessageKey =
   | "error.routing.invalid"
   | "error.routing.unsupported"
   | "error.routing.unauthorised"
+  | "error.routing.server"
   // Directions
   | "directions.participle.drive"
   | "directions.participle.walk"
@@ -126,6 +129,8 @@ export type MessageKey =
   | "announce.layerInvalid"
   | "announce.layerOffline"
   | "announce.layerUnauthorised"
+  | "announce.layerServerFailed"
+  | "announce.layerRateLimited"
   | "announce.tilesRecovered"
   | "announce.imageSaved"
   | "announce.imageFailed"
@@ -507,6 +512,8 @@ export type MessageKey =
   | "layers.status.loadFailedOffline"
   | "layers.status.loadFailedInvalid"
   | "layers.status.loadFailedUnauthorised"
+  | "layers.status.loadFailedServer"
+  | "layers.status.loadFailedRateLimited"
   | "layers.identify.hint"
   | "layers.identify.cap"
   | "layers.identify.lookingUp"
@@ -866,6 +873,8 @@ interface MessageParamOverrides {
   readonly "announce.layerInvalid": { readonly name: string };
   readonly "announce.layerOffline": { readonly name: string };
   readonly "announce.layerUnauthorised": { readonly name: string };
+  readonly "announce.layerServerFailed": { readonly name: string };
+  readonly "announce.layerRateLimited": { readonly name: string };
   readonly "announce.tilesRecovered": { readonly name: string };
   readonly "announce.featuresFound": { readonly count: number };
   readonly "announce.layersDidNotAnswer": { readonly names: readonly string[] };

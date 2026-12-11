@@ -444,8 +444,9 @@ export const UNIONS_THAT_MAY_GROW = new Set([
   "LayerControlDefinition",
   "ShapeColour",
   "VectorSourceLayer",
-  // Failure kinds: why something failed or was refused.
-  "SearchErrorKind",
+  // Failure kinds: why something failed or was refused. `SearchErrorKind` and
+  // `CatalogueFailure` are `RequestFailureKind` itself, so it stands for them.
+  "RequestFailureKind",
   "LocationErrorKind",
   "LayerErrorKind",
   "RoutingErrorKind",
@@ -454,7 +455,6 @@ export const UNIONS_THAT_MAY_GROW = new Set([
   "MapImageExportErrorKind",
   "FileOpenErrorKind",
   "MountMapErrorKind",
-  "CatalogueFailure",
   "DrawIssue",
   "DrawRefusal",
   "ShapeImportRefusal",

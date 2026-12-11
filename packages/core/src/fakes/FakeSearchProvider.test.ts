@@ -19,7 +19,7 @@ runSearchProviderContract("FakeSearchProvider", (): SearchProviderSubject => {
         provider.setReverseResult(results[0] ?? null);
       },
       willFail: (kind) => provider.failWith(kind),
-      respondWithOversizeAnswer: () => provider.failWith("failed"),
+      respondWithOversizeAnswer: () => provider.failWith("invalid"),
       hold: () => {
         provider.holdNext();
       },
@@ -42,7 +42,7 @@ describe("FakeSearchProvider", () => {
 
   it("answers a blank query with nothing and uses no script", async () => {
     const provider = new FakeSearchProvider();
-    provider.failWith("offline");
+    provider.failWith("network");
     expect(await provider.search("  ")).toEqual([]);
   });
 
@@ -73,7 +73,7 @@ describe("FakeSearchProvider", () => {
   it("holds a search until the handle rejects it, even before the call arrives", async () => {
     const provider = new FakeSearchProvider();
     const held = provider.holdNext();
-    held.reject(new SearchError("failed"));
+    held.reject(new SearchError("invalid"));
     await expect(provider.search("a")).rejects.toBeInstanceOf(SearchError);
   });
 
@@ -118,7 +118,7 @@ describe("FakeSearchProvider", () => {
     const held = provider.holdNext();
     const controller = new AbortController();
     const pending = provider.search("a", { signal: controller.signal });
-    held.reject(new SearchError("offline"));
+    held.reject(new SearchError("network"));
     await expect(pending).rejects.toBeInstanceOf(SearchError);
   });
 

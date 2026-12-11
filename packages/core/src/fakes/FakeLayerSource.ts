@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import { detailUrl, feedUrls } from "../layers/feed";
 import { identifyRequestUrl } from "../layers/identify";
-import { LayerError } from "../ports/errors";
+import { LayerError, type RequestFailureKind } from "../ports/errors";
 import type {
   LayerDetailRequest,
   LayerFeature,
@@ -13,7 +13,7 @@ import type {
 
 type Outcome =
   | { readonly kind: "features"; readonly features: readonly LayerFeature[] }
-  | { readonly kind: "failure"; readonly error: "network" | "invalid" };
+  | { readonly kind: "failure"; readonly error: RequestFailureKind };
 
 /** A request the fake received, with the URL a real source would fetch. */
 export type RecordedLayerRequest<T> = T & { readonly url: string };
@@ -22,8 +22,8 @@ export type RecordedLayerRequest<T> = T & { readonly url: string };
  * An in-memory {@link LayerSource}.
  *
  * How to script it, per layer id: `setFeatures` for what `load` returns
- * (none means an `empty` error), `fail` to reject with `network` or
- * `invalid`, `setDetail` for what `loadDetail` returns, and `hold` to make
+ * (none means an `empty` error), `fail` to reject with a request failure
+ * kind, `setDetail` for what `loadDetail` returns, and `hold` to make
  * every load wait until the returned function is called. The last call for a
  * layer wins. `requests` and `detailRequests` record what was asked, with the
  * URL the real source would have requested, worked out by the core URL
@@ -35,7 +35,7 @@ export type RecordedLayerRequest<T> = T & { readonly url: string };
  * can be both loaded and identified without one affecting the other:
  * `setIdentified` for what it finds (a layer it was not told about finds
  * nothing and resolves to an empty list, never `empty`), `failIdentify` to
- * reject with `network` or `invalid`, and `holdIdentify(layerId)` to make
+ * reject with a request failure kind, and `holdIdentify(layerId)` to make
  * that one layer's identifies wait until the returned function is called.
  * `hold` does not hold an identify, and `holdIdentify` does not hold a load.
  * `identifyRequests` records what was asked, with the URL the real source
@@ -71,7 +71,7 @@ export class FakeLayerSource implements LayerSource {
   }
 
   /** Makes `load` for a layer reject with a `LayerError` of this kind. */
-  fail(layerId: string, error: "network" | "invalid"): void {
+  fail(layerId: string, error: RequestFailureKind): void {
     this.#outcomes.set(layerId, { kind: "failure", error });
   }
 
@@ -81,7 +81,7 @@ export class FakeLayerSource implements LayerSource {
   }
 
   /** Makes `identify` for a layer reject with a `LayerError` of this kind. */
-  failIdentify(layerId: string, error: "network" | "invalid"): void {
+  failIdentify(layerId: string, error: RequestFailureKind): void {
     this.#identified.set(layerId, { kind: "failure", error });
   }
 

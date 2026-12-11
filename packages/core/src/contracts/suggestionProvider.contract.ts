@@ -8,6 +8,7 @@ import {
 } from "../ports/errors";
 import type { SearchResult } from "../ports/search";
 import type { SuggestionProvider } from "../ports/suggestions";
+import { expectServiceError } from "./serviceErrorExpectation";
 
 /**
  * How the suggestion contract scripts a provider. A real adapter implements
@@ -52,10 +53,11 @@ const OTHER_PLACE: SearchResult = {
 };
 
 const ERROR_KINDS: readonly SearchErrorKind[] = [
-  "offline",
-  "rate-limited",
-  "failed",
+  "network",
   "unauthorised",
+  "rate-limited",
+  "server",
+  "invalid",
 ];
 
 /**
@@ -113,17 +115,15 @@ export function runSuggestionProviderContract(
         const { provider, controls } = create();
         controls.willFail(kind);
         const error = await provider.suggest("table").catch((e: unknown) => e);
-        expect(error).toBeInstanceOf(SearchError);
-        expect((error as SearchError).kind).toBe(kind);
+        expectServiceError(error, SearchError, kind);
       });
     }
 
-    it("refuses an answer larger than the provider's limit as failed", async () => {
+    it("refuses an answer larger than the provider's limit as invalid", async () => {
       const { provider, controls } = create();
       controls.respondWithOversizeAnswer();
       const error = await provider.suggest("table").catch((e: unknown) => e);
-      expect(error).toBeInstanceOf(SearchError);
-      expect((error as SearchError).kind).toBe("failed");
+      expectServiceError(error, SearchError, "invalid");
     });
 
     it("rejects with PortAbortError when the signal is already aborted", async () => {

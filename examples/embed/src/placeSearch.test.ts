@@ -30,13 +30,14 @@ type Script =
 /** A limit small enough that the oversize answer below stays a few kilobytes. */
 const SMALL_LIMIT = 1024;
 
-/** The status the service answers with for each scripted failure but `offline`. */
+/** The status the service answers with for each scripted failure but `network`, which gets no answer. */
 const FAILURE_STATUS: Readonly<
-  Record<Exclude<SearchErrorKind, "offline">, number>
+  Record<Exclude<SearchErrorKind, "network">, number>
 > = {
   "rate-limited": 429,
   unauthorised: 401,
-  failed: 500,
+  server: 500,
+  invalid: 404,
 };
 
 /** A result as the example's service would send it. */
@@ -57,7 +58,6 @@ function toItem(result: SearchResult) {
 /** A scripted `fetch` that rejects the way the real one does when aborted. */
 function scriptedFetch() {
   let script: Script = { kind: "results", results: [] };
-  let online = true;
   const urls: URL[] = [];
   const fetchMock = vi.fn(
     (input: string, init?: RequestInit): Promise<Response> => {
@@ -76,8 +76,7 @@ function scriptedFetch() {
         );
       }
       if (current.kind === "fail") {
-        if (current.failure === "offline") {
-          online = false;
+        if (current.failure === "network") {
           return Promise.reject(new TypeError("Failed to fetch"));
         }
         return Promise.resolve(
@@ -98,7 +97,6 @@ function scriptedFetch() {
   return {
     fetchMock,
     urls,
-    isOnline: () => online,
     setScript(next: Script) {
       script = next;
     },
@@ -120,7 +118,6 @@ function setupSearch() {
   const scripted = scriptedFetch();
   const provider = new PlaceSearchProvider({
     fetch: scripted.fetchMock as PlacesFetch,
-    isOnline: scripted.isOnline,
     maxResponseBytes: SMALL_LIMIT,
   });
   return { scripted, provider };
@@ -130,7 +127,6 @@ function setupSuggestions() {
   const scripted = scriptedFetch();
   const provider = new PlaceSuggestionProvider({
     fetch: scripted.fetchMock as PlacesFetch,
-    isOnline: scripted.isOnline,
     maxResponseBytes: SMALL_LIMIT,
   });
   return { scripted, provider };
@@ -244,7 +240,7 @@ describe("the mapping from the service's items to search results", () => {
     const error = await provider.search("x").catch((e: unknown) => e);
 
     expect(error).toBeInstanceOf(SearchError);
-    expect((error as SearchError).kind).toBe("failed");
+    expect((error as SearchError).kind).toBe("invalid");
   });
 
   it("fails a body that is not JSON, and tells a cancelled request from a failed one", async () => {
@@ -262,38 +258,22 @@ describe("the mapping from the service's items to search results", () => {
       }) as PlacesFetch,
     });
 
-    await expect(notJson.search("x")).rejects.toMatchObject({ kind: "failed" });
+    await expect(notJson.search("x")).rejects.toMatchObject({
+      kind: "invalid",
+    });
     await expect(
       cancelled.search("x", { signal: controller.signal }),
     ).rejects.toBeInstanceOf(PortAbortError);
   });
 
-  it("reports a network failure as offline only when the browser says it is offline", async () => {
-    const fetchMock = (() =>
-      Promise.reject(new TypeError("Failed to fetch"))) as PlacesFetch;
-
-    await expect(
-      new PlaceSearchProvider({
-        fetch: fetchMock,
-        isOnline: () => true,
-      }).search("x"),
-    ).rejects.toMatchObject({ kind: "failed" });
-    await expect(
-      new PlaceSearchProvider({
-        fetch: fetchMock,
-        isOnline: () => false,
-      }).search("x"),
-    ).rejects.toMatchObject({ kind: "offline" });
-  });
-
-  it("reads the browser's own online state when it is given none", async () => {
+  it("keeps the status of an error answer on the error", async () => {
     const provider = new PlaceSearchProvider({
-      fetch: (() =>
-        Promise.reject(new TypeError("Failed to fetch"))) as PlacesFetch,
+      fetch: (() => Promise.resolve(jsonResponse({}, 503))) as PlacesFetch,
     });
 
     await expect(provider.search("x")).rejects.toMatchObject({
-      kind: "failed",
+      kind: "server",
+      status: 503,
     });
   });
 
@@ -308,7 +288,7 @@ describe("the mapping from the service's items to search results", () => {
 
     expect(await empty.reverse({ lat: 0, lng: 0 })).toBeNull();
     await expect(malformed.reverse({ lat: 0, lng: 0 })).rejects.toMatchObject({
-      kind: "failed",
+      kind: "invalid",
     });
   });
 });

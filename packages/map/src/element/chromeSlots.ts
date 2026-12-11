@@ -159,6 +159,8 @@ export interface ChromeSlotInputs {
   /** What the routing provider says it credits, or undefined without a provider. */
   readonly routingCredits: unknown;
   readonly searchProvider: SearchProvider;
+  /** Whether the device says it is online, which words a search that got no answer. */
+  readonly online?: boolean;
   readonly suggestionProvider: SuggestionProvider | undefined;
   readonly focus: FocusTargets;
   readonly layers: DataLayers;
@@ -497,6 +499,7 @@ export function chromeSlots(inputs: ChromeSlotInputs): ChromeSlots {
           messages,
           announce,
           searchProvider: inputs.searchProvider,
+          online: inputs.online,
           suggestionProvider: inputs.suggestionProvider,
           focus: inputs.focus,
           onSelect: showPick,

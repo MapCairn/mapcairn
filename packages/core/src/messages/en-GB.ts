@@ -80,9 +80,12 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "scale.label": "Scale: {distance}",
   // Errors
   "error.search.offline": "You seem to be offline. Check your connection.",
+  "error.search.network":
+    "Search service not reachable. Check your connection.",
   "error.search.rate-limited": "Too many searches. Wait a moment.",
-  "error.search.failed": "Search failed. Try again.",
-  "error.search.unauthorised": "Search was refused. Sign in again.",
+  "error.search.server": "Search had a problem. Try later.",
+  "error.search.invalid": "Search failed. Try again.",
+  "error.search.unauthorised": "Access to search was refused.",
   "error.location.denied":
     "Location is blocked. Allow it in browser settings, or search for a place.",
   "error.location.unavailable":
@@ -99,8 +102,8 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "error.routing.invalid": "Those stops cannot be used. Move them.",
   "error.routing.unsupported":
     "That way of travelling is not available here. Choose another.",
-  "error.routing.unauthorised":
-    "Routing service refused access. Sign in again.",
+  "error.routing.unauthorised": "Access to the routing service was refused.",
+  "error.routing.server": "Routing service had a problem. Try later.",
   // Directions
   "directions.participle.drive": "driving",
   "directions.participle.walk": "walking",
@@ -137,8 +140,11 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "announce.layerInvalid":
     "{name} could not load: the provider sent bad data. Try later.",
   "announce.layerOffline": "{name} did not load: you are offline.",
-  "announce.layerUnauthorised":
-    "{name} could not load: access was refused. Sign in again.",
+  "announce.layerUnauthorised": "{name} could not load: access was refused.",
+  "announce.layerServerFailed":
+    "{name} could not load: the provider had a problem.",
+  "announce.layerRateLimited":
+    "{name} could not load: too many requests. Wait a moment.",
   "announce.tilesRecovered": "{name}: imagery is showing again.",
   "announce.imageSaved": "Map image saved.",
   "announce.imageFailed": "The map image could not be saved. Try again.",
@@ -586,7 +592,11 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "layers.status.loadFailedOffline": "Could not load. You are offline.",
   "layers.status.loadFailedInvalid":
     "Could not load: the provider sent something unexpected.",
-  "layers.status.loadFailedUnauthorised": "Could not load. Sign in again.",
+  "layers.status.loadFailedUnauthorised": "Could not load: access was refused.",
+  "layers.status.loadFailedServer":
+    "Could not load: the provider had a problem.",
+  "layers.status.loadFailedRateLimited":
+    "Could not load: too many requests. Wait a moment.",
   "layers.identify.hint": "Tap the map to see details for this layer.",
   "layers.identify.cap": "Only the first {count} layers are asked on one tap.",
   "layers.identify.lookingUp": "Looking up what is here",

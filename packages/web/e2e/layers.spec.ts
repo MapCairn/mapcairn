@@ -165,7 +165,7 @@ test.describe("data layers", () => {
     await mapPage.goto("#layers=earthquakes");
     await mapPage.openMapOptions();
     await expect(page.getByTestId("layer-status-earthquakes")).toContainText(
-      "Could not load. Sign in again.",
+      "Could not load: access was refused.",
     );
     await expect(page.getByTestId("layer-retry-earthquakes")).toBeVisible();
     await expect

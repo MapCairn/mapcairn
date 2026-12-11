@@ -303,7 +303,7 @@ describe("diffReports", () => {
     // The unions "How the API grows within 1.x" declares open: a host that
     // reads one handles a member it does not know in a default branch.
     const open = [
-      "SearchErrorKind",
+      "RequestFailureKind",
       "LocationErrorKind",
       "LayerErrorKind",
       "RoutingErrorKind",
@@ -312,7 +312,6 @@ describe("diffReports", () => {
       "MapImageExportErrorKind",
       "FileOpenErrorKind",
       "MountMapErrorKind",
-      "CatalogueFailure",
       "DrawIssue",
       "DrawRefusal",
       "ShapeImportRefusal",

@@ -65,7 +65,7 @@ The adapter is at its subpath only. The root never imports it or `maplibre-gl`, 
 
 ## The browser route
 
-`@mapcairn/sdk/browser` is for a page that links the files with no build step ([the guide](browser-route.md)). Its types are self-contained: the core types its options and events name are written into its own declarations. Its error classes (`MapEngineError`, `SearchError`, `LocationError`, `LayerError` and `PortAbortError`) are its own, not the ones from `@mapcairn/core`, so a provider for a mounted map throws the ones this entry exports. Its public surface is more than those exports:
+`@mapcairn/sdk/browser` is for a page that links the files with no build step ([the guide](browser-route.md)). Its types are self-contained: the core types its options and events name are written into its own declarations. Its error classes (`MapEngineError`, `ServiceError`, `SearchError`, `RoutingError`, `LocationError`, `LayerError` and `PortAbortError`) are its own, not the ones from `@mapcairn/core`, so a provider for a mounted map throws the ones this entry exports. Its public surface is more than those exports:
 
 | Surface                                | What it covers                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Breaking when                                                                                               |
 | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
@@ -160,7 +160,7 @@ From `1.0.0`, a `1.x` release only adds. Five rules say what adding may and may 
 3. Message keys are added, never renamed or removed. A catalogue that lacks a new key falls back to the fallback language (English by default) and logs one warning for each missing key. A key keeps its meaning and its parameters, so a translation written for `1.0.0` still reads right.
 4. A link shared before an upgrade keeps opening. Every link in `packages/core/src/urlHash/sharedLinks.test.ts` keeps reading as the same state, and the `shapes` text it carries keeps decoding. A new part of a link is read when it is there and absent from older links.
 5. An open union may gain members. A union is open when a host reads its values and can treat a member it does not know as a safe default, and no exported type a host fills in is keyed by it. A host that switches over an open union handles an unknown member in the `default` branch. A contract suite does not start to require a member added in a minor release; it requires it from the next major version. The open unions are:
-   - Failure kinds, which say why something failed or was refused: `SearchErrorKind`, `LocationErrorKind`, `LayerErrorKind`, `RoutingErrorKind`, `FeatureQueryErrorKind`, `MapEngineErrorReason`, `MapImageExportErrorKind`, `FileOpenErrorKind`, `MountMapErrorKind`, `CatalogueFailure`, `DrawIssue`, `DrawRefusal`, `ShapeImportRefusal`, `ShapeImportSkip`, `InvalidColourReason`, `DefinitionTextProblemKind` and `MessageCatalogueProblemKind`. The default is the general failure.
+   - Failure kinds, which say why something failed or was refused: `RequestFailureKind` (the kinds every port's `ServiceError` shares, which `SearchErrorKind` and `CatalogueFailure` are), `LocationErrorKind`, `LayerErrorKind`, `RoutingErrorKind`, `FeatureQueryErrorKind`, `MapEngineErrorReason`, `MapImageExportErrorKind`, `FileOpenErrorKind`, `MountMapErrorKind`, `DrawIssue`, `DrawRefusal`, `ShapeImportRefusal`, `ShapeImportSkip`, `InvalidColourReason`, `DefinitionTextProblemKind` and `MessageCatalogueProblemKind`. The default is the general failure: `invalid` for a request, as each type's TSDoc says.
    - The status a page reads for each layer: `MapLayerStatus`. The default is to treat the layer as on, with nothing more to say.
    - Vocabularies a host picks from in the element's options or a layer definition: `MapTool`, `TravelMode`, `MarkerShape`, `FillPattern`, `LineDash` and `VectorTileEncoding`. A routing provider rejects a `TravelMode` it does not offer with `unsupported`.
 
@@ -185,14 +185,16 @@ import type { SearchErrorKind } from "@mapcairn/core";
 
 function searchFailureText(kind: SearchErrorKind): string {
   switch (kind) {
-    case "offline":
-      return "You are offline.";
+    case "network":
+      return "Search service not reachable. Check your connection.";
     case "rate-limited":
       return "Too many searches. Wait a moment.";
     case "unauthorised":
-      return "Sign in again to search.";
+      return "Access to search was refused.";
+    case "server":
+      return "Search had a problem. Try later.";
     default:
-      // `failed`, and any kind a later 1.x release adds.
+      // `invalid`, and any kind a later 1.x release adds.
       return "Search failed. Try again.";
   }
 }

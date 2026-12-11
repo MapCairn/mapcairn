@@ -425,7 +425,7 @@ test.describe("search", () => {
       await expect(mapPage.searchRetry).toBeVisible();
       await expect
         .poll(() => mapPage.announcements())
-        .toContain("Search was refused. Sign in again.");
+        .toContain("Access to search was refused.");
     });
 
     test("reports being offline when the network is down", async ({

@@ -12,11 +12,21 @@ import {
   MapImageExportError,
   type MapImageExportErrorKind,
   PortAbortError,
+  type RequestFailureKind,
   RoutingError,
   type RoutingErrorKind,
   SearchError,
   type SearchErrorKind,
+  ServiceError,
 } from "./errors";
+
+const REQUEST_KINDS: readonly RequestFailureKind[] = [
+  "network",
+  "unauthorised",
+  "rate-limited",
+  "server",
+  "invalid",
+];
 
 describe("port errors", () => {
   it("carries the layer error kind and a default message", () => {
@@ -28,27 +38,16 @@ describe("port errors", () => {
     expect(new LayerError("network", "Offline.").message).toBe("Offline.");
   });
 
-  it("carries every layer error kind, unauthorised included", () => {
-    const kinds: LayerErrorKind[] = [
-      "network",
-      "invalid",
-      "empty",
-      "aborted",
-      "unauthorised",
-    ];
+  it("carries every layer error kind: the request kinds, empty and aborted", () => {
+    const kinds: LayerErrorKind[] = [...REQUEST_KINDS, "empty", "aborted"];
     for (const kind of kinds) {
       expect(new LayerError(kind).kind).toBe(kind);
       expect(new LayerError(kind).message).toContain(kind);
     }
   });
 
-  it("carries every search error kind, unauthorised included", () => {
-    const kinds: SearchErrorKind[] = [
-      "offline",
-      "rate-limited",
-      "failed",
-      "unauthorised",
-    ];
+  it("carries every search error kind, which are the request kinds", () => {
+    const kinds: SearchErrorKind[] = [...REQUEST_KINDS];
     for (const kind of kinds) {
       const error = new SearchError(kind);
       expect(error).toBeInstanceOf(Error);
@@ -56,6 +55,28 @@ describe("port errors", () => {
       expect(error.kind).toBe(kind);
       expect(error.message).toContain(kind);
     }
+  });
+
+  it("makes every port's request error a ServiceError that keeps the status it is given", () => {
+    const errors = [
+      new SearchError("unauthorised", undefined, { status: 401 }),
+      new LayerError("server", undefined, { status: 503 }),
+      new RoutingError("rate-limited", undefined, { status: 429 }),
+      new FeatureQueryError("invalid", undefined, { status: 404 }),
+    ];
+    expect(errors.map((error) => error instanceof ServiceError)).toEqual([
+      true,
+      true,
+      true,
+      true,
+    ]);
+    expect(errors.map((error) => error.status)).toEqual([401, 503, 429, 404]);
+    expect(new LayerError("network").status).toBeUndefined();
+  });
+
+  it("keeps the cause it is given, as an Error does", () => {
+    const cause = new TypeError("Failed to fetch");
+    expect(new LayerError("network", undefined, { cause }).cause).toBe(cause);
   });
 
   it("carries the location error kind and accepts a custom message", () => {
@@ -67,13 +88,10 @@ describe("port errors", () => {
 
   it("carries the routing error kind and a default message", () => {
     const kinds: RoutingErrorKind[] = [
-      "network",
-      "invalid",
+      ...REQUEST_KINDS,
       "no-route",
-      "rate-limited",
       "aborted",
       "unsupported",
-      "unauthorised",
     ];
     for (const kind of kinds) {
       const error = new RoutingError(kind);
@@ -87,8 +105,7 @@ describe("port errors", () => {
 
   it("carries the feature query error kind and a default message", () => {
     const kinds: FeatureQueryErrorKind[] = [
-      "network",
-      "invalid",
+      ...REQUEST_KINDS,
       "unsupported",
       "aborted",
     ];

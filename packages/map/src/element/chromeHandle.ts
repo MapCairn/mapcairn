@@ -298,6 +298,7 @@ export function createMountedChrome(
       units: settings.units,
       routingCredits: live.routingCredits,
       searchProvider: live.searchProvider,
+      online,
       suggestionProvider: live.suggestionProvider,
       focus,
       layers,

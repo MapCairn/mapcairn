@@ -8,6 +8,7 @@ import {
   SAMPLE_LAYERS,
   SAMPLE_TILE_LAYER,
 } from "../fakes/layerFixtures";
+import { ServiceError } from "../ports/errors";
 import type { CatalogueState } from "../ports/layers";
 import { createDecoderRegistry } from "./decoders";
 import { createFormatterRegistry } from "./formatters";
@@ -102,6 +103,30 @@ describe("createRuntimeLayerCatalogue", () => {
     const { catalogue, loads } = held();
     catalogue.subscribe(() => undefined);
     loads[0]?.reject(new Error("offline"));
+    await catalogue.refresh();
+    expect(catalogue.getState()).toEqual(FAILED_NETWORK);
+  });
+
+  it.each([
+    ["unauthorised", 401],
+    ["rate-limited", 429],
+    ["server", 503],
+    ["invalid", 404],
+  ] as const)(
+    "fails with %s when the load rejects with a ServiceError of that kind",
+    async (kind, status) => {
+      const { catalogue, loads } = held();
+      catalogue.subscribe(() => undefined);
+      loads[0]?.reject(new ServiceError(kind, "Refused.", { status }));
+      await catalogue.refresh();
+      expect(catalogue.getState()).toEqual({ status: "failed", reason: kind });
+    },
+  );
+
+  it("fails with network when the load rejects with a ServiceError whose kind is not a request failure", async () => {
+    const { catalogue, loads } = held();
+    catalogue.subscribe(() => undefined);
+    loads[0]?.reject(new ServiceError("aborted", "Cancelled."));
     await catalogue.refresh();
     expect(catalogue.getState()).toEqual(FAILED_NETWORK);
   });

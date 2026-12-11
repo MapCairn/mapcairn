@@ -150,11 +150,11 @@ Shapes across the antimeridian: a buffer that would cross it is refused, a shape
 
 ## Offline use
 
-| Capability                            | Status  | Evidence                                                                                                                                      | Tracked by            |
-| ------------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
-| Say when the device is offline        | partial | the search adapters already raise an offline error and the interface names it; layers and tiles do not, and nothing announces the change once | [#229]                |
-| Tiles stored on the device            | lacks   | none; a privacy and storage question first                                                                                                    | research only: [#196] |
-| An installable app that works offline | lacks   | none; a service worker belongs to the host, and the reference site would need a decision about what it stores                                 | none                  |
+| Capability                            | Status  | Evidence                                                                                                                                    | Tracked by            |
+| ------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| Say when the device is offline        | partial | a search or layer load that gets no answer while the device says it is offline says so; tiles do not, and nothing announces the change once | [#229]                |
+| Tiles stored on the device            | lacks   | none; a privacy and storage question first                                                                                                  | research only: [#196] |
+| An installable app that works offline | lacks   | none; a service worker belongs to the host, and the reference site would need a decision about what it stores                               | none                  |
 
 ## Performance on large data
 

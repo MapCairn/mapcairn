@@ -19,13 +19,14 @@ type Script =
 /** A limit small enough that the oversize answer below stays a few hundred bytes. */
 const SMALL_LIMIT = 1024;
 
-/** The status the service answers with for each scripted failure but `offline`. */
+/** The status the service answers with for each scripted failure but `network`, which gets no answer. */
 const FAILURE_STATUS: Readonly<
-  Record<Exclude<SearchErrorKind, "offline">, number>
+  Record<Exclude<SearchErrorKind, "network">, number>
 > = {
   "rate-limited": 429,
   unauthorised: 401,
-  failed: 500,
+  server: 500,
+  invalid: 404,
 };
 
 /**
@@ -77,7 +78,6 @@ function jsonResponse(body: unknown, status = 200): Response {
 /** A scripted `fetch` that behaves like the real one when its signal aborts. */
 function scriptedFetch() {
   let script: Script = { kind: "results", results: [] };
-  let online = true;
   const calls: { url: URL; init: RequestInit | undefined }[] = [];
   const fetchMock = vi.fn(
     (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
@@ -92,8 +92,7 @@ function scriptedFetch() {
         });
       }
       if (current.kind === "fail") {
-        if (current.failure === "offline") {
-          online = false;
+        if (current.failure === "network") {
           return Promise.reject(new TypeError("Failed to fetch"));
         }
         return Promise.resolve(
@@ -117,7 +116,6 @@ function scriptedFetch() {
   return {
     fetchMock,
     calls,
-    isOnline: () => online,
     setScript(next: Script) {
       script = next;
     },
@@ -132,7 +130,6 @@ function setup(
   const scripted = scriptedFetch();
   const provider = new NominatimSearchProvider({
     fetch: scripted.fetchMock as unknown as typeof fetch,
-    isOnline: scripted.isOnline,
     minIntervalMs: 0,
     ...options,
   });
@@ -326,50 +323,50 @@ describe("NominatimSearchProvider", () => {
     expect(await provider.reverse({ lat: 0, lng: 0 })).toBeNull();
   });
 
-  it("reports failed for a body that is not a result list", async () => {
+  it("reports invalid for a body that is not a result list", async () => {
     const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ nope: true }));
     const provider = new NominatimSearchProvider({ fetch: fetchMock });
     const error = await provider.search("x").catch((e: unknown) => e);
     expect(error).toBeInstanceOf(SearchError);
-    expect((error as SearchError).kind).toBe("failed");
+    expect((error as SearchError).kind).toBe("invalid");
   });
 
-  it("reports failed for a body that is not JSON", async () => {
+  it("reports invalid for a body that is not JSON", async () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValue(new Response("<html>", { status: 200 }));
     const provider = new NominatimSearchProvider({ fetch: fetchMock });
     const error = await provider.search("x").catch((e: unknown) => e);
-    expect((error as SearchError).kind).toBe("failed");
+    expect((error as SearchError).kind).toBe("invalid");
   });
 
-  it("reports failed, not unauthorised, for a 403 that signing in would not fix", async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValue(new Response("blocked", { status: 403 }));
-    const provider = new NominatimSearchProvider({ fetch: fetchMock });
-    const error = await provider.search("x").catch((e: unknown) => e);
-    expect((error as SearchError).kind).toBe("failed");
-  });
+  it.each([
+    [401, "unauthorised"],
+    [403, "unauthorised"],
+    [404, "invalid"],
+    [429, "rate-limited"],
+    [500, "server"],
+  ] as const)(
+    "reports a %i answer as %s, with its status",
+    async (status, kind) => {
+      const fetchMock = vi
+        .fn()
+        .mockResolvedValue(new Response("refused", { status }));
+      const provider = new NominatimSearchProvider({ fetch: fetchMock });
+      const error = await provider.search("x").catch((e: unknown) => e);
+      expect(error).toMatchObject({ kind, status });
+    },
+  );
 
-  it("reports failed, not offline, for a network error while online", async () => {
-    const fetchMock = vi.fn().mockRejectedValue(new TypeError("boom"));
-    const provider = new NominatimSearchProvider({
-      fetch: fetchMock,
-      isOnline: () => true,
-    });
-    const error = await provider.search("x").catch((e: unknown) => e);
-    expect((error as SearchError).kind).toBe("failed");
-  });
-
-  it('treats the device as online unless told otherwise, so a network failure is "failed"', async () => {
+  it("reports a dropped connection as network, with no status", async () => {
     const fetchMock = vi.fn().mockRejectedValue(new TypeError("boom"));
     const provider = new NominatimSearchProvider({
       fetch: fetchMock,
       minIntervalMs: 0,
     });
     const error = await provider.search("x").catch((e: unknown) => e);
-    expect((error as SearchError).kind).toBe("failed");
+    expect((error as SearchError).kind).toBe("network");
+    expect((error as SearchError).status).toBeUndefined();
   });
 
   it("treats an abort error from fetch as an abort even without a signal", async () => {
@@ -394,13 +391,13 @@ describe("NominatimSearchProvider", () => {
     ).rejects.toBeInstanceOf(PortAbortError);
   });
 
-  it("reports failed for a body that stops with an error", async () => {
+  it("reports invalid for a body that stops with an error", async () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValue(brokenBodyResponse(() => new TypeError("reset")));
     const provider = new NominatimSearchProvider({ fetch: fetchMock });
     const error = await provider.search("x").catch((e: unknown) => e);
-    expect((error as SearchError).kind).toBe("failed");
+    expect((error as SearchError).kind).toBe("invalid");
   });
 
   it("limits a body to 256 KiB unless told otherwise", async () => {
@@ -411,7 +408,7 @@ describe("NominatimSearchProvider", () => {
       );
     const provider = new NominatimSearchProvider({ fetch: fetchMock });
     const error = await provider.search("x").catch((e: unknown) => e);
-    expect((error as SearchError).kind).toBe("failed");
+    expect((error as SearchError).kind).toBe("invalid");
     expect((error as SearchError).message).toContain("262144");
   });
 
@@ -431,7 +428,7 @@ describe("NominatimSearchProvider", () => {
       maxResponseBytes: SMALL_LIMIT,
     });
     const error = await provider.search("x").catch((e: unknown) => e);
-    expect((error as SearchError).kind).toBe("failed");
+    expect((error as SearchError).kind).toBe("invalid");
   });
 
   it("starts requests at least a second apart by default, as Nominatim's usage policy requires", async () => {

@@ -39,7 +39,9 @@ describe("the browser entry on a server", () => {
         "PortAbortError",
         "RoutingError",
         "SearchError",
+        "ServiceError",
         "defineMapElement",
+        "failureKindForStatus",
         "mountMap",
       ].sort(),
     );

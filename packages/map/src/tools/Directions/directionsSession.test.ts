@@ -471,7 +471,8 @@ describe("createDirectionsSession", () => {
       ["no-route", /No route found/],
       ["invalid", /cannot be used/],
       ["unsupported", /not available/],
-      ["unauthorised", /Sign in again/],
+      ["unauthorised", /Access to the routing service was refused/],
+      ["server", /had a problem/],
     ] as const)(
       "shows a %s failure and announces it assertively",
       async (kind, text) => {

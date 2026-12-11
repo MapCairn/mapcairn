@@ -147,11 +147,15 @@ export type PanelStatus =
   | { readonly kind: "error"; readonly error: ErrorContent }
   | { readonly kind: "result"; readonly content: ResultContent };
 
-/** The failures a second request may get past. A route that cannot be found stays so. */
-const RETRYABLE: ReadonlySet<DirectionsFailure> = new Set([
-  "network",
-  "rate-limited",
-  "unauthorised",
+/**
+ * The failures a second request cannot get past: a route that cannot be
+ * found, stops that cannot be used and a mode that is not offered stay so.
+ * Every other kind, including one added in a later release, offers Try again.
+ */
+const FINAL: ReadonlySet<DirectionsFailure> = new Set([
+  "no-route",
+  "invalid",
+  "unsupported",
 ]);
 
 /** The rows of the stop list, with every word looked up by key. */
@@ -291,7 +295,7 @@ export function errorContent(
 ): ErrorContent {
   return {
     message: format(routingErrorMessage(kind, request)),
-    retryable: RETRYABLE.has(kind),
+    retryable: !FINAL.has(kind),
   };
 }
 

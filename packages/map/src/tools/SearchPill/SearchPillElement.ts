@@ -184,12 +184,16 @@ export class SearchPillElement extends PrivateElement {
   /** Called when the input loses focus, even to a button of the pill. */
   onBlur: (() => void) | undefined = undefined;
 
+  /** Whether the device says it is online, read when a search gets no answer. Undefined is online. */
+  online: boolean | undefined = undefined;
+
   readonly #search: SearchSession = createSearchSession({
     provider: () => this.searchProvider,
     announce: () => this.announce,
     messages: () => this.messages,
     getBias: () => this.getBias?.(),
     onPick: () => (result) => this.#takeIfFocused(result),
+    isOffline: () => this.online === false,
   });
   readonly #suggestions: SuggestionsSession = createSuggestionsSession({
     announce: () => this.announce,

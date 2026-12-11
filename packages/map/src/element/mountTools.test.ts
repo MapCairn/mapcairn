@@ -128,7 +128,7 @@ describe("the search tool", () => {
 
   it("shows the search status when the page's provider throws a SearchError", async () => {
     const provider = searchProvider();
-    provider.search.mockRejectedValue(new SearchError("offline"));
+    provider.search.mockRejectedValue(new SearchError("network"));
     const element = container();
     await drawn(
       mountOn(element, harness(), {
@@ -141,7 +141,7 @@ describe("the search tool", () => {
     enter(input);
     await vi.waitFor(() =>
       expect(element.textContent).toContain(
-        "You seem to be offline. Check your connection.",
+        "Search service not reachable. Check your connection.",
       ),
     );
   });
