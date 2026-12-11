@@ -579,6 +579,9 @@ export function createFormatterRegistry(extra?: Readonly<Record<string, Formatte
 export function createLanguageCatalogue(languages: readonly LanguageOption[], defaultLanguage: string, load: LanguageCatalogue["load"]): LanguageCatalogue;
 
 // @public
+export function createMemoryFeatureSelection(options?: MemoryFeatureSelectionOptions): FeatureSelection;
+
+// @public
 export function createMessageCatalogue(language: string, catalogue: Readonly<Partial<Record<MessageKey, string>>>, fallback: Readonly<Record<MessageKey, string>>, options?: CreateMessageCatalogueOptions): MessageCatalogue;
 
 // @public
@@ -718,7 +721,7 @@ export const DEFAULT_LINE_WIDTH = 2.5;
 // @public
 export const DEFAULT_MARKER_RADIUS = 6;
 
-// @beta
+// @public
 export const DEFAULT_SELECTION_LIMIT = 200;
 
 // @public
@@ -1550,7 +1553,7 @@ export type FeatureRef = MapFeatureHit;
 // @public
 export function featureRefKey(ref: FeatureRef): string;
 
-// @beta
+// @public
 export interface FeatureSelection {
     add(refs: readonly FeatureRef[]): void;
     clear(): void;
@@ -2799,7 +2802,7 @@ export class MemoryFeatureSelection implements FeatureSelection {
     readonly subscribe: (listener: () => void) => (() => void);
 }
 
-// @beta
+// @public
 export interface MemoryFeatureSelectionOptions {
     readonly limit?: number;
 }
@@ -3615,7 +3618,6 @@ export interface Services {
     readonly preferences: DevicePreferences;
     readonly routing?: RoutingProvider;
     readonly search: SearchProvider;
-    // @beta
     readonly selection?: FeatureSelection;
     readonly settings: SettingsStore;
     readonly suggestions?: SuggestionProvider;
