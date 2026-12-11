@@ -45,6 +45,12 @@ describe("custom.css", () => {
     expect(rules.join("")).not.toMatch(/overflow/);
   });
 
+  it("gives the link to a page's Markdown copy a target of the project's minimum size", () => {
+    expect(RULES).toMatch(
+      /\.footer__link-item,\s*\.view-as-markdown a\s*{[^}]*min-height:\s*var\(--mc-size-min-target\)/,
+    );
+  });
+
   it("scrolls a wide table inside its own box", () => {
     expect(RULES).toMatch(/\.table-scroll\s*{[^}]*overflow-x:\s*auto/);
   });

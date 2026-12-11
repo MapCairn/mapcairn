@@ -12,10 +12,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { writeMarkdownFiles } from "../plugins/markdownCopiesPlugin";
+import { LLMS_LABEL, VIEW_AS_MARKDOWN_LABEL } from "../src/markdownLinks";
 import { markdownFindings, PART_COPY_ALLOWANCE } from "./markdownChecks";
 import {
   type CopyContext,
   copyUrl,
+  type DocPage,
   LLMS_INDEX_CEILING,
   parseDocSource,
 } from "./markdownCopies";
@@ -44,7 +46,48 @@ const PAGES = [
   ),
 ];
 
+/** One of the sample pages, which the tests know are there. */
+function pageAt(index: number): DocPage {
+  const page = PAGES[index];
+  if (page === undefined) {
+    throw new Error(`The sample has no page ${index}.`);
+  }
+  return page;
+}
+
 const roots: string[] = [];
+
+/** What a page's HTML holds besides the head link the plugin writes. */
+interface PageParts {
+  /** The copy the visible link points at; the page's own by default. */
+  readonly copy?: string;
+  readonly visibleLink?: boolean;
+  readonly footerLink?: boolean;
+  /** Write the head link too, for a page the plugin does not write. */
+  readonly headLink?: boolean;
+}
+
+/** A page as the build writes it: the visible link to its copy and the footer's link to the index. */
+function pageHtml(
+  page: DocPage,
+  {
+    copy = page.copyPath,
+    visibleLink = true,
+    footerLink = true,
+    headLink = false,
+  }: PageParts = {},
+): string {
+  const head = headLink
+    ? `<link rel="alternate" type="text/markdown" href="${CONTEXT.baseUrl}${page.copyPath}">`
+    : "";
+  const visible = visibleLink
+    ? `<a class="x" href="${CONTEXT.baseUrl}${copy}">${VIEW_AS_MARKDOWN_LABEL}</a>`
+    : "";
+  const footer = footerLink
+    ? `<footer><a class="footer__link-item" href="${CONTEXT.baseUrl}llms.txt">${LLMS_LABEL}</a></footer>`
+    : "";
+  return `<html><head>${head}</head><body>${visible}${footer}</body></html>`;
+}
 
 /** A built folder with a page for each document, then the files the plugin writes. */
 function built(write = true): string {
@@ -54,10 +97,7 @@ function built(write = true): string {
   for (const page of PAGES) {
     const dir = join(root, page.permalink);
     mkdirSync(dir, { recursive: true });
-    writeFileSync(
-      join(dir, "index.html"),
-      "<html><head></head><body></body></html>",
-    );
+    writeFileSync(join(dir, "index.html"), pageHtml(page));
   }
   if (write) {
     writeMarkdownFiles(root, PAGES, CONTEXT);
@@ -166,5 +206,56 @@ describe("markdownFindings", () => {
     expect(markdownFindings(root, PAGES, CONTEXT).join("\n")).toContain(
       "robots.txt",
     );
+  });
+
+  it("names a page that does not show a link to its Markdown copy", () => {
+    const root = built();
+    const page = pageAt(2);
+    writeFileSync(
+      join(root, page.permalink, "index.html"),
+      pageHtml(page, { visibleLink: false, headLink: true }),
+    );
+
+    expect(markdownFindings(root, PAGES, CONTEXT)).toEqual([
+      `${page.permalink} has no "${VIEW_AS_MARKDOWN_LABEL}" link to its Markdown copy.`,
+    ]);
+  });
+
+  it("names a page whose visible link points at another file", () => {
+    const root = built();
+    const page = pageAt(2);
+    writeFileSync(
+      join(root, page.permalink, "index.html"),
+      pageHtml(page, { copy: "guides/nowhere.md", headLink: true }),
+    );
+
+    expect(markdownFindings(root, PAGES, CONTEXT)).toEqual([
+      `${page.permalink} has no "${VIEW_AS_MARKDOWN_LABEL}" link to its Markdown copy.`,
+    ]);
+  });
+
+  it("names a page whose footer has no link to the index of copies", () => {
+    const root = built();
+    const page = pageAt(0);
+    writeFileSync(
+      join(root, page.permalink, "index.html"),
+      pageHtml(page, { footerLink: false, headLink: true }),
+    );
+
+    expect(markdownFindings(root, PAGES, CONTEXT)).toEqual([
+      `${page.permalink} has no "${LLMS_LABEL}" footer link to ${CONTEXT.baseUrl}llms.txt.`,
+    ]);
+  });
+
+  it("names a robots.txt that does not name the index of copies", () => {
+    const root = built();
+    writeFileSync(
+      join(root, "robots.txt"),
+      `User-agent: *\nAllow: /\n\nSitemap: ${CONTEXT.origin}${CONTEXT.baseUrl}sitemap.xml\n`,
+    );
+
+    expect(markdownFindings(root, PAGES, CONTEXT)).toEqual([
+      "robots.txt does not name the index of Markdown copies, llms.txt.",
+    ]);
   });
 });

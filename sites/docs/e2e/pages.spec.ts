@@ -124,3 +124,39 @@ test("each roadmap card's link names its milestone", async ({ page }) => {
     page.getByText("Work under way. These run in parallel."),
   ).toBeVisible();
 });
+
+for (const width of [390, 1280]) {
+  test(`a docs page links its Markdown copy and the index of copies from the footer at ${width} px`, async ({
+    page,
+    request,
+  }) => {
+    await prepare(page, "light", width);
+    await open(page, "/tasks/choose-a-basemap/");
+    const article = page.getByRole("article");
+    const copy = article.getByRole("link", { name: "View as Markdown" });
+    await expect(copy).toBeVisible();
+    await expect(copy).toHaveAttribute("href", "/tasks/choose-a-basemap.md");
+    const box = await copy.boundingBox();
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+    await copy.focus();
+    await expect(copy).toBeFocused();
+    const answer = await request.get("/tasks/choose-a-basemap.md");
+    expect(answer.status()).toBe(200);
+    expect(answer.headers()["content-type"]).toContain("text/markdown");
+
+    const index = page
+      .getByRole("contentinfo")
+      .getByRole("link", { name: "LLMs" });
+    await expect(index).toHaveAttribute("href", "/llms.txt");
+    expect((await request.get("/llms.txt")).status()).toBe(200);
+  });
+}
+
+test("a blog post has no link to a Markdown copy, because it has none", async ({
+  page,
+}) => {
+  await open(page, "/blog/what-mapcairn-is/");
+  await expect(
+    page.getByRole("link", { name: "View as Markdown" }),
+  ).toHaveCount(0);
+});
