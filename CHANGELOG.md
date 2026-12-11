@@ -4,6 +4,250 @@ What changed in each release of the SDK packages: `@mapcairn/core`, `@mapcairn/m
 
 Each entry says what you can now do and what to change when you upgrade, grouped by what it means for someone using the SDK. The same text is the body of the GitHub Release. The style guide is in `docs/guides/releasing.md`.
 
+## 0.6.0 (2026-12-11)
+
+### What is new
+
+- **Pick what the server-rendered skeleton draws.** `chromeSkeletonHtml` in `@mapcairn/map` now takes `tools`, the same list the `<mapcairn-map>` element takes, and draws exactly the parts that list names. A map with no Layers or Settings gets a bar without them. The skeleton also places Commands the way the mounted map does. #1610
+- **Use the selection store the SDK ships.** `createMemoryFeatureSelection` in `@mapcairn/core` makes an in-memory `FeatureSelection`, with an optional `limit`. The selection port (`FeatureSelection`, `DEFAULT_SELECTION_LIMIT`, `Services.selection`) is no longer `@beta`. #1606
+- **Say a layer was cut short.** A `LayerSource.load` can now resolve to `{ features, truncated? }` as well as a plain list. `truncated: true` means more features exist than were returned, and a query layer then tells people to zoom in. `readLoadResult` reads either shape for code that calls `load` itself. A source that returns a list needs no change. #1625
+- **One error family for every port.** `ServiceError` is the base of `SearchError`, `LayerError`, `RoutingError` and `FeatureQueryError`. It carries a `kind` and, when an answer came, the HTTP `status`. `RequestFailureKind` names the five kinds a request can fail with (`network`, `unauthorised`, `rate-limited`, `server`, `invalid`). `failureKindForStatus(status)` turns a status into a kind, and `isRequestFailureKind` checks one. `ServiceError`, `failureKindForStatus` and `RequestFailureKind` are also exported from `@mapcairn/sdk/browser`. A host whose data sits behind a login can now say "access was refused" or "the provider had a problem" instead of "check your connection". #1615
+- **Documentation.** The documentation site can be read by a coding agent through a read-only endpoint at `docs.mapcairn.org/mcp`. There is a new guide on serving a database table as a layer, and a guide on using the public search, routing and tile services responsibly. #1616, #1614, #1591
+
+### What got better
+
+- **The canonical domain is `mapcairn.org`.** The site is `mapcairn.org`, the documentation is `docs.mapcairn.org` and the workbench is `storybook.mapcairn.org`. The old `.com` addresses redirect to the same page. Links in the READMEs and guides use the new addresses. #1632
+- **A smaller public surface for 1.0.0.** Names that only the interface or the adapter use are now marked `@internal`, and the map adapter port is marked `@beta`. See the upgrade section. #1609
+- **The Settings sheet reads once.** The sheet is titled "Settings", and the settings inside it no longer repeat the word as a heading. Help keeps its own heading. #1581
+- **Search failures say what happened.** A search with no answer, a refusal, a busy service and a service fault each have their own words, and so do layer loads and routes. Routing offers Try again for every kind except `no-route`, `invalid` and `unsupported`. #1615
+- **Provider feature ids stay as the provider wrote them.** A feature whose provider id is unique keeps it through every load, and an id the SDK makes can no longer equal a provider's. A feature with no id used to be named by its position, so it could collide with another feature whose own id was `0`. #1625
+- **One word for one message.** Texts that said the same thing now share one message key, so a translator words each message once. #1607
+- **The cairn mark is back.** The project's previous mark is restored on the site, the icons and the share images. #1579
+- **The Mastodon link is gone from the product page footer.** #1621
+
+### What to change when you upgrade
+
+**English only: the Afrikaans pack is gone**
+
+The SDK and the reference site support English (British) only. `AFRIKAANS`, `@mapcairn/core/languages/af` and `@mapcairn/sdk/languages/af` are removed. The language mechanism stays: `LanguagePack`, the `languages` option and `checkMessageCatalogue` work as before, so a host can supply its own language. The "Add a language" guide has a typed starting template. #1628
+
+Before:
+
+```ts
+import { AFRIKAANS } from "@mapcairn/sdk/languages/af";
+
+mountMap(element, { languages: [AFRIKAANS], language: "af" });
+```
+
+After:
+
+```ts
+import { type LanguagePack } from "@mapcairn/sdk";
+
+const AFRIKAANS: LanguagePack = {
+  tag: "af",
+  label: "Afrikaans",
+  messages: /* your text for each key */,
+};
+
+mountMap(element, { languages: [AFRIKAANS], language: "af" });
+```
+
+A host that adds no language gets English. A stored `af` choice in the settings port resolves to English. The reference site no longer shows a Language field. No stored format changed: the settings port still keeps the same `language` value, a tag or `null`, and a tag the host does not offer is ignored.
+
+**Error kinds are rebuilt on one set**
+
+`SearchErrorKind` loses `failed` and `offline`. No answer is now `network`, an unreadable answer is `invalid`, and whether the device is offline is read from `DevicePreferences`. `SearchErrorKind`, `CatalogueFailure`, `LayerErrorKind`, `RoutingErrorKind` and `FeatureQueryErrorKind` are rebuilt on `RequestFailureKind`, so a `switch` over one needs a `default` branch: a later `1.x` may add a kind. `SearchError`, `LayerError`, `RoutingError` and `FeatureQueryError` now extend `ServiceError`; their constructors still take `(kind, message?)`, with an optional third argument `{ status, cause }`. #1615
+
+Before:
+
+```ts
+// a search provider
+throw new SearchError(navigator.onLine ? "failed" : "offline");
+if (!response.ok) throw new SearchError("failed");
+
+// a layer source
+if (!response.ok) throw new LayerError("network");
+
+// reading a kind
+switch (error.kind) {
+  case "offline": return "You are offline.";
+  case "rate-limited": return "Wait a moment.";
+  case "failed": return "Search failed.";
+}
+```
+
+After:
+
+```ts
+// a search provider
+throw new SearchError("network");
+if (!response.ok) {
+  throw new SearchError(failureKindForStatus(response.status), undefined, {
+    status: response.status,
+  });
+}
+
+// a layer source
+if (!response.ok) {
+  throw new LayerError(failureKindForStatus(response.status), undefined, {
+    status: response.status,
+  });
+}
+
+// reading a kind
+switch (error.kind) {
+  case "network": return "Not reachable.";
+  case "unauthorised": return "Access was refused.";
+  case "rate-limited": return "Wait a moment.";
+  case "server": return "The service had a problem.";
+  default: return "Search failed."; // `invalid`, and any kind a later 1.x adds
+}
+```
+
+More that follows from it:
+
+The contract suites now require all five request kinds, so a host adapter's controls must script each one (`willFail`, `failWith`, `failIdentifyWith`). `FakeLayerSource.fail` takes any of them.
+
+A runtime catalogue's loader reports why it failed by rejecting with a `ServiceError`. Any other rejection counts as `network`.
+
+An error a port rejects with that is not its own class, such as the `TypeError` a failed `fetch` throws, counts as `network`. A layer load used to count it as `invalid`.
+
+The reference search providers no longer take an `isOnline` option, and neither does the embed example's.
+
+**Feature ids and the load result**
+
+A provider's `id` is kept exactly as the provider gave it, as long as it is unique in that answer. Every id the SDK makes now starts with `~`: a feature with no usable id becomes `~<position>`, a different feature that repeats an id (inside one answer, or when two answers join across the antimeridian) becomes `~<n>~<id>`, and a provider id that itself starts with `~` gains one more `~`. The `id#n` form is gone. A host that stored or compared ids it read from a load must expect the new forms. #1625
+
+Before:
+
+```ts
+"0"; // a feature with no id, which another feature's own id 0 could equal
+"a#1"; // a different feature that shared the id "a"
+
+const features = await source.load(request);
+```
+
+After:
+
+```ts
+"~0"; // a feature with no id
+"~1~a"; // a different feature that shared the id "a"
+"~~x"; // a provider id "~x", kept stable
+
+import { readLoadResult } from "@mapcairn/core";
+const { features, truncated } = readLoadResult(await source.load(request));
+```
+
+A `LayerSource` of your own needs no change. Only code that calls `load` itself and expects a list must read the result with `readLoadResult`.
+
+**The skeleton takes a tools list**
+
+`ChromeSkeletonOptions` gains `tools?: readonly MapTool[]`, and the three booleans `directions`, `draw` and `commands` are removed. With no `tools` the skeleton now draws no tool, as the element does with no `tools`: zoom and the credits only. It used to draw the search pill, Layers, Settings and Locate me. A page that relied on that default passes the list it gives the element. #1610
+
+Before:
+
+```ts
+chromeSkeletonHtml({ copy, directions: true, draw: false, commands: true });
+chromeSkeletonHtml({ copy }); // search pill, Layers, Settings and Locate me
+```
+
+After:
+
+```ts
+chromeSkeletonHtml({ copy, tools: ["search", "layers", "settings", "locate"] });
+chromeSkeletonHtml({ copy }); // no tool: zoom and the credits only
+```
+
+**Fewer public names, and the map adapter port is beta**
+
+Three exports are removed because nothing read them: `SHEET_SECTIONS`, `FOCUS_TARGETS` and `SURFACE_KINDS`. About 200 other `@mapcairn/core` exports, and `TILE_LAYER_SLOW_MS` in `@mapcairn/adapter-maplibre`, are now tagged `@internal`. They still exist and still work, but they can change or go in any release and are outside the `1.x` promise. The families are the `announce*` and `describe*` message builders, surface state and sheet snapping, layout helpers, map keyboard actions, the drawing reducer, geometry, import and export helpers, and the `SAMPLE_*` layers except `SAMPLE_FEED_LAYER`. A host that used one should write its own copy. The drawing exports a host most plausibly used are `shapesToGeoJson`, `shapesToGeoJsonText`, `shapesToCsv`, `shapesToWkt`, `exportableShapes`, `shapeGeometry`, `distanceMetres`, `destinationPoint`, `circleRing`, `circleArea`, `circleCircumference`, `measureShape` and `validateShape`. #1609
+
+The map adapter port is now `@beta`: `MapAdapter`, `MapAdapterFactory`, the `Map*` types its methods take, `FakeMapAdapter`, `createFakeMapAdapterFactory`, `Services.createMapAdapter`, `runMapAdapterContract`, `planRequestedImage` and `createMapLibreMapAdapter` among them. A host that builds on it should pin the `@mapcairn` packages as far as the minor. `MapProjection`, `MapFeatureHit`, `MapFeatureTap`, `MapEvents` and `MapClickEvent` stay public.
+
+Before:
+
+```ts
+import { shapesToGeoJson, SHEET_SECTIONS } from "@mapcairn/core";
+```
+
+After:
+
+```ts
+import { shapesToGeoJson } from "@mapcairn/core"; // now @internal: unsupported
+const SHEET_SECTIONS = ["basemap", "pin", "settings", "help", "layers", "shapes"];
+```
+
+**One name for each concept on the browser route**
+
+`@mapcairn/sdk/browser` now uses the names `@mapcairn/map` uses. The old names are removed: `MountMapOptions` is `MapCairnOptions`, `MapEvents` is `MapHandleEvents`, `MountServices` is `MapCairnProviders`, and `defineMapElement` is `defineMapCairnElement`. Code that imports an old name, or augments one of the removed interfaces, stops compiling until it uses the new name. Nothing changes at run time. `@mapcairn/map` exports the same names as before. #1611
+
+Before:
+
+```ts
+import { defineMapElement, mountMap, type MountMapOptions } from "@mapcairn/sdk/browser";
+```
+
+After:
+
+```ts
+import { defineMapCairnElement, mountMap, type MapCairnOptions } from "@mapcairn/sdk/browser";
+```
+
+**Message keys removed, changed and added**
+
+A host catalogue that sets a removed key must set the kept key instead. #1607, #1581, #1615
+
+Removed keys:
+
+| Removed key              | Use instead                                        |
+| ------------------------ | -------------------------------------------------- |
+| `panels.export.error`    | `announce.imageFailed`                             |
+| `tools.pin.lookupFailed` | `announce.addressError`                            |
+| `tools.directions.full`  | `announce.stopLimit`                               |
+| `tools.draw.shapesLabel` | `panels.shapes.title`                              |
+| `palette.site.about`     | `host.credits.about`                               |
+| `panels.basemap.title`   | `panels.basemap.groupLabel` (the key was not used) |
+| `settings.title`         | `app.sheetTitle.settings`                          |
+| `error.search.failed`    | `error.search.invalid` takes its words             |
+
+For each of the first six, the English text of the two keys was the same, so the text people see does not change. A host that gave the two keys different text now gets one text.
+
+Changed value: `app.sheetTitle.settings` was "Settings and help" and is now "Settings". A host that translated it as "... and help" should shorten it.
+
+Before:
+
+```ts
+messages: { "panels.export.error": "Kon nie stoor nie" }
+```
+
+After:
+
+```ts
+messages: { "announce.imageFailed": "Kon nie stoor nie" }
+```
+
+New keys for translators (with the English text):
+
+| Key                                    | English                                                  |
+| -------------------------------------- | -------------------------------------------------------- |
+| `error.search.network`                 | Search service not reachable. Check your connection.     |
+| `error.search.unauthorised`            | Access to search was refused.                            |
+| `error.search.server`                  | Search had a problem. Try later.                         |
+| `error.search.invalid`                 | Search failed. Try again.                                |
+| `error.routing.unauthorised`           | Access to the routing service was refused.               |
+| `error.routing.server`                 | Routing service had a problem. Try later.                |
+| `announce.layerUnauthorised`           | {name} could not load: access was refused.               |
+| `announce.layerServerFailed`           | {name} could not load: the provider had a problem.       |
+| `announce.layerRateLimited`            | {name} could not load: too many requests. Wait a moment. |
+| `layers.status.loadFailedUnauthorised` | Could not load: access was refused.                      |
+| `layers.status.loadFailedServer`       | Could not load: the provider had a problem.              |
+| `layers.status.loadFailedRateLimited`  | Could not load: too many requests. Wait a moment.        |
+
+That is twelve new keys. `error.search.invalid` is new as a key but takes the wording `error.search.failed` had.
+
+The privacy text of the reference site also changed (the documentation endpoint, the new domain, and the removal of the browser-assistant tools). A host that copied that text should read `PRIVACY.md` again.
+
 ## 0.5.0 (2026-12-10)
 
 The interface is redesigned: a labelled bar of tools, one Draw tool that also measures, a command palette and a native language select, all in `<mapcairn-map>`. The design system gains colour roles for what the map draws, a dark-theme accent split and a design tokens file. This release has breaking changes, so read "What to change when you upgrade" before you update.
