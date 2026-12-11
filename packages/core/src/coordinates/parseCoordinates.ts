@@ -96,7 +96,7 @@ function entriesFor(
 /**
  * The words the reader knows: the English ones always, plus the hemisphere
  * letters and the whole words a language writes (such as "O" and "oos" for
- * east in Afrikaans). An English word keeps its meaning if a language's word
+ * east in some languages). An English word keeps its meaning if a language's word
  * would clash with it.
  */
 function wordsFor(
@@ -472,7 +472,7 @@ function readPair(text: string, words: Words): LatLng | null {
  *   in either order; a negative sign cannot be combined with a letter.
  *   Pass `hemispheres` (`hemispheresFor(catalogue)`) to read the letters of
  *   the language in use as well, so "26.20410° S, 28.04730° O" reads back in
- *   Afrikaans; N, S, E and W are always read. Pass `words`
+ *   a language that writes O for east; N, S, E and W are always read. Pass `words`
  *   (`coordinateWordsFor(catalogue)`) to read that language's whole words for
  *   north, south, east, west, degree, minute and second too ("26.2041 suid,
  *   28.0473 oos"); the English words are always read

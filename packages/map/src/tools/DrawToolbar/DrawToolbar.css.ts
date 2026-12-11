@@ -164,10 +164,9 @@ export const modesRow = style({
 
 /**
  * The chrome width, in `em` of its text size, from which the four options sit
- * in one row: wide enough for the longest shipped words (Afrikaans: Lyn,
- * Oppervlakte, Sirkel and Punt, with the check mark) and the toolbar's padding
+ * in one row: wide enough for a long word (Oppervlakte, in a translation, say, with the check mark) and the toolbar's padding
  * and the screen inset. `text-size.spec.ts` holds every row to the same number
- * of words in both languages, so a longer label that no longer fits shows there.
+ * of words in English and in the expanded test language, so a longer label that no longer fits shows there.
  */
 const SWITCH_ROW_MIN_WIDTH = "20.5em";
 
