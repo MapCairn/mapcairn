@@ -311,7 +311,8 @@ body {
   margin: 0;
 }
 
-.footer__link-item {
+.footer__link-item,
+.view-as-markdown a {
   display: inline-flex;
   align-items: center;
   min-height: var(--mc-size-min-target);
@@ -339,6 +340,13 @@ body {
   display: flex;
   flex-wrap: wrap;
   margin: 0;
+}
+
+/* The link to a page's Markdown copy, above the page's text. Its link looks like the footer links (they share one rule, above), on a target of the project's minimum size. */
+.view-as-markdown {
+  margin: 0;
+  font-size: var(--mc-type-small-size);
+  line-height: var(--mc-type-small-line-height);
 }
 
 /* Reading text: the product page's reading size, headings from the type scale. */

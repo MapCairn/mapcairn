@@ -19,6 +19,19 @@ That address is a read-only MCP (Model Context Protocol) server for these pages,
 
 It cannot change anything: the server is read-only, has no write tool, needs no account, key or sign-in, and does no tracking. What Cloudflare logs for it is below, and the site's [privacy policy](https://mapcairn.com/privacy) covers the rest.
 
+## Read a page as Markdown
+
+You do not need the server to give an agent a page. Every documentation page has a Markdown copy, which is a static file, and there are four ways to find it:
+
+- **The link.** Each page has a "View as Markdown" link above its text. It opens the page's copy, which is the page's address without its trailing slash and with `.md` on the end: `/tasks/choose-a-basemap/` has its copy at `/tasks/choose-a-basemap.md`.
+- **The head.** Each page's `<head>` has a `<link rel="alternate" type="text/markdown">` that names the same file.
+- **The footer.** The "LLMs" link in the footer of every page opens [`/llms.txt`](https://docs.mapcairn.org/llms.txt), the index of the Markdown copies, which also names the server at `/mcp`.
+- **`robots.txt`.** A comment in it names the index.
+
+```bash
+curl https://docs.mapcairn.org/tasks/choose-a-basemap.md
+```
+
 ## Add it to your agent
 
 Each snippet names the server `mapcairn-docs`; any name works.
@@ -119,4 +132,4 @@ A request for a page of the site, rather than for `/mcp`, runs no code and is no
 
 Each body holds one request. The server sets no rate limit of its own; Cloudflare's [Workers limits](https://developers.cloudflare.com/workers/platform/limits/) apply to it as to any Worker.
 
-The same text is also published as files, with no server involved: see [Machine-readable data](machine-readable-data.md) for `llms.txt`, the Markdown copies and the JSON files.
+The same text is also published as files, with no server involved: see [Machine-readable data](machine-readable-data.md) for `llms.txt`, the Markdown copies and the JSON files. [Read a page as Markdown](#read-a-page-as-markdown) says how to reach them without the server.

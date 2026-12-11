@@ -5,6 +5,7 @@ import config from "./docusaurus.config";
 import { docsMissingFromSidebar, sidebarDocIds } from "./scripts/docChecks";
 import { SDK_VERSION } from "./scripts/sdkVersion";
 import { sidebar } from "./sidebars";
+import { LLMS_FILE, LLMS_LABEL } from "./src/markdownLinks";
 import {
   BASE_URL,
   SHARE_IMAGE_ALT,
@@ -68,6 +69,16 @@ describe("docusaurus.config", () => {
     };
     const items = footer.links.flatMap((group) => group.items);
     expect(items).toContainEqual({ label: "Storybook", href: STORYBOOK_URL });
+  });
+
+  it("links the index of Markdown copies from the footer as a plain link to the file", () => {
+    const footer = config.themeConfig?.footer as {
+      links: { items: { label?: string; html?: string }[] }[];
+    };
+    const items = footer.links.flatMap((group) => group.items);
+    expect(items).toContainEqual({
+      html: `<a class="footer__link-item" href="${BASE_URL}${LLMS_FILE}">${LLMS_LABEL}</a>`,
+    });
   });
 
   it("gives every page the reference site's share image, with its size and alt text", () => {

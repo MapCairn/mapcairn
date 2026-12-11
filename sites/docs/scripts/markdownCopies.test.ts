@@ -247,6 +247,18 @@ describe("the llms files and robots.txt", () => {
     expect(text).not.toMatch(/^Disallow:/m);
     expect(text).toContain("Sitemap: https://example.test/docs/sitemap.xml");
   });
+
+  it("robots.txt names the index of Markdown copies and the MCP server in comments only", () => {
+    const text = robotsTxt(CONTEXT);
+    const comments = text
+      .split("\n")
+      .filter((line) => line.startsWith("#"))
+      .join("\n");
+    expect(comments).toContain("https://example.test/docs/llms.txt");
+    expect(comments).toContain("https://example.test/docs/mcp");
+    const rules = text.split("\n").filter((line) => !line.startsWith("#"));
+    expect(rules.join("\n")).not.toContain("llms.txt");
+  });
 });
 
 /** A page of the given id whose body is `size` characters of one letter. */
