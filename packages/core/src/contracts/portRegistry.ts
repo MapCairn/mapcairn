@@ -42,8 +42,8 @@ import { runUrlStateContract } from "./urlState.contract";
  * missing from this list, so adding a service without updating the list is a
  * type error.
  *
- * The names `selection` and `featureQuery` are stable. The types of those two
- * ports are `@beta` and may change in a minor release.
+ * The name `featureQuery` is stable. The type of that port is `@beta` and
+ * may change in a minor release.
  */
 export const PORT_NAMES = [
   "createMapAdapter",
@@ -73,8 +73,8 @@ export type PortName = (typeof PORT_NAMES)[number];
  * the ui must work without it. The reference host builds a real adapter for
  * each of these except the ones in {@link HOST_SUPPLIED_PORT_NAMES}.
  *
- * The names `selection` and `featureQuery` are stable. The types of those two
- * ports are `@beta` and may change in a minor release.
+ * The name `featureQuery` is stable. The type of that port is `@beta` and
+ * may change in a minor release.
  */
 export const OPTIONAL_PORT_NAMES = [
   "featureQuery",
@@ -89,8 +89,8 @@ export const OPTIONAL_PORT_NAMES = [
  * they hold belongs to the host that supplies them and an inert one would be
  * dead code in production. They still have a fake and a contract suite.
  *
- * The names `selection` and `featureQuery` are stable. The types of those two
- * ports are `@beta` and may change in a minor release.
+ * The name `featureQuery` is stable. The type of that port is `@beta` and
+ * may change in a minor release.
  */
 export const HOST_SUPPLIED_PORT_NAMES = [
   "featureQuery",
@@ -153,7 +153,8 @@ export interface PortContractRunners {
   /** The contract suite for the routing provider. */
   readonly routing: typeof runRoutingProviderContract;
   /**
-   * The contract suite for the feature selection. Beta with `FeatureSelection`.
+   * The contract suite for the feature selection. Beta with the suite (see
+   * `CONTRACT_SELECTION_LIMIT`).
    *
    * @beta
    */
@@ -181,8 +182,8 @@ export type PortRegistry = { readonly [K in PortName]: PortEntry<K> };
  * Maps every port to its fake and its contract suite. The coverage test
  * compares this against the keys of `Services`.
  *
- * The names `selection` and `featureQuery` are stable. The types of those two
- * ports are `@beta` and may change in a minor release.
+ * The name `featureQuery` is stable. The type of that port is `@beta` and
+ * may change in a minor release.
  */
 export const PORT_REGISTRY: PortRegistry = {
   createMapAdapter: {

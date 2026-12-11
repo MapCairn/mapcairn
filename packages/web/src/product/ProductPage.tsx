@@ -6,7 +6,6 @@ import { COPY_CODE_SCRIPT } from "../app/copyCodeScript";
 import { DOCUMENT_SCROLL } from "../app/documentScroll";
 import { MAP_LINK_REDIRECT_SCRIPT } from "../app/mapLinkRedirect";
 import {
-  MASTODON_PROFILE_URL,
   PLAYGROUND_PATH,
   PRODUCT_PATH,
   SOURCE_REPOSITORY_URL,
@@ -438,16 +437,6 @@ function ProductFooter() {
               {STORYBOOK_LINK.text}
             </a>
           </li>
-          <li>
-            <a
-              class={styles.footerLink}
-              href={MASTODON_PROFILE_URL}
-              rel="me"
-              data-testid="footer-mastodon"
-            >
-              Mastodon
-            </a>
-          </li>
         </ul>
         <ul class={styles.footerLinks}>
           <li>
@@ -478,8 +467,7 @@ function ProductFooter() {
  *   site (in production the host adds its cookieless page-view counter, as on
  *   every page). It links the repository's front page from three places (the
  *   header's GitHub, the hero's View on GitHub and the footer's Source code),
- *   a short named set of its pages, the footer's Mastodon profile
- *   (`rel="me"`), the GitHub Sponsors page from the cost answer, the map's credits under the picture, and otherwise only
+ *   a short named set of its pages, the GitHub Sponsors page from the cost answer, the map's credits under the picture, and otherwise only
  *   this site: never an issue, a pull request or a milestone. The playground
  *   is linked from the header, the hero's button and the footer.
  *   Its first element is the inline script that sends an old map link
