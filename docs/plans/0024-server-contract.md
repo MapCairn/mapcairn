@@ -36,8 +36,7 @@ MapCairn is an open map front end for any GIS server, with a contract based on O
 
 **Only when an adopter asks**, one line each and no design yet:
 
-- A conformance CLI that takes a base URL, with a fixture and a fake server.
-- A sixth npm package for it, decided in principle; its name, registration in the release set, first upload and trusted publisher are the maintainer's steps.
+- A conformance check that takes a base URL, as a repository script or a tool a host builds itself, not a package.
 - An OpenAPI document and JSON Schemas for the extensions.
 - A fetching `LayerSource` outside `@mapcairn/core`, taking plan 0023's request options.
 - Identify through items, and cards on vector tile layers.
@@ -70,7 +69,7 @@ The new page, linked from `serving-layers.md` ("Services that speak open standar
 ### Decision: OGC API as the base of the server contract
 
 Status: decided, by the maintainer, 11 December 2026.
-Choice: OGC API, followed exactly where it covers a need, with small, namespaced, optional extensions, so an existing OGC API server works with few or no changes. The client SDK is the product; server code is recipes and a reference sample; npm only; nothing here gates 1.0.0; a sixth npm package only in principle.
+Choice: OGC API, followed exactly where it covers a need, with small, namespaced, optional extensions, so an existing OGC API server works with few or no changes. The client SDK is the product; server code is recipes and a reference sample; npm only, with no new package; nothing here gates 1.0.0.
 Revisit when: an adopter asks for one of the items above.
 
 Open: the rank of the "Server contract" milestone, which is the maintainer's call.
