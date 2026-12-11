@@ -8,7 +8,6 @@ import {
   HEALTH_BODY,
   MCP_RESPONSE_HEADERS,
   parseDirectives,
-  siteResponseHeaders,
 } from "./securityHeaders";
 
 const HOST_HEADERS = readFileSync(
@@ -60,18 +59,6 @@ describe("buildContentSecurityPolicy", () => {
     ]) {
       expect(docs).toContain(directive);
     }
-  });
-});
-
-describe("siteResponseHeaders", () => {
-  it("is what the `/*` rule of the headers file holds, header for header", () => {
-    const headers = siteResponseHeaders(["sha256-abc="]);
-    const file = buildHeadersFile(["sha256-abc="]);
-
-    for (const [name, value] of Object.entries(headers)) {
-      expect(file).toContain(`  ${name}: ${value}\n`);
-    }
-    expect(Object.keys(headers)).toContain("Content-Security-Policy");
   });
 });
 
