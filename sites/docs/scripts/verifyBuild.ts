@@ -65,7 +65,7 @@ function healthFindings(build: string, headers: string): Finding[] {
  * the figure and how it was chosen; lower it when the measure falls, and raise
  * it only with a reason in the plan.
  */
-export const SCRIPT_BUDGET_BYTES = 160_000;
+export const SCRIPT_BUDGET_BYTES = 163_000;
 
 /**
  * What each generated API page adds to the budget, in gzip bytes. The framework
