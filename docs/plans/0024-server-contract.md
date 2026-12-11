@@ -82,7 +82,7 @@ OGC's own project pages, read on 11 December 2026, give these statuses: Common P
 
 1. **Catalogue** (`conf/catalogue`). A collection may carry `mapcairn.layer`, a layer definition whose `source` URLs point at the server's own items, tiles or map endpoints. A plain OGC API server without it still works: the host writes the definitions by hand, as `serving-layers.md` shows. A refresh is revalidated with the `ETag` on `/collections`. A served definition is validated by the client's own `validateLayerDefinition`, so a definition that uses a field from a later SDK minor is skipped by an older client, like any invalid definition in a runtime catalogue ("1 layer could not be shown"). The class therefore says which SDK minor a server writes for, and a server writes for the oldest one it serves.
 2. **Processes** (`conf/processes`). Each process is executed as Processes Part 1 says: `POST /processes/{processId}/execution` with `{"inputs": {...}}`, where the inputs are the port's request fields, run synchronously, with the single output returned raw as the port's result (a `RouteResult` is GeoJSON features already, and `SelectionHit` values are a layer id and a GeoJSON-shaped feature). The `within` process follows the port's limit + 1 rule, so it needs no truncation flag. Each is described in `/processes/{processId}` and the server's OpenAPI document.
-3. **Edits** (`conf/edits`, reserved). A change record lists the features added, changed and removed. Each changed or removed feature carries the version the client last saw, an `ETag` per feature, as Part 4's draft uses for optimistic locking. `mapcairn-apply-edits` applies a record all or nothing and answers with a typed save error: `conflict` (changed since the client read it), `refused` (a rule or a right says no) or `invalid` (with the field at fault), plus plan 0023's kinds. A server with Part 4 and no batch saves one feature at a time. #1507's port shape follows this record.
+3. **Edits** (`conf/edits`, reserved). A change record lists the features added, changed and removed. Each changed or removed feature carries the version the client last saw, an `ETag` per feature, as Part 4's draft uses for optimistic locking. `mapcairn-apply-edits` applies a record all or nothing and answers with a typed save error: `conflict` (changed since the client read it), `refused` (a rule or a right says no) or `invalid` (with the field at fault), plus plan 0023's kinds. The catalogue says per layer, for this person, whether it may be edited, and the server checks that again on every save. The server may write an audit record at the point it applies a record; the contract names that point and asks nothing of the client. A server with Part 4 and no batch saves one feature at a time. #1507's port shape follows this record.
 4. **Credentials and errors.** No MapCairn member: plan 0023's request hook and error family apply.
 
 ### Identify and cards
@@ -146,7 +146,7 @@ Source for a team replacing a commercial .NET GIS kit with a .NET 10 web API and
 **The headline: vector tiles from SQL Server spatial data.** SQL Server stores `geometry` and has spatial indexes, but no vector tile output, so the sample makes the tiles in .NET. The source table has an indexed `geometry` column, ideally stored in EPSG:3857 so that tiles need no reprojection (inverse Web Mercator to CRS84 for items is a formula, not a library). For each tile it asks for the rows whose index meets the tile's box, reads them through NetTopologySuite, clips them, simplifies them for the zoom (or reads per-zoom tables made ahead), encodes Mapbox Vector Tiles and serves them at the Tiles endpoint. A tile cache (memory, then disk) is keyed by collection, data version and tile, and a saved edit empties that collection's entries. Raster tiles through the same Tiles contract, and Maps images for reports, come later from a renderer behind one interface.
 
 - **Where.** `examples/server-dotnet`, under the repository's licence, published nowhere. No root script builds it, as for `examples/blazor`. `.github/dependabot.yml` gains no NuGet entry for it unless the maintainer asks, so it is not scanned by default.
-- **Shape.** ASP.NET Core minimal APIs on .NET 10, one project with folders: `Endpoints` (landing page, conformance, OpenAPI, collections, items, tiles), `Sources` (an `IFeatureSource` that lists collections, queries by box, gets by id and, later, applies a change record; one implementation, for SQL Server) and `Auth` (a hook that turns the ASP.NET Core user into the rights `IFeatureSource` filters by). Models are written by hand.
+- **Shape.** ASP.NET Core minimal APIs on .NET 10, one project with folders: `Endpoints` (landing page, conformance, OpenAPI, collections, items, tiles), `Sources` (an `IFeatureSource` that lists collections, queries by box, gets by id and, later, applies a change record; one implementation, for SQL Server) and `Auth` (a hook that turns the ASP.NET Core user into the rights `IFeatureSource` filters by, applied in one place to the catalogue, tiles, items and edits). Models are written by hand.
 - **Hosting.** Kestrel, and IIS through the ASP.NET Core Module in process, with a `web.config` beside the one in `serving-from-iis.md`. Authentication is the host's (Windows authentication, cookies or bearer tokens). The Blazor page and the API are served from one origin, because a CORS preflight carries no credentials and gets `401` under Windows authentication.
 - **The Blazor wrapper.** A Razor component around `<mapcairn-map>` that passes options and raises events, in `examples/blazor`, building on `blazor.md`.
 
@@ -165,9 +165,31 @@ With reprojection, PostGIS and shapefiles out of the slice, ProjNet, Npgsql and 
 1. Landing page, `/conformance`, `/api` and `/collections` from a configuration file, with `mapcairn.layer` for each collection.
 2. Vector tiles from a SQL Server table through its spatial index, with the tile cache.
 3. Items by box and by id, in CRS84, with `limit`, `numberReturned` and `next`.
-4. The authentication hook and IIS hosting, with `examples/blazor` served from the same origin.
+4. The authentication hook and IIS hosting, with `examples/blazor` served from the same origin, and a simple example rule (such as a role per collection) that filters `/collections` by the person's identity and refuses tiles and items of a hidden collection with the same rule.
+5. The migration path: one collection whose definition points first at the team's existing image service as a WMS-style `tiles` layer, and then at the sample's vector tiles, so a team sees that only the definition's `source` changes. The sample draws no raster tiles itself, so it needs no drawing library.
 
-Edits through the Features write operations, filters, raster tiles and Maps images follow, in that order.
+Edits through the Features write operations, with the per-layer permission and an audit hook, filters, and Maps images follow, in that order.
+
+### Requirements from a team moving off a server-rendered, session-based map
+
+A team replacing a commercial .NET GIS kit described how its map works today. Each point is general to such teams; what MapCairn already has was checked against the code.
+
+1. **Layers are catalogue rows, and the catalogue is per user.** A row names a table or view, its geometry column and type, a style, label fields, a zoom range, opacity, a default filter, a result cap, whether a filter is required before anything loads, whether it may be edited, and the fields or link its popup shows. A definition already carries most of these: `minzoom` and `maxzoom`, an `opacity` control, a fixed `filter`, `maxFeatures`, and a card with templated lines and a `link` field. Filter-required is #62, and an edit flag comes with the edits class. Which pages and layers a person sees depends on the person or the company. So `/collections` and every items, tiles, map and edit request pass the person's identity through plan 0023's request hook, and the contract tells a server to apply one visibility rule everywhere: a layer hidden from the catalogue is refused by its tiles, items and edits too. A system that keeps separate copies of that rule finds that they drift apart.
+2. **Delivery moves from images to tiles, one layer at a time.** Today each layer is one image drawn by the server for each view, and no feature reaches the browser. Both paths stay supported: raster tiles through Maps or Tiles, or a WMS-style `tiles` layer (`serving-layers.md`, "WMS"), as the lift-and-shift path, and vector tiles as the target. A layer moves when its definition's `source` changes from a raster to a vector tile endpoint. The catalogue can serve both kinds at once, so a team moves the layers that gain most from vector tiles first.
+3. **Styling.** These exist: class breaks by field (`steps` and `intervals` rules), labels with a halo, which the engine places without overlap, zoom ranges, opacity, and heatmaps with a weight field, radius and intensity. Pie and bar chart symbols per feature, sized by a weight field, are a gap. Recorded as an additive item after 1.0.0: a custom point symbol provider, either an image or canvas drawn per feature, or icon images the server renders, addressed by a feature property. Until then a recipe serves those layers as raster tiles.
+4. **From session-held map state to stateless calls.** The old server holds the extent, the layers on, and the edit and highlight overlays in a session, and updates the page by partial postbacks. In MapCairn the client holds the view, the layers, the selection and the drawn shapes, and each server tool becomes one stateless call:
+   - radius, polygon and nearest searches become the `within` process (`FeatureQuery`) or items with a filter;
+   - routes and drive-time areas become `RoutingProvider.route` and `reachableArea`;
+   - measuring runs in the browser, in the draw tool;
+   - edits become the edits class.
+
+   A recipe outline, "Migrating from session-held map state", sets this out.
+5. **Writes.** Today a person with the right, on a layer whose edit flag is set, can update the fields of one row or delete it, and drawn shapes are saved as geometry. There is no audit trail. So the edits class carries a per-layer edit permission (the catalogue says whether a layer can be edited for this person, and the server checks it again on every save), optimistic concurrency by `ETag`, and a point in the sample where a server writes its own audit record. The SDK keeps no audit trail.
+6. **Reports.** A separate worker builds PDFs and needs a map image with no interface: data layers over a basemap, chosen by extent and size, with caps on zoom, width and height, and a legend as a separate overlay image. The report engine lays out the page. The Maps route above gives the map image. A legend image from the server is a gap. The SDK derives a legend from a style (`packages/core/src/layers/style.ts`), and the on-map key is #71. Recorded as an additive item: a legend endpoint or image per collection.
+7. **Exports and PDFs stay on the server.** CSV, spreadsheet and shapefile exports and the PDF engine are server recipes, not SDK features. The SDK saves only what a layer has loaded, as GeoJSON or CSV, where its definition allows (`saveFeatures`).
+8. **Search and routing.** Layer search is text search on the server with suggestions as a person types; geocoding is a third-party service. Both sit behind `SearchProvider` and `SuggestionProvider`, which exist. Turn-by-turn routes come from a service, and drive-time areas from a network built ahead of time, behind `RoutingProvider.route` and `reachableArea`, which exist.
+9. **An agent-facing JSON API.** The team's own read-only API for agents has caps (radius, the box round a polygon, limit, offset, rate), warnings, flags for partial results and a stable error body with a correlation id. It confirms two choices: truncation by limit + 1, and one error format, plan 0023's. It is input to the agent tools issue #56.
+10. **Limits are caps per request.** They map to limit + 1, and a cut-short answer says so by its extra feature, or by `next` on items. Warnings are not added: `mapcairn.truncated` was removed, and a warnings member comes back only if a real need shows that limit + 1 cannot carry it.
 
 ### What to say no to
 
@@ -203,9 +225,10 @@ Each step is one pull request with the build green. `split-plan` files one issue
 6. Identify by `{bbox-crs84}`, and cards for vector tiles.
 7. The edits class: #1507's port member, the change record and the save errors, with the suite's edit checks.
 8. Images: the ready signal and headless capture guide (#48), and Maps images.
-9. The .NET recipes in `blazor.md` and the Blazor wrapper in `examples/blazor`.
+9. The .NET recipes in `blazor.md` and the Blazor wrapper in `examples/blazor`; the recipe "Migrating from session-held map state".
 10. Optional: `examples/server-dotnet`, the slice above, with the maintainer's go.
-11. When an adopter asks: the OpenAPI document and JSON Schemas; the route and search processes and their checks.
+11. Additive items after 1.0.0: a custom point symbol provider (chart symbols per feature), and a legend image or endpoint per collection (#71 for the on-map key).
+12. When an adopter asks: the OpenAPI document and JSON Schemas; the route and search processes and their checks.
 
 The pull request for the last step built deletes this plan and folds what still governs into the contract page.
 
@@ -215,7 +238,8 @@ The pull request for the last step built deletes this plan and folds what still 
 - Step 3: `ARCHITECTURE.md` ("Layers and dependency rules" for the subpath, "Ports"), `serving-layers.md` and `packages/sdk/README.md`.
 - Steps 4 and 5: the package README and `docs/guides/repository-reference.md`.
 - Step 6: `layer-definitions.md` and `serving-layers.md`.
-- Steps 9 and 10: `blazor.md`, `serving-from-iis.md` and each example's README.
+- Steps 9 and 10: `blazor.md`, `serving-from-iis.md`, each example's README, and the migration recipe as a guide page linked from the contract page.
+- Step 11: `layer-definitions.md` and `capability-matrix.md` (chart symbols and server legends).
 - `ROADMAP.md`: the "Server contract" milestone under Later, ranked by the maintainer.
 - `PRIVACY.md`: none; the reference site does not change.
 
