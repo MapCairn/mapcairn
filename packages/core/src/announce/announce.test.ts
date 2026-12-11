@@ -133,6 +133,9 @@ describe("search announcements", () => {
     expect(english(announceSearchError("failed"))).toBe(
       "Search failed. Try again.",
     );
+    expect(english(announceSearchError("unauthorised"))).toBe(
+      "Search was refused. Sign in again.",
+    );
   });
 });
 
@@ -434,6 +437,9 @@ describe("layer announcements", () => {
     );
     expect(english(announceLayerError("Earthquakes", "invalid"))).toBe(
       "Earthquakes could not load: the provider sent bad data. Try later.",
+    );
+    expect(english(announceLayerError("Earthquakes", "unauthorised"))).toBe(
+      "Earthquakes could not load: access was refused. Sign in again.",
     );
   });
 

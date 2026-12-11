@@ -288,7 +288,10 @@ export interface QuerySource {
   readonly minzoom?: number;
 }
 
-/** The encodings a vector tile source can declare. */
+/**
+ * The encodings a vector tile source can declare. More may be added in a
+ * minor release, so a reader handles an encoding it does not know.
+ */
 export type VectorTileEncoding = "mvt" | "mlt";
 
 /** Every {@link VectorTileEncoding}, for a check of an untrusted value. */
@@ -319,7 +322,11 @@ export interface VectorTileSource {
   readonly maxzoom: number;
 }
 
-/** The shapes a point marker can take, so colour is never the only signal. */
+/**
+ * The shapes a point marker can take, so colour is never the only signal.
+ * More may be added in a minor release, so a reader handles a shape it does
+ * not know.
+ */
 export type MarkerShape = "circle" | "square" | "triangle" | "diamond";
 
 /** A colour from the data palette, by name (see `PALETTE_SLOTS`). */
@@ -386,10 +393,17 @@ export interface FixedColour {
   readonly label: DefinitionText;
 }
 
-/** How a polygon is hatched, so a fill's meaning never rests on colour alone. */
+/**
+ * How a polygon is hatched, so a fill's meaning never rests on colour alone.
+ * More may be added in a minor release, so a reader handles a pattern it does
+ * not know.
+ */
 export type FillPattern = "solid" | "stripes" | "dots" | "crosshatch";
 
-/** How a line or outline is dashed. */
+/**
+ * How a line or outline is dashed. More may be added in a minor release, so a
+ * reader handles a dash it does not know.
+ */
 export type LineDash = "solid" | "dashed" | "dotted";
 
 /**

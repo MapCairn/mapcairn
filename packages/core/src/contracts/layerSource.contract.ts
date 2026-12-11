@@ -122,7 +122,7 @@ export interface LayerSourceControls {
    */
   respondWithOversizeAnswer(kind: "feed" | "detail"): void;
   /** Makes the next loads fail the way a source fails for that kind. */
-  failWith(kind: "network" | "invalid"): void;
+  failWith(kind: "network" | "invalid" | "unauthorised"): void;
   /** Makes the next loads wait until the returned function is called. */
   hold(): () => void;
   /**
@@ -132,7 +132,7 @@ export interface LayerSourceControls {
    */
   respondToIdentifyWith(points: readonly ContractPoint[]): void;
   /** Makes the next identifies fail the way a source fails for that kind. */
-  failIdentifyWith(kind: "network" | "invalid"): void;
+  failIdentifyWith(kind: "network" | "invalid" | "unauthorised"): void;
   /**
    * Makes the next identifies of {@link CONTRACT_IDENTIFY_LAYER} alone wait
    * until the returned function is called. The other identifiable layer is
@@ -232,6 +232,14 @@ export function runLayerSourceContract(
       const { source, controls } = create();
       controls.failWith("invalid");
       expect((await rejection(source.load(request()))).kind).toBe("invalid");
+    });
+
+    it("rejects with unauthorised when the provider refuses the credentials", async () => {
+      const { source, controls } = create();
+      controls.failWith("unauthorised");
+      expect((await rejection(source.load(request()))).kind).toBe(
+        "unauthorised",
+      );
     });
 
     it("rejects with aborted when the signal has already fired", async () => {
@@ -357,6 +365,13 @@ export function runLayerSourceContract(
         controls.failIdentifyWith("invalid");
         const error = await rejection(source.identify(identify()));
         expect(error.kind).toBe("invalid");
+      });
+
+      it("rejects with unauthorised when the provider refuses the credentials", async () => {
+        const { source, controls } = create();
+        controls.failIdentifyWith("unauthorised");
+        const error = await rejection(source.identify(identify()));
+        expect(error.kind).toBe("unauthorised");
       });
 
       it("rejects with aborted when the signal has already fired", async () => {

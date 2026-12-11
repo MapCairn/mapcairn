@@ -160,12 +160,18 @@ const contractLine = {
 };
 
 /** What a failing `fetch` does for each kind of failure the contract asks for. */
-const failure = (kind: "network" | "invalid"): Reply =>
-  kind === "network"
-    ? async () => {
+const failure = (kind: "network" | "invalid" | "unauthorised"): Reply => {
+  switch (kind) {
+    case "network":
+      return async () => {
         throw new TypeError("Failed to fetch");
-      }
-    : async () => new Response("<html>not json</html>");
+      };
+    case "invalid":
+      return async () => new Response("<html>not json</html>");
+    case "unauthorised":
+      return async () => new Response("sign in", { status: 401 });
+  }
+};
 
 /** The limit the contract subject lowers its source to, so an oversize answer stays small. */
 const CONTRACT_LIMIT_BYTES = 2048;
@@ -333,9 +339,9 @@ describe("FetchLayerSource", () => {
     ]);
   });
 
-  it("treats an error status as a network failure", async () => {
+  it.each([404, 403])("treats a %d as a network failure", async (status) => {
     const net = scriptedFetch();
-    net.replyWith(async () => new Response("gone", { status: 404 }));
+    net.replyWith(async () => new Response("gone", { status }));
     const source = new FetchLayerSource({ fetch: net.fetch });
     await expect(
       source.load({ definition: SAMPLE_FEED_LAYER, controls: {}, now }),
@@ -537,7 +543,7 @@ describe("FetchLayerSource identify", () => {
     });
   });
 
-  it.each([401, 403, 404, 500])(
+  it.each([403, 404, 500])(
     "treats a %i answer as a network failure",
     async (status) => {
       const net = scriptedFetch();
@@ -547,6 +553,14 @@ describe("FetchLayerSource identify", () => {
       ).rejects.toMatchObject({ kind: "network" });
     },
   );
+
+  it("treats a 401 answer as unauthorised", async () => {
+    const net = scriptedFetch();
+    net.replyWith(async () => new Response("no", { status: 401 }));
+    await expect(
+      ask(new FetchLayerSource({ fetch: net.fetch })),
+    ).rejects.toMatchObject({ kind: "unauthorised" });
+  });
 
   it("refuses an identify URL that is not https, without asking", async () => {
     const net = scriptedFetch();

@@ -22,6 +22,14 @@ export function isAbortError(error: unknown): boolean {
   return error instanceof Error && error.name === "AbortError";
 }
 
+/**
+ * The HTTP status a service answers when a request carries no valid
+ * credentials. The adapters read it as the port's `unauthorised` kind. A 403
+ * is left to each adapter's other rules, because a public provider sends it to
+ * a client it has blocked, which signing in would not fix.
+ */
+export const HTTP_UNAUTHORISED = 401;
+
 /** Throws a {@link PortAbortError} when the caller's signal has already fired. */
 export function throwIfAborted(signal: AbortSignal | undefined): void {
   if (signal?.aborted) {

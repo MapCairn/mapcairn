@@ -118,6 +118,8 @@ function scriptedFetch() {
             return Promise.reject(new TypeError("Failed to fetch"));
           case "rate-limited":
             return Promise.resolve(jsonResponse({}, 429));
+          case "unauthorised":
+            return Promise.resolve(jsonResponse({}, 401));
           case "unsupported":
             return Promise.resolve(jsonResponse(errorUnsupportedCosting, 400));
           default:
@@ -721,6 +723,8 @@ describe("ValhallaRoutingProvider errors", () => {
     unknown,
     RoutingErrorKind,
   ])[] = [
+    ["401", 401, {}, "unauthorised"],
+    ["403, which signing in would not fix", 403, {}, "invalid"],
     ["429", 429, {}, "rate-limited"],
     ["503", 503, "busy", "rate-limited"],
     ["504", 504, "", "rate-limited"],

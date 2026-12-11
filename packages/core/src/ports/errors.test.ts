@@ -6,6 +6,7 @@ import {
   type FeatureQueryErrorKind,
   FileOpenError,
   LayerError,
+  type LayerErrorKind,
   LocationError,
   MapEngineError,
   MapImageExportError,
@@ -14,6 +15,7 @@ import {
   RoutingError,
   type RoutingErrorKind,
   SearchError,
+  type SearchErrorKind,
 } from "./errors";
 
 describe("port errors", () => {
@@ -26,12 +28,34 @@ describe("port errors", () => {
     expect(new LayerError("network", "Offline.").message).toBe("Offline.");
   });
 
-  it("carries the search error kind and a default message", () => {
-    const error = new SearchError("rate-limited");
-    expect(error).toBeInstanceOf(Error);
-    expect(error.name).toBe("SearchError");
-    expect(error.kind).toBe("rate-limited");
-    expect(error.message).toContain("rate-limited");
+  it("carries every layer error kind, unauthorised included", () => {
+    const kinds: LayerErrorKind[] = [
+      "network",
+      "invalid",
+      "empty",
+      "aborted",
+      "unauthorised",
+    ];
+    for (const kind of kinds) {
+      expect(new LayerError(kind).kind).toBe(kind);
+      expect(new LayerError(kind).message).toContain(kind);
+    }
+  });
+
+  it("carries every search error kind, unauthorised included", () => {
+    const kinds: SearchErrorKind[] = [
+      "offline",
+      "rate-limited",
+      "failed",
+      "unauthorised",
+    ];
+    for (const kind of kinds) {
+      const error = new SearchError(kind);
+      expect(error).toBeInstanceOf(Error);
+      expect(error.name).toBe("SearchError");
+      expect(error.kind).toBe(kind);
+      expect(error.message).toContain(kind);
+    }
   });
 
   it("carries the location error kind and accepts a custom message", () => {
@@ -49,6 +73,7 @@ describe("port errors", () => {
       "rate-limited",
       "aborted",
       "unsupported",
+      "unauthorised",
     ];
     for (const kind of kinds) {
       const error = new RoutingError(kind);

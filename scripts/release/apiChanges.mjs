@@ -429,19 +429,48 @@ function withoutLayout(lines) {
 
 /**
  * Unions whose added members the public API guide says are not breaking: a
- * catalogue without a new message key falls back to English, and a new layer
+ * catalogue without a new message key falls back to English, a new layer
  * definition kind (a layer, a control, a colour, a vector source layer) is a
- * new way to write a definition that the validator accepts. A host that builds
- * one of these and switches over it exhaustively is the accepted cost;
- * removing a member is still flagged. A union written inline in a member line
- * is not a named union, so a new member there is still flagged.
+ * new way to write a definition that the validator accepts, and an open union
+ * (a failure kind, the layer status, or a vocabulary a host picks from) is one
+ * a host reads with a default branch for a member it does not know. A host
+ * that switches over one of these exhaustively is the accepted cost; removing
+ * a member is still flagged. A union written inline in a member line is not a
+ * named union, so a new member there is still flagged.
  */
-const UNIONS_THAT_MAY_GROW = new Set([
+export const UNIONS_THAT_MAY_GROW = new Set([
   "MessageKey",
   "LayerDefinition",
   "LayerControlDefinition",
   "ShapeColour",
   "VectorSourceLayer",
+  // Failure kinds: why something failed or was refused.
+  "SearchErrorKind",
+  "LocationErrorKind",
+  "LayerErrorKind",
+  "RoutingErrorKind",
+  "FeatureQueryErrorKind",
+  "MapEngineErrorReason",
+  "MapImageExportErrorKind",
+  "FileOpenErrorKind",
+  "MountMapErrorKind",
+  "CatalogueFailure",
+  "DrawIssue",
+  "DrawRefusal",
+  "ShapeImportRefusal",
+  "ShapeImportSkip",
+  "InvalidColourReason",
+  "DefinitionTextProblemKind",
+  "MessageCatalogueProblemKind",
+  // The status a page reads for each layer.
+  "MapLayerStatus",
+  // Vocabularies a host picks from in the element's options or a layer definition.
+  "MapTool",
+  "TravelMode",
+  "MarkerShape",
+  "FillPattern",
+  "LineDash",
+  "VectorTileEncoding",
 ]);
 
 /** The header of a type whose implementers a host may write: an interface or an abstract class. */

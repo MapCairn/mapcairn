@@ -19,6 +19,15 @@ type Script =
 /** A limit small enough that the oversize answer below stays a few hundred bytes. */
 const SMALL_LIMIT = 1024;
 
+/** The status the service answers with for each scripted failure but `offline`. */
+const FAILURE_STATUS: Readonly<
+  Record<Exclude<SearchErrorKind, "offline">, number>
+> = {
+  "rate-limited": 429,
+  unauthorised: 401,
+  failed: 500,
+};
+
 /**
  * A 200 answer whose body streams past `SMALL_LIMIT` with no `Content-Length`,
  * as a server that does not say how large its answer is.
@@ -88,7 +97,7 @@ function scriptedFetch() {
           return Promise.reject(new TypeError("Failed to fetch"));
         }
         return Promise.resolve(
-          jsonResponse({}, current.failure === "rate-limited" ? 429 : 500),
+          jsonResponse({}, FAILURE_STATUS[current.failure]),
         );
       }
       if (current.kind === "oversize") {
@@ -329,6 +338,15 @@ describe("NominatimSearchProvider", () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValue(new Response("<html>", { status: 200 }));
+    const provider = new NominatimSearchProvider({ fetch: fetchMock });
+    const error = await provider.search("x").catch((e: unknown) => e);
+    expect((error as SearchError).kind).toBe("failed");
+  });
+
+  it("reports failed, not unauthorised, for a 403 that signing in would not fix", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response("blocked", { status: 403 }));
     const provider = new NominatimSearchProvider({ fetch: fetchMock });
     const error = await provider.search("x").catch((e: unknown) => e);
     expect((error as SearchError).kind).toBe("failed");

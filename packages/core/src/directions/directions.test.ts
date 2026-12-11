@@ -284,6 +284,9 @@ describe("routing error messages", () => {
     expect(english(routingErrorMessage("unsupported", "area"))).toMatch(
       /another/i,
     );
+    expect(english(routingErrorMessage("unauthorised", "route"))).toBe(
+      "Routing service refused access. Sign in again.",
+    );
   });
 
   it("words a missing result for the route or the area", () => {
@@ -311,6 +314,7 @@ describe("routing error messages", () => {
       "no-route",
       "rate-limited",
       "unsupported",
+      "unauthorised",
     ] as const) {
       expect(
         english(routingErrorMessage(kind, "route")).length,

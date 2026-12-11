@@ -181,8 +181,8 @@ export interface LayerCatalogueSubject {
 
 // @public
 export interface LayerSourceControls {
-    failIdentifyWith(kind: "network" | "invalid"): void;
-    failWith(kind: "network" | "invalid"): void;
+    failIdentifyWith(kind: "network" | "invalid" | "unauthorised"): void;
+    failWith(kind: "network" | "invalid" | "unauthorised"): void;
     hold(): () => void;
     holdIdentify(): () => void;
     respondToIdentifyWith(points: readonly ContractPoint[]): void;

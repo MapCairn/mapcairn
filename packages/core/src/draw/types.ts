@@ -25,7 +25,11 @@ export interface DrawShape {
   readonly done: boolean;
 }
 
-/** Why a shape, or an edit of one, is not allowed. */
+/**
+ * Why a shape, or an edit of one, is not allowed. More may be added in a
+ * minor release, so a reader treats an issue it does not know as a shape
+ * that is not allowed.
+ */
 export type DrawIssue =
   | "too-few-vertices"
   | "self-intersecting"
@@ -35,7 +39,8 @@ export type DrawIssue =
 
 /**
  * Why the reducer refused an action: any {@link DrawIssue}, or `drawing-full`
- * when the drawing already holds `MAX_DRAWING_SHAPES` shapes.
+ * when the drawing already holds `MAX_DRAWING_SHAPES` shapes. More may be
+ * added in a minor release, as for {@link DrawIssue}.
  */
 export type DrawRefusal = DrawIssue | "drawing-full";
 

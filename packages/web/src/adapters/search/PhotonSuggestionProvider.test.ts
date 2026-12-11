@@ -19,6 +19,15 @@ type Script =
 /** A limit small enough that the oversize answer below stays a few hundred bytes. */
 const SMALL_LIMIT = 1024;
 
+/** The status the service answers with for each scripted failure but `offline`. */
+const FAILURE_STATUS: Readonly<
+  Record<Exclude<SearchErrorKind, "offline">, number>
+> = {
+  "rate-limited": 429,
+  unauthorised: 401,
+  failed: 500,
+};
+
 function toPhoton(result: SearchResult) {
   return {
     type: "Feature",
@@ -83,7 +92,7 @@ function scriptedFetch() {
           return Promise.reject(new TypeError("Failed to fetch"));
         }
         return Promise.resolve(
-          jsonResponse({}, current.failure === "rate-limited" ? 429 : 500),
+          jsonResponse({}, FAILURE_STATUS[current.failure]),
         );
       }
       return Promise.resolve(

@@ -24,6 +24,8 @@ const DEFAULT_LIMIT = 6;
 const EXTENT_LENGTH = 4;
 /** The farthest, in degrees, that a place may be from a position to answer a reverse lookup. */
 const NEAREST_RADIUS_DEGREES = 0.05;
+/** The HTTP status of a request that carries no valid credentials. */
+const HTTP_UNAUTHORISED = 401;
 
 /**
  * One place as the example's service sends it, a plain JSON object rather
@@ -167,8 +169,9 @@ function toSearchResults(body: unknown): readonly SearchResult[] {
 /**
  * Requests one path of the service and returns its parsed JSON. Turns every
  * failure into the port's errors: a cancelled signal is a `PortAbortError`, a
- * network failure is `offline` or `failed`, HTTP 429 is `rate-limited`, and
- * any other bad status or an unreadable body is `failed`.
+ * network failure is `offline` or `failed`, HTTP 429 is `rate-limited`, HTTP
+ * 401 is `unauthorised`, and any other bad status or an unreadable body is
+ * `failed`.
  */
 async function getJson(
   options: PlaceProviderOptions,
@@ -193,6 +196,9 @@ async function getJson(
   }
   if (response.status === 429) {
     throw new SearchError("rate-limited");
+  }
+  if (response.status === HTTP_UNAUTHORISED) {
+    throw new SearchError("unauthorised");
   }
   if (!response.ok) {
     throw new SearchError("failed", `Search failed: HTTP ${response.status}.`);

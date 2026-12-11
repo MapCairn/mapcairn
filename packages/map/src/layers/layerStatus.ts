@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { LayerError, type ZoomLimit } from "@mapcairn/core";
+import {
+  LayerError,
+  type LayerErrorKind,
+  type ZoomLimit,
+} from "@mapcairn/core";
+
+/** A failure a layer shows as an error: every kind but `aborted` and `empty`. */
+export type LayerFailure = Exclude<LayerErrorKind, "aborted" | "empty">;
 
 /**
  * Where a layer is: off, on (tiles), loading, loaded, empty, failed, or
@@ -34,7 +41,7 @@ export type LayerStatus =
   | { readonly kind: "empty"; readonly updatedAt: number }
   | {
       readonly kind: "error";
-      readonly error: "network" | "invalid";
+      readonly error: LayerFailure;
       /**
        * Set when the device said it was offline as the request failed, so
        * the layer can word it as that while it still is. Absent otherwise.
@@ -47,8 +54,6 @@ export type LayerStatus =
  * `LayerError` counted as `invalid`. `aborted` and `empty` are not failures
  * the layer shows as an error.
  */
-export function errorKind(
-  error: unknown,
-): "network" | "invalid" | "aborted" | "empty" {
+export function errorKind(error: unknown): LayerErrorKind {
   return error instanceof LayerError ? error.kind : "invalid";
 }

@@ -365,6 +365,7 @@ describe("the private place search element", () => {
   it.each([
     ["offline", "You seem to be offline. Check your connection."],
     ["rate-limited", "Too many searches. Wait a moment."],
+    ["unauthorised", "Search was refused. Sign in again."],
   ] as const)(
     "shows what is announced for a %s failure",
     async (kind, said) => {

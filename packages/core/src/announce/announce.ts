@@ -34,6 +34,7 @@ const SEARCH_ERROR_MESSAGES = {
   offline: message("error.search.offline", {}),
   "rate-limited": message("error.search.rate-limited", {}),
   failed: message("error.search.failed", {}),
+  unauthorised: message("error.search.unauthorised", {}),
 } as const satisfies Readonly<Record<SearchErrorKind, Message>>;
 
 const LOCATION_ERROR_MESSAGES = {
@@ -364,11 +365,16 @@ export function announceLayerOffline(name: MessagePart): Message {
 /** A layer could not load, and what to do next. */
 export function announceLayerError(
   name: MessagePart,
-  kind: "network" | "invalid",
+  kind: "network" | "invalid" | "unauthorised",
 ): Message {
-  return kind === "network"
-    ? message("announce.layerLoadFailed", { name })
-    : message("announce.layerInvalid", { name });
+  switch (kind) {
+    case "network":
+      return message("announce.layerLoadFailed", { name });
+    case "invalid":
+      return message("announce.layerInvalid", { name });
+    case "unauthorised":
+      return message("announce.layerUnauthorised", { name });
+  }
 }
 
 /**

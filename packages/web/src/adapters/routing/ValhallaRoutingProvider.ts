@@ -15,7 +15,7 @@ import {
   type TravelMode,
 } from "@mapcairn/core";
 import { ROUTING_CREDITS } from "../../constants/routingCredits";
-import { defaultFetch, isAbortError } from "../shared/fetch";
+import { defaultFetch, HTTP_UNAUTHORISED, isAbortError } from "../shared/fetch";
 import { RequestSpacer } from "../shared/RequestSpacer";
 import {
   bodyFailureMessage,
@@ -308,6 +308,7 @@ function classifyRefusal(status: number, body: unknown): RoutingError {
  *   Errors follow the port. A fetch that fails other than by abort is
  *   `network`, and an aborted signal is `aborted` at every stage (queued,
  *   during the fetch, or while the body is read). By HTTP status:
+ *   - 401 is `unauthorised`.
  *   - 429, 503 and 504 are `rate-limited`, because they mean the shared
  *     server is limiting or too busy and a later request may work.
  *   - Any other 5xx is `network`, a fault between the visitor and the server
@@ -454,6 +455,12 @@ export class ValhallaRoutingProvider implements RoutingProvider {
     signal: AbortSignal | undefined,
   ): Promise<RoutingError> {
     const { status } = response;
+    if (status === HTTP_UNAUTHORISED) {
+      return new RoutingError(
+        "unauthorised",
+        `The routing service refused the credentials: HTTP ${status}.`,
+      );
+    }
     if (BUSY_STATUSES.has(status)) {
       return new RoutingError(
         "rate-limited",

@@ -146,7 +146,11 @@ export interface LayerSource {
   identify(request: LayerIdentifyRequest): Promise<readonly LayerFeature[]>;
 }
 
-/** Why a catalogue could not be loaded: the request failed, or its payload was not a list. */
+/**
+ * Why a catalogue could not be loaded: the request failed, or its payload was
+ * not a list. More may be added in a minor release, so a reader treats a
+ * failure it does not know as `network`.
+ */
 export type CatalogueFailure = "network" | "invalid";
 
 /**

@@ -10,6 +10,9 @@
  * - `invalid-option`: an option or an argument is not usable.
  * - `layers-unavailable`: the function given as `layers` failed to load them.
  * - `destroyed`: the map was destroyed before it was ready.
+ *
+ * More kinds may be added in a minor release, so a reader treats a kind it
+ * does not know as a map that could not be drawn.
  */
 export type MountMapErrorKind =
   | "server"

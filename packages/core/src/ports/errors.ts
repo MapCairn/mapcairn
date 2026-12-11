@@ -12,12 +12,24 @@ export class PortAbortError extends Error {
   }
 }
 
-/** Why a place search failed. */
-export type SearchErrorKind = "offline" | "rate-limited" | "failed";
+/**
+ * Why a place search failed: the device is `offline`, the service refused
+ * for now (`rate-limited`), it refused the request for want of valid
+ * credentials (`unauthorised`), or anything else (`failed`). A cancelled
+ * search rejects with {@link PortAbortError}, not with a kind.
+ *
+ * More kinds may be added in a minor release, so a reader treats a kind it
+ * does not know as `failed`.
+ */
+export type SearchErrorKind =
+  | "offline"
+  | "rate-limited"
+  | "failed"
+  | "unauthorised";
 
 /** The only error a search provider throws, apart from {@link PortAbortError}. */
 export class SearchError extends Error {
-  /** What went wrong: `offline`, `rate-limited` or `failed`. */
+  /** What went wrong: `offline`, `rate-limited`, `unauthorised` or `failed`. */
   readonly kind: SearchErrorKind;
 
   constructor(kind: SearchErrorKind, message?: string) {
@@ -27,7 +39,12 @@ export class SearchError extends Error {
   }
 }
 
-/** Why finding the user's location failed. */
+/**
+ * Why finding the user's location failed.
+ *
+ * More kinds may be added in a minor release, so a reader treats a kind it
+ * does not know as `unavailable`.
+ */
 export type LocationErrorKind = "denied" | "unavailable" | "timeout";
 
 /** The only error a location provider throws, apart from {@link PortAbortError}. */
@@ -45,14 +62,23 @@ export class LocationError extends Error {
 /**
  * Why a layer could not load: the request failed (`network`), the response
  * could not be decoded (`invalid`), it held no features (`empty`, which only
- * `load` and `loadDetail` use: `identify` resolves to an empty list), or the
- * caller cancelled it (`aborted`, which callers ignore).
+ * `load` and `loadDetail` use: `identify` resolves to an empty list), the
+ * caller cancelled it (`aborted`, which callers ignore), or the provider
+ * refused it for want of valid credentials (`unauthorised`).
+ *
+ * More kinds may be added in a minor release, so a reader treats a kind it
+ * does not know as `invalid`.
  */
-export type LayerErrorKind = "network" | "invalid" | "empty" | "aborted";
+export type LayerErrorKind =
+  | "network"
+  | "invalid"
+  | "empty"
+  | "aborted"
+  | "unauthorised";
 
 /** The only error a layer source rejects with. */
 export class LayerError extends Error {
-  /** What went wrong: `network`, `invalid`, `empty` or `aborted`. */
+  /** What went wrong: `network`, `invalid`, `empty`, `aborted` or `unauthorised`. */
   readonly kind: LayerErrorKind;
 
   constructor(kind: LayerErrorKind, message?: string) {
@@ -66,8 +92,12 @@ export class LayerError extends Error {
  * Why a route or a travel-time area could not be found: the request failed
  * (`network`), it was not valid (`invalid`), no route links the stops
  * (`no-route`), the service refused for now (`rate-limited`), the caller
- * cancelled it (`aborted`, which callers ignore), or the provider does not
- * offer what was asked, such as a travel mode (`unsupported`).
+ * cancelled it (`aborted`, which callers ignore), the provider does not
+ * offer what was asked, such as a travel mode (`unsupported`), or it refused
+ * the request for want of valid credentials (`unauthorised`).
+ *
+ * More kinds may be added in a minor release, so a reader treats a kind it
+ * does not know as `network`.
  */
 export type RoutingErrorKind =
   | "network"
@@ -75,11 +105,12 @@ export type RoutingErrorKind =
   | "no-route"
   | "rate-limited"
   | "aborted"
-  | "unsupported";
+  | "unsupported"
+  | "unauthorised";
 
 /** The only error a routing provider rejects with. */
 export class RoutingError extends Error {
-  /** What went wrong: `network`, `invalid`, `no-route`, `rate-limited`, `unsupported` or `aborted`. */
+  /** What went wrong: `network`, `invalid`, `no-route`, `rate-limited`, `unsupported`, `unauthorised` or `aborted`. */
   readonly kind: RoutingErrorKind;
 
   constructor(kind: RoutingErrorKind, message?: string) {
@@ -95,6 +126,9 @@ export class RoutingError extends Error {
  * the host cannot answer for the layers or the area asked about
  * (`unsupported`), or the caller cancelled it (`aborted`, which callers
  * ignore).
+ *
+ * More kinds may be added in a minor release, so a reader treats a kind it
+ * does not know as `invalid`.
  *
  * Beta with {@link FeatureQuery}.
  *
@@ -129,6 +163,9 @@ export class FeatureQueryError extends Error {
  * (`export-failed`). `interface-load-failed` is not the engine's or the
  * basemap's failure: part of the interface that is fetched apart did not
  * load, so no map is shown. It is not in `0.2.0` or any earlier release.
+ *
+ * More reasons may be added in a minor release, so a reader treats a reason
+ * it does not know as `load-failed`.
  */
 export type MapEngineErrorReason =
   | "webgl-unavailable"
@@ -157,6 +194,9 @@ export class MapEngineError extends Error {
  * the image would be larger than the size limits allow, or the device could
  * not draw it that large (`too-large`), or the tiles the view needs had not
  * finished loading in time (`timed-out`).
+ *
+ * More kinds may be added in a minor release, so a reader treats a kind it
+ * does not know as an image that could not be made.
  */
 export type MapImageExportErrorKind = "invalid" | "too-large" | "timed-out";
 
@@ -182,6 +222,9 @@ export class MapImageExportError extends MapEngineError {
  * cancelled (`cancelled`, which callers ignore), the file was larger than
  * allowed (`too-large`), it could not be read (`unreadable`), or the browser
  * cannot open files (`unsupported`).
+ *
+ * More kinds may be added in a minor release, so a reader treats a kind it
+ * does not know as `unreadable`.
  */
 export type FileOpenErrorKind =
   | "cancelled"

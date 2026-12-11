@@ -182,5 +182,7 @@ export function routingErrorMessage(
       return message("error.routing.invalid", {});
     case "unsupported":
       return message("error.routing.unsupported", {});
+    case "unauthorised":
+      return message("error.routing.unauthorised", {});
   }
 }

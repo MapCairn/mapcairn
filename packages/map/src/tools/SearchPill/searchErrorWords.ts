@@ -15,6 +15,7 @@ export const NO_SEARCH_ERROR_WORDS: SearchErrorWords = {
   offline: "",
   "rate-limited": "",
   failed: "",
+  unauthorised: "",
 };
 
 /**
@@ -29,5 +30,6 @@ export function searchErrorWords(messages: MessageCatalogue): SearchErrorWords {
     offline: words("offline"),
     "rate-limited": words("rate-limited"),
     failed: words("failed"),
+    unauthorised: words("unauthorised"),
   };
 }

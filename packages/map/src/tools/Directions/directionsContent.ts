@@ -151,6 +151,7 @@ export type PanelStatus =
 const RETRYABLE: ReadonlySet<DirectionsFailure> = new Set([
   "network",
   "rate-limited",
+  "unauthorised",
 ]);
 
 /** The rows of the stop list, with every word looked up by key. */

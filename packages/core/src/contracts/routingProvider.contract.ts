@@ -108,6 +108,7 @@ const SCRIPTED_FAILURES: readonly ScriptedRoutingFailure[] = [
   "no-route",
   "rate-limited",
   "unsupported",
+  "unauthorised",
 ];
 
 const NOT_ON_THE_GLOBE: readonly LatLng[] = [

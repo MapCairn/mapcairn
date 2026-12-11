@@ -57,6 +57,7 @@ const ERROR_KINDS: readonly SearchErrorKind[] = [
   "offline",
   "rate-limited",
   "failed",
+  "unauthorised",
 ];
 
 /**

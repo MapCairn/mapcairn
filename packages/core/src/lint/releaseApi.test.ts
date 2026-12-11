@@ -1,12 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   compareApiReports,
   diffReports,
   parseReport,
+  UNIONS_THAT_MAY_GROW,
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
 } from "../../../../scripts/release/apiChanges.mjs";
+
+const ROOT = fileURLToPath(new URL("../../../../", import.meta.url));
+const PACKAGES = join(ROOT, "packages");
+const PUBLIC_API_GUIDE = join(ROOT, "sites/docs/docs/guides/public-api.md");
 
 interface Change {
   kind: string;
@@ -288,6 +296,127 @@ describe("diffReports", () => {
         [declare("LayerDefinitionKind", "A | B | C")],
       );
       expect(change).toMatchObject({ likelyBreaking: true });
+    });
+  });
+
+  describe("open unions", () => {
+    // The unions "How the API grows within 1.x" declares open: a host that
+    // reads one handles a member it does not know in a default branch.
+    const open = [
+      "SearchErrorKind",
+      "LocationErrorKind",
+      "LayerErrorKind",
+      "RoutingErrorKind",
+      "FeatureQueryErrorKind",
+      "MapEngineErrorReason",
+      "MapImageExportErrorKind",
+      "FileOpenErrorKind",
+      "MountMapErrorKind",
+      "CatalogueFailure",
+      "DrawIssue",
+      "DrawRefusal",
+      "ShapeImportRefusal",
+      "ShapeImportSkip",
+      "InvalidColourReason",
+      "DefinitionTextProblemKind",
+      "MessageCatalogueProblemKind",
+      "MapLayerStatus",
+      "MapTool",
+      "TravelMode",
+      "MarkerShape",
+      "FillPattern",
+      "LineDash",
+      "VectorTileEncoding",
+    ];
+    // Unions a host cannot sensibly default, or fills in as the keys of a record.
+    const closed = [
+      "SurfaceKind",
+      "SheetDetent",
+      "ThemeChoice",
+      "ResolvedTheme",
+      "UnitSystem",
+      "DistanceUnit",
+      "DrawKind",
+      "MapProjection",
+      "ThemeColourRole",
+      "FeatureFileFormat",
+    ];
+    const declare = (name: string, members: string) =>
+      `// @public\nexport type ${name} = ${members};`;
+
+    it.each(open)("does not call a new %s member breaking", (name) => {
+      const [change] = changes(
+        [declare(name, '"one" | "two"')],
+        [declare(name, '"one" | "two" | "three"')],
+      );
+      expect(change).toMatchObject({
+        kind: "union-member-added",
+        name,
+        likelyBreaking: false,
+      });
+      expect(change.detail).toContain('"three"');
+      expect(change.detail).toContain("not breaking");
+    });
+
+    it.each(open)("still calls a removed %s member breaking", (name) => {
+      const [change] = changes(
+        [declare(name, '"one" | "two" | "three"')],
+        [declare(name, '"one" | "two"')],
+      );
+      expect(change).toMatchObject({
+        kind: "union-member-removed",
+        name,
+        likelyBreaking: true,
+      });
+    });
+
+    it.each(closed)("still calls a new %s member breaking", (name) => {
+      const [change] = changes(
+        [declare(name, '"one" | "two"')],
+        [declare(name, '"one" | "two" | "three"')],
+      );
+      expect(change).toMatchObject({
+        kind: "union-member-added",
+        name,
+        likelyBreaking: true,
+      });
+    });
+
+    it("exempts exactly the open unions and the kinds that may grow", () => {
+      expect([...UNIONS_THAT_MAY_GROW].sort()).toEqual(
+        [
+          ...open,
+          "MessageKey",
+          "LayerDefinition",
+          "LayerControlDefinition",
+          "ShapeColour",
+          "VectorSourceLayer",
+        ].sort(),
+      );
+    });
+
+    it("names only unions the API reports declare", () => {
+      const reports = readdirSync(PACKAGES)
+        .flatMap((name) => {
+          const folder = join(PACKAGES, name, "api");
+          return existsSync(folder)
+            ? readdirSync(folder).map((file) => join(folder, file))
+            : [];
+        })
+        .map((path) => readFileSync(path, "utf8"))
+        .join("\n");
+      for (const name of UNIONS_THAT_MAY_GROW) {
+        expect(reports, name).toMatch(
+          new RegExp(`^export type ${name} =[^;]*\\|`, "m"),
+        );
+      }
+    });
+
+    it("is the list the public API guide gives", () => {
+      const guide = readFileSync(PUBLIC_API_GUIDE, "utf8");
+      for (const name of UNIONS_THAT_MAY_GROW) {
+        expect(guide, name).toContain(`\`${name}\``);
+      }
     });
   });
 

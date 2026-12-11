@@ -50,6 +50,7 @@ export const SEARCH_ERRORS: Readonly<Record<SearchErrorKind, Scenario>> = {
   offline: failing("offline"),
   "rate-limited": failing("rate-limited"),
   failed: failing("failed"),
+  unauthorised: failing("unauthorised"),
 };
 
 /** The states of the search box. */

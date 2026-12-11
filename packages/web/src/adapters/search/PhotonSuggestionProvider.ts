@@ -9,7 +9,12 @@ import {
   type SuggestionProvider,
   type SuggestOptions,
 } from "@mapcairn/core";
-import { defaultFetch, isAbortError, throwIfAborted } from "../shared/fetch";
+import {
+  defaultFetch,
+  HTTP_UNAUTHORISED,
+  isAbortError,
+  throwIfAborted,
+} from "../shared/fetch";
 import { RequestSpacer } from "../shared/RequestSpacer";
 import { bodyFailureMessage, readJsonWithin } from "../shared/readJson";
 
@@ -316,6 +321,9 @@ export class PhotonSuggestionProvider implements SuggestionProvider {
       }
       if (response.status === 429) {
         throw new SearchError("rate-limited");
+      }
+      if (response.status === HTTP_UNAUTHORISED) {
+        throw new SearchError("unauthorised");
       }
       if (!response.ok) {
         throw new SearchError(

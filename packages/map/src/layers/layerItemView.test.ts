@@ -203,6 +203,10 @@ describe("layerItemView", () => {
       expect(statusOf({ kind: "error", error: "network" })).toMatchObject({
         text: messages.t("layers.status.loadFailedNetwork", {}),
       });
+      expect(statusOf({ kind: "error", error: "unauthorised" })).toMatchObject({
+        text: "Could not load. Sign in again.",
+        tryAgain: "Try again",
+      });
     });
 
     it("says a failure happened offline only while the device is still offline", () => {
