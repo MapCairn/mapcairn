@@ -395,6 +395,22 @@ describe("worker redirects never leave the site's own origins", () => {
       "https://mapcairn.org/evil.example",
     ],
     [
+      "https://mapcairn.com/@evil.example/x",
+      "https://mapcairn.org/@evil.example/x",
+    ],
+    [
+      "https://mapcairn.com/%2f%2fevil.example",
+      "https://mapcairn.org/%2f%2fevil.example",
+    ],
+    [
+      "https://mapcairn.com/a?next=//evil.example",
+      "https://mapcairn.org/a?next=//evil.example",
+    ],
+    [
+      "https://mapcairn.com/a%0d%0aSet-Cookie:x=1",
+      "https://mapcairn.org/a%0d%0aSet-Cookie:x=1",
+    ],
+    [
       "https://mapcairn.org/docs//evil.example",
       "https://docs.mapcairn.org/evil.example",
     ],
