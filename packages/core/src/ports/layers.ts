@@ -33,9 +33,24 @@ export type LayerGeometry =
       readonly coordinates: readonly (readonly (readonly Position[])[])[];
     };
 
-/** One decoded feature: an id, its geometry and the fields its definition maps. */
+/**
+ * One decoded feature: an id, its geometry and the fields its definition maps.
+ *
+ * @remarks Ids are unique inside one load of one layer. An id is the same
+ *   in every load, and in a `FeatureRef` kept across loads, when it is the
+ *   provider's own `id` value (the string of what the definition's `id` field
+ *   reads) and that value is unique in the provider's answers. The ids the SDK
+ *   makes start with `~`, a character that is no provider's own start: a
+ *   feature with no usable id gets `~` and its position in the answer, a
+ *   duplicate kept when two answers are joined across the antimeridian gets
+ *   `~`, a number and `~` before its id, and a provider id that itself starts
+ *   with `~` gains one more `~`. An id the SDK makes is unique for one load but
+ *   not stable from one load to the next. A tap on a drawn feature reports the
+ *   id the feature was loaded with, and an identify answer follows the same
+ *   rules.
+ */
 export interface LayerFeature {
-  /** Unique inside one load of one layer. */
+  /** Unique inside one load of one layer; see the remarks for which ids are stable. */
   readonly id: string;
   /** Where the feature is and what shape it has. */
   readonly geometry: LayerGeometry;
@@ -112,6 +127,36 @@ export interface LayerDetailRequest {
 }
 
 /**
+ * What a source's `load` may resolve to besides the bare list of features: the
+ * features, and whether the provider holds more than it sent.
+ */
+export interface LayerLoadResult {
+  /** The features, as a bare list would give them. */
+  readonly features: readonly LayerFeature[];
+  /**
+   * True when more exist than `features` holds, without the extra feature a
+   * `{limit}` of `maxFeatures + 1` asks for, as when a server cuts its answer
+   * at a limit it sets and says so. A query layer then says it shows only the
+   * first features, as it does when the extra feature came back. Other layers
+   * ignore it.
+   */
+  readonly truncated?: boolean;
+}
+
+/**
+ * Reads what `load` resolved to as one shape: the features, and whether more
+ * exist than were sent. A bare list is not truncated.
+ */
+export function readLoadResult(
+  result: readonly LayerFeature[] | LayerLoadResult,
+): { readonly features: readonly LayerFeature[]; readonly truncated: boolean } {
+  if ("features" in result) {
+    return { features: result.features, truncated: result.truncated === true };
+  }
+  return { features: result, truncated: false };
+}
+
+/**
  * Loads a feed layer's features, on request a feature's detail shapes, and
  * what a tile layer's service says is at a tap. One source serves every
  * definition: it reads the URL, the decoder and the filter from the
@@ -138,8 +183,13 @@ export interface LayerDetailRequest {
  *   `invalid`, so a provider cannot make the page hold an unbounded body.
  */
 export interface LayerSource {
-  /** Loads a feed, query or heatmap layer's features. */
-  load(request: LayerLoadRequest): Promise<readonly LayerFeature[]>;
+  /**
+   * Loads a feed, query or heatmap layer's features: the list itself, or a
+   * {@link LayerLoadResult} when the source can say that more exist.
+   */
+  load(
+    request: LayerLoadRequest,
+  ): Promise<readonly LayerFeature[] | LayerLoadResult>;
   /** Loads the detail shapes of one feature, such as an affected area. */
   loadDetail(request: LayerDetailRequest): Promise<readonly LayerFeature[]>;
   /** Asks a tile layer's service what is at a tapped place. It resolves to an empty list, not an error, when nothing is there. */

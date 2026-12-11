@@ -7,7 +7,10 @@ import type { MapFeatureHit } from "./map";
  * An alias of {@link MapFeatureHit}, so a tap's hits can be selected as they
  * are. Two references are the same feature when both ids are equal. A store
  * keeps exactly those two ids, `layerId` and `featureId`, so a field that
- * `MapFeatureHit` gains later is not kept.
+ * `MapFeatureHit` gains later is not kept. A `featureId` names the same
+ * feature in every load only when it is a provider's own unique id; one that
+ * starts with `~` was made by the SDK (see `LayerFeature`) and holds for one
+ * load only.
  */
 export type FeatureRef = MapFeatureHit;
 

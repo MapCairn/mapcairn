@@ -341,7 +341,8 @@ export interface LayerLoadRequest {
 // @public
 export interface LayerSource {
     identify(request: LayerIdentifyRequest): Promise<readonly LayerFeature[]>;
-    load(request: LayerLoadRequest): Promise<readonly LayerFeature[]>;
+    // Warning: (ae-forgotten-export) The symbol "LayerLoadResult" needs to be exported by the entry point browser.d.ts
+    load(request: LayerLoadRequest): Promise<readonly LayerFeature[] | LayerLoadResult>;
     loadDetail(request: LayerDetailRequest): Promise<readonly LayerFeature[]>;
 }
 

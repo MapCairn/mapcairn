@@ -2146,9 +2146,15 @@ export interface LayerLoadRequest {
 }
 
 // @public
+export interface LayerLoadResult {
+    readonly features: readonly LayerFeature[];
+    readonly truncated?: boolean;
+}
+
+// @public
 export interface LayerSource {
     identify(request: LayerIdentifyRequest): Promise<readonly LayerFeature[]>;
-    load(request: LayerLoadRequest): Promise<readonly LayerFeature[]>;
+    load(request: LayerLoadRequest): Promise<readonly LayerFeature[] | LayerLoadResult>;
     loadDetail(request: LayerDetailRequest): Promise<readonly LayerFeature[]>;
 }
 
@@ -3259,6 +3265,12 @@ export function readDistance(metres: number, units: UnitSystem): MeasurementRead
 
 // @public
 export type ReadingDirection = "ltr" | "rtl";
+
+// @public
+export function readLoadResult(result: readonly LayerFeature[] | LayerLoadResult): {
+    readonly features: readonly LayerFeature[];
+    readonly truncated: boolean;
+};
 
 // @public
 export function readPath(value: unknown, path: string): unknown;
