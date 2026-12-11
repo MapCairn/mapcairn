@@ -1,38 +1,37 @@
 ---
 
-title: Use the documentation from a coding agent
-sidebar_label: From a coding agent
-description: Connect a coding agent to the documentation's read-only MCP server at docs.mapcairn.com/mcp, with its three tools, its limits and what is logged.
+title: Use the docs from your coding agent
+sidebar_label: From your coding agent
+description: Connect a coding agent to the documentation's read-only MCP server at docs.mapcairn.com/mcp, so it can search the guides, read a page and read an API member.
 ---
 
-# Use the documentation from a coding agent
+# Use the docs from your coding agent
 
-The documentation site runs a read-only MCP (Model Context Protocol) server, so a coding agent can search these pages, read one as Markdown and list them, instead of reading every page into its context.
+```text
+https://docs.mapcairn.com/mcp
+```
 
-The server's address is `https://docs.mapcairn.com/mcp`, over the Streamable HTTP transport. It needs no account, key or sign-in.
+That address is a read-only MCP (Model Context Protocol) server for these pages, over the Streamable HTTP transport. Connect your coding agent to it and the agent can:
+
+- search the guides and the API reference;
+- read a page as Markdown;
+- read an API member, such as `/api/core/BASEMAPS/`, by the path a search gives.
+
+It cannot change anything: the server is read-only, has no write tool, needs no account, key or sign-in, and does no tracking. What Cloudflare logs for it is below, and the site's [privacy policy](https://mapcairn.com/privacy) covers the rest.
 
 ## Add it to your agent
 
-In Claude Code:
+Each snippet names the server `mapcairn-docs`; any name works.
+
+**Claude Code**, for the current project:
 
 ```bash
 claude mcp add --transport http mapcairn-docs https://docs.mapcairn.com/mcp
 ```
 
-In VS Code, in `.vscode/mcp.json`:
+Add `--scope user` to have it in every project.
 
-```json
-{
-  "servers": {
-    "mapcairn-docs": {
-      "type": "http",
-      "url": "https://docs.mapcairn.com/mcp"
-    }
-  }
-}
-```
-
-In Cursor, in `.cursor/mcp.json`:
+**Cursor**, in `.cursor/mcp.json` in the project, or `~/.cursor/mcp.json` for every project:
 
 ```json
 {
@@ -44,7 +43,46 @@ In Cursor, in `.cursor/mcp.json`:
 }
 ```
 
-Any other client that speaks Streamable HTTP takes the same address. The server answers the current revision of the protocol, `2026-07-28`, and the earlier revisions from `2024-10-07` to `2025-11-25`.
+**VS Code** (Copilot), in `.mcp.json` at the workspace root, or `~/.copilot/mcp-config.json` for every workspace:
+
+```json
+{
+  "mcpServers": {
+    "mapcairn-docs": {
+      "type": "http",
+      "url": "https://docs.mapcairn.com/mcp"
+    }
+  }
+}
+```
+
+**Codex CLI**:
+
+```bash
+codex mcp add mapcairn-docs --url https://docs.mapcairn.com/mcp
+```
+
+Or by hand, in `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.mapcairn-docs]
+url = "https://docs.mapcairn.com/mcp"
+```
+
+**Any other client**: most read a JSON file of this shape. Keep `"type": "http"`, because some clients (Claude Code among them) read an entry without a `type` as a local command.
+
+```json
+{
+  "mcpServers": {
+    "mapcairn-docs": {
+      "type": "http",
+      "url": "https://docs.mapcairn.com/mcp"
+    }
+  }
+}
+```
+
+The server answers the current revision of the protocol, `2026-07-28`, and the earlier revisions from `2024-10-07` to `2025-11-25`. To check the connection, ask your agent to search the MapCairn docs for "theming".
 
 ## The tools
 

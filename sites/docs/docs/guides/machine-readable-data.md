@@ -11,7 +11,7 @@ The JSON files the site publishes for tools and agents that read these docs, wha
 
 ## The files
 
-Each file is a static file at a fixed address, written when the site is built from the same sources as the pages. Nothing is fetched from a third party and no code runs for a request for one of them, so a file is as current as the last deploy. An agent that would rather search than download can use the site's MCP server instead, described in [Use the documentation from a coding agent](use-the-docs-from-a-coding-agent.md).
+Each file is a static file at a fixed address, written when the site is built from the same sources as the pages. Nothing is fetched from a third party and no code runs for a request for one of them, so a file is as current as the last deploy. An agent that would rather search than download can use the site's MCP server instead, described in [Use the docs from your coding agent](use-the-docs-from-a-coding-agent.md).
 
 | File                 | What it holds                                                           |
 | -------------------- | ----------------------------------------------------------------------- |
