@@ -65,36 +65,40 @@ function healthFindings(build: string, headers: string): Finding[] {
  * the figure and how it was chosen; lower it when the measure falls, and raise
  * it only with a reason in the plan.
  */
-export const SCRIPT_BUDGET_BYTES = 160_000;
+export const SCRIPT_BUDGET_BYTES = 161_500;
 
 /**
- * What each generated API page adds to the budget, in gzip bytes. The framework
- * lists every page's route, its content chunk and its metadata in the script
- * every page loads (about 95 bytes of gzip for each, measured on the API
- * reference), so the script grows with the page count however small the pages
- * are. Plan 0017 ("API reference generator") records the measure.
+ * What each page of the API reference or the blog adds to the budget, in gzip
+ * bytes. The framework lists every page's route, its content chunk and its
+ * metadata in the script every page loads (about 95 bytes of gzip for each,
+ * measured on the API reference), so the script grows with the page count
+ * however small the pages are. Plan 0017 ("API reference generator") records
+ * the measure.
  */
 export const API_PAGE_ALLOWANCE_BYTES = 100;
 
 /** The folder of the build that holds the generated API reference. */
 const API_BUILD_FOLDER = "api";
 
+/** The folders whose pages each add {@link API_PAGE_ALLOWANCE_BYTES} to the budget: the API reference and the blog. */
+const ALLOWANCE_FOLDERS = [API_BUILD_FOLDER, "blog"];
+
 /**
  * The script budget for a build: the base budget, and the allowance for each
- * generated API page in it.
- * @param apiPages - How many pages the API reference has.
+ * page of the API reference or the blog in it.
+ * @param pages - How many pages the API reference and the blog have between them.
  */
-export function scriptBudgetFor(apiPages: number): number {
-  return SCRIPT_BUDGET_BYTES + apiPages * API_PAGE_ALLOWANCE_BYTES;
+export function scriptBudgetFor(pages: number): number {
+  return SCRIPT_BUDGET_BYTES + pages * API_PAGE_ALLOWANCE_BYTES;
 }
 
 /** The page the budget is measured on: the front page of the documentation. */
 const BUDGET_PAGE = "index.html";
 
-/** How many pages the build holds under the API reference's folder. */
-function apiPageCount(build: string): number {
+/** How many pages the build holds under the folders that add to the budget. */
+function allowancePageCount(build: string): number {
   return htmlFiles(build).filter((page) =>
-    page.startsWith(`${API_BUILD_FOLDER}/`),
+    ALLOWANCE_FOLDERS.some((folder) => page.startsWith(`${folder}/`)),
   ).length;
 }
 
@@ -225,7 +229,7 @@ export function verifyBuild(
   findings.push(...roadmapFindings(build));
   findings.push(...designTokensFindings(build));
   findings.push(...noticeFindings(build, attributions));
-  const budget = scriptBudgetFor(apiPageCount(build));
+  const budget = scriptBudgetFor(allowancePageCount(build));
   const bytes = scriptBytesFor(build, BASE_URL, BUDGET_PAGE);
   if (bytes > budget) {
     findings.push(

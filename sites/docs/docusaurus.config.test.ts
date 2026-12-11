@@ -28,14 +28,30 @@ describe("docusaurus.config", () => {
     expect(config.baseUrl).toBe(BASE_URL);
   });
 
-  it("has no blog, and serves the docs from the site's root", () => {
+  it("serves the docs from the site's root and the blog at /blog, with feeds, one shared author and no tag, archive or comment pages of its own", () => {
     const [, options] = (config.presets ?? [])[0] as [
       string,
       Record<string, unknown>,
     ];
-    expect(options.blog).toBe(false);
     expect(options.pages).toBe(false);
     expect((options.docs as { routeBasePath: string }).routeBasePath).toBe("/");
+    const blog = options.blog as Record<string, unknown>;
+    expect(blog.routeBasePath).toBe("blog");
+    expect(blog.authorsMapPath).toBe("authors.yml");
+    expect(blog.feedOptions).toEqual({ type: ["rss", "atom"] });
+    expect(blog.archiveBasePath).toBeNull();
+    expect(blog.showReadingTime).toBe(false);
+    expect(blog.onInlineAuthors).toBe("throw");
+  });
+
+  it("links the blog from the footer", () => {
+    const footer = config.themeConfig?.footer as {
+      links: Array<{ items: Array<{ label?: string; to?: string }> }>;
+    };
+    expect(footer.links[0]?.items).toContainEqual({
+      label: "Blog",
+      to: "/blog/",
+    });
   });
 
   it("says in the footer, on every page, which version of the SDK the pages are checked against", () => {
@@ -71,7 +87,7 @@ describe("docusaurus.config", () => {
   });
 
   it("holds no third-party plugin, theme, script or client module of its own", () => {
-    expect(config.plugins).toHaveLength(3);
+    expect(config.plugins).toHaveLength(4);
     expect(config.themes).toBeUndefined();
     expect(config.scripts).toBeUndefined();
     expect(config.clientModules).toBeUndefined();
