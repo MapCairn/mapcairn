@@ -18,7 +18,7 @@ import {
  * size control, so the page's root font size stands in for the browser
  * setting: every size in the app is in rem and follows it. At 100, 150 and
  * 200 percent, on a small phone, a phone and a tablet, with the draw tool at
- * rest and active, in English and Afrikaans:
+ * rest and active, in English and the expanded sample language:
  *
  * - every end stack button can be brought fully into the stack's visible box
  *   and is then the element under its own centre, and Tab reaches each one
@@ -484,7 +484,7 @@ async function shapeSwitchRows(mapPage: MapPage): Promise<string[][]> {
   return [...rows.values()];
 }
 
-for (const language of [null, "af"] as const) {
+for (const language of [null, "en-XA"] as const) {
   test.describe(`text size, ${language ?? "English"}`, () => {
     test.use({ language });
 

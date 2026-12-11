@@ -98,7 +98,7 @@ describe("the privacy page", () => {
     expect(policyNonce(first)).not.toBe(policyNonce(second));
   });
 
-  it("starts in English, links its entry and styles, and has Afrikaans in a template", async () => {
+  it("starts in English, links its entry and styles, and holds no second language", async () => {
     const html = await (await get("/privacy")).text();
 
     expect(html.startsWith("<!DOCTYPE html>")).toBe(true);
@@ -106,9 +106,7 @@ describe("the privacy page", () => {
     expect(html).toContain("<title>Privacy policy | MapCairn</title>");
     expect(html).toContain(`src="${testAssets.privacy.script}"`);
     expect(html).toContain(`href="${testAssets.privacy.css[0]}"`);
-    expect(html).toContain(
-      '<template data-language="af" data-title="Privaatheidsbeleid | MapCairn">',
-    );
+    expect(html).not.toContain("<template data-language");
     expect(html).toContain("The site sets no cookies.");
   });
 
@@ -256,7 +254,7 @@ describe("the product page", () => {
     expect(consoleError).not.toHaveBeenCalled();
   });
 
-  it("shows the bilingual error page in 500, logged once, when it cannot be drawn", async () => {
+  it("shows the error page in 500, logged once, when it cannot be drawn", async () => {
     const withoutProduct = { ...testAssets, product: undefined };
 
     const response = await get(
@@ -268,7 +266,7 @@ describe("the product page", () => {
 
     expect(response.status).toBe(500);
     expect(html).toContain('data-testid="error-page"');
-    expect(html).toContain('<template data-language="af">');
+    expect(html).not.toContain("<template data-language");
     expect(html).toContain("data-reload");
     expect(consoleError).toHaveBeenCalledExactlyOnceWith(
       expect.stringContaining('page assets of "product"'),
@@ -652,7 +650,7 @@ describe("a path nobody serves", () => {
     expect(html).toContain("Page not found");
     expect(html).toContain('href="/map"');
     expect(html).toContain(`src="${testAssets.error.script}"`);
-    expect(html).toContain('<template data-language="af">');
+    expect(html).not.toContain("<template data-language");
     expect(consoleError).not.toHaveBeenCalled();
   });
 
@@ -701,7 +699,7 @@ describe("a failure the Worker did not expect", () => {
     expect(scriptNonces(html)).toEqual([policyNonce(response)]);
   });
 
-  it("names the Reload button by its words alone, in each language, with a decorative icon", async () => {
+  it("names the Reload button by its words alone, with a decorative icon", async () => {
     const html = await (await get("/boom", {}, appWithFailingRoute())).text();
     const page = parse(html);
     const reload = [
@@ -715,7 +713,7 @@ describe("a failure the Worker did not expect", () => {
       ]),
     ];
 
-    expect(reload).toHaveLength(2);
+    expect(reload).toHaveLength(1);
     for (const button of reload) {
       const icon = button.firstElementChild;
       expect(icon?.tagName.toLowerCase()).toBe("svg");
@@ -723,10 +721,7 @@ describe("a failure the Worker did not expect", () => {
       expect(icon).toHaveAttribute("aria-hidden", "true");
       expect(button.querySelector("title")).toBeNull();
     }
-    expect(reload.map((button) => button.textContent)).toEqual([
-      "Reload",
-      "Herlaai",
-    ]);
+    expect(reload.map((button) => button.textContent)).toEqual(["Reload"]);
   });
 
   it("fails each page request, naming the page, when the build made no assets", async () => {

@@ -1,6 +1,6 @@
 ---
 name: design-ux
-description: "Design how a MapCairn interface change works for people, before and beside the code: task flows for pointer, touch, keyboard and screen reader, every state (loading, slow, empty, partial, failed, offline), what is announced, and the copy as catalogue keys in English and Afrikaans. Use when an issue or plan changes what someone sees or does on the map, or when someone asks for flows, states, error or empty messages, or interaction design. Reviewing interface code against DESIGN.md is review-ui; looking at the screen is visual-check."
+description: "Design how a MapCairn interface change works for people, before and beside the code: task flows for pointer, touch, keyboard and screen reader, every state (loading, slow, empty, partial, failed, offline), what is announced, and the copy as catalogue keys in English. Use when an issue or plan changes what someone sees or does on the map, or when someone asks for flows, states, error or empty messages, or interaction design. Reviewing interface code against DESIGN.md is review-ui; looking at the screen is visual-check."
 ---
 
 # Design the experience
@@ -17,7 +17,7 @@ Example: an issue asks for one announcement when the device goes offline. Walkin
 ## 1. Read
 
 1. `DESIGN.md`: "Principles", "Layout and slots", the "Components and accessibility contracts" row of every component involved, and the `LiveRegion` row.
-2. The current flow in code: the components and hooks, the existing words in `packages/core/src/messages/en-GB.ts` and `packages/core/src/languages/af.ts`, the message builders in `packages/core/src/announce`, and the Playwright specs for the area. Reuse a component, a key or a builder before adding one; search for an unused one too.
+2. The current flow in code: the components and hooks, the existing words in `packages/core/src/messages/en-GB.ts` and the message builders in `packages/core/src/announce`, and the Playwright specs for the area. Reuse a component, a key or a builder before adding one; search for an unused one too.
 3. Walk the current flow in the running app where the change is visible (`visual-check` section 1 says how to start it on a free port, section 4 how to stop it and check the port is free). A read-only reviewer does not start the app: it works from the code and asks the caller to run `visual-check`.
 
 ## 2. Flows
@@ -47,7 +47,7 @@ One table per surface. Write "n/a" with the reason rather than drop a state.
 - Offline when the page opens, going offline mid-task, coming back, online with no route (the browser's signal is a hint), and a connection that drops and returns repeatedly.
 - The server render, where no browser signal exists, and the first render after hydration, which must match it.
 - The optional service absent in a host, so the control is not offered.
-- Reduced motion, both themes, right to left, Afrikaans (longer words), long place names (isolated text), the largest count the code allows.
+- Reduced motion, both themes, right to left, longer words (the expanded pseudo-locale in the browser tests), long place names (isolated text), the largest count the code allows.
 
 For announcements:
 
@@ -59,7 +59,7 @@ Recovery: what is kept after a failure, how the person retries (only when they a
 
 ## 4. Copy
 
-A table: key, English (en-GB), Afrikaans (af), where it shows, placeholders. A new key goes into the `MessageKey` union, `en-GB.ts` and `languages/af.ts` (or `afHost.ts` for a `layer.` or `privacy.` key) in the same pull request; a test fails on an Afrikaans value left as English. Note any Afrikaans you are unsure of in the pull request description, not in the code.
+A table: key, English (en-GB), where it shows, placeholders. A new key goes into the `MessageKey` union and `en-GB.ts` in the same pull request. English is the only language the project supports, so no translation is written.
 
 - British English, sentence case, plain. Say what happened, then what to do: "Could not load. Check your connection." No blame, no jokes, no exclamation marks.
 - Buttons are verbs, and a visible label is contained in the accessible name.

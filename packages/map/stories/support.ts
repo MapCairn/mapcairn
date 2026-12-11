@@ -10,7 +10,6 @@ import {
   FakeDevicePreferences,
   type Services,
 } from "@mapcairn/core";
-import { AFRIKAANS } from "@mapcairn/core/languages/af";
 import { map as mapFrame } from "../e2e/fixture/palette.css";
 import { defineMapCairnElement, type MapCairnMapElement } from "../src";
 import {
@@ -22,15 +21,6 @@ import {
 export const THEMES = [
   { value: "light", title: "Light", icon: "sun" },
   { value: "dark", title: "Dark", icon: "moon" },
-] as const;
-
-/**
- * The languages the toolbar offers: the SDK's own English and the Afrikaans
- * pack it ships (`@mapcairn/core/languages/af`).
- */
-export const LOCALES = [
-  { value: "en-GB", title: "English (en-GB)" },
-  { value: "af", title: "Afrikaans" },
 ] as const;
 
 /**
@@ -62,10 +52,12 @@ export const MOTIONS = [
   { value: "on", title: "Reduced motion" },
 ] as const;
 
+/** The language of every page and map in the workbench: the SDK ships English only. */
+export const PAGE_LANGUAGE = "en-GB";
+
 /** The toolbar's values before anyone picks one. */
 export const DEFAULT_GLOBALS = {
   theme: "light",
-  locale: "en-GB",
   textSize: "100",
   direction: "ltr",
   reducedMotion: "off",
@@ -115,7 +107,6 @@ export const VIEWPORT_OPTIONS = Object.fromEntries(
 /** The toolbar's choices, each one of the values above. */
 export interface WorkbenchGlobals {
   readonly theme: (typeof THEMES)[number]["value"];
-  readonly locale: (typeof LOCALES)[number]["value"];
   readonly textSize: (typeof TEXT_SIZES)[number]["value"];
   readonly direction: (typeof DIRECTIONS)[number]["value"];
   readonly reducedMotion: (typeof MOTIONS)[number]["value"];
@@ -142,7 +133,6 @@ export function resolveGlobals(
 ): WorkbenchGlobals {
   return {
     theme: offered(THEMES, globals.theme, DEFAULT_GLOBALS.theme),
-    locale: offered(LOCALES, globals.locale, DEFAULT_GLOBALS.locale),
     textSize: offered(TEXT_SIZES, globals.textSize, DEFAULT_GLOBALS.textSize),
     direction: offered(
       DIRECTIONS,
@@ -171,7 +161,7 @@ export function applyPageGlobals(
   const root = document.documentElement;
   root.dataset.theme = resolved.theme;
   root.style.colorScheme = resolved.theme;
-  root.lang = resolved.locale;
+  root.lang = PAGE_LANGUAGE;
   root.style.fontSize = `${resolved.textSize}%`;
   root.dir = resolved.direction;
   root.dataset.reducedMotion = resolved.reducedMotion;
@@ -201,13 +191,11 @@ export function applyMapGlobals(
 ): MapCairnMapElement {
   const resolved = resolveGlobals(globals);
   element.setAttribute("theme", resolved.theme);
-  element.setAttribute("language", resolved.locale);
   element.setAttribute("dir", resolved.direction);
   const preferences = element.services?.preferences;
   if (preferences instanceof FakeDevicePreferences) {
     preferences.set({ reducedMotion: resolved.reducedMotion === "on" });
   }
-  Object.assign(element, { languages: [AFRIKAANS] });
   return element;
 }
 

@@ -70,17 +70,8 @@ const firefoxProjects: Project<MapCairnOptions>[] = process.env.CI
 
 // The right-to-left projects run the same subset, with `dir="rtl"` on <html>
 // (see `direction` in e2e/fixtures.ts). The app ships no right-to-left
-// language yet, so they prove the layout mirrors, not any translation.
+// language, so they prove the layout mirrors, not any translation.
 const RTL_SPECS = /(basemap|keyboard|sheet|app-shell|rtl)\.spec\.ts$/;
-
-// The Afrikaans projects run the layout collision test, the accessibility
-// specs, the two-maps spec (the names of two maps' landmarks, composed in
-// the catalogue's language) and the short-landscape bar spec with Afrikaans
-// chosen (see `language` in e2e/fixtures.ts), because
-// translated text is often longer than English. `i18n.spec.ts` sets its own
-// language, so it runs in the default projects.
-const AFRIKAANS_SPECS =
-  /(^|\/)(collision|a11y|two-maps|bar-short-landscape)\.spec\.ts$/;
 
 // The sample-language projects run one spec in each of three sample languages
 // that the test seam offers (see `SAMPLE_LANGUAGES` in e2e/support/language.ts):
@@ -160,7 +151,7 @@ export default defineConfig<MapCairnOptions>({
   },
   // Playwright gives each shard a contiguous run of the project list, cut at
   // equal test counts, but the tests do not cost the same: the layout and
-  // accessibility matrices (the Afrikaans, right-to-left and Pixel 7 projects)
+  // accessibility matrices (the sample-language, right-to-left and Pixel 7 projects)
   // take about 3.6 seconds a test and the rest about 1. The order below, found
   // from per-test times of CI runs on main, puts the costly projects at the
   // ends of different shards so the four shards finish within about 10 percent
@@ -175,16 +166,6 @@ export default defineConfig<MapCairnOptions>({
       use: { ...devices["Desktop Chrome"], launchOptions: { executablePath } },
     },
     mirrored.mobile,
-    {
-      name: "af-mobile-chromium",
-      testMatch: AFRIKAANS_SPECS,
-      grepInvert: /@desktop-viewport/,
-      use: {
-        ...devices["Pixel 7"],
-        language: "af",
-        launchOptions: { executablePath },
-      },
-    },
     mirrored.desktop,
     expanded.desktop,
     {
@@ -215,15 +196,6 @@ export default defineConfig<MapCairnOptions>({
       use: { ...devices["Pixel 7"], launchOptions: { executablePath } },
     },
     arabic.mobile,
-    {
-      name: "af-chromium",
-      testMatch: AFRIKAANS_SPECS,
-      use: {
-        ...devices["Desktop Chrome"],
-        language: "af",
-        launchOptions: { executablePath },
-      },
-    },
     {
       name: "webkit",
       testMatch: WEBKIT_SPECS,

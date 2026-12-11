@@ -60,9 +60,7 @@ const PLACEHOLDER = /^\{\w+\}$/;
 export function accent(text: string): string {
   return text.replace(/[a-z]/gi, (letter) => {
     const accented = ACCENTED[letter.toLowerCase()] ?? letter;
-    return letter === letter.toLowerCase()
-      ? accented
-      : accented.toLocaleUpperCase();
+    return letter === letter.toLowerCase() ? accented : accented.toUpperCase();
   });
 }
 
@@ -175,3 +173,9 @@ export function mirroredPseudoCatalogue(
 ): CatalogueText {
   return pseudoCatalogue(english, mirrorForm);
 }
+
+/** The tag of the pseudo-locale a test offers as a second language. */
+export const PSEUDO_TAG = "en-XA";
+
+/** The expanded pseudo-locale, for a test that needs a catalogue unlike English in every prose value. */
+export const PSEUDO_CATALOGUE: CatalogueText = expandedPseudoCatalogue();

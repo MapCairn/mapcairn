@@ -29,6 +29,25 @@ afterAll(() => {
   rmSync(folder, { recursive: true, force: true, maxRetries: 10 });
 });
 
+/**
+ * A module that exports a language pack with every key the SDK uses, as a
+ * team's own pack would, and so is checked against the English the SDK has,
+ * without the host-only keys.
+ */
+function packFile(): string {
+  const file = join(folder, "pack.mjs");
+  const messages = Object.fromEntries(
+    Object.entries(EN_GB_CATALOGUE).filter(
+      ([key]) => !/^(layer|privacy)\./.test(key),
+    ),
+  );
+  writeFileSync(
+    file,
+    `export const SAMPLE_PACK = ${JSON.stringify({ tag: "af", label: "Sample", messages })};\n`,
+  );
+  return file;
+}
+
 /** Runs the command as npm would from this package, with `args`. */
 function run(...args: string[]) {
   return spawnSync(process.execPath, ["--import", "tsx", script, ...args], {
@@ -70,7 +89,7 @@ describe("the catalogue:check command", () => {
   it(
     "reads a language pack's messages, against the English the SDK ships, relative to where npm ran",
     () => {
-      const { status, stdout } = run("af", "../core/src/languages/af.ts");
+      const { status, stdout } = run("af", packFile());
       expect(status).toBe(0);
       expect(stdout).toMatch(/^af: 0 missing, \d+ the same as English\n/);
       expect(stdout).not.toContain("Missing:");
@@ -81,14 +100,10 @@ describe("the catalogue:check command", () => {
   it(
     "names the module's exports when the one asked for is not there",
     () => {
-      const { status, stderr } = run(
-        "af",
-        "../core/src/languages/af.ts",
-        "FR_CATALOGUE",
-      );
+      const { status, stderr } = run("af", packFile(), "FR_CATALOGUE");
       expect(status).toBe(1);
       expect(stderr).toContain(
-        "has no export named FR_CATALOGUE; its exports are AFRIKAANS.",
+        "has no export named FR_CATALOGUE; its exports are SAMPLE_PACK.",
       );
     },
     TEST_TIMEOUT_MS,

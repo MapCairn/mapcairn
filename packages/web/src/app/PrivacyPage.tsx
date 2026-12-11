@@ -219,14 +219,14 @@ export interface PrivacyPageProps {
  * The site's privacy policy, rendered on the server in every language the host
  * offers: the default one as the page, the others in templates beside it.
  * @remarks Every word comes from the message catalogue (`privacy.*` keys), in
- *   English and Afrikaans. A placeholder in a paragraph stands for a link or a
+ *   English, which the site offers alone. A placeholder in a paragraph stands for a link or a
  *   `<code>` span the page supplies, so the markup stays here and a translator
  *   moves it with the sentence. Reads `THEME_STORAGE_KEY` from
  *   `@mapcairn/core`, which the settings store and the pre-paint theme script
  *   also use, so this copy cannot drift from the key the app really uses. The
  *   English text must stay in step with the root `PRIVACY.md`, which mirrors it
- *   for readers of the repository; that file is English only, and the
- *   Afrikaans page says the same in the visitor's language.
+ *   for readers of the repository; that file is English only, and a
+ *   host that offers another language says the same in it.
  */
 export function PrivacyPage({ messages, alternatives = [] }: PrivacyPageProps) {
   return (

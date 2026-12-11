@@ -44,7 +44,7 @@ async function sizeOf(control: Locator) {
   return box;
 }
 
-for (const language of [null, "af"] as const) {
+for (const language of [null, "en-XA"] as const) {
   test.describe(`${language ?? "English"} at 320x568`, () => {
     test.use({ language });
 

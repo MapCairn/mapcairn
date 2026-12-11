@@ -1,10 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { mountMap } from "./mapcairn/browser.js";
-import { AFRIKAANS } from "./mapcairn/languages-af.js";
 
-// The pack is the umbrella's own file, loaded as a page with no build step loads it.
+// A language the page supplies itself: a tag, a name and the text it changes. A page with no build step needs nothing from the package for it.
+const ACCENTED_ENGLISH = {
+  tag: "en-XA",
+  label: "English (accented)",
+  messages: { "chrome.endStack.zoomIn": "Zööm íñ" },
+};
+
 mountMap(document.getElementById("map"), {
-  languages: [AFRIKAANS],
-  language: "af",
+  languages: [ACCENTED_ENGLISH],
+  language: "en-XA",
 });

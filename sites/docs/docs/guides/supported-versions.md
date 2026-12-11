@@ -32,7 +32,7 @@ The browser tests of the reference site run in these projects:
 - Chromium on desktop, and on a Pixel 7 profile for a phone.
 - WebKit on an iPhone 15 profile, for the specs that cover the map's start-up, the basemap, the keyboard, the sheet and the app shell.
 - Firefox on desktop, for the same specs as WebKit, run locally only: the Linux image that CI uses gives Firefox no WebGL, so no required check runs it.
-- A right-to-left layout and an Afrikaans one, in Chromium.
+- A right-to-left layout, and the test languages (expanded English, mirrored English and a small Arabic sample), in Chromium.
 
 Firefox is not a supported target; its project is there to catch differences between engines. The consumer check draws the README's quickstart in Chromium only, and draws the browser route's example page in Firefox only where Firefox is installed.
 

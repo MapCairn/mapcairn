@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { ErrorPageKind } from "../../app/errorPageCopy";
 import { applyPageLanguage } from "../../host/pageLanguage";
 import { ENGLISH } from "../../i18n/hostLanguages";
-import { AF_CATALOGUE } from "../../testing/afCatalogue";
+import { PSEUDO_CATALOGUE, PSEUDO_TAG } from "../../testing/pseudoLocale";
 import { renderFragment } from "../render";
 import { ErrorPage } from "./ErrorPage";
 
@@ -19,7 +19,11 @@ async function errorPage(kind: ErrorPageKind): Promise<HTMLElement> {
   return container;
 }
 
-const AFRIKAANS = createMessageCatalogue("af", AF_CATALOGUE, EN_GB_CATALOGUE);
+const PSEUDO = createMessageCatalogue(
+  PSEUDO_TAG,
+  PSEUDO_CATALOGUE,
+  EN_GB_CATALOGUE,
+);
 
 describe("the error page's cairn", () => {
   afterEach(() => {
@@ -43,17 +47,13 @@ describe("the error page's cairn", () => {
 
   it("stays above the card when the page switches to another language", async () => {
     document.body.innerHTML = await renderFragment(
-      <ErrorPage
-        kind="not-found"
-        messages={ENGLISH}
-        alternatives={[AFRIKAANS]}
-      />,
+      <ErrorPage kind="not-found" messages={ENGLISH} alternatives={[PSEUDO]} />,
     );
-    applyPageLanguage(document, "af");
+    applyPageLanguage(document, PSEUDO_TAG);
     const cairn = document.querySelector('[data-testid="error-cairn"]');
     expect(cairn).not.toBeNull();
     expect(cairn?.nextElementSibling?.querySelector("h1")).toHaveTextContent(
-      AFRIKAANS.t("app.error.notFound.title", {}),
+      PSEUDO.t("app.error.notFound.title", {}),
     );
     expect(
       document.querySelectorAll('[data-testid="error-cairn"]'),

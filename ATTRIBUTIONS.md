@@ -88,10 +88,6 @@ Routes and travel-time areas come from the public [Valhalla](https://valhalla.gi
 
 The public server is a free service, not part of the open data, and it is used under the [FOSSGIS usage terms](https://fossgis.de/arbeitsgruppen/osm-server/nutzungsbedingungen) (in German). In short, they ask for clear OpenStreetMap attribution and a link to [Fix the map](https://www.openstreetmap.org/fixthemap) (the map credits carry that link, with the service's own credit, while a route or travel-time area is shown), no more than one request a second, a contact address for the site, and no bulk downloading. Commercial use is allowed only when routing is not a substantial part of an online offering, such as a directions sketch on a website, and sites with high traffic are generally not permitted. There is one server and no availability guarantee, and FOSSGIS may change the service or the terms, or withdraw permission, at any time without notice.
 
-## Translations
-
-The interface text is written in British English. The Afrikaans catalogue (the SDK's pack in `packages/core/src/languages/af.ts` and the host's own keys in `packages/web/src/i18n/afHost.ts`) began as a machine-translated draft and was reviewed by the maintainer, a fluent speaker.
-
 ## Software
 
 MapCairn is licensed under [Apache-2.0](LICENSE). Each SDK package (`core`, `map`, `theme`, `adapter-maplibre` and `sdk`) carries its own copy and a `NOTICE` file, and the reference host is in `packages/web`. Dependency licences are recorded in the installed packages' licence files.

@@ -2,10 +2,8 @@
 // Copyright MapCairn contributors
 /**
  * Copies the files of `@mapcairn/sdk/browser` that a page serves into
- * `./mapcairn`: `browser.css`, `browser.js`, every `browser-*.js` beside it
- * and every language pack (`languages-*.js`), which a page loads only when it
- * wants that language. The page loads them from there, so any static server
- * can serve it, and a pack comes from the same version as `browser.js`.
+ * `./mapcairn`: `browser.css`, `browser.js` and every `browser-*.js` beside it.
+ * The page loads them from there, so any static server can serve it.
  *
  *   node copyFiles.mjs
  */
@@ -19,9 +17,7 @@ const from = path.dirname(
 const to = path.join(import.meta.dirname, "mapcairn");
 mkdirSync(to, { recursive: true });
 for (const file of readdirSync(from)) {
-  if (
-    /^browser(?:-[\w-]+)?\.js$|^browser\.css$|^languages-[\w-]+\.js$/.test(file)
-  ) {
+  if (/^browser(?:-[\w-]+)?\.js$|^browser\.css$/.test(file)) {
     cpSync(path.join(from, file), path.join(to, file));
   }
 }

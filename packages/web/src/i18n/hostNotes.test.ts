@@ -2,9 +2,8 @@
 // Copyright MapCairn contributors
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { createMessageCatalogue, EN_GB_CATALOGUE } from "@mapcairn/core";
+import { EN_GB_CATALOGUE } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
-import { AF_CATALOGUE } from "../testing/afCatalogue";
 import { privacyPageDom } from "../testing/privacyPageDom";
 
 const SETTINGS_PRIVACY_NOTE = EN_GB_CATALOGUE["host.notes.privacy"];
@@ -20,14 +19,6 @@ const policy = collapse(
   readFileSync(resolve(__dirname, "../../../../PRIVACY.md"), "utf8"),
 );
 const page = collapse((await privacyPageDom()).textContent ?? "");
-const afPage = collapse(
-  (
-    await privacyPageDom(
-      createMessageCatalogue("af", AF_CATALOGUE, EN_GB_CATALOGUE),
-    )
-  ).textContent ?? "",
-);
-
 /**
  * Facts the in-app notes state that the privacy page and `PRIVACY.md` must
  * state too. The three copies word them differently, so each is a pattern.
@@ -83,15 +74,6 @@ describe("the host's privacy notes", () => {
     expect(SETTINGS_PRIVACY_NOTE).toMatch(
       /Text you type in search goes to Photon \(komoot\) for suggestions; Search sends it to Nominatim/,
     );
-    expect(AF_CATALOGUE["host.notes.privacy"]).toMatch(
-      /Teks wat jy in die soek tik, gaan na Photon \(komoot\) vir voorstelle; Soek stuur dit na Nominatim/,
-    );
-  });
-
-  it("say the search referrer in Afrikaans on the Afrikaans privacy page", () => {
-    expect(afPage).toMatch(
-      /Soektog of 'n adresopsoek[\s\S]{0,160}as die verwyser/,
-    );
   });
 
   it("say what the routing note sends and to whom", () => {
@@ -104,9 +86,6 @@ describe("the host's privacy notes", () => {
   it("say in the search help that typed coordinates are not sent", () => {
     expect(SEARCH_HELP).toMatch(/UTM and MGRS/);
     expect(SEARCH_HELP).toMatch(/read on your device, not sent/);
-    expect(AF_CATALOGUE["panels.help.searchDescription"]).toMatch(
-      /op jou toestel gelees, nie gestuur nie/,
-    );
   });
 
   it.each(SHARED_FACTS)(
@@ -119,29 +98,4 @@ describe("the host's privacy notes", () => {
       expect(policy).toMatch(pattern);
     },
   );
-
-  it("state the same facts in Afrikaans, and so does the Afrikaans privacy page", () => {
-    const privacy = AF_CATALOGUE["host.notes.privacy"];
-    const pinLookup = AF_CATALOGUE["host.notes.pinLookup"];
-    for (const pattern of [
-      /Nominatim/,
-      /Photon[\s\S]*komoot|komoot[\s\S]*Photon/,
-      /koekies/,
-      /11 m/,
-      /koördinate/,
-    ]) {
-      expect(afPage).toMatch(pattern);
-    }
-    expect(privacy).toMatch(/Nominatim/);
-    expect(privacy).toMatch(/Photon[\s\S]*komoot|komoot[\s\S]*Photon/);
-    expect(privacy).toMatch(/koekies/);
-    expect(pinLookup).toMatch(/Nominatim/);
-    expect(pinLookup).toMatch(/11 m/);
-    expect(pinLookup).toMatch(/verwyser/);
-    expect(AF_CATALOGUE["host.notes.routing"]).toMatch(
-      /Valhalla[\s\S]*FOSSGIS/,
-    );
-    expect(AF_CATALOGUE["host.notes.routing"]).toMatch(/IP-adres/);
-    expect(AF_CATALOGUE["host.notes.routing"]).toMatch(/as die verwyser/);
-  });
 });

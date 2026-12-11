@@ -27,12 +27,6 @@ const SUBPATH_ONLY = [ADAPTER] as const;
 const SOURCE_CONDITION = "@mapcairn/source";
 /** The umbrella's own code: a folder of source, built as a bundle, with its stylesheet. */
 const BROWSER_SOURCE_FOLDER = "browser";
-/**
- * The folder of one re-export for each language pack. A pack is at the
- * umbrella's top level (`@mapcairn/sdk/languages/af`), not under `core`, and
- * the build copies it into a file of its own, so a page with no build loads it.
- */
-const LANGUAGES_FOLDER = "languages";
 const BROWSER_SUBPATHS = [
   "./browser",
   "./browser/styles.css",
@@ -62,17 +56,11 @@ function manifestAt(folder: string): Manifest {
 
 /** The subpath the umbrella offers for one entry point of a package. */
 function subpathOf(name: string, key: string): string {
-  if (key.startsWith(`./${LANGUAGES_FOLDER}/`)) {
-    return key;
-  }
   return key === "." ? `./${name}` : `./${name}/${key.slice(2)}`;
 }
 
 /** The file name the umbrella uses for a subpath: `./core/contracts` is `coreContracts`, `./adapter-maplibre` is `adapterMaplibre`. */
 function fileOf(subpath: string): string {
-  if (subpath.startsWith(`./${LANGUAGES_FOLDER}/`)) {
-    return subpath.slice(2);
-  }
   return subpath
     .slice(2)
     .split(/[/-]/)
@@ -153,7 +141,7 @@ function collisionsIn(
  * list of names) and the package it comes from.
  */
 const REEXPORT =
-  /^export\s+(?:type\s+)?(\*|\{[^}]*\})\s+from\s+"@mapcairn\/(core|map|theme|adapter-maplibre)(\/contracts|\/languages\/[\w-]+)?"$/;
+  /^export\s+(?:type\s+)?(\*|\{[^}]*\})\s+from\s+"@mapcairn\/(core|map|theme|adapter-maplibre)(\/contracts)?"$/;
 
 /**
  * The statements of a source text, without comments. The project's own
@@ -196,14 +184,6 @@ function tieBreaks(source: string): Map<string, string> {
 function sourceFiles(): string[] {
   return readdirSync(path.join(REPO, UMBRELLA, "src"))
     .filter((file) => file.endsWith(".ts") && !file.endsWith(".test.ts"))
-    .sort();
-}
-
-/** The umbrella's source files that stand for a language pack, as `languages/af.ts`. */
-function languageFiles(): string[] {
-  return readdirSync(path.join(REPO, UMBRELLA, "src", LANGUAGES_FOLDER))
-    .filter((file) => file.endsWith(".ts"))
-    .map((file) => `${LANGUAGES_FOLDER}/${file}`)
     .sort();
 }
 
@@ -328,13 +308,13 @@ describe("@mapcairn/sdk manifest", () => {
 });
 
 describe("@mapcairn/sdk source", () => {
-  it("holds, beside those files, the browser folder and the languages folder, and nothing else", () => {
+  it("holds, beside those files, the browser folder and nothing else", () => {
     const folders = readdirSync(path.join(REPO, UMBRELLA, "src"), {
       withFileTypes: true,
     })
       .filter((entry) => entry.isDirectory())
       .map((entry) => entry.name);
-    expect(folders.sort()).toEqual([BROWSER_SOURCE_FOLDER, LANGUAGES_FOLDER]);
+    expect(folders.sort()).toEqual([BROWSER_SOURCE_FOLDER]);
   });
 
   it("never imports the browser folder from the root or from a file that re-exports", () => {
@@ -351,11 +331,11 @@ describe("@mapcairn/sdk source", () => {
       "index.ts",
       ...[...mirroredEntryPoints().keys()].map((s) => `${fileOf(s)}.ts`),
     ];
-    expect([...sourceFiles(), ...languageFiles()].sort()).toEqual(files.sort());
+    expect(sourceFiles().sort()).toEqual(files.sort());
   });
 
   it("holds only re-exports of the five packages", () => {
-    for (const file of [...sourceFiles(), ...languageFiles()]) {
+    for (const file of sourceFiles()) {
       expect(codeOfItsOwn(read(`${UMBRELLA}/src/${file}`)), file).toEqual([]);
     }
   });

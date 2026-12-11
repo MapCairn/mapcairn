@@ -380,7 +380,7 @@ test.describe("the shortcut", () => {
 test.describe("the bar keeps every label", () => {
   test.use({ fastCredits: true, reducedMotion: "reduce" });
 
-  for (const language of [null, "af"] as const) {
+  for (const language of [null, "en-XA"] as const) {
     test.describe(language ?? "English", () => {
       test.use({ language });
 
@@ -452,7 +452,7 @@ test.describe("the bar keeps every label", () => {
     expect((box?.height ?? 0) / 568).toBeLessThanOrEqual(0.5);
   });
 
-  for (const language of [null, "af"] as const) {
+  for (const language of [null, "en-XA"] as const) {
     test.describe(`at 390 wide and 100 percent text in ${language ?? "English"}`, () => {
       test.use({ language });
 
@@ -488,7 +488,7 @@ test.describe("the search pill keeps room for its box, and Commands is in the pi
   /** The size every button of the pill keeps at any text size, in pixels. */
   const MIN_TARGET = 44;
 
-  for (const language of [null, "af"] as const) {
+  for (const language of [null, "en-XA"] as const) {
     test.describe(language ?? "English", () => {
       test.use({ language });
 

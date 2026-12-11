@@ -9,7 +9,7 @@ import {
 } from "@mapcairn/core";
 import { describe, expect, it, vi } from "vitest";
 import { PRODUCT_PATH, SOURCE_REPOSITORY_URL } from "../constants/siteConfig";
-import { AF_CATALOGUE } from "../testing/afCatalogue";
+import { PSEUDO_CATALOGUE, PSEUDO_TAG } from "../testing/pseudoLocale";
 import { PRIVACY_HREF } from "./mapElementContent";
 import { siteCommands } from "./siteCommands";
 
@@ -46,16 +46,16 @@ describe("the reference site's commands", () => {
     expect(links.openTab.mock.calls).toEqual([[SOURCE_REPOSITORY_URL]]);
   });
 
-  it("have very short titles, and the source command says it opens GitHub, in English and in Afrikaans", () => {
+  it("have very short titles, and the source command says it opens GitHub, in English and in the pseudo-locale", () => {
     const { list } = commands();
     const english = createMessageCatalogue(
       "en-GB",
       EN_GB_CATALOGUE,
       EN_GB_CATALOGUE,
     );
-    const afrikaans = createMessageCatalogue(
-      "af",
-      AF_CATALOGUE,
+    const pseudo = createMessageCatalogue(
+      PSEUDO_TAG,
+      PSEUDO_CATALOGUE,
       EN_GB_CATALOGUE,
     );
     const titles = (messages: typeof english) =>
@@ -73,19 +73,16 @@ describe("the reference site's commands", () => {
       "About MapCairn",
       "Source code",
     ]);
-    expect(titles(afrikaans)).toEqual([
-      "Privaatheidsbeleid",
-      "Oor MapCairn",
-      "Bronkode",
-    ]);
+    const pseudoTitles = titles(pseudo);
+    expect(pseudoTitles).toHaveLength(3);
+    titles(english).forEach((title, index) => {
+      expect(pseudoTitles[index]).not.toBe(title);
+    });
     expect(details(english)).toEqual([undefined, undefined, "Opens GitHub"]);
-    expect(details(afrikaans)).toEqual([
-      undefined,
-      undefined,
-      "Maak GitHub oop",
-    ]);
+    expect(details(pseudo)?.[2]).not.toBe("Opens GitHub");
+    expect(details(pseudo).slice(0, 2)).toEqual([undefined, undefined]);
     expect(resolveText(english, list[0]?.group.title ?? "")).toBe("About");
-    expect(resolveText(afrikaans, list[0]?.group.title ?? "")).toBe("Oor");
+    expect(resolveText(pseudo, list[0]?.group.title ?? "")).not.toBe("About");
   });
 
   it("are found by the words a person types", () => {

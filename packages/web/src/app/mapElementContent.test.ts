@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import { EN_GB_CATALOGUE, type MessageKey } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
-import { AF_CATALOGUE } from "../testing/afCatalogue";
+import { PSEUDO_CATALOGUE } from "../testing/pseudoLocale";
 import {
   MAP_ABOUT,
   MAP_CREDITS_LINK,
@@ -36,9 +36,9 @@ describe("the texts the host gives the map element", () => {
     }
   });
 
-  it("each have an Afrikaans text of their own", () => {
+  it("each have a text of their own in another language", () => {
     for (const text of givenTexts()) {
-      expect(AF_CATALOGUE[text as MessageKey], text).not.toBe(
+      expect(PSEUDO_CATALOGUE[text as MessageKey], text).not.toBe(
         EN_GB_CATALOGUE[text as MessageKey],
       );
     }

@@ -7,18 +7,15 @@ import {
   type MessageKey,
 } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
-import { SITE_URL } from "../constants/siteConfig";
 import { applyPageLanguage } from "../host/pageLanguage";
-import { AF_CATALOGUE } from "../testing/afCatalogue";
-import {
-  code,
-  heading,
-  link,
-  paragraph,
-  privacyPageDom,
-} from "../testing/privacyPageDom";
+import { heading, privacyPageDom } from "../testing/privacyPageDom";
+import { PSEUDO_CATALOGUE, PSEUDO_TAG } from "../testing/pseudoLocale";
 
-const AFRIKAANS = createMessageCatalogue("af", AF_CATALOGUE, EN_GB_CATALOGUE);
+const PSEUDO = createMessageCatalogue(
+  PSEUDO_TAG,
+  PSEUDO_CATALOGUE,
+  EN_GB_CATALOGUE,
+);
 
 /**
  * The shape of the page apart from its words: each element's name, and the
@@ -62,98 +59,21 @@ describe("PrivacyPage in the active language", () => {
     expect(heading(page, 2, "Biscuits")).not.toBeNull();
   });
 
-  it("says the page in Afrikaans", async () => {
-    const page = await privacyPageDom(AFRIKAANS);
-
-    expect(heading(page, 1, "Privaatheidsbeleid")).not.toBeNull();
-    expect(page.textContent).toMatch(/Laas opgedateer: \d{4}-\d{2}-\d{2}/);
-    expect(heading(page, 2, "Koekies")).not.toBeNull();
-    expect(paragraph(page, /stel geen koekies nie/)).not.toBeNull();
-    expect(page.textContent).not.toMatch(/The site sets no cookies/);
-  });
-
-  it("uses the reviewed terms", async () => {
-    const text = (await privacyPageDom(AFRIKAANS)).textContent ?? "";
-
-    for (const term of [
-      "Webanalise",
-      "onopgevange fout",
-      "verworpe belofte",
-      "wanneer jy op die speld Soek adres op druk",
-      "Wanneer jy 'n laag aanskakel",
-      "as die verwyser",
-      "jsDelivr-CDN",
-    ]) {
-      expect(text, term).toContain(term);
-    }
-    expect(text).not.toMatch(/onopgevangde|verwerpte|verwysingsadres/);
-  });
-
-  it("keeps the links, their targets and the code spans in Afrikaans", async () => {
-    const page = await privacyPageDom(AFRIKAANS);
-
-    const policy = link(page, /Cloudflare se eie privaatheidsbeleid/);
-    expect(policy?.getAttribute("href")).toBe(
-      "https://www.cloudflare.com/privacypolicy/",
-    );
-    expect(policy?.getAttribute("target")).toBe("_blank");
-    expect(policy?.textContent).toMatch(/nuwe oortjie/);
-    expect(link(page, "hello@mapcairn.com")?.getAttribute("href")).toBe(
-      "mailto:hello@mapcairn.com",
-    );
-    expect(link(page, "GitHub")?.getAttribute("href")).toBe(
-      "https://github.com/MapCairn/mapcairn/issues",
-    );
-    expect(link(page, "Terug na die produkbladsy")?.getAttribute("href")).toBe(
-      "/",
-    );
-    expect(link(page, "Terug na die kaart")?.getAttribute("href")).toBe("/map");
-    expect(code(page, "mapcairn:theme")).not.toBeNull();
-    expect(code(page, "mapcairn:tourSeen")).toBeNull();
-  });
-
-  it("has the same headings, paragraphs, links and code spans in both languages", async () => {
+  it("says the page in another language, with the same headings, paragraphs, links and code spans", async () => {
     const english = structure(await privacyPageDom(new FakeMessageCatalogue()));
-    const afrikaans = structure(await privacyPageDom(AFRIKAANS));
+    const page = await privacyPageDom(PSEUDO);
 
-    expect(afrikaans).toEqual(english);
+    expect(page.textContent).not.toMatch(/The site sets no cookies/);
+    expect(heading(page, 1, PSEUDO.t("privacy.title", {}))).not.toBeNull();
+    expect(structure(page)).toEqual(english);
     expect(english.filter((name) => name === "p").length).toBeGreaterThan(10);
-  });
-
-  it("names every provider, host name, number and address in Afrikaans that the English page does", async () => {
-    const text = (await privacyPageDom(AFRIKAANS)).textContent ?? "";
-
-    for (const fact of [
-      "OpenFreeMap",
-      "OpenStreetMap Foundation",
-      "Nominatim",
-      "Photon",
-      "komoot",
-      "WebMCP",
-      "Valhalla",
-      "valhalla1.openstreetmap.de",
-      "FOSSGIS",
-      "hierdie webwerf se adres as die verwyser: net die webwerf se adres",
-      "USGS",
-      "NASA",
-      "Global Imagery Browse Services",
-      "GDACS",
-      "jsDelivr",
-      "Cloudflare Web Analytics",
-      "static.cloudflareinsights.com",
-      "cloudflareinsights.com",
-      "11 m",
-      `${SITE_URL}/`,
-    ]) {
-      expect(text, fact).toContain(fact);
-    }
   });
 });
 
 describe("PrivacyPage in every offered language", () => {
-  /** The page in English with Afrikaans beside it, as the Worker writes it. */
+  /** The page in English with a second language beside it, as the Worker writes it. */
   const both = (): Promise<HTMLElement> =>
-    privacyPageDom(new FakeMessageCatalogue(), [AFRIKAANS]);
+    privacyPageDom(new FakeMessageCatalogue(), [PSEUDO]);
 
   it("writes the other languages into templates, so no second copy of the text is on the page", async () => {
     const page = await both();
@@ -161,11 +81,12 @@ describe("PrivacyPage in every offered language", () => {
 
     const templates = main.querySelectorAll(":scope > template");
     expect(templates).toHaveLength(1);
-    expect(templates[0]?.getAttribute("data-language")).toBe("af");
+    expect(templates[0]?.getAttribute("data-language")).toBe(PSEUDO_TAG);
+    const cookies = PSEUDO.t("privacy.cookies.heading", {});
     expect(main.querySelectorAll("h1")).toHaveLength(1);
-    expect(main.textContent).not.toContain("Koekies");
+    expect(main.textContent).not.toContain(cookies);
     expect((templates[0] as HTMLTemplateElement).content.textContent).toContain(
-      "Koekies",
+      cookies,
     );
   });
 
@@ -173,7 +94,7 @@ describe("PrivacyPage in every offered language", () => {
     const page = await both();
 
     expect(page.querySelector("template")?.getAttribute("data-title")).toBe(
-      "Privaatheidsbeleid | MapCairn",
+      `${PSEUDO.t("privacy.title", {})} | MapCairn`,
     );
   });
 
@@ -189,16 +110,16 @@ describe("PrivacyPage in every offered language", () => {
     );
   });
 
-  it("shows the Afrikaans page, and keeps the one main, when the browser picks the language", async () => {
+  it("shows the other language's page, and keeps the one main, when the browser picks the language", async () => {
     const page = await both();
     document.body.replaceChildren(page);
 
-    applyPageLanguage(document, "af");
+    applyPageLanguage(document, PSEUDO_TAG);
 
-    expect(document.documentElement.lang).toBe("af");
-    expect(document.title).toBe("Privaatheidsbeleid | MapCairn");
+    expect(document.documentElement.lang).toBe(PSEUDO_TAG);
+    expect(document.title).toBe(`${PSEUDO.t("privacy.title", {})} | MapCairn`);
     expect(page.querySelectorAll("main")).toHaveLength(1);
-    expect(heading(page, 1, "Privaatheidsbeleid")).not.toBeNull();
+    expect(heading(page, 1, PSEUDO.t("privacy.title", {}))).not.toBeNull();
     expect(page.textContent).not.toContain("Privacy policy");
     document.body.replaceChildren();
     document.documentElement.removeAttribute("lang");

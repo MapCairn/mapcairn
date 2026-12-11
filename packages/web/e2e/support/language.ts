@@ -5,20 +5,18 @@ import {
   LANGUAGE_STORAGE_KEY,
   type MessageKey,
 } from "@mapcairn/core";
-import { AF_CATALOGUE } from "../../src/testing/afCatalogue";
-import { ARABIC_SAMPLE } from "./arabicSample";
 import {
   type CatalogueText,
   expandedPseudoCatalogue,
   mirroredPseudoCatalogue,
-} from "./pseudoLocale";
+} from "../../src/testing/pseudoLocale";
+import { ARABIC_SAMPLE } from "./arabicSample";
 
-export type { CatalogueText } from "./pseudoLocale";
+export type { CatalogueText } from "../../src/testing/pseudoLocale";
 
-/** The languages the reference site ships, by tag. */
+/** The languages the reference site ships, by tag: English only. */
 export const SHIPPED_CATALOGUES: Readonly<Record<string, CatalogueText>> = {
   "en-GB": EN_GB_CATALOGUE,
-  af: AF_CATALOGUE,
 };
 
 /** A sample language a test offers through the test seam: not shipped, and not a translation. */

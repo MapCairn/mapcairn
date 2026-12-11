@@ -19,13 +19,13 @@ export type HostMessageKey = Extract<
 export type SdkMessageKey = Exclude<MessageKey, HostMessageKey>;
 
 /**
- * One language the SDK ships: data only, with no code, so a bundler keeps just
- * the packs a page imports and a page with no build can load one as a module.
- * It has the same shape as the `languages` entries of `mountMap` and
+ * One language a host or a community package supplies: data only, with no code,
+ * so a page with no build can load it as a module. The SDK ships none but
+ * English. It has the same shape as the `languages` entries of `mountMap` and
  * `<mapcairn-map>`, so a pack is passed to them as it is.
  */
 export interface LanguagePack {
-  /** A BCP 47 language tag, such as `"af"`. */
+  /** A BCP 47 language tag, such as `"fr"`. */
   readonly tag: string;
   /** The language's name in that language, which the language switcher shows. */
   readonly label: string;

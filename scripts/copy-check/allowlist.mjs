@@ -56,7 +56,6 @@ export const COPY_ALLOWLIST = [
   },
   {
     file: "packages/web/src/product/ProductPage.tsx",
-    reason:
-      "Developer-facing product page, English only; Afrikaans later is one small pull request.",
+    reason: "Developer-facing product page, English only.",
   },
 ];

@@ -84,18 +84,12 @@ describe("createServices", () => {
     expect(basemaps?.defaultId).toBe("bright");
   });
 
-  it("speaks English first and offers Afrikaans, loaded only when chosen", async () => {
+  it("speaks English first and offers English only, so no language choice shows", () => {
     const services = createServices();
     expect(services.messages.language).toBe("en-GB");
     expect(services.languages?.languages.map(({ tag }) => tag)).toEqual([
       "en-GB",
-      "af",
     ]);
-    const pending = services.languages?.load("af");
-    expect(pending).toBeInstanceOf(Promise);
-    const afrikaans = await pending;
-    expect(afrikaans?.language).toBe("af");
-    expect(afrikaans?.t("app.sheetTitle.settings", {})).toBe("Instellings");
   });
 
   it("builds the browser file opener, which shows nothing until it is asked", () => {

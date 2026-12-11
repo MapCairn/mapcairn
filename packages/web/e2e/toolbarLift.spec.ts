@@ -222,7 +222,7 @@ const VIEWPORTS = [
 const SETTINGS = [
   { language: "en", motion: "reduce" },
   { language: "en", motion: "no-preference" },
-  { language: "af", motion: "reduce" },
+  { language: "en-XA", motion: "reduce" },
 ] as const;
 
 for (const { language, motion } of SETTINGS) {
@@ -230,7 +230,7 @@ for (const { language, motion } of SETTINGS) {
     test.use({
       reducedMotion: motion,
       fastCredits: true,
-      language: language === "af" ? "af" : null,
+      language: language === "en-XA" ? "en-XA" : null,
     });
 
     for (const { name, width, height, grows } of VIEWPORTS) {

@@ -209,10 +209,10 @@ test.describe("what the toolbar says", () => {
   });
 });
 
-test.describe("with Afrikaans chosen", () => {
-  test.use({ language: "af" });
+test.describe("with the expanded sample language chosen", () => {
+  test.use({ language: "en-XA" });
 
-  test("shows the short labels of a selected line's and circle's buttons in Afrikaans", async ({
+  test("shows the short labels of a selected line's and circle's buttons in the sample language", async ({
     mapPage,
     messages,
   }) => {

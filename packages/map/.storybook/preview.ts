@@ -8,7 +8,6 @@ import {
   applyPageGlobals,
   DEFAULT_GLOBALS,
   DIRECTIONS,
-  LOCALES,
   MOTIONS,
   TEXT_SIZES,
   THEMES,
@@ -28,10 +27,6 @@ const preview: Preview = {
     theme: {
       description: "Colour theme of the page and the map",
       toolbar: { title: "Theme", icon: "circlehollow", items: [...THEMES] },
-    },
-    locale: {
-      description: "Language of the map element's text",
-      toolbar: { title: "Language", icon: "globe", items: [...LOCALES] },
     },
     textSize: {
       description:
