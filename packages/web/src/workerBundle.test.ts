@@ -15,7 +15,7 @@ const bundleRoot = workerBundleRoot(webRoot) ?? "";
  * say "maplibre". Raise it on purpose, with a reason, when the server code
  * grows.
  *
- * Measured over every file in the bundle: 657,722 bytes, in one script and one
+ * Measured over every file in the bundle: 656,961 bytes, in one script and one
  * stylesheet (the Worker is built as a single module). The Worker renders every
  * page itself with Hono and its JSX renderer, so the bundle holds no UI runtime
  * and no router, and the ceiling sits a little above what the pages and their
