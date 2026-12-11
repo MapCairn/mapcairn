@@ -112,7 +112,7 @@ describe("readmeLinkFindings", () => {
   it("reports a documentation-site link that no page of the site holds", () => {
     const found = findings({
       "packages/core/README.md":
-        "[The guide](https://docs.mapcairn.com/guides/removed-guide/) says how.",
+        "[The guide](https://docs.mapcairn.org/guides/removed-guide/) says how.",
     });
     expect(found[0]?.reason).toMatch(/no page at \/guides\/removed-guide\//);
   });
@@ -120,7 +120,7 @@ describe("readmeLinkFindings", () => {
   it("checks a documentation-site link's anchor against the page's headings", () => {
     const found = findings({
       "packages/core/README.md":
-        "[Extending](https://docs.mapcairn.com/guides/extending/#gone) the SDK.",
+        "[Extending](https://docs.mapcairn.org/guides/extending/#gone) the SDK.",
       "sites/docs/docs/guides/extending.md": "# Extending\n\n## Add a layer\n",
     });
     expect(found[0]?.reason).toMatch(/#gone matches no heading/);
@@ -142,8 +142,8 @@ describe("readmeLinkFindings", () => {
         "[Releases](https://github.com/MapCairn/mapcairn/releases)",
         "[npm](https://www.npmjs.com/package/@mapcairn/core)",
         "[Version](https://img.shields.io/npm/v/@mapcairn/core)",
-        "[Write to us](mailto:hello@mapcairn.com)",
-        "[The app](https://mapcairn.com/map)",
+        "[Write to us](mailto:hello@mapcairn.org)",
+        "[The app](https://mapcairn.org/map)",
       ].join("\n"),
     });
     expect(found).toEqual([]);
@@ -159,9 +159,9 @@ describe("readmeLinkFindings", () => {
         `[Licence](${REPOSITORY}/blob/main/packages/core/LICENSE)`,
         `[Design](${REPOSITORY}/blob/main/DESIGN.md#the-tokens)`,
         `[Package](${REPOSITORY}/tree/main/packages/core)`,
-        `[Extending](https://docs.mapcairn.com/guides/extending/#add-a-layer)`,
-        "[Get started](https://docs.mapcairn.com/get-started/)",
-        "[Home](https://docs.mapcairn.com/)",
+        `[Extending](https://docs.mapcairn.org/guides/extending/#add-a-layer)`,
+        "[Get started](https://docs.mapcairn.org/get-started/)",
+        "[Home](https://docs.mapcairn.org/)",
         "[Back](#set-up)",
       ].join("\n"),
       "packages/core/LICENSE": "licence text",
