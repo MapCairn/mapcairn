@@ -38,7 +38,6 @@ import { productMarkdown } from "./productMarkdown";
 
 const REPO = "https://github.com/MapCairn/mapcairn";
 const SPONSORS = "https://github.com/sponsors/MapCairn";
-const MASTODON = "https://en.osm.town/@mapcairn";
 const NPM_PACKAGE = "https://www.npmjs.com/package/@mapcairn/sdk";
 
 /** The licence guide's path on the documentation site, which the footer and the licence answer link. */
@@ -685,7 +684,6 @@ describe("the product page stands on its own", () => {
       "Security",
       "Discussions",
       "Storybook",
-      "Mastodon",
       "Try the playground",
       "Privacy policy",
     ]);
@@ -715,16 +713,7 @@ describe("the product page stands on its own", () => {
     }
   });
 
-  it("links the footer's Mastodon entry to the project profile with rel=me so the profile can verify the site", () => {
-    renderPage();
-    const link = within(screen.getByRole("contentinfo")).getByRole("link", {
-      name: "Mastodon",
-    });
-    expect(link).toHaveAttribute("href", "https://en.osm.town/@mapcairn");
-    expect(link).toHaveAttribute("rel", "me");
-  });
-
-  it("links only to the repository's front page, the named set of its pages (with the walkthrough and the example app), the Mastodon profile, the map's credits or this site: no other file, folder, section or contributing page", () => {
+  it("links only to the repository's front page, the named set of its pages (with the walkthrough and the example app), the map's credits or this site: no other file, folder, section or contributing page", () => {
     renderPage();
     const named = new Set<string>([
       ...FOOTER_REPOSITORY_PAGES.map(([, href]) => href),
@@ -747,7 +736,6 @@ describe("the product page stands on its own", () => {
       expect(
         href === REPO ||
           named.has(href) ||
-          href === MASTODON ||
           href === SPONSORS ||
           creditHrefs.has(href) ||
           /^[/#]/.test(href),
