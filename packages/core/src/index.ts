@@ -17,6 +17,7 @@ export * from "./layout";
 export * from "./messages";
 export * from "./ports";
 export * from "./scale";
+export * from "./selection";
 export * from "./sheet";
 export * from "./spatial/boundsAroundPoint";
 export * from "./spatial/boundsOfPaths";

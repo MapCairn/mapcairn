@@ -91,11 +91,8 @@ export interface Services {
    * The set of features the person has selected, kept wherever the host
    * likes. Optional: a host that supplies none offers no selection, and the
    * ui must not require it. The reference host's `createServices()` builds
-   * none, so the host that wants selection supplies a store.
-   *
-   * Beta with {@link FeatureSelection}.
-   *
-   * @beta
+   * none, so the host that wants selection supplies a store, such as one
+   * from `createMemoryFeatureSelection`.
    */
   readonly selection?: FeatureSelection;
   /**
