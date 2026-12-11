@@ -2,33 +2,28 @@
 // Copyright MapCairn contributors
 
 /**
- * One stone of the cairn: its outline polygon. The geometry is the master in
- * `docs/brand/logo-mark.svg`, bottom stone first.
+ * One stone of the cairn: the outline polygon, with an optional offset. The
+ * geometry is the master in `docs/brand/logo-mark.svg`, bottom stone first.
  */
 export interface Stone {
   readonly points: string;
+  readonly offset?: string;
 }
 
 /**
- * The cairn's stones, bottom first, in the master's coordinates: a calm
- * taper, with the thin third stone overhanging the one under it. The brand
+ * The cairn's stones, bottom first, in the master's coordinates. The brand
  * mark, the product page's art and its link preview image all draw them.
  */
 export const STONES: readonly Stone[] = [
+  { points: "80,430 96,384 150,368 330,376 410,372 436,420 410,452 110,456" },
+  { points: "206,350 192,306 230,274 322,258 378,274 396,316 380,352" },
   {
-    points:
-      "41,428 62,381 135,358 253,349 353,352 437,366 471,408 445,452 295,466 91,460",
+    points: "166,238 152,208 184,182 290,176 318,200 310,238",
+    offset: "translate(20 14)",
   },
   {
-    points:
-      "172,343 161,281 185,231 238,205 298,196 353,210 382,255 377,310 332,337 256,346",
-  },
-  {
-    points:
-      "122,190 135,160 196,140 295,131 366,140 395,163 379,193 288,207 177,207",
-  },
-  {
-    points: "219,137 224,90 253,54 298,46 330,72 332,113 301,134 251,143",
+    points: "240,150 232,122 262,104 312,110 330,136 316,156",
+    offset: "translate(-8 22)",
   },
 ];
 
@@ -38,5 +33,8 @@ export const MARK_HALO_WIDTH = 30;
 /** The width of each stone's own stroke, which rounds its corners. */
 export const MARK_STONE_WIDTH = 16;
 
-/** The view box that holds the stones and their halo, and no more. */
-export const MARK_VIEW_BOX = "26 31 460 450";
+/** The master's vertical shift, which centres the stones in its 512 px square. */
+export const MARK_SHIFT_Y = -35;
+
+/** The view box that holds the stones, shifted, and their halo, and no more. */
+export const MARK_VIEW_BOX = "65 76 386 360";

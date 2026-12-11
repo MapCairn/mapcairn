@@ -1,18 +1,18 @@
 # Brand mark
 
-The mark is a cairn: a stack of rough stones, each resting on the one below. It marks the way, which is what the project is for. Four stones stand in a calm taper, and the thin third stone overhangs the thick one under it. The Storybook workbench page Brand, Logo, shows every file here at 16, 32, 64 and 256 px on light, dark and busy surfaces; Brand, Logo directions (history), keeps the directions that were explored before this one was chosen, from `exploration/`.
+The mark is a cairn: a stack of rough stones, each resting on the one below. It marks the way, which is what the project is for. Four uneven stones stand in a stack, the widest at the foot and the smallest on top, each set a little off the axis of the one below. The Storybook workbench page Brand, Logo, shows every file here at 16, 32, 64 and 256 px on light, dark and busy surfaces; Brand, Logo directions (history), keeps the directions explored for the mark, from `exploration/`: Direction A, a redrawn four-stone taper, is one of them, and the cairn in use was kept.
 
 ## Files
 
-| File                                                            | What it is                                                                                                                        |
-| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `logo-mark.svg`                                                 | The master: four stones, no tile, following the system colour scheme. Its polygons are the stones the code draws.                 |
-| `logo-mark-light.svg`, `logo-mark-dark.svg`                     | The master with its colours fixed, for a page whose colour an image cannot read, such as the README, where a `picture` picks one. |
-| `logo-mark-small.svg`                                           | The small cut for 16 and 32 px: three heavier stones and a wider halo, so the joints stay open.                                   |
-| `logo-lockup-light.svg`, `logo-lockup-dark.svg`                 | The primary lockup: the mark beside the name.                                                                                     |
-| `logo-lockup-stacked-light.svg`, `logo-lockup-stacked-dark.svg` | The stacked lockup: the mark above the name, for a square space.                                                                  |
-| `logo-mark-one-colour.svg`, `logo-lockup-one-colour.svg`        | The mark and the primary lockup in one colour, for print, embossing or a single-ink use. Recolour the fill to any one colour.     |
-| `logo-mark-reversed.svg`, `logo-lockup-reversed.svg`            | The mark and the primary lockup in white, for the brand blue, a dark background or a photograph.                                  |
+| File                                                            | What it is                                                                                                                          |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `logo-mark.svg`                                                 | The master: four stones, no tile, following the system colour scheme. Its polygons and their offsets are the stones the code draws. |
+| `logo-mark-light.svg`, `logo-mark-dark.svg`                     | The master with its colours fixed, for a page whose colour an image cannot read, such as the README, where a `picture` picks one.   |
+| `logo-mark-small.svg`                                           | The small cut for 16 and 32 px: the bottom three stones, heavier, with a wider halo, so the joints stay open.                       |
+| `logo-lockup-light.svg`, `logo-lockup-dark.svg`                 | The primary lockup: the mark beside the name.                                                                                       |
+| `logo-lockup-stacked-light.svg`, `logo-lockup-stacked-dark.svg` | The stacked lockup: the mark above the name, for a square space.                                                                    |
+| `logo-mark-one-colour.svg`, `logo-lockup-one-colour.svg`        | The mark and the primary lockup in one colour, for print, embossing or a single-ink use. Recolour the fill to any one colour.       |
+| `logo-mark-reversed.svg`, `logo-lockup-reversed.svg`            | The mark and the primary lockup in white, for the brand blue, a dark background or a photograph.                                    |
 
 ## How the files are drawn
 

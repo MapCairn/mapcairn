@@ -12,13 +12,13 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** The decided logo: the mark, its small cut and the lockups, on every surface. */
+/** The logo: the mark, its small cut and the lockups, on every surface. */
 export const Logo: Story = {
   name: "Logo",
   render: decidedPage,
 };
 
-/** The three logo directions explored before the decision, kept as history. */
+/** The three logo directions explored for the mark, kept as history. */
 export const LogoDirections: Story = {
   name: "Logo directions (history)",
   render: logoPage,

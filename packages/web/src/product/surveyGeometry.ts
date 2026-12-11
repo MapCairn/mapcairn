@@ -98,12 +98,15 @@ function boxOf(points: readonly Point[]): Box {
 
 /** The brand's stones' points, in the master's coordinates. */
 function stonePoints(): Point[] {
-  return STONES.flatMap(({ points }) =>
-    points.split(" ").map((pair) => {
-      const [x = 0, y = 0] = pair.split(",").map(Number);
-      return { x, y };
-    }),
-  );
+  return STONES.flatMap(({ points, offset }) => {
+    const [dx, dy] = (offset?.match(/-?\d+(?:\.\d+)?/g) ?? ["0", "0"]).map(
+      Number,
+    );
+    return points.split(" ").map((pair) => {
+      const [x, y] = pair.split(",").map(Number);
+      return { x: (x ?? 0) + (dx ?? 0), y: (y ?? 0) + (dy ?? 0) };
+    });
+  });
 }
 
 /** The master's stones' extent: their foot is the middle of the lowest edge. */
