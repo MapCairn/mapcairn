@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { Locator, Page } from "@playwright/test";
-import { DOCS_URL } from "../src/constants/siteConfig";
+import { DOCS_URL, STORYBOOK_URL } from "../src/constants/siteConfig";
 import { expect, test } from "./fixtures";
 import { EXCERPT, PRODUCT_HEADLINE, ProductPage } from "./pages/ProductPage";
 import {
@@ -329,6 +329,9 @@ test.describe("the product page", () => {
     const licence = product.footer.getByRole("link", { name: "Licence guide" });
     await expect(licence).toHaveAttribute("href", `${DOCS_URL}guides/licence/`);
     expect((await licence.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+    const storybook = product.footer.getByRole("link", { name: "Storybook" });
+    await expect(storybook).toHaveAttribute("href", STORYBOOK_URL);
+    expect((await storybook.boundingBox())?.height).toBeGreaterThanOrEqual(44);
   });
 
   for (const viewport of VIEWPORTS) {
