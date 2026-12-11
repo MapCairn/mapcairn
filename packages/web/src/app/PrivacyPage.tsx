@@ -32,7 +32,7 @@ const KEY_PREFIX = "mapcairn:";
 
 /** The two hosts the analytics script and its reports use. */
 /** The documentation site's hostname, shown as text. */
-const DOCS_HOST = "docs.mapcairn.com";
+const DOCS_HOST = "docs.mapcairn.org";
 
 /** The key the documentation site's own framework keeps the theme under. */
 const DOCS_THEME_KEY = "theme";

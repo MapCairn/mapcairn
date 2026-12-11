@@ -21,7 +21,7 @@ Your browser's `localStorage` keeps your settings: your light or dark theme
 show, whether the map is flat or a globe, your chosen
 basemap, and where the map was last left. The other keys
 start with `mapcairn:`. These stay on your device and are
-never sent to a server. The documentation site at `docs.mapcairn.com` keeps its own light or dark
+never sent to a server. The documentation site at `docs.mapcairn.org` keeps its own light or dark
 choice under `theme`, the key its framework uses, in its own storage. It does
 not read the choice you made here, and like the others it stays on your device.
 
@@ -31,7 +31,7 @@ This site uses Cloudflare Web Analytics for aggregate page-view counts. It is
 cookieless, does not fingerprint visitors, does not track you across sites and stores
 no personal data. Requests are made to
 `static.cloudflareinsights.com` and `cloudflareinsights.com`. The documentation site
-and the Storybook workbench at `storybook.mapcairn.com` use the same cookieless
+and the Storybook workbench at `storybook.mapcairn.org` use the same cookieless
 analytics.
 
 ## Error reporting
