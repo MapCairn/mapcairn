@@ -450,6 +450,7 @@ describe("the sheet's title", () => {
     expect(sheetTitleOf("settings", messages, undefined)).toBe(
       messages.t("app.sheetTitle.settings", {}),
     );
+    expect(messages.t("app.sheetTitle.settings", {})).toBe("Settings");
     expect(sheetTitleOf("directions", messages, "Town")).toBe(
       `${messages.t("app.sheetTitle.directions", {})} (Town)`,
     );

@@ -230,7 +230,7 @@ test.describe("command palette dialog", () => {
 
     await expect(palette.dialog).toBeHidden();
     await expect(
-      page.getByRole("heading", { name: "Settings and help", level: 2 }),
+      page.getByRole("heading", { name: "Settings", level: 2 }),
     ).toBeVisible();
   });
 

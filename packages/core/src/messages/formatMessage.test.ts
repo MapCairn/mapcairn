@@ -39,12 +39,15 @@ describe("formatMessage", () => {
     const catalogue = new FakeMessageCatalogue({
       language: "ar",
       overrides: {
-        "settings.title":
+        "app.sheetTitle.settings":
           "zero{zero} one{one} two{two} few{few} many{many} other{other}",
       },
     });
     expect(
-      formatMessage(catalogue, message("settings.title", { count: 2 })),
+      formatMessage(
+        catalogue,
+        message("app.sheetTitle.settings", { count: 2 }),
+      ),
     ).toBe("two");
   });
 

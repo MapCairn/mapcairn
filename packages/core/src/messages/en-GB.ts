@@ -14,7 +14,6 @@ import type { MessageKey } from "../ports/messages";
  * Other catalogues may use category-keyed forms or a single plain value.
  */
 export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
-  "settings.title": "Settings",
   "settings.theme.label": "Theme",
   "settings.theme.system": "System",
   "settings.theme.light": "Light",
@@ -372,7 +371,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "app.tryAgain": "Try again",
   "app.loadingMap": "Loading the map",
   "app.sheetTitle.directions": "Directions",
-  "app.sheetTitle.settings": "Settings and help",
+  "app.sheetTitle.settings": "Settings",
   "app.error.notFound.title": "Page not found",
   "app.error.notFound.message":
     "Nothing at this address. Check the link, or go back to the map.",

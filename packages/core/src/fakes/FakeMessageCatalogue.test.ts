@@ -24,10 +24,10 @@ describe("FakeMessageCatalogue", () => {
 
   it("records every t and plural call, in order, with its key and params", () => {
     const catalogue = new FakeMessageCatalogue();
-    catalogue.t("settings.title", {});
+    catalogue.t("app.sheetTitle.settings", {});
     catalogue.plural("common.itemCount", { count: 2 });
     expect(catalogue.calls).toEqual([
-      { key: "settings.title", params: {} },
+      { key: "app.sheetTitle.settings", params: {} },
       { key: "common.itemCount", params: { count: 2 } },
     ]);
   });

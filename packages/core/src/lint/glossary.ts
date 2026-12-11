@@ -37,7 +37,7 @@ export const GLOSSARY: readonly GlossaryConcept[] = [
   },
   {
     concept: "settings",
-    anchor: "settings.title",
+    anchor: "app.sheetTitle.settings",
     terms: { af: "Instellings" },
   },
   {

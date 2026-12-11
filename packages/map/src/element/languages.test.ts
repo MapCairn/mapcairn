@@ -146,7 +146,7 @@ describe("buildLanguages", () => {
     const { catalogue } = buildLanguages([AFRIKAANS], undefined);
     const messages = await catalogue?.load("af");
     messages?.t("chrome.sheet.close", {});
-    messages?.t("settings.title", {});
+    messages?.t("app.sheetTitle.settings", {});
     expect(warn).not.toHaveBeenCalled();
   });
 

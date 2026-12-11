@@ -105,73 +105,39 @@ describe("the private settings element", () => {
   });
 
   describe("the section", () => {
-    it("is a region named Settings, drawn in the light DOM, with its test id on the section", async () => {
+    it("is a section drawn in the light DOM with its test id, and not a named region", async () => {
       const { element } = await mountSettings();
 
-      const region = screen.getByRole("region", { name: "Settings" });
-      expect(region).toBe(screen.getByTestId("sheet-section-settings"));
-      expect(region.parentElement).toBe(element);
+      const section = screen.getByTestId("sheet-section-settings");
+      expect(section.parentElement).toBe(element);
+      expect(section.tagName).toBe("SECTION");
+      expect(section.hasAttribute("aria-labelledby")).toBe(false);
+      expect(screen.queryByRole("region")).toBeNull();
       expect(element.shadowRoot).toBeNull();
       expect(element.hasAttribute("style")).toBe(false);
     });
 
-    it("names the region by an h3 that script can focus but the tab key skips", async () => {
+    it("draws no heading of its own, because the sheet's title says Settings", async () => {
       const { element } = await mountSettings();
 
-      const heading = screen.getByRole("heading", {
-        name: "Settings",
-        level: 3,
-      });
-      expect(heading.getAttribute("tabindex")).toBe("-1");
-      expect(element.heading).toBe(heading);
-      heading.focus();
-      expect(document.activeElement).toBe(heading);
-    });
-
-    it("has no heading before it has drawn, and finds it again under a new id", async () => {
-      const undrawn = document.createElement(
-        tags.settings,
-      ) as SettingsSectionElement;
-      expect(undrawn.heading).toBeNull();
-
-      const { element } = await mountSettings();
-      element.headingId = "somewhere-else";
-      await element.updateComplete;
-
-      expect(element.heading?.id).toBe("somewhere-else");
+      expect(screen.queryByRole("heading", { name: "Settings" })).toBeNull();
+      expect(element.heading).toBeNull();
     });
 
     it.each([
-      [2, 3],
-      [4, 5],
+      [2, 2],
+      [3, 3],
       [6, 6],
     ] as const)(
-      "puts the heading at h%i and Privacy at h%i",
-      async (level, below) => {
+      "puts Privacy at h%i when its level is h%i",
+      async (level, privacyLevel) => {
         await mountSettings({ headingLevel: level });
 
         expect(
-          screen.getByRole("heading", { name: "Settings", level }),
-        ).toBeInTheDocument();
-        expect(
-          screen.getByRole("heading", { name: "Privacy", level: below }),
+          screen.getByRole("heading", { name: "Privacy", level: privacyLevel }),
         ).toBeInTheDocument();
       },
     );
-
-    it("draws the heading again at a new level when the parent changes it", async () => {
-      const { element } = await mountSettings({ headingLevel: 3 });
-
-      element.headingLevel = 4;
-      await element.updateComplete;
-
-      expect(screen.getByRole("heading", { name: "Settings", level: 4 })).toBe(
-        element.heading,
-      );
-      expect(
-        screen.queryByRole("heading", { name: "Settings", level: 3 }),
-      ).toBeNull();
-    });
 
     it("sets no style attribute of its own, apart from the segmented control's outline", async () => {
       await mountSettings({
@@ -887,7 +853,6 @@ describe("the private settings element", () => {
       element.content = settingsContent(
         new FakeMessageCatalogue({
           overrides: {
-            "settings.title": "Instellings",
             "settings.theme.dark": "Donker",
             "settings.zoomButtons.label": "Wys zoemknoppies",
             "settings.privacy.heading": "Privaatheid",
@@ -897,9 +862,6 @@ describe("the private settings element", () => {
       );
       await element.updateComplete;
 
-      expect(
-        screen.getByRole("region", { name: "Instellings" }),
-      ).toBeInTheDocument();
       expect(option("theme", "dark")).toHaveTextContent("Donker");
       expect(
         screen.getByRole("switch", { name: "Wys zoemknoppies" }),

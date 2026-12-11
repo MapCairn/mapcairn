@@ -29,10 +29,9 @@ const content = (options: Partial<SettingsContentOptions> = {}) =>
   settingsContent(english, { ...DEFAULTS, ...options });
 
 describe("settingsContent words", () => {
-  it("names the section and each field", () => {
+  it("names each field", () => {
     const result = content();
 
-    expect(result.title).toBe("Settings");
     expect(result.theme.label).toBe("Theme");
     expect(result.units.label).toBe("Units");
     expect(result.zoomButtons).toEqual({
@@ -70,7 +69,6 @@ describe("settingsContent words", () => {
 
     expect(new Set(catalogue.calls.map((call) => call.key))).toEqual(
       new Set([
-        "settings.title",
         "settings.theme.label",
         "settings.theme.system",
         "settings.theme.light",
@@ -101,7 +99,6 @@ describe("settingsContent words", () => {
   it("speaks the catalogue's language", () => {
     const afrikaans = new FakeMessageCatalogue({
       overrides: {
-        "settings.title": "Instellings",
         "settings.theme.dark": "Donker",
         "settings.zoomButtons.description": "Aan met 'n muis.",
       },
@@ -109,7 +106,6 @@ describe("settingsContent words", () => {
 
     const result = settingsContent(afrikaans, DEFAULTS);
 
-    expect(result.title).toBe("Instellings");
     expect(result.theme.options.at(-1)?.label).toBe("Donker");
     expect(result.zoomButtons.description).toBe("Aan met 'n muis.");
   });

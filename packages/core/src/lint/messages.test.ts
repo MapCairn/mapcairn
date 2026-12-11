@@ -19,7 +19,6 @@ import type { MessageKey } from "../ports/messages";
  * rather than only a review.
  */
 const EXPECTED_PLACEHOLDERS: Record<MessageKey, readonly string[]> = {
-  "settings.title": [],
   "settings.theme.label": [],
   "settings.theme.system": [],
   "settings.theme.light": [],
