@@ -6,7 +6,7 @@
 
 import type { MapAdapter } from '@mapcairn/core';
 
-// @public
+// @beta
 export function createMapLibreMapAdapter(options: MapLibreMapAdapterOptions): MapAdapter;
 
 // @public
@@ -14,7 +14,7 @@ export interface MapLibreMapAdapterOptions {
     readonly loadWorkerUrl: () => Promise<string>;
 }
 
-// @public
+// @internal
 export const TILE_LAYER_SLOW_MS = 10000;
 
 ```

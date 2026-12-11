@@ -9,12 +9,14 @@ accounts and no authentication. The only data accepted from users is the
 automatic error report described in [`PRIVACY.md`](../PRIVACY.md), which is
 written to Cloudflare's logs and not stored anywhere else. Everything else
 the Worker serves is either rendered HTML or a static asset (JS, CSS, fonts
-and images).
+and images). The documentation site also answers read-only requests at its MCP
+endpoint, which are logged as [`PRIVACY.md`](../PRIVACY.md) describes.
 
 The security surface is small. [`docs/assurance-case.md`](../docs/assurance-case.md) sets out the trust boundaries, the threats considered at each, and why the project believes its security requirements are met. Reports are most useful when they concern:
 
 - Cross-site scripting or other injection in the web app (`packages/web`)
 - Abuse of the error-report endpoint (`packages/web/src/routes/log-error.ts`)
+- The documentation site's MCP endpoint at `docs.mapcairn.org/mcp`: a way to read a file outside the published documentation, to make it request another server, to bypass its origin check, or to make one request cost far more than its limits allow
 - Weaknesses in the Content Security Policy or other response headers
   (`packages/web/public/_headers`)
 - Supply-chain issues in dependencies that actually reach the shipped bundle
@@ -41,7 +43,7 @@ Please **do not** open a public issue for a suspected vulnerability.
 
 Report it privately through GitHub's private vulnerability reporting:
 [github.com/MapCairn/mapcairn/security/advisories/new](https://github.com/MapCairn/mapcairn/security/advisories/new).
-If you cannot use GitHub, email hello@mapcairn.com instead.
+If you cannot use GitHub, email hello@mapcairn.org instead.
 
 Helpful reports include:
 

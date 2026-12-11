@@ -1,7 +1,7 @@
 {
   "name": "@mapcairn/docs",
   "version": "1.0.0",
-  "description": "MapCairn documentation site: Docusaurus, built to static files and served at docs.mapcairn.com by a second Worker",
+  "description": "MapCairn documentation site: Docusaurus, built to static files and served at docs.mapcairn.org by a second Worker",
   "license": "Apache-2.0",
   "private": true,
   "scripts": {

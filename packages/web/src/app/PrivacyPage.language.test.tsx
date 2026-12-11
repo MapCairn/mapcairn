@@ -98,8 +98,8 @@ describe("PrivacyPage in the active language", () => {
     );
     expect(policy?.getAttribute("target")).toBe("_blank");
     expect(policy?.textContent).toMatch(/nuwe oortjie/);
-    expect(link(page, "hello@mapcairn.com")?.getAttribute("href")).toBe(
-      "mailto:hello@mapcairn.com",
+    expect(link(page, "hello@mapcairn.org")?.getAttribute("href")).toBe(
+      "mailto:hello@mapcairn.org",
     );
     expect(link(page, "GitHub")?.getAttribute("href")).toBe(
       "https://github.com/MapCairn/mapcairn/issues",
@@ -129,7 +129,6 @@ describe("PrivacyPage in the active language", () => {
       "Nominatim",
       "Photon",
       "komoot",
-      "WebMCP",
       "Valhalla",
       "valhalla1.openstreetmap.de",
       "FOSSGIS",

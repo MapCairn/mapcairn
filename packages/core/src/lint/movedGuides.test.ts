@@ -55,8 +55,8 @@ describe("findMovedGuideReferences", () => {
     const text = [
       "`docs/guides/releasing.md` and `docs/guides/working-with-agents.md`",
       "`sites/docs/docs/guides/extending.md`",
-      "https://docs.mapcairn.com/guides/extending/",
-      "https://docs.mapcairn.com/guides/extending.md",
+      "https://docs.mapcairn.org/guides/extending/",
+      "https://docs.mapcairn.org/guides/extending.md",
       "`docs/guides/extending-things.md`",
     ].join("\n");
     expect(found(text)).toEqual([]);
@@ -172,7 +172,7 @@ describe("main", () => {
   });
 
   it("returns 0 and counts the checked files when none reference a moved guide", () => {
-    fixture({ "README.md": "https://docs.mapcairn.com/guides/extending/\n" });
+    fixture({ "README.md": "https://docs.mapcairn.org/guides/extending/\n" });
     const result = run(["README.md", "scripts/movedGuides.json"]);
 
     expect(result).toEqual({

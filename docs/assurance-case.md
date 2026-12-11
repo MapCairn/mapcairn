@@ -41,7 +41,7 @@ SDK consumers who build their own host are responsible for their own headers, Co
 | Client error report      | The Worker's log                       | The sender of the report, who can be anyone, not only the app            | A bounded JSON body                                                                |
 | Hosting and supply chain | The repository's source and lockfile   | The npm packages, GitHub Actions and the Cloudflare account              | Dependencies, build and deploy                                                     |
 | Third-party script       | The page                               | `static.cloudflareinsights.com`                                          | A script that Cloudflare Web Analytics loads (page-view counts)                    |
-| Agent to documentation   | The documentation Worker and its build | Any client that can send HTTP to `docs.mapcairn.com/mcp`                 | A JSON-RPC request of at most 8 KiB, and an answer read from the build's own files |
+| Agent to documentation   | The documentation Worker and its build | Any client that can send HTTP to `docs.mapcairn.org/mcp`                 | A JSON-RPC request of at most 8 KiB, and an answer read from the build's own files |
 
 The host Worker makes no outbound requests. A search of the Worker and route code finds no `fetch` call, so there is no server-side request forgery surface, and the Worker holds no secret. The documentation Worker's only request is to its own static files, through its `ASSETS` binding, for a path that is either the build's index or the Markdown copy of a page in that index; it holds no secret either.
 

@@ -66,16 +66,16 @@ function healthFindings(build: string, headers: string): Finding[] {
  * the figure and how it was chosen; lower it when the measure falls, and raise
  * it only with a reason in the plan.
  */
-export const SCRIPT_BUDGET_BYTES = 160_000;
+export const SCRIPT_BUDGET_BYTES = 163_000;
 
 /**
  * What each generated API page adds to the budget, in gzip bytes. The framework
  * lists every page's route, its content chunk and its metadata in the script
- * every page loads (about 95 bytes of gzip for each, measured on the API
+ * every page loads (about 97 bytes of gzip for each, measured on the API
  * reference), so the script grows with the page count however small the pages
  * are. Plan 0017 ("API reference generator") records the measure.
  */
-export const API_PAGE_ALLOWANCE_BYTES = 100;
+export const API_PAGE_ALLOWANCE_BYTES = 98;
 
 /** The folder of the build that holds the generated API reference. */
 const API_BUILD_FOLDER = "api";

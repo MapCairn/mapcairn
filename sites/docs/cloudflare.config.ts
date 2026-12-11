@@ -11,8 +11,9 @@ import { bindings, defineConfig } from "cf/config";
  * `runWorkerFirst`), which reads the build's files through the `ASSETS`
  * binding.
  *
- * The Worker owns `docs.mapcairn.com` as a Custom Domain and serves the
- * assets from the root of it. The reference site's Worker redirects the old
+ * The Worker owns `docs.mapcairn.org` as a Custom Domain, and keeps
+ * `docs.mapcairn.com` attached until a redirect on that zone replaces it. It
+ * serves the assets from the root of the first. The reference site's Worker redirects the old
  * `/docs/...` addresses on its own hostnames here, so a link in a published
  * README keeps working. The settings follow the reference site's Worker
  * (`packages/web/cloudflare.config.ts`) wherever they apply.
@@ -22,7 +23,8 @@ import { bindings, defineConfig } from "cf/config";
  * `siteConfig.test.ts` keeps the hostname equal to `src/siteConfig.ts`.
  */
 const compatibilityDate = "2026-09-08";
-const hostname = "docs.mapcairn.com";
+const hostname = "docs.mapcairn.org";
+const previousHostname = "docs.mapcairn.com";
 /**
  * The share of requests to `/mcp` traced. A trace adds the address, the user
  * agent and the body sizes to what the invocation log keeps, so one in ten is
@@ -61,6 +63,6 @@ export default defineConfig({
       },
       issues: { enabled: true },
     },
-    domains: [hostname],
+    domains: [hostname, previousHostname],
   },
 });

@@ -45,8 +45,8 @@ describe("PrivacyPage", () => {
   it("gives a contact address for privacy questions", async () => {
     const page = await privacyPageDom();
 
-    expect(link(page, "hello@mapcairn.com")?.getAttribute("href")).toBe(
-      "mailto:hello@mapcairn.com",
+    expect(link(page, "hello@mapcairn.org")?.getAttribute("href")).toBe(
+      "mailto:hello@mapcairn.org",
     );
   });
 

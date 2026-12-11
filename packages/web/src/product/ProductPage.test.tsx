@@ -707,7 +707,7 @@ describe("the product page stands on its own", () => {
         name: "Storybook",
       }),
     ).toHaveAttribute("href", STORYBOOK_URL);
-    expect(STORYBOOK_URL).toBe("https://storybook.mapcairn.com/");
+    expect(STORYBOOK_URL).toBe("https://storybook.mapcairn.org/");
     for (const text of [await llmsText(), await llmsFullText()]) {
       expect(text).toContain(`[Storybook](${STORYBOOK_URL})`);
     }

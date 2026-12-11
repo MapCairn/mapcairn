@@ -43,7 +43,7 @@ afterEach(() => {
 describe("worker fetch handler", () => {
   it("answers a path nobody serves, such as the route manifest a client router asks for, with the not-found page", async () => {
     const workerModule = await import("./app");
-    const request = new Request("https://mapcairn.com/__manifest");
+    const request = new Request("https://mapcairn.org/__manifest");
     const response = await workerModule.default.fetch(request);
 
     expect(response.status).toBe(404);
@@ -54,7 +54,7 @@ describe("worker fetch handler", () => {
     const workerModule = await import("./app");
     const body = JSON.stringify({
       message: "boom",
-      url: `https://mapcairn.com/`,
+      url: `https://mapcairn.org/`,
       source: "error",
     });
     const consoleError = vi
@@ -62,10 +62,10 @@ describe("worker fetch handler", () => {
       .mockImplementation(() => {});
 
     const response = await workerModule.default.fetch(
-      incomingRequest(`https://mapcairn.com/log-error`, {
+      incomingRequest(`https://mapcairn.org/log-error`, {
         body,
         headers: {
-          Origin: `https://mapcairn.com`,
+          Origin: `https://mapcairn.org`,
           "Content-Length": String(new TextEncoder().encode(body).length),
         },
       }),
@@ -79,7 +79,7 @@ describe("worker fetch handler", () => {
     const workerModule = await import("./app");
 
     const response = await workerModule.default.fetch(
-      incomingRequest(`https://mapcairn.com/log-error`, {
+      incomingRequest(`https://mapcairn.org/log-error`, {
         body: "{}",
         headers: { Origin: "https://elsewhere.example", "Content-Length": "2" },
       }),
@@ -90,7 +90,7 @@ describe("worker fetch handler", () => {
 
   it("renders the product page", async () => {
     const workerModule = await import("./app");
-    const request = new Request("https://mapcairn.com/");
+    const request = new Request("https://mapcairn.org/");
 
     const response = await workerModule.default.fetch(request);
 
@@ -105,7 +105,7 @@ describe("worker fetch handler", () => {
     const worker = await workerWithout("privacy");
 
     const response = await worker.fetch(
-      new Request("https://mapcairn.com/privacy"),
+      new Request("https://mapcairn.org/privacy"),
     );
 
     expect(response.status).toBe(500);
@@ -121,7 +121,7 @@ describe("worker fetch handler", () => {
     const workerModule = await import("./app");
 
     const response = await workerModule.default.fetch(
-      new Request("https://mapcairn.com/robots.txt"),
+      new Request("https://mapcairn.org/robots.txt"),
     );
 
     for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
@@ -136,7 +136,7 @@ describe("worker fetch handler", () => {
     const workerModule = await import("./app");
 
     const response = await workerModule.default.fetch(
-      new Request("https://mapcairn.com/privacy"),
+      new Request("https://mapcairn.org/privacy"),
     );
 
     const policy = response.headers.get("Content-Security-Policy");
@@ -152,7 +152,7 @@ describe("worker fetch handler", () => {
     const worker = await workerWithout("privacy");
 
     const response = await worker.fetch(
-      new Request("https://mapcairn.com/privacy"),
+      new Request("https://mapcairn.org/privacy"),
     );
 
     expect(response.status).toBe(500);
@@ -176,7 +176,7 @@ describe("worker fetch handler", () => {
     const worker = await workerWithout("privacy");
 
     const response = await worker.fetch(
-      new Request("https://mapcairn.com/privacy"),
+      new Request("https://mapcairn.org/privacy"),
     );
 
     expect(response.status).toBe(500);
@@ -189,9 +189,10 @@ describe("worker fetch handler", () => {
 
 describe("worker /health", () => {
   it.each([
+    "https://mapcairn.org/health",
+    "https://mapcairn.org/health?probe=1",
+    "https://www.mapcairn.org/health",
     "https://mapcairn.com/health",
-    "https://mapcairn.com/health?probe=1",
-    "https://www.mapcairn.com/health",
   ])("answers GET %s with the liveness JSON, uncached", async (url) => {
     const workerModule = await import("./app");
 
@@ -207,7 +208,7 @@ describe("worker /health", () => {
     const workerModule = await import("./app");
 
     const response = await workerModule.default.fetch(
-      new Request("https://mapcairn.com/health", { method: "HEAD" }),
+      new Request("https://mapcairn.org/health", { method: "HEAD" }),
     );
 
     expect(response.status).toBe(200);
@@ -223,7 +224,7 @@ describe("worker /health", () => {
     const workerModule = await import("./app");
 
     const response = await workerModule.default.fetch(
-      new Request("https://mapcairn.com/health"),
+      new Request("https://mapcairn.org/health"),
     );
 
     expect(response.headers.get("Set-Cookie")).toBeNull();
@@ -236,7 +237,7 @@ describe("worker /health", () => {
     const workerModule = await import("./app");
 
     const response = await workerModule.default.fetch(
-      new Request("https://mapcairn.com/health", {
+      new Request("https://mapcairn.org/health", {
         method: "POST",
         body: "{}",
       }),
@@ -250,7 +251,7 @@ describe("worker /health", () => {
     const workerModule = await import("./app");
 
     const response = await workerModule.default.fetch(
-      new Request("https://karta.timothybrits.co.za/health"),
+      new Request("https://mapcairn.timothybrits.co.za/health"),
     );
 
     expect(response.status).toBe(200);
@@ -260,10 +261,10 @@ describe("worker /health", () => {
     const workerModule = await import("./app");
 
     const extra = await workerModule.default.fetch(
-      new Request("https://mapcairn.com/health/extra"),
+      new Request("https://mapcairn.org/health/extra"),
     );
     const longer = await workerModule.default.fetch(
-      new Request("https://mapcairn.com/healthz"),
+      new Request("https://mapcairn.org/healthz"),
     );
 
     expect(extra.status).toBe(404);
@@ -272,13 +273,14 @@ describe("worker /health", () => {
 });
 
 const REDIRECTED = [
-  "karta.timothybrits.co.za",
-  "mapcairn.timothybrits.co.za",
+  "mapcairn.com",
   "www.mapcairn.com",
+  "www.mapcairn.org",
+  "mapcairn.timothybrits.co.za",
 ];
 
 describe.each(REDIRECTED)("worker fetch handler on %s", (hostname) => {
-  it("redirects a page permanently to the same path and query on mapcairn.com", async () => {
+  it("redirects a page permanently to the same path and query on mapcairn.org", async () => {
     const workerModule = await import("./app");
     const request = new Request(`https://${hostname}/privacy?x=1`);
 
@@ -286,7 +288,7 @@ describe.each(REDIRECTED)("worker fetch handler on %s", (hostname) => {
 
     expect(response.status).toBe(301);
     expect(response.headers.get("Location")).toBe(
-      "https://mapcairn.com/privacy?x=1",
+      "https://mapcairn.org/privacy?x=1",
     );
   });
 
@@ -323,13 +325,13 @@ describe.each(REDIRECTED)("worker fetch handler on %s", (hostname) => {
   });
 
   it.each([
-    ["/docs", "https://docs.mapcairn.com/"],
-    ["/docs/", "https://docs.mapcairn.com/"],
+    ["/docs", "https://docs.mapcairn.org/"],
+    ["/docs/", "https://docs.mapcairn.org/"],
     [
       "/docs/guides/public-api/?a=1",
-      "https://docs.mapcairn.com/guides/public-api/?a=1",
+      "https://docs.mapcairn.org/guides/public-api/?a=1",
     ],
-    ["/docs/llms.txt", "https://docs.mapcairn.com/llms.txt"],
+    ["/docs/llms.txt", "https://docs.mapcairn.org/llms.txt"],
   ])(
     "sends %s to the documentation site without the /docs prefix",
     async (path, expected) => {
@@ -352,36 +354,73 @@ describe.each(REDIRECTED)("worker fetch handler on %s", (hostname) => {
     );
 
     expect(response.headers.get("Location")).toBe(
-      "https://mapcairn.com/docsify",
+      "https://mapcairn.org/docsify",
     );
+  });
+});
+
+describe("worker fetch handler on a host that is not the site's", () => {
+  it.each([
+    "https://karta.timothybrits.co.za/privacy",
+    "https://mapcairn.org/privacy",
+  ])("does not redirect %s", async (url) => {
+    const workerModule = await import("./app");
+
+    const response = await workerModule.default.fetch(new Request(url));
+
+    expect(response.status).toBe(200);
   });
 });
 
 describe("worker redirects never leave the site's own origins", () => {
   it.each([
     [
-      "https://www.mapcairn.com//evil.example/x",
-      "https://mapcairn.com/evil.example/x",
+      "https://www.mapcairn.org//evil.example/x",
+      "https://mapcairn.org/evil.example/x",
     ],
     [
-      "https://karta.timothybrits.co.za///evil.example",
-      "https://mapcairn.com/evil.example",
+      "https://mapcairn.timothybrits.co.za///evil.example",
+      "https://mapcairn.org/evil.example",
     ],
     [
-      "https://karta.timothybrits.co.za/\\evil.example",
-      "https://mapcairn.com/evil.example",
+      "https://mapcairn.timothybrits.co.za/\\evil.example",
+      "https://mapcairn.org/evil.example",
     ],
     [
-      "https://mapcairn.com/docs//evil.example",
-      "https://docs.mapcairn.com/evil.example",
+      "https://mapcairn.com///evil.example",
+      "https://mapcairn.org/evil.example",
     ],
     [
-      "https://mapcairn.com/docs/\\evil.example",
-      "https://docs.mapcairn.com/evil.example",
+      "https://www.mapcairn.com/\\evil.example",
+      "https://mapcairn.org/evil.example",
     ],
     [
-      "https://www.mapcairn.com/docs///evil.example/y?q=1",
-      "https://docs.mapcairn.com/evil.example/y?q=1",
+      "https://mapcairn.com/@evil.example/x",
+      "https://mapcairn.org/@evil.example/x",
+    ],
+    [
+      "https://mapcairn.com/%2f%2fevil.example",
+      "https://mapcairn.org/%2f%2fevil.example",
+    ],
+    [
+      "https://mapcairn.com/a?next=//evil.example",
+      "https://mapcairn.org/a?next=//evil.example",
+    ],
+    [
+      "https://mapcairn.com/a%0d%0aSet-Cookie:x=1",
+      "https://mapcairn.org/a%0d%0aSet-Cookie:x=1",
+    ],
+    [
+      "https://mapcairn.org/docs//evil.example",
+      "https://docs.mapcairn.org/evil.example",
+    ],
+    [
+      "https://mapcairn.org/docs/\\evil.example",
+      "https://docs.mapcairn.org/evil.example",
+    ],
+    [
+      "https://www.mapcairn.org/docs///evil.example/y?q=1",
+      "https://docs.mapcairn.org/evil.example/y?q=1",
     ],
   ])("sends %s to %s", async (from, expected) => {
     const workerModule = await import("./app");
@@ -393,17 +432,17 @@ describe("worker redirects never leave the site's own origins", () => {
   });
 });
 
-describe("worker fetch handler on mapcairn.com for the old documentation path", () => {
+describe("worker fetch handler on mapcairn.org for the old documentation path", () => {
   it("sends /docs/... to the documentation site, which people type from habit", async () => {
     const workerModule = await import("./app");
 
     const response = await workerModule.default.fetch(
-      new Request("https://mapcairn.com/docs/guides/licence/"),
+      new Request("https://mapcairn.org/docs/guides/licence/"),
     );
 
     expect(response.status).toBe(301);
     expect(response.headers.get("Location")).toBe(
-      "https://docs.mapcairn.com/guides/licence/",
+      "https://docs.mapcairn.org/guides/licence/",
     );
   });
 
@@ -411,7 +450,7 @@ describe("worker fetch handler on mapcairn.com for the old documentation path", 
     const workerModule = await import("./app");
 
     const response = await workerModule.default.fetch(
-      new Request("https://mapcairn.com/map"),
+      new Request("https://mapcairn.org/map"),
     );
 
     expect(response.status).toBe(200);
@@ -438,7 +477,7 @@ describe("the build's mode and dev flag", () => {
     const worker = await workerIn("production", false);
 
     const response = await worker.fetch(
-      new Request("https://mapcairn.com/design"),
+      new Request("https://mapcairn.org/design"),
     );
 
     expect(response.status).toBe(404);
@@ -448,7 +487,7 @@ describe("the build's mode and dev flag", () => {
     const worker = await workerIn("e2e", false);
 
     const response = await worker.fetch(
-      new Request("https://mapcairn.com/design"),
+      new Request("https://mapcairn.org/design"),
     );
 
     expect(response.status).toBe(200);
@@ -460,7 +499,7 @@ describe("the build's mode and dev flag", () => {
       (
         await (
           await workerIn(mode, dev)
-        ).fetch(new Request("https://mapcairn.com/privacy"))
+        ).fetch(new Request("https://mapcairn.org/privacy"))
       ).headers.get("Content-Security-Policy");
     vi.resetModules();
 

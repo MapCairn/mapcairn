@@ -9,7 +9,11 @@ import {
   selectedShape,
 } from "./reducer";
 
-/** The parts of a keyboard event the draw shortcuts read. */
+/**
+ * The parts of a keyboard event the draw shortcuts read.
+ *
+ * @internal
+ */
 export type DrawKeyEvent = MapKeyEvent;
 
 /**
@@ -31,13 +35,19 @@ export const DRAW_NUDGE_PX_LARGE = 32;
  * pointing down, which the caller turns into a position with the map.
  * `placeAtCentre` adds a point, or moves the selected vertex, to the map
  * centre, which the caller also resolves.
+ *
+ * @internal
  */
 export type DrawKeyCommand =
   | { readonly type: "dispatch"; readonly action: DrawAction }
   | { readonly type: "nudge"; readonly dx: number; readonly dy: number }
   | { readonly type: "placeAtCentre" };
 
-/** The keyboard shortcuts of the draw tool, in display order, as message keys. */
+/**
+ * The keyboard shortcuts of the draw tool, in display order, as message keys.
+ *
+ * @internal
+ */
 export const DRAW_KEY_HELP: readonly ShippedKeyHelpEntry[] = [
   { keys: "keyHelp.keys.space", description: "keyHelp.draw.addPoint" },
   { keys: "keyHelp.keys.enter", description: "keyHelp.draw.finish" },
@@ -99,6 +109,8 @@ function removeCommand(state: DrawState): DrawKeyCommand | null {
  *   command while there is something to step back from. Control or Command
  *   with Z, Shift for redo, and Y undo and redo; every other Control, Command
  *   or Alt combination is left to the browser.
+ *
+ * @internal
  */
 export function drawKeyCommand(
   state: DrawState,

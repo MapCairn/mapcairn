@@ -21,7 +21,7 @@ Your browser's `localStorage` keeps your settings: your light or dark theme
 show, whether the map is flat or a globe, your chosen
 basemap, and where the map was last left. The other keys
 start with `mapcairn:`. These stay on your device and are
-never sent to a server. The documentation site at `docs.mapcairn.com` keeps its own light or dark
+never sent to a server. The documentation site at `docs.mapcairn.org` keeps its own light or dark
 choice under `theme`, the key its framework uses, in its own storage. It does
 not read the choice you made here, and like the others it stays on your device.
 
@@ -31,8 +31,8 @@ This site uses Cloudflare Web Analytics for aggregate page-view counts. It is
 cookieless, does not fingerprint visitors, does not track you across sites and stores
 no personal data. Requests are made to
 `static.cloudflareinsights.com` and `cloudflareinsights.com`. The documentation site
-and the Storybook workbench at `storybook.mapcairn.com` use the same cookieless
-analytics.
+and the Storybook workbench at `storybook.mapcairn.org` use the same cookieless
+analytics. The documentation site also answers a read-only endpoint at docs.mapcairn.org/mcp for coding agents. Its logs keep the request headers (your address and user agent), the country, the status and the time, and one request in ten is traced. They do not keep the request body or what was searched for, and Cloudflare holds them for no more than seven days.
 
 ## Error reporting
 
@@ -40,7 +40,7 @@ If the app hits an unexpected error in your browser, it sends a short
 diagnostic report to this site's own server, where it is written to
 Cloudflare's operational logs so the fault can be fixed. The report holds the
 error message, a stack trace, the page's address without its query or the part
-after # (for example `https://mapcairn.com/`), and whether it was
+after # (for example `https://mapcairn.org/`), and whether it was
 an uncaught error or a rejected promise. It never includes the map's position
 or yours. No cookies, personal data or persistent identifiers are attached to
 the report, and it is not stored in any database. One page load sends at most
@@ -76,9 +76,7 @@ Nominatim. A search that reads as coordinates — a pair of decimal degrees or
 degrees, minutes and seconds, a UTM reference or an MGRS reference — is read
 in your browser and is not sent to the geocoder;
 showing the place requests map tiles for that area, as any move of the map
-does. Text that does not read as coordinates, such as a typo or a reference that is out of range, is searched by name. If an assistant in your browser uses this site's search or measuring
-tools (through WebMCP), the place names it gives are sent to Nominatim in the
-same way, and coordinates are again read in your browser.
+does. Text that does not read as coordinates, such as a typo or a reference that is out of range, is searched by name.
 
 ## Data layers
 
@@ -125,4 +123,4 @@ this site and is not stored.
 
 ## Contact
 
-For a question or concern about privacy, write to hello@mapcairn.com, or open an issue on [GitHub](https://github.com/MapCairn/mapcairn/issues).
+For a question or concern about privacy, write to hello@mapcairn.org, or open an issue on [GitHub](https://github.com/MapCairn/mapcairn/issues).

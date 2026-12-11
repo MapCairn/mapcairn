@@ -4,10 +4,10 @@
 /**
  * Registers `<mapcairn-map>` when it is imported, for a page that only wants
  * the tag: `<script type="module" src="browser-element.js">`. It exports
- * nothing. A page that imports `defineMapElement` from `browser.js` chooses
+ * nothing. A page that imports `defineMapCairnElement` from `browser.js` chooses
  * when to register the element, or the name, itself.
  * @packageDocumentation
  */
-import { defineMapElement } from "../index";
+import { defineMapCairnElement } from "../index";
 
-defineMapElement();
+defineMapCairnElement();

@@ -21,12 +21,12 @@ Each file is a static file at a fixed address, written when the site is built fr
 
 The build also writes `/mcp-index.json`, which only the MCP server reads. Its shape can change with any deploy, so read the files above instead.
 
-The plain-text files sit beside them: [`/llms.txt`](https://docs.mapcairn.com/llms.txt) is the index to read first: it lists each page with a one-line description, a link to its Markdown copy and the copy's size in bytes, and the full text in files split by area (`llms-full-guides-1.txt`, `llms-full-core-1.txt` and so on; an area that fits in one file has no number, as `llms-full-react.txt`. There is one set for each of the guides, the changelog, the architecture, the design system and each package's API reference), each with its size. The architecture and the design system are long documents, so the site shows each as an overview page and a page for each section (a section that is still long is cut into numbered parts), and each of those pages has its own Markdown copy and line in `llms.txt`. No file is larger than 150,000 bytes unless it holds a single page, so a reader with a small context can fetch only the part it needs. The API reference has a page for every export, so `llms.txt` lists only its front page and each package's page, which links the members; their text is in the package's files. [`/llms-full.txt`](https://docs.mapcairn.com/llms-full.txt) is the address that once held all the text in one file; it now only lists the split files with their sizes. Every page also has a Markdown copy at its own address with `.md` on the end, such as `/tasks/choose-a-basemap.md`.
+The plain-text files sit beside them: [`/llms.txt`](https://docs.mapcairn.org/llms.txt) is the index to read first: it lists each page with a one-line description, a link to its Markdown copy and the copy's size in bytes, and the full text in files split by area (`llms-full-guides-1.txt`, `llms-full-core-1.txt` and so on; an area that fits in one file has no number, as `llms-full-react.txt`. There is one set for each of the guides, the changelog, the architecture, the design system and each package's API reference), each with its size. The architecture and the design system are long documents, so the site shows each as an overview page and a page for each section (a section that is still long is cut into numbered parts), and each of those pages has its own Markdown copy and line in `llms.txt`. No file is larger than 150,000 bytes unless it holds a single page, so a reader with a small context can fetch only the part it needs. The API reference has a page for every export, so `llms.txt` lists only its front page and each package's page, which links the members; their text is in the package's files. [`/llms-full.txt`](https://docs.mapcairn.org/llms-full.txt) is the address that once held all the text in one file; it now only lists the split files with their sizes. Every page also has a Markdown copy at its own address with `.md` on the end, such as `/tasks/choose-a-basemap.md`.
 
 To read the page manifest from a shell:
 
 ```bash
-curl -s https://docs.mapcairn.com/pages.json
+curl -s https://docs.mapcairn.org/pages.json
 ```
 
 ### Reading the files from a browser
@@ -40,7 +40,7 @@ The files are served with the site's security headers and no `Access-Control-All
 - Addresses are stable: the files stay where they are, and a page keeps its address unless the page itself is moved.
 - The order of `pages` is the order of the sidebar, and the order of `entries` is the order of the packages and their entry points. Neither is a promise about future content.
 - `search-index.json` is a bare list that the site's search reads, so it carries no `schemaVersion`. It has the same promise: a record may gain fields.
-- There is no history. `https://docs.mapcairn.com/` always means the current docs.
+- There is no history. `https://docs.mapcairn.org/` always means the current docs.
 
 ## pages.json
 
@@ -55,7 +55,7 @@ Each page has these fields. The origin in every field that has one is the site's
 - `title`: the page's title.
 - `description`: its one-line description.
 - `path`: its address on the origin, an absolute path on the site, such as `/guides/extending/`.
-- `url`: the same address with the origin, such as `https://docs.mapcairn.com/guides/extending/`. It is not a path.
+- `url`: the same address with the origin, such as `https://docs.mapcairn.org/guides/extending/`. It is not a path.
 - `markdownUrl`: the address of the page's Markdown copy, also with the origin and ending in `.md`.
 - `checkedAgainst`: the SDK version the page was checked against.
 - `headings`: the `h2` and `h3` headings that have an anchor, in order. Each has `level` (2 or 3), `text` (plain text), `anchor` (the `id` to use after a `#`) and `url` (the page's address with the anchor).
@@ -67,21 +67,21 @@ One page, with its headings cut to two (the file lists every heading):
   "title": "Choose a basemap",
   "description": "Let people pick a basemap, show its credits, and offer only the basemaps you want.",
   "path": "/tasks/choose-a-basemap/",
-  "url": "https://docs.mapcairn.com/tasks/choose-a-basemap/",
-  "markdownUrl": "https://docs.mapcairn.com/tasks/choose-a-basemap.md",
+  "url": "https://docs.mapcairn.org/tasks/choose-a-basemap/",
+  "markdownUrl": "https://docs.mapcairn.org/tasks/choose-a-basemap.md",
   "checkedAgainst": "0.1.0",
   "headings": [
     {
       "level": 2,
       "text": "What a basemap is",
       "anchor": "what-a-basemap-is",
-      "url": "https://docs.mapcairn.com/tasks/choose-a-basemap/#what-a-basemap-is"
+      "url": "https://docs.mapcairn.org/tasks/choose-a-basemap/#what-a-basemap-is"
     },
     {
       "level": 2,
       "text": "Add a picker and the credits",
       "anchor": "add-a-picker-and-the-credits",
-      "url": "https://docs.mapcairn.com/tasks/choose-a-basemap/#add-a-picker-and-the-credits"
+      "url": "https://docs.mapcairn.org/tasks/choose-a-basemap/#add-a-picker-and-the-credits"
     }
   ]
 }
@@ -125,7 +125,7 @@ One entry:
   "since": "",
   "deprecated": "",
   "sourceUrl": "https://github.com/MapCairn/mapcairn/blob/main/packages/core/src/basemaps/basemaps.ts#L174",
-  "pageUrl": "https://docs.mapcairn.com/api/core/BASEMAPS/"
+  "pageUrl": "https://docs.mapcairn.org/api/core/BASEMAPS/"
 }
 ```
 

@@ -2,13 +2,13 @@
 
 title: Use the docs from your coding agent
 sidebar_label: From your coding agent
-description: Connect a coding agent to the documentation's read-only MCP server at docs.mapcairn.com/mcp, so it can search the guides, read a page and read an API member.
+description: Connect a coding agent to the documentation's read-only MCP server at docs.mapcairn.org/mcp, so it can search the guides, read a page and read an API member.
 ---
 
 # Use the docs from your coding agent
 
 ```text
-https://docs.mapcairn.com/mcp
+https://docs.mapcairn.org/mcp
 ```
 
 That address is a read-only MCP (Model Context Protocol) server for these pages, over the Streamable HTTP transport. Connect your coding agent to it and the agent can:
@@ -26,7 +26,7 @@ Each snippet names the server `mapcairn-docs`; any name works.
 **Claude Code**, for the current project:
 
 ```bash
-claude mcp add --transport http mapcairn-docs https://docs.mapcairn.com/mcp
+claude mcp add --transport http mapcairn-docs https://docs.mapcairn.org/mcp
 ```
 
 Add `--scope user` to have it in every project.
@@ -37,7 +37,7 @@ Add `--scope user` to have it in every project.
 {
   "mcpServers": {
     "mapcairn-docs": {
-      "url": "https://docs.mapcairn.com/mcp"
+      "url": "https://docs.mapcairn.org/mcp"
     }
   }
 }
@@ -50,7 +50,7 @@ Add `--scope user` to have it in every project.
   "mcpServers": {
     "mapcairn-docs": {
       "type": "http",
-      "url": "https://docs.mapcairn.com/mcp"
+      "url": "https://docs.mapcairn.org/mcp"
     }
   }
 }
@@ -59,14 +59,14 @@ Add `--scope user` to have it in every project.
 **Codex CLI**:
 
 ```bash
-codex mcp add mapcairn-docs --url https://docs.mapcairn.com/mcp
+codex mcp add mapcairn-docs --url https://docs.mapcairn.org/mcp
 ```
 
 Or by hand, in `~/.codex/config.toml`:
 
 ```toml
 [mcp_servers.mapcairn-docs]
-url = "https://docs.mapcairn.com/mcp"
+url = "https://docs.mapcairn.org/mcp"
 ```
 
 **Any other client**: most read a JSON file of this shape. Keep `"type": "http"`, because some clients (Claude Code among them) read an entry without a `type` as a local command.
@@ -76,7 +76,7 @@ url = "https://docs.mapcairn.com/mcp"
   "mcpServers": {
     "mapcairn-docs": {
       "type": "http",
-      "url": "https://docs.mapcairn.com/mcp"
+      "url": "https://docs.mapcairn.org/mcp"
     }
   }
 }
@@ -103,7 +103,7 @@ The server answers the current revision of the protocol, `2026-07-28`, and the e
 - It reads only the site's own built files: an index written when the site is built, from the same pages as `llms.txt`, and the Markdown copies of the pages. It makes no request to another server and runs no search service.
 - It stores nothing, sets no cookie and keeps nothing from one request for the next: each request is answered by a new server, and the only thing held in memory between requests is the index of the site's files. The answer is marked `Cache-Control: no-store`.
 - It answers `POST` only. A `GET` is answered with `405 Method Not Allowed`, because the server is stateless and opens no stream.
-- It refuses a request a web page on another site sends through a visitor's browser: a request whose `Origin` header is not `https://docs.mapcairn.com` is answered with `403`, and the answers carry no `Access-Control-Allow-Origin` header. Command-line agents and editors send no `Origin`, so they are not affected.
+- It refuses a request a web page on another site sends through a visitor's browser: a request whose `Origin` header is not `https://docs.mapcairn.org` is answered with `403`, and the answers carry no `Access-Control-Allow-Origin` header. Command-line agents and editors send no `Origin`, so they are not affected.
 - It refuses a request body over 8 KiB with `413`, a body that is not JSON with a JSON-RPC parse error, and a batch of several JSON-RPC messages in one body with `400`: each body is one request.
 - When a tool fails, it answers "The documentation is not available right now." and nothing more, and anything else that goes wrong gets a JSON-RPC internal error with no detail.
 
