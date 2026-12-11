@@ -16,6 +16,7 @@ import { createMapLibreMapAdapter as adapterOfUmbrella } from "@mapcairn/sdk/ada
 
 const html = chromeSkeletonHtml({
   copy: chromeSkeletonCopy(createFakeServices().messages),
+  tools: ["search", "locate"],
 });
 process.stdout.write(
   JSON.stringify({
