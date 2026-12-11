@@ -123,9 +123,6 @@ export interface DateTimeControlDefinition extends ControlBase {
 // @public
 export function defineMapCairnElement(name?: string): MapCairnMapElementClass | undefined;
 
-// @public @deprecated
-export function defineMapElement(name?: string): MapCairnMapElementClass | undefined;
-
 // @public
 export type DefinitionText = MessageKey | string | HostText;
 
@@ -433,7 +430,7 @@ export interface MapCairnMapElement extends HTMLElement {
     registerCommands(source: PaletteSource): () => void;
     removeEventListener<K extends keyof MapCairnMapEventMap>(type: K, listener: (this: MapCairnMapElement, event: MapCairnMapEventMap[K]) => void, options?: boolean | EventListenerOptions): void;
     removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
-    services: MapCairnServices | undefined;
+    services: MapCairnProviders | undefined;
     setLayerEnabled(id: string, enabled: boolean): void;
     // @beta
     setOverlay?(id: string, overlay: MapOverlay): void;
@@ -469,14 +466,14 @@ export interface MapCairnOptions {
     readonly notes?: MountNotes;
     readonly privacyHref?: string;
     readonly regionId?: string;
-    readonly services?: MapCairnServices;
+    readonly services?: MapCairnProviders;
     readonly theme?: ThemeChoice;
     readonly tools?: readonly MapTool[];
     readonly view?: ViewState;
 }
 
 // @public
-export interface MapCairnServices {
+export interface MapCairnProviders {
     readonly layerSource?: LayerSource;
     readonly location?: LocationProvider;
     readonly routing?: RoutingProvider;
@@ -492,9 +489,6 @@ export class MapEngineError extends Error {
 
 // @public
 export type MapEngineErrorReason = "webgl-unavailable" | "load-failed" | "interface-load-failed" | "stopped" | "export-failed";
-
-// @public @deprecated
-export type MapEvents = MapHandleEvents;
 
 // @public
 export interface MapFeatureHit {
@@ -627,18 +621,12 @@ export class MountMapError extends Error {
 // @public
 export type MountMapErrorKind = "server" | "element-in-use" | "invalid-option" | "layers-unavailable" | "destroyed";
 
-// @public @deprecated
-export type MountMapOptions = MapCairnOptions;
-
 // @public
 export interface MountNotes {
     readonly pinLookup?: string;
     readonly privacy?: string;
     readonly routing?: string;
 }
-
-// @public @deprecated
-export type MountServices = MapCairnServices;
 
 // @public
 export interface NoticeAction {

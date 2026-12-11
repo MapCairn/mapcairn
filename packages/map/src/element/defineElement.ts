@@ -25,10 +25,19 @@ const RESERVED_NAMES = [
 ];
 
 /**
- * The definition behind a class of this element that names none: the browser
- * bundle of an earlier release, which was then the only definition.
+ * The id the bundle's definition stamps on its class, which the published
+ * bundles share: a stable id, not the name of a function, so it stays as it is.
+ * A class that names none is an earlier release's bundle, which was then the
+ * only definition.
  */
-const UNNAMED_DEFINITION = "defineMapCairnElement from @mapcairn/sdk/browser";
+const BUNDLE_DEFINITION = "defineMapElement from @mapcairn/sdk/browser";
+
+/** A definition as a person reads it in an error: the bundle by the name of the function it exports. */
+function displayed(definition: string): string {
+  return definition === BUNDLE_DEFINITION
+    ? "defineMapCairnElement from @mapcairn/sdk/browser"
+    : definition;
+}
 
 /**
  * The class already registered under `name`, when this definition made it.
@@ -46,15 +55,15 @@ function sameDefinition(
   if (!marked) {
     throw new MountMapError(
       "invalid-option",
-      `"${name}" is already used by another element. Pass a different name to ${definition}, for example "my-map".`,
+      `"${name}" is already used by another element. Pass a different name to ${displayed(definition)}, for example "my-map".`,
     );
   }
   const registered =
-    Reflect.get(existing, DEFINITION_MARKER) ?? UNNAMED_DEFINITION;
+    Reflect.get(existing, DEFINITION_MARKER) ?? BUNDLE_DEFINITION;
   if (registered !== definition) {
     throw new MountMapError(
       "invalid-option",
-      `"${name}" is already registered by ${registered}, so ${definition} cannot register it too. A page uses one of the two: remove one of the calls (importing @mapcairn/sdk/browser/element is a call of its defineMapCairnElement), or give one of them another name.`,
+      `"${name}" is already registered by ${displayed(registered)}, so ${displayed(definition)} cannot register it too. A page uses one of the two: remove one of the calls (importing @mapcairn/sdk/browser/element is a call of its defineMapCairnElement), or give one of them another name.`,
     );
   }
   return existing as MapCairnMapElementClass;

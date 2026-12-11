@@ -159,14 +159,11 @@ export interface MapCairnOptions {
     readonly notes?: MountNotes;
     readonly privacyHref?: string;
     readonly regionId?: string;
-    readonly services?: MapCairnServices;
+    readonly services?: Partial<Services>;
     readonly theme?: ThemeChoice;
     readonly tools?: readonly MapTool[];
     readonly view?: ViewState;
 }
-
-// @public
-export type MapCairnServices = Partial<Services>;
 
 // @internal
 export interface MapDefaults {

@@ -80,7 +80,7 @@ describe("isPublicExport", () => {
     ).toBe(true);
     expect(
       isPublicExport(read, "@mapcairn/sdk/browser", "defineMapElement"),
-    ).toBe(true);
+    ).toBe(false);
     expect(
       isPublicExport(read, "@mapcairn/sdk/browser", "createMapLibreMapAdapter"),
     ).toBe(false);

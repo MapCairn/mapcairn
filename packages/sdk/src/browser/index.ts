@@ -146,7 +146,6 @@ export type {
 } from "@mapcairn/map";
 export { MountMapError } from "@mapcairn/map";
 export { defineMapCairnElement } from "./element/defineMapCairnElement";
-export { defineMapElement } from "./element/defineMapElement";
 export type {
   MapCairnMapElement,
   MapCairnMapElementClass,
@@ -155,8 +154,7 @@ export type {
 export { mountMap } from "./mountMap";
 export type {
   MapCairnOptions,
-  MapCairnServices,
-  MapEvents,
+  MapCairnProviders,
   MapHandle,
   MapHandleEvents,
   MapOverlay,
@@ -165,9 +163,7 @@ export type {
   MountEngineNotice,
   MountLanguage,
   MountLink,
-  MountMapOptions,
   MountNotes,
-  MountServices,
   NoticeAction,
   SetViewOptions,
 } from "./types";

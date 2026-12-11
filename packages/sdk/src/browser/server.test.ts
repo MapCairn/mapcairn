@@ -40,7 +40,6 @@ describe("the browser entry on a server", () => {
         "RoutingError",
         "SearchError",
         "defineMapCairnElement",
-        "defineMapElement",
         "mountMap",
       ].sort(),
     );
@@ -63,11 +62,9 @@ describe("the browser entry on a server", () => {
   });
 
   it("defines no element and answers undefined, and the element's own file does the same", async () => {
-    const { defineMapCairnElement, defineMapElement } = await loadEntry();
+    const { defineMapCairnElement } = await loadEntry();
     expect(defineMapCairnElement()).toBeUndefined();
     expect(defineMapCairnElement("other-map")).toBeUndefined();
-    expect(defineMapElement()).toBeUndefined();
-    expect(defineMapElement("other-map")).toBeUndefined();
     const before = Object.getOwnPropertyNames(globalThis).sort();
     await import("./element/register");
     expect(Object.getOwnPropertyNames(globalThis).sort()).toEqual(before);

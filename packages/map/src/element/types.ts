@@ -104,13 +104,6 @@ export interface MountEngineNotice {
 }
 
 /**
- * The services a host supplies to a map, whole or in part. `@mapcairn/sdk/browser`
- * declares a narrower `MapCairnServices`, the providers a page writes, which
- * is a part of this one.
- */
-export type MapCairnServices = Partial<Services>;
-
-/**
  * What a map is mounted with, besides its element. Every option is optional.
  */
 export interface MapCairnOptions {
@@ -205,7 +198,7 @@ export interface MapCairnOptions {
    * definition they must be the whole of `Services`, and of layer catalogues
    * only `emptyLayerCatalogue` itself counts as none.
    */
-  readonly services?: MapCairnServices;
+  readonly services?: Partial<Services>;
 }
 
 /** Options for {@link MapHandle.setView}. */

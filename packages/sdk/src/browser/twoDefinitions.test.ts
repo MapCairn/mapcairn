@@ -12,8 +12,6 @@ import {
 } from "@mapcairn/map";
 import { describe, expect, it } from "vitest";
 import { defineMapCairnElement as defineBundleElement } from "./element/defineMapCairnElement";
-// biome-ignore lint/suspicious/noDeprecatedImports: this file tests the deprecated alias
-import { defineMapElement } from "./element/defineMapElement";
 
 /** What a call threw, as the error it must be. */
 function refusal(define: () => unknown): MountMapError {
@@ -95,14 +93,26 @@ describe("calling one definition twice", () => {
   );
 });
 
-describe("the deprecated defineMapElement", () => {
-  it("registers the same element as defineMapCairnElement, through the same definition", () => {
-    const registered = defineMapElement("test-deprecated-name");
-    expect(registered).toBeDefined();
-    expect(defineBundleElement("test-deprecated-name")).toBe(registered);
+describe("a class stamped by a published bundle", () => {
+  /** What 0.4.0 and 0.5.0 stamp as `mapcairnDefinition`: a stable id, not the function's name. */
+  const PUBLISHED_ID = "defineMapElement from @mapcairn/sdk/browser";
+
+  it("is accepted by this bundle and refused by the map package, which names both entries", () => {
+    class Published extends HTMLElement {
+      static readonly mapcairnMapElement = true;
+      static readonly mapcairnDefinition = PUBLISHED_ID;
+    }
+    customElements.define("test-published-bundle", Published);
+    expect(defineBundleElement("test-published-bundle")).toBe(Published);
     const { message } = refusal(() =>
-      defineMapPackageElement("test-deprecated-name"),
+      defineMapPackageElement("test-published-bundle"),
     );
-    expectBothNamed(message, "test-deprecated-name");
+    expectBothNamed(message, "test-published-bundle");
+  });
+
+  it("is what this bundle stamps on its own class, so releases agree", () => {
+    defineBundleElement("test-bundle-stamp");
+    const registered = customElements.get("test-bundle-stamp") as object;
+    expect(Reflect.get(registered, "mapcairnDefinition")).toBe(PUBLISHED_ID);
   });
 });

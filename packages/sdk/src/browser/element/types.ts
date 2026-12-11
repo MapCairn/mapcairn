@@ -17,7 +17,7 @@ import type {
 } from "@mapcairn/map";
 import type {
   MapCairnOptions,
-  MapCairnServices,
+  MapCairnProviders,
   MapHandle,
   MapOverlay,
   MountLanguage,
@@ -73,7 +73,7 @@ export interface MapCairnMapEventMap {
  */
 export interface MapCairnMapElement extends HTMLElement {
   /** The providers the page writes: search, suggestions, location and a layer source. Setting it draws the map again. */
-  services: MapCairnServices | undefined;
+  services: MapCairnProviders | undefined;
   /** The basemaps offered, as plain definitions. The built-in ones when unset. Setting it draws the map again. */
   basemaps: readonly BasemapDefinition[] | undefined;
   /** The layers a person can turn on, as definitions or a function that loads them. Setting it draws the map again. */

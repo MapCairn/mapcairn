@@ -13,7 +13,7 @@
 import type { Services } from "@mapcairn/core";
 import type * as map from "@mapcairn/map";
 import { describe, expectTypeOf, it } from "vitest";
-import * as browser from "./index";
+import type * as browser from "./index";
 
 /** The element's properties that both declare alike. */
 type SharedProperty =
@@ -64,39 +64,20 @@ describe("the types the bundle declares beside map's", () => {
   });
 
   it("take as providers a part of Services, member for member", () => {
-    expectTypeOf<browser.MapCairnServices>().toEqualTypeOf<
+    expectTypeOf<browser.MapCairnProviders>().toEqualTypeOf<
       Pick<Partial<Services>, Provider>
-    >();
-  });
-
-  it("name the services the map package takes as Partial<Services>", () => {
-    expectTypeOf<map.MapCairnServices>().toEqualTypeOf<Partial<Services>>();
-    expectTypeOf<map.MapCairnOptions["services"]>().toEqualTypeOf<
-      map.MapCairnServices | undefined
     >();
   });
 });
 
-describe("the names the bundle kept for what it now calls as the map package does", () => {
+describe("the names both routes share", () => {
   it("are the same types, so a value of one is a value of the other", () => {
-    expectTypeOf<browser.MountMapOptions>().toEqualTypeOf<browser.MapCairnOptions>();
-    expectTypeOf<browser.MountServices>().toEqualTypeOf<browser.MapCairnServices>();
-    expectTypeOf<browser.MapEvents>().toEqualTypeOf<browser.MapHandleEvents>();
     expectTypeOf<browser.MapHandleEvents>().toEqualTypeOf<map.MapHandleEvents>();
   });
 
-  it("are taken by mountMap alike", () => {
-    expectTypeOf(browser.mountMap)
+  it("are taken by mountMap", () => {
+    expectTypeOf<typeof browser.mountMap>()
       .parameter(1)
       .toEqualTypeOf<browser.MapCairnOptions | undefined>();
-    expectTypeOf<browser.MountMapOptions>().toMatchTypeOf<
-      Parameters<typeof browser.mountMap>[1]
-    >();
-  });
-
-  it("are registered by the same function under both names", () => {
-    expectTypeOf(browser.defineMapElement).toEqualTypeOf<
-      typeof browser.defineMapCairnElement
-    >();
   });
 });

@@ -12,7 +12,6 @@ import type {
   ViewState,
 } from "@mapcairn/core";
 import type {
-  MapHandleEvents,
   MapTool,
   MountAbout,
   MountEngineNotice,
@@ -40,7 +39,7 @@ export type {
  * (`"search"`, `"directions"`, `"locate"`) is left out, with one warning that
  * names the fix, when it is missing.
  */
-export interface MapCairnServices {
+export interface MapCairnProviders {
   /** Finds places by name. Throw `SearchError` when a search fails. */
   readonly search?: SearchProvider;
   /** Suggests places while a person types. */
@@ -124,30 +123,5 @@ export interface MapCairnOptions {
   /** The notice for a map that cannot run, with the choice of a button that sends the `noticeaction` event, which the page must listen for. None when left out. */
   readonly engineNotice?: MountEngineNotice;
   /** The providers the page writes. */
-  readonly services?: MapCairnServices;
+  readonly services?: MapCairnProviders;
 }
-
-/**
- * Everything `mountMap` takes.
- *
- * @deprecated Use `MapCairnOptions`, the name the `@mapcairn/map` route uses.
- *   It is the same type. This name is removed in a later minor release.
- */
-export type MountMapOptions = MapCairnOptions;
-
-/**
- * The providers a page writes.
- *
- * @deprecated Use `MapCairnServices`, the name the `@mapcairn/map` route uses.
- *   It is the same type. This name is removed in a later minor release.
- */
-export type MountServices = MapCairnServices;
-
-/**
- * The events of a mounted map, by name.
- *
- * @deprecated Use `MapHandleEvents`, which is the same type. The name clashed
- *   with the `MapEvents` of `@mapcairn/core`, which are the engine's. This name
- *   is removed in a later minor release.
- */
-export type MapEvents = MapHandleEvents;
