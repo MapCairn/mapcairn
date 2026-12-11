@@ -8,7 +8,7 @@
  * The READMEs of the SDK packages are held against the tree they name:
  * `blob/main/...` and `tree/main/...` addresses against the file or folder,
  * their `#anchors` against the headings of the file (a folder's README),
- * `docs.mapcairn.com` addresses against the page's Markdown source under
+ * `docs.mapcairn.org` addresses against the page's Markdown source under
  * `sites/docs/docs` (the site is built from it, and its root page is the one
  * whose front matter declares `slug: /`), a same-page `#anchor` against the
  * README's own headings, and the retired documentation host is refused
@@ -27,7 +27,7 @@ const REPOSITORY = "https://github.com/MapCairn/mapcairn";
 const REPOSITORY_FILES = `${REPOSITORY}/blob/main/`;
 const REPOSITORY_FOLDERS = `${REPOSITORY}/tree/main/`;
 /** The documentation site, whose pages are built from `sites/docs/docs`. */
-const SITE = "https://docs.mapcairn.com";
+const SITE = "https://docs.mapcairn.org";
 const SITE_DOCS = "sites/docs/docs";
 /** The site's root page, which its front matter pins with `slug: /`. */
 export const SITE_HOME = `${SITE_DOCS}/get-started.md`;
@@ -186,7 +186,7 @@ function webProblem(target, exists, readText) {
     url.hostname === RETIRED_HOST ||
     url.hostname.endsWith(`.${RETIRED_HOST}`)
   ) {
-    return `links the retired documentation host ${RETIRED_HOST}, which now serves docs.mapcairn.com`;
+    return `links the retired documentation host ${RETIRED_HOST}, which now serves docs.mapcairn.org`;
   }
   if (url.origin === SITE) {
     const file = sitePageOf(url.pathname);

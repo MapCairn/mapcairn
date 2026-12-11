@@ -18,7 +18,7 @@ const guideApp = () =>
 
 /** A request to the guide app. */
 const get = (path: string, init: RequestInit = {}) =>
-  guideApp().fetch(new Request(`https://mapcairn.com${path}`, init));
+  guideApp().fetch(new Request(`https://mapcairn.org${path}`, init));
 
 beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -123,7 +123,7 @@ describe("a build without the guide", () => {
         "/design/host-theme/ink",
       ]) {
         const response = await app.fetch(
-          new Request(`https://mapcairn.com${path}`),
+          new Request(`https://mapcairn.org${path}`),
         );
         expect(response.status, path).toBe(404);
       }

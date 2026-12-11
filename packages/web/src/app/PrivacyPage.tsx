@@ -47,7 +47,7 @@ const ISSUES_URL = "https://github.com/MapCairn/mapcairn/issues";
 const HOST_POLICY_URL = "https://www.cloudflare.com/privacypolicy/";
 
 /** The address people write to about privacy. */
-const CONTACT_EMAIL = "hello@mapcairn.com";
+const CONTACT_EMAIL = "hello@mapcairn.org";
 
 /** A technical name or address, shown as code and never translated. */
 function code(text: string): Child {

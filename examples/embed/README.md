@@ -1,6 +1,6 @@
 # `@mapcairn/example-embed`
 
-A one-page Vite and React app that uses the SDK the way an outside app does: it imports `@mapcairn/core`, `@mapcairn/map` and `@mapcairn/theme` by package name and nothing else from this repository. It draws each map with the `<mapcairn-map>` element and gives it the services (`@mapcairn/core`'s fakes) as a property; the app's own code holds the page, the services and a WebMCP tool. It runs on the SDK's fakes, so it requests nothing and loads no map engine. Its search runs over a few invented places held in memory. [Extending MapCairn](https://docs.mapcairn.com/guides/extending/) says what an app of your own provides.
+A one-page Vite and React app that uses the SDK the way an outside app does: it imports `@mapcairn/core`, `@mapcairn/map` and `@mapcairn/theme` by package name and nothing else from this repository. It draws each map with the `<mapcairn-map>` element and gives it the services (`@mapcairn/core`'s fakes) as a property; the app's own code holds the page, the services and a WebMCP tool. It runs on the SDK's fakes, so it requests nothing and loads no map engine. Its search runs over a few invented places held in memory. [Extending MapCairn](https://docs.mapcairn.org/guides/extending/) says what an app of your own provides.
 
 It builds against the packages' `dist` (each script builds them first with `pnpm run build:sdk`) and needs no vanilla-extract plugin: `src/main.tsx` imports `@mapcairn/theme/tokens.css` and `@mapcairn/map/styles.css`, and `src/page.css` is a plain stylesheet whose rules (a box model, the page height, the grid that holds the two maps) change no primitive, so it needs no cascade layer (see the extending guide for an app whose base styles do).
 
@@ -30,7 +30,7 @@ The example's layers come from a runtime layer catalogue, built by `createExampl
 | `src/cairnsLayer.ts`        | One layer written by hand, as an outside app would write it, and the features the fake layer source returns for it.                                                                         |
 | `src/serverMetadata.ts`     | The types of a made-up server's layer metadata: ids, titles, geometry types, field lists, renderers (unique values, class breaks, equal intervals), a feature or tile service and a credit. |
 | `src/sampleServerLayers.ts` | That server's answer for four layers, a constant that nothing requests, and the features the fake source returns for two of them.                                                           |
-| `src/mapServerLayers.ts`    | The sample mapper: server metadata to layer definitions. Read [Supply layers at runtime](https://docs.mapcairn.com/guides/extending/#supply-layers-at-runtime) for what it maps.            |
+| `src/mapServerLayers.ts`    | The sample mapper: server metadata to layer definitions. Read [Supply layers at runtime](https://docs.mapcairn.org/guides/extending/#supply-layers-at-runtime) for what it maps.            |
 
 One of the four sample layers, `survey-notes`, has no text field to title a feature with, so the catalogue skips it and the example logs the reason to the console, one line with the path of each problem.
 
@@ -44,8 +44,8 @@ The example supplies a search provider and a suggestion provider of its own, so 
 | `src/samplePlaces.ts`     | Five invented places, two with an extent. They name nothing real.                                                                                                     |
 | `src/placeSearch.test.ts` | Runs the SDK's `runSearchProviderContract` and `runSuggestionProviderContract` against the providers, through `@mapcairn/core/contracts`.                             |
 
-[Write a search provider](https://docs.mapcairn.com/guides/extending/#write-a-search-provider) explains each part and what to tell visitors. The element's pin card is the one that calls `reverse`, from Look up address; the example's tests do not open it, and the contract suite covers `reverse`. When a person picks a result, the map moves to it itself.
+[Write a search provider](https://docs.mapcairn.org/guides/extending/#write-a-search-provider) explains each part and what to tell visitors. The element's pin card is the one that calls `reverse`, from Look up address; the example's tests do not open it, and the contract suite covers `reverse`. When a person picks a result, the map moves to it itself.
 
 ## Content Security Policy
 
-`src/contentSecurityPolicy.ts` builds a strict Content-Security-Policy header from the basemaps and layers a host offers, reading each origin from the definitions with `@mapcairn/core`. The example page does not send it, because the example requests nothing. [Content Security Policy](https://docs.mapcairn.com/guides/content-security-policy/) says what it adds and what a host passes in itself.
+`src/contentSecurityPolicy.ts` builds a strict Content-Security-Policy header from the basemaps and layers a host offers, reading each origin from the definitions with `@mapcairn/core`. The example page does not send it, because the example requests nothing. [Content Security Policy](https://docs.mapcairn.org/guides/content-security-policy/) says what it adds and what a host passes in itself.
