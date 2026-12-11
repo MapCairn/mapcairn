@@ -176,7 +176,7 @@ The Directions tool appears only when `services.routing` exists, and the SDK shi
 4. Say what your service asks you to credit. In releases after `0.2.0` (the `credits` member is not in `0.2.0` or any earlier release), give the provider a `credits` list, such as `[{ text: "Routing by Example", url: "https://example.org/terms" }]`. `<mapcairn-map>` lists them in the map credits while a route or area is drawn; a `text` may be a message key or a host text, shown in the active language.
 5. Allow its origin in your page's `connect-src` (see [Content Security Policy](content-security-policy.md)). The element shows the Directions panel's neutral default note, so say who receives a request in text of your own with `notes.routing`.
 
-Send a referrer only where the service's terms ask for one, and then only your site's origin: a browser never puts the address fragment in a Referer. The SDK carries no provider's terms. Read your provider's terms before you use a public server, and a host that is commercial, has high traffic or needs the service to stay up should run its own routing service. Leave `routing` out and the Directions button, panel and overlays are never mounted, so a host without a service carries no dead controls. To change the reference site's provider, follow [Add to the reference site](add-to-the-reference-site.md#add-a-routing-provider).
+Send a referrer only where the service's terms ask for one, and then only your site's origin: a browser never puts the address fragment in a Referer. The SDK carries no provider's terms. Read your provider's terms before you use a public server ([Use the public services responsibly](#use-the-public-services-responsibly) lists those of the OpenStreetMap services), and a host that is commercial, has high traffic or needs the service to stay up should run its own routing service. Leave `routing` out and the Directions button, panel and overlays are never mounted, so a host without a service carries no dead controls. To change the reference site's provider, follow [Add to the reference site](add-to-the-reference-site.md#add-a-routing-provider).
 
 ## Write a search provider
 
@@ -329,7 +329,29 @@ The search box suggests places as the person types only when `services.suggestio
 3. Register it as `suggestions` in the `Services` your app builds. Leave it out and the search box keeps submit-only search.
 4. Allow its origin in `connect-src`, and say in your privacy text that the text typed so far goes to the service as the person types. That is more than a submitted search sends.
 
-When to ask is not the adapter's job. The search box waits for a pause in typing, asks for at least three characters, cancels what a newer keystroke supersedes, stops for a cooldown after repeated failures and announces once that suggestions are unavailable. A public service has terms of its own: read them, and a host that is commercial, or that expects real traffic, should run its own server. To change the reference site's provider, follow [Add to the reference site](add-to-the-reference-site.md#add-search-suggestions).
+When to ask is not the adapter's job. The search box waits for a pause in typing, asks for at least three characters, cancels what a newer keystroke supersedes, stops for a cooldown after repeated failures and announces once that suggestions are unavailable. A public service has terms of its own (see [Use the public services responsibly](#use-the-public-services-responsibly)): read them, and a host that is commercial, or that expects real traffic, should run its own server. To change the reference site's provider, follow [Add to the reference site](add-to-the-reference-site.md#add-search-suggestions).
+
+## Use the public services responsibly
+
+The reference site uses four services that volunteers and donors run for OpenStreetMap, and a host can point the same adapters at them. They are for trying the SDK and for modest use, not for a production site's traffic. Each one has its own published policy, which can change, so read it before you rely on it and again when you ship. The SDK packages carry none of these terms and name none of these servers.
+
+| Service                                 | Policy                                                                                                        |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Nominatim search (OpenStreetMap)        | <https://operations.osmfoundation.org/policies/nominatim/>                                                    |
+| OpenStreetMap standard tiles            | <https://operations.osmfoundation.org/policies/tiles/>                                                        |
+| Valhalla routing (FOSSGIS)              | <https://fossgis.de/arbeitsgruppen/osm-server/nutzungsbedingungen> (German, with an English version below it) |
+| Photon suggestions (`photon.komoot.io`) | <https://photon.komoot.io>, under "Terms of Use"                                                              |
+
+What each policy asks:
+
+- Nominatim allows at most one request a second for the whole site, not for each visitor, and asks for a valid Referer or a User-Agent that identifies the application. It asks for visible attribution, and says an app must be able to switch the service at its request without a software update, which is what the adapter's `endpoint` option is for. It forbids auto-complete search, so do not build suggestions as you type on it. It also forbids systematic queries and reselling results, and says its terms may change without notice.
+- The OpenStreetMap tile server needs visible attribution, a valid Referer from a web page and caching that follows the response headers (at least seven days when they cannot be read). A page must not set a `Referrer-Policy` that stops the Referer being sent. Bulk download and offline use are not permitted, and availability is best effort with no guarantee.
+- The FOSSGIS Valhalla server allows one request a second, asks for attribution with a link to <https://www.openstreetmap.org/fixthemap>, a way to contact the site's operator and a Referer where that is possible. Commercial use is allowed only when routing is not a substantial part of the offering, and high-traffic sites are not permitted. It may change or stop the service without notice and promises no availability.
+- Photon says only that you may use the API but should be fair, that extensive use is throttled, and that it does not guarantee availability and may change terms.
+
+If your site is commercial, has real traffic or has to stay up, run your own servers or pay a provider, and give each adapter your address: `NominatimSearchProvider`, `PhotonSuggestionProvider` and `ValhallaRoutingProvider` take an `endpoint`. For tiles, choose a provider whose terms fit or serve your own, as [Add a basemap](#add-a-basemap) shows. Nominatim, Photon and Valhalla are open source and can be run by you. Allow each new origin in `connect-src` (see [Content Security Policy](content-security-policy.md)).
+
+For code that follows these policies, read the host's adapters in `packages/web/src/adapters`: `search` (`NominatimSearchProvider`, `PhotonSuggestionProvider`), `routing` (`ValhallaRoutingProvider`) and `shared` (`RequestSpacer`, which keeps requests apart by the service's minimum interval). They are the host's code, not part of an SDK package, so copy what you need and check it against the policy of the service you use. Tell visitors what each request sends, as [Tell visitors what is sent](#tell-visitors-what-is-sent) says.
 
 ## Add commands to the command palette
 
