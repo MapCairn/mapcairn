@@ -15,16 +15,17 @@ const bundleRoot = workerBundleRoot(webRoot) ?? "";
  * say "maplibre". Raise it on purpose, with a reason, when the server code
  * grows.
  *
- * Measured over every file in the bundle: 675,000 bytes, in one script and one
- * stylesheet (the Worker is built as a single module). `CHANGELOG.md` is
- * inside it, for the release facts on the product page, so each release adds
- * its notes: 0.6.0 added about 14,700 bytes. The Worker renders every
+ * Measured over every file in the bundle: 579,100 bytes, in one script and one
+ * stylesheet (the Worker is built as a single module). The release facts on
+ * the product page read the section headings of `CHANGELOG.md` only
+ * (`vite/changelogHeadings.ts`), so a release adds one line, not its notes
+ * (the whole file was 94,500 bytes at 0.6.0). The Worker renders every
  * page itself with Hono and its JSX renderer, so the bundle holds no UI runtime
  * and no router, and the ceiling sits a little above what the pages and their
  * text need. It was 3,100,000 while a React server renderer and a router were
  * in it (1,476,472 bytes once Hono served every page).
  */
-const MAX_BUNDLE_BYTES = 685_000;
+const MAX_BUNDLE_BYTES = 590_000;
 
 /**
  * The files the Cloudflare Vite plugin wrote for the Worker. The Worker only
@@ -87,6 +88,29 @@ describe.skipIf(
     });
     expect(scripts).toEqual([entry]);
     expect(unuploaded).toEqual([]);
+  });
+
+  it("holds the changelog's headings for the release facts and none of its notes", () => {
+    const changelog = readFileSync(
+      join(webRoot, "..", "..", "CHANGELOG.md"),
+      "utf8",
+    );
+    const sections = changelog.split(/^## /m).slice(1);
+    const note = (section: string) =>
+      section
+        .split("\n")
+        .find((line) => line.startsWith("- ") && line.length > 40);
+    const bundle = readFileSync(workerEntryFile(bundleRoot), "utf8");
+    const [newest, ...older] = sections;
+    expect(bundle).toContain(`## ${(newest ?? "").split("\n")[0]}`);
+    const notes = [newest, ...older].flatMap((section) => {
+      const line = note(section ?? "");
+      return line === undefined ? [] : [line.slice(0, 40)];
+    });
+    expect(notes.length).toBeGreaterThan(1);
+    for (const line of notes) {
+      expect(bundle).not.toContain(line);
+    }
   });
 
   it("stays under the size ceiling", () => {
