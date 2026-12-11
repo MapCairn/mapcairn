@@ -97,7 +97,7 @@ describe("brokenInternalLinks", () => {
     const root = site({
       ...files,
       "page/index.html":
-        '<a href="/map">m</a><a href="https://mapcairn.com/map">m</a>',
+        '<a href="/map">m</a><a href="https://mapcairn.org/map">m</a>',
     });
     expect(brokenInternalLinks(root, "/docs/")).toEqual([
       { from: "page/index.html", href: "/map" },

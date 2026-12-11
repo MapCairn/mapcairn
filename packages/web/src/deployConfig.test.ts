@@ -109,6 +109,17 @@ describe("cloudflare.config.ts", () => {
     ]);
   });
 
+  it("serves the site on mapcairn.org and keeps mapcairn.com attached to redirect", async () => {
+    const { worker } = await cloudflareConfig(production);
+    expect(worker.domains).toEqual([
+      "mapcairn.org",
+      "www.mapcairn.org",
+      "mapcairn.com",
+      "www.mapcairn.com",
+      "mapcairn.timothybrits.co.za",
+    ]);
+  });
+
   it("gives a preview the production settings", async () => {
     expect(await cloudflareConfig(preview)).toEqual(
       await cloudflareConfig(production),

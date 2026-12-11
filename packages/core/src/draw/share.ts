@@ -6,13 +6,25 @@ import type { DrawShapeInput } from "./reducer";
 import { validateShape } from "./shape";
 import type { DrawKind, DrawShape } from "./types";
 
-/** The most characters a shared set of shapes may take in a link. */
+/**
+ * The most characters a shared set of shapes may take in a link.
+ *
+ * @internal
+ */
 export const MAX_SHARE_LENGTH = 2000;
 
-/** The most shapes a link may carry. */
+/**
+ * The most shapes a link may carry.
+ *
+ * @internal
+ */
 export const MAX_SHARE_SHAPES = 50;
 
-/** What a shared set of shapes looks like: link-safe characters only, within the size limit. */
+/**
+ * What a shared set of shapes looks like: link-safe characters only, within the size limit.
+ *
+ * @internal
+ */
 export const SHARE_PATTERN = /^[A-Za-z0-9._-]{1,2000}$/;
 
 const ALPHABET =

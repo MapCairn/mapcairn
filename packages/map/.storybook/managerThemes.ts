@@ -21,7 +21,7 @@ export const BRAND_IMAGE = "/logo.svg";
 
 const brand = {
   brandTitle: "MapCairn Storybook",
-  brandUrl: "https://docs.mapcairn.com",
+  brandUrl: "https://docs.mapcairn.org",
   brandTarget: "_blank",
   brandImage: BRAND_IMAGE,
 } as const;

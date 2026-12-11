@@ -21,7 +21,7 @@ const ASSETS: PageAssets = {
 const TAGS = buildPageMeta({
   title: "Page <one> | MapCairn",
   description: 'A "quoted" description & more',
-  url: "https://mapcairn.com/page",
+  url: "https://mapcairn.org/page",
   image: "map",
   structuredData: jsonLdGraph([websiteNode()]),
 });
@@ -103,7 +103,7 @@ describe("Document", () => {
     ).toBe('A "quoted" description & more');
     expect(
       elements(html, 'meta[property="og:url"]')[0]?.getAttribute("content"),
-    ).toBe("https://mapcairn.com/page");
+    ).toBe("https://mapcairn.org/page");
     expect(html).not.toContain("<one>");
   });
 
@@ -111,7 +111,7 @@ describe("Document", () => {
     const tags = buildPageMeta({
       title: "t",
       description: "d",
-      url: "https://mapcairn.com/x",
+      url: "https://mapcairn.org/x",
       image: "map",
       structuredData: { name: "</script><script>alert(1)</script>" },
     });
@@ -125,7 +125,7 @@ describe("Document", () => {
 
   it("links the site's icons, manifest and font preload, and the page's own links", async () => {
     const html = await render({
-      links: [{ rel: "canonical", href: "https://mapcairn.com/page" }],
+      links: [{ rel: "canonical", href: "https://mapcairn.org/page" }],
     });
     for (const link of SITE_LINKS) {
       expect(
@@ -137,7 +137,7 @@ describe("Document", () => {
     expect(font?.getAttribute("crossorigin")).toBe("anonymous");
     expect(
       elements(html, 'link[rel="canonical"]')[0]?.getAttribute("href"),
-    ).toBe("https://mapcairn.com/page");
+    ).toBe("https://mapcairn.org/page");
   });
 
   it("links the page's stylesheets, preloads its chunks and loads its entry as a module with the nonce", async () => {

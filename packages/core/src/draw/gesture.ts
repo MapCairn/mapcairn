@@ -8,7 +8,9 @@ import {
   type ProjectedHandle,
 } from "./hit";
 
-/** What is pressing: a mouse or pen, or a finger. */
+/**
+ * What is pressing: a mouse or pen, or a finger.
+ */
 export type HandlePointer = "mouse" | "touch";
 
 /**
@@ -21,7 +23,11 @@ export const HANDLE_CLICK_TOLERANCE_PX: Readonly<
   Record<HandlePointer, number>
 > = { mouse: 3, touch: 8 };
 
-/** A press on an edit handle that has not been released. */
+/**
+ * A press on an edit handle that has not been released.
+ *
+ * @internal
+ */
 export interface HandleGesture {
   /** The id of the handle that was pressed. */
   readonly id: string;
@@ -33,7 +39,11 @@ export interface HandleGesture {
   readonly moved: boolean;
 }
 
-/** How far from a handle a press still lands on it. */
+/**
+ * How far from a handle a press still lands on it.
+ *
+ * @internal
+ */
 export function handleReach(pointer: HandlePointer): number {
   return pointer === "touch"
     ? HANDLE_HIT_RADIUS_TOUCH_PX
@@ -44,6 +54,8 @@ export function handleReach(pointer: HandlePointer): number {
  * Starts a gesture when a press at `at` lands on a handle, or returns null
  * for a press on the bare map. Both map adapters use this, so a press means
  * the same on either.
+ *
+ * @internal
  */
 export function pressHandle(
   handles: readonly ProjectedHandle[],
@@ -54,7 +66,11 @@ export function pressHandle(
   return hit ? { id: hit.id, origin: at, pointer, moved: false } : null;
 }
 
-/** The gesture after the pointer moves to `at`: a drag from then on if it left the tolerance. */
+/**
+ * The gesture after the pointer moves to `at`: a drag from then on if it left the tolerance.
+ *
+ * @internal
+ */
 export function dragHandle(
   gesture: HandleGesture,
   at: PixelPoint,

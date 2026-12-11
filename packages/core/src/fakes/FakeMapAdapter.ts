@@ -57,13 +57,21 @@ export const DEFAULT_FAKE_VIEW: ViewState = Object.freeze({
   bearing: 0,
 });
 
-/** Options for {@link FakeMapAdapter}. */
+/**
+ * Options for {@link FakeMapAdapter}.
+ *
+ * @beta See {@link MapAdapter}.
+ */
 export interface FakeMapAdapterOptions {
   /** Makes `mount` reject with a `MapEngineError` of this reason. */
   readonly failMount?: MapEngineErrorReason;
 }
 
-/** A host element double of a fixed size, recording focus calls. */
+/**
+ * A host element double of a fixed size, recording focus calls.
+ *
+ * @beta See {@link MapAdapter}.
+ */
 export class FakeMapHost implements MapHostElement {
   /** The options of every `focus` call, in order. */
   readonly focusCalls: ({ preventScroll?: boolean } | undefined)[] = [];
@@ -191,6 +199,8 @@ function firstPosition(
  *
  * Animation options are accepted and ignored, because every change is
  * immediate. `project` ignores the bearing.
+ *
+ * @beta See {@link MapAdapter}.
  */
 export class FakeMapAdapter implements MapAdapter {
   /** How many times `mount` has succeeded. */
@@ -1080,6 +1090,8 @@ export class FakeMapAdapter implements MapAdapter {
 /**
  * Builds a `MapAdapterFactory` of fakes. `onCreate` receives each adapter
  * built, so a test can script it.
+ *
+ * @beta See {@link MapAdapter}.
  */
 export function createFakeMapAdapterFactory(
   onCreate?: (adapter: FakeMapAdapter) => void,

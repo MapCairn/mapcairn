@@ -132,6 +132,8 @@ function closedRing(ring: readonly LatLng[]): Position[] {
 /**
  * The shapes that can be exported: finished, and valid. A shape still being
  * drawn, or one a later edit left with crossing edges, is left out.
+ *
+ * @internal
  */
 export function exportableShapes(
   shapes: readonly DrawShape[],
@@ -146,6 +148,8 @@ export function exportableShapes(
  * small shape that six decimals would fold in on itself is valid again, as a
  * circle with a radius of a metre or two is. A shape that not even ten
  * decimals keep valid is written unrounded.
+ *
+ * @internal
  */
 export function shapeGeometry(shape: DrawShape): Geometry | null {
   if (validateShape(shape) !== null) {
@@ -196,6 +200,8 @@ function properties(shape: DrawShape, atSix: boolean): Record<string, unknown> {
  *
  * The numbers are the shape's own: `JSON.stringify` writes one under 1e-6 in
  * exponent notation, so write the file with {@link shapesToGeoJsonText}.
+ *
+ * @internal
  */
 export function shapesToGeoJson(
   shapes: readonly DrawShape[],
@@ -219,6 +225,8 @@ export function shapesToGeoJson(
  * text and none with an exponent (`0.00000078`, not `7.8e-7`), as the CSV and
  * the WKT are. The text is the same as `JSON.stringify(collection, null, 2)`
  * wherever that has no exponent.
+ *
+ * @internal
  */
 export function shapesToGeoJsonText(shapes: readonly DrawShape[]): string {
   return withFixedDecimals(
@@ -234,6 +242,8 @@ export function shapesToGeoJsonText(shapes: readonly DrawShape[]): string {
  * back as a polygon. Only
  * {@link exportableShapes} are included, so the text is empty when there are
  * none.
+ *
+ * @internal
  */
 export function shapesToWkt(shapes: readonly DrawShape[]): string {
   return exportableShapes(shapes)
@@ -243,7 +253,11 @@ export function shapesToWkt(shapes: readonly DrawShape[]): string {
     .join("\n");
 }
 
-/** The header row of the CSV the draw tool writes, and reads back. */
+/**
+ * The header row of the CSV the draw tool writes, and reads back.
+ *
+ * @internal
+ */
 export const SHAPES_CSV_HEADER =
   "id,type,area_m2,length_m,geometry,radius_m,centre_lng,centre_lat";
 
@@ -272,6 +286,8 @@ function circleCells(shape: DrawShape, atSix: boolean): string[] {
  * CRLF between them, the measures are rounded to two decimals and are empty
  * where they do not apply, and no number has an exponent. Only
  * {@link exportableShapes} are included.
+ *
+ * @internal
  */
 export function shapesToCsv(shapes: readonly DrawShape[]): string {
   const rows = [SHAPES_CSV_HEADER];

@@ -7,7 +7,7 @@
  *   `robots.txt`/`sitemap.xml`/`llms.txt` routes, so the production domain
  *   can't drift out of sync between them.
  */
-export const SITE_URL = "https://mapcairn.com";
+export const SITE_URL = "https://mapcairn.org";
 
 /**
  * What the site is, in a sentence or two, for search results and link
@@ -32,7 +32,7 @@ export const PRIVACY_PATH = "/privacy";
  * Worker answers it (`sites/docs`) on its own hostname, so it is not a route
  * of this app.
  */
-export const DOCS_URL = "https://docs.mapcairn.com/";
+export const DOCS_URL = "https://docs.mapcairn.org/";
 
 /**
  * Where the Storybook workbench of the map element's interface is served, with
@@ -40,21 +40,23 @@ export const DOCS_URL = "https://docs.mapcairn.com/";
  * hostname. The documentation site names the same address
  * (`sites/docs/src/siteConfig.ts`).
  */
-export const STORYBOOK_URL = "https://storybook.mapcairn.com/";
+export const STORYBOOK_URL = "https://storybook.mapcairn.org/";
 
 /** The public repository that holds the site's source code, linked from Help. */
 export const SOURCE_REPOSITORY_URL = "https://github.com/MapCairn/mapcairn";
 
 /**
- * The hostnames that stay attached to the Worker only to redirect: the two
- * the site had before it moved to its own domain, and the `www` form of the
- * current one. A page on any of them goes to {@link SITE_URL}, so an address
- * that was shared widely keeps working.
+ * The hostnames that stay attached to the Worker only to redirect: the
+ * previous domain (`mapcairn.com` and its `www` form), the retired
+ * `mapcairn.timothybrits.co.za` and the `www` form of the current domain. A
+ * page on any of them goes to {@link SITE_URL}, so an address that was shared
+ * widely keeps working.
  */
 export const REDIRECTED_HOSTNAMES: readonly string[] = [
-  "karta.timothybrits.co.za",
-  "mapcairn.timothybrits.co.za",
+  "www.mapcairn.org",
+  "mapcairn.com",
   "www.mapcairn.com",
+  "mapcairn.timothybrits.co.za",
 ];
 
 /**

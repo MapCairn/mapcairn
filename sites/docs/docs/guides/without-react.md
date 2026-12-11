@@ -16,6 +16,8 @@ The files are in [`examples/headless`](https://github.com/MapCairn/mapcairn/tree
 - `@mapcairn/core` has the `MapAdapter` port (mount, view, basemap, data layers, events), the basemap definitions and their credits, `MapEngineError`, an in-memory fake of the port, and the rest of the ports and pure logic. It imports no React, no map engine and no browser global.
 - `@mapcairn/adapter-maplibre` has `createMapLibreMapAdapter`, which returns a `MapAdapter` that draws with MapLibre GL JS. It adds no controls, markers, popups or credits, and it leaves the engine's own keyboard handling off.
 
+The `MapAdapter` port, the types it takes, its fake and `createMapLibreMapAdapter` are `@beta`: the port can still change in a `1.x` release, and the release notes name each change ([What `@beta` means](public-api.md#what-beta-means)). Pin the `@mapcairn` packages as far as the minor if you build on it. Only `mountMap` from `@mapcairn/sdk/browser` leaves the port out of your code: the element routes call `createMapLibreMapAdapter` and set `Services.createMapAdapter`, both `@beta`.
+
 What you leave out is `@mapcairn/map` (the `<mapcairn-map>` element, with its chrome, sheet, search box and tools) and the umbrella `@mapcairn/sdk`. The port for search, routing and the other services is in `core` too, but the SDK ships no adapter for them: you write one, or leave the feature out.
 
 ## Install

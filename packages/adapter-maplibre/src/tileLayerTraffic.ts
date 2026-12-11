@@ -16,6 +16,8 @@ import type { TileLayerReport, TileSourceRegistry } from "./dataLayerStore";
  * a tile is not flagged. A tile answered late with a 404 can still turn the
  * report into `tileLayerUnavailable`, because the engine goes idle when the
  * last tile is in.
+ *
+ * @internal
  */
 export const TILE_LAYER_SLOW_MS = 10_000;
 

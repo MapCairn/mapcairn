@@ -65,7 +65,11 @@ export interface FakeServiceHandles {
    * @beta
    */
   readonly featureQuery: FakeFeatureQuery;
-  /** Every adapter `createMapAdapter` has built, oldest first. */
+  /**
+   * Every adapter `createMapAdapter` has built, oldest first.
+   *
+   * @beta See {@link MapAdapter}.
+   */
   readonly maps: FakeMapAdapter[];
 }
 

@@ -4,10 +4,18 @@ import { wrapLongitude } from "../globe/longitude";
 import { DEGREES_TO_RADIANS } from "../numbers/angles";
 import type { LatLng } from "../ports/geometry";
 
-/** Mean radius of the Earth in metres, the sphere every draw measure uses. */
+/**
+ * Mean radius of the Earth in metres, the sphere every draw measure uses.
+ *
+ * @internal
+ */
 export const EARTH_RADIUS_METRES = 6_371_008.8;
 
-/** The great-circle distance between two positions, in metres (haversine). */
+/**
+ * The great-circle distance between two positions, in metres (haversine).
+ *
+ * @internal
+ */
 export function distanceMetres(from: LatLng, to: LatLng): number {
   const dLat = (to.lat - from.lat) * DEGREES_TO_RADIANS;
   const dLng = (to.lng - from.lng) * DEGREES_TO_RADIANS;
@@ -23,6 +31,8 @@ export function distanceMetres(from: LatLng, to: LatLng): number {
  * The position reached by travelling `metres` from `from` along a great
  * circle on `bearing` (degrees clockwise from north). The longitude is
  * wrapped into [-180, 180].
+ *
+ * @internal
  */
 export function destinationPoint(
   from: LatLng,
@@ -52,6 +62,8 @@ export function destinationPoint(
 /**
  * The points of a circle of `radiusMetres` around `centre`, as an open ring
  * of `steps` positions that starts due east and runs anticlockwise.
+ *
+ * @internal
  */
 export function circleRing(
   centre: LatLng,
@@ -67,13 +79,21 @@ export function circleRing(
   return ring;
 }
 
-/** The area of a circle of `radiusMetres` on the sphere (a spherical cap), in square metres. */
+/**
+ * The area of a circle of `radiusMetres` on the sphere (a spherical cap), in square metres.
+ *
+ * @internal
+ */
 export function circleArea(radiusMetres: number): number {
   const angular = radiusMetres / EARTH_RADIUS_METRES;
   return 2 * Math.PI * EARTH_RADIUS_METRES ** 2 * (1 - Math.cos(angular));
 }
 
-/** The length of the edge of a circle of `radiusMetres` on the sphere, in metres. */
+/**
+ * The length of the edge of a circle of `radiusMetres` on the sphere, in metres.
+ *
+ * @internal
+ */
 export function circleCircumference(radiusMetres: number): number {
   const angular = radiusMetres / EARTH_RADIUS_METRES;
   return 2 * Math.PI * EARTH_RADIUS_METRES * Math.sin(angular);
@@ -83,6 +103,8 @@ export function circleCircumference(radiusMetres: number): number {
  * The signed area of a ring in square degrees (shoelace, longitude as x):
  * positive when the ring runs anticlockwise on a map. Used for orientation
  * only, never as a measure.
+ *
+ * @internal
  */
 export function ringSignedArea(ring: readonly LatLng[]): number {
   if (ring.length < 3) {
@@ -134,6 +156,8 @@ function segmentsTouch([a, b]: Segment, [c, d]: Segment): boolean {
 /**
  * Whether every position lies on one straight line (or there are fewer than
  * three), so no area can be enclosed.
+ *
+ * @internal
  */
 export function verticesCollinear(vertices: readonly LatLng[]): boolean {
   const [first, ...rest] = vertices;
@@ -160,6 +184,8 @@ function edgesDoubleBack(shared: LatLng, a: LatLng, b: LatLng): boolean {
  * which is exact for the question "do these edges meet" at the scales people
  * draw. Two edges that share only the vertex between them are fine, unless
  * they run back over each other.
+ *
+ * @internal
  */
 export function polygonSelfIntersects(vertices: readonly LatLng[]): boolean {
   const count = vertices.length;

@@ -8,7 +8,7 @@ import {
 } from "../e2e/fixture/vite.config.ts";
 
 /**
- * The workbench for the map element's states, hosted at storybook.mapcairn.com
+ * The workbench for the map element's states, hosted at storybook.mapcairn.org
  * and run on your machine with `pnpm run storybook`. It draws the package's
  * source over the core fakes, with no network and no map engine, and reuses the
  * component-states fixture's Vite setup (the vanilla-extract plugin and the

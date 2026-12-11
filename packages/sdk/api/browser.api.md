@@ -121,7 +121,7 @@ export interface DateTimeControlDefinition extends ControlBase {
 }
 
 // @public
-export function defineMapElement(name?: string): MapCairnMapElementClass | undefined;
+export function defineMapCairnElement(name?: string): MapCairnMapElementClass | undefined;
 
 // @public
 export type DefinitionText = MessageKey | string | HostText;
@@ -404,7 +404,7 @@ export interface LocationWatchHandlers {
 
 // @public
 export interface MapCairnMapElement extends HTMLElement {
-    about: MountMapOptions["about"];
+    about: MapCairnOptions["about"];
     addEventListener<K extends keyof MapCairnMapEventMap>(type: K, listener: (this: MapCairnMapElement, event: MapCairnMapEventMap[K]) => void, options?: boolean | AddEventListenerOptions): void;
     addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
     basemaps: readonly BasemapDefinition[] | undefined;
@@ -414,14 +414,14 @@ export interface MapCairnMapElement extends HTMLElement {
     clearOverlay?(id: string): void;
     // @beta
     closeMeasurement?(): void;
-    creditsLink: MountMapOptions["creditsLink"];
-    engineNotice: MountMapOptions["engineNotice"];
+    creditsLink: MapCairnOptions["creditsLink"];
+    engineNotice: MapCairnOptions["engineNotice"];
     languages: readonly MountLanguage[] | undefined;
-    layers: MountMapOptions["layers"];
+    layers: MapCairnOptions["layers"];
     readonly layersState: MapStore<MapLayersState>;
     mainLandmark: boolean;
     readonly map: MapHandle | undefined;
-    notes: MountMapOptions["notes"];
+    notes: MapCairnOptions["notes"];
     openPalette(): void;
     privacyHref: string | undefined;
     // @beta
@@ -430,7 +430,7 @@ export interface MapCairnMapElement extends HTMLElement {
     registerCommands(source: PaletteSource): () => void;
     removeEventListener<K extends keyof MapCairnMapEventMap>(type: K, listener: (this: MapCairnMapElement, event: MapCairnMapEventMap[K]) => void, options?: boolean | EventListenerOptions): void;
     removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
-    services: MountServices | undefined;
+    services: MapCairnProviders | undefined;
     setLayerEnabled(id: string, enabled: boolean): void;
     // @beta
     setOverlay?(id: string, overlay: MapOverlay): void;
@@ -452,6 +452,36 @@ export interface MapCairnMapEventMap {
 }
 
 // @public
+export interface MapCairnOptions {
+    readonly about?: MountAbout;
+    readonly basemap?: string;
+    readonly basemaps?: readonly BasemapDefinition[];
+    readonly creditsLink?: MountLink;
+    readonly engineNotice?: MountEngineNotice;
+    readonly label?: string;
+    readonly language?: string;
+    readonly languages?: readonly MountLanguage[];
+    readonly layers?: readonly LayerDefinition[] | (() => Promise<readonly LayerDefinition[]>);
+    readonly mainLandmark?: boolean;
+    readonly notes?: MountNotes;
+    readonly privacyHref?: string;
+    readonly regionId?: string;
+    readonly services?: MapCairnProviders;
+    readonly theme?: ThemeChoice;
+    readonly tools?: readonly MapTool[];
+    readonly view?: ViewState;
+}
+
+// @public
+export interface MapCairnProviders {
+    readonly layerSource?: LayerSource;
+    readonly location?: LocationProvider;
+    readonly routing?: RoutingProvider;
+    readonly search?: SearchProvider;
+    readonly suggestions?: SuggestionProvider;
+}
+
+// @public
 export class MapEngineError extends Error {
     constructor(reason: MapEngineErrorReason, message?: string);
     readonly reason: MapEngineErrorReason;
@@ -459,15 +489,6 @@ export class MapEngineError extends Error {
 
 // @public
 export type MapEngineErrorReason = "webgl-unavailable" | "load-failed" | "interface-load-failed" | "stopped" | "export-failed";
-
-// @public
-export interface MapEvents {
-    readonly click: LatLng;
-    readonly error: MapEngineError | MountMapError;
-    readonly featuretap: MapFeatureTap;
-    readonly noticeaction: NoticeAction;
-    readonly viewchange: ViewState;
-}
 
 // @public
 export interface MapFeatureHit {
@@ -490,7 +511,7 @@ export interface MapHandle {
     destroy(): void;
     getView(): ViewState;
     readonly layersState: MapStore<MapLayersState>;
-    on<K extends keyof MapEvents>(type: K, listener: (event: MapEvents[K]) => void): () => void;
+    on<K extends keyof MapHandleEvents>(type: K, listener: (event: MapHandleEvents[K]) => void): () => void;
     openPalette(): void;
     readonly ready: Promise<void>;
     // @beta
@@ -503,6 +524,15 @@ export interface MapHandle {
     showMeasurement(mode: MeasureMode, points: readonly LatLng[]): void;
     showResult(result: Pick<SearchResult, "centre" | "bounds">): void;
     update(update: MapUpdate): void;
+}
+
+// @public
+export interface MapHandleEvents {
+    readonly click: LatLng;
+    readonly error: MapEngineError | MountMapError;
+    readonly featuretap: MapFeatureTap;
+    readonly noticeaction: NoticeAction;
+    readonly viewchange: ViewState;
 }
 
 // @public
@@ -580,7 +610,7 @@ export interface MountLink {
 }
 
 // @public
-export function mountMap(element: HTMLElement, options?: MountMapOptions): MapHandle;
+export function mountMap(element: HTMLElement, options?: MapCairnOptions): MapHandle;
 
 // @public
 export class MountMapError extends Error {
@@ -592,40 +622,10 @@ export class MountMapError extends Error {
 export type MountMapErrorKind = "server" | "element-in-use" | "invalid-option" | "layers-unavailable" | "destroyed";
 
 // @public
-export interface MountMapOptions {
-    readonly about?: MountAbout;
-    readonly basemap?: string;
-    readonly basemaps?: readonly BasemapDefinition[];
-    readonly creditsLink?: MountLink;
-    readonly engineNotice?: MountEngineNotice;
-    readonly label?: string;
-    readonly language?: string;
-    readonly languages?: readonly MountLanguage[];
-    readonly layers?: readonly LayerDefinition[] | (() => Promise<readonly LayerDefinition[]>);
-    readonly mainLandmark?: boolean;
-    readonly notes?: MountNotes;
-    readonly privacyHref?: string;
-    readonly regionId?: string;
-    readonly services?: MountServices;
-    readonly theme?: ThemeChoice;
-    readonly tools?: readonly MapTool[];
-    readonly view?: ViewState;
-}
-
-// @public
 export interface MountNotes {
     readonly pinLookup?: string;
     readonly privacy?: string;
     readonly routing?: string;
-}
-
-// @public
-export interface MountServices {
-    readonly layerSource?: LayerSource;
-    readonly location?: LocationProvider;
-    readonly routing?: RoutingProvider;
-    readonly search?: SearchProvider;
-    readonly suggestions?: SuggestionProvider;
 }
 
 // @public
@@ -1000,6 +1000,9 @@ export interface VectorShapeLayer {
 export type VectorSourceLayer = VectorShapeLayer | VectorHeatmapLayer;
 
 // @public
+export type VectorTileEncoding = "mvt" | "mlt";
+
+// @public
 export interface VectorTileLayerDefinition extends LayerDefinitionBase {
     readonly maxzoom?: number;
     readonly minzoom?: number;
@@ -1009,7 +1012,6 @@ export interface VectorTileLayerDefinition extends LayerDefinitionBase {
 
 // @public
 export interface VectorTileSource {
-    // Warning: (ae-forgotten-export) The symbol "VectorTileEncoding" needs to be exported by the entry point browser.d.ts
     readonly encoding?: VectorTileEncoding;
     readonly kind: "vector-tiles";
     readonly maxzoom: number;

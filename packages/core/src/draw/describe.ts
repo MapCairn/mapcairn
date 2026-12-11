@@ -34,7 +34,11 @@ import type { DrawIssue, DrawKind, DrawShape } from "./types";
  * plain British English, each refusal saying what to do next.
  */
 
-/** What to do about each reason a shape or an edit was refused. */
+/**
+ * What to do about each reason a shape or an edit was refused.
+ *
+ * @internal
+ */
 export const DRAW_ISSUE_MESSAGES = {
   "too-few-vertices": message("draw.issue.too-few-vertices", {}),
   "self-intersecting": message("draw.issue.self-intersecting", {}),
@@ -57,7 +61,11 @@ const DISCARDED = {
   circle: message("draw.discarded.circle", {}),
 } as const satisfies Readonly<Record<DrawKind, Message>>;
 
-/** The instruction shown under the toolbar for a drawing mode. */
+/**
+ * The instruction shown under the toolbar for a drawing mode.
+ *
+ * @internal
+ */
 export function hintFor(kind: DrawKind): Message {
   return HINTS[kind];
 }
@@ -67,6 +75,8 @@ export function hintFor(kind: DrawKind): Message {
  * "1.2 ha · 480 m", "850 m", or "500 m radius · 78.5 ha" for a circle. Empty
  * for a point and for a shape with nothing to measure yet. Figures are written
  * for the language of `messages`, and "radius" is its word.
+ *
+ * @internal
  */
 export function formatShapeMeasure(
   shape: DrawShape,
@@ -99,6 +109,8 @@ export function formatShapeMeasure(
 /**
  * A shape's measures in words for a screen reader, for example "area 1.2
  * hectares, perimeter 480 metres". Null for a point.
+ *
+ * @internal
  */
 export function describeShapeMeasure(
   shape: DrawShape,
@@ -215,6 +227,8 @@ function describeMove(
  * The message for what the last draw action did, or null when it needs none
  * (a mode change is visible on the switch itself). Wording is read from the
  * shapes as they are now, so a move reports the new measures.
+ *
+ * @internal
  */
 export function announceDrawEvent(
   event: DrawEvent | null,
@@ -364,6 +378,8 @@ const AXIS_SUGGESTIONS = {
 /**
  * What to say when a WKT file imported nothing because its first position
  * fits only the other axis order. `suggested` is that other order.
+ *
+ * @internal
  */
 export function describeAxisSuggestion(suggested: WktAxisOrder): Message {
   return AXIS_SUGGESTIONS[suggested];
@@ -406,6 +422,8 @@ function describeSkips(
  * announced: how many shapes were imported, how many were skipped and why,
  * and whether holes were left out; or why the whole file was refused and
  * what to do instead.
+ *
+ * @internal
  */
 export function describeShapeImport(result: ShapeImport): Message {
   if (!result.ok) {

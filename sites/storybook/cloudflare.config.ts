@@ -9,8 +9,9 @@ import { defineConfig } from "cf/config";
  * build plus `health`, `robots.txt` and `_headers`, which are the Worker's
  * whole behaviour; `scripts/storybookSite.mjs` writes and checks them).
  *
- * The Worker owns `storybook.mapcairn.com` as a Custom Domain and serves the
- * assets from the root of it. It is a Worker of its own so the workbench's
+ * The Worker owns `storybook.mapcairn.org` as a Custom Domain, and keeps
+ * `storybook.mapcairn.com` attached until a redirect on that zone replaces it.
+ * It serves the assets from the root of the first. It is a Worker of its own so the workbench's
  * headers (the preview is a same-origin frame with inline scripts) stay away
  * from the documentation site and the reference host, and a bad deploy here
  * cannot affect either. The other settings follow the documentation site's
@@ -20,7 +21,8 @@ import { defineConfig } from "cf/config";
  * and not imported.
  */
 const compatibilityDate = "2026-09-08";
-const hostname = "storybook.mapcairn.com";
+const hostname = "storybook.mapcairn.org";
+const previousHostname = "storybook.mapcairn.com";
 
 export default defineConfig({
   worker: {
@@ -46,6 +48,6 @@ export default defineConfig({
       traces: { enabled: true, headSamplingRate: 1, persist: true },
       issues: { enabled: true },
     },
-    domains: [hostname],
+    domains: [hostname, previousHostname],
   },
 });
