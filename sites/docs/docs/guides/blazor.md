@@ -58,7 +58,7 @@ rmSync(to, { recursive: true, force: true });
 mkdirSync(to, { recursive: true });
 for (const file of readdirSync(from)) {
   if (
-    /^browser(?:-[\w-]+)?\.js$|^browser\.css$|^languages-[\w-]+\.js$/.test(file)
+    /^browser(?:-[\w-]+)?\.js$|^browser\.css$/.test(file)
   ) {
     cpSync(path.join(from, file), path.join(to, file));
   }

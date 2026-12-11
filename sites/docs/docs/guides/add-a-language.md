@@ -80,7 +80,7 @@ export function unfinished(messages: Record<string, string>): string[] {
 }
 ```
 
-Run the check in your own tests with an empty list as the target, as [Check a catalogue](translate-the-sdk.md#check-a-catalogue) shows, once the language is done. To print what is left, copy `packages/web/scripts/catalogueCheck.mjs` from the repository: it prints how many keys a file is missing and how many match English, then lists each, and it reads a module that exports a `LanguagePack` as that pack's messages.
+Run the check in your own tests with an empty list as the target, as [Check a catalogue](translate-the-sdk.md#check-a-catalogue) shows, once the language is done. The `unfinished()` function above lists what is left.
 
 ## Try it at the sizes that break
 

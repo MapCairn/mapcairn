@@ -2,8 +2,20 @@
 // Copyright MapCairn contributors
 import type { Locator } from "@playwright/test";
 import { expect, test } from "./fixtures";
+import {
+  offerSampleLanguages,
+  SAMPLE_LANGUAGES,
+  type SampleLanguage,
+} from "./support/language";
 
 test.use({ reducedMotion: "reduce", fastCredits: true });
+
+// The site offers English only, so the select shows when the test seam offers a sample language.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(offerSampleLanguages, [
+    SAMPLE_LANGUAGES["en-XA"] as SampleLanguage,
+  ]);
+});
 
 /** What the Language select and its caret are drawn with, read from the page. */
 async function drawn(select: Locator) {

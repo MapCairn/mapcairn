@@ -139,7 +139,7 @@ export function buildLanguages(
 ): BuiltLanguages {
   if (languages !== undefined && !Array.isArray(languages)) {
     invalid(
-      'languages must be a list, such as [{ tag: "af", label: "Afrikaans", messages: {} }].',
+      'languages must be a list, such as [{ tag: "fr", label: "Français", messages: {} }].',
     );
   }
   const offered = (languages ?? []).map(assertLanguage);
