@@ -224,6 +224,30 @@ describe("matchesFilter", () => {
 
 describe("decodeFeed", () => {
   const decoders = createDecoderRegistry();
+
+  it("keeps ids unique inside one answer, renaming a later feature that repeats an id", () => {
+    const kept = decodeFeed(
+      SAMPLE_FEED_LAYER,
+      {
+        features: [
+          point("a", { title: "One", kind: "keep" }, [1, 1]),
+          point("a", { title: "Two", kind: "keep" }, [2, 2]),
+          point("a", { title: "Three", kind: "keep" }, [3, 3]),
+          point("~1~a", { title: "Four", kind: "keep" }, [4, 4]),
+        ],
+      },
+      decoders,
+    );
+    expect(kept.map((feature) => feature.id)).toEqual([
+      "a",
+      "~1~a",
+      "~2~a",
+      "~~1~a",
+    ]);
+    expect(kept.map((feature) => feature.fields.id)).toEqual(
+      kept.map((feature) => feature.id),
+    );
+  });
   const doc = {
     features: [
       point("a", { title: "Alpha", kind: "keep" }),

@@ -68,8 +68,8 @@ describe("outcomeOfFeatures", () => {
   });
 });
 
-describe("outcomeOfFeatures with a load result", () => {
-  it("reads a bare list as one that is not truncated", () => {
+describe("outcomeOfFeatures given a load result", () => {
+  it("reads a result with no truncated flag as not capped", () => {
     const { result } = outcomeOfFeatures(
       SAMPLE_QUERY_LAYER,
       { features: points(2) },

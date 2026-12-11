@@ -39,13 +39,17 @@ export type LayerGeometry =
  * @remarks Ids are unique inside one load of one layer. An id is the same
  *   in every load, and in a `FeatureRef` kept across loads, when it is the
  *   provider's own `id` value (the string of what the definition's `id` field
- *   reads) and that value is unique in the provider's answers. The ids the SDK
- *   makes start with `~`, a character that is no provider's own start: a
- *   feature with no usable id gets `~` and its position in the answer, a
- *   duplicate kept when two answers are joined across the antimeridian gets
- *   `~`, a number and `~` before its id, and a provider id that itself starts
- *   with `~` gains one more `~`. An id the SDK makes is unique for one load but
- *   not stable from one load to the next. A tap on a drawn feature reports the
+ *   reads) and that value is unique in the provider's answers. An id the SDK
+ *   makes is `~` followed by a digit: `~<position>` for a feature with no
+ *   usable id, and `~<n>~<id>` for a feature that repeats an id kept earlier,
+ *   in one answer or when two answers join across the antimeridian. A provider
+ *   id that starts with `~` gains one more `~`, so `~~` marks the provider's
+ *   own id, which is as stable as any other. An id the SDK makes is unique
+ *   for one load but not stable from one load to the next. A provider id
+ *   above 2^53 is only exact when the provider sends it as a string. When
+ *   the same feature has different geometry in the two antimeridian answers,
+ *   both are kept, the second under `~<n>~<id>`. `fields.id` holds the same
+ *   string as `id`, escaped or renamed. A tap on a drawn feature reports the
  *   id the feature was loaded with, and an identify answer follows the same
  *   rules.
  */

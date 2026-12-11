@@ -289,6 +289,13 @@ describe("decodeIdentify", () => {
     expect(ids).toEqual(["~0", "~2"]);
   });
 
+  it("keeps ids unique inside one answer, renaming a later feature that repeats an id", () => {
+    const ids = decode(
+      collection(pointFeature("a", "One", 1), pointFeature("a", "Two", 2)),
+    ).map((feature) => feature.id);
+    expect(ids).toEqual(["a", "~1~a"]);
+  });
+
   it("reads a document with no features list as nothing found", () => {
     expect(decode({})).toEqual([]);
     expect(decode({ type: "FeatureCollection", features: null })).toEqual([]);

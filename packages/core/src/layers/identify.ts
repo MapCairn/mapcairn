@@ -245,8 +245,10 @@ function prepared(
  *   the tapped place, because the decoder drops features with none and a
  *   found feature needs a place for its selection ring. A decoder of any
  *   other kind, including one registered under the name `geojson`, gets the
- *   raw answer. A feature without a usable `id` takes its position in the
- *   answer: unique for one answer, but not the same from one tap to the next.
+ *   raw answer. A feature without a usable `id` takes `~` and its position in the
+ *   answer (`~0`), and one that repeats an id is renamed (`~1~a`), so ids are
+ *   unique for one answer but an id the SDK made is not the same from one tap
+ *   to the next.
  *   The cap applies after decoding, because the decoder drops features it
  *   cannot use, so the work is linear in the size of the answer (a records
  *   list is cut to the cap first). The caller bounds the size of the answer

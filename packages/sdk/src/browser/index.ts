@@ -53,6 +53,7 @@ export type {
   LayerGeometry,
   LayerIdentifyRequest,
   LayerLoadRequest,
+  LayerLoadResult,
   LayerSource,
   LayerTemplate,
   LineDash,

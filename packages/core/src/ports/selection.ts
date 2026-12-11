@@ -8,9 +8,9 @@ import type { MapFeatureHit } from "./map";
  * are. Two references are the same feature when both ids are equal. A store
  * keeps exactly those two ids, `layerId` and `featureId`, so a field that
  * `MapFeatureHit` gains later is not kept. A `featureId` names the same
- * feature in every load only when it is a provider's own unique id; one that
- * starts with `~` was made by the SDK (see `LayerFeature`) and holds for one
- * load only.
+ * feature in every load when it is a provider's own unique id, which includes
+ * one that starts with `~~` (an escaped provider id). One made by the SDK is
+ * `~` and a digit (see `LayerFeature`) and holds for one load only.
  */
 export type FeatureRef = MapFeatureHit;
 

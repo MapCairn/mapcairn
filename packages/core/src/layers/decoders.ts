@@ -8,7 +8,7 @@ import type {
   Position,
 } from "../ports/layers";
 import type { FieldMap } from "./definition";
-import { positionId, providerId } from "./featureIds";
+import { positionId, providerId, withUniqueIds } from "./featureIds";
 import { readPath } from "./paths";
 import { createNamedRegistry, type NamedRegistry } from "./registry";
 
@@ -161,7 +161,7 @@ export function decodeWith(
     throw new LayerError("invalid", `No decoder is registered as "${name}".`);
   }
   try {
-    return decoder(prepare(raw), fields);
+    return withUniqueIds(decoder(prepare(raw), fields));
   } catch (error) {
     throw new LayerError(
       "invalid",
