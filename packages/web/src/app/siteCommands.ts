@@ -38,7 +38,7 @@ export function siteCommands({ goTo, openTab }: SiteLinks): PaletteSource {
     },
     {
       id: "site.about",
-      title: "palette.site.about",
+      title: "host.credits.about",
       group: SITE_GROUP,
       run: () => goTo(PRODUCT_PATH),
     },

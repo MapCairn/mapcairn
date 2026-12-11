@@ -32,7 +32,7 @@ export const GLOSSARY: readonly GlossaryConcept[] = [
   },
   {
     concept: "basemap",
-    anchor: "panels.basemap.title",
+    anchor: "panels.basemap.groupLabel",
     terms: { af: "Basiskaart" },
   },
   {
