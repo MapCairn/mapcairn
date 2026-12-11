@@ -53,7 +53,7 @@ export class ServiceError<K extends string = string> extends Error {
 export function failureKindForStatus(status: number): RequestFailureKind;
 ```
 
-`SearchError`, `LayerError`, `RoutingError` and `FeatureQueryError` extend `ServiceError`, and each kind union becomes `RequestFailureKind` plus the kinds only that port has (`empty`, `no-route`, `unsupported`, `aborted`, and `offline` for search). `CatalogueFailure` becomes `RequestFailureKind`. No existing kind is removed or renamed: `SearchError`'s `failed` stays, read as `network`, marked `@deprecated` and removed in `2.0.0`. `MapEngineError` keeps its `reason` and gains an optional `failure?: RequestFailureKind` (additive) for a style or basemap refused by its server; `MapTileLayerUnavailable` gains the same optional field.
+`SearchError`, `LayerError`, `RoutingError` and `FeatureQueryError` extend `ServiceError`, and each kind union becomes `RequestFailureKind` plus the kinds only that port has (`empty`, `no-route`, `unsupported`, `aborted`, and `offline` for search). `CatalogueFailure` becomes `RequestFailureKind`: `createRuntimeLayerCatalogue` reads the kind of a `ServiceError` its loader throws, and any other throw stays `network` as today. `offline` is not in the shared set, because it is not a request outcome: the interface reads it from `DevicePreferences`, as a layer does now, and only search keeps it, as today. No existing kind is removed or renamed: `SearchError`'s `failed` stays, read as `network`, marked `@deprecated` and removed in `2.0.0`. `MapEngineError` keeps its `reason` and gains an optional `failure?: RequestFailureKind` (additive) for a style or basemap refused by its server. `MapTileLayerUnavailable` is also the type of the slow, recovered and wrong-format events (they are aliases of it), so the field goes on a new `MapTileLayerFailure extends MapTileLayerUnavailable`, which only `tileLayerUnavailable` carries.
 
 | Port error                     | Before                                                                     | After (added)                                  |
 | ------------------------------ | -------------------------------------------------------------------------- | ---------------------------------------------- |
@@ -63,7 +63,7 @@ export function failureKindForStatus(status: number): RequestFailureKind;
 | `FeatureQueryErrorKind` (beta) | `network`, `invalid`, `unsupported`, `aborted`                             | `unauthorised`, `rate-limited`, `server`       |
 | `CatalogueFailure`             | `network`, `invalid`                                                       | `unauthorised`, `rate-limited`, `server`       |
 
-`network` narrows: it is no answer at all, and an error status is now `server` (the `LayerSource` remark that `network` "includes 401 and 403" until `unauthorised` exists is rewritten). A host's adapter keeps compiling; a host's exhaustive `switch` over a kind does not, which is why this lands before `1.0.0`.
+`network` narrows: it is no answer at all, and an error status is now `server` (the `LayerSource` remark that `network` "includes 401 and 403" until `unauthorised` exists is rewritten). A host's adapter keeps compiling; a host's exhaustive `switch` over a kind does not, which is why this lands before `1.0.0`. The reference host's own adapters adopt the split, so its requests and privacy stay as they are but an error status there says "the provider had a problem" in place of "Check your connection" (open question 7).
 
 Before and after, for a host that writes a layer source:
 
@@ -84,9 +84,9 @@ switch (error.kind) { case "offline": case "rate-limited": case "failed": ... }
 if (error instanceof ServiceError && error.kind === "unauthorised") { ... }
 ```
 
-### The `requests` option (additive; names settled now)
+### The `requests` option (additive; names proposed now)
 
-One engine-neutral type in core (`packages/core/src/ports/requests.ts`), taken under the one name `requests` by `createMapLibreMapAdapter`, by `mountMap` and by the `<mapcairn-map>` element (a JavaScript property only, since it holds functions):
+One engine-neutral type in core (`packages/core/src/ports/requests.ts`), taken under the one name `requests` by `createMapLibreMapAdapter`, by `mountMap` and by the browser bundle's element (a JavaScript property only, since it holds functions). The element `@mapcairn/map` defines never builds an adapter, so a host on the npm route sets `requests` on its own `createMapLibreMapAdapter` call:
 
 ```ts
 export interface RequestRule {
@@ -103,7 +103,7 @@ export interface RequestRule {
 }
 
 export interface RequestOptions {
-  /** The first rule whose `match` the request's URL starts with applies; a request no rule matches is sent unchanged. */
+  /** The first rule that matches applies; a request no rule matches is sent unchanged. */
   readonly rules?: readonly RequestRule[];
   /**
    * Called when a request a rule matched is refused (401 or 403). The map
@@ -114,29 +114,31 @@ export interface RequestOptions {
 }
 ```
 
-- **Scoped by construction.** Headers and a credentials mode reach only URLs a rule matches; `match` must be an `https` prefix, checked when the option is given (a `MountMapError` names the rule). A basemap host the page did not name gets nothing.
+- **Scoped by construction.** Headers and a credentials mode reach only URLs a rule matches. A URL matches when its parsed origin equals the rule's origin exactly and its path starts with the rule's path on a `/` boundary, so `https://tiles.example.org` never matches `https://tiles.example.org.other.net/`, and `/private` never matches `/private-x`. A pure core function checks the rules (an `https` origin, no query or fragment, a `rewrite` that is `https` or one leading `/`) and returns the problems; the adapter throws a plain `Error` with them, and `mountMap` and the element raise a `MountMapError` that names the rule. A basemap host the page did not name gets nothing.
 - **Proxying.** `rewrite` sends a provider's requests to the host's own server: `{ match: "https://tiles.example.org/", rewrite: "/map-proxy/tiles/" }`. Definitions keep the provider's `https` URLs, so `validateLayerDefinition`, `detail.origins` and `identifyRequestUrl` stay as they are, and the same definitions work with and without a proxy. A rewrite to a path resolves against the page, which also serves `http://localhost` in development. For a same-origin proxy the browser sends the host's cookies by default, so a cookie session needs no `headers` at all.
 - **Composition in the adapter.** `DataLayerTileRequests.transform` matches its templates against the original URL first (no referrer and the cache mode for a data layer's tiles stay the SDK's), then the first matching rule rewrites the URL and adds headers and credentials. The export map uses the same transform. A rule cannot change `referrerPolicy`: a provider that requires a `Referer` gets it from the proxy.
-- **Single flight.** The adapter reads the status of a refused engine request, holds one pending `onUnauthorised` call for all of them, then refreshes each affected source once (the refresh in "Refreshing one layer", `ARCHITECTURE.md`) or loads the style again. A second refusal reports the layer `tileLayerUnavailable` with `failure: "unauthorised"`, or the basemap's `MapEngineError` with the same `failure`, and the hook is not called again until a request succeeds.
+- **Single flight.** The adapter reads the status of a refused engine request, holds one pending `onUnauthorised` call for all of them, then asks once more: a tile, vector tile or heatmap layer through the adapter's own `refreshLayer` (the path in "Refreshing one layer", `ARCHITECTURE.md`), a basemap by loading its style again. A second refusal reports the layer `tileLayerUnavailable` with `failure: "unauthorised"`, or the basemap's `MapEngineError` with the same `failure`, and the hook is not called again until a request succeeds.
 - **Ports.** A host's own `LayerSource`, `SearchProvider` or `RoutingProvider` adds its own headers, refreshes and retries once before it throws `unauthorised`; the guide shows it with the same `onUnauthorised` function, which the host makes single-flight. The SDK adds no hook to `Services` for this, because only the engine hides its responses from the host.
-- **Wiring.** `mountMap` builds its adapter at module level today (`BUNDLE_DEFAULTS` in `packages/sdk/src/browser/mountMap.ts`), so `bundleDefaults` takes a factory that receives `requests` and builds the adapter per map. `MapAdapterFactory` stays `() => MapAdapter`; a host on the npm route passes `requests` to `createMapLibreMapAdapter` itself.
+- **Wiring.** `mountMap` builds its adapter at module level today (`BUNDLE_DEFAULTS` in `packages/sdk/src/browser/mountMap.ts`, not exported from the entry point). `MapServicesInput` (`packages/map/src/element/defaults.ts`) gains `requests`, read from the option or the property, and the bundle's `buildServices` builds `createMapAdapter` from it for each map. `MapAdapterFactory` stays `() => MapAdapter`.
 
 ### What a person sees
 
 Every surface already has a failed state; `unauthorised`, `server` and `rate-limited` get their own words in it, the same controls (Try again only when the person asks) and one announcement through `LiveRegion`. Nothing retries on its own beyond the one retry after `onUnauthorised`, which is silent. A host with a sign-in replaces the words through its catalogue.
 
-| Key                                    | English (en-GB)                                   | Afrikaans (af)                                          |
-| -------------------------------------- | ------------------------------------------------- | ------------------------------------------------------- |
-| `layers.status.loadFailedUnauthorised` | Could not load: access was refused.               | Kon nie laai nie: toegang is geweier.                   |
-| `layers.status.loadFailedServer`       | Could not load: the provider had a problem.       | Kon nie laai nie: die verskaffer het 'n probleem gehad. |
-| `layers.status.loadFailedRateLimited`  | Could not load: too many requests. Wait a moment. | Kon nie laai nie: te veel versoeke. Wag 'n oomblik.     |
-| `announce.layerUnauthorised`           | {name} could not load: access was refused.        | {name} kon nie laai nie: toegang is geweier.            |
-| `error.search.unauthorised`            | Access to search was refused.                     | Toegang tot die soektog is geweier.                     |
-| `error.search.server`                  | Search had a problem. Try later.                  | Die soektog het 'n probleem gehad. Probeer later.       |
-| `error.routing.unauthorised`           | Access to the routing service was refused.        | Toegang tot die roetediens is geweier.                  |
-| `error.routing.server`                 | Routing service had a problem. Try later.         | Die roetediens het 'n probleem gehad. Probeer later.    |
+| Key                                    | English (en-GB)                                          | Afrikaans (af)                                                 |
+| -------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------- |
+| `layers.status.loadFailedUnauthorised` | Could not load: access was refused.                      | Kon nie laai nie: toegang is geweier.                          |
+| `layers.status.loadFailedServer`       | Could not load: the provider had a problem.              | Kon nie laai nie: die verskaffer het 'n probleem gehad.        |
+| `layers.status.loadFailedRateLimited`  | Could not load: too many requests. Wait a moment.        | Kon nie laai nie: te veel versoeke. Wag 'n oomblik.            |
+| `announce.layerUnauthorised`           | {name} could not load: access was refused.               | {name} kon nie laai nie: toegang is geweier.                   |
+| `announce.layerServerFailed`           | {name} could not load: the provider had a problem.       | {name} kon nie laai nie: die verskaffer het 'n probleem gehad. |
+| `announce.layerRateLimited`            | {name} could not load: too many requests. Wait a moment. | {name} kon nie laai nie: te veel versoeke. Wag 'n oomblik.     |
+| `error.search.unauthorised`            | Access to search was refused.                            | Toegang tot die soektog is geweier.                            |
+| `error.search.server`                  | Search had a problem. Try later.                         | Die soektog het 'n probleem gehad. Probeer later.              |
+| `error.routing.unauthorised`           | Access to the routing service was refused.               | Toegang tot die roetediens is geweier.                         |
+| `error.routing.server`                 | Routing service had a problem. Try later.                | Die roetediens het 'n probleem gehad. Probeer later.           |
 
-A session that ends while the map is open fails per layer: each layer shows its own status, the basemap keeps drawing what it has, and the rest of the map works. The Afrikaans is a draft for review in the step's pull request; the existing "Could not load" keys are reused for `network` and `invalid`.
+A session that ends while the map is open fails per layer: each layer shows its own status, the basemap keeps drawing what it has, and the rest of the map works. The Afrikaans is a draft for review in the step's pull request; the existing "Could not load" keys and `announce.layerLoadFailed` are reused for `network` and `invalid` only.
 
 ### Content Security Policy
 
@@ -157,7 +159,7 @@ The guide also says what changes in the host's own privacy notice: the provider 
 
 The SDK accepts work a server has done and does not redo it in the browser.
 
-- **Filters.** A layer's control values reach the provider as URL template parameters, which is the server-side filter. `ControlValues` stays `Record<string, string>`: the new control kinds in `#62` (multi-select, text, from and to) serialise to strings (a comma-separated list, two parameters for a range), and a client-side filter over loaded features is only for a provider that cannot filter. Forced now: `ControlValues` is not widened to arrays in `1.x`.
+- **Filters.** A layer's control values reach the provider as URL template parameters, which is the server-side filter. `ControlValues` stays `Record<string, string>`: the new control kinds in `#62` and the per-layer opacity and order in `#176` (multi-select, text, from and to) serialise to strings (a comma-separated list, two parameters for a range; opacity and order are the person's view and never reach a provider), and a client-side filter over loaded features is only for a provider that cannot filter. Forced now: `ControlValues` is not widened to arrays in `1.x`.
 - **Truncation and paging.** A query asks for `{limit}`, which is `maxFeatures` plus one, and one extra feature back means "more exist" (`serving-layers.md`). `LayerSource.load` keeps returning `readonly LayerFeature[]`; a result object with a `truncated` flag or a cursor would break every host's source. A later need goes into an optional method, which `public-api.md` rule 1 allows. `FeatureQuery` and `FeatureSelection` are `@beta`, so a flag there can wait for plan 0007.
 - **Stable ids.** `LayerFeature.id` is the string of the provider's `fields.id` value, unchanged across loads and the same in a `FeatureRef` (`layerId`, `featureId`) a server keeps; a feature whose provider gives no id gets its position in the answer, which is not stable, and the port documents it. Forced now: this wording, in `ports/layers.ts` and `ARCHITECTURE.md`, before `#49` and `#1507` build on it.
 - **Clustering and simplification.** A server may answer a query with clusters and with geometry simplified for the view. Both are additive: a `{zoom}` placeholder in a query URL and a definition field naming a cluster's count (`#183`). The SDK clusters on the client only for a feed.
@@ -170,7 +172,7 @@ The work starts with these failing tests:
 1. `failureKindForStatus` (core): 401 and 403 are `unauthorised`, 429 `rate-limited`, other 4xx and 5xx `server`, a success throws; a property test over 100 to 599.
 2. Contract suites (`packages/core/src/contracts`): the fakes of search, routing, layers and feature query can be scripted to fail with each `RequestFailureKind`, and every error is a `ServiceError` with a kind of its port's union. The reference host's adapters (`packages/web/src/adapters`) map a scripted `401`, `429`, `500` and a dropped connection to the right kind, with a test each.
 3. Interface: a layer that fails `unauthorised` shows its own status and announces once; search and routing show their messages; `network` keeps "Check your connection". Fake ports, no browser.
-4. Rules (adapter, against `FakeMapLibreMap`): headers and credentials reach only matching URLs, `rewrite` keeps path and query, the data-layer referrer and cache mode survive, the export map uses the same transform, a non-`https` `match` is refused.
+4. Rules (adapter, against `FakeMapLibreMap`): headers and credentials reach only matching URLs, `rewrite` keeps path and query, the data-layer referrer and cache mode survive, the export map uses the same transform, a non-`https` `match` is refused, and a rule for `https://tiles.example.org` sends nothing to `https://tiles.example.org.other.net/` or to a sibling path such as `/private-x` for `/private`.
 5. Single flight: twenty refused tiles call `onUnauthorised` once, then refresh each source once; a second refusal reports `failure: "unauthorised"` and does not call the hook again.
 6. No leak: a header provider returns a sentinel token; after loads, a refusal, a retry, an export, a permalink write and an error, the sentinel appears in no URL the fake engine was asked for, no `UrlState` or `SettingsStore` write, no announcement and no error message or `mapcairn-error` detail.
 7. Browser (`packages/web/e2e`, a fixture page, not the reference site): with Playwright route interception, a rule's header reaches the matching origin and no other, a rewritten tile is served from the page's origin, and the sentinel is in no request URL, `localStorage`, `sessionStorage` or client error report body.
@@ -181,10 +183,12 @@ The work starts with these failing tests:
 1. **The error family** (breaking, before 17 December). `ServiceError`, `RequestFailureKind`, `failureKindForStatus`, the widened unions, the deprecated `failed`, the fakes and contract suites, the reference host's adapters, the new message keys in English and Afrikaans, the interface states. Files: `packages/core/src/ports/errors.ts`, `ports/layers.ts` (the remark), `contracts/`, `fakes/`, `messages/en-GB.ts`, `languages/af.ts`, the layer status and search and routing messages in `packages/map`, `packages/web/src/adapters/*`, API reports. Title with `!`.
 2. **Reserved wording** (before 17 December, may join step 1). The stable-id promise on `LayerFeature.id` and `FeatureRef`, and the string-valued `ControlValues` rule, in `ports/layers.ts`, `ports/selection.ts` and `ARCHITECTURE.md` ("Data layers").
 3. **`requests` on the adapter** (additive). `ports/requests.ts`, the rule check, composition in `dataLayerTileRequests.ts`, single-flight `onUnauthorised` and the optional `failure` fields in `adapter-maplibre`, tests 4 to 6.
-4. **`requests` on `mountMap` and the element** (additive). `bundleDefaults` takes an adapter factory with options; the element property; the browser fixture and test 7.
+4. **`requests` on `mountMap` and the element** (additive). `MapServicesInput` gains `requests` and the bundle's `buildServices` builds the adapter from it; the element property; the browser fixture and test 7.
 5. **The guide and recipes**: `requests-through-your-server.md`, and updates to the CSP, serving-layers, extending and browser-route guides. This step's pull request deletes this plan and its entry in `docs/plans/README.md`, and moves what still governs the code into `ARCHITECTURE.md` and the guides.
 
-Steps 3 to 5 may ship in `1.0.0` if ready, or in a `1.x` release; their names are settled here either way.
+Steps 3 to 5 may ship in `1.0.0` if ready, or in a `1.x` release; their names are proposed here so they are settled once.
+
+Issues for `split-plan` to file, one for each step: step 1 (error family, breaking, labelled for the `1.0.0` milestone); step 2 its own small issue unless it joins step 1's pull request; step 3, which also closes the hook part of `#195`; step 4; step 5. `#45` stays the tracker.
 
 ## Documents to update
 
@@ -197,7 +201,7 @@ Steps 3 to 5 may ship in `1.0.0` if ready, or in a `1.x` release; their names ar
 ## Risks
 
 - **An open proxy or SSRF from a copied recipe.** Contained by an origin allow-list in both recipes, `GET` and `HEAD` only, and a review with `review-security` of the guide.
-- **Credentials sent to the wrong host.** Contained by `https` prefix rules, no catch-all, and tests 4, 6 and 7.
+- **Credentials sent to the wrong host.** Contained by rules matched on the exact origin and a `/` path boundary, no catch-all, and tests 4, 6 and 7.
 - **A refresh loop** on a permanently refused token. Contained by one retry and no second hook call until a success (test 5).
 - **Tight timing for step 1.** Six days to the last breaking change. Step 1 is mechanical over existing unions; steps 3 to 5 do not block `1.0.0`.
 - **Engine change.** If a later MapLibre stops passing statuses or async transforms, the adapter test against `FakeMapLibreMap` does not see it; the browser test does.
@@ -209,7 +213,6 @@ Decided:
 
 - Proxy scope (maintainer, 2026-12-11): SDK options and documentation recipes only. No proxy package, the reference site unchanged, `PRIVACY.md` untouched.
 - Server-prepared data (maintainer, 2026-12-11): heavy work belongs on the server, so contracts accept data a server prepared ("Server-prepared data" above).
-- One hook, named `requests`, on the adapter, `mountMap` and the element; `#195`'s `requestPolicy` folds into it (this plan, 2026-12-11).
 - No credential in a URL: rules carry headers, never query parameters (from `#45`).
 
 Open, each with a recommendation:
@@ -220,3 +223,6 @@ Open, each with a recommendation:
 4. **Signed URLs** (a token in the query string, as some tile services require): not offered, by the rule above. Recommendation: leave out of `1.0.0`; a host that needs it proxies and signs on its server.
 5. **A proxy package later**: whether a small published proxy (a Worker module) is warranted once hosts use the recipes. Recommendation: wait for two hosts that copied the recipe and hit the same gap; the recipe costs nothing to keep in step.
 6. **Fetch adapters in the SDK** (option 3): ship a `FetchLayerSource` taking `requests`. Recommendation: not before `1.0.0`; revisit when an adopter asks for it.
+
+7. **The reference site's error words**: the reference host's adapters adopt the split, so an error status there reads "the provider had a problem" in place of "Check your connection"; no request or privacy change. Recommendation: adopt it, as the words are truer.
+8. **The names**: one option named `requests` (type `RequestOptions`, rules `RequestRule`, hook `onUnauthorised`) on the adapter, `mountMap` and the bundle's element, with `#195`'s `requestPolicy` folded into it, and `ServiceError` and `RequestFailureKind` for the error family. Public names are the maintainer's call (`public-api.md`, "Who decides"). Recommendation: these names.
