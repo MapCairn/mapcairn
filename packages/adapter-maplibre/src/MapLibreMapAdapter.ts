@@ -752,6 +752,8 @@ export class MapLibreMapAdapter implements MapAdapter {
  * Builds a fresh MapLibre adapter, one for each map. It makes no request: the
  * engine, its stylesheet and the worker load when the first map mounts. A host
  * passes it as the `Services` map factory.
+ *
+ * @beta It returns a `MapAdapter`, the port that is still open.
  */
 export function createMapLibreMapAdapter(
   options: MapLibreMapAdapterOptions,
