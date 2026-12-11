@@ -11,8 +11,8 @@ name: Release
 # only, and no step reads it or the commit message.
 run-name: ${{ inputs.version && format('Release {0} {1}', inputs.mode, inputs.version) || ' ' }}
 
-# Releases the SDK packages (plan 0014, docs/guides/releasing.md). One
-# workflow, four jobs, and one environment (`npm`). npm's trusted-publisher
+# Releases the SDK packages (docs/guides/releasing.md). One
+# workflow, five jobs, and one environment (`npm`). npm's trusted-publisher
 # record names this file and that environment, so neither is renamed without
 # updating the record.
 #

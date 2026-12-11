@@ -1,6 +1,6 @@
 # Commands an agent never runs: publishing to npm and changing who may publish.
-# See docs/guides/working-with-agents.md and "Keeping agents from publishing"
-# in docs/plans/0014-sdk-release.md. Codex loads this file only when it trusts
+# See "Keeping agents from publishing" in docs/guides/working-with-agents.md.
+# Codex loads this file only when it trusts
 # this folder, and matches the start of a command, so a flag before the
 # command, a wrapper script or another spelling is not covered.
 
