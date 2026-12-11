@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-/** The heights the bottom sheet rests at. */
+/**
+ * The heights the bottom sheet rests at.
+ *
+ * @internal
+ */
 export type SheetDetent = "peek" | "half" | "full";
 
 /**
@@ -10,7 +14,11 @@ export type SheetDetent = "peek" | "half" | "full";
  */
 export const SHEET_DETENTS: readonly SheetDetent[] = ["peek", "half", "full"];
 
-/** Visible height in pixels of each detent. */
+/**
+ * Visible height in pixels of each detent.
+ *
+ * @internal
+ */
 export type DetentHeights = Readonly<Record<SheetDetent, number>>;
 
 /** Gap kept between the full-height sheet and the top of the viewport. */
@@ -44,6 +52,8 @@ const RUBBER_BAND_STIFFNESS = 0.55;
  *     so the peek's content is not hidden behind a home indicator.
  * @remarks The result is always ordered `peek <= half <= full`, even on a
  *   very short viewport, so snapping never has to deal with crossed detents.
+ *
+ * @internal
  */
 export function computeDetentHeights(input: {
   viewportHeight: number;
@@ -82,6 +92,8 @@ function nearestDetent(heights: DetentHeights, height: number): SheetDetent {
  *   detent from the nearest one, in the fling's direction. Anything slower
  *   projects 0.15 seconds of momentum and snaps to the
  *   nearest detent to that point. Exact ties go to the smaller detent.
+ *
+ * @internal
  */
 export function resolveSnap(input: {
   heights: DetentHeights;
@@ -118,7 +130,11 @@ const CYCLE: Readonly<Record<SheetDetent, SheetDetent>> = {
   full: "peek",
 };
 
-/** The detent one step up or down from `current`, clamped at the ends. */
+/**
+ * The detent one step up or down from `current`, clamped at the ends.
+ *
+ * @internal
+ */
 export function nextDetent(
   current: SheetDetent,
   direction: "up" | "down",
@@ -129,6 +145,8 @@ export function nextDetent(
 /**
  * The next detent for Enter or Space on the handle: peek, half, full, then
  * back to peek.
+ *
+ * @internal
  */
 export function cycleDetent(current: SheetDetent): SheetDetent {
   return CYCLE[current];
@@ -138,6 +156,8 @@ export function cycleDetent(current: SheetDetent): SheetDetent {
  * Resistance for dragging past an extreme. Rises smoothly from 0, always
  * moves less than the finger and never reaches 48 pixels.
  * @param overshoot - Pixels past the extreme. Zero or less gives zero.
+ *
+ * @internal
  */
 export function rubberBand(overshoot: number): number {
   if (overshoot <= 0) {
@@ -150,6 +170,8 @@ export function rubberBand(overshoot: number): number {
 /**
  * Keeps a dragged height inside the peek and full extremes, with rubber-band
  * resistance beyond them. Never returns a negative height.
+ *
+ * @internal
  */
 export function clampHeight(height: number, heights: DetentHeights): number {
   if (height > heights.full) {

@@ -25,7 +25,11 @@ export const HANDLE_HIT_RADIUS_MOUSE_PX = 12;
  */
 export const HANDLE_HIT_RADIUS_TOUCH_PX = 22;
 
-/** A handle that has been placed on the screen. */
+/**
+ * A handle that has been placed on the screen.
+ *
+ * @internal
+ */
 export interface ProjectedHandle {
   /** The handle's id. */
   readonly id: string;
@@ -46,6 +50,8 @@ const KIND_PRIORITY: Readonly<Record<MapEditHandleKind, number>> = {
  * equal distance a vertex beats a radius handle, which beats a midpoint, and
  * the later handle (drawn on top) beats an earlier one. Both map adapters use
  * this, so a press means the same thing on either.
+ *
+ * @internal
  */
 export function hitTestHandle(
   handles: readonly ProjectedHandle[],
@@ -172,6 +178,8 @@ function hits(
  *   meets the same curves, the same copy of the world and the same horizon
  *   as the drawing. Nothing beyond the horizon of a globe is hit, and an
  *   area's inside counts only while all of its outline is in sight.
+ *
+ * @internal
  */
 export function pickShape(
   shapes: readonly DrawShape[],

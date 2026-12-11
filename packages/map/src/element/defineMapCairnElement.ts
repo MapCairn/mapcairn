@@ -11,7 +11,7 @@ import { HOST_DEFAULTS } from "./hostDefaults";
  * left as it is. Nothing is registered by importing the package, and where
  * there is no browser this does nothing.
  *
- * `defineMapElement` of `@mapcairn/sdk/browser` is the other definition of the
+ * `defineMapCairnElement` of `@mapcairn/sdk/browser` is the other definition of the
  * element, which brings defaults of its own. A page uses one of the two.
  *
  * @param name - The tag name, with a hyphen in it. `"mapcairn-map"` when left

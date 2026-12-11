@@ -141,7 +141,7 @@ describe("the files of @mapcairn/sdk/browser", () => {
     expect(read("browser-element.js").length).toBeLessThan(200);
     expect(read("browser.js")).toMatch(new RegExp(`from\\s*"\\./${shared}"`));
     expect(read("browser.js")).toMatch(
-      /\bdefineMapElement\b|\bt as defineMapElement\b/,
+      /\bdefineMapCairnElement\b|\bt as defineMapCairnElement\b/,
     );
   });
 

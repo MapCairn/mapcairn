@@ -4,7 +4,7 @@ import { createMapLibreMapAdapter } from "@mapcairn/adapter-maplibre";
 import { mountMapCairn } from "@mapcairn/map";
 import { embeddedWorkerUrl } from "./embeddedWorker";
 import { bundleDefaults } from "./services";
-import type { MapHandle, MountMapOptions } from "./types";
+import type { MapCairnOptions, MapHandle } from "./types";
 
 /** The bundle's defaults with the MapLibre adapter, which `mountMap` and the element draw with. */
 export const BUNDLE_DEFAULTS = bundleDefaults(() =>
@@ -30,7 +30,7 @@ export const BUNDLE_DEFAULTS = bundleDefaults(() =>
  */
 export function mountMap(
   element: HTMLElement,
-  options: MountMapOptions = {},
+  options: MapCairnOptions = {},
 ): MapHandle {
   return mountMapCairn(element, options, BUNDLE_DEFAULTS);
 }

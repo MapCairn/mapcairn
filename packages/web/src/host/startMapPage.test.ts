@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  BUILT_IN_BASEMAP_CATALOGUE,
   createFakeServices,
   createMessageCatalogue,
   EN_GB_CATALOGUE,
@@ -20,7 +19,6 @@ import {
   START_VIEW,
 } from "../app/mapElementContent";
 import { AF_CATALOGUE } from "../testing/afCatalogue";
-import { basemapChoices } from "../webmcp/mapModelContextTools";
 import { startMapPage } from "./startMapPage";
 
 /** What the page the server writes holds, as far as the script reads it. */
@@ -71,8 +69,6 @@ function draw(element: HTMLElement) {
   element.append(region);
 }
 
-const registered: { name: string; execute: (input: unknown) => unknown }[] = [];
-
 const LINKS = { goTo: vi.fn(), openTab: vi.fn() };
 
 function start(services = createFakeServices()) {
@@ -99,22 +95,11 @@ function start(services = createFakeServices()) {
 
 beforeEach(() => {
   document.body.innerHTML = PAGE;
-  registered.length = 0;
-  Object.defineProperty(document, "modelContext", {
-    configurable: true,
-    value: {
-      registerTool: (tool: (typeof registered)[number]) => {
-        registered.push(tool);
-        return Promise.resolve();
-      },
-    },
-  });
 });
 
 afterEach(() => {
   document.body.innerHTML = "";
   alreadyDrawn.value = false;
-  Reflect.deleteProperty(document, "modelContext");
   document.documentElement.removeAttribute("dir");
   document.documentElement.removeAttribute("lang");
   document.title = "";
@@ -349,28 +334,6 @@ describe("a start-up failure after error reporting is installed", () => {
     expect(card?.getAttribute("tabindex")).toBe("-1");
   });
 
-  it("shows the notice over the element when the failure comes after it is in the stage", () => {
-    const services = createFakeServices();
-    const broken = {
-      get basemaps(): never {
-        throw failure;
-      },
-    };
-    const { run } = startFailing(
-      () => ({ ...services, basemaps: broken }) as never,
-    );
-
-    expect(run).toThrow(failure);
-
-    const stage = document.querySelector("[data-map-stage]");
-    expect(stage?.firstElementChild?.localName).toBe("mapcairn-map");
-    expect(
-      document.querySelector(
-        '[data-map-placeholder] [data-testid="map-start-failure"]',
-      ),
-    ).not.toBe(null);
-  });
-
   it("offers a button that reloads the page", () => {
     const { run, reload } = startFailing();
     expect(run).toThrow();
@@ -432,59 +395,5 @@ describe("the placeholder over the map element", () => {
     expect(
       document.querySelector('[data-testid="map-placeholder"]'),
     ).toBeNull();
-  });
-});
-
-describe("the WebMCP tools over the element", () => {
-  function tool(name: string) {
-    const found = registered.filter((entry) => entry.name === name).at(-1);
-    expect(found, name).toBeDefined();
-    return found as { execute: (input: unknown) => Promise<unknown> };
-  }
-
-  it("register the five tools of the map", () => {
-    start();
-
-    expect(new Set(registered.map((entry) => entry.name))).toEqual(
-      new Set([
-        "search-map-location",
-        "set-map-basemap",
-        "set-app-theme",
-        "measure-distance",
-        "measure-area",
-      ]),
-    );
-  });
-
-  it("choose the basemap through the element, which saves the choice", async () => {
-    const { element } = start();
-    const [id = ""] = basemapChoices(BUILT_IN_BASEMAP_CATALOGUE);
-
-    await tool("set-map-basemap").execute({ basemap: id });
-
-    expect(element.chooseBasemap).toHaveBeenCalledWith(id);
-  });
-
-  it("set the theme in the settings", async () => {
-    const { services } = start();
-
-    await tool("set-app-theme").execute({ theme: "dark" });
-
-    expect(services.settings.get().theme).toBe("dark");
-  });
-
-  it("show a search result through the element, extent and all", async () => {
-    const { element, services } = start();
-    const result = {
-      id: "western-cape",
-      label: "Western Cape",
-      centre: { lat: -33.2, lng: 20.6 },
-      bounds: { south: -34.8, west: 17.9, north: -30.3, east: 23.3 },
-    };
-    services.fakes.search.setResults("Western Cape", [result]);
-
-    await tool("search-map-location").execute({ query: "Western Cape" });
-
-    expect(element.showResult).toHaveBeenCalledWith(result);
   });
 });

@@ -100,12 +100,6 @@ describe("PRIVACY.md mirrors the privacy page", () => {
     );
   });
 
-  it("says the assistant tools send place names as a search does", () => {
-    expectBothCopies(
-      "If an assistant in your browser uses this site's search or measuring tools (through WebMCP), the place names it gives are sent to Nominatim in the same way, and coordinates are again read in your browser.",
-    );
-  });
-
   it("names NASA's imagery service for every layer that loads from it", () => {
     expectBothCopies(
       "NASA's Global Imagery Browse Services for its imagery layers (satellite imagery, rainfall, fire hotspots, where people live, Earth at night and sea temperature)",

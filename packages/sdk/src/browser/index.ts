@@ -119,6 +119,7 @@ export type {
   VectorHeatmapLayer,
   VectorShapeLayer,
   VectorSourceLayer,
+  VectorTileEncoding,
   VectorTileLayerDefinition,
   VectorTileSource,
   ViewState,
@@ -146,7 +147,7 @@ export type {
   MountMapErrorKind,
 } from "@mapcairn/map";
 export { MountMapError } from "@mapcairn/map";
-export { defineMapElement } from "./element/defineMapElement";
+export { defineMapCairnElement } from "./element/defineMapCairnElement";
 export type {
   MapCairnMapElement,
   MapCairnMapElementClass,
@@ -154,17 +155,17 @@ export type {
 } from "./element/types";
 export { mountMap } from "./mountMap";
 export type {
-  MapEvents,
+  MapCairnOptions,
+  MapCairnProviders,
   MapHandle,
+  MapHandleEvents,
   MapOverlay,
   MapUpdate,
   MountAbout,
   MountEngineNotice,
   MountLanguage,
   MountLink,
-  MountMapOptions,
   MountNotes,
-  MountServices,
   NoticeAction,
   SetViewOptions,
 } from "./types";

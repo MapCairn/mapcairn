@@ -62,6 +62,8 @@ function pathHandles(
  *   would be inserted at that index) and `<shape>:r`; read them with
  *   {@link parseHandleId}. A midpoint sits on its edge as the overlay draws
  *   it for the map's `projection` (flat, the default, or globe).
+ *
+ * @internal
  */
 export function editHandlesFor(
   shapes: readonly DrawShape[],
@@ -92,7 +94,11 @@ export function editHandlesFor(
   return handles;
 }
 
-/** What a handle id names. */
+/**
+ * What a handle id names.
+ *
+ * @internal
+ */
 export interface ParsedHandleId {
   /** The id of the shape the handle belongs to. */
   readonly shapeId: string;
@@ -102,7 +108,11 @@ export interface ParsedHandleId {
   readonly index: number;
 }
 
-/** Reads an id made by {@link editHandlesFor}, or returns null for anything else. */
+/**
+ * Reads an id made by {@link editHandlesFor}, or returns null for anything else.
+ *
+ * @internal
+ */
 export function parseHandleId(id: string): ParsedHandleId | null {
   const parts = id.split(":");
   const [shapeId, code, rawIndex] = parts;

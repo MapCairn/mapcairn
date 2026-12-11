@@ -10,6 +10,8 @@ import type { DrawShape } from "./types";
  * line an open path, a polygon or circle a closed, filled path, and a shape
  * still being drawn is dashed. A shape with nothing to draw yet (a line of
  * one position, a circle with no radius) is left out.
+ *
+ * @internal
  */
 export function imageMarksFor(shapes: readonly DrawShape[]): MapImageMark[] {
   const marks: MapImageMark[] = [];

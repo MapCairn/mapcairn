@@ -196,7 +196,7 @@ describe("stopsContent", () => {
       "tools.directions.stopsHint",
       "tools.directions.addAtCentre",
       "tools.directions.addPin",
-      "tools.directions.full",
+      "announce.stopLimit",
     ]) {
       expect(calls.map((call) => call.key)).toContain(key);
     }
