@@ -6,7 +6,7 @@ import { compositeOver, contrastRatio, tokenValues } from "@mapcairn/theme";
 import { describe, expect, it } from "vitest";
 import { COPY_CODE_SCRIPT } from "../app/copyCodeScript";
 import { MAP_LINK_REDIRECT_SCRIPT } from "../app/mapLinkRedirect";
-import { DOCS_URL } from "../constants/siteConfig";
+import { DOCS_URL, STORYBOOK_URL } from "../constants/siteConfig";
 import { screen, within } from "../testing/domQueries";
 import { productPageHtml, renderProductPage } from "../testing/productPageDom";
 import { CAPTURE_SUBJECTS, CAPTURE_THEMES } from "./captureSubjects";
@@ -684,6 +684,7 @@ describe("the product page stands on its own", () => {
       "Licence guide",
       "Security",
       "Discussions",
+      "Storybook",
       "Mastodon",
       "Try the playground",
       "Privacy policy",
@@ -701,6 +702,19 @@ describe("the product page stands on its own", () => {
     );
   });
 
+  it("links the footer's Storybook entry to the workbench and mirrors it in /llms.txt and /llms-full.txt", async () => {
+    renderPage();
+    expect(
+      within(screen.getByRole("contentinfo")).getByRole("link", {
+        name: "Storybook",
+      }),
+    ).toHaveAttribute("href", STORYBOOK_URL);
+    expect(STORYBOOK_URL).toBe("https://storybook.mapcairn.com/");
+    for (const text of [await llmsText(), await llmsFullText()]) {
+      expect(text).toContain(`[Storybook](${STORYBOOK_URL})`);
+    }
+  });
+
   it("links the footer's Mastodon entry to the project profile with rel=me so the profile can verify the site", () => {
     renderPage();
     const link = within(screen.getByRole("contentinfo")).getByRole("link", {
@@ -714,6 +728,7 @@ describe("the product page stands on its own", () => {
     renderPage();
     const named = new Set<string>([
       ...FOOTER_REPOSITORY_PAGES.map(([, href]) => href),
+      STORYBOOK_URL,
       EXAMPLE_APP,
       CAPABILITY_MATRIX,
       GET_STARTED_URL,
