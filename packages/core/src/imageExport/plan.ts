@@ -21,6 +21,8 @@ const FULL_WORLD_DEGREES = 360;
  * The most image pixels on one side. It is the limit the engine is asked to
  * allow, and a smaller GPU limit is reported as `too-large` rather than
  * silently lowering the size.
+ *
+ * @internal
  */
 export const MAX_IMAGE_SIDE_PX = 8192;
 
@@ -28,13 +30,23 @@ export const MAX_IMAGE_SIDE_PX = 8192;
  * The most pixels in one image, 4096 by 4096. A canvas has to hold the map as
  * four bytes a pixel, twice (the engine's and the copy), and Safari refuses a
  * canvas of more than this many pixels.
+ *
+ * @internal
  */
 export const MAX_IMAGE_PIXELS = 16_777_216;
 
-/** The pixel ratio of a requested image that names none, so its size does not depend on the device. */
+/**
+ * The pixel ratio of a requested image that names none, so its size does not depend on the device.
+ *
+ * @internal
+ */
 export const DEFAULT_IMAGE_PIXEL_RATIO = 1;
 
-/** The map on screen, which a request falls back to where it names no size or view. */
+/**
+ * The map on screen, which a request falls back to where it names no size or view.
+ *
+ * @internal
+ */
 export interface VisibleMap {
   /** The map's size in CSS pixels. */
   readonly size: MapImageSize;
@@ -42,7 +54,11 @@ export interface VisibleMap {
   readonly view: ViewState;
 }
 
-/** A request with every default filled in and its size checked. */
+/**
+ * A request with every default filled in and its size checked.
+ *
+ * @internal
+ */
 export interface RequestedImage {
   /** The map's size in CSS pixels. */
   readonly size: MapImageSize;
@@ -73,6 +89,8 @@ export interface RequestedImage {
  *   colour (checked for the map as it is too), and of kind `too-large` for an image over
  *   {@link MAX_IMAGE_SIDE_PX} on a side or {@link MAX_IMAGE_PIXELS} in all. It
  *   throws before any engine work.
+ *
+ * @internal
  */
 export function planRequestedImage(
   options: MapImageOptions,
@@ -130,6 +148,8 @@ function checkLegendColours(legend: MapImageOptions["legend"]): void {
  * the box can lie beyond what the sphere shows. A centre and zoom is drawn on
  * either. A later step may frame a box on a globe.
  * @throws MapImageExportError of kind `invalid`.
+ *
+ * @internal
  */
 export function refuseBoxOnGlobe(
   view: MapImageView,

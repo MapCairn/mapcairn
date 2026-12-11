@@ -1000,6 +1000,9 @@ export interface VectorShapeLayer {
 export type VectorSourceLayer = VectorShapeLayer | VectorHeatmapLayer;
 
 // @public
+export type VectorTileEncoding = "mvt" | "mlt";
+
+// @public
 export interface VectorTileLayerDefinition extends LayerDefinitionBase {
     readonly maxzoom?: number;
     readonly minzoom?: number;
@@ -1009,7 +1012,6 @@ export interface VectorTileLayerDefinition extends LayerDefinitionBase {
 
 // @public
 export interface VectorTileSource {
-    // Warning: (ae-forgotten-export) The symbol "VectorTileEncoding" needs to be exported by the entry point browser.d.ts
     readonly encoding?: VectorTileEncoding;
     readonly kind: "vector-tiles";
     readonly maxzoom: number;

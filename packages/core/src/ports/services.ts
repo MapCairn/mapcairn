@@ -24,7 +24,11 @@ import type { UrlState } from "./url";
  * React context. Components never import an adapter, and reach a browser service only through a port.
  */
 export interface Services {
-  /** Makes the map adapter the map view mounts. */
+  /**
+   * Makes the map adapter the map view mounts.
+   *
+   * @beta The adapter port is still open. See {@link MapAdapter}.
+   */
   readonly createMapAdapter: MapAdapterFactory;
   /** Finds places by name. */
   readonly search: SearchProvider;

@@ -2,18 +2,32 @@
 // Copyright MapCairn contributors
 import type { SheetDetent } from "../sheet/sheet";
 
-/** How the map options surface is presented. */
+/**
+ * How the map options surface is presented.
+ *
+ * @internal
+ */
 export type ChromeLayout = "sheet" | "panel";
 
-/** Width from which the surface is a side panel rather than a bottom sheet. */
+/**
+ * Width from which the surface is a side panel rather than a bottom sheet.
+ *
+ * @internal
+ */
 export const PANEL_MIN_WIDTH = 768;
 
-/** Height below which the surface is a side panel whatever the width. */
+/**
+ * Height below which the surface is a side panel whatever the width.
+ *
+ * @internal
+ */
 export const PANEL_MAX_HEIGHT_EXCLUSIVE = 500;
 
 /**
  * Chooses the presentation for a viewport: a side panel from 768px wide or on
  * any screen shorter than 500px, otherwise a bottom sheet.
+ *
+ * @internal
  */
 export function chooseLayout(viewport: {
   width: number;
@@ -31,6 +45,8 @@ export function chooseLayout(viewport: {
  * {@link PANEL_MAX_HEIGHT_EXCLUSIVE} (a phone on its side, which gets the side
  * panel). A short desktop window counts too. The map key starts minimised
  * here, because the screen is small.
+ *
+ * @internal
  */
 export function isCompactViewport(viewport: {
   width: number;
@@ -42,7 +58,11 @@ export function isCompactViewport(viewport: {
   );
 }
 
-/** Offsets that keep the bottom slots clear of the surfaces above them. */
+/**
+ * Offsets that keep the bottom slots clear of the surfaces above them.
+ *
+ * @internal
+ */
 export interface BottomSlotLayout {
   /** Rightwards shift of bottom-start, in pixels. Never negative. */
   readonly bottomStartTranslateX: number;
@@ -70,6 +90,8 @@ export interface BottomSlotLayout {
  * @remarks Both bottom slots ride `inset` above the highest of the sheet's
  *   top edge and the toolbar's top. A side panel moves only bottom-start,
  *   sideways. The result never lifts further than the viewport is tall.
+ *
+ * @internal
  */
 export function computeBottomSlotLayout(input: {
   layout: ChromeLayout | "none";
@@ -133,6 +155,8 @@ export function computeBottomSlotLayout(input: {
  *   - `bottomReserved`: Space below the stack that must stay clear,
  *     such as the bottom slots.
  *   - `inset`: Gap kept to the bottom edge.
+ *
+ * @internal
  */
 export function computeEndStackMaxHeight(input: {
   viewportHeight: number;
@@ -144,7 +168,11 @@ export function computeEndStackMaxHeight(input: {
   return Math.max(0, viewportHeight - topOffset - bottomReserved - inset);
 }
 
-/** Whether to show the zoom buttons, and whether height alone hid them. */
+/**
+ * Whether to show the zoom buttons, and whether height alone hid them.
+ *
+ * @internal
+ */
 export interface ZoomButtonVisibility {
   /** Whether the zoom buttons are shown. */
   readonly show: boolean;
@@ -159,6 +187,8 @@ export interface ZoomButtonVisibility {
  *     them (the stack scrolls instead of hiding them) and an explicit `false`
  *     never does. `null` uses the device default: shown for a fine pointer
  *     unless there is less than `minHeightForZoom` available.
+ *
+ * @internal
  */
 export function shouldShowZoomButtons(input: {
   setting: boolean | null;
@@ -187,6 +217,8 @@ export type ReadingDirection = "ltr" | "rtl";
  * from the left when reading left to right, from the right when reading right
  * to left. Layout offsets are always from the left, so a right-to-left page
  * needs the container's width to turn them round.
+ *
+ * @internal
  */
 export function inlineDistanceToFarEdge(input: {
   offsetLeft: number;
@@ -203,6 +235,8 @@ export function inlineDistanceToFarEdge(input: {
  * Whether `box` starts at least `gap` pixels past where `anchor` ends along the
  * reading direction: to the right of it when reading left to right, to the
  * left when reading right to left.
+ *
+ * @internal
  */
 export function clearsInlineEnd(
   anchor: { left: number; right: number },

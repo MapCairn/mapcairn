@@ -16,6 +16,8 @@ import type { UnitSystem } from "./settings";
 /**
  * The part of an HTML element the map adapters need. A structural subset of
  * `HTMLElement`, so this port names no DOM type.
+ *
+ * @beta Part of the map adapter port, which can still change in a 1.x release.
  */
 export interface MapHostElement {
   /** Moves keyboard focus to the element. `preventScroll` keeps the page from scrolling to it. */
@@ -37,7 +39,11 @@ export interface MapHostElement {
  */
 export type MapProjection = "flat" | "globe";
 
-/** Everything the adapter needs when it mounts. */
+/**
+ * Everything the adapter needs when it mounts.
+ *
+ * @beta Part of the map adapter port, which can still change in a 1.x release.
+ */
 export interface MapMountOptions {
   /** The view the map starts at. */
   readonly view: ViewState;
@@ -49,13 +55,21 @@ export interface MapMountOptions {
   readonly projection?: MapProjection;
 }
 
-/** Options for moving the view. */
+/**
+ * Options for moving the view.
+ *
+ * @beta Part of the map adapter port, which can still change in a 1.x release.
+ */
 export interface MapMoveOptions {
   /** Defaults to true. Ignored when animation is disabled. */
   readonly animate?: boolean;
 }
 
-/** Options for {@link MapAdapter.fitBounds}. */
+/**
+ * Options for {@link MapAdapter.fitBounds}.
+ *
+ * @beta Part of the map adapter port, which can still change in a 1.x release.
+ */
 export interface MapFitOptions extends MapMoveOptions {
   /** Pixels of space to keep clear on each edge. */
   readonly padding?: {
@@ -81,6 +95,8 @@ export interface MapClickEvent {
 /**
  * One point of a feed layer, with its look already worked out from the
  * layer's style, so the adapter draws without knowing any style rule.
+ *
+ * @beta Part of the map adapter port, which can still change in a 1.x release.
  */
 export interface MapFeature {
   /** Unique among the features of one layer. It names the feature in a tap. */
@@ -95,7 +111,11 @@ export interface MapFeature {
   readonly shape: MarkerShape;
 }
 
-/** Raster tiles drawn over the basemap, such as satellite imagery or a WMS map. */
+/**
+ * Raster tiles drawn over the basemap, such as satellite imagery or a WMS map.
+ *
+ * @beta Part of the map adapter port, which can still change in a 1.x release.
+ */
 export interface MapTileOverlay {
   /**
    * The tile URL template. The adapter fills `{z}`, `{x}` and `{y}`, or
@@ -152,7 +172,11 @@ export type MapTileLayerRecovered = MapTileLayerUnavailable;
  */
 export type MapTileLayerWrongFormat = MapTileLayerUnavailable;
 
-/** Polygons and lines drawn on request, such as an event's affected area. */
+/**
+ * Polygons and lines drawn on request, such as an event's affected area.
+ *
+ * @beta Part of the map adapter port, which can still change in a 1.x release.
+ */
 export interface MapShapes {
   /** The polygons and lines to draw, in one look. */
   readonly geometries: readonly LayerGeometry[];
@@ -174,6 +198,8 @@ export interface MapShapes {
  * style. The adapter fills `colour` at `fillOpacity` (polygons) or strokes
  * with it (lines), draws a polygon's outline in the palette's ink, hatches
  * with `pattern` in that ink, and dashes with `dash`.
+ *
+ * @beta Part of the map adapter port, which can still change in a 1.x release.
  */
 export interface MapShapeLook {
   /** A hex colour, such as `#e69f00`. */
@@ -188,7 +214,11 @@ export interface MapShapeLook {
   readonly width: number;
 }
 
-/** One polygon or line of a styled shape layer. */
+/**
+ * One polygon or line of a styled shape layer.
+ *
+ * @beta Part of the map adapter port, which can still change in a 1.x release.
+ */
 export interface MapStyledShape {
   /** Unique among the shapes of one layer. */
   readonly id: string;
@@ -204,6 +234,8 @@ export interface MapStyledShape {
  * Polygons or lines drawn with a per-shape look, such as a choropleth. A
  * layer draws one kind of geometry; the other kind is ignored. Shapes can be
  * tapped like points.
+ *
+ * @beta Part of the map adapter port, which can still change in a 1.x release.
  */
 export interface MapStyledShapes {
   /** Whether the layer draws polygons (`area`) or lines (`line`). */
@@ -214,7 +246,11 @@ export interface MapStyledShapes {
   readonly labelMinZoom?: number;
 }
 
-/** A source of vector tiles. */
+/**
+ * A source of vector tiles.
+ *
+ * @beta Part of the map adapter port, which can still change in a 1.x release.
+ */
 export interface MapVectorSource {
   /** A tile URL template with `{z}`, `{x}` and `{y}`. */
   readonly tiles: string;
@@ -233,6 +269,8 @@ export interface MapVectorSource {
  * How a vector tile layer picks the look of each of its features from one
  * property. The engine evaluates it, because the features are in the tiles
  * and the ui never sees them.
+ *
+ * @beta Part of the map adapter port, which can still change in a 1.x release.
  */
 export type MapLookRule =
   | { readonly kind: "fixed"; readonly look: MapShapeLook }
@@ -256,7 +294,11 @@ export type MapLookRule =
       }[];
     };
 
-/** One layer of a vector tile source, drawn as polygons or lines. */
+/**
+ * One layer of a vector tile source, drawn as polygons or lines.
+ *
+ * @beta Part of the map adapter port, which can still change in a 1.x release.
+ */
 export interface MapVectorSourceLayer {
   /** The layer's name inside the tiles. */
   readonly sourceLayer: string;
@@ -272,7 +314,11 @@ export interface MapVectorSourceLayer {
   readonly label?: { readonly field: string; readonly minzoom?: number };
 }
 
-/** A vector tile layer: one source, drawn from one or more of its source layers. */
+/**
+ * A vector tile layer: one source, drawn from one or more of its source layers.
+ *
+ * @beta Part of the map adapter port, which can still change in a 1.x release.
+ */
 export interface MapVectorTiles {
   /** Where the tiles come from. */
   readonly source: MapVectorSource;
@@ -284,7 +330,11 @@ export interface MapVectorTiles {
   readonly maxzoom?: number;
 }
 
-/** How a heatmap is drawn. */
+/**
+ * How a heatmap is drawn.
+ *
+ * @beta Part of the map adapter port, which can still change in a 1.x release.
+ */
 export interface MapHeatmapStyle {
   /** Pixels each point spreads over. */
   readonly radius: number;
@@ -296,7 +346,11 @@ export interface MapHeatmapStyle {
   readonly ramp: readonly string[];
 }
 
-/** What a heatmap is made from: loaded points, or a vector tile source layer of points. */
+/**
+ * What a heatmap is made from: loaded points, or a vector tile source layer of points.
+ *
+ * @beta Part of the map adapter port, which can still change in a 1.x release.
+ */
 export type MapHeatmapSource =
   | {
       readonly kind: "points";
@@ -316,7 +370,11 @@ export type MapHeatmapSource =
       readonly maxzoom?: number;
     };
 
-/** Point density drawn as a heatmap. It has no tappable features. */
+/**
+ * Point density drawn as a heatmap. It has no tappable features.
+ *
+ * @beta Part of the map adapter port, which can still change in a 1.x release.
+ */
 export interface MapHeatmap {
   /** Where the points come from: given points or a vector tile layer. */
   readonly source: MapHeatmapSource;
@@ -345,6 +403,8 @@ export interface MapFeatureTap extends MapFeatureHit {
 /**
  * One thing the ui draws over the map itself, in positions, for an image to
  * include. The engine never holds it, so the adapter draws it from this.
+ *
+ * @beta Part of the map adapter port, which can still change in a 1.x release.
  */
 export type MapImageMark =
   | {
@@ -358,7 +418,11 @@ export type MapImageMark =
     }
   | { readonly kind: "dot"; readonly position: LatLng };
 
-/** Marks to draw over the map in an image, with the two hex colours they use. */
+/**
+ * Marks to draw over the map in an image, with the two hex colours they use.
+ *
+ * @beta Part of the map adapter port, which can still change in a 1.x release.
+ */
 export interface MapImageDrawing {
   /** The colour of lines, fills and dots. */
   readonly colour: string;
@@ -405,7 +469,11 @@ export interface MapImageLegend {
   readonly entries: readonly MapImageLegendEntry[];
 }
 
-/** The size of a map, in CSS pixels. */
+/**
+ * The size of a map, in CSS pixels.
+ *
+ * @beta Part of the map adapter port, which can still change in a 1.x release.
+ */
 export interface MapImageSize {
   /** Width in CSS pixels. */
   readonly width: number;
@@ -416,12 +484,18 @@ export interface MapImageSize {
 /**
  * The area an image shows: a box to fit, or a centre and a normalised zoom.
  * Either way the image is north-up.
+ *
+ * @beta Part of the map adapter port, which can still change in a 1.x release.
  */
 export type MapImageView =
   | { readonly bounds: Bounds }
   | { readonly center: LatLng; readonly zoom: number };
 
-/** Options for {@link MapAdapter.toImage}. */
+/**
+ * Options for {@link MapAdapter.toImage}.
+ *
+ * @beta Part of the map adapter port, which can still change in a 1.x release.
+ */
 export interface MapImageOptions {
   /**
    * What the ui draws over the map (such as shapes a person has drawn), put
@@ -490,13 +564,19 @@ export interface MapImageOptions {
   readonly view?: MapImageView;
 }
 
-/** What a draggable handle on the map stands for. */
+/**
+ * What a draggable handle on the map stands for.
+ *
+ * @beta Part of the map adapter port, which can still change in a 1.x release.
+ */
 export type MapEditHandleKind = "vertex" | "midpoint" | "radius";
 
 /**
  * A point the person can press and drag, such as the vertex of a shape being
  * edited. The ui draws the handle itself; the adapter only owns the gesture,
  * because only the engine can stop a press from also panning the map.
+ *
+ * @beta Part of the map adapter port, which can still change in a 1.x release.
  */
 export interface MapEditHandle {
   /** Names the handle in `handleDrag` and `handleHover`. Unique among the handles set. */
@@ -650,6 +730,10 @@ export interface MapEvents {
  * @remarks Keyboard handling and long-press are implemented once in the ui and
  *   call the methods below. {@link MapAdapter.setKeyboardEnabled} turns the
  *   engine's own key handling off for that reason.
+ *
+ * @beta The adapter port is still open: its members and the types they take
+ *   can change in a minor release while more engines and hosts use it. A host
+ *   that only draws a map through the element or `mountMap` does not meet it.
  */
 export interface MapAdapter {
   /**
@@ -835,5 +919,7 @@ export interface MapAdapter {
 /**
  * Builds a fresh, unmounted map adapter. The composition root supplies this,
  * so the ui gets an engine without importing one.
+ *
+ * @beta See {@link MapAdapter}.
  */
 export type MapAdapterFactory = () => MapAdapter;

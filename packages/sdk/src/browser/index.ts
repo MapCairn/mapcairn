@@ -118,6 +118,7 @@ export type {
   VectorHeatmapLayer,
   VectorShapeLayer,
   VectorSourceLayer,
+  VectorTileEncoding,
   VectorTileLayerDefinition,
   VectorTileSource,
   ViewState,

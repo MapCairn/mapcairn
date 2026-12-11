@@ -16,6 +16,8 @@ import type { LayerFeature } from "../ports/layers";
  * segmented and a conditional switch control, a derived URL variable, colour
  * steps with sizes, a card, a list and a filter. Generic names on purpose:
  * tests must not depend on any real provider.
+ *
+ * @internal
  */
 export const SAMPLE_FEED_LAYER: FeedLayerDefinition<PointStyle> = {
   id: "sample-points",
@@ -107,6 +109,8 @@ export const SAMPLE_FEED_LAYER: FeedLayerDefinition<PointStyle> = {
 /**
  * A feed layer coloured by category, with a distinct shape for each, an
  * on-demand detail source and a disclaimer.
+ *
+ * @internal
  */
 export const SAMPLE_ALERT_LAYER: FeedLayerDefinition<PointStyle> = {
   id: "sample-alerts",
@@ -180,6 +184,8 @@ export const SAMPLE_ALERT_LAYER: FeedLayerDefinition<PointStyle> = {
 /**
  * A feed of polygons shaded in equal intervals over a numeric field, with a
  * pattern per class and a text label. Generic names on purpose.
+ *
+ * @internal
  */
 export const SAMPLE_AREA_LAYER: FeedLayerDefinition<ShapeStyle> = {
   id: "sample-areas",
@@ -225,7 +231,11 @@ export const SAMPLE_AREA_LAYER: FeedLayerDefinition<ShapeStyle> = {
   emptyText: "No sample areas right now.",
 };
 
-/** A feed of lines coloured by category, each with its own width and dash. */
+/**
+ * A feed of lines coloured by category, each with its own width and dash.
+ *
+ * @internal
+ */
 export const SAMPLE_LINE_LAYER: FeedLayerDefinition<ShapeStyle> = {
   id: "sample-lines",
   name: "Sample lines",
@@ -269,6 +279,8 @@ export const SAMPLE_LINE_LAYER: FeedLayerDefinition<ShapeStyle> = {
 /**
  * A query layer: it asks only for the features inside the view, and draws at
  * most three of them (a small cap, so tests reach it with a few features).
+ *
+ * @internal
  */
 export const SAMPLE_QUERY_LAYER: FeedLayerDefinition<PointStyle> = {
   id: "sample-query",
@@ -294,7 +306,11 @@ export const SAMPLE_QUERY_LAYER: FeedLayerDefinition<PointStyle> = {
   emptyText: "Nothing in view.",
 };
 
-/** A heatmap of a feed, with radius and intensity controls beside the opacity. */
+/**
+ * A heatmap of a feed, with radius and intensity controls beside the opacity.
+ *
+ * @internal
+ */
 export const SAMPLE_HEATMAP_LAYER: HeatmapLayerDefinition = {
   id: "sample-heat",
   name: "Sample density",
@@ -342,6 +358,8 @@ export const SAMPLE_HEATMAP_LAYER: HeatmapLayerDefinition = {
 /**
  * A vector tile layer with three source layers: shaded areas with labels,
  * roads by rank over a narrower zoom window, and a heatmap of events.
+ *
+ * @internal
  */
 export const SAMPLE_VECTOR_LAYER: VectorTileLayerDefinition = {
   id: "sample-districts",
@@ -421,7 +439,11 @@ export const SAMPLE_VECTOR_LAYER: VectorTileLayerDefinition = {
   ],
 };
 
-/** A raster overlay with a bounded date and an opacity control. */
+/**
+ * A raster overlay with a bounded date and an opacity control.
+ *
+ * @internal
+ */
 export const SAMPLE_TILE_LAYER: TileLayerDefinition = {
   id: "sample-imagery",
   name: "Sample imagery",
@@ -454,6 +476,8 @@ export const SAMPLE_TILE_LAYER: TileLayerDefinition = {
  * request does, and its tile URL and identify URL share the `period` control.
  * Like {@link SAMPLE_TIME_LAYER} it is kept out of {@link SAMPLE_LAYERS}, so
  * suites that count the sample layers keep their numbers.
+ *
+ * @internal
  */
 export const SAMPLE_IDENTIFY_LAYER: IdentifiableLayerDefinition = {
   id: "sample-flood",
@@ -492,6 +516,8 @@ export const SAMPLE_IDENTIFY_LAYER: IdentifiableLayerDefinition = {
  * newest slot is six hours back, and an opacity control. It is kept out of
  * {@link SAMPLE_LAYERS}, because suites that walk every sample layer expect
  * fixed defaults and counts, while this one's newest slot moves with `now`.
+ *
+ * @internal
  */
 export const SAMPLE_TIME_LAYER: TileLayerDefinition = {
   id: "sample-rain",
@@ -520,14 +546,22 @@ export const SAMPLE_TIME_LAYER: TileLayerDefinition = {
   },
 };
 
-/** Every sample definition, in a stable order. */
+/**
+ * Every sample definition, in a stable order.
+ *
+ * @internal
+ */
 export const SAMPLE_LAYERS = [
   SAMPLE_FEED_LAYER,
   SAMPLE_ALERT_LAYER,
   SAMPLE_TILE_LAYER,
 ] as const;
 
-/** A square polygon feature around `centre`, half a degree across by default, for {@link SAMPLE_AREA_LAYER}. */
+/**
+ * A square polygon feature around `centre`, half a degree across by default, for {@link SAMPLE_AREA_LAYER}.
+ *
+ * @internal
+ */
 export function sampleArea(
   id: string,
   fields: LayerFeature["fields"] = {},
@@ -549,7 +583,11 @@ export function sampleArea(
   };
 }
 
-/** A two-point line feature, for {@link SAMPLE_LINE_LAYER}. */
+/**
+ * A two-point line feature, for {@link SAMPLE_LINE_LAYER}.
+ *
+ * @internal
+ */
 export function sampleLine(
   id: string,
   fields: LayerFeature["fields"] = {},
@@ -563,7 +601,11 @@ export function sampleLine(
   };
 }
 
-/** A decoded point feature for {@link SAMPLE_FEED_LAYER}. */
+/**
+ * A decoded point feature for {@link SAMPLE_FEED_LAYER}.
+ *
+ * @internal
+ */
 export function samplePoint(
   id: string,
   fields: LayerFeature["fields"] = {},
