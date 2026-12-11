@@ -15,14 +15,16 @@ const bundleRoot = workerBundleRoot(webRoot) ?? "";
  * say "maplibre". Raise it on purpose, with a reason, when the server code
  * grows.
  *
- * Measured over every file in the bundle: 656,961 bytes, in one script and one
- * stylesheet (the Worker is built as a single module). The Worker renders every
+ * Measured over every file in the bundle: 675,000 bytes, in one script and one
+ * stylesheet (the Worker is built as a single module). `CHANGELOG.md` is
+ * inside it, for the release facts on the product page, so each release adds
+ * its notes: 0.6.0 added about 14,700 bytes. The Worker renders every
  * page itself with Hono and its JSX renderer, so the bundle holds no UI runtime
  * and no router, and the ceiling sits a little above what the pages and their
  * text need. It was 3,100,000 while a React server renderer and a router were
  * in it (1,476,472 bytes once Hono served every page).
  */
-const MAX_BUNDLE_BYTES = 665_000;
+const MAX_BUNDLE_BYTES = 685_000;
 
 /**
  * The files the Cloudflare Vite plugin wrote for the Worker. The Worker only
