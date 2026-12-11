@@ -12,6 +12,7 @@ import {
   type Plugin,
 } from "vite";
 import { OFFERED_LANGUAGE_OPTIONS } from "./src/i18n/offeredLanguageOptions.ts";
+import { changelogHeadings } from "./vite/changelogHeadings.ts";
 import { pageAssets } from "./vite/pageAssets.ts";
 
 /**
@@ -108,7 +109,11 @@ export default defineConfig(async ({ mode }) => {
       vanillaExtractPlugin(),
       ...(isTest ? [] : [pageAssets()]),
       ...(useCloudflare
-        ? [bundleVanillaExtractIntoWorker(), keepBrowserEngineOutOfWorker()]
+        ? [
+            bundleVanillaExtractIntoWorker(),
+            keepBrowserEngineOutOfWorker(),
+            changelogHeadings(),
+          ]
         : []),
       ...(isTest
         ? []
