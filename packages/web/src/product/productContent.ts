@@ -39,8 +39,7 @@ import { EMBED_EXAMPLE_FILES } from "./embedExampleFiles";
  * of its pages (`REPOSITORY_PAGES` in the footer, with the capability matrix,
  * the embedding walkthrough and the example app where the text needs them),
  * its own sections (the licence badge and the release line link them),
- * the project's Mastodon profile from the footer (with `rel="me"`), the
- * GitHub Sponsors page from the cost answer (`SPONSOR_LINK`), and
+ * the GitHub Sponsors page from the cost answer (`SPONSOR_LINK`), and
  * otherwise only this site's own pages. Never an issue, a pull request or a
  * milestone, and no other page of the repository.
  */
