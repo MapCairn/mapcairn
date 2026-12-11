@@ -311,7 +311,8 @@ body {
   margin: 0;
 }
 
-.footer__link-item {
+.footer__link-item,
+.view-as-markdown a {
   display: inline-flex;
   align-items: center;
   min-height: var(--mc-size-min-target);
@@ -341,21 +342,11 @@ body {
   margin: 0;
 }
 
-/* The link to a page's Markdown copy: the footer links' look, above the page's text, on a target of the project's minimum size. */
+/* The link to a page's Markdown copy, above the page's text. Its link looks like the footer links (they share one rule, above), on a target of the project's minimum size. */
 .view-as-markdown {
   margin: 0;
   font-size: var(--mc-type-small-size);
   line-height: var(--mc-type-small-line-height);
-}
-
-.view-as-markdown a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--mc-size-min-target);
-  color: var(--mc-color-accent);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
 }
 
 /* Reading text: the product page's reading size, headings from the type scale. */

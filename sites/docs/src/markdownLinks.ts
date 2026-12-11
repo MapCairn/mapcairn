@@ -14,9 +14,9 @@ export const LLMS_FILE = "llms.txt";
  * Where a page's Markdown copy is: the page's address without its trailing
  * slash, then `.md`, and `/index.md` for the front page. The build writes the
  * copies there and the page's link reads them there, and the two share this
- * one rule. It takes the address under the base path,
- * root-relative, and keeps any dots in it (`/changelog/0.1.0/`).
- * @param pathname - A page's address, with or without its trailing slash.
+ * one rule. It takes a pathname as the router gives it and returns the copy
+ * beside it, keeping any dots (`/changelog/0.1.0/`) and any base path it holds.
+ * @param pathname - A page's pathname, with or without its trailing slash.
  */
 export function markdownCopyPath(pathname: string): string {
   const trimmed = pathname.replace(/\/+$/, "");

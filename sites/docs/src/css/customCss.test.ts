@@ -47,7 +47,7 @@ describe("custom.css", () => {
 
   it("gives the link to a page's Markdown copy a target of the project's minimum size", () => {
     expect(RULES).toMatch(
-      /\.view-as-markdown a\s*{[^}]*min-height:\s*var\(--mc-size-min-target\)/,
+      /\.footer__link-item,\s*\.view-as-markdown a\s*{[^}]*min-height:\s*var\(--mc-size-min-target\)/,
     );
   });
 

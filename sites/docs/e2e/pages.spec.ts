@@ -155,7 +155,7 @@ for (const width of [390, 1280]) {
 test("a blog post has no link to a Markdown copy, because it has none", async ({
   page,
 }) => {
-  await open(page, "/blog/");
+  await open(page, "/blog/what-mapcairn-is/");
   await expect(
     page.getByRole("link", { name: "View as Markdown" }),
   ).toHaveCount(0);
