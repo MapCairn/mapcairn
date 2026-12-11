@@ -14,7 +14,6 @@
     "dev": "pnpm --filter @mapcairn/web run dev",
     "start": "pnpm --filter @mapcairn/web run start",
     "deploy": "pnpm --filter @mapcairn/web run deploy",
-    "deploy:preview": "pnpm --filter @mapcairn/web run deploy:preview",
     "build:sdk": "node scripts/buildSdk.mjs",
     "build": "pnpm run build:sdk && pnpm --filter @mapcairn/web run build && pnpm --filter @mapcairn/example-embed run build && pnpm --filter @mapcairn/example-headless run build",
     "storybook:site": "pnpm run storybook:build && node scripts/storybookSite.mjs",

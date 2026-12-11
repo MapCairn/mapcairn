@@ -8,7 +8,6 @@
     "generate": "node --import tsx scripts/generateTheme.ts && node --import tsx scripts/generateDesignTokens.ts && node --import tsx scripts/generateApi.ts && node --import tsx scripts/generateRoadmap.ts && node --import tsx scripts/generateRepositoryDocs.ts && node --import tsx scripts/generateChangelog.ts",
     "roadmap:counts": "node --import tsx scripts/refreshRoadmapCounts.ts",
     "deploy": "cf deploy --prebuilt",
-    "deploy:preview": "cf previews deploy",
     "dev": "pnpm run generate && docusaurus start --port 4410",
     "build": "pnpm --dir ../.. run build:sdk && pnpm run generate && docusaurus build && node --import tsx scripts/verifyBuild.ts && pnpm run mcp:smoke && cf build",
     "mcp:smoke": "node --import tsx scripts/mcpSmoke.ts",

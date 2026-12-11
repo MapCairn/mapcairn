@@ -5,8 +5,7 @@
   "license": "Apache-2.0",
   "private": true,
   "scripts": {
-    "deploy": "cf deploy ./build",
-    "deploy:preview": "cf previews deploy ./build"
+    "deploy": "cf deploy ./build"
   },
   "devDependencies": {
     "cf": "1.0.0-rc.7"

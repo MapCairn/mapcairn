@@ -8,8 +8,12 @@ import { bindings, defineConfig } from "cf/config";
  * client build, so there is no asset directory to name here.
  *
  * Modes: no mode is production, and `e2e` is the local end-to-end server
- * (`scripts/startE2e.mjs`), which has no routes. A Preview
- * (`cf previews deploy`) takes the production settings.
+ * (`scripts/startE2e.mjs`), which has no routes.
+ *
+ * Every Worker's settings fit the Workers Free plan, which
+ * `docs/guides/repository-reference.md` describes: nothing here is
+ * paid-only. Preview URLs are set off explicitly, because leaving the setting
+ * out would not turn off one a deployed Worker already has.
  */
 const entrypoint = "./workers/app.ts";
 const compatibilityDate = "2026-09-08";
@@ -42,7 +46,7 @@ export default defineConfig(({ mode }) => {
       compatibilityFlags,
       entrypoint,
       workersDev: false,
-      previewUrls: true,
+      previewUrls: false,
       placement: { mode: "smart" },
       observability: {
         enabled: true,
