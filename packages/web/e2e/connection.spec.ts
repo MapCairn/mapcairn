@@ -194,7 +194,7 @@ test.describe("the connection notice", () => {
     await collapseCredits(mapPage);
     await mapPage.openMapOptions();
     await expect(page.getByTestId(`layer-status-${LAYER}`)).toContainText(
-      "Could not load.",
+      "Could not load: the provider had a problem.",
     );
     await expect(page.getByTestId(`layer-status-${LAYER}`)).not.toContainText(
       "offline",

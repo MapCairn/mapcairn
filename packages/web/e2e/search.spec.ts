@@ -245,12 +245,13 @@ test.describe("search", () => {
     await scriptSearch(page, { fail: true });
     await mapPage.goto();
     await mapPage.search("cape");
+    // The scripted provider throws a plain error, which reads as no answer.
     await expect(mapPage.searchPanel).toContainText(
-      "Search failed. Try again.",
+      "Search service not reachable. Check your connection.",
     );
     await expect
       .poll(() => mapPage.announcements())
-      .toContain("Search failed. Try again.");
+      .toContain("Search service not reachable. Check your connection.");
     // The message takes the room that is left: the button's words stay together.
     await expect.poll(() => linesOfText(mapPage.searchRetry)).toBe(1);
 
