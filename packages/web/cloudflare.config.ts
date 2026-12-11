@@ -58,10 +58,11 @@ export default defineConfig(({ mode }) => {
         issues: { enabled: true },
       },
       domains: [
+        "mapcairn.org",
+        "www.mapcairn.org",
         "mapcairn.com",
-        "karta.timothybrits.co.za",
-        "mapcairn.timothybrits.co.za",
         "www.mapcairn.com",
+        "mapcairn.timothybrits.co.za",
       ],
       env,
     },

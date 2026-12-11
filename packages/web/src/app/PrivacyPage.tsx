@@ -32,7 +32,7 @@ const KEY_PREFIX = "mapcairn:";
 
 /** The two hosts the analytics script and its reports use. */
 /** The documentation site's hostname, shown as text. */
-const DOCS_HOST = "docs.mapcairn.com";
+const DOCS_HOST = "docs.mapcairn.org";
 
 /** The key the documentation site's own framework keeps the theme under. */
 const DOCS_THEME_KEY = "theme";
@@ -47,7 +47,7 @@ const ISSUES_URL = "https://github.com/MapCairn/mapcairn/issues";
 const HOST_POLICY_URL = "https://www.cloudflare.com/privacypolicy/";
 
 /** The address people write to about privacy. */
-const CONTACT_EMAIL = "hello@mapcairn.com";
+const CONTACT_EMAIL = "hello@mapcairn.org";
 
 /** A technical name or address, shown as code and never translated. */
 function code(text: string): Child {
