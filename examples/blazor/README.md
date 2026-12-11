@@ -10,7 +10,7 @@ pnpm --filter @mapcairn/example-blazor run files
 dotnet run --project MapCairnBlazor
 ```
 
-`files` builds the SDK, then `copyFiles.mjs` copies `browser.css`, `browser.js`, every `browser-*.js` and every language pack out of the installed `@mapcairn/sdk` into `MapCairnBlazor/wwwroot/mapcairn`, which is git-ignored. Run it before `dotnet build` or `dotnet publish`: ASP.NET lists the static files it finds at build time.
+`files` builds the SDK, then `copyFiles.mjs` copies `browser.css`, `browser.js` and every `browser-*.js` out of the installed `@mapcairn/sdk` into `MapCairnBlazor/wwwroot/mapcairn`, which is git-ignored. Run it before `dotnet build` or `dotnet publish`: ASP.NET lists the static files it finds at build time.
 
 | Page                                            | Route      | Shows                                                                                            |
 | ----------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------ |
