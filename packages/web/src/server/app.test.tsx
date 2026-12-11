@@ -40,7 +40,7 @@ function get(
   init: RequestInit = {},
   instance = app(),
 ): Promise<Response> | Response {
-  return instance.fetch(new Request(`https://mapcairn.com${path}`, init));
+  return instance.fetch(new Request(`https://mapcairn.org${path}`, init));
 }
 
 /** The nonce a response's policy carries. */
@@ -129,12 +129,12 @@ describe("the privacy page", () => {
 
   it("is served on a redirected hostname only after the redirect, never from there", async () => {
     const response = await app().fetch(
-      new Request("https://www.mapcairn.com/privacy"),
+      new Request("https://www.mapcairn.org/privacy"),
     );
 
     expect(response.status).toBe(301);
     expect(response.headers.get("Location")).toBe(
-      "https://mapcairn.com/privacy",
+      "https://mapcairn.org/privacy",
     );
   });
 });
@@ -213,7 +213,7 @@ describe("the product page", () => {
       "<title>MapCairn | Open-source SDK for accessible map applications</title>",
     );
     expect(html).toContain(
-      '<link rel="canonical" href="https://mapcairn.com/"/>',
+      '<link rel="canonical" href="https://mapcairn.org/"/>',
     );
     const alternate = parse(html).querySelector('link[rel="alternate"]');
     expect(alternate).toHaveAttribute("type", "text/markdown");
@@ -326,10 +326,10 @@ describe("the playground page", () => {
         ?.getAttribute("content"),
     ).toContain("MapCairn playground");
     expect(html).toContain(
-      '<meta property="og:url" content="https://mapcairn.com/map"',
+      '<meta property="og:url" content="https://mapcairn.org/map"',
     );
     expect(html).toContain(
-      '<link rel="canonical" href="https://mapcairn.com/map"',
+      '<link rel="canonical" href="https://mapcairn.org/map"',
     );
     expect(html).toContain(
       '<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin="anonymous"',
@@ -409,11 +409,11 @@ describe("the playground page", () => {
 
   it("is served on a redirected hostname only after the redirect", async () => {
     const response = await app().fetch(
-      new Request("https://www.mapcairn.com/map"),
+      new Request("https://www.mapcairn.org/map"),
     );
 
     expect(response.status).toBe(301);
-    expect(response.headers.get("Location")).toBe("https://mapcairn.com/map");
+    expect(response.headers.get("Location")).toBe("https://mapcairn.org/map");
   });
 
   it("fails the request, naming the page, when the build made no assets", async () => {
@@ -480,7 +480,7 @@ describe("the route manifest a client router would ask for", () => {
 describe("the client error report endpoint", () => {
   const report = JSON.stringify({
     message: "boom",
-    url: "https://mapcairn.com/",
+    url: "https://mapcairn.org/",
     source: "error",
   });
 
@@ -492,10 +492,10 @@ describe("the client error report endpoint", () => {
 
   it("accepts a report with its length from the site's own origin", async () => {
     const response = await app().fetch(
-      incomingRequest("https://mapcairn.com/log-error", {
+      incomingRequest("https://mapcairn.org/log-error", {
         body: report,
         headers: {
-          Origin: "https://mapcairn.com",
+          Origin: "https://mapcairn.org",
           "Content-Length": String(new TextEncoder().encode(report).length),
         },
       }),
@@ -507,7 +507,7 @@ describe("the client error report endpoint", () => {
 
   it("refuses a report from another origin, and does not log it", async () => {
     const response = await app().fetch(
-      incomingRequest("https://mapcairn.com/log-error", {
+      incomingRequest("https://mapcairn.org/log-error", {
         body: report,
         headers: {
           Origin: "https://elsewhere.example",
@@ -591,7 +591,7 @@ describe("the way a path is matched", () => {
 
   it("still redirects a moved page whatever the case", async () => {
     const response = await app().fetch(
-      new Request("https://www.mapcairn.com/Privacy/"),
+      new Request("https://www.mapcairn.org/Privacy/"),
     );
 
     expect(response.status).toBe(301);
@@ -600,10 +600,10 @@ describe("the way a path is matched", () => {
   it.each([
     [
       "/Docs/guides/Public-API/",
-      "https://docs.mapcairn.com/guides/Public-API/",
+      "https://docs.mapcairn.org/guides/Public-API/",
     ],
-    ["/DOCS", "https://docs.mapcairn.com/"],
-    ["//docs/x", "https://docs.mapcairn.com/x"],
+    ["/DOCS", "https://docs.mapcairn.org/"],
+    ["//docs/x", "https://docs.mapcairn.org/x"],
   ])(
     "sends %s to the documentation site whatever the case of the prefix, keeping the case of the rest",
     async (path, expected) => {
@@ -616,15 +616,15 @@ describe("the way a path is matched", () => {
 
   it("carries the security headers on a redirect, so a visitor to a moved address learns HSTS", async () => {
     const responses = [
-      await app().fetch(new Request("https://www.mapcairn.com/map")),
+      await app().fetch(new Request("https://www.mapcairn.org/map")),
       await get("/docs/guides/"),
     ];
 
     expect(
       responses.map((response) => response.headers.get("Location")),
     ).toEqual([
-      "https://mapcairn.com/map",
-      "https://docs.mapcairn.com/guides/",
+      "https://mapcairn.org/map",
+      "https://docs.mapcairn.org/guides/",
     ]);
     for (const response of responses) {
       expect(response.status).toBe(301);

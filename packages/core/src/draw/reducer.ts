@@ -24,6 +24,8 @@ const MIN_CIRCLE_RADIUS_METRES = 0.5;
 /**
  * What the last action did, for the interface to announce. Every action that
  * changes the state or is refused replaces it with a new object.
+ *
+ * @internal
  */
 export type DrawEvent =
   | { readonly type: "mode"; readonly kind: DrawKind }
@@ -63,7 +65,9 @@ export type DrawEvent =
   | { readonly type: "loaded"; readonly count: number }
   | { readonly type: "imported" };
 
-/** A shape as it is given to `load`: everything but the generated fields. */
+/**
+ * A shape as it is given to `load`: everything but the generated fields.
+ */
 export interface DrawShapeInput {
   /** Whether the shape is a point, line, polygon or circle. */
   readonly kind: DrawKind;
@@ -73,7 +77,11 @@ export interface DrawShapeInput {
   readonly radiusMetres?: number;
 }
 
-/** One undo step: the shapes and the selection as they were. */
+/**
+ * One undo step: the shapes and the selection as they were.
+ *
+ * @internal
+ */
 export interface DrawHistoryEntry {
   /** The shapes as they were. */
   readonly shapes: readonly DrawShape[];
@@ -84,6 +92,8 @@ export interface DrawHistoryEntry {
 /**
  * Everything the draw tool knows. Shapes, the selection and the history live
  * in one value, so undo covers every edit, including deleting a shape.
+ *
+ * @internal
  */
 export interface DrawState {
   /** Every shape in the order drawn. At most one, the last, is unfinished. */
@@ -110,7 +120,11 @@ export interface DrawState {
   readonly lastEvent: DrawEvent | null;
 }
 
-/** Nothing drawn, line mode, nothing selected. */
+/**
+ * Nothing drawn, line mode, nothing selected.
+ *
+ * @internal
+ */
 export const initialDrawState: DrawState = {
   shapes: [],
   mode: "line",
@@ -123,7 +137,11 @@ export const initialDrawState: DrawState = {
   lastEvent: null,
 };
 
-/** An event that may change the drawing. */
+/**
+ * An event that may change the drawing.
+ *
+ * @internal
+ */
 export type DrawAction =
   | { readonly type: "setMode"; readonly kind: DrawKind }
   | { readonly type: "addVertex"; readonly at: LatLng }
@@ -170,13 +188,21 @@ export type DrawAction =
   | { readonly type: "load"; readonly shapes: readonly DrawShapeInput[] }
   | { readonly type: "import"; readonly shapes: readonly DrawShapeInput[] };
 
-/** The shape that is still being drawn, or null. */
+/**
+ * The shape that is still being drawn, or null.
+ *
+ * @internal
+ */
 export function draftOf(state: DrawState): DrawShape | null {
   const last = state.shapes.at(-1);
   return last && !last.done ? last : null;
 }
 
-/** The selected shape, or null. */
+/**
+ * The selected shape, or null.
+ *
+ * @internal
+ */
 export function selectedShape(state: DrawState): DrawShape | null {
   const id = state.selection?.shapeId;
   return state.shapes.find((shape) => shape.id === id) ?? null;
@@ -478,7 +504,11 @@ function minimumVertices(shape: DrawShape): number {
   return shape.kind === "polygon" ? 3 : 2;
 }
 
-/** Whether a vertex can be taken from the shape without leaving it with too few. */
+/**
+ * Whether a vertex can be taken from the shape without leaving it with too few.
+ *
+ * @internal
+ */
 export function canRemoveVertex(shape: DrawShape): boolean {
   return shape.vertices.length - 1 >= minimumVertices(shape);
 }
@@ -808,6 +838,8 @@ function applyAction(
  * Builds a drawing reducer that names the shapes it creates with `labels`
  * (the shipped English when none is given): pass a catalogue so a new shape is
  * called "Veelhoek 1" rather than "Polygon 1". Pure, as {@link drawReducer}.
+ *
+ * @internal
  */
 export function createDrawReducer(
   labels?: Pick<MessageCatalogue, "t">,
@@ -826,6 +858,8 @@ export function createDrawReducer(
  *   step. Selecting, stepping and changing mode with nothing drawn are not
  *   edits. A refused action leaves the shapes alone and sets a `rejected`
  *   event naming why.
+ *
+ * @internal
  */
 export const drawReducer: (state: DrawState, action: DrawAction) => DrawState =
   createDrawReducer();
@@ -834,6 +868,8 @@ export const drawReducer: (state: DrawState, action: DrawAction) => DrawState =
  * What Escape does next, one level at a time: leave a selected vertex, then
  * cancel a shape being drawn, then drop the selection. Null when nothing is
  * left to dismiss, so the caller can close the tool.
+ *
+ * @internal
  */
 export function escapeAction(state: DrawState): DrawAction | null {
   const selection = state.selection;

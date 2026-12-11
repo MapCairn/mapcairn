@@ -6,14 +6,14 @@
  * Worker's Custom Domain (`cloudflare.config.ts`) and Docusaurus's `url` both
  * come from here, so a change of hostname is one edit.
  */
-export const SITE_ORIGIN = "https://docs.mapcairn.com";
+export const SITE_ORIGIN = "https://docs.mapcairn.org";
 
 /**
  * The reference site's origin, with no trailing slash. The documentation
  * links to its pages by full address, because they are on another origin;
  * `siteConfig.test.ts` keeps it equal to the reference site's own constant.
  */
-export const HOST_ORIGIN = "https://mapcairn.com";
+export const HOST_ORIGIN = "https://mapcairn.org";
 
 /**
  * Where the reference site serves the product page's link preview image. The
@@ -40,7 +40,7 @@ export const SHARE_IMAGE_ALT =
  * Where the Storybook workbench is served, with a trailing slash;
  * `siteConfig.test.ts` keeps it equal to the reference site's own constant.
  */
-export const STORYBOOK_URL = "https://storybook.mapcairn.com/";
+export const STORYBOOK_URL = "https://storybook.mapcairn.org/";
 
 /** Where the site is served on its origin, with both slashes. */
 export const BASE_URL = "/";

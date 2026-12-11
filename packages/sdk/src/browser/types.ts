@@ -22,7 +22,7 @@ import type {
 
 export type {
   MapHandle,
-  MapHandleEvents as MapEvents,
+  MapHandleEvents,
   MapOverlay,
   MapUpdate,
   MountAbout,
@@ -35,11 +35,11 @@ export type {
 } from "@mapcairn/map";
 
 /**
- * The providers a page writes itself. Each is optional. A tool that needs one
+ * The providers a page writes itself, a part of `Services`. Each is optional. A tool that needs one
  * (`"search"`, `"directions"`, `"locate"`) is left out, with one warning that
  * names the fix, when it is missing.
  */
-export interface MountServices {
+export interface MapCairnProviders {
   /** Finds places by name. Throw `SearchError` when a search fails. */
   readonly search?: SearchProvider;
   /** Suggests places while a person types. */
@@ -61,7 +61,7 @@ export interface MountServices {
 }
 
 /** Everything `mountMap` takes. Every option is optional. */
-export interface MountMapOptions {
+export interface MapCairnOptions {
   /** The starting view. A view of the whole world when left out. */
   readonly view?: ViewState;
   /** The basemaps offered. The SDK's built-in basemaps when left out. */
@@ -123,5 +123,5 @@ export interface MountMapOptions {
   /** The notice for a map that cannot run, with the choice of a button that sends the `noticeaction` event, which the page must listen for. None when left out. */
   readonly engineNotice?: MountEngineNotice;
   /** The providers the page writes. */
-  readonly services?: MountServices;
+  readonly services?: MapCairnProviders;
 }

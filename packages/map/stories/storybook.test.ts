@@ -81,7 +81,7 @@ describe("the Storybook workbench", () => {
   it("brands the manager in a light and a dark theme with the same local image", () => {
     for (const theme of [managerThemes.light, managerThemes.dark]) {
       expect(theme.brandTitle).toBe("MapCairn Storybook");
-      expect(theme.brandUrl).toBe("https://docs.mapcairn.com");
+      expect(theme.brandUrl).toBe("https://docs.mapcairn.org");
       expect(theme.brandTarget).toBe("_blank");
       expect(theme.brandImage).toBe(managerThemes.BRAND_IMAGE);
       expect(theme.colorSecondary).toBe(theme.colorPrimary);
@@ -492,8 +492,8 @@ describe("the docs tab and the guide pages", () => {
     const text = guide("ForDesigners.mdx");
     for (const address of [
       "@mapcairn/theme/tokens.json",
-      "https://docs.mapcairn.com/brand/",
-      "https://docs.mapcairn.com/design-governance/",
+      "https://docs.mapcairn.org/brand/",
+      "https://docs.mapcairn.org/design-governance/",
     ]) {
       expect(text, address).toContain(address);
     }

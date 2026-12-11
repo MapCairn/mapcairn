@@ -120,7 +120,7 @@ export async function setOptions(element, options) {
             {
                 heading = "About this map",
                 text = "Options set through an element reference.",
-                link = new { href = "https://docs.mapcairn.com/", label = "MapCairn documentation" },
+                link = new { href = "https://docs.mapcairn.org/", label = "MapCairn documentation" },
             },
         });
 ```

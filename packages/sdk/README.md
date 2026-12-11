@@ -5,7 +5,7 @@
 
 The whole MapCairn SDK from one import: it re-exports `@mapcairn/core`, `@mapcairn/map` and `@mapcairn/theme` from its root, and the MapLibre adapter, `@mapcairn/adapter-maplibre`, at the subpath `@mapcairn/sdk/adapter-maplibre`, so an app learns one package name instead of the four it stands for. The interface is one standard custom element, `<mapcairn-map>`, that works in any framework or none: anywhere HTML and JavaScript run. It is the recommended install. The individual packages are the advanced option, for a host that wants fewer dependencies: `core` has no React or browser dependency, and `theme` installs without the interface.
 
-**Status:** pre-1.0. While the version starts with `0.`, a minor release (the middle number) can contain a breaking change to the public API and a patch release (the last number) is not meant to, so a caret range takes patch releases but not the next minor release. The [changelog](https://github.com/MapCairn/mapcairn/blob/main/CHANGELOG.md) names each breaking change the release finds, and [what counts as the public API](https://docs.mapcairn.com/guides/public-api/) says what is covered.
+**Status:** pre-1.0. While the version starts with `0.`, a minor release (the middle number) can contain a breaking change to the public API and a patch release (the last number) is not meant to, so a caret range takes patch releases but not the next minor release. The [changelog](https://github.com/MapCairn/mapcairn/blob/main/CHANGELOG.md) names each breaking change the release finds, and [what counts as the public API](https://docs.mapcairn.org/guides/public-api/) says what is covered.
 
 ## Install
 
@@ -15,7 +15,7 @@ pnpm add @mapcairn/sdk maplibre-gl
 yarn add @mapcairn/sdk maplibre-gl
 ```
 
-The package has no React dependency. `maplibre-gl` (`^6.21.0`) is a required peer, because the adapter at the subpath needs it: npm and recent pnpm install it for you, and strict pnpm and Yarn ask you to list it, so the install line does. The root of the package never imports the engine, so an app that does not import the subpath has none in its page or its server bundle. The package is ESM only: it has no `main` field and no CommonJS build. A TypeScript project needs `moduleResolution` set to `node16`, `nodenext` or `bundler`; `node10` is not supported. `vitest` is an optional peer, needed only for `@mapcairn/sdk/core/contracts`. [Supported versions](https://docs.mapcairn.com/guides/supported-versions/) lists the MapLibre, browser, Node and package manager versions that are tested, and what is promised for every 1.x release.
+The package has no React dependency. `maplibre-gl` (`^6.21.0`) is a required peer, because the adapter at the subpath needs it: npm and recent pnpm install it for you, and strict pnpm and Yarn ask you to list it, so the install line does. The root of the package never imports the engine, so an app that does not import the subpath has none in its page or its server bundle. The package is ESM only: it has no `main` field and no CommonJS build. A TypeScript project needs `moduleResolution` set to `node16`, `nodenext` or `bundler`; `node10` is not supported. `vitest` is an optional peer, needed only for `@mapcairn/sdk/core/contracts`. [Supported versions](https://docs.mapcairn.org/guides/supported-versions/) lists the MapLibre, browser, Node and package manager versions that are tested, and what is promised for every 1.x release.
 
 ## Usage
 
@@ -27,11 +27,11 @@ import { createFakeServices, defineMapCairnElement } from "@mapcairn/sdk";
 import { createMapLibreMapAdapter } from "@mapcairn/sdk/adapter-maplibre";
 ```
 
-[Get started](https://docs.mapcairn.com/get-started/) has a whole app that draws a map, with the engine's worker file.
+[Get started](https://docs.mapcairn.org/get-started/) has a whole app that draws a map, with the engine's worker file.
 
 ### A page with no React
 
-`@mapcairn/sdk/browser` draws a map on a plain page or a server-rendered one, with no React written and no build step. It was added in `0.3.0`, so after an install of an earlier release the subpath and its files are not there. [A map on a server-rendered page](https://docs.mapcairn.com/guides/browser-route/) is the guide. The `<mapcairn-map>` element is a standard custom element, so it works in any framework or none; CI draws a plain HTML page and a plain Vite app in a browser, and builds and tests a Vite app that draws it from React 19.
+`@mapcairn/sdk/browser` draws a map on a plain page or a server-rendered one, with no React written and no build step. It was added in `0.3.0`, so after an install of an earlier release the subpath and its files are not there. [A map on a server-rendered page](https://docs.mapcairn.org/guides/browser-route/) is the guide. The `<mapcairn-map>` element is a standard custom element, so it works in any framework or none; CI draws a plain HTML page and a plain Vite app in a browser, and builds and tests a Vite app that draws it from React 19.
 
 Serve `browser.css`, `browser.js` and the `browser-*.js` files in `node_modules/@mapcairn/sdk/dist` from your own site, and give the map a height in CSS. The peer (`maplibre-gl`) installs but is never loaded by such a page, and its range is still checked. Give each of several maps on a page its own `label`. A tag is enough:
 
@@ -58,21 +58,23 @@ element.addEventListener("mapcairn-view-change", (event) => console.log(event.de
 element.services = { search: mySearchProvider };
 ```
 
-`defineMapElement("my-map")` from `browser.js` registers the element under another name; give that name `display: block` in your CSS, because the stylesheet does it for `mapcairn-map` only.
+`defineMapCairnElement("my-map")` from `browser.js` registers the element under another name; give that name `display: block` in your CSS, because the stylesheet does it for `mapcairn-map` only.
 
-`HTMLElementTagNameMap` knows `mapcairn-map`, so TypeScript types `document.querySelector("mapcairn-map")`. A framework that checks the tags of its templates needs a declaration for `<mapcairn-map>`; the SDK ships none and has no dependency on any framework, and `MapCairnMapProps` is the type those declarations share. [Embed a map](https://docs.mapcairn.com/guides/embed-a-map/#typed-use-in-a-framework) has the one for each of React, Preact, Solid, Vue, Svelte, Astro and Qwik, which CI type-checks, and says what Angular gives. This route has the built-in basemaps or your own, tile layers from definitions, drawing and measuring, settings kept in the page's memory, and the accessible interface. Search and Locate me appear when the page supplies a provider. The map needs `worker-src blob:` in a strict Content Security Policy, which Safari before 15.5 does not read (what that needs is in the policy page, and is outside the support promise); the [policy for this route](https://docs.mapcairn.com/guides/content-security-policy/#the-browser-route) lists every directive, and [`examples/browser`](https://github.com/MapCairn/mapcairn/tree/main/examples/browser) is a page that runs under it.
+The names match `@mapcairn/map` where the concept is the same: `MapCairnOptions` (what `mountMap` takes), `MapHandleEvents` and `defineMapCairnElement`. `MapCairnProviders` is the providers a page writes as `services`, a part of `Services`.
+
+`HTMLElementTagNameMap` knows `mapcairn-map`, so TypeScript types `document.querySelector("mapcairn-map")`. A framework that checks the tags of its templates needs a declaration for `<mapcairn-map>`; the SDK ships none and has no dependency on any framework, and `MapCairnMapProps` is the type those declarations share. [Embed a map](https://docs.mapcairn.org/guides/embed-a-map/#typed-use-in-a-framework) has the one for each of React, Preact, Solid, Vue, Svelte, Astro and Qwik, which CI type-checks, and says what Angular gives. This route has the built-in basemaps or your own, tile layers from definitions, drawing and measuring, settings kept in the page's memory, and the accessible interface. Search and Locate me appear when the page supplies a provider. The map needs `worker-src blob:` in a strict Content Security Policy, which Safari before 15.5 does not read (what that needs is in the policy page, and is outside the support promise); the [policy for this route](https://docs.mapcairn.org/guides/content-security-policy/#the-browser-route) lists every directive, and [`examples/browser`](https://github.com/MapCairn/mapcairn/tree/main/examples/browser) is a page that runs under it.
 
 ## Next steps
 
-- Read [Get started](https://docs.mapcairn.com/get-started/) on the documentation site, which also has a page for each common task and the API reference.
-- [Show a real map](https://docs.mapcairn.com/guides/extending/#show-a-real-map): the adapter, the engine's worker file and a basemap.
-- [Theme the interface with your own colours](https://docs.mapcairn.com/guides/extending/#theme-the-sdk-with-your-own-colours), checked against WCAG 2.2 AA.
-- [Translate the interface](https://docs.mapcairn.com/guides/translate-the-sdk/) or offer a choice of languages.
-- [Write a search provider](https://docs.mapcairn.com/guides/extending/#write-a-search-provider).
-- [Add a routing provider](https://docs.mapcairn.com/guides/extending/#add-a-routing-provider).
-- [Add a data layer](https://docs.mapcairn.com/guides/extending/#add-a-data-layer).
-- Read the [Content Security Policy guide](https://docs.mapcairn.com/guides/content-security-policy/) before you deploy.
-- Try the [playground](https://mapcairn.com/map), and read [`examples/embed`](https://github.com/MapCairn/mapcairn/tree/main/examples/embed), a whole app written against the packages.
+- Read [Get started](https://docs.mapcairn.org/get-started/) on the documentation site, which also has a page for each common task and the API reference.
+- [Show a real map](https://docs.mapcairn.org/guides/extending/#show-a-real-map): the adapter, the engine's worker file and a basemap.
+- [Theme the interface with your own colours](https://docs.mapcairn.org/guides/extending/#theme-the-sdk-with-your-own-colours), checked against WCAG 2.2 AA.
+- [Translate the interface](https://docs.mapcairn.org/guides/translate-the-sdk/) or offer a choice of languages.
+- [Write a search provider](https://docs.mapcairn.org/guides/extending/#write-a-search-provider).
+- [Add a routing provider](https://docs.mapcairn.org/guides/extending/#add-a-routing-provider).
+- [Add a data layer](https://docs.mapcairn.org/guides/extending/#add-a-data-layer).
+- Read the [Content Security Policy guide](https://docs.mapcairn.org/guides/content-security-policy/) before you deploy.
+- Try the [playground](https://mapcairn.org/map), and read [`examples/embed`](https://github.com/MapCairn/mapcairn/tree/main/examples/embed), a whole app written against the packages.
 
 ## What it exports
 
@@ -101,7 +103,7 @@ A host that adds a service of its own by declaration merging augments `@mapcairn
 
 ## Licence
 
-`@mapcairn/sdk` is licensed under Apache-2.0, an open-source licence that allows commercial use, and the [licence text](https://github.com/MapCairn/mapcairn/blob/main/packages/sdk/LICENSE) comes with the package. If you redistribute the SDK, with or without changes, include a copy of the licence and the NOTICE file, keep its copyright, patent and attribution notices, and say which files you changed. You do not have to publish the source of an app you build with it. [What the licence means for your project](https://docs.mapcairn.com/guides/licence/) says it in plain words and is not legal advice. The SDK packages depend only on permissively licensed packages. The [licence section of the repository README](https://github.com/MapCairn/mapcairn#licence) says more.
+`@mapcairn/sdk` is licensed under Apache-2.0, an open-source licence that allows commercial use, and the [licence text](https://github.com/MapCairn/mapcairn/blob/main/packages/sdk/LICENSE) comes with the package. If you redistribute the SDK, with or without changes, include a copy of the licence and the NOTICE file, keep its copyright, patent and attribution notices, and say which files you changed. You do not have to publish the source of an app you build with it. [What the licence means for your project](https://docs.mapcairn.org/guides/licence/) says it in plain words and is not legal advice. The SDK packages depend only on permissively licensed packages. The [licence section of the repository README](https://github.com/MapCairn/mapcairn#licence) says more.
 
 ## Contributing and changes
 

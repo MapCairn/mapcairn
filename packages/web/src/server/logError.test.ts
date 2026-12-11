@@ -51,7 +51,7 @@ function makeRequest(
 
 const VALID_REPORT = {
   message: "boom",
-  url: "https://mapcairn.com/",
+  url: "https://mapcairn.org/",
   source: "error",
 } as const;
 
@@ -71,7 +71,7 @@ describe("the client error report endpoint", () => {
       makeRequest({
         message: "boom",
         stack: "Error: boom\n at foo",
-        url: "https://mapcairn.com/",
+        url: "https://mapcairn.org/",
         source: "error",
       }),
     );
@@ -84,7 +84,7 @@ describe("the client error report endpoint", () => {
     const response = await answerClientErrorReport(
       makeRequest({
         message: "boom",
-        url: "https://mapcairn.com/",
+        url: "https://mapcairn.org/",
         source: "unhandledrejection",
       }),
     );
@@ -100,7 +100,7 @@ describe("the client error report endpoint", () => {
       "a field longer than the maximum length",
       {
         message: "x".repeat(CLIENT_ERROR_REPORT_MAX_FIELD_LENGTH + 1),
-        url: "https://mapcairn.com/",
+        url: "https://mapcairn.org/",
         source: "error",
       },
       undefined,
@@ -117,21 +117,37 @@ describe("the client error report endpoint", () => {
   it("accepts a same-origin request with a matching Origin header", async () => {
     const response = await answerClientErrorReport(
       makeRequest(VALID_REPORT, "POST", undefined, {
-        Origin: "https://mapcairn.com",
+        Origin: "https://mapcairn.org",
       }),
     );
 
     expect(response.status).toBe(204);
   });
 
-  it("accepts a matching Origin from the previous address, so a page still open there can report an error", async () => {
+  it.each([
+    "https://mapcairn.com",
+    "https://www.mapcairn.com",
+    "https://www.mapcairn.org",
+    "https://mapcairn.timothybrits.co.za",
+  ])(
+    "accepts a matching Origin from the previous address %s, so a page still open there can report an error",
+    async (origin) => {
+      const response = await answerClientErrorReport(
+        makeRequest(VALID_REPORT, "POST", undefined, { Origin: origin }),
+      );
+
+      expect(response.status).toBe(204);
+    },
+  );
+
+  it("rejects an Origin from the retired karta address", async () => {
     const response = await answerClientErrorReport(
       makeRequest(VALID_REPORT, "POST", undefined, {
         Origin: "https://karta.timothybrits.co.za",
       }),
     );
 
-    expect(response.status).toBe(204);
+    expect(response.status).toBe(403);
   });
 
   it("accepts a request with no Origin header at all", async () => {
@@ -198,7 +214,7 @@ describe("the client error report endpoint", () => {
     const response = await answerClientErrorReport(
       makeRequest({
         ...VALID_REPORT,
-        url: "https://mapcairn.com/map?at=1#map=18/-33.92530/18.42410",
+        url: "https://mapcairn.org/map?at=1#map=18/-33.92530/18.42410",
       }),
     );
 
@@ -206,7 +222,7 @@ describe("the client error report endpoint", () => {
     expect(consoleErrorSpy).toHaveBeenCalledWith(
       "[client-error]",
       expect.objectContaining({
-        url: "https://mapcairn.com/map",
+        url: "https://mapcairn.org/map",
       }),
     );
     expect(JSON.stringify(consoleErrorSpy.mock.calls)).not.toContain(
@@ -239,7 +255,7 @@ describe("the client error report endpoint", () => {
       makeRequest({
         message: "boom\nFAKE LOG LINE: [client-error] injected",
         stack: "Error: boom\r\n at foo",
-        url: "https://mapcairn.com/\tinjected",
+        url: "https://mapcairn.org/\tinjected",
         source: "error",
       }),
     );
@@ -250,7 +266,7 @@ describe("the client error report endpoint", () => {
       expect.objectContaining({
         message: "boom FAKE LOG LINE: [client-error] injected",
         stack: "Error: boom   at foo",
-        url: "https://mapcairn.com/ injected",
+        url: "https://mapcairn.org/ injected",
       }),
     );
   });
@@ -260,7 +276,7 @@ describe("the client error report endpoint", () => {
       makeRequest({
         message: "a\u0085b\u009fc",
         stack: "d\u2028e\u2029f",
-        url: "https://mapcairn.com/g\u0080h",
+        url: "https://mapcairn.org/g\u0080h",
         source: "error",
       }),
     );
@@ -271,7 +287,7 @@ describe("the client error report endpoint", () => {
       expect.objectContaining({
         message: "a b c",
         stack: "d e f",
-        url: "https://mapcairn.com/g h",
+        url: "https://mapcairn.org/g h",
       }),
     );
   });

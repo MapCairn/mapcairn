@@ -17,7 +17,7 @@ import {
  * playground and back, and the accessibility checks in both themes.
  */
 
-const SITE = "https://mapcairn.com";
+const SITE = "https://mapcairn.org";
 
 /** The files only the playground loads: its page entry and the map's elements chunk. */
 const PLAYGROUND_FILES = /\/(page-map|elements)-/;
