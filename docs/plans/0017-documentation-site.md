@@ -44,7 +44,7 @@ An assets-only Worker with no entrypoint, named `mapcairn-docs`, in `sites/docs/
 
 - The assets are the root of `build/`, served from the root of the hostname, so `_headers` paths are the pages' own paths.
 - `assets.htmlHandling: "auto-trailing-slash"` and `notFoundHandling: "404-page"` (Docusaurus writes `404.html`). The site sets `trailingSlash: true`.
-- Settings copied from the reference site's Worker: compatibility date `2026-09-08`, `workersDev: false`, smart placement, observability with logs and traces at full sampling and persisted, `redactQueryString` and `issues`. `cf deploy ./build --dry-run` accepts the file. Whether the platform accepts every one of them for an assets-only Worker is learned at the first deploy, and any it refuses is removed with its reason written here.
+- Settings copied from the reference site's Worker: compatibility date `2026-09-08`, `workersDev: false`, `previewUrls: true`, smart placement, observability with logs and traces at full sampling and persisted, `redactQueryString` and `issues`. `cf deploy ./build --dry-run` accepts the file. Whether the platform accepts every one of them for an assets-only Worker is learned at the first deploy, and any it refuses is removed with its reason written here.
 - Left out because a Worker with no code has no use for them: `entrypoint`, `compatibilityFlags` (`nodejs_compat`), the `ASSETS` binding and the `e2e` mode. `domains` is replaced by routes, below.
 
 ### Routing: a route beside the Custom Domain

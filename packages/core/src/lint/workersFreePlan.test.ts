@@ -22,7 +22,7 @@ const WORKER_CONFIGS = [
  * Settings the Workers Free plan does not offer or that only matter on a paid
  * plan: a CPU limit (`limits`, `cpuMs`, `cpu_ms`) and the usage model.
  */
-const PAID_ONLY_SETTING = /\b(limits|cpu_?ms|usage_?model)\b/i;
+const PAID_ONLY_SETTING = /\b(limits|cpu_?ms|usage_?model)\s*:/i;
 
 /**
  * The preview deploy of a Worker, which is off: the command and the scripts
