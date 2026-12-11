@@ -1999,6 +1999,9 @@ export function isQueryLayer(definition: LayerDefinition): definition is QueryLa
 export function isRasterTileLayer(definition: LayerDefinition): definition is TileLayerDefinition;
 
 // @internal
+export function isRequestFailureKind(kind: string): kind is RequestFailureKind;
+
+// @internal
 export function isSettingsSection(section: SheetSection | null): boolean;
 
 // @public
@@ -3313,6 +3316,9 @@ export interface RelativeTime {
 
 // @public
 export function removeStop(stops: readonly DirectionStop[], id: string): readonly DirectionStop[];
+
+// @internal
+export const REQUEST_FAILURE_KINDS: ReadonlySet<RequestFailureKind>;
 
 // @beta
 export interface RequestedImage {

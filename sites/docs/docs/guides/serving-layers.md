@@ -342,7 +342,7 @@ Definitions are plain data, and the SDK never fetches a catalogue itself. The re
 A host that needs a different list for each person, or one it changes without a deploy, uses `createRuntimeLayerCatalogue` from `@mapcairn/core`. The host writes the `load` function that fetches its own endpoint, so the SDK still fetches nothing. The endpoint returns a JSON array of definitions:
 
 - Each entry is validated on its own (`partitionDefinitions`), so one bad definition costs its own layer and never the rest, and the host can log what was skipped through `onSkipped`.
-- `load` should reject when the request fails, including a session that has expired, and not resolve with an empty list. The catalogue calls it on its first subscription and again only when the host calls `refresh()`. The interface never refreshes by itself.
+- `load` should reject when the request fails, and not resolve with an empty list. For an error answer, reject with a `ServiceError` whose kind `failureKindForStatus(response.status)` gives, so a session that has expired is `unauthorised` in the catalogue's `state.reason`; anything else counts as `network`. The catalogue calls it on its first subscription and again only when the host calls `refresh()`. The interface never refreshes by itself.
 
 ### What a runtime catalogue does with the address
 

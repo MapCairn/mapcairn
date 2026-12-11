@@ -104,6 +104,8 @@ const AREA: ReachableAreaResult = {
 
 const MODES: readonly TravelMode[] = ["drive", "walk", "cycle"];
 
+// Written out, not read from REQUEST_FAILURE_KINDS: a suite must not start
+// requiring a kind added in a minor release.
 const SCRIPTED_FAILURES: readonly ScriptedRoutingFailure[] = [
   "network",
   "no-route",

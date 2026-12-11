@@ -304,6 +304,8 @@ describe("diffReports", () => {
     // reads one handles a member it does not know in a default branch.
     const open = [
       "RequestFailureKind",
+      "SearchErrorKind",
+      "CatalogueFailure",
       "LocationErrorKind",
       "LayerErrorKind",
       "RoutingErrorKind",
@@ -393,7 +395,7 @@ describe("diffReports", () => {
       );
     });
 
-    it("names only unions the API reports declare", () => {
+    it("names only unions the API reports declare, or another name for an open one", () => {
       const reports = readdirSync(PACKAGES)
         .flatMap((name) => {
           const folder = join(PACKAGES, name, "api");
@@ -404,6 +406,13 @@ describe("diffReports", () => {
         .map((path) => readFileSync(path, "utf8"))
         .join("\n");
       for (const name of UNIONS_THAT_MAY_GROW) {
+        const alias = new RegExp(`^export type ${name} = (\\w+);`, "m").exec(
+          reports,
+        )?.[1];
+        if (alias !== undefined) {
+          expect(UNIONS_THAT_MAY_GROW, name).toContain(alias);
+          continue;
+        }
         expect(reports, name).toMatch(
           new RegExp(`^export type ${name} =[^;]*\\|`, "m"),
         );

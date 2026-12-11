@@ -62,6 +62,36 @@ export class ServiceError<K extends string = string> extends Error {
   }
 }
 
+/** Every request failure kind, kept complete by the type checker. */
+const REQUEST_FAILURE_RECORD: Readonly<Record<RequestFailureKind, true>> = {
+  network: true,
+  unauthorised: true,
+  "rate-limited": true,
+  server: true,
+  invalid: true,
+};
+
+/**
+ * The request failure kinds this release knows, for a reader that must tell
+ * them from a port's own kinds or from a kind a later release adds.
+ *
+ * @internal
+ */
+export const REQUEST_FAILURE_KINDS: ReadonlySet<RequestFailureKind> = new Set(
+  Object.keys(REQUEST_FAILURE_RECORD) as RequestFailureKind[],
+);
+
+/**
+ * Whether a kind is one of the {@link REQUEST_FAILURE_KINDS} this release knows.
+ *
+ * @internal
+ */
+export function isRequestFailureKind(kind: string): kind is RequestFailureKind {
+  return (REQUEST_FAILURE_KINDS as ReadonlySet<string>).has(kind);
+}
+
+/** No HTTP answer at all, as `fetch` reports a response it could not read. */
+const NO_STATUS = 0;
 const SUCCESS_MIN = 200;
 const SUCCESS_MAX = 299;
 const HTTP_UNAUTHORISED = 401;
@@ -73,12 +103,16 @@ const SERVER_MAX = 599;
 /**
  * The kind for an HTTP status that is not a success: 401 and 403 are
  * `unauthorised`, 429 `rate-limited`, 5xx `server`, and every other status
- * `invalid`, including 400, 404, 1xx and a 3xx that reached the caller. It
- * never returns `network`, which is a request that got no answer.
+ * `invalid`, including 400, 404, 1xx and a 3xx that reached the caller.
+ * Status 0, which `fetch` gives an opaque or failed response, is `network`:
+ * no answer was read.
  *
  * @throws RangeError for a 2xx status, which is not a failure.
  */
 export function failureKindForStatus(status: number): RequestFailureKind {
+  if (status === NO_STATUS) {
+    return "network";
+  }
   if (status >= SUCCESS_MIN && status <= SUCCESS_MAX) {
     throw new RangeError(`${status} is a success, not a failure.`);
   }

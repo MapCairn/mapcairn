@@ -51,9 +51,10 @@ export type LayerStatus =
 
 /**
  * The kind of a failed load or detail request, with anything that is not a
- * `LayerError` counted as `invalid`. `aborted` and `empty` are not failures
- * the layer shows as an error.
+ * `LayerError` counted as `network`, as a failed `fetch` throws a
+ * `TypeError`. `aborted` and `empty` are not failures the layer shows as an
+ * error.
  */
 export function errorKind(error: unknown): LayerErrorKind {
-  return error instanceof LayerError ? error.kind : "invalid";
+  return error instanceof LayerError ? error.kind : "network";
 }

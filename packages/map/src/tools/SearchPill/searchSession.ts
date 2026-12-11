@@ -8,11 +8,11 @@ import {
   announceSearchResults,
   type Bounds,
   coordinateSearchResult,
+  isRequestFailureKind,
   type Message,
   type MessageCatalogue,
   PortAbortError,
   SearchError,
-  type SearchErrorKind,
   type SearchFailure,
   type SearchProvider,
   type SearchResult,
@@ -40,14 +40,6 @@ export type SearchState =
 
 const NEVER_OFFLINE = () => false;
 
-const KNOWN_KINDS: ReadonlySet<string> = new Set<SearchErrorKind>([
-  "network",
-  "unauthorised",
-  "rate-limited",
-  "server",
-  "invalid",
-]);
-
 /**
  * What a failed search shows: `offline` when no answer came and the device
  * says it is offline, the error's kind otherwise, `network` for a throw that
@@ -58,7 +50,7 @@ function failureOf(error: unknown, isOffline: () => boolean): SearchFailure {
   if (kind === "network") {
     return isOffline() ? "offline" : "network";
   }
-  return KNOWN_KINDS.has(kind) ? kind : "invalid";
+  return isRequestFailureKind(kind) ? kind : "invalid";
 }
 
 /** What a search session holds. Replaced, never changed, so a change can be seen by identity. */

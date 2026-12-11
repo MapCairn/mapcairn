@@ -13,6 +13,8 @@ import type {
 } from "../ports/layers";
 import { expectServiceError } from "./serviceErrorExpectation";
 
+// Written out, not read from REQUEST_FAILURE_KINDS: a suite must not start
+// requiring a kind added in a minor release.
 const REQUEST_FAILURES: readonly RequestFailureKind[] = [
   "network",
   "unauthorised",

@@ -445,8 +445,11 @@ export const UNIONS_THAT_MAY_GROW = new Set([
   "ShapeColour",
   "VectorSourceLayer",
   // Failure kinds: why something failed or was refused. `SearchErrorKind` and
-  // `CatalogueFailure` are `RequestFailureKind` itself, so it stands for them.
+  // `CatalogueFailure` are `RequestFailureKind` today, and stay open if a port
+  // gives them kinds of their own.
   "RequestFailureKind",
+  "SearchErrorKind",
+  "CatalogueFailure",
   "LocationErrorKind",
   "LayerErrorKind",
   "RoutingErrorKind",

@@ -54,6 +54,8 @@ const OTHER_PLACE: SearchResult = {
   bounds: { south: -33.94, west: 18.38, north: -33.93, east: 18.4 },
 };
 
+// Written out, not read from REQUEST_FAILURE_KINDS: a suite must not start
+// requiring a kind added in a minor release.
 const ERROR_KINDS: readonly SearchErrorKind[] = [
   "network",
   "unauthorised",

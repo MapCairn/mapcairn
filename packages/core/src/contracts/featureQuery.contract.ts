@@ -95,6 +95,8 @@ const BRIDGE_HITS: readonly SelectionHit[] = ["x", "y"].map((id) =>
 );
 const ALL_HITS: readonly SelectionHit[] = [...GAUGE_HITS, ...BRIDGE_HITS];
 
+// Written out, not read from REQUEST_FAILURE_KINDS: a suite must not start
+// requiring a kind added in a minor release.
 const SCRIPTED_FAILURES: readonly ScriptedFeatureQueryFailure[] = [
   "network",
   "unauthorised",

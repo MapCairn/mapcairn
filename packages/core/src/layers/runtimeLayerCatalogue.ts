@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { ServiceError } from "../ports/errors";
+import { isRequestFailureKind, ServiceError } from "../ports/errors";
 import type {
   CatalogueFailure,
   CatalogueState,
@@ -53,21 +53,13 @@ type Outcome =
   | { readonly loaded: true; readonly payload: unknown }
   | { readonly loaded: false; readonly reason: CatalogueFailure };
 
-const REQUEST_FAILURES: ReadonlySet<string> = new Set<CatalogueFailure>([
-  "network",
-  "unauthorised",
-  "rate-limited",
-  "server",
-  "invalid",
-]);
-
 /**
  * Why a load that threw failed: the kind of a {@link ServiceError} the host's
  * `load` threw, when it is a request failure, and `network` for anything else.
  */
 function failureOf(error: unknown): CatalogueFailure {
-  return error instanceof ServiceError && REQUEST_FAILURES.has(error.kind)
-    ? (error.kind as CatalogueFailure)
+  return error instanceof ServiceError && isRequestFailureKind(error.kind)
+    ? error.kind
     : "network";
 }
 

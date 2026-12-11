@@ -158,11 +158,11 @@ describe("outcomeOfFailure", () => {
     ).toEqual({ kind: "error", error: "invalid" });
   });
 
-  it("counts anything unexpected as an invalid response", () => {
+  it("counts an error that is not a layer error as no answer", () => {
     expect(
-      outcomeOfFailure(SAMPLE_FEED_LAYER, new Error("boom"), NOW)?.result
+      outcomeOfFailure(SAMPLE_FEED_LAYER, new TypeError("boom"), NOW)?.result
         .status,
-    ).toEqual({ kind: "error", error: "invalid" });
+    ).toEqual({ kind: "error", error: "network" });
   });
 });
 

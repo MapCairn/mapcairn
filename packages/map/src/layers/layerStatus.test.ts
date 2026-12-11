@@ -5,10 +5,10 @@ import { describe, expect, it } from "vitest";
 import { errorKind } from "./layerStatus";
 
 describe("errorKind", () => {
-  it("is the kind of a layer error, and invalid for anything else", () => {
-    expect(errorKind(new LayerError("network"))).toBe("network");
+  it("is the kind of a layer error, and network for anything else, as a failed fetch throws", () => {
+    expect(errorKind(new LayerError("invalid"))).toBe("invalid");
     expect(errorKind(new LayerError("aborted"))).toBe("aborted");
-    expect(errorKind(new Error("boom"))).toBe("invalid");
-    expect(errorKind("boom")).toBe("invalid");
+    expect(errorKind(new TypeError("Failed to fetch"))).toBe("network");
+    expect(errorKind("boom")).toBe("network");
   });
 });

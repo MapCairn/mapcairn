@@ -2,18 +2,15 @@
 // Copyright MapCairn contributors
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { failureKindForStatus, type RequestFailureKind } from "./errors";
-
-const REQUEST_KINDS: readonly RequestFailureKind[] = [
-  "network",
-  "unauthorised",
-  "rate-limited",
-  "server",
-  "invalid",
-];
+import {
+  failureKindForStatus,
+  isRequestFailureKind,
+  REQUEST_FAILURE_KINDS,
+} from "./errors";
 
 describe("failureKindForStatus", () => {
   it.each([
+    [0, "network"],
     [401, "unauthorised"],
     [403, "unauthorised"],
     [429, "rate-limited"],
@@ -41,10 +38,31 @@ describe("failureKindForStatus", () => {
           return;
         }
         const kind = failureKindForStatus(status);
-        expect(REQUEST_KINDS).toContain(kind);
+        expect(REQUEST_FAILURE_KINDS.has(kind)).toBe(true);
         expect(kind).not.toBe("network");
         expect(kind === "server").toBe(status >= 500);
       }),
     );
+  });
+});
+
+describe("REQUEST_FAILURE_KINDS", () => {
+  it("holds the five request failure kinds", () => {
+    expect([...REQUEST_FAILURE_KINDS].sort()).toEqual([
+      "invalid",
+      "network",
+      "rate-limited",
+      "server",
+      "unauthorised",
+    ]);
+  });
+
+  it.each([
+    ["server", true],
+    ["aborted", false],
+    ["no-route", false],
+    ["a-kind-from-a-later-release", false],
+  ])("knows %s: %s", (kind, known) => {
+    expect(isRequestFailureKind(kind)).toBe(known);
   });
 });

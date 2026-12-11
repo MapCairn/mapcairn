@@ -456,7 +456,7 @@ export class ValhallaRoutingProvider implements RoutingProvider {
     if (kind !== "invalid") {
       return new RoutingError(
         kind,
-        `The routing service refused the request: HTTP ${status}.`,
+        `The routing service answered HTTP ${status}.`,
         { status },
       );
     }
