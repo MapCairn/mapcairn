@@ -28,17 +28,17 @@ That means the heavy work can live on your own server. You serve vector tiles or
 
 ## Where we are
 
-The latest published release is 0.5.0. The SDK is pre-1.0, so a minor release can break the public API, and the [changelog](https://github.com/MapCairn/mapcairn/blob/main/CHANGELOG.md) names each break. Plenty is not built yet. The roadmap says which parts are plans, and a plan stays a plan until it ships. You can draw the element in an app with a bundler, or on a page with no build step from files copied out of `@mapcairn/sdk/browser`. The map can be flat or a globe. The playground at mapcairn.com is built from the same packages if you want to see it working.
+The latest published release is 0.5.0. The SDK is pre-1.0, so a minor release can break the public API, and the [changelog](https://github.com/MapCairn/mapcairn/blob/main/CHANGELOG.md) names each break. Plenty is not built yet. The roadmap says which parts are plans. You can draw the element in an app with a bundler, or on a page with no build step from files copied out of `@mapcairn/sdk/browser`. The map can be flat or a globe. The playground at mapcairn.com is built from the same packages if you want to see it working.
 
 ## Where we are going
 
-The roadmap points at a stable 1.0.0: a settled public API, so that after it a breaking change needs a new major version and adopters get fewer surprises. Along the way we want to stay small. After 1.0.0, the roadmap lists host-side services, so that a host with its own server can add its own search, nearby queries and short links without us growing a back end. I'm not going to put dates on any of it.
+The roadmap points at a stable 1.0.0: a settled public API, so that after it a breaking change needs a new major version and adopters get fewer surprises. Along the way we want to stay small. After 1.0.0, the roadmap lists host-side services, so that a host with its own server can add its own search, nearby queries and short links. I'm not going to put dates on any of it.
 
 ## Why MapLibre
 
 I like MapLibre a lot. It is open source, and it began as a community fork when a popular renderer changed its licence, which suits a project about keeping maps free. It draws vector tiles with WebGL, so lines and labels stay sharp as you zoom. Its style specification is an open, documented format that other tools can read and write.
 
-It also has a globe projection. A flat map is Web Mercator, which stretches Greenland to roughly the size of Africa, and a globe is a fairer picture. MapLibre is the only engine MapCairn uses, which suits a project that wants to stay small.
+It also has a globe projection. A flat map is Web Mercator, which stretches Greenland to roughly the size of Africa, and a globe is a fairer picture. MapLibre is the only engine MapCairn uses, and one engine keeps the SDK small.
 
 Tiles have a tidy structure too. At zoom 0 the whole world fits in one tile, and every zoom after that splits each tile into four.
 
