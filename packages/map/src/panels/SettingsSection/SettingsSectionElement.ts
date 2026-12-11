@@ -66,7 +66,9 @@ export interface LanguageFailure {
 
 /**
  * Settings, drawn as a private element: a `section` with no heading of its own,
- * because the sheet's title already says Settings, a
+ * because the sheet's title already says Settings (its `headingId` only
+ * prefixes the ids of its controls, and `headingLevel` sets the level of the
+ * Privacy subheading), a
  * native select for language (first, when the host offers a choice), a
  * segmented control each for theme and units, the zoom buttons switch, a note
  * when changes will not be remembered, and the Privacy subsection. The controls are private elements of
