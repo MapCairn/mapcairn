@@ -44,7 +44,7 @@ export default defineConfig({
     },
     env: { ASSETS: bindings.assets() },
     workersDev: false,
-    previewUrls: true,
+    previewUrls: false,
     placement: { mode: "smart" },
     observability: {
       enabled: true,

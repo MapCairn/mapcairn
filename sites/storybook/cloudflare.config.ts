@@ -33,7 +33,7 @@ export default defineConfig({
       notFoundHandling: "none",
     },
     workersDev: false,
-    previewUrls: true,
+    previewUrls: false,
     placement: { mode: "smart" },
     observability: {
       enabled: true,

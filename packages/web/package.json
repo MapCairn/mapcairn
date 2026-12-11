@@ -13,7 +13,6 @@
     "typecheck": "pnpm --dir ../.. run build:sdk && tsc --noEmit && tsc -p tsconfig.test.json --noEmit && tsc -p tsconfig.playwright.json --noEmit",
     "preview": "vite preview",
     "deploy": "node scripts/verifyNoTestSeam.mjs && cf deploy --prebuilt --mode production",
-    "deploy:preview": "pnpm run build && cf previews deploy",
     "test": "pnpm --dir ../.. run build:sdk && vitest run",
     "test:e2e": "pnpm --dir ../.. run build:sdk && playwright test --grep-invert @perf",
     "e2e": "pnpm --dir ../.. run build:sdk && playwright test --grep-invert \"@a11y|@perf\"",

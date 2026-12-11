@@ -25,7 +25,6 @@ interface WorkerSettings {
   readonly compatibilityFlags?: readonly string[];
   readonly entrypoint?: string;
   readonly workersDev?: boolean;
-  readonly previewUrls?: boolean;
   readonly placement?: unknown;
   readonly observability?: unknown;
   readonly domains?: readonly string[];
@@ -47,7 +46,6 @@ async function evaluate<Config>(
 }
 
 const production: Context = { isPreview: false, mode: undefined };
-const preview: Context = { isPreview: true, mode: undefined };
 const e2e: Context = { isPreview: false, mode: "e2e" };
 
 const cloudflareConfig = (context: Context) =>
@@ -84,13 +82,12 @@ describe("cloudflare.config.ts", () => {
       compatibilityFlags: ["nodejs_compat"],
       entrypoint: "./workers/app.ts",
       workersDev: false,
-      previewUrls: true,
       placement: { mode: "smart" },
     });
   });
 
   it("keeps the static assets binding", async () => {
-    for (const context of [production, preview, e2e]) {
+    for (const context of [production, e2e]) {
       const { worker } = await cloudflareConfig(context);
       expect(Object.keys(worker.env ?? {})).toEqual(["ASSETS"]);
     }
@@ -120,12 +117,6 @@ describe("cloudflare.config.ts", () => {
     ]);
   });
 
-  it("gives a preview the production settings", async () => {
-    expect(await cloudflareConfig(preview)).toEqual(
-      await cloudflareConfig(production),
-    );
-  });
-
   it("gives the end-to-end server no routes and a workers.dev address", async () => {
     const { worker } = await cloudflareConfig(e2e);
     expect(worker).toMatchObject({
@@ -137,7 +128,6 @@ describe("cloudflare.config.ts", () => {
     });
     expect(worker.domains).toBeUndefined();
     expect(worker.placement).toBeUndefined();
-    expect(worker.previewUrls).toBeUndefined();
     expect(worker.observability).toEqual(E2E_OBSERVABILITY);
   });
 });
@@ -183,10 +173,7 @@ describe("the web package's scripts", () => {
     const deployScripts = Object.entries(scripts).filter(([name]) =>
       name.startsWith("deploy"),
     );
-    expect(deployScripts.map(([name]) => name)).toEqual([
-      "deploy",
-      "deploy:preview",
-    ]);
+    expect(deployScripts.map(([name]) => name)).toEqual(["deploy"]);
     for (const [name, command] of deployScripts) {
       const deployAt = command.indexOf("cf ");
       expect(deployAt, name).toBeGreaterThan(0);
@@ -197,9 +184,6 @@ describe("the web package's scripts", () => {
     }
     expect(scripts.deploy).toBe(
       "node scripts/verifyNoTestSeam.mjs && cf deploy --prebuilt --mode production",
-    );
-    expect(scripts["deploy:preview"]).toBe(
-      "pnpm run build && cf previews deploy",
     );
   });
 
@@ -260,7 +244,6 @@ describe.skipIf(!recorded)(
         compatibilityFlags: declared.compatibilityFlags,
         domains: declared.domains,
         workersDev: declared.workersDev,
-        previewUrls: declared.previewUrls,
         placement: { mode: "smart" },
         observability: declared.observability,
       });
