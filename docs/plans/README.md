@@ -12,3 +12,4 @@ Open plans:
 - [0014: Release the SDK packages on GitHub and npm](0014-sdk-release.md), tracking issue [#1](https://github.com/MapCairn/mapcairn/issues/1).
 - [0017: A documentation site on its own hostname](0017-documentation-site.md), tracking issue [#199](https://github.com/MapCairn/mapcairn/issues/199).
 - [0021: A labelled, simpler map interface](0021-interface-redesign.md), tracking issue [#1348](https://github.com/MapCairn/mapcairn/issues/1348).
+- [0024: A server contract and its conformance suite](0024-server-contract.md), tracking issue [#1](https://github.com/MapCairn/mapcairn/issues/1) until its own is filed.
