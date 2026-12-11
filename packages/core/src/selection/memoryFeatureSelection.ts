@@ -123,7 +123,7 @@ export function createMemorySelectionParts(
   };
 
   return {
-    selection,
+    selection: Object.freeze(selection),
     replaceExternally: (next) => publish(uniqueRefs(next)),
   };
 }
@@ -133,12 +133,8 @@ export function createMemorySelectionParts(
  * of selected features only while the page is open. A host that wants the set
  * kept elsewhere, such as on a server, supplies its own store instead.
  *
- * It follows every rule of the port. Its `getState` and `subscribe` work when
- * taken off the object. A change tells the listeners that were subscribed when
- * it began, so a listener that an earlier one unsubscribes during the same
- * change is still told once, which `useSyncExternalStore` tolerates. A
- * listener that throws stops the listeners after it, and its error leaves the
- * call that changed the set.
+ * It follows every rule of the port, and every member works when taken off
+ * the object, which is frozen.
  *
  * @throws `RangeError` when `limit` is not a whole number of at least zero.
  */

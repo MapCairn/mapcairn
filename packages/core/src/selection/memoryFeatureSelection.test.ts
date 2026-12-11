@@ -53,4 +53,19 @@ describe("createMemoryFeatureSelection", () => {
       "subscribe",
     ]);
   });
+
+  it("is frozen, and every member works when taken off it", () => {
+    const selection = createMemoryFeatureSelection({ limit: 2 });
+    expect(Object.isFrozen(selection)).toBe(true);
+    const { add, remove, replace, clear, getState } = selection;
+    add([{ layerId: "a", featureId: "1" }]);
+    replace([
+      { layerId: "a", featureId: "2" },
+      { layerId: "a", featureId: "3" },
+    ]);
+    remove([{ layerId: "a", featureId: "2" }]);
+    expect(getState()).toEqual([{ layerId: "a", featureId: "3" }]);
+    clear();
+    expect(getState()).toEqual([]);
+  });
 });

@@ -16,6 +16,8 @@ export type FeatureRef = MapFeatureHit;
  * a set or a map of references. Ids may hold any character, so the pair is
  * encoded, not joined with a separator. Every store and every reader of one
  * uses this key, so they cannot disagree on which references are the same.
+ * The key is for sets and maps held in memory only: a host that persists a
+ * selection stores the two ids.
  */
 export function featureRefKey(ref: FeatureRef): string {
   return JSON.stringify([ref.layerId, ref.featureId]);
@@ -55,9 +57,8 @@ export const DEFAULT_SELECTION_LIMIT = 200;
  * The methods return nothing, and a refusal is silent. A caller tells a
  * refused `add` from one of references already held by reading `getState()`
  * before and after: when the set is unchanged and some reference given was
- * not held before, the batch was refused because of `limit`. A refused
- * `replace` leaves the set unchanged although it differs from the references
- * given without their duplicates.
+ * not held before, the batch was refused because of `limit`. A `replace` that
+ * would pass `limit` changes nothing.
  *
  * `createMemoryFeatureSelection` makes the SDK's in-memory store.
  */
