@@ -18,7 +18,6 @@
  *   plural key is needed.
  */
 export type MessageKey =
-  | "settings.title"
   | "settings.theme.label"
   | "settings.theme.system"
   | "settings.theme.light"

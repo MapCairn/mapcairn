@@ -26,8 +26,8 @@ describe("the host's languages", () => {
     expect(messages).not.toBeInstanceOf(Promise);
     const loaded = messages as Awaited<typeof messages>;
     expect(loaded.language).toBe("en-GB");
-    expect(loaded.t("settings.title", {})).toBe(
-      EN_GB_CATALOGUE["settings.title"],
+    expect(loaded.t("app.sheetTitle.settings", {})).toBe(
+      EN_GB_CATALOGUE["app.sheetTitle.settings"],
     );
   });
 
@@ -37,7 +37,7 @@ describe("the host's languages", () => {
     expect(pending).toBeInstanceOf(Promise);
     const messages = await pending;
     expect(messages.language).toBe("af");
-    expect(messages.t("settings.title", {})).toBe("Instellings");
+    expect(messages.t("app.sheetTitle.settings", {})).toBe("Instellings");
     expect(messages.plural("announce.searchResults", { count: 2 })).toBe(
       "2 resultate",
     );

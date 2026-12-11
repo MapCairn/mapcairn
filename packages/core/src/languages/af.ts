@@ -22,7 +22,6 @@ export const AFRIKAANS: LanguagePack = {
   tag: "af",
   label: "Afrikaans",
   messages: {
-    "settings.title": "Instellings",
     "settings.theme.label": "Tema",
     "settings.theme.system": "Stelsel",
     "settings.theme.light": "Lig",
@@ -399,7 +398,7 @@ export const AFRIKAANS: LanguagePack = {
     "app.tryAgain": "Probeer weer",
     "app.loadingMap": "Die kaart word gelaai",
     "app.sheetTitle.directions": "Aanwysings",
-    "app.sheetTitle.settings": "Instellings en hulp",
+    "app.sheetTitle.settings": "Instellings",
     "app.error.notFound.title": "Bladsy nie gevind nie",
     "app.error.notFound.message":
       "Niks by hierdie adres nie. Kyk na die skakel, of gaan terug na die kaart.",

@@ -193,7 +193,7 @@ describe("languages", () => {
     label: "Afrikaans",
     messages: {
       "chrome.bar.layers": "Kaartopsies",
-      "app.sheetTitle.settings": "Instellings en hulp",
+      "app.sheetTitle.settings": "Instellings",
     },
   } as const;
 

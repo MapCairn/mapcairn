@@ -296,7 +296,7 @@ describe("diffReports", () => {
     // added) and db97b93e (a key removed); the guide says adding a key is not
     // breaking because a catalogue without it falls back to English.
     const keys =
-      '// @public\nexport type MessageKey = "settings.title" | "settings.theme.label" | "common.followedBy";';
+      '// @public\nexport type MessageKey = "settings.units.label" | "settings.theme.label" | "common.followedBy";';
 
     it("does not call added message keys breaking, and still reports them", () => {
       const [change] = changes(
@@ -361,7 +361,7 @@ describe("diffReports", () => {
         changes(
           [keys],
           [
-            '// @public\nexport type MessageKey = "common.followedBy" | "settings.title" | "settings.theme.label";',
+            '// @public\nexport type MessageKey = "common.followedBy" | "settings.units.label" | "settings.theme.label";',
           ],
         ),
       ).toEqual([]);
@@ -369,14 +369,14 @@ describe("diffReports", () => {
 
     it("finds nothing when a key is listed twice", () => {
       expect(
-        changes([keys], [keys.replace(";", ' | "settings.title";')]),
+        changes([keys], [keys.replace(";", ' | "settings.units.label";')]),
       ).toEqual([]);
     });
 
     it("calls a renamed message key likely breaking", () => {
       const [change] = changes(
         [keys],
-        [keys.replace('"settings.title"', '"settings.heading"')],
+        [keys.replace('"settings.units.label"', '"settings.heading"')],
       );
       expect(change).toMatchObject({
         kind: "union-member-removed",

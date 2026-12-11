@@ -149,10 +149,10 @@ describe("createMessageCatalogue", () => {
   it("substitutes a placeholder from params", () => {
     const catalogue = createMessageCatalogue(
       "en-GB",
-      { ...EN_GB_CATALOGUE, "settings.title": "Hello {name}" },
+      { ...EN_GB_CATALOGUE, "app.sheetTitle.settings": "Hello {name}" },
       EN_GB_CATALOGUE,
     );
-    expect(catalogue.t("settings.title", {})).toBe("Hello {name}");
+    expect(catalogue.t("app.sheetTitle.settings", {})).toBe("Hello {name}");
   });
 
   it("leaves an unmatched placeholder untouched rather than throwing", () => {
@@ -216,13 +216,13 @@ describe("createMessageCatalogue", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const catalogue = createMessageCatalogue(
       "af",
-      withoutKeys(["settings.title"]),
+      withoutKeys(["app.sheetTitle.settings"]),
       EN_GB_CATALOGUE,
     );
-    catalogue.t("settings.title", {});
+    catalogue.t("app.sheetTitle.settings", {});
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("af"));
     expect(warn).toHaveBeenCalledWith(
-      expect.stringContaining("settings.title"),
+      expect.stringContaining("app.sheetTitle.settings"),
     );
     warn.mockRestore();
   });

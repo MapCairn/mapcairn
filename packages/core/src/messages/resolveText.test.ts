@@ -7,10 +7,14 @@ import { isMessageKey, resolveText, textOrMessage } from "./resolveText";
 describe("resolveText", () => {
   it("looks a known key up in the active catalogue", () => {
     const catalogue = new FakeMessageCatalogue({
-      overrides: { "settings.title": "Instellings" },
+      overrides: { "app.sheetTitle.settings": "Instellings" },
     });
-    expect(resolveText(catalogue, "settings.title")).toBe("Instellings");
-    expect(catalogue.calls).toEqual([{ key: "settings.title", params: {} }]);
+    expect(resolveText(catalogue, "app.sheetTitle.settings")).toBe(
+      "Instellings",
+    );
+    expect(catalogue.calls).toEqual([
+      { key: "app.sheetTitle.settings", params: {} },
+    ]);
   });
 
   it("returns a plain string unchanged without asking the catalogue", () => {
@@ -30,7 +34,7 @@ describe("resolveText", () => {
   });
 
   it("tells a key from a string", () => {
-    expect(isMessageKey("settings.title")).toBe(true);
+    expect(isMessageKey("app.sheetTitle.settings")).toBe(true);
     expect(isMessageKey("Settings")).toBe(false);
     expect(isMessageKey("__proto__")).toBe(false);
   });
@@ -99,10 +103,12 @@ describe("resolveText with a host key", () => {
 
   it("keeps a shipped key and a plain string working beside host keys", () => {
     const catalogue = new FakeMessageCatalogue({
-      definitionTexts: { "settings.title": "Not used" },
-      overrides: { "settings.title": "Instellings" },
+      definitionTexts: { "app.sheetTitle.settings": "Not used" },
+      overrides: { "app.sheetTitle.settings": "Instellings" },
     });
-    expect(resolveText(catalogue, "settings.title")).toBe("Instellings");
+    expect(resolveText(catalogue, "app.sheetTitle.settings")).toBe(
+      "Instellings",
+    );
     expect(resolveText(catalogue, "host.layer.name")).toBe("host.layer.name");
   });
 
@@ -117,8 +123,8 @@ describe("resolveText with a host key", () => {
 
 describe("textOrMessage", () => {
   it("turns a key into a message with no parameters, and leaves a plain string alone", () => {
-    expect(textOrMessage("settings.title")).toEqual({
-      key: "settings.title",
+    expect(textOrMessage("app.sheetTitle.settings")).toEqual({
+      key: "app.sheetTitle.settings",
       params: {},
     });
     expect(textOrMessage("Earthquakes")).toBe("Earthquakes");

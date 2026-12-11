@@ -33,19 +33,16 @@ import {
   defineSwitch,
   type SwitchElement,
 } from "../../ui/Switch/SwitchElement";
-import { nextHeadingLevel } from "../Section/headingLevel";
 import {
   link,
   note,
   noteIcon,
   prose,
+  section,
   subsection,
 } from "../Section/Section.css";
 import { SectionElement } from "../Section/SectionElement";
-import {
-  sectionTemplate,
-  subheadingTemplate,
-} from "../Section/sectionTemplate";
+import { subheadingTemplate } from "../Section/sectionTemplate";
 import {
   field,
   fieldLabel,
@@ -68,12 +65,15 @@ export interface LanguageFailure {
 }
 
 /**
- * Settings, drawn as a private element: a `section` named by its heading, a
- * native select for language (first, when the host offers a choice), a
- * segmented control each for theme and units, the zoom buttons switch, a note
- * when changes will not be remembered, and the Privacy subsection. The controls are private elements of
- * this copy of the package, made by their own names and drawn by this element's
- * template, and `updateComplete` waits for them too.
+ * Settings, drawn as a private element: a `section` with no heading of its own,
+ * because the sheet's title already says Settings. Its `headingId` only
+ * prefixes the ids of its controls, and `headingLevel` sets the level of the
+ * Privacy subheading. It holds a native select for language (first, when the
+ * host offers a choice), a segmented control each for theme and units, the zoom
+ * buttons switch, a note when changes will not be remembered, and the Privacy
+ * subsection. The controls are private elements of this copy of the package,
+ * made by their own names and drawn by this element's template, and
+ * `updateComplete` waits for them too.
  *
  * It holds no copy and decides nothing: every word of `content` is looked up by
  * its parent, which also hands it what is chosen and which language failed, and
@@ -131,7 +131,6 @@ export class SettingsSectionElement extends SectionElement {
   constructor() {
     super();
     this.content = {
-      title: "",
       theme: { label: "", options: [] },
       units: { label: "", options: [] },
       language: undefined,
@@ -197,13 +196,9 @@ export class SettingsSectionElement extends SectionElement {
 
   protected override render(): unknown {
     const { content } = this;
-    return sectionTemplate({
-      headingId: this.headingId,
-      level: this.headingLevel,
-      title: content.title,
-      testId: "sheet-section-settings",
-      content: html`${this.#languageField()}${this.#field(content.theme.label, this.#theme)}${this.#field(content.units.label, this.#units)}${this.#zoom}${this.#notSaved(content.notSaved)}${this.#privacy(content.privacy)}`,
-    });
+    return html`<section class=${section} data-testid="sheet-section-settings">
+      ${this.#languageField()}${this.#field(content.theme.label, this.#theme)}${this.#field(content.units.label, this.#units)}${this.#zoom}${this.#notSaved(content.notSaved)}${this.#privacy(content.privacy)}
+    </section>`;
   }
 
   /** A segmented control of this copy of the package, reporting through `choose`. */
@@ -326,7 +321,7 @@ export class SettingsSectionElement extends SectionElement {
     }
     const address = privacy.link;
     return html`<div class=${subsection}>
-      ${subheadingTemplate(nextHeadingLevel(this.headingLevel), privacy.heading)}
+      ${subheadingTemplate(this.headingLevel, privacy.heading)}
       <p class=${prose} data-testid="settings-privacy-note">${privacy.statement ?? nothing}</p>
       ${
         address && isHostLink(address.href)

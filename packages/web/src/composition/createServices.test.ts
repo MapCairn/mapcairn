@@ -95,7 +95,7 @@ describe("createServices", () => {
     expect(pending).toBeInstanceOf(Promise);
     const afrikaans = await pending;
     expect(afrikaans?.language).toBe("af");
-    expect(afrikaans?.t("settings.title", {})).toBe("Instellings");
+    expect(afrikaans?.t("app.sheetTitle.settings", {})).toBe("Instellings");
   });
 
   it("builds the browser file opener, which shows nothing until it is asked", () => {

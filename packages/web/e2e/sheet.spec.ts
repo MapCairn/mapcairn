@@ -244,7 +244,7 @@ test.describe("settings sheet on a phone", () => {
     await expect(mapPage.chrome).toHaveAttribute("data-layout", "sheet");
   });
 
-  test("opens from the Settings button as a sheet titled Settings and help holding only Settings and Help", async ({
+  test("opens from the Settings button as a sheet titled Settings holding the settings and Help", async ({
     page,
     mapPage,
   }) => {
@@ -261,16 +261,16 @@ test.describe("settings sheet on a phone", () => {
     );
     await mapPage.openSettings();
 
-    await expect(
-      page.getByRole("dialog", { name: "Settings and help" }),
-    ).toBeVisible();
+    await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
     await expect(mapPage.toolBar).toBeHidden();
-    await expect(page.getByRole("region", { name: "Settings" })).toBeAttached();
+    await expect(page.getByTestId("sheet-section-settings")).toBeAttached();
     await expect(page.getByRole("region", { name: "Help" })).toBeAttached();
-    // The sheet title and the Settings section must not share a name.
+    // The sheet's title says Settings, so the settings section has no heading
+    // or region name of its own that would say it again.
     await expect(
       mapPage.sheet.getByRole("heading", { name: "Settings", exact: true }),
     ).toHaveCount(1);
+    await expect(page.getByRole("region", { name: "Settings" })).toHaveCount(0);
     await expect(mapPage.basemapPicker).toHaveCount(0);
   });
 
@@ -280,7 +280,7 @@ test.describe("settings sheet on a phone", () => {
   }) => {
     await mapPage.openMapOptions();
     await expect(mapPage.basemapPicker).toBeAttached();
-    await expect(page.getByRole("region", { name: "Settings" })).toHaveCount(0);
+    await expect(page.getByTestId("sheet-section-settings")).toHaveCount(0);
     await expect(page.getByRole("region", { name: "Help" })).toHaveCount(0);
   });
 
@@ -378,7 +378,7 @@ test.describe("layers panel on a desktop", () => {
     await expect(mapPage.drawButton).toBeFocused();
   });
 
-  test("Settings opens the same side panel, titled Settings and help", async ({
+  test("Settings opens the same side panel, titled Settings", async ({
     page,
     mapPage,
   }) => {
@@ -386,7 +386,7 @@ test.describe("layers panel on a desktop", () => {
     await mapPage.openSettings();
 
     await expect(
-      page.getByRole("complementary", { name: "Settings and help" }),
+      page.getByRole("complementary", { name: "Settings" }),
     ).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(mapPage.settingsButton).toBeFocused();

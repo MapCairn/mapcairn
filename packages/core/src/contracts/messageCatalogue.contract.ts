@@ -57,8 +57,8 @@ export function runMessageCatalogueContract(
 
     it("resolves a key with its parameters substituted", () => {
       const catalogue = fixture.create();
-      expect(catalogue.t("settings.title", {})).toBe(
-        EN_GB_CATALOGUE["settings.title"],
+      expect(catalogue.t("app.sheetTitle.settings", {})).toBe(
+        EN_GB_CATALOGUE["app.sheetTitle.settings"],
       );
       expect(catalogue.plural("common.itemCount", { count: 3 })).toBe(
         PLURAL_OTHER?.replace("{count}", "3"),

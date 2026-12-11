@@ -37,7 +37,6 @@ export interface PrivacyContent {
 
 /** What Settings says, in the active language. */
 export interface SettingsContent {
-  readonly title: string;
   readonly theme: ChoiceField;
   readonly units: ChoiceField;
   /** Present only when the host offers more than one language. */
@@ -106,7 +105,6 @@ export function settingsContent(
   options: SettingsContentOptions,
 ): SettingsContent {
   return {
-    title: t("settings.title", {}),
     theme: {
       label: t("settings.theme.label", {}),
       options: [

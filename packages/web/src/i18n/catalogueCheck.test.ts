@@ -47,7 +47,7 @@ describe("the catalogue:check command", () => {
       writeFileSync(
         file,
         JSON.stringify({
-          "settings.title": EN_GB_CATALOGUE["settings.title"],
+          "app.sheetTitle.settings": EN_GB_CATALOGUE["app.sheetTitle.settings"],
           "settings.theme.label": "Tema",
         }),
       );
@@ -60,7 +60,7 @@ describe("the catalogue:check command", () => {
       expect(missingList).toContain("\n  settings.units.label");
       expect(missingList).not.toContain("settings.theme.label");
       expect(copiedList?.split("\n").slice(1)).toEqual([
-        "  settings.title",
+        "  app.sheetTitle.settings",
         "",
       ]);
     },

@@ -261,7 +261,7 @@ function LayerSwitch({ id }: { readonly id: string }) {
       aria-pressed={layer?.enabled ?? false}
       onClick={() => layers.setEnabled(id, !layer?.enabled)}
     >
-      {messages["settings.title"]}
+      {messages["chrome.bar.layers"]}
     </button>
   );
 }
