@@ -94,7 +94,7 @@ OGC's own project pages, read on 11 December 2026, give these statuses: Common P
 
 ### What must land before 1.0.0
 
-No port gains a method. The host wires each endpoint to a port it already supplies. The catalogue's `load` fetches `/collections` and returns the definitions. The tile URLs sit in those definitions, so the MapLibre adapter fetches them with nothing new. The query, item and identify URLs need a `LayerSource` that fetches them, and here the SDK has a gap: the only fetching source is `FetchLayerSource` in the reference host (`packages/web/src/adapters/layers/FetchLayerSource.ts`), and `mountMap` falls back to `FakeLayerSource` (`packages/sdk/src/browser/services.ts`), so a host today writes its own or copies the reference host's. Making a fetching source a supported export of `@mapcairn/core` is additive, so it is not a 1.0.0 blocker, but it is the first 1.x step, because without it the contract's feature endpoints need code in every host (open question 7). A `FeatureQuery`, a `RoutingProvider` and a `SearchProvider` of a few lines each call the processes.
+No port gains a method. The host wires each endpoint to a port it already supplies. The catalogue's `load` fetches `/collections` and returns the definitions. The tile URLs sit in those definitions, so the MapLibre adapter fetches them with nothing new. The query, item and identify URLs need a `LayerSource` that fetches them, and here the SDK has a gap: the only fetching source is `FetchLayerSource` in the reference host (`packages/web/src/adapters/layers/FetchLayerSource.ts`), and `mountMap` falls back to `FakeLayerSource` (`packages/sdk/src/browser/services.ts`), so a host today writes its own or copies the reference host's. Making a fetching source a supported export of `@mapcairn/core` is additive, so it is not a 1.0.0 blocker, but it is the first 1.x step, because without it the contract's feature endpoints need code in every host (open question 6). A `FeatureQuery`, a `RoutingProvider` and a `SearchProvider` of a few lines each call the processes.
 
 Before the cut-off, because each is a new member of a union a host reads:
 
@@ -116,7 +116,7 @@ Nothing else. The edit record, its save errors, the ready signal and the host he
 - **The catalogue serves layer definitions (chosen), or only neutral metadata.** Definitions need no mapper in the browser and reuse a format that the 1.x rules already validate and version. The server is tied to MapCairn's schema, which `styleHints` eases for a server that cannot write it. Neutral metadata only would need a mapper in the SDK, a second schema frozen before 1.0.0 and a public mapping API: the most to build, and the most likely to be wrong.
 - **Our own REST endpoints, or OGC API with extensions (chosen, decided by the maintainer).** Our own endpoints would be smaller to specify, but every GIS server would need a new layer; OGC API is in many servers already and covers the box, the item, filters, coordinates and tiles.
 - **A filter on a GET of items, or a process (chosen) for a drawn shape.** A drawn polygon may not fit in a URL, and `FeatureQuery` asks across several layers at once, which the items of one collection cannot.
-- **Where the contract documents and the CLI ship.** 1. Inside `@mapcairn/core`: no new package, but a CLI and a server's documents would sit in the browser SDK. 2. Two new packages, one for the documents and one for the CLI: the cleanest split, at twice the publishing setup. 3. One new package, `@mapcairn/server-contract`, with the documents and a `bin` (recommended): one setup and one version, which matches the contract's version. Each new package is the maintainer's go.
+- **Where the contract documents and the CLI ship.** 1. Inside `@mapcairn/core`: no new package, but a CLI and a server's documents would sit in the browser SDK. 2. Two new packages, one for the documents and one for the CLI: the cleanest split, at twice the publishing setup. 3. One new package, a sixth beside the five SDK packages, with the documents and a `bin` (chosen, see the decision below): one setup and one version, which matches the contract's version.
 - **Where the .NET server lives.** 1. A repository of its own, with NuGet packages: ruled out, because MapCairn stays on npm. 2. A sample in `examples/` that teams copy (chosen): one place, kept in step with the contract, which, like `examples/blazor`, CI does not build because it needs a .NET SDK. Its CI job is a later choice.
 
 ### The conformance suite (B)
@@ -135,7 +135,7 @@ npx @mapcairn/server-contract check --base-url https://localhost:5001 --reporter
 
 It needs Node 24 and no other runtime, so a team on any language runs it in its own CI and reads the JUnit report. `--open` runs only the checks that need no fixture (shapes, headers, ids, CORS) against a server with real data. Until the package is published, the same command runs from a clone with `pnpm --filter @mapcairn/server-contract run check`.
 
-**What lives in the repository.** `packages/server-contract`, outside `SDK_PACKAGES` and private until the maintainer agrees to publish it, holding the OpenAPI document, the JSON Schemas, the checks, the fixture dataset, a fake server and a short README. The runner uses Node's own `node:test`, `node:assert` and `fetch`, so it has no runtime dependency beyond `@mapcairn/core` (for `validateLayerDefinition`). No SDK package depends on it. How the definition schema is produced (written by hand and tested against the validator, or generated from the types by a dev tool) is decided in its issue; a dev dependency there is not an SDK dependency.
+**What lives in the repository.** `packages/server-contract`, outside `SDK_PACKAGES` and `"private": true` until the maintainer's steps in the package decision are done, holding the OpenAPI document, the JSON Schemas, the checks, the fixture dataset, a fake server and a short README. The runner uses Node's own `node:test`, `node:assert` and `fetch`, so it has no runtime dependency beyond `@mapcairn/core` (for `validateLayerDefinition`). No SDK package depends on it. How the definition schema is produced (written by hand and tested against the validator, or generated from the types by a dev tool) is decided in its issue; a dev dependency there is not an SDK dependency.
 
 **CI.** One job runs the suite against the fake server, a small Node server over the fixture that implements the profile and the extensions. It then runs it against one broken copy of the fake for each rule (an id that changes, a missing CORS header, a `bbox` read in the wrong order, a process with no `truncated`) and fails unless each broken copy fails the check aimed at it, which proves each check can fail. The job is not required until the suite is stable.
 
@@ -215,7 +215,7 @@ Each step is one pull request with the build green. `split-plan` files one issue
 6. `packages/server-contract`: the OpenAPI document and JSON Schemas, with their tests.
 7. The conformance CLI: catalogue, items, coordinates and tiles checks; the fixture, the fake server, the broken fakes and the CI job.
 8. Process checks: within, route, reachable area, search.
-9. Publishing `@mapcairn/server-contract` to npm, with the maintainer's go.
+9. Publishing the package to npm, after the maintainer's human-only steps in the package decision.
 10. The .NET recipes in `blazor.md`: LibMan and MSBuild copies, and generating C# with NSwag or Kiota.
 11. The Blazor wrapper component in `examples/blazor`, with the maintainer's go if it adds dependencies.
 12. The edits class: #1507's port member, the change record and the save errors.
@@ -265,6 +265,13 @@ Status: decided, by the maintainer, 11 December 2026.
 Choice: the browser side, the contract documents and the conformance CLI are npm packages; .NET teams copy files into `wwwroot` and generate their own C#; the .NET server and the Blazor wrapper are samples in `examples/`. No NuGet packages.
 Consequences: one registry and one release process; a .NET team owns its copy of the sample.
 
+### Decision: a sixth npm package for the server contract
+
+Status: decided in principle, by the maintainer, 11 December 2026.
+Choice: the OpenAPI document, the JSON Schemas and the conformance CLI ship together as one npm package beside the five SDK packages. `@mapcairn/server-contract` is the working name in this plan. The package lands in the "Server contract" milestone, after the contract page, which comes before 1.0.0.
+Human-only steps, which stay the maintainer's and happen after the contract has been reviewed: the package name, its registration in the release set, the first manual upload to npm and the trusted-publisher link. Nothing is created on npm or published before then, and the workspace package stays `"private": true` until they are done.
+Consequences: one more package to release and keep. It holds no SDK runtime code and no SDK package depends on it.
+
 ### Decision: 1.0.0 carries only the shapes and the written contract
 
 Status: decided, by the maintainer, 11 December 2026.
@@ -275,7 +282,6 @@ Choice: part A gates 1.0.0. The suite, the sample and the recipes are 1.x additi
 1. **Routes: OGC API Routes or processes?** Recommendation: processes now, because they fit the ports' request and answer; a later class can adopt Routes once it is approved and servers in use offer it.
 2. **A truncation flag on items.** Recommendation: no MapCairn member on items, because `limit + 1`, `numberReturned` and `next` already say it; the flag lives on process answers only.
 3. **Class URIs under `docs.mapcairn.com`.** They become permanent addresses. Recommendation: yes, under `/spec/server/1.0/conf/`, resolving to sections of the contract page.
-4. **One package or two for the documents and the CLI.** Recommendation: one, `@mapcairn/server-contract`, published only with the maintainer's go.
-5. **A CI job for the .NET sample.** Recommendation: none at first, as for `examples/blazor`; add one only if the sample drifts.
-6. **The "Server contract" milestone and its rank under Later.** The maintainer's call.
-7. **A fetching `LayerSource` in the SDK: before or after 1.0.0?** It is additive either way. Recommendation: the first 1.x step, not 1.0.0, because it commits the decoder registry and the size cap to the public API, and that needs its own review; bring it before 1.0.0 only if that review fits before 3 January 2027.
+4. **A CI job for the .NET sample.** Recommendation: none at first, as for `examples/blazor`; add one only if the sample drifts.
+5. **The "Server contract" milestone and its rank under Later.** The maintainer's call.
+6. **A fetching `LayerSource` in the SDK: before or after 1.0.0?** It is additive either way. Recommendation: the first 1.x step, not 1.0.0, because it commits the decoder registry and the size cap to the public API, and that needs its own review; bring it before 1.0.0 only if that review fits before 3 January 2027.
