@@ -495,6 +495,9 @@
             <a class="ProductPage_footerLink ProductPage_link" href="https://github.com/MapCairn/mapcairn/discussions">
               "Discussions"
           <li>
+            <a class="ProductPage_footerLink ProductPage_link" href="https://storybook.mapcairn.com/">
+              "Storybook"
+          <li>
             <a class="ProductPage_footerLink ProductPage_link" data-testid="footer-mastodon" href="https://en.osm.town/@mapcairn" rel="me">
               "Mastodon"
         <ul class="ProductPage_footerLinks">
