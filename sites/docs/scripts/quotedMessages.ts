@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 
 /** A heading that is one code span: the convention for a quoted message. */
 const HEADING_MESSAGE = /^#{2,6} `([^`]+)`\s*$/;
@@ -60,4 +62,32 @@ export function missingMessages(
   return messages.filter((message) =>
     messageFragments(message).some((fragment) => !source.includes(fragment)),
   );
+}
+
+/**
+ * The text of every source file under the SDK packages, tests and the host
+ * left out. A `node_modules` folder is no source: it is neither a package of
+ * its own under `packages/` nor read inside a package's `src`.
+ * @param repo - The repository root.
+ */
+export function packageSources(repo: string): string {
+  const found: string[] = [];
+  const walk = (dir: string): void => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (entry.name !== "node_modules") {
+          walk(path);
+        }
+      } else if (/\.tsx?$/.test(entry.name) && !/\.test\./.test(entry.name)) {
+        found.push(readFileSync(path, "utf8"));
+      }
+    }
+  };
+  for (const name of readdirSync(join(repo, "packages"))) {
+    if (name !== "web" && name !== "node_modules") {
+      walk(join(repo, "packages", name, "src"));
+    }
+  }
+  return found.join("\n");
 }

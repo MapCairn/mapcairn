@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { readdirSync, readFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -9,6 +16,7 @@ import {
   SDK_PACKAGES,
   UMBRELLA_PACKAGE,
   UNRELEASED_SDK_PACKAGES,
+  workspaceFolders,
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
 } from "../../../../scripts/sdkPackages.mjs";
 
@@ -47,11 +55,30 @@ function withoutComments(text: string): string {
 
 /** The package folders under `packages/` that are not private: what npm publishes. */
 function publicWorkspaces(): string[] {
-  return readdirSync(path.join(REPO, "packages"), { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => entry.name)
-    .filter((folder) => manifestOf(folder).private !== true);
+  return (workspaceFolders(REPO) as string[]).filter(
+    (folder) => manifestOf(folder).private !== true,
+  );
 }
+
+describe("the workspace folders", () => {
+  it("leave out node_modules and other folders that hold no package.json", () => {
+    const root = mkdtempSync(path.join(tmpdir(), "workspace-folders-"));
+    try {
+      for (const folder of ["core", "web", "node_modules", ".cache"]) {
+        mkdirSync(path.join(root, "packages", folder), { recursive: true });
+      }
+      writeFileSync(path.join(root, "packages", "core", "package.json"), "{}");
+      writeFileSync(path.join(root, "packages", "web", "package.json"), "{}");
+      writeFileSync(path.join(root, "packages", "notes.md"), "not a folder");
+      expect((workspaceFolders(root) as string[]).sort()).toEqual([
+        "core",
+        "web",
+      ]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
 
 describe("the list of SDK packages", () => {
   it("holds every public workspace under packages/, so a new one must be registered", () => {
@@ -88,9 +115,7 @@ describe("the list of SDK packages", () => {
 describe("the list of unreleased SDK packages", () => {
   /** Every private package folder under packages/ except the reference host. */
   function privateLibraries(): string[] {
-    return readdirSync(path.join(REPO, "packages"), { withFileTypes: true })
-      .filter((entry) => entry.isDirectory())
-      .map((entry) => entry.name)
+    return (workspaceFolders(REPO) as string[])
       .filter((folder) => manifestOf(folder).private === true)
       .filter((folder) => folder !== "web");
   }

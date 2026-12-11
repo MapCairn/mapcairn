@@ -1,12 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   messageFragments,
   missingMessages,
+  packageSources,
   quotedMessages,
 } from "./quotedMessages";
 
@@ -72,26 +80,27 @@ describe("missingMessages", () => {
   });
 });
 
-/** The text of every source file under the SDK packages, tests left out. */
-function packageSources(): string {
-  const found: string[] = [];
-  const walk = (dir: string): void => {
-    for (const entry of readdirSync(dir, { withFileTypes: true })) {
-      const path = join(dir, entry.name);
-      if (entry.isDirectory()) {
-        walk(path);
-      } else if (/\.tsx?$/.test(entry.name) && !/\.test\./.test(entry.name)) {
-        found.push(readFileSync(path, "utf8"));
-      }
+describe("packageSources", () => {
+  it("reads the source of each package but the host, and leaves out tests and node_modules", () => {
+    const root = mkdtempSync(join(tmpdir(), "package-sources-"));
+    const write = (file: string, text: string): void => {
+      mkdirSync(dirname(join(root, file)), { recursive: true });
+      writeFileSync(join(root, file), text);
+    };
+    try {
+      write("packages/core/src/a.ts", "const a = 1;");
+      write("packages/core/src/deep/b.tsx", "const b = 2;");
+      write("packages/core/src/a.test.ts", "const test = 3;");
+      write("packages/core/src/node_modules/dep/c.ts", "const nested = 4;");
+      write("packages/web/src/host.ts", "const host = 5;");
+      write("packages/node_modules/dep/src/d.ts", "const hoisted = 6;");
+      const found = packageSources(root).split("\n").sort();
+      expect(found).toEqual(["const a = 1;", "const b = 2;"]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
     }
-  };
-  for (const name of readdirSync(join(REPO, "packages"))) {
-    if (name !== "web") {
-      walk(join(REPO, "packages", name, "src"));
-    }
-  }
-  return found.join("\n");
-}
+  });
+});
 
 describe("the troubleshooting page", () => {
   const page = readFileSync(
@@ -104,6 +113,8 @@ describe("the troubleshooting page", () => {
   });
 
   it("quotes only messages that are still strings in packages/*/src", () => {
-    expect(missingMessages(quotedMessages(page), packageSources())).toEqual([]);
+    expect(missingMessages(quotedMessages(page), packageSources(REPO))).toEqual(
+      [],
+    );
   });
 });
