@@ -115,7 +115,7 @@ export function drawToolbarContent(
     movePoint: t("tools.draw.movePoint", {}),
     addPointLabel: t("tools.draw.addPointLabel", {}),
     movePointLabel: t("tools.draw.movePointLabel", {}),
-    shapesLabel: t("tools.draw.shapesLabel", {}),
+    shapesLabel: t("panels.shapes.title", {}),
     undo: t("tools.draw.undo", {}),
     nothingToUndo: t("tools.draw.nothingToUndo", {}),
     redo: t("tools.draw.redo", {}),
