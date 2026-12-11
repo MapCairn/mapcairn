@@ -4,6 +4,7 @@ title: What MapCairn is, and what it is not
 slug: what-mapcairn-is
 description: An introduction to MapCairn and who writes it, with where the SDK is today, where it is heading and why it sits on MapLibre.
 authors: [maintainers]
+hide_table_of_contents: true
 ---
 
 Hello. I'm a software developer in Pretoria, South Africa, and I write most of MapCairn. I make open-source tools, mostly for maps, because I think software should belong to the people who use it.
