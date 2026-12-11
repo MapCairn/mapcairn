@@ -17,6 +17,7 @@ import {
   SECTIONS,
   SPONSOR_LINK,
   STATUS_LINE,
+  STORYBOOK_LINK,
 } from "../product/productContent";
 import { productMarkdown } from "../product/productMarkdown";
 import { servedPaths } from "./servedPaths";
@@ -163,13 +164,14 @@ function expectResolves(target: string): void {
     );
     return;
   }
-  // Pages on GitHub that are not files: the repository's own release and discussion pages, and its sponsors page.
+  // Pages that are not files: the repository's own release and discussion pages, its sponsors page and the Storybook workbench.
   if (
     [
       NPM_ACTION.href,
       RELEASE_NOTES_LINK.href,
       DISCUSSIONS_LINK.href,
       SPONSOR_LINK.href,
+      STORYBOOK_LINK.href,
     ].includes(target)
   ) {
     return;

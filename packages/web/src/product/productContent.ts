@@ -9,6 +9,7 @@ import {
   DOCS_URL,
   PLAYGROUND_PATH,
   SOURCE_REPOSITORY_URL,
+  STORYBOOK_URL,
 } from "../constants/siteConfig";
 import {
   type CaptureSubjectId,
@@ -183,6 +184,12 @@ export const REPOSITORY_PAGES: readonly InlineLink[] = [
   SECURITY_LINK,
   DISCUSSIONS_LINK,
 ];
+
+/** The Storybook workbench of the map element's interface, a quiet footer link and a line in `/llms.txt`. */
+export const STORYBOOK_LINK: InlineLink = {
+  text: "Storybook",
+  href: STORYBOOK_URL,
+};
 
 /** The page's one filled button, in the hero: the playground. */
 export const PLAYGROUND_ACTION: InlineLink = {

@@ -18,6 +18,7 @@ import {
   RELEASE_NOTES_LINK,
   SECURITY_LINK,
   STATUS_LINE,
+  STORYBOOK_LINK,
   TAGLINE,
 } from "./productContent";
 import { productMarkdown } from "./productMarkdown";
@@ -153,6 +154,7 @@ function linkSections(): string {
 - [Documentation site](${DOCS_URL}): the SDK's documentation, built at deploy time from Markdown, with no third party.
 - [Documentation index](${DOCS_URL}llms.txt): every documentation page as a plain Markdown file, with a one-line description and its size, and the documentation's full text split by area into files of a bounded size.
 - [Documentation pages as data](${DOCS_URL}pages.json): every page with its title, address, description, headings and Markdown, as JSON.
+- [${STORYBOOK_LINK.text}](${STORYBOOK_LINK.href}): the workbench of the map element's interface, drawn state by state.
 - [API catalogue as data](${DOCS_URL}api.json): every export of the SDK packages with its signature and first sentence, as JSON.
 ${docs}
 
