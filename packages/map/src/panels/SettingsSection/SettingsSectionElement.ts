@@ -66,14 +66,14 @@ export interface LanguageFailure {
 
 /**
  * Settings, drawn as a private element: a `section` with no heading of its own,
- * because the sheet's title already says Settings (its `headingId` only
+ * because the sheet's title already says Settings. Its `headingId` only
  * prefixes the ids of its controls, and `headingLevel` sets the level of the
- * Privacy subheading), a
- * native select for language (first, when the host offers a choice), a
- * segmented control each for theme and units, the zoom buttons switch, a note
- * when changes will not be remembered, and the Privacy subsection. The controls are private elements of
- * this copy of the package, made by their own names and drawn by this element's
- * template, and `updateComplete` waits for them too.
+ * Privacy subheading. It holds a native select for language (first, when the
+ * host offers a choice), a segmented control each for theme and units, the zoom
+ * buttons switch, a note when changes will not be remembered, and the Privacy
+ * subsection. The controls are private elements of this copy of the package,
+ * made by their own names and drawn by this element's template, and
+ * `updateComplete` waits for them too.
  *
  * It holds no copy and decides nothing: every word of `content` is looked up by
  * its parent, which also hands it what is chosen and which language failed, and
