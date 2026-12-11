@@ -4,6 +4,7 @@ import {
   createDecoderRegistry,
   createFakeServices,
   createFormatterRegistry,
+  createMemoryFeatureSelection,
   createRuntimeLayerCatalogue,
   type ResolvedTheme,
   type RuntimeLayerCatalogue,
@@ -86,8 +87,8 @@ export function createExampleCatalogue(
  * provider of its own (`placeSearch.ts`) over a few invented places held in
  * memory. They run their real request and mapping code against a local
  * `fetch`, so the search pill, suggestions and fly-to work with no service. Its
- * store of selected features is the `MemoryFeatureSelection` that
- * `createFakeServices` builds; the reference site supplies none. It offers the
+ * store of selected features is the SDK's in-memory one,
+ * `createMemoryFeatureSelection()`; the reference site supplies none. It offers the
  * SDK's built-in basemaps as they are: they name no preview image, so the
  * picker shows each one's plain swatch.
  */
@@ -98,6 +99,7 @@ export function createExampleServices(): Services {
     layers: createExampleCatalogue(logSkippedLayers),
     routing: undefined,
     search: new PlaceSearchProvider({ fetch: placesFetch }),
+    selection: createMemoryFeatureSelection(),
     suggestions: new PlaceSuggestionProvider({ fetch: placesFetch }),
   });
   services.fakes.layerSource.setFeatures(CAIRNS_LAYER.id, CAIRN_FEATURES);

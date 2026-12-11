@@ -18,7 +18,7 @@ Which layer kind to serve from your own server so that MapCairn shows your map d
 | GeoJSON for a bounding box   | `query`        | A layer of features too large to send whole, and small enough to show at once                       | Yes                                                                | One request for each new area looked at, geometry as JSON                        |
 | One GeoJSON file             | `feed`         | A small layer served as one whole file, of any freshness, such as country outlines or an alert list | Yes                                                                | One request when the layer is turned on, then reused while the response is fresh |
 
-The first question is how much geometry there is. Tiles suit a layer whose geometry is far more than a screen can hold, however few features it has. A query layer suits many features, up to the 5000 a query may show at once, where each should be something to tap. If the whole layer is small enough to send in one file, a feed is simpler than either.
+The first question is how much geometry there is. Tiles suit a layer whose geometry is far more than a screen can hold, however few features it has. A query layer suits many features, up to the 5000 a query may show at once, where each should be something to tap. If the whole layer is small enough to send in one file, a feed is simpler than either. For features in a database table, see [A database table as a layer](#a-database-table-as-a-layer).
 
 ## Raster tiles for dense drawings
 
@@ -204,6 +204,130 @@ What does not work:
 | Matrix names           | `{z}` is the level as a plain number. A matrix named with text before the number, such as `EPSG:3857:3`, works as `EPSG:3857:{z}`. A name with zero padding or any other pattern does not.                                                                                                                                                        |
 | Limits                 | The service's tile limits per matrix are not read. Set `maxzoom` to the deepest matrix and `bounds` to the box the service holds.                                                                                                                                                                                                                 |
 | Dimensions             | A fixed style or time is fixed text in the URL, and one a person chooses is a control whose id is a placeholder, as for any tile layer.                                                                                                                                                                                                           |
+
+## A database table as a layer
+
+A common host has a table of places in a database, each with an id, a name, some attributes and a geometry column, and a backend of its own in front of it. This section follows that table to a layer. It shows the HTTP contract and names no server framework or database.
+
+### Choose the shape
+
+Count the rows and look at their geometry first, as in [Choose the shape of the data](#choose-the-shape-of-the-data). Then:
+
+- **Rows that are each something to tap, and few enough to show at once when zoomed in:** a `query` source, which this section walks through.
+- **A table small enough to send whole:** a `feed`. The backend builds one GeoJSON file from the table and sends it with a `Cache-Control` that says how stale it may be.
+- **Far more rows or geometry than a screen can hold:** vector tiles. A generator on your side has to turn the table into tiles and run again when the table changes, because MapCairn reads no table and builds no tiles. Reading tiles from a single archive file ([#192](https://github.com/MapCairn/mapcairn/issues/192)) and measuring and limiting the tiles a view asks for ([#194](https://github.com/MapCairn/mapcairn/issues/194)) are planned and do not exist yet.
+
+### Return GeoJSON for a view
+
+The layer sends the box it needs and a limit. For the definition below, a view over Cape Town is asked for like this:
+
+```text
+GET /sites?status=open&west=18.2&south=-34.1&east=18.7&north=-33.7&limit=1001 HTTP/1.1
+Host: api.example.org
+Origin: https://maps.example.org
+```
+
+The backend answers with a GeoJSON feature collection:
+
+```text
+HTTP/1.1 200 OK
+Content-Type: application/geo+json
+Cache-Control: max-age=60
+Access-Control-Allow-Origin: *
+
+{"type":"FeatureCollection","features":[{"type":"Feature","id":"s-1042","geometry":{"type":"Point","coordinates":[18.42,-33.92]},"properties":{"name":"Harbour depot","status":"open"}}]}
+```
+
+To build it, the backend:
+
+1. Selects the rows whose geometry meets the box, using a spatial index on the geometry column so the cost follows the box and not the table.
+2. Applies the control values in the URL (`status` here) as bound parameters of the query, after checking each against the values the definition offers. A person can call the endpoint with any text, so a parameter is never joined into the query text.
+3. Orders the rows by a stable key, such as the primary key, and takes at most `limit` of them.
+4. Writes each row as a feature: a unique `id`, a geometry in WGS 84 longitude then latitude (a table in another coordinate system is converted first, because the decoder skips a feature with a position beyond 180 or 90 degrees), and the attributes the `fields` map names under `properties`.
+
+```ts check
+import type { FeedLayerDefinition, PointStyle } from "@mapcairn/sdk";
+
+const sites: FeedLayerDefinition<PointStyle> = {
+  id: "example-sites",
+  name: "Sites",
+  description: "Example sites from a database table, asked for by view.",
+  group: "Places",
+  attribution: [{ text: "Example organisation", url: "https://example.org/" }],
+  controls: [
+    {
+      id: "status",
+      kind: "segmented",
+      label: "Status",
+      options: [
+        { value: "open", label: "Open" },
+        { value: "closed", label: "Closed" },
+      ],
+      default: "open",
+    },
+  ],
+  source: {
+    kind: "query",
+    url: "https://api.example.org/sites?status={status}&west={west}&south={south}&east={east}&north={north}&limit={limit}",
+    decoder: "geojson",
+    fields: { id: "id", title: "properties.name", status: "properties.status" },
+    maxFeatures: 1000,
+    minzoom: 10,
+  },
+  style: { colour: { kind: "fixed", colour: "blue", label: "Site" } },
+  card: { title: "{title}", lines: ["{status}"] },
+  list: {
+    secondary: "{status}",
+    sorts: [{ id: "name", label: "Name", field: "title", direction: "asc" }],
+  },
+  emptyText: "No sites in view.",
+};
+```
+
+`packages/core/src/layers/databaseTableGuide.test.ts` validates this definition with `validateLayerDefinition` and compares its request with the one above. A table of lines or polygons works the same way, with a style from [Style polygons and lines](layer-definitions.md#style-polygons-and-lines). A layer draws the one kind of geometry its style names and drops features of another kind, so keep one kind in a layer.
+
+### Filtering
+
+A control's value fills the URL, percent-encoded, so a filter a person can change, such as `status` above, is a column the backend filters on. That works today and is how to keep a layer inside its cap. The definition's own `filter` (`field` and `in`) is fixed and runs in the page on what the response holds, after the server has applied `limit`, so the rows it drops have already used up the limit: filter in the query instead. Filters that a person applies to features already loaded, multi-select and range controls, and a layer that waits for a filter before it loads are planned ([#62](https://github.com/MapCairn/mapcairn/issues/62)).
+
+### A list for each person
+
+The layer list is where a host decides what a person sees. `createRuntimeLayerCatalogue` takes a `load` function that you write, so it can call your own endpoint with the person's session, and the endpoint returns the definitions for that person ([A catalogue for each person](#a-catalogue-for-each-person)). Write the visibility rule once, as one function from the signed-in person to the layers they may see, and have that endpoint return its result.
+
+A layer's data request is different: it carries no cookies, no referrer and no header of yours, so the data endpoint cannot tell who is asking. A layer left off a person's list is not offered to them, but it is not protected, because anyone who has the URL and can reach the server can request it. Two things follow:
+
+- Serve through a layer endpoint only what anyone who can reach it may see, or put the endpoint where only the right people can reach it, such as an internal network.
+- To show different rows to different groups, give each group its own layer with its own URL, for example `/sites/region-7`, and list it only to that group. This separates what is offered. It does not check who fetches it.
+
+Credentials and headers on layer requests, for a host behind a login, are planned ([#45](https://github.com/MapCairn/mapcairn/issues/45)). Until they exist, do not build a design that relies on them.
+
+### Feature counts and large tables
+
+A query layer draws at most 5000 features, and `validateLayerDefinition` refuses a `maxFeatures` outside 1 to 5000. When the response holds more than `maxFeatures`, the layer draws the first ones in your order and tells the person to zoom in. For a table with more rows than that:
+
+- Set `minzoom` so the layer asks only when a view is small enough for its rows to fit.
+- Offer a control that filters in the query, as above, so a person can narrow the table before the cap is reached.
+- Keep the order stable, as in step 3, so the same rows are drawn each time.
+- Choose `maxFeatures` by measuring a real response, not by the cap. A response over the source's read limit is refused ([How much of a response is read](#how-much-of-a-response-is-read)).
+- For a table that stays too large in every view, serve tiles from a generator, as above.
+
+### Showing a recent edit
+
+A person sees a changed row when the layer asks again. The page keeps a response for at least the `max-age` you send, so a short `max-age` shows an edit sooner and costs more requests. After a write the host's page can call `refreshLayer(id)`, which asks the source again and revalidates the browser's own copy ([Showing a change to one layer](#showing-a-change-to-one-layer)). It is tagged `@beta` and is in releases after `0.4.0`.
+
+### CORS and caching for the endpoint
+
+Send `Access-Control-Allow-Origin` on every answer, errors included, as in [What the server should do](#what-the-server-should-do). The app sends no cookies, so `*` is enough. Send `Cache-Control` with the `max-age` you can accept for stale rows and, where the table is large, compress the body.
+
+### What to check
+
+- The table has a spatial index on the geometry column, and the box query is fast at the widest view the layer allows.
+- The endpoint is `https`, allows the page's origin and sends the same headers on an error.
+- Coordinates are WGS 84 longitude then latitude, and each feature has a unique `id`.
+- The limit and each control value are bound parameters and checked, never joined into the query text.
+- The response is stable in order and never holds more than `limit` features.
+- The data behind each layer URL is safe for anyone who can reach it, as in [A list for each person](#a-list-for-each-person).
+- The host validates its definitions with `validateLayerDefinition` and its Content Security Policy lists the endpoint's origin ([What the tests cover](#what-the-tests-cover)).
 
 ## What the server should do
 

@@ -19,6 +19,8 @@ export type FeatureRef = MapFeatureHit;
  * a set or a map of references. Ids may hold any character, so the pair is
  * encoded, not joined with a separator. Every store and every reader of one
  * uses this key, so they cannot disagree on which references are the same.
+ * The key is for sets and maps held in memory only: a host that persists a
+ * selection stores the two ids.
  */
 export function featureRefKey(ref: FeatureRef): string {
   return JSON.stringify([ref.layerId, ref.featureId]);
@@ -26,9 +28,6 @@ export function featureRefKey(ref: FeatureRef): string {
 
 /**
  * The most references a selection holds unless its host sets another limit.
- * Beta with the selection port (see {@link FeatureSelection}).
- *
- * @beta
  */
 export const DEFAULT_SELECTION_LIMIT = 200;
 
@@ -51,20 +50,20 @@ export const DEFAULT_SELECTION_LIMIT = 200;
  * - A call that changes the set tells every subscriber once. A call that
  *   changes nothing tells none.
  * - A call that would take the total past `limit` changes nothing, so a batch
- *   is refused whole. A refusal is silent and the methods return nothing, so a
- *   caller who needs to tell a refused batch from one of duplicates compares
- *   `getState()` before and after.
+ *   is refused whole, and the limit is the only reason a store refuses one.
  * - A store may hold more than `limit` references, for example when it
  *   hydrates a longer list. It shows them all and refuses every addition, and
  *   removing is always allowed.
  * - No method throws, provided its input is well typed (every reference an
  *   object with both ids) and every listener returns without throwing.
  *
- * Beta: the selection port, its in-memory store and the feature query that
- * selects by shape have no selection panel or select mode yet (plan 0007) and
- * may change shape while the selection issues (#49 and #969) are open.
+ * The methods return nothing, and a refusal is silent. A caller tells a
+ * refused `add` from one of references already held by reading `getState()`
+ * before and after: when the set is unchanged and some reference given was
+ * not held before, the batch was refused because of `limit`. A `replace` that
+ * would pass `limit` changes nothing.
  *
- * @beta
+ * `createMemoryFeatureSelection` makes the SDK's in-memory store.
  */
 export interface FeatureSelection {
   /** The most references the set holds. */
