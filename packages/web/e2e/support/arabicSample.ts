@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { CatalogueText } from "./pseudoLocale";
+import type { CatalogueText } from "../../src/testing/pseudoLocale";
 
 /**
  * A small Arabic sample, for browser tests only: the chrome's names and one

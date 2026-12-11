@@ -29,7 +29,6 @@ import {
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
 } from "../../../../scripts/release/bundleLeg.mjs";
 import { BUILT_IN_BASEMAP_CATALOGUE } from "../basemaps";
-import { AFRIKAANS } from "../languages/af";
 import { EN_GB_CATALOGUE } from "../messages/en-GB";
 
 const PAGE = "http://127.0.0.1:4196";
@@ -657,21 +656,21 @@ describe("workerRefusalProblems", () => {
 
 describe("the language page of the bundle leg", () => {
   const english = EN_GB_CATALOGUE["chrome.endStack.zoomIn"];
-  const afrikaans = AFRIKAANS.messages["chrome.endStack.zoomIn"];
+  const supplied = LANGUAGE_CONTROL_LABEL;
 
-  it("reads the label the pack gives the zoom button, in the pack's own text", () => {
-    expect(LANGUAGE_CONTROL_LABEL).toBe(afrikaans);
+  it("reads the label the page's own language gives the zoom button", () => {
+    expect(supplied).toBe("Zööm íñ");
     expect(LANGUAGE_CONTROL_LABEL).not.toBe(english);
   });
 
-  it("passes a page whose buttons show the pack's text and none of the English", () => {
-    expect(languageProblems([afrikaans, "Zoem uit"])).toEqual([]);
+  it("passes a page whose buttons show the supplied text and none of the English", () => {
+    expect(languageProblems([supplied, "Zööm öút"])).toEqual([]);
   });
 
-  it("fails a page that shows English, so a pack that did not load is seen", () => {
+  it("fails a page that shows English, so a language that did not load is seen", () => {
     const found = languageProblems([english]);
     expect(found).toHaveLength(2);
-    expect(found.join("\n")).toContain(afrikaans);
+    expect(found.join("\n")).toContain(supplied);
     expect(found.join("\n")).toContain(english);
   });
 

@@ -78,25 +78,4 @@ test.describe("measuring in Draw", () => {
 
     await expect(mapPage.drawMeasure).toContainText(/(ft|mi)$/);
   });
-
-  test.describe("in Afrikaans", () => {
-    test.use({ language: "af" });
-
-    test("writes imperial symbols the Afrikaans way, in the readout and on the scale bar", async ({
-      page,
-      mapPage,
-    }) => {
-      await seedStoredSettings(page, { units: "imperial" });
-      await mapPage.goto("#map=10.00/51.50000/-0.12000");
-      await expect(mapPage.scaleBar).toHaveText(/^[\d.,\s]+ myl$/);
-      await mapPage.startDrawing();
-      await mapPage.drawToolbar.getByRole("radio", { name: "Lyn" }).click();
-      await mapPage.drawAddPoint.click();
-      await mapPage.focusMap();
-      await page.keyboard.press("Shift+ArrowDown");
-      await mapPage.drawAddPoint.click();
-
-      await expect(mapPage.drawMeasure).toContainText(/[\d.,\s]+ (ft|myl)$/);
-    });
-  });
 });

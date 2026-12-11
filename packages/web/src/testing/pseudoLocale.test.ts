@@ -2,12 +2,12 @@
 // Copyright MapCairn contributors
 import { checkMessageCatalogue, EN_GB_CATALOGUE } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
-import { ARABIC_SAMPLE } from "../e2e/support/arabicSample";
+import { ARABIC_SAMPLE } from "../../e2e/support/arabicSample";
 import {
   accent,
   expandedPseudoCatalogue,
   mirroredPseudoCatalogue,
-} from "../e2e/support/pseudoLocale";
+} from "./pseudoLocale";
 
 const STRUCTURAL = /^(format\.(word|hemisphere)|units\.(symbol|reading))/;
 

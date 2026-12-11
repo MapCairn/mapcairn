@@ -10,8 +10,8 @@
 // <file> is a JSON object of messages, or a TypeScript or JavaScript module
 // (run through tsx); [export] names the export that holds the messages, and
 // defaults to the module's only export, else its default export. An export
-// that is a language pack (`{ tag, label, messages }`, as in
-// `@mapcairn/core/languages/af`) stands for its `messages`, and is compared
+// that is a language pack (`{ tag, label, messages }`, the shape of
+// `LanguagePack`) stands for its `messages`, and is compared
 // with the English the SDK's keys have, without the host-only keys. The
 // English to compare with is otherwise EN_GB_CATALOGUE, or a host's own
 // English read the same way from --english and --english-export. --plural and --not-plural, each

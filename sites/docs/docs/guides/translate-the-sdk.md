@@ -27,7 +27,7 @@ The host supplies:
 - `<html lang>` and `<html dir>`, kept in step with the language in use;
 - a font for any script that IBM Plex Sans does not cover.
 
-The SDK ships British English, and Afrikaans as a language pack a page opts in to (see "Use a language the SDK ships"). It has no machine translation and falls back to English for a missing key, it ships no non-Latin font, and a catalogue is a plain object, not a translator-friendly file format. It sends the visitor's language to a search or routing provider only if that provider's adapter does (see "What a language does not change").
+English (British) is the only language the SDK ships and supports; a team that wants another follows [Add a language](add-a-language.md). The SDK has no machine translation and falls back to English for a missing key, it ships no non-Latin font, and a catalogue is a plain object, not a translator-friendly file format. It sends the visitor's language to a search or routing provider only if that provider's adapter does (see "What a language does not change").
 
 ## How the text is organised
 
@@ -67,7 +67,7 @@ The catalogue formats the numbers, days and lists that go into a string, so a tr
 
 | Keys                                                                                                                                                                                                                                                    | Used for                                                                                                                                                                                                                                                |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `format.hemisphereNorth` and its siblings                                                                                                                                                                                                               | The hemisphere letters, so a language can write N, S, O and W.                                                                                                                                                                                          |
+| `format.hemisphereNorth` and its siblings                                                                                                                                                                                                               | The hemisphere letters, so a language can write its own, such as N, S, O and W.                                                                                                                                                                         |
 | `format.wordNorth`, `format.wordSouth`, `format.wordEast`, `format.wordWest`, `format.wordDegree`, `format.wordMinute`, `format.wordSecond`                                                                                                             | The coordinate words the search box reads. Each value is one word, or several separated by a space ("graad grade" for a singular and a plural). `parseCoordinates` reads them as well as its English words, which always keep their meaning.            |
 | `units.symbol.metre`, `units.symbol.kilometre`, `units.symbol.foot`, `units.symbol.mile`, `units.symbol.squareMetre`, `units.symbol.hectare`, `units.symbol.squareKilometre`, `units.symbol.squareFoot`, `units.symbol.acre`, `units.symbol.squareMile` | The short symbols on the scale bar, in the measure readout and in directions. A symbol is a short label that does not change with the figure, so keep it to a few characters: the scale bar widens its label to fit but its line keeps its fixed width. |
 | `units.reading` (`{number} {symbol}`)                                                                                                                                                                                                                   | The order and the spacing of a figure and its symbol, so a language can write "myl" for a mile or put the symbol first.                                                                                                                                 |
@@ -95,41 +95,23 @@ export const messages = createMessageCatalogue(
 );
 ```
 
-A key the catalogue leaves out falls back to the English value, with one `console.warn` for each missing key, so a half-finished translation still works. To change one word and keep the rest English, pass only that key: `{ "layers.title": "Data" }`. A fallback record in another language is supported with `fallbackLanguage` in the fourth argument, for example `{ fallbackLanguage: "af" }`. Plural selection uses that fallback language, while number and day formatting uses the active language with its numbering system.
+A key the catalogue leaves out falls back to the English value, with one `console.warn` for each missing key, so a half-finished translation still works. To change one word and keep the rest English, pass only that key: `{ "layers.title": "Data" }`. A fallback record in another language is supported with `fallbackLanguage` in the fourth argument, for example `{ fallbackLanguage: "fr" }`. Plural selection uses that fallback language, while number and day formatting uses the active language with its numbering system.
 
-## Use a language the SDK ships
+## Use a language pack
 
-A language other than English is a pack: a file of data with the language's tag, its name in that language and its text for every key the SDK's interface uses. `@mapcairn/sdk/languages/af` (Afrikaans) is the first; each pack is its own subpath, and no root carries one. A page gets English by default, and a language only when it imports that pack, so a page that imports none ships none and a bundler drops a pack nothing imports. Importing one pack brings no other.
+A language other than English is data: a `LanguagePack` (`{ tag, label, direction?, messages }`) with the language's tag, its name in that language and its text for every key the SDK's interface uses. It is the shape of the `languages` entries of `mountMap` and `<mapcairn-map>` (`MountLanguage`), so a pack goes there as it is. The SDK ships none, so a pack comes from your own code or a package a community publishes; [Add a language](add-a-language.md) says how to write one and how to check it.
 
-A shipped pack is a `LanguagePack` (`{ tag, label, direction?, messages }`), which is the shape of the `languages` entries of `mountMap` and `<mapcairn-map>` (`MountLanguage`), so it goes there as it is. A language you write yourself needs no `LanguagePack`: give those two a `MountLanguage` with your own messages.
-
-```ts no-check
-import { mountMap } from "@mapcairn/sdk/browser";
-import { AFRIKAANS } from "@mapcairn/sdk/languages/af";
-
-mountMap(element, { languages: [AFRIKAANS], language: "af" });
-```
-
-A page with no build step can load the pack as a module by its address, because the umbrella's `dist/languages-af.js` imports nothing: serve it from your own origin, or from a CDN that serves the installed package, and import it with the address of that file. Load the pack from the same version as `browser.js` (the example page copies both from the installed package), because a pack is checked against the keys of its own release. A host that builds its own `LanguageCatalogue` imports the pack the same way, inside the `load` it gives to `createLanguageCatalogue`, so the pack downloads only when that language is chosen:
-
-```ts no-check
-const load = async (tag: string) => {
-  const { AFRIKAANS } = await import("@mapcairn/sdk/languages/af");
-  return createMessageCatalogue(tag, AFRIKAANS.messages, EN_GB_CATALOGUE);
-};
-```
-
-A pack holds the SDK's own text only. Text that belongs to a host, such as the reference site's layer descriptions and privacy page (the keys under `layer.` and `privacy.`, which `HostMessageKey` names; `SdkMessageKey` is every other key), is the host's to translate, so a pack leaves those keys out and a host adds its own on top of the pack: `{ ...AFRIKAANS.messages, ...hostMessages }`. A key added to the SDK in a later release is added to every pack in the same release.
+A pack holds the SDK's own text only. Text that belongs to a host, such as the reference site's layer descriptions and privacy page (the keys under `layer.` and `privacy.`, which `HostMessageKey` names; `SdkMessageKey` is every other key), is the host's to translate, so a host adds its own on top of the pack: `{ ...pack.messages, ...hostMessages }`. A key added to the SDK in a later release needs a value in every pack, so check a pack again after you upgrade.
 
 ## Offer more than one language
 
 A host that offers a choice builds a `LanguageCatalogue` and passes it as `Services.languages`. [Translate the interface](../tasks/translate-the-interface.md) has a whole example with a switcher. The parts to know:
 
 - `label` is the language's name in that language, so a visitor can find their own.
-- `load` returns the messages directly or as a promise. Return the default language's messages directly, and put every other language in its own module that you import on demand (`import("./af")`), so a visitor who never asks for it does not download it. While a language loads, the previous one stays on screen.
-- If a load fails (a chunk missing after a deploy, say), the previous language stays and `load` is called again the next time the setting or the browser's languages change, even to the same language. The Language field says so, in the language still on screen ("Afrikaans could not be loaded.", naming the language by its own `label`), with a Try again button, and it shows the language the interface is in as selected until a load succeeds. The failure is announced while the Language field is on screen, so one that happens while Settings is closed is announced when it opens.
+- `load` returns the messages directly or as a promise. Return the default language's messages directly, and put every other language in its own module that you import on demand (`import("./fr")`), so a visitor who never asks for it does not download it. While a language loads, the previous one stays on screen.
+- If a load fails (a chunk missing after a deploy, say), the previous language stays and `load` is called again the next time the setting or the browser's languages change, even to the same language. The Language field says so, in the language still on screen ("Français could not be loaded.", naming the language by its own `label`), with a Try again button, and it shows the language the interface is in as selected until a load succeeds. The failure is announced while the Language field is on screen, so one that happens while Settings is closed is announced when it opens.
 - The Language field is a native select, shown first in Settings when `Services.languages` offers more than one language, with the options in the order you gave. Automatic names the language it resolves to, and a change of language is announced once. The text of the field and its notices is the keys `settings.language.label`, `settings.language.autoNamed` (with `{language}`), `settings.language.changed` (with `{language}`), `settings.language.loadFailed` and `app.tryAgain`, so a catalogue you write needs them. `0.2.0` also exported `useLanguageLoad()` for a component of your own to read the same state; the release after it does not, and [the migration guide](migrate-to-the-element.md#hooks) says what to read instead.
-- The choice is `Settings.language`, kept on the device with the other settings and never in a shared link. `null` follows the browser: `resolveLanguage` takes the chosen tag if it is offered, else the first of the browser's languages that is offered (by exact tag, then by language subtag, so `af-ZA` gets `af`), else the default.
+- The choice is `Settings.language`, kept on the device with the other settings and never in a shared link. `null` follows the browser: `resolveLanguage` takes the chosen tag if it is offered, else the first of the browser's languages that is offered (by exact tag, then by language subtag, so `fr-CA` gets `fr`), else the default.
 - Set `<html lang>` and `<html dir>` yourself on the server and keep them in step with the language in use on the client. Mark text in another language than the page's, such as a provider's own name, with `lang` on its element.
 - An error boundary that replaces the route supplying the services cannot read `Settings.language` from them. Read the stored choice and the browser's languages yourself, resolve them with `resolveLanguage`, load the matching messages with the same loader, and render the default language first, so the first client render matches a server-rendered one.
 
@@ -182,10 +164,10 @@ const layer = {
   group: { key: "host.group.water", text: "Water" },
 };
 
-const afrikaans = createMessageCatalogue("af", AF_CATALOGUE, EN_GB_CATALOGUE, {
+const french = createMessageCatalogue("fr", FR_CATALOGUE, EN_GB_CATALOGUE, {
   definitionTexts: {
-    "host.rivers.name": "Riviere",
-    "host.group.water": "Water",
+    "host.rivers.name": "Rivières",
+    "host.group.water": "Eau",
   },
 });
 ```
@@ -201,7 +183,7 @@ import { checkDefinitionTexts } from "@mapcairn/sdk";
 
 const problems = checkDefinitionTexts(
   [...MY_LAYERS, ...MY_BASEMAPS],
-  MY_AFRIKAANS_DEFINITION_TEXTS,
+  MY_FRENCH_DEFINITION_TEXTS,
 );
 
 expect(problems.filter(({ problem }) => problem !== "unused")).toEqual([]);

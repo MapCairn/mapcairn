@@ -8,13 +8,12 @@ afterEach(() => {
 });
 
 describe("offeredCatalogues", () => {
-  it("gives English as the main language and Afrikaans beside it", async () => {
+  it("gives English as the main language and no other", async () => {
     const { offeredCatalogues } = await import("./catalogues");
     const { main, alternatives } = await offeredCatalogues();
     expect(main.language).toBe("en-GB");
-    expect(alternatives.map(({ language }) => language)).toEqual(["af"]);
+    expect(alternatives).toEqual([]);
     expect(main.t("privacy.title", {})).toBe("Privacy policy");
-    expect(alternatives[0]?.t("privacy.title", {})).toBe("Privaatheidsbeleid");
   });
 
   it("loads once and shares the result between requests", async () => {
@@ -51,7 +50,7 @@ describe("offeredCatalogues", () => {
         await importOriginal<typeof import("../i18n/hostLanguages")>();
       return {
         ...original,
-        OFFERED_LANGUAGE_TAGS: ["af"],
+        OFFERED_LANGUAGE_TAGS: [],
       };
     });
     const { offeredCatalogues } = await import("./catalogues");

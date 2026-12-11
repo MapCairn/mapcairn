@@ -252,8 +252,8 @@ test("credits stay a gap clear of search and the capped draw toolbar with 150 pe
 /**
  * The bar of tool buttons with large text, and with a layer on: nothing
  * overlaps, leaves the screen or is covered, and the Layers button stays
- * operable. The `af-*` projects run these in Afrikaans, whose labels are
- * longer. A short landscape screen has no room for the search pill, the bar
+ * operable. The sample-language projects run the sample-language spec, whose
+ * labels are longer. A short landscape screen has no room for the search pill, the bar
  * and the bottom row together at 200 percent, so the bar scrolls inside the
  * room it has (`bar-short-landscape.spec.ts`; DESIGN.md, "Layout and slots").
  */
@@ -618,13 +618,13 @@ test("the cursor coordinates can be selected with the pointer that showed them",
  * under it once they show: the pointer then leaves the map, the coordinates
  * clear and the popover drops again. The popover's footprint therefore grows
  * upward by the readout's height, the way the readout's own does. At 320 px in
- * Afrikaans the popover rises to 80 px from the top, and a point at 80 px
+ * a language with longer labels the popover rises to 80 px from the top, and a point at 80 px
  * (free before the coordinates showed) was under it on the CI runner.
  *
  * "Map on every side" first means one resting-point neighbourhood
  * ({@link REST_MARGIN_PX}) of map around the point. Only when no point has that
  * much room does it accept {@link CHANNEL_MARGIN_PX}, so a narrow channel
- * counts as a fallback. At 320 px in Afrikaans the open map key is wide enough
+ * counts as a fallback. At 320 px in a language with longer labels the open map key is wide enough
  * that the only wider gaps are in the bottom row, so the channel beside the key
  * is the one free place, and a test that needs it rests the pointer 10 px from
  * a control.

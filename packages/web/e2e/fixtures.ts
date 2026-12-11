@@ -38,9 +38,8 @@ export interface MapCairnOptions {
   /**
    * The language stored as the person's choice before the app loads, or
    * null to leave the choice to the browser (English, in Playwright). The
-   * `af-*` projects in `playwright.config.ts` set it to `"af"`, so the
-   * layout and accessibility specs run in Afrikaans; the page object then
-   * finds the chrome by its Afrikaans names. A tag in `SAMPLE_LANGUAGES`
+   * The site ships English only, so a stored tag it does not offer (such as
+   * `"af"`) leaves the page in English. A tag in `SAMPLE_LANGUAGES`
    * (`en-XA`, `en-XB`, `ar`) is a sample language the page is offered through
    * the test seam, and not a language the site ships.
    */

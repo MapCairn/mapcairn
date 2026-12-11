@@ -157,23 +157,4 @@ test.describe("the Map style row", () => {
     await expect(mapPage.mapStyleToggle).toBeFocused();
     await expect(mapPage.basemapPicker).toBeHidden();
   });
-
-  test.describe("in Afrikaans", () => {
-    test.use({ language: "af" });
-
-    test("is named in Afrikaans, with the basemap in the summary and the shape switch under it", async ({
-      page,
-      mapPage,
-    }) => {
-      await mapPage.goto();
-      await mapPage.openLayers();
-      await expect(mapPage.mapStyleToggle).toContainText("Kaartstyl");
-      await expect(mapPage.mapStyleToggle).toContainText("Bright");
-      await expect(
-        page
-          .getByRole("radiogroup", { name: "Kaartvorm" })
-          .getByRole("radio", { name: "Plat" }),
-      ).toBeVisible();
-    });
-  });
 });

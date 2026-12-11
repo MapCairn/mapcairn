@@ -2,11 +2,10 @@
 // Copyright MapCairn contributors
 /**
  * What a scenario's steps use to find and press things: a control by its test
- * id, or by the message key its name comes from, so the step works in both
- * languages and never copies a word of the interface.
+ * id, or by the message key its name comes from, so the step never copies a
+ * word of the interface.
  */
 import { EN_GB_CATALOGUE, type SdkMessageKey } from "@mapcairn/core";
-import { AFRIKAANS } from "@mapcairn/core/languages/af";
 import { userEvent, waitFor, within } from "storybook/test";
 
 /**
@@ -25,13 +24,10 @@ function escaped(text: string): string {
 }
 
 /**
- * The accessible name a message key gives in English or in Afrikaans, as a
- * pattern. Use it for a key whose text has no placeholder.
+ * The accessible name a message key gives in English, as a pattern. Use it for a key whose text has no placeholder.
  */
 export function named(key: SdkMessageKey): RegExp {
-  const english = EN_GB_CATALOGUE[key];
-  const afrikaans = AFRIKAANS.messages[key] ?? english;
-  return new RegExp(`^(${escaped(english)}|${escaped(afrikaans)})$`, "i");
+  return new RegExp(`^${escaped(EN_GB_CATALOGUE[key])}$`, "i");
 }
 
 /** Finds the element with this test id, waiting for it to be drawn. */

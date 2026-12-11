@@ -593,7 +593,7 @@ describe("parseCoordinates with a language's words", () => {
     expect(({} as Record<string, unknown>).north).toBeUndefined();
   });
 
-  it("reads the exact Afrikaans example from the guide", () => {
+  it("reads the coordinate words of a language given as data", () => {
     expect(
       parseCoordinates(
         "26.2041 grade suid, 28.0473 graad oos",

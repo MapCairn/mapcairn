@@ -88,6 +88,7 @@ export const sidebar: SidebarEntry[] = [
       "guides/extending",
       "guides/theming",
       "guides/layer-definitions",
+      "guides/add-a-language",
       "guides/translate-the-sdk",
       "guides/content-security-policy",
       "guides/serving-layers",

@@ -289,43 +289,6 @@ function setSourceRoots(folder, root) {
 }
 
 /**
- * Builds the entries a manifest lists under `mapcairn.standalone` as modules
- * that import nothing: each one's own code and the code of the package it
- * re-exports are written into one file, with no source map. The language packs
- * of `core` and of the umbrella are such files, so a page with no build step
- * can load one under either name.
- * The re-exported package is resolved as an app resolves it, to its built
- * `dist`, so it is built first.
- *
- * @param {string} folder The package folder.
- * @param {Record<string, string>} entries Output name to source path.
- */
-async function buildStandalone(folder, entries) {
-  const { build } = await import("vite");
-  // One build for each entry, so no two share a chunk and each stays one file
-  // that imports nothing.
-  for (const [name, source] of Object.entries(entries)) {
-    await build({
-      root: folder,
-      configFile: false,
-      logLevel: "warn",
-      build: {
-        outDir: "dist",
-        emptyOutDir: false,
-        // A pack is data, and a map of it would carry the text a second time.
-        sourcemap: false,
-        minify: false,
-        lib: {
-          formats: ["es"],
-          entry: { [name]: path.resolve(folder, source) },
-        },
-        rolldownOptions: { output: { entryFileNames: "[name].js" } },
-      },
-    });
-  }
-}
-
-/**
  * Emits declarations for every source file into a scratch folder.
  *
  * @param {string} folder The package folder.
@@ -465,17 +428,13 @@ export async function buildPackage(folder) {
   const bundle = bundleOf(manifest);
   const allEntries = entryPointsOfManifest(manifest);
   const bundleNames = new Set(bundle?.entries ?? []);
-  const standaloneNames = new Set(manifest.mapcairn?.standalone ?? []);
   /** @param {(name: string) => boolean} wanted */
   const entriesWhere = (wanted) =>
     Object.fromEntries(
       Object.entries(allEntries).filter(([name]) => wanted(name)),
     );
   const bundleEntries = entriesWhere((name) => bundleNames.has(name));
-  const standaloneEntries = entriesWhere((name) => standaloneNames.has(name));
-  const entries = entriesWhere(
-    (name) => !(bundleNames.has(name) || standaloneNames.has(name)),
-  );
+  const entries = entriesWhere((name) => !bundleNames.has(name));
   const stylesheet = stylesheetOf(manifest.exports ?? {});
   const handWritten = hasHandWrittenStylesheet(folder, stylesheet);
   const dist = path.join(folder, "dist");
@@ -502,9 +461,6 @@ export async function buildPackage(folder) {
       path.join(dist, `${stylesheet}.css`),
     );
   }
-  if (Object.keys(standaloneEntries).length > 0) {
-    await buildStandalone(folder, standaloneEntries);
-  }
   if (bundle !== undefined) {
     await buildBundle({ folder, bundle, entries: bundleEntries });
     // The stylesheet is a file a page links, and a project that checks
@@ -530,7 +486,7 @@ export async function buildPackage(folder) {
   }
   // The main entry rolls up first, so the others can import its types from the
   // package by name instead of repeating them.
-  const ordered = Object.entries({ ...entries, ...standaloneEntries }).sort(
+  const ordered = Object.entries(entries).sort(
     ([a], [b]) => Number(b === MAIN_ENTRY) - Number(a === MAIN_ENTRY),
   );
   for (const [name, source] of ordered) {

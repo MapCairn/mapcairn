@@ -371,8 +371,8 @@ test.describe("right to left", () => {
   defineMatrix([SIZES[1], SIZES[2]], ["draw active", "sheet open"]);
 });
 
-test.describe("Afrikaans, whose toolbar words are longer", () => {
-  test.use({ language: "af" });
+test.describe("the expanded sample language, whose toolbar words are longer", () => {
+  test.use({ language: "en-XA" });
   defineMatrix([SIZES[1], SIZES[2]], ["draw active"]);
 });
 

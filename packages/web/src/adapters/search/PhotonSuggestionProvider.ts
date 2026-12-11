@@ -30,7 +30,7 @@ const DEFAULT_TIMEOUT_MS = 4000;
 /**
  * Photon's language for names and labels, always `en`. Photon supports only
  * `default`, `de`, `en` and `fr` and answers any other value, such as `af`,
- * with a 400, so the Afrikaans interface cannot send its own language.
+ * with a 400, so an interface in another language cannot send its own language.
  */
 const LANGUAGE = "en";
 

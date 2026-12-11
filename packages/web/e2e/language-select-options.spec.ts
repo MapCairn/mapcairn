@@ -11,7 +11,7 @@ import { collapseCredits, setTextSize } from "./support/states";
 /*
  * What a person with a screen reader, a right-to-left language or a long
  * language name meets in the Language select. The test seam offers a sample
- * set: the shipped English and Afrikaans, the Arabic sample (right-to-left)
+ * set: English, the Arabic sample (right-to-left)
  * and a long Latin-script name.
  */
 test.use({ reducedMotion: "reduce", fastCredits: true });
@@ -51,7 +51,6 @@ test("each option names its language and direction, so it is read in that langua
   expect(options).toEqual([
     { value: "auto", lang: null, dir: null },
     { value: "en-GB", lang: "en-GB", dir: "ltr" },
-    { value: "af", lang: "af", dir: "ltr" },
     { value: "ar", lang: "ar", dir: "rtl" },
     { value: "pt-BR", lang: "pt-BR", dir: "ltr" },
   ]);

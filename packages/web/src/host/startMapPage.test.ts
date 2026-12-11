@@ -18,7 +18,7 @@ import {
   PRIVACY_HREF,
   START_VIEW,
 } from "../app/mapElementContent";
-import { AF_CATALOGUE } from "../testing/afCatalogue";
+import { PSEUDO_CATALOGUE, PSEUDO_TAG } from "../testing/pseudoLocale";
 import { startMapPage } from "./startMapPage";
 
 /** What the page the server writes holds, as far as the script reads it. */
@@ -179,16 +179,22 @@ describe("the playground's script", () => {
 
   it("reads the language from one message store, the one the page follows and the element reads", async () => {
     const services = createFakeServices({
-      messages: createMessageCatalogue("af", AF_CATALOGUE, EN_GB_CATALOGUE),
+      messages: createMessageCatalogue(
+        PSEUDO_TAG,
+        PSEUDO_CATALOGUE,
+        EN_GB_CATALOGUE,
+      ),
     });
     const { element } = start(services);
 
     expect(element.messageStore).toBeDefined();
-    expect(element.messageStore?.getState().messages.language).toBe("af");
-    expect(document.documentElement.lang).toBe("af");
-    expect(document.title).toBe("MapCairn | Interaktiewe kaart");
+    expect(element.messageStore?.getState().messages.language).toBe(PSEUDO_TAG);
+    expect(document.documentElement.lang).toBe(PSEUDO_TAG);
+    expect(document.title).toBe(
+      `MapCairn | ${PSEUDO_CATALOGUE["host.title.map"]}`,
+    );
     expect(document.querySelector("a")?.textContent).toBe(
-      AF_CATALOGUE["ui.skipToMap"],
+      PSEUDO_CATALOGUE["ui.skipToMap"],
     );
   });
 
@@ -234,7 +240,7 @@ describe("the playground's script", () => {
 
   it.each([
     ["en-GB", EN_GB_CATALOGUE],
-    ["af", AF_CATALOGUE],
+    [PSEUDO_TAG, PSEUDO_CATALOGUE],
   ] as const)("mounts the map in %s", (language, catalogue) => {
     const { element } = start(
       createFakeServices({
@@ -348,7 +354,11 @@ describe("a start-up failure after error reporting is installed", () => {
 
   it("speaks the visitor's language once the message store exists", () => {
     const services = createFakeServices({
-      messages: createMessageCatalogue("af", AF_CATALOGUE, EN_GB_CATALOGUE),
+      messages: createMessageCatalogue(
+        PSEUDO_TAG,
+        PSEUDO_CATALOGUE,
+        EN_GB_CATALOGUE,
+      ),
     });
     document
       .querySelector("[data-map-stage]")
@@ -359,7 +369,7 @@ describe("a start-up failure after error reporting is installed", () => {
 
     expect(
       document.querySelector('[data-testid="map-start-failure"]')?.textContent,
-    ).toContain(AF_CATALOGUE["app.banner.engineFailed"]);
+    ).toContain(PSEUDO_CATALOGUE["app.banner.engineFailed"]);
   });
 
   it("shows nothing when the page has no placeholder, and still throws", () => {

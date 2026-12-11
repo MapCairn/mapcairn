@@ -16,7 +16,7 @@ export const TAGLINE = "Mark the way.";
 
 /** Two plain sentences on what the workbench is for. */
 export const SUMMARY =
-  "This workbench draws every part of the MapCairn map interface in every state, so you can review it in light and dark, in English and Afrikaans, and at the sizes people use. It needs no network and no map engine.";
+  "This workbench draws every part of the MapCairn map interface in every state, so you can review it in light and dark and at the sizes people use. It needs no network and no map engine.";
 
 /** A link into the workbench: the first story of one part, and what it shows. */
 export interface StartLink {
@@ -74,15 +74,14 @@ export const START_LINKS: readonly StartLink[] = [
 
 /** A story with the toolbar choices in its address, to show that one can be shared. */
 export const SHARED_EXAMPLE = {
-  label: "The command palette, in Afrikaans and dark",
+  label: "The command palette, in dark",
   id: "tools-commands--palette",
-  globals: { theme: "dark", locale: "af" },
+  globals: { theme: "dark" },
 } as const;
 
 /** The toolbar controls, as a label and what it changes. */
 export const TOOLBARS = [
   ["Theme", "light or dark"],
-  ["Language", "English or Afrikaans, for the map element's text"],
   ["Text size", "100, 150 or 200 percent"],
   ["Direction", "left to right or right to left"],
   ["Motion", "as set, or reduced"],

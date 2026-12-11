@@ -94,18 +94,8 @@ describe("the files the example copies", () => {
     );
   }
 
-  it("are the stylesheet, the module, the element's file, every file they load and each language pack, and nothing else", () => {
-    // A page loads a pack only when it wants that language, so nothing the browser files load names one.
-    const packs = readdirSync(path.join(REPO, "packages/sdk/dist")).filter(
-      (file) => /^languages-[\w-]+\.js$/.test(file),
-    );
-    expect(packs.length).toBeGreaterThan(0);
-    const needed = new Set([
-      "browser.js",
-      "browser-element.js",
-      "browser.css",
-      ...packs,
-    ]);
+  it("are the stylesheet, the module, the element's file and every file they load, and nothing else", () => {
+    const needed = new Set(["browser.js", "browser-element.js", "browser.css"]);
     const queue = ["browser.js", "browser-element.js"];
     for (const file of queue) {
       for (const next of loadedBy(file)) {

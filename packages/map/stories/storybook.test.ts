@@ -26,7 +26,6 @@ import {
   applyPageGlobals,
   DEFAULT_GLOBALS,
   DIRECTIONS,
-  LOCALES,
   MOTIONS,
   mapElement,
   TEXT_SIZES,
@@ -129,33 +128,29 @@ describe("the Storybook workbench", () => {
     vi.unstubAllGlobals();
   });
 
-  it("offers a light and a dark theme and English and Afrikaans", () => {
+  it("offers a light and a dark theme", () => {
     expect(THEMES.map((theme) => theme.value)).toEqual(["light", "dark"]);
-    expect(LOCALES.map((locale) => locale.value)).toEqual(["en-GB", "af"]);
   });
 
-  it("sets the theme and the language of the page from the toolbar", () => {
-    applyPageGlobals({ theme: "dark", locale: "af" });
+  it("sets the theme from the toolbar and the language of the page", () => {
+    applyPageGlobals({ theme: "dark" });
     expect(document.documentElement.dataset.theme).toBe("dark");
-    expect(document.documentElement.lang).toBe("af");
+    expect(document.documentElement.lang).toBe("en-GB");
     expect(document.documentElement.style.colorScheme).toBe("dark");
   });
 
   it("falls back to the defaults for a value the toolbar does not offer", () => {
-    applyPageGlobals({ theme: "sepia", locale: "xx" });
+    applyPageGlobals({ theme: "sepia" });
     expect(document.documentElement.dataset.theme).toBe(DEFAULT_GLOBALS.theme);
-    expect(document.documentElement.lang).toBe(DEFAULT_GLOBALS.locale);
   });
 
-  it("gives a map element the theme, the language and the tools", () => {
+  it("gives a map element the theme and the tools", () => {
     const element = mapElement({
       tools: "search settings",
-      globals: { theme: "dark", locale: "af" },
+      globals: { theme: "dark" },
     });
     expect(element.getAttribute("theme")).toBe("dark");
-    expect(element.getAttribute("language")).toBe("af");
     expect(element.getAttribute("tools")).toBe("search settings");
-    expect(element.languages?.map((language) => language.tag)).toEqual(["af"]);
   });
 
   it("has a foundations story for each part of the design system", async () => {
@@ -282,9 +277,8 @@ describe("the workbench's coverage of every tool and panel", () => {
     expect(known.parameters?.a11y).toEqual({ test: "todo" });
   });
 
-  it("names a control by the message key in English and in Afrikaans", () => {
+  it("names a control by the message key in English", () => {
     expect(named("chrome.bar.draw").test("Draw")).toBe(true);
-    expect(named("chrome.bar.draw").test("Teken")).toBe(true);
     expect(named("chrome.bar.draw").test("Drawing")).toBe(false);
   });
 });
@@ -345,9 +339,9 @@ describe("the workbench's landing page and story order", () => {
       "./?path=/story/tools-commands--palette",
     );
     expect(
-      storyHref("tools-commands--palette", { theme: "dark", locale: "af" }),
+      storyHref("tools-commands--palette", { theme: "dark", textSize: "200" }),
     ).toBe(
-      "./?path=/story/tools-commands--palette&globals=theme:dark;locale:af",
+      "./?path=/story/tools-commands--palette&globals=theme:dark;textSize:200",
     );
   });
 
@@ -410,36 +404,26 @@ describe("the workbench's landing page and story order", () => {
 });
 
 describe("the controls", () => {
-  it("offers a control for the element's tools, language, direction and theme", () => {
-    expect(Object.keys(MAP_ARG_TYPES)).toEqual([
-      "tools",
-      "language",
-      "direction",
-      "theme",
-    ]);
-    expect(MAP_ARG_TYPES.language.options).toEqual(["en-GB", "af"]);
+  it("offers a control for the element's tools, direction and theme", () => {
+    expect(Object.keys(MAP_ARG_TYPES)).toEqual(["tools", "direction", "theme"]);
     expect(MAP_ARG_TYPES.direction.options).toEqual(["ltr", "rtl"]);
     expect(MAP_ARG_TYPES.theme.options).toEqual(["light", "dark"]);
   });
 
   it("lets a choice in the panel win over the toolbar, and leaves the toolbar's where nothing is set", () => {
-    const globals = { theme: "dark", locale: "af", direction: "rtl", other: 1 };
+    const globals = { theme: "dark", direction: "rtl", other: 1 };
     expect(globalsWithArgs({}, globals)).toEqual(globals);
     expect(
-      globalsWithArgs(
-        { theme: "light", language: "en-GB", direction: "ltr" },
-        globals,
-      ),
-    ).toEqual({ theme: "light", locale: "en-GB", direction: "ltr", other: 1 });
+      globalsWithArgs({ theme: "light", direction: "ltr" }, globals),
+    ).toEqual({ theme: "light", direction: "ltr", other: 1 });
   });
 
-  it("draws a map from the panel's tools, language, direction and theme", () => {
+  it("draws a map from the panel's tools, direction and theme", () => {
     const element = mapFromArgs(
-      { tools: "search draw", language: "af", direction: "rtl", theme: "dark" },
-      { theme: "light", locale: "en-GB" },
+      { tools: "search draw", direction: "rtl", theme: "dark" },
+      { theme: "light" },
     );
     expect(element.getAttribute("tools")).toBe("search draw");
-    expect(element.getAttribute("language")).toBe("af");
     expect(element.getAttribute("dir")).toBe("rtl");
     expect(element.getAttribute("theme")).toBe("dark");
   });
@@ -493,7 +477,6 @@ describe("the docs tab and the guide pages", () => {
     }
     for (const option of [
       ...THEMES,
-      ...LOCALES,
       ...TEXT_SIZES,
       ...DIRECTIONS,
       ...MOTIONS,

@@ -54,15 +54,6 @@ const THREE_PACKAGE_STYLESHEETS =
  */
 const THREE_PACKAGE_ENTRY_POINTS = `^packages/(${THREE_PACKAGE_MODULES}|${THREE_PACKAGE_STYLESHEETS})$`;
 
-/**
- * The language packs of `core`, one module each (`@mapcairn/core/languages/af`).
- * Only the umbrella's language files and the host import them (rule
- * `language-packs-are-imported-by-their-importers-only`), and they are left
- * out of the entry points the umbrella's browser bundle may import, because a
- * language is opt-in and the bundle takes none.
- */
-const LANGUAGE_PACK_MODULES = "core/src/languages/[\\w-]+\\.ts";
-
 /** The MapLibre adapter package's entry points: its module and its compiled stylesheet (`@mapcairn/adapter-maplibre`, `@mapcairn/adapter-maplibre/styles.css`). */
 const ADAPTER_ENTRY_POINTS =
   "adapter-maplibre/src/index\\.ts|adapter-maplibre/dist/styles\\.css";
@@ -72,7 +63,7 @@ const ADAPTER_ENTRY_POINTS =
  * the root and one for each subpath, and its compiled stylesheet.
  */
 const UMBRELLA_ENTRY_POINTS =
-  "sdk/src/(index|core|coreContracts|map|adapterMaplibre|theme)\\.ts|sdk/src/languages/[\\w-]+\\.ts|sdk/dist/styles\\.css";
+  "sdk/src/(index|core|coreContracts|map|adapterMaplibre|theme)\\.ts|sdk/dist/styles\\.css";
 
 /** Everything a site may import from `packages/`. */
 const SDK_ENTRY_POINTS = `^packages/(${THREE_PACKAGE_MODULES}|${THREE_PACKAGE_STYLESHEETS}|${UMBRELLA_ENTRY_POINTS})$`;
@@ -159,17 +150,6 @@ module.exports = {
       to: { path: "^packages/sdk/" },
     },
     {
-      name: "language-packs-are-imported-by-their-importers-only",
-      severity: "error",
-      comment:
-        "A language is opt-in, so nothing that ships in an app may import a language pack of core: not core's own modules, the map, the theme, the adapter or the umbrella's root and browser folder. Only the umbrella's own language files (one re-export each), the reference host and the tests in core's lint folder import one.",
-      from: {
-        pathNot:
-          "^packages/(core/src/languages/|core/src/lint/|sdk/src/languages/|web/)",
-      },
-      to: { path: "^packages/core/src/languages/" },
-    },
-    {
       name: "umbrella-reexports-entry-points-only",
       severity: "error",
       comment:
@@ -181,7 +161,6 @@ module.exports = {
       to: {
         pathNot: [
           THREE_PACKAGE_ENTRY_POINTS,
-          `^packages/(${LANGUAGE_PACK_MODULES})$`,
           `^packages/(${ADAPTER_ENTRY_POINTS})$`,
           "^packages/sdk/src/",
         ],

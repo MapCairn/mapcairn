@@ -49,7 +49,7 @@ Everything comes from `@mapcairn/core`, apart from the contract suites, which co
 - **Measurement and geometry:** zoom, scale, units and formatting, coordinate parsing, line distance and polygon area, and GeoJSON helpers such as buffer, union and simplify.
 - **Drawing and sharing:** the draw tool's state machine, GeoJSON, CSV and WKT import and export, and GPX and KML import, and the shared-link format.
 - **Interface logic:** theme resolution and the message catalogue.
-- **Languages:** a language pack is data at its own subpath, opt-in by import: `@mapcairn/core/languages/af` is Afrikaans, and the root carries none.
+- **Languages:** English is the only language shipped. A language a host adds is data (`LanguagePack`) that it passes to `mountMap`, `<mapcairn-map>` or `createLanguageCatalogue`.
 
 ## Exports in detail
 

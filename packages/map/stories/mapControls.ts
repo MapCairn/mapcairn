@@ -8,14 +8,12 @@
  * the toolbars and the panel never disagree about a value nobody chose.
  */
 import type { MapCairnMapElement } from "../src";
-import { DIRECTIONS, LOCALES, mapElement, THEMES } from "./support";
+import { DIRECTIONS, mapElement, THEMES } from "./support";
 
 /** The attributes of `<mapcairn-map>` the panel changes live. */
 export interface MapArgs {
   /** The `tools` attribute: tool names separated by spaces. */
   readonly tools?: string;
-  /** The `language` attribute. */
-  readonly language?: string;
   /** The `dir` attribute. */
   readonly direction?: string;
   /** The `theme` attribute. */
@@ -33,12 +31,6 @@ export const MAP_ARG_TYPES = {
     control: "text",
     description:
       "The tools the map offers, as the `tools` attribute: names separated by spaces, such as `search layers draw`.",
-  },
-  language: {
-    control: "select",
-    options: valuesOf(LOCALES),
-    description:
-      "The language of the map's text, as the `language` attribute. Unset follows the Language toolbar.",
   },
   direction: {
     control: "inline-radio",
@@ -77,7 +69,6 @@ export function globalsWithArgs(
   return {
     ...globals,
     ...(args.theme === undefined ? {} : { theme: args.theme }),
-    ...(args.language === undefined ? {} : { locale: args.language }),
     ...(args.direction === undefined ? {} : { direction: args.direction }),
   };
 }

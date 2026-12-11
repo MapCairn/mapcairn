@@ -41,7 +41,7 @@ Answer each in one line. One that fails stops the work or changes the scope.
 - **Data terms.** The provider's terms allow this use, commercial use for anything an SDK package ships, and the attribution is shown and listed in `ATTRIBUTIONS.md`.
 - **Cost on a slow connection.** Requests per action, bytes on the first view, and the load on public providers nobody pays for.
 - **Access.** A keyboard and a single-tap route for every gesture, what a screen reader hears, WCAG 2.2 AA in both themes.
-- **Language.** Copy through the message catalogue in English and Afrikaans, right-to-left layout, longer text.
+- **Language.** Copy through the message catalogue in English, right-to-left layout, longer text.
 - **Embedding.** It works in a host that lacks the optional services and the reference host's adapters, and it renders on the server.
 - **Public surface.** Whether it adds or changes something a host relies on. `design-solution` section 3 has the list.
 - **Access control.** Hiding something in the interface does not stop anyone fetching it. If the idea protects data, say where the protection really is.
@@ -54,7 +54,7 @@ Each criterion is one line that a test, a check or a reader can decide. Cover:
 - the keyboard-only route and what a screen reader announces;
 - the empty, failed and offline states (for interface work, `design-ux` lists them);
 - requests per action and what is sent to whom;
-- the copy in English and Afrikaans, and the layout right to left;
+- the copy in English, and the layout right to left;
 - a host without the optional service the work depends on.
 
 Write no number that is not in the code or a cited source; where a limit is unknown, the criterion is "measured and recorded" and the measurement is a task.

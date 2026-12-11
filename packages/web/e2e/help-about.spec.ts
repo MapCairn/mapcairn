@@ -131,27 +131,6 @@ test.describe("the About block in Help", () => {
     await mapPage.page.getByTestId("help-about").scrollIntoViewIfNeeded();
     expect(requests).toEqual([]);
   });
-
-  test.describe("in Afrikaans", () => {
-    test.use({ language: "af" });
-
-    test("is in Afrikaans, with the licence and address unchanged", async ({
-      mapPage,
-    }) => {
-      await mapPage.goto();
-      await mapPage.openSettings();
-      const about = mapPage.page.getByTestId("help-about");
-      await about.scrollIntoViewIfNeeded();
-      await expect(
-        about.getByRole("heading", { name: "Oor", level: 4 }),
-      ).toBeVisible();
-      await expect(about).toContainText("Oopbronsagteware");
-      await expect(about).toContainText("Apache-2.0");
-      await expect(
-        about.getByRole("link", { name: /Kyk na die bronkode en lisensie/ }),
-      ).toHaveAttribute("href", SOURCE_REPOSITORY_URL);
-    });
-  });
 });
 
 test.describe("the About block in Help @a11y", () => {

@@ -9,8 +9,6 @@ import {
 } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
 import { LAYER_DEFINITIONS } from "../layers";
-import { AF_CATALOGUE } from "../testing/afCatalogue";
-import { AF_DEFINITION_TEXTS } from "./afDefinitionTexts";
 
 /**
  * A ceiling just above the longest description, so that two sentences cannot
@@ -42,21 +40,6 @@ const CATALOGUES: ReadonlyArray<{
       /over 20, up to 53: dark red/,
       /pale cyan, blue and purple/,
       /Below 0\.1: not drawn/,
-    ],
-  },
-  {
-    language: "Afrikaans",
-    strings: AF_CATALOGUE,
-    catalogue: createMessageCatalogue("af", AF_CATALOGUE, EN_GB_CATALOGUE, {
-      definitionTexts: AF_DEFINITION_TEXTS,
-    }),
-    rainfallKey: [
-      /tot sowat 1 mm per uur: groen/,
-      /1 tot 4: geel en oranje/,
-      /5 tot 20: rooi/,
-      /oor 20, tot by 53: donkerrooi/,
-      /ligte siaan, blou en pers/,
-      /Onder 0,1: nie geteken nie/,
     ],
   },
 ];
@@ -99,16 +82,13 @@ describe.each(CATALOGUES)(
     it.each(
       descriptionsIn(catalogue).filter(({ id }) => id.startsWith("rainfall")),
     )("leave the colour scale out of the description of $id", ({ text }) => {
-      expect(text).not.toMatch(/\bgreen|\bgroen/);
+      expect(text).not.toMatch(/\bgreen/);
     });
   },
 );
 
 /** A basemap named in running text, as "the Streets basemap" is. */
-const NAMED_BASEMAPS = [
-  /the (\p{Lu}\p{L}*) basemap/gu,
-  /die (\p{Lu}\p{L}*)-basiskaart/gu,
-];
+const NAMED_BASEMAPS = [/the (\p{Lu}\p{L}*) basemap/gu];
 
 describe.each(CATALOGUES)(
   "the basemaps the $language text names",

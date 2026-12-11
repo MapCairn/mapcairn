@@ -8,23 +8,29 @@ import {
   EN_GB_CATALOGUE,
 } from "@mapcairn/core";
 import type { Page } from "@playwright/test";
-import { AF_CATALOGUE } from "../src/testing/afCatalogue";
 import { expect, test } from "./fixtures";
 import { MapPage } from "./pages/MapPage";
 import { axeViolations } from "./support/a11y";
-import { storedLanguage, storeLanguageBeforeLoad } from "./support/language";
-import { mockLayerProviders } from "./support/layers";
-import { waitForStableLayout } from "./support/states";
+import {
+  catalogueText,
+  offerSampleLanguages,
+  SAMPLE_LANGUAGES,
+  type SampleLanguage,
+  storedLanguage,
+  storeLanguageBeforeLoad,
+} from "./support/language";
 
 /*
- * The reference site in Afrikaans. The layout collision and accessibility
- * matrices run in Afrikaans too, in the `af-*` projects (playwright.config.ts);
- * this spec proves the language itself: the page says which language it is
- * in, the chrome speaks it, and the choice in Settings sticks.
+ * The reference site offers English only. This spec proves the mechanism with
+ * a sample language the test seam offers (`en-XA`, accented and expanded
+ * English): the page says which language it is in, the chrome speaks it, and
+ * the choice in Settings sticks. It also proves that a language the site no
+ * longer offers, such as one stored by an earlier visit, leaves the page in
+ * English.
  */
 test.use({ reducedMotion: "reduce" });
 
-test("the English product page stays English before app scripts run", async ({
+test("the English product page stays English before app scripts run, whatever language an earlier visit stored", async ({
   page,
 }) => {
   await page.addInitScript(storeLanguageBeforeLoad, storedLanguage("af"));
@@ -105,81 +111,50 @@ test("a stored sample right-to-left language is marked before app scripts run", 
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
 });
 
-test.describe("with Afrikaans chosen", () => {
-  test.use({ language: "af" });
+test.describe("with the sample language chosen", () => {
+  test.use({ language: "en-XA" });
 
-  test("the page is marked Afrikaans before the app starts", async ({
-    page,
-  }) => {
-    // With the app's own scripts blocked, only the inline pre-paint script
-    // can set the language.
-    await page.route("**/*", (route) =>
-      route.request().resourceType() === "script"
-        ? route.abort()
-        : route.fallback(),
-    );
-    await page.goto("/map");
-    await expect(page.locator("html")).toHaveAttribute("lang", "af");
-  });
-
-  test("a country card and list row word their figures in Afrikaans, with the provider's name as published", async ({
-    page,
-    mapPage,
-  }) => {
-    await mockLayerProviders(page);
-    await mapPage.goto("#layers=world-countries&map=5.00/46.50000/2.50000");
-    await mapPage.openMapOptions();
-    await mapPage.openLayerDetails("world-countries");
-    const list = page.getByTestId("layer-list-world-countries");
-    await list.locator("summary").click();
-    const row = list
-      .getByTestId("layer-list-row")
-      .filter({ hasText: "France" });
-    await expect(row).toContainText(/Ongeveer .+ inwoners/);
-    await row.click();
-    await expect(page.getByTestId("sheet-title")).toHaveText("France");
-    await expect(page.getByTestId("feature-card")).toContainText(
-      "Bevolking: ongeveer",
-    );
-  });
-
-  test("the chrome speaks Afrikaans", async ({ page, mapPage }) => {
+  test("the chrome speaks it", async ({ page, mapPage, messages }) => {
     await mapPage.goto();
-    await expect(page.locator("html")).toHaveAttribute("lang", "af");
-    await expect(
-      page.getByRole("combobox", { name: "Soek plekke" }),
-    ).toHaveAttribute("placeholder", "Soek plekke");
-    await expect(
-      page.getByRole("button", { name: "Instellings", exact: true }),
-    ).toBeVisible();
-    await mapPage.openMapOptions();
-    await expect(mapPage.sheetHeading).toHaveText("Lae");
-    const picker = page.getByRole("radiogroup", { name: "Basiskaart" });
-    await expect(picker.getByRole("radio", { name: "Strate" })).toBeVisible();
-    await expect(picker.getByRole("radio", { name: "Donker" })).toBeVisible();
-  });
-
-  test("the map region describes its keyboard controls in Afrikaans", async ({
-    mapPage,
-  }) => {
-    await mapPage.goto();
-    await expect(mapPage.region).toHaveAccessibleDescription(
-      /Pyltjies: Skuif\..*P: Plaas 'n speld in die middel\./,
-    );
-  });
-
-  test("shows the host's privacy note in Afrikaans", async ({ mapPage }) => {
-    await mapPage.goto();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en-XA");
+    await expect(mapPage.searchInput).toBeVisible();
     await mapPage.openSettings();
-    await expect(
-      mapPage.page.getByTestId("settings-privacy-note"),
-    ).toContainText("Geen rekeninge of koekies nie");
+    await expect(mapPage.settingsHeading).toBeVisible();
+    await expect(page.getByTestId("settings-privacy-note")).toContainText(
+      messages["host.notes.privacy"].slice(0, 12),
+    );
   });
 });
 
-test("the Language setting switches to Afrikaans and back, and is remembered", async ({
+test.describe("a language the site no longer offers", () => {
+  test("stored by an earlier visit, leaves the map in English", async ({
+    page,
+    mapPage,
+  }) => {
+    await page.addInitScript(storeLanguageBeforeLoad, storedLanguage("af"));
+    await mapPage.goto();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
+    await expect(mapPage.searchInput).toBeVisible();
+  });
+
+  test("named by the browser alone, leaves the map in English", async ({
+    page,
+    mapPage,
+  }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "languages", { value: ["af-ZA"] });
+    });
+    await mapPage.goto();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
+  });
+});
+
+test("the Language setting appears when a language is offered, switches to it and back, and is remembered", async ({
   page,
 }) => {
+  await page.addInitScript(offerSampleLanguages, [
+    SAMPLE_LANGUAGES["en-XA"] as SampleLanguage,
+  ]);
   const english = new MapPage(page, EN_GB_CATALOGUE);
   await english.goto();
   await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
@@ -188,150 +163,35 @@ test("the Language setting switches to Afrikaans and back, and is remembered", a
   await expect(languages.getByRole("option")).toHaveText([
     "English (auto)",
     "English",
-    "Afrikaans",
+    "English (expanded)",
   ]);
-  await expect(
-    languages.getByRole("option", { name: "Afrikaans" }),
-  ).toHaveAttribute("lang", "af");
 
-  await languages.selectOption("af");
-  const afrikaans = new MapPage(page, AF_CATALOGUE);
-  await expect(page.locator("html")).toHaveAttribute("lang", "af");
-  await expect(afrikaans.settingsHeading).toBeVisible();
-  await expect(page.getByRole("combobox", { name: "Taal" })).toHaveValue("af");
-  await expect(page.getByTestId("live-region-polite")).toHaveText(
-    "Taal: Afrikaans",
-  );
+  await languages.selectOption("en-XA");
+  const sample = new MapPage(page, catalogueText("en-XA"));
+  await expect(page.locator("html")).toHaveAttribute("lang", "en-XA");
+  await expect(sample.settingsHeading).toBeVisible();
 
   await page.reload();
-  await afrikaans.waitForMap();
-  await expect(page.locator("html")).toHaveAttribute("lang", "af");
-  await expect(afrikaans.searchInput).toBeVisible();
+  await sample.waitForMap();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en-XA");
+  await expect(sample.searchInput).toBeVisible();
 
-  await afrikaans.openSettings();
-  await page.getByRole("combobox", { name: "Taal" }).selectOption("en-GB");
+  await sample.openSettings();
+  await page.getByTestId("language-select").selectOption("en-GB");
   await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
   await expect(english.settingsHeading).toBeVisible();
-  await expect(page.getByTestId("live-region-polite")).toHaveText(
-    "Language: English",
-  );
-});
-
-test.describe("when the Afrikaans messages fail to load", () => {
-  const AFRIKAANS_CHUNK = "**/assets/js/afHost-*.js";
-
-  /** Fails the first request for the Afrikaans module and lets later ones through. */
-  async function failAfrikaansOnce(page: Page): Promise<void> {
-    let failures = 0;
-    await page.route(AFRIKAANS_CHUNK, (route) => {
-      if (failures === 0) {
-        failures += 1;
-        return route.abort("failed");
-      }
-      return route.continue();
-    });
-  }
-
-  async function chooseAfrikaans(page: Page) {
-    const english = new MapPage(page, EN_GB_CATALOGUE);
-    await english.goto();
-    await english.openSettings();
-    const languages = page.getByRole("combobox", { name: "Language" });
-    await languages.selectOption("af");
-    return { english, languages };
-  }
-
-  test("says so in English, keeps English on screen and retries with Try again", async ({
-    page,
-  }) => {
-    await failAfrikaansOnce(page);
-    const { english, languages } = await chooseAfrikaans(page);
-    const status = page.getByTestId("language-status");
-    await expect(status).toHaveText("Afrikaans could not be loaded.Try again");
-    await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
-    await expect(english.settingsHeading).toBeVisible();
-    await expect(languages).toHaveValue("en-GB");
-
-    await status.getByRole("button", { name: "Try again" }).click();
-    await expect(page.locator("html")).toHaveAttribute("lang", "af");
-    await expect(new MapPage(page, AF_CATALOGUE).settingsHeading).toBeVisible();
-    await expect(status).toBeHidden();
-  });
-
-  test("retries from the keyboard", async ({ page }) => {
-    await failAfrikaansOnce(page);
-    await chooseAfrikaans(page);
-    const retry = page
-      .getByTestId("language-status")
-      .getByRole("button", { name: "Try again" });
-    await retry.focus();
-    await page.keyboard.press("Enter");
-    await expect(page.locator("html")).toHaveAttribute("lang", "af");
-    await expect(page.getByRole("combobox", { name: "Taal" })).toBeFocused();
-  });
-
-  test("announces the failure once, politely", async ({ page }) => {
-    await failAfrikaansOnce(page);
-    await chooseAfrikaans(page);
-    await expect(page.getByTestId("live-region-polite")).toHaveText(
-      "Afrikaans could not be loaded.",
-    );
-  });
-
-  test("passes axe with the failure showing @a11y", async ({ page }) => {
-    await failAfrikaansOnce(page);
-    await chooseAfrikaans(page);
-    await expect(page.getByTestId("language-status")).toBeVisible();
-    await waitForStableLayout(page);
-    expect(await axeViolations(page)).toEqual([]);
-  });
 });
 
 test.describe("the error page", () => {
   const MISSING_PAGE = "/this-route-does-not-exist";
 
   /** The page's heading, in the language of `text`. */
-  function notFoundHeading(page: Page, text: typeof AF_CATALOGUE) {
+  function notFoundHeading(page: Page, text: typeof EN_GB_CATALOGUE) {
     return page.getByRole("heading", {
       level: 1,
       name: text["app.error.notFound.title"],
     });
   }
-
-  test.describe("with Afrikaans chosen", () => {
-    test.use({ language: "af" });
-
-    test("speaks Afrikaans and links back to the map", async ({ page }) => {
-      await page.goto(MISSING_PAGE);
-      await expect(notFoundHeading(page, AF_CATALOGUE)).toBeVisible();
-      await expect(page.locator("html")).toHaveAttribute("lang", "af");
-      await page
-        .getByRole("link", { name: AF_CATALOGUE["app.error.notFound.link"] })
-        .click();
-      await expect(page).toHaveURL(/\/map$/);
-    });
-
-    for (const colorScheme of ["light", "dark"] as const) {
-      test(`passes axe in Afrikaans in ${colorScheme} @a11y`, async ({
-        page,
-      }) => {
-        await page.emulateMedia({ colorScheme });
-        await page.goto(MISSING_PAGE);
-        await expect(notFoundHeading(page, AF_CATALOGUE)).toBeVisible();
-        expect(await axeViolations(page)).toEqual([]);
-      });
-    }
-  });
-
-  test.describe("with Automatic and an Afrikaans browser", () => {
-    test.use({ locale: "af-ZA" });
-
-    test("speaks Afrikaans", async ({ page }) => {
-      await page.goto(MISSING_PAGE);
-      await expect(notFoundHeading(page, AF_CATALOGUE)).toBeVisible();
-      await expect(page.locator("html")).toHaveAttribute("lang", "af");
-    });
-  });
 
   test.describe("with English chosen", () => {
     test.use({ language: "en-GB" });
@@ -346,6 +206,16 @@ test.describe("the error page", () => {
         expect(await axeViolations(page)).toEqual([]);
       });
     }
+  });
+
+  test.describe("with a browser that asks for a language the site does not offer", () => {
+    test.use({ locale: "af-ZA" });
+
+    test("stays in English", async ({ page }) => {
+      await page.goto(MISSING_PAGE);
+      await expect(notFoundHeading(page, EN_GB_CATALOGUE)).toBeVisible();
+      await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
+    });
   });
 
   test.describe("with a stored language the site does not offer", () => {

@@ -149,7 +149,7 @@ test.describe("the product page", () => {
     expect(types).toEqual(["WebSite", "SoftwareSourceCode", "FAQPage"]);
   });
 
-  test.describe("after Afrikaans was chosen in the playground", () => {
+  test.describe("after a language the site no longer offers was chosen", () => {
     test.use({ language: "af" });
 
     test("stays in English", async ({ page }) => {

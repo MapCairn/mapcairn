@@ -93,12 +93,12 @@ const MEASURE_APPEARS_CASES = [
   },
 ] as const;
 
-for (const language of ["en", "af"] as const) {
+for (const language of ["en"] as const) {
   test.describe(`draw readout (${language})`, () => {
     test.use({
       reducedMotion: "reduce",
       fastCredits: true,
-      language: language === "af" ? "af" : null,
+      language: null,
     });
 
     for (const { name, width, height, fontSize } of MEASURE_APPEARS_CASES) {
@@ -170,18 +170,17 @@ const LABEL_CHANGES_CASES = [
 /** The primary button's labels, idle first and then while a shape is drawn. */
 const PRIMARY_LABELS = {
   en: { idle: "Done", drawing: "Finish" },
-  af: { idle: "Klaar", drawing: "Voltooi" },
 } as const;
 
 /** The position of each shape switch option that these tests draw with. */
 const SHAPE_OPTION = { Line: 0, Area: 1 } as const;
 
-for (const language of ["en", "af"] as const) {
+for (const language of ["en"] as const) {
   test.describe(`draw primary button (${language})`, () => {
     test.use({
       reducedMotion: "reduce",
       fastCredits: true,
-      language: language === "af" ? "af" : null,
+      language: null,
     });
 
     for (const { name, width, height, fontSize } of LABEL_CHANGES_CASES) {

@@ -11,10 +11,14 @@ import {
 } from "@mapcairn/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MAP_TITLE } from "../i18n/pageTitle";
-import { AF_CATALOGUE } from "../testing/afCatalogue";
+import { PSEUDO_CATALOGUE, PSEUDO_TAG } from "../testing/pseudoLocale";
 import { followHostLanguage } from "./followHostLanguage";
 
-const AFRIKAANS = createMessageCatalogue("af", AF_CATALOGUE, EN_GB_CATALOGUE);
+const PSEUDO = createMessageCatalogue(
+  PSEUDO_TAG,
+  PSEUDO_CATALOGUE,
+  EN_GB_CATALOGUE,
+);
 const ENGLISH = createMessageCatalogue(
   "en-GB",
   EN_GB_CATALOGUE,
@@ -28,7 +32,7 @@ function offering(load: (tag: string) => Promise<MessageCatalogue>) {
       [
         { tag: "en-GB", label: "English" },
         { tag: "ar", label: "Arabic" },
-        { tag: "af", label: "Afrikaans" },
+        { tag: PSEUDO_TAG, label: "English (expanded)" },
       ],
       "en-GB",
       load,
@@ -63,38 +67,46 @@ afterEach(() => {
 
 describe("followHostLanguage", () => {
   it("sets lang on the document to the language in use, and the title and marked words in it", () => {
-    follow(createFakeServices({ messages: AFRIKAANS }));
+    follow(createFakeServices({ messages: PSEUDO }));
 
-    expect(document.documentElement.lang).toBe("af");
-    expect(document.title).toBe("MapCairn | Interaktiewe kaart");
+    expect(document.documentElement.lang).toBe(PSEUDO_TAG);
+    expect(document.title).toBe(
+      `MapCairn | ${PSEUDO_CATALOGUE["host.title.map"]}`,
+    );
     expect(document.querySelector("a")?.textContent).toBe(
-      AF_CATALOGUE["ui.skipToMap"],
+      PSEUDO_CATALOGUE["ui.skipToMap"],
     );
     expect(document.querySelector("p")?.textContent).toBe(
-      AF_CATALOGUE["host.map.summary"],
+      PSEUDO_CATALOGUE["host.map.summary"],
     );
   });
 
   it("leaves the tab title as the server wrote it for a page that names none, and still follows lang", () => {
-    follow(createFakeServices({ messages: AFRIKAANS }), false);
+    follow(createFakeServices({ messages: PSEUDO }), false);
 
     expect(document.title).toBe("Server title");
-    expect(document.documentElement.lang).toBe("af");
+    expect(document.documentElement.lang).toBe(PSEUDO_TAG);
   });
 
   it("follows the language when the person's choice loads, and the words with it", async () => {
     const services = offering((tag) =>
       Promise.resolve(
-        tag === "af" ? AFRIKAANS : new FakeMessageCatalogue({ language: tag }),
+        tag === PSEUDO_TAG
+          ? PSEUDO
+          : new FakeMessageCatalogue({ language: tag }),
       ),
     );
-    services.fakes.settings.set({ language: "af" });
+    services.fakes.settings.set({ language: PSEUDO_TAG });
     follow(services);
 
-    await vi.waitFor(() => expect(document.documentElement.lang).toBe("af"));
-    expect(document.title).toBe("MapCairn | Interaktiewe kaart");
+    await vi.waitFor(() =>
+      expect(document.documentElement.lang).toBe(PSEUDO_TAG),
+    );
+    expect(document.title).toBe(
+      `MapCairn | ${PSEUDO_CATALOGUE["host.title.map"]}`,
+    );
     expect(document.querySelector("a")?.textContent).toBe(
-      AF_CATALOGUE["ui.skipToMap"],
+      PSEUDO_CATALOGUE["ui.skipToMap"],
     );
   });
 
@@ -155,10 +167,12 @@ describe("followHostLanguage", () => {
     const services = offering((tag) =>
       Promise.resolve(new FakeMessageCatalogue({ language: tag })),
     );
-    services.fakes.preferences.set({ languages: ["af-ZA"] });
+    services.fakes.preferences.set({ languages: ["en-XA"] });
     follow(services);
 
-    await vi.waitFor(() => expect(document.documentElement.lang).toBe("af"));
+    await vi.waitFor(() =>
+      expect(document.documentElement.lang).toBe(PSEUDO_TAG),
+    );
   });
 
   it("stops following when told to", async () => {

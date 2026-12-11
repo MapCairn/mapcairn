@@ -6,7 +6,7 @@ import {
   resolveText,
 } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
-import { AF_CATALOGUE } from "../testing/afCatalogue";
+import { PSEUDO_CATALOGUE } from "../testing/pseudoLocale";
 import { ROUTING_CREDITS } from "./routingCredits";
 
 const FIX_THE_MAP = "https://www.openstreetmap.org/fixthemap";
@@ -28,9 +28,9 @@ describe("ROUTING_CREDITS", () => {
     expect(ROUTING_CREDITS.at(-1)?.url).toBe(FIX_THE_MAP);
   });
 
-  it("takes the Fix the map text from the catalogue in both languages", () => {
+  it("takes the Fix the map text from the catalogue, so another language can change it", () => {
     expect(EN_GB_CATALOGUE["host.credits.fixTheMap"]).toBe("Fix the map");
-    expect(AF_CATALOGUE["host.credits.fixTheMap"]).not.toBe(
+    expect(PSEUDO_CATALOGUE["host.credits.fixTheMap"]).not.toBe(
       EN_GB_CATALOGUE["host.credits.fixTheMap"],
     );
     expect(ROUTING_CREDITS.at(-1)?.text).toBe("host.credits.fixTheMap");

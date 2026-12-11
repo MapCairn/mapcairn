@@ -87,7 +87,7 @@ describe("buildLanguages", () => {
 
   it("refuses what is not a list of languages", () => {
     expect(problem(() => buildLanguages("af", undefined))).toBe(
-      'languages must be a list, such as [{ tag: "af", label: "Afrikaans", messages: {} }].',
+      'languages must be a list, such as [{ tag: "fr", label: "Français", messages: {} }].',
     );
     expect(problem(() => buildLanguages([null], undefined))).toBe(
       "languages[0] must be an object with a tag, a label and messages.",

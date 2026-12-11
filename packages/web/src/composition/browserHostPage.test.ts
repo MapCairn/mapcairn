@@ -13,10 +13,16 @@ describe("browserHostPage", () => {
     expect(browserHostPage().document).toBe(document);
   });
 
-  it("reads the language the device stored, one the host offers", () => {
+  it("reads English for a language the device stored and the host does not offer", () => {
     localStorage.setItem("mapcairn:language", JSON.stringify("af"));
 
-    expect(browserHostPage().resolveLanguage()).toBe("af");
+    expect(browserHostPage().resolveLanguage()).toBe("en-GB");
+  });
+
+  it("reads the language the device stored, one the host offers", () => {
+    localStorage.setItem("mapcairn:language", JSON.stringify("en-GB"));
+
+    expect(browserHostPage().resolveLanguage()).toBe("en-GB");
   });
 
   it("reloads through the session history", () => {

@@ -2,7 +2,12 @@
 // Copyright MapCairn contributors
 import { expect, test } from "./fixtures";
 import { MapPage } from "./pages/MapPage";
-import { catalogueText } from "./support/language";
+import {
+  catalogueText,
+  offerSampleLanguages,
+  SAMPLE_LANGUAGES,
+  type SampleLanguage,
+} from "./support/language";
 import {
   collapseCredits,
   setTextSize,
@@ -12,12 +17,18 @@ import {
 /*
  * A native select cannot wrap the value it shows, so the Automatic choice (the
  * language it resolves to, then a short word) has to fit the select's own width
- * at 200 percent text, on a phone and on a desktop, in both languages and both
- * themes. A name too long for the room still ends in an ellipsis rather than
+ * at 200 percent text, on a phone and on a desktop, in both themes. A name too long for the room still ends in an ellipsis rather than
  * being cut, and the select's value is the option's full text.
  */
 
 test.use({ reducedMotion: "reduce", fastCredits: true });
+
+// The site offers English only, so the select shows when the test seam offers a sample language.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(offerSampleLanguages, [
+    SAMPLE_LANGUAGES["en-XA"] as SampleLanguage,
+  ]);
+});
 
 const VIEWPORTS = [
   { width: 390, height: 844 },
@@ -26,7 +37,6 @@ const VIEWPORTS = [
 
 const LANGUAGES = [
   { name: "English", locale: "en-GB", shown: "English" },
-  { name: "Afrikaans", locale: "af", shown: "Afrikaans" },
 ] as const;
 
 for (const language of LANGUAGES) {

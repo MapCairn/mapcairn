@@ -4,7 +4,7 @@
  * Copies the files of `@mapcairn/sdk/browser` that a page serves into
  * `MapCairnBlazor/wwwroot/mapcairn`, where ASP.NET Core serves and
  * fingerprints them: `browser.css`, `browser.js`, every `browser-*.js` beside
- * it and every language pack (`languages-*.js`). Run it before `dotnet build`
+ * it. Run it before `dotnet build`
  * or `dotnet publish`, because the build lists the static files it finds.
  *
  *   node copyFiles.mjs
@@ -25,9 +25,7 @@ const to = path.join(
 rmSync(to, { recursive: true, force: true });
 mkdirSync(to, { recursive: true });
 for (const file of readdirSync(from)) {
-  if (
-    /^browser(?:-[\w-]+)?\.js$|^browser\.css$|^languages-[\w-]+\.js$/.test(file)
-  ) {
+  if (/^browser(?:-[\w-]+)?\.js$|^browser\.css$/.test(file)) {
     cpSync(path.join(from, file), path.join(to, file));
   }
 }

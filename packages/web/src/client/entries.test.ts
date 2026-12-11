@@ -2,11 +2,11 @@
 // Copyright MapCairn contributors
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-/** A page with Afrikaans content in a template, as the server writes it. */
+/** A page with a second language in a template, as the server writes it for a host that offers one. */
 function writePage(): void {
   document.documentElement.lang = "en-GB";
   document.title = "Privacy policy";
-  document.body.innerHTML = `<main>English<template data-language="af" data-title="Privaatheidsbeleid">Afrikaans</template></main>`;
+  document.body.innerHTML = `<main>English<template data-language="af" data-title="Second">Second language</template></main>`;
 }
 
 beforeEach(() => {
@@ -21,14 +21,14 @@ afterEach(() => {
 });
 
 describe.each(["./privacy", "./error"])("the %s entry", (entry) => {
-  it("shows the page in the language the device wants when it loads", async () => {
+  it("leaves the English page as written when the device stored a language the host does not offer", async () => {
     localStorage.setItem("mapcairn:language", JSON.stringify("af"));
 
     await import(/* @vite-ignore */ entry);
 
-    expect(document.documentElement.lang).toBe("af");
-    expect(document.title).toBe("Privaatheidsbeleid");
-    expect(document.querySelector("main")?.textContent).toBe("Afrikaans");
+    expect(document.documentElement.lang).toBe("en-GB");
+    expect(document.title).toBe("Privacy policy");
+    expect(document.querySelector("main")?.textContent).toContain("English");
   });
 
   it("leaves the English page as written for an English device", async () => {

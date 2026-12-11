@@ -5,7 +5,6 @@ import {
   EN_GB_CATALOGUE,
   type MessageCatalogue,
 } from "@mapcairn/core";
-import { AFRIKAANS } from "@mapcairn/core/languages/af";
 import { describe, expect, it } from "vitest";
 import { areaOptions } from "./tools/Directions/directionsContent";
 import { drawToolbarContent } from "./tools/DrawToolbar/drawToolbarContent";
@@ -19,17 +18,14 @@ function nameHoldsLabel(name: string, label: string): boolean {
   ).test(name);
 }
 
-const LANGUAGES: readonly [string, MessageCatalogue][] = [
-  ["en-GB", createMessageCatalogue("en-GB", EN_GB_CATALOGUE, EN_GB_CATALOGUE)],
-  [
-    "af",
-    createMessageCatalogue("af", AFRIKAANS.messages, EN_GB_CATALOGUE, {
-      fallbackLanguage: "en-GB",
-    }),
-  ],
-];
+const MESSAGES: MessageCatalogue = createMessageCatalogue(
+  "en-GB",
+  EN_GB_CATALOGUE,
+  EN_GB_CATALOGUE,
+);
 
-describe.each(LANGUAGES)("label in name (%s)", (_tag, messages) => {
+describe("label in name", () => {
+  const messages = MESSAGES;
   it("names each draw button with the words it shows", () => {
     const content = drawToolbarContent(messages, "Drawing");
     const pairs: readonly (readonly [string, string])[] = [
