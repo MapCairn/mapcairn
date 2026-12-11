@@ -1,16 +1,23 @@
 # Roadmap
 
-_Last reviewed: 2026-12-09. Reviewed every year, and sooner when a decision below changes._
+_Last reviewed: 2026-12-11. Reviewed every year, and sooner when a decision below changes._
 
 This is what MapCairn intends to do over the next twelve months, and what it will not do. Everything under "Intentions" is a plan or an idea, not a promise and not a delivery date. Nothing in it is built unless a status says so. The project has one volunteer maintainer (see [`GOVERNANCE.md`](.github/GOVERNANCE.md)), so the order can change and some items may not happen. The [open issues](https://github.com/MapCairn/mapcairn/issues) are the detailed plan and hold the current state of each item, and [`docs/plans/`](docs/plans/README.md) holds the written plans for large changes.
 
 ## Direction
 
-MapCairn aims to give a team everything it needs to build an industry-grade GIS application or platform. That means capabilities comparable to the established commercial mapping and GIS development kits, delivered as an open-source SDK that is accessible by default, private by design, and built from parts that can each be adopted on their own. The reference site shows the parts working together; it stays small and public, and it does not adopt a capability just because the SDK offers it.
+MapCairn is the open map front end for any GIS server, with an open contract in the middle. The product is the client SDK: an accessible, themeable, tested map element that works in any framework, Blazor included, and is built from parts that can each be adopted on their own.
+
+- **The contract.** The contract between the map and a server is built on OGC API (Features, Tiles, and Maps or Processes where they fit) with small optional extensions, so an existing server often works with little or no change. It is written down and its names are reserved before 1.0.0. A conformance suite and sample server recipes follow as 1.x additions. None of it is built yet.
+- **Server code.** Server code in this repository is recipes and a reference sample that prove the contract. It is not a supported server product.
+- **Where the work happens.** The map is drawn in the browser. The server prepares the data (filters, vector or raster tiles, routes, images and saved edits), so heavy work belongs on the server and the client receives only what it needs.
+- **The reference site.** The reference site is one client-side implementation of the SDK, kept client-side by choice: no accounts, no tracking and no proxying. Its [non-goals](#non-goals) describe that site only, not what the SDK offers a host. It stays small and public, and it does not adopt a capability just because the SDK offers it.
+- **Delivery.** The SDK is delivered on npm only. A .NET team uses the npm packages, and the contract's OpenAPI description, JSON Schemas and source recipes as they are written.
 
 Everything on this roadmap works towards the 1.0.0 release of the SDK packages, and work that 1.0.0 does not need is ranked after it. The packages are on npm at `0.x`, where a minor release may break the public API ([what counts as the public API](https://docs.mapcairn.com/guides/public-api/)). After 1.0.0 a breaking change needs a new major version. 1.0.0 needs:
 
 - **A stable public API.** The ways of using the SDK without its interface or without a build step, the selection port and the theming hook are settled, each export is stabilised or tagged `@beta` on purpose ([#1444](https://github.com/MapCairn/mapcairn/issues/1444)), the rules for changing the API in 1.x are written down, and every member of the API catalogue has a description.
+- **The server contract written down.** The contract's requests, responses and reserved names are documented, so that 1.x can add a conformance suite and sample server recipes without a breaking change.
 - **Documentation.** A generated API reference, a getting-started page for each way to use the SDK, and a review of every README as an adopter would read it.
 - **Accessibility.** Announcements confirmed with a screen reader, the custom element checked with the main front-end frameworks, and the mobile navigation menu fixed.
 - **Privacy and terms.** The credit wording on the reference site matches each provider's terms, and the privacy position in [`PRIVACY.md`](PRIVACY.md) does not change.
@@ -46,6 +53,7 @@ These wait until after 1.0.0 and are ranked in the order they are meant to be do
 - **Site, [Output and printing](https://github.com/MapCairn/mapcairn/milestone/11).** Visitors can export the map as an image and print it.
 - **SDK, [Host-side services](https://github.com/MapCairn/mapcairn/milestone/12).** A host can add its own search, nearby queries, short links, agent tools and analytics.
 - **Site, [Terrain and view](https://github.com/MapCairn/mapcairn/milestone/13).** The map can show terrain and carry its tilt in the shared link.
+- **SDK, [Server contract](https://github.com/MapCairn/mapcairn/milestone/17).** A host with its own server can feed the map from its data through an open contract built on OGC API, checked by a conformance suite, with a sample server and recipes.
 
 ## Intentions
 
@@ -67,7 +75,7 @@ Still wanted and not yet possible: a second trusted person with access, so the p
 
 ## Non-goals
 
-The project does not intend to do these, and a pull request that does one will be declined. They describe the reference site and its Worker. An SDK item above may let a host do something the reference site will not, and the reference site does not adopt it without a decision from the maintainer, made in the open.
+These are non-goals of the reference site and its Worker only. They do not limit what the SDK offers a host, and a host that builds on the SDK is not bound by them. The project does not intend the reference site to do any of the following, and a pull request that makes it do one will be declined. An SDK item above may let a host do something the reference site will not, and the reference site does not adopt it without a decision from the maintainer, made in the open.
 
 - **Accounts.** There is no sign-in, no profile and no stored user data on a server.
 - **Tracking.** There is no tracking beyond cookieless page-view counts. No advertising, no fingerprinting and no cross-site identifiers, and no counting of feature use on the reference site ([#41](https://github.com/MapCairn/mapcairn/issues/41), closed as not planned). SDK hosts can plug in their own analytics through the optional sink in [#75](https://github.com/MapCairn/mapcairn/issues/75).
