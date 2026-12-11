@@ -47,7 +47,7 @@ describe("the texts the host gives the map element", () => {
 
 describe("the tools the host gives the map element", () => {
   it("are named as the map now names them, so the host's own map gives no warning", () => {
-    expect(MAP_TOOLS.split(" ")).toEqual([
+    expect(MAP_TOOLS).toEqual([
       "search",
       "layers",
       "directions",

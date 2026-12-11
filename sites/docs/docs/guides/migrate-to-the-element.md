@@ -364,11 +364,21 @@ import { ChromeSkeleton, chromeSkeletonCopy } from "@mapcairn/map";
 </div>;
 ```
 
-After, in `0.3.0`:
+After, with the `tools` list the element takes (the `0.2.0` component always drew search, Layers, Settings and Locate me, so name them, and the two buttons its props turned on):
 
 ```tsx check
-import type { MessageCatalogue } from "@mapcairn/sdk";
+import type { MapTool, MessageCatalogue } from "@mapcairn/sdk";
 import { chromeSkeletonCopy, chromeSkeletonHtml } from "@mapcairn/sdk";
+
+/** The same list the page gives the element's `tools` attribute. */
+const TOOLS: readonly MapTool[] = [
+  "search",
+  "layers",
+  "directions",
+  "draw",
+  "locate",
+  "settings",
+];
 
 export function Skeleton({ messages }: { readonly messages: MessageCatalogue }) {
   return (
@@ -377,8 +387,7 @@ export function Skeleton({ messages }: { readonly messages: MessageCatalogue }) 
       dangerouslySetInnerHTML={{
         __html: chromeSkeletonHtml({
           copy: chromeSkeletonCopy(messages),
-          directions: true,
-          draw: true,
+          tools: TOOLS,
         }),
       }}
     />

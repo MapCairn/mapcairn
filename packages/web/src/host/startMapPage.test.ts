@@ -160,7 +160,7 @@ describe("the playground's script", () => {
     expect(element.services).toBe(services);
     expect(element.getAttribute("region-id")).toBe(MAP_REGION_ID);
     expect(element.hasAttribute("main-landmark")).toBe(true);
-    expect(element.getAttribute("tools")).toBe(MAP_TOOLS);
+    expect(element.getAttribute("tools")).toBe(MAP_TOOLS.join(" "));
     expect(element.getAttribute("latitude")).toBe(String(START_VIEW.latitude));
     expect(element.getAttribute("longitude")).toBe(
       String(START_VIEW.longitude),
