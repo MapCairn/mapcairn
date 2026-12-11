@@ -249,7 +249,7 @@ export class MapPage {
       exact: true,
     });
     this.basemapPicker = page.getByRole("radiogroup", {
-      name: m["panels.basemap.groupLabel"],
+      name: m["panels.basemap.title"],
     });
     this.mapStyleToggle = page.getByTestId("map-style-toggle");
     this.mapShape = page.getByRole("radiogroup", {

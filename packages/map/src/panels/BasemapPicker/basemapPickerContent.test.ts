@@ -26,7 +26,7 @@ describe("basemapPickerContent", () => {
   it("looks the group name and the unavailable note up by their own keys and the retry label up by the shared one", () => {
     const words = new FakeMessageCatalogue({
       overrides: {
-        "panels.basemap.groupLabel": "group-word",
+        "panels.basemap.title": "group-word",
         "panels.basemap.unavailable": "unavailable-word",
         "app.tryAgain": "again-word",
       },
@@ -51,7 +51,7 @@ describe("basemapPickerContent", () => {
 
     expect(asked.calls.map((call) => call.key).sort()).toEqual([
       "app.tryAgain",
-      "panels.basemap.groupLabel",
+      "panels.basemap.title",
       "panels.basemap.unavailable",
       "panels.mapStyle.title",
       "settings.mapShape.flat",

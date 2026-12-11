@@ -39,7 +39,7 @@ export const ARABIC_SAMPLE: Readonly<Partial<CatalogueText>> = {
   "layers.title": "الطبقات",
   "layers.turnOff.all": "إيقاف كل الطبقات",
   "layers.turnOff.undo": "تراجع",
-  "panels.basemap.groupLabel": "الخريطة الأساسية",
+  "panels.basemap.title": "الخريطة الأساسية",
   "panels.pin.drop": "ضع دبوسًا في وسط الخريطة",
   "tools.addPointAtCentre": "أضف نقطة في وسط الخريطة",
   "tools.directions.addAtCentre": "أضف محطة في وسط الخريطة",
