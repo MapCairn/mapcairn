@@ -8,6 +8,7 @@ hide_table_of_contents: true
 ---
 
 Hello. I'm a software developer in Pretoria, South Africa, and I write most of MapCairn. I make open-source tools, mostly for maps, because I think software should belong to the people who use it.
+
 This blog is for release notes, the reasons behind decisions and how-tos. I'll say "we" for the project and "I" when it's me. First, the short version of what we are building.
 
 <!-- truncate -->

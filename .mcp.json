@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "mapcairn-docs": {
+      "type": "http",
+      "url": "https://docs.mapcairn.org/mcp"
+    }
+  }
+}
