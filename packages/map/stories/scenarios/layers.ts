@@ -111,6 +111,9 @@ function refreshing(refresh: CatalogueRefresh): Scenario {
 export const CATALOGUE_STATES = {
   failures: {
     network: catalogueFailing("network"),
+    unauthorised: catalogueFailing("unauthorised"),
+    "rate-limited": catalogueFailing("rate-limited"),
+    server: catalogueFailing("server"),
     invalid: catalogueFailing("invalid"),
   } satisfies Record<CatalogueFailure, Scenario>,
   refreshes: {
