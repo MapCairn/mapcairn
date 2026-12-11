@@ -5,7 +5,7 @@ description: "Prepare a release of the five MapCairn SDK packages (core, theme, 
 
 # Release the SDK packages
 
-`docs/plans/0014-sdk-release.md` is the design and `docs/guides/releasing.md` is the guide (the scripts, the notes style guide, the maintainer's steps, rollback). Where they differ from this file, the plan and `AGENTS.md` win. You prepare the release and stop at the step the request does not name. A request that names a step (open the Release pull request, merge it, tag, release, "follow it through", approve or reject the deployment of the `npm` environment for that run) authorises that step and the chain after it: do not ask again between steps, and report once at the end. The workflow publishes the packages directly, through trusted publishing; there is no approval on npm.
+`docs/guides/releasing.md` is the guide (the ground rules, the scripts, the notes style guide, the workflow, the maintainer's steps, rollback). Where it differs from this file, the guide and `AGENTS.md` win. You prepare the release and stop at the step the request does not name. A request that names a step (open the Release pull request, merge it, tag, release, "follow it through", approve or reject the deployment of the `npm` environment for that run) authorises that step and the chain after it: do not ask again between steps, and report once at the end. The workflow publishes the packages directly, through trusted publishing; there is no approval on npm.
 
 ## The limits
 

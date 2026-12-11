@@ -36,7 +36,7 @@
  * main-only deployment rule and the trusted publisher npm accepts only from
  * that workflow and environment; this check, the deny lists and the independent
  * review of every change to an executable file are layers on top (see "Keeping
- * agents from publishing" in plan 0014).
+ * agents from publishing" in docs/guides/working-with-agents.md).
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -111,8 +111,8 @@ export const DEPLOYMENT_APPROVAL_TEXTS = [
 
 /**
  * The only command the `npm` and `rehearse` jobs of `release.yml` may run. The workflow
- * publishes directly through trusted publishing (plan 0014, "Staged or direct
- * publishing"), so `stage` is forbidden there like everywhere else.
+ * publishes directly through trusted publishing (docs/guides/releasing.md,
+ * "Publishing directly"), so `stage` is forbidden there like everywhere else.
  */
 export const NPM_JOB_COMMANDS = new Set(["publish"]);
 
@@ -1370,7 +1370,7 @@ function readIfPresent(file) {
 export function describeFindings(findings) {
   return findings.map(
     ({ file, line, command }) =>
-      `${file}:${line}: runs or builds "${command}", which agents never run and no committed file may run (see "Keeping agents from publishing" in docs/plans/0014-sdk-release.md)`,
+      `${file}:${line}: runs or builds "${command}", which agents never run and no committed file may run (see "Keeping agents from publishing" in docs/guides/working-with-agents.md)`,
   );
 }
 

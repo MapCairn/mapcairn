@@ -21,7 +21,7 @@ concurrency:
 jobs:
   # Packs the SDK packages and proves the tarballs hold only what they
   # should and work in an app outside this repository (`pnpm run pack:check` and
-  # `pnpm run consumer:check`, plan 0014 step 6). It is a required check on `main`
+  # `pnpm run consumer:check`). It is a required check on `main`
   # (ruleset `main-pull-requests`), though it installs from the registry.
   # The release workflow's `check` job has no Playwright and so never draws the
   # real map; running this check with Chromium is a go/no-go item of the

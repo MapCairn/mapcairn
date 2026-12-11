@@ -611,7 +611,7 @@ describe("scanSources", () => {
     expect(isExecutable("packages/web/package.json")).toBe(true);
     expect(isExecutable("packages/web/src/app/App.tsx")).toBe(true);
     expect(isExecutable("packages/web/public/robots.txt")).toBe(false);
-    expect(isExecutable("docs/plans/0014-sdk-release.md")).toBe(false);
+    expect(isExecutable("docs/guides/releasing.md")).toBe(false);
   });
 
   it("describes a finding with its place and the command", () => {
