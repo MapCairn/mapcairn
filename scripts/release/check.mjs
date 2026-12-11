@@ -486,7 +486,7 @@ function reviewerWarning({ facts, registry, warnings }) {
 function credentialLines({ facts, warnings }) {
   /** @type {string[]} */
   const before = [];
-  const advice = `A session is a separate path around the GitHub gate: a hand upload never meets the npm environment's reviewer. Only the per-package two-factor setting on the registry (with tokens disallowed) and the agents' deny lists hold it back (plan 0014, "Keeping agents from publishing"). Sign out after a hand upload (${GUIDE}).`;
+  const advice = `A session is a separate path around the GitHub gate: a hand upload never meets the npm environment's reviewer. Only the per-package two-factor setting on the registry (with tokens disallowed) and the agents' deny lists hold it back ("Keeping agents from publishing" in the agents guide). Sign out after a hand upload (${GUIDE}).`;
   if (facts.signedIn) {
     const text = `npm is signed in on this machine. ${advice}`;
     warnings.push(text);

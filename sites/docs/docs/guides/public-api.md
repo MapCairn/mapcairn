@@ -149,7 +149,7 @@ Only the marker on the removal is enforced. The step "Check that a breaking API 
 - An added or removed member of an exported union, or an added member of an enum. The script reads union members from the report text, names what a union lost, and compares a changed declaration without its layout, so re-wrapping one is not a change. An added member of `MessageKey`, of a layer definition union or of an open union is reported but not counted, because adding a message key, a layer definition kind or a member of an open union is not breaking (see "How the API grows within 1.x").
 - A removed or edited entry in `packages/core/src/urlHash/sharedLinks.test.ts` (links that must keep reading) or `packages/core/src/layers/legacyDefinitions/` (definitions that must keep validating). Adding an entry is not breaking.
 
-The plan names removed and renamed message keys, but a person still writes them into the release notes and lists the new keys so a host can translate them. One kind of change no check sees needs a person: a stored format changed. While the version is `0.x`, a likely breaking change gives a minor bump; from `1.0.0` it gives a major one (the rules are in plan 0014).
+`release:plan` names removed and renamed message keys, but a person still writes them into the release notes and lists the new keys so a host can translate them. One kind of change no check sees needs a person: a stored format changed. While the version is `0.x`, a likely breaking change gives a minor bump; from `1.0.0` it gives a major one (the rules are in the [release guide](https://github.com/MapCairn/mapcairn/blob/main/docs/guides/releasing.md)).
 
 ## How the API grows within 1.x
 
