@@ -25,6 +25,7 @@ import {
   toolBarContent,
 } from "../chrome";
 import type { FocusTargets } from "../chrome/focusTargets";
+import { commandsInBar, hasBarTools } from "../chrome/ToolBar/barLayout";
 import type { SheetGroup } from "../controller/surfaces";
 import type { MapController, MapControllerState } from "../controller/types";
 import type { MapContextValue } from "../host";
@@ -397,14 +398,6 @@ export function viewSlots(inputs: ChromeSlotInputs): ViewSlots {
   };
 }
 
-/** The tools whose buttons the bar draws besides Commands. */
-const BAR_TOOLS = ["layers", "directions", "draw", "settings"] as const;
-
-/** Whether the map names a tool the bar draws a button for, apart from Commands. */
-function hasBarTools(tools: ReadonlySet<MapTool>): boolean {
-  return BAR_TOOLS.some((tool) => tools.has(tool));
-}
-
 /**
  * The Commands button's shortcut and opener. The search pill draws the button
  * when the map has search. The bar draws it too, for a chrome too narrow for
@@ -450,11 +443,9 @@ function barOf(inputs: ChromeSlotInputs): ToolBarProps | undefined {
         onToggle: controller.toggleSettings,
       }
     : undefined;
-  const inPill = tools.has("search");
-  const commands =
-    tools.has("commands") && (!inPill || hasBarTools(tools))
-      ? { ...commandsOf(inputs), inPill }
-      : undefined;
+  const commands = commandsInBar(tools)
+    ? { ...commandsOf(inputs), inPill: tools.has("search") }
+    : undefined;
   if (!layers && !directions && !draw && !settings && !commands) {
     return undefined;
   }

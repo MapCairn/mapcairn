@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { MessageCatalogue } from "@mapcairn/core";
+import type { MapTool } from "../../element/tools";
 import {
   COMMAND_ICON,
   GEAR_ICON,
@@ -21,6 +22,12 @@ import { surface } from "../../ui/Surface/Surface.css";
 import * as attribution from "../Attribution/Attribution.css";
 import * as endStack from "../EndStack/EndStack.css";
 import * as styles from "../MapChrome/MapChrome.css";
+import {
+  BAR_TOOLS,
+  commandsInBar,
+  commandsInPill,
+  hasBarTools,
+} from "../ToolBar/barLayout";
 import * as toolBar from "../ToolBar/ToolBar.css";
 
 /** The words of the search pill's placeholder, in the host's default language. */
@@ -112,18 +119,80 @@ export interface ChromeSkeletonOptions {
   /** The words of every control, from {@link chromeSkeletonCopy}. */
   readonly copy: ChromeSkeletonCopy;
   /**
-   * Draws the Directions button, which the live chrome shows when the host
-   * offers directions, so the controls are in their final places on first paint.
+   * The tools the live map will have, as the list a host gives the element
+   * (`MapCairnOptions.tools`): give the same list, and the skeleton draws
+   * the search pill for `"search"`, the bar's buttons for `"layers"`,
+   * `"directions"`, `"draw"` and `"settings"` in the bar's own order whatever
+   * the order of the list, Locate me for `"locate"` and the Commands button
+   * for `"commands"`, each where the live chrome draws it, so the controls do
+   * not move when the map mounts. Zoom, the credits and the scale are always
+   * drawn. It draws no tool when left out, as the element does. The skeleton
+   * cannot know which providers the host will supply: give the list the
+   * element is given, and a tool the element drops for a missing provider is
+   * drawn here too.
+   */
+  readonly tools?: readonly MapTool[];
+  /**
+   * Draws the Directions button.
+   *
+   * @deprecated Name `"directions"` in {@link ChromeSkeletonOptions.tools}.
+   *   Ignored when `tools` is given. Read only for a skeleton made with one of
+   *   the three deprecated options and no `tools`, which draws what it drew
+   *   before the list: the search pill, Layers, Settings and Locate me, and
+   *   each of the three that is true.
    */
   readonly directions?: boolean;
-  /** Draws the Draw button, so the skeleton matches a host whose live chrome offers drawing. */
+  /**
+   * Draws the Draw button.
+   *
+   * @deprecated Name `"draw"` in {@link ChromeSkeletonOptions.tools}. See
+   *   {@link ChromeSkeletonOptions.directions}.
+   */
   readonly draw?: boolean;
   /**
    * Draws the Commands button in the search pill and, for a chrome too narrow
-   * for the pill's, in the bar, so the skeleton matches a host whose live
-   * chrome names the `"commands"` tool.
+   * for the pill's, in the bar.
+   *
+   * @deprecated Name `"commands"` in {@link ChromeSkeletonOptions.tools}. See
+   *   {@link ChromeSkeletonOptions.directions}.
    */
   readonly commands?: boolean;
+}
+
+/** What a skeleton drew whatever its options, before it took a list of tools. */
+const LEGACY_TOOLS: readonly MapTool[] = [
+  "search",
+  "layers",
+  "settings",
+  "locate",
+];
+
+/**
+ * The tools to draw: the list when there is one, the tools the deprecated
+ * options named (with the ones the skeleton always drew) when one of them is
+ * set, and none otherwise, as the element has.
+ */
+function toolsOf({
+  tools,
+  directions,
+  draw,
+  commands,
+}: ChromeSkeletonOptions): ReadonlySet<MapTool> {
+  if (tools !== undefined) {
+    return new Set(tools);
+  }
+  const flags = [
+    ["directions", directions],
+    ["draw", draw],
+    ["commands", commands],
+  ] as const;
+  if (flags.every(([, flag]) => flag === undefined)) {
+    return new Set();
+  }
+  const flagged = flags.flatMap(([tool, flag]) =>
+    flag === true ? [tool] : [],
+  );
+  return new Set([...LEGACY_TOOLS, ...flagged]);
 }
 
 /** The drawing of an icon, as `icons.generated.ts` holds it. */
@@ -236,6 +305,7 @@ function buttonHtml({
 function searchPillHtml(
   { placeholder, searchLabel }: SearchPillSkeletonCopy,
   commandsLabel: string | undefined,
+  commandsFallBackToBar: boolean,
 ) {
   const input = `<input${attributesOf({
     class: searchPill.input,
@@ -257,7 +327,9 @@ function searchPillHtml(
             icon: COMMAND_ICON,
             compact: true,
             disabled: true,
-            className: searchPill.commandsLeftOutWhenNarrow,
+            className: commandsFallBackToBar
+              ? searchPill.commandsLeftOutWhenNarrow
+              : undefined,
           })) +
       buttonHtml({
         label: searchLabel,
@@ -311,31 +383,37 @@ function barButtonHtml(
   );
 }
 
-interface BarButtons {
-  readonly directions: boolean;
-  readonly draw: boolean;
-  readonly commands: boolean;
-}
+/** The icon of each tool the bar draws, and the copy field that names it. */
+const BAR_BUTTONS = {
+  layers: { icon: STACK_ICON, label: "layers" },
+  directions: { icon: PATH_ICON, label: "directions" },
+  draw: { icon: POLYGON_ICON, label: "draw" },
+  settings: { icon: GEAR_ICON, label: "settings" },
+} as const satisfies Record<
+  (typeof BAR_TOOLS)[number],
+  { icon: IconDrawing; label: keyof BarSkeletonCopy }
+>;
 
-function barHtml(
-  copy: BarSkeletonCopy,
-  { directions, draw, commands }: BarButtons,
-) {
-  const buttons = [
-    barButtonHtml(copy.layers, STACK_ICON),
-    ...(directions ? [barButtonHtml(copy.directions, PATH_ICON)] : []),
-    ...(draw ? [barButtonHtml(copy.draw, POLYGON_ICON)] : []),
-    barButtonHtml(copy.settings, GEAR_ICON),
-    ...(commands && copy.commands !== undefined
-      ? [
-          barButtonHtml(
-            copy.commands,
-            COMMAND_ICON,
-            toolBar.commandsLeftOutWhenWide,
-          ),
-        ]
-      : []),
-  ];
+/** The bar for the tools, or an empty string when it draws no button, as the live chrome draws no bar. */
+function barHtml(copy: BarSkeletonCopy, tools: ReadonlySet<MapTool>): string {
+  const buttons = BAR_TOOLS.filter((tool) => tools.has(tool)).map((tool) =>
+    barButtonHtml(
+      copy[BAR_BUTTONS[tool].label] as string,
+      BAR_BUTTONS[tool].icon,
+    ),
+  );
+  if (commandsInBar(tools) && copy.commands !== undefined) {
+    buttons.push(
+      barButtonHtml(
+        copy.commands,
+        COMMAND_ICON,
+        tools.has("search") ? toolBar.commandsLeftOutWhenWide : undefined,
+      ),
+    );
+  }
+  if (buttons.length === 0) {
+    return "";
+  }
   return element(
     "div",
     {
@@ -346,8 +424,7 @@ function barHtml(
   );
 }
 
-function endStackHtml(copy: EndStackSkeletonCopy): string {
-  const controls = [buttonHtml({ label: copy.locate, icon: GPS_FIX_ICON })];
+function endStackHtml(copy: EndStackSkeletonCopy, locate: boolean): string {
   const zoom = controlGroupHtml("zoom", copy.zoomControls, [
     buttonHtml({ label: copy.zoomIn, icon: PLUS_ICON }),
     buttonHtml({ label: copy.zoomOut, icon: MINUS_ICON }),
@@ -355,8 +432,11 @@ function endStackHtml(copy: EndStackSkeletonCopy): string {
   return element(
     "div",
     { class: endStack.skeletonStack, "data-skeleton": "end-stack" },
-    controlGroupHtml("controls", copy.controls, controls) +
-      element("div", { class: endStack.skeletonZoom }, zoom),
+    (locate
+      ? controlGroupHtml("controls", copy.controls, [
+          buttonHtml({ label: copy.locate, icon: GPS_FIX_ICON }),
+        ])
+      : "") + element("div", { class: endStack.skeletonZoom }, zoom),
   );
 }
 
@@ -373,11 +453,18 @@ function creditsHtml(label: string): string {
   );
 }
 
+/** A slot of the chrome, or nothing when it holds nothing, as the live chrome draws no wrapper for an empty slot. */
+function slotHtml(name: string, className: string, content: string): string {
+  return content === ""
+    ? ""
+    : element("div", { class: className, "data-skeleton-slot": name }, content);
+}
+
 /**
  * The server-rendered stand-in for the chrome element, as a string of HTML: the
- * search pill, the map controls, the zoom group on a device with a fine
- * pointer and the credits button, each in the slot and grid the live chrome
- * uses, so the live chrome replaces it in the same boxes. A host writes the
+ * search pill, the bar, the map controls, the zoom group on a device with a
+ * fine pointer and the credits button, those of them that the `tools` list
+ * names, each in the slot and grid the live chrome uses, so the live chrome replaces it in the same boxes. A host writes the
  * string into its page over the map's background colour, as the first paint
  * before the map mounts (inside a wrapper that takes no box of its own,
  * `display: contents`, when the host sets it as HTML).
@@ -396,40 +483,36 @@ function creditsHtml(label: string): string {
  *   themes because it uses only theme tokens. Its styles are in the package's
  *   `styles.css`.
  */
-export function chromeSkeletonHtml({
-  copy,
-  directions = false,
-  draw = false,
-  commands = false,
-}: ChromeSkeletonOptions): string {
+export function chromeSkeletonHtml(options: ChromeSkeletonOptions): string {
+  const { copy } = options;
+  const tools = toolsOf(options);
+  const bar = barHtml(copy.bar, tools);
   return element(
     "div",
     {
       class: styles.skeletonRoot,
-      "data-bar": "true",
+      "data-bar": bar === "" ? "false" : "true",
       "data-testid": "chrome-skeleton",
       "aria-hidden": "true",
       inert: true,
     },
-    element(
-      "div",
-      { class: styles.topStart, "data-skeleton-slot": "top-start" },
-      searchPillHtml(copy.search, commands ? copy.bar.commands : undefined),
+    slotHtml(
+      "top-start",
+      styles.topStart,
+      tools.has("search")
+        ? searchPillHtml(
+            copy.search,
+            commandsInPill(tools) ? copy.bar.commands : undefined,
+            hasBarTools(tools),
+          )
+        : "",
     ) +
-      element(
-        "div",
-        { class: styles.skeletonBar, "data-skeleton-slot": "bar" },
-        barHtml(copy.bar, { directions, draw, commands }),
+      slotHtml("bar", styles.skeletonBar, bar) +
+      slotHtml(
+        "end-stack",
+        styles.endStack,
+        endStackHtml(copy.endStack, tools.has("locate")),
       ) +
-      element(
-        "div",
-        { class: styles.endStack, "data-skeleton-slot": "end-stack" },
-        endStackHtml(copy.endStack),
-      ) +
-      element(
-        "div",
-        { class: styles.bottomEnd, "data-skeleton-slot": "bottom-end" },
-        creditsHtml(copy.credits),
-      ),
+      slotHtml("bottom-end", styles.bottomEnd, creditsHtml(copy.credits)),
   );
 }

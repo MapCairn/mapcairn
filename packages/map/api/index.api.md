@@ -44,14 +44,18 @@ export interface ChromeSkeletonCopy {
 export function chromeSkeletonCopy(input: MessageCatalogue): ChromeSkeletonCopy;
 
 // @public
-export function chromeSkeletonHtml(input: ChromeSkeletonOptions): string;
+export function chromeSkeletonHtml(options: ChromeSkeletonOptions): string;
 
 // @public
 export interface ChromeSkeletonOptions {
+    // @deprecated
     readonly commands?: boolean;
     readonly copy: ChromeSkeletonCopy;
+    // @deprecated
     readonly directions?: boolean;
+    // @deprecated
     readonly draw?: boolean;
+    readonly tools?: readonly MapTool[];
 }
 
 // @public
