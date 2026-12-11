@@ -286,7 +286,6 @@ export type MessageKey =
   | "host.map.roleDescription"
   | "ui.skipToMap"
   | "ui.dismiss"
-  | "panels.basemap.title"
   | "panels.basemap.groupLabel"
   | "panels.basemap.unavailable"
   | "panels.shapes.title"
@@ -322,7 +321,6 @@ export type MessageKey =
   | "panels.export.title"
   | "panels.export.description"
   | "panels.export.save"
-  | "panels.export.error"
   | "app.reload"
   | "app.tryAgain"
   | "app.loadingMap"
@@ -413,7 +411,6 @@ export type MessageKey =
   | "tools.draw.movePoint"
   | "tools.draw.addPointLabel"
   | "tools.draw.movePointLabel"
-  | "tools.draw.shapesLabel"
   | "tools.draw.insertPointLabel"
   | "tools.draw.selectPointFirst"
   | "tools.draw.atFewestPoints"
@@ -448,7 +445,6 @@ export type MessageKey =
   | "tools.pin.noAddress"
   | "tools.pin.lookUp"
   | "tools.pin.lookingUp"
-  | "tools.pin.lookupFailed"
   | "tools.pin.lookupNote"
   | "tools.pin.copy"
   | "tools.pin.clear"
@@ -476,7 +472,6 @@ export type MessageKey =
   | "tools.directions.addAtCentre"
   | "tools.directions.addPin"
   | "tools.directions.droppedPin"
-  | "tools.directions.full"
   | "tools.directions.route"
   | "tools.directions.travelMode"
   | "tools.directions.getRoute"
@@ -686,7 +681,6 @@ export type MessageKey =
   | "palette.input.label"
   | "palette.input.labelCommands"
   | "palette.runFailed"
-  | "palette.site.about"
   | "palette.site.source"
   | "palette.site.sourceDetail"
   | "palette.group.tools"
@@ -1117,7 +1111,6 @@ interface MessageParamOverrides {
   readonly "tools.directions.moveUp": { readonly letter: string };
   readonly "tools.directions.moveDown": { readonly letter: string };
   readonly "tools.directions.remove": { readonly letter: string };
-  readonly "tools.directions.full": { readonly max: number };
   readonly "tools.directions.addPlace": { readonly place: string };
   readonly "tools.directions.showArea": { readonly time: string };
   readonly "tools.directions.reachesArea": { readonly area: string };

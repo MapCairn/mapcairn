@@ -92,7 +92,7 @@ test.describe("the Commands button", () => {
       options.filter({ hasText: mapPage.messages["settings.privacy.link"] }),
     ).toHaveCount(1);
     await expect(
-      options.filter({ hasText: mapPage.messages["palette.site.about"] }),
+      options.filter({ hasText: mapPage.messages["host.credits.about"] }),
     ).toHaveCount(1);
     const source = options.filter({
       hasText: mapPage.messages["palette.site.source"],

@@ -363,7 +363,6 @@ export const AFRIKAANS: LanguagePack = {
     "host.map.roleDescription": "kaart",
     "ui.skipToMap": "Spring na die kaart",
     "ui.dismiss": "Maak toe",
-    "panels.basemap.title": "Basiskaart",
     "panels.basemap.groupLabel": "Basiskaart",
     "panels.basemap.unavailable": "Nou nie beskikbaar nie",
     "panels.shapes.title": "Vorms",
@@ -405,8 +404,6 @@ export const AFRIKAANS: LanguagePack = {
     "panels.export.description":
       "'n PNG met lae en erkennings, in jou blaaier gemaak. Niks word gestuur nie.",
     "panels.export.save": "Stoor prent",
-    "panels.export.error":
-      "Die kaartprent kon nie gestoor word nie. Probeer weer.",
     "app.reload": "Herlaai",
     "app.tryAgain": "Probeer weer",
     "app.loadingMap": "Die kaart word gelaai",
@@ -505,7 +502,6 @@ export const AFRIKAANS: LanguagePack = {
     "tools.draw.movePoint": "Skuif punt na die kaartmiddel",
     "tools.draw.addPointLabel": "Plaas punt",
     "tools.draw.movePointLabel": "Skuif punt",
-    "tools.draw.shapesLabel": "Vorms",
     "tools.draw.insertPointLabel": "Plaas ná",
     "tools.draw.selectPointFirst": "Kies eers 'n punt",
     "tools.draw.atFewestPoints": "'n Lyn hou twee punte, 'n oppervlakte drie",
@@ -552,8 +548,6 @@ export const AFRIKAANS: LanguagePack = {
     "tools.pin.noAddress": "Geen adres hier gevind nie.",
     "tools.pin.lookUp": "Soek adres op",
     "tools.pin.lookingUp": "Adres word opgesoek",
-    "tools.pin.lookupFailed":
-      "Kon nie die adres opsoek nie. Kyk na jou verbinding en probeer weer.",
     "tools.pin.lookupNote":
       "Stuur die speld se posisie, tot op sowat 11 m, na die adresdiens.",
     "tools.pin.copy": "Kopieer koördinate",
@@ -583,8 +577,6 @@ export const AFRIKAANS: LanguagePack = {
     "tools.directions.addAtCentre": "Plaas stop in die kaartmiddel",
     "tools.directions.addPin": "Voeg geplaasde speld by",
     "tools.directions.droppedPin": "Geplaasde speld",
-    "tools.directions.full":
-      "Jy kan tot {max} stoppe byvoeg. Verwyder een om nog een by te voeg.",
     "tools.directions.route": "Roete",
     "tools.directions.travelMode": "Reiswyse",
     "tools.directions.getRoute": "Kry roete",
@@ -728,7 +720,6 @@ export const AFRIKAANS: LanguagePack = {
     "palette.input.label": "Soek 'n plek of opdrag",
     "palette.input.labelCommands": "Soek 'n opdrag",
     "palette.runFailed": "Daardie opdrag kon nie uitgevoer word nie.",
-    "palette.site.about": "Oor MapCairn",
     "palette.site.source": "Bronkode",
     "palette.site.sourceDetail": "Maak GitHub oop",
     "palette.group.tools": "Gereedskap",

@@ -336,7 +336,6 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "host.map.roleDescription": "map",
   "ui.skipToMap": "Skip to map",
   "ui.dismiss": "Dismiss",
-  "panels.basemap.title": "Basemap",
   "panels.basemap.groupLabel": "Basemap",
   "panels.basemap.unavailable": "Not available right now",
   "panels.shapes.title": "Shapes",
@@ -377,7 +376,6 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "panels.export.description":
     "A PNG with layers and credits, made in your browser. Nothing is sent.",
   "panels.export.save": "Save image",
-  "panels.export.error": "The map image could not be saved. Try again.",
   "app.reload": "Reload",
   "app.tryAgain": "Try again",
   "app.loadingMap": "Loading the map",
@@ -474,7 +472,6 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "tools.draw.movePoint": "Move point to map centre",
   "tools.draw.addPointLabel": "Add point",
   "tools.draw.movePointLabel": "Move point",
-  "tools.draw.shapesLabel": "Shapes",
   "tools.draw.insertPointLabel": "Add after",
   "tools.draw.selectPointFirst": "Select a point first",
   "tools.draw.atFewestPoints": "A line keeps two points, an area three",
@@ -518,8 +515,6 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "tools.pin.noAddress": "No address found here.",
   "tools.pin.lookUp": "Look up address",
   "tools.pin.lookingUp": "Looking up the address",
-  "tools.pin.lookupFailed":
-    "Could not look up the address. Check your connection and try again.",
   "tools.pin.lookupNote":
     "Sends the pin's position, to about 11 m, to the address service.",
   "tools.pin.copy": "Copy coordinates",
@@ -552,8 +547,6 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "tools.directions.addAtCentre": "Add stop at map centre",
   "tools.directions.addPin": "Add dropped pin",
   "tools.directions.droppedPin": "Dropped pin",
-  "tools.directions.full":
-    "You can add up to {max} stops. Remove one to add another.",
   "tools.directions.route": "Route",
   "tools.directions.travelMode": "Travel mode",
   "tools.directions.getRoute": "Get route",
@@ -799,7 +792,6 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "palette.input.label": "Find a place or a command",
   "palette.input.labelCommands": "Find a command",
   "palette.runFailed": "That command could not run.",
-  "palette.site.about": "About MapCairn",
   "palette.site.source": "Source code",
   "palette.site.sourceDetail": "Opens GitHub",
   "palette.group.tools": "Tools",

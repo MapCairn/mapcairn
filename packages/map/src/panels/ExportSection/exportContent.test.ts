@@ -11,7 +11,7 @@ describe("exportContent", () => {
         "panels.export.title": "title-word",
         "panels.export.description": "description-word",
         "panels.export.save": "save-word",
-        "panels.export.error": "error-word",
+        "announce.imageFailed": "error-word",
       },
     });
 
@@ -32,7 +32,7 @@ describe("exportContent", () => {
       "panels.export.title",
       "panels.export.description",
       "panels.export.save",
-      "panels.export.error",
+      "announce.imageFailed",
     ]);
   });
 

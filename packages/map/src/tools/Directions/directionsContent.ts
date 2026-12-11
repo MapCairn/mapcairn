@@ -227,7 +227,7 @@ export function stopsContent(
     addPin: hasPin ? t("tools.directions.addPin", {}) : null,
     full,
     fullHint: full
-      ? t("tools.directions.full", { max: MAX_DIRECTION_STOPS })
+      ? t("announce.stopLimit", { max: MAX_DIRECTION_STOPS })
       : null,
   };
 }
