@@ -10,6 +10,10 @@ import type { MapCairnMapElementClass } from "./types";
  * `browser-element.js` needs no call, because that file registers the element
  * itself.
  *
+ * This is the bundle's definition of the element, which draws with defaults of
+ * its own. `defineMapCairnElement` of `@mapcairn/map` is the other, which needs
+ * `services`; a page uses one of the two.
+ *
  * @param name - The tag name, with a hyphen in it. `"mapcairn-map"` when left
  *   out. Another name needs `display: block` in the page's CSS: the stylesheet
  *   gives that to `mapcairn-map` only.
@@ -17,11 +21,11 @@ import type { MapCairnMapElementClass } from "./types";
  * @throws MountMapError when `name` cannot name an element.
  * @example
  * ```ts
- * defineMapElement();
+ * defineMapCairnElement();
  * document.body.append(document.createElement("mapcairn-map"));
  * ```
  */
-export function defineMapElement(
+export function defineMapCairnElement(
   name = "mapcairn-map",
 ): MapCairnMapElementClass | undefined {
   // The same class, typed with what this element takes: providers as `services`.
