@@ -38,7 +38,6 @@ A milestone leaves this list in the pull request that closes its last issue. A n
 1. **SDK, [API reference and assurance](https://github.com/MapCairn/mapcairn/milestone/8).** The SDK packages are on npm with provenance. The API reference is generated from the packages on the documentation site, with every member described. What is left towards 1.0.0 is the OpenSSF Best Practices silver badge ([#4](https://github.com/MapCairn/mapcairn/issues/4)).
 2. **Site, [Selection](https://github.com/MapCairn/mapcairn/milestone/5).** Visitors can select several features on the map and work with the selection. The public port and store a host uses are settled under 1.0.0.
 3. **SDK, [Maintenance](https://github.com/MapCairn/mapcairn/milestone/14) ([#146](https://github.com/MapCairn/mapcairn/issues/146)).** The checks 1.0.0 relies on pass: announcements are confirmed with a screen reader and every member of the public API has a description. The rest of the milestone is upkeep that is not ranked here.
-4. **SDK, [Lit interface](https://github.com/MapCairn/mapcairn/milestone/15).** The map interface is Lit web components, shipped in 0.3.0 of the SDK packages, so a team gets one public `<mapcairn-map>` element and the SDK packages do not depend on React. The open issues are follow-up work: retest findings after the interface redesign ([#1433](https://github.com/MapCairn/mapcairn/issues/1433)) and the checks and text that still assume React ([#1217](https://github.com/MapCairn/mapcairn/issues/1217)).
 
 ### Later
 
