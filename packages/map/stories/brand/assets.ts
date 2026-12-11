@@ -20,7 +20,6 @@ import stonelingNeutral from "../../../../docs/brand/exploration/mascot-1-stonel
 import stonelingPointing from "../../../../docs/brand/exploration/mascot-1-stoneling-pointing.svg?raw";
 import waymarker from "../../../../docs/brand/exploration/mascot-2-waymarker.svg?raw";
 import family from "../../../../docs/brand/exploration/mascot-3-family.svg?raw";
-import previousMark from "../../../../docs/brand/exploration/previous-mark.svg?raw";
 import lockupDark from "../../../../docs/brand/logo-lockup-dark.svg?raw";
 import lockupLight from "../../../../docs/brand/logo-lockup-light.svg?raw";
 import lockupOneColour from "../../../../docs/brand/logo-lockup-one-colour.svg?raw";
@@ -32,10 +31,7 @@ import markOneColour from "../../../../docs/brand/logo-mark-one-colour.svg?raw";
 import markReversed from "../../../../docs/brand/logo-mark-reversed.svg?raw";
 import markSmall from "../../../../docs/brand/logo-mark-small.svg?raw";
 
-/** The mark the project used before the exploration, kept as history. */
-export const PREVIOUS_MARK: string = previousMark;
-
-/** The production files in `docs/brand`: the decided mark and its lockups. */
+/** The production files in `docs/brand`: the mark and its lockups. */
 export const LOGO_ART = {
   /** The mark, four stones, for 64 pixels and above. */
   mark,

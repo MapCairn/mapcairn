@@ -4,6 +4,7 @@
 import * as styles from "../app/Brand.css";
 import {
   MARK_HALO_WIDTH,
+  MARK_SHIFT_Y,
   MARK_STONE_WIDTH,
   MARK_VIEW_BOX,
   STONES,
@@ -25,9 +26,9 @@ export interface BrandMarkProps {
 }
 
 /**
- * The MapCairn cairn: four uneven stones in a calm taper, each resting on the
- * one below, decorative and hidden from assistive technology. The product
- * page, the playground's brand template and the not-found page draw it.
+ * The MapCairn cairn: four uneven stones, each resting on the one below,
+ * decorative and hidden from assistive technology. The product page, the
+ * playground's brand template and the not-found page draw it.
  */
 export function BrandMark({
   class: sizeClass = styles.mark,
@@ -43,9 +44,9 @@ export function BrandMark({
       focusable="false"
       data-testid={testId}
     >
-      <g stroke-linejoin="round">
-        {STONES.map(({ points }) => (
-          <g key={points}>
+      <g transform={`translate(0 ${MARK_SHIFT_Y})`} stroke-linejoin="round">
+        {STONES.map(({ points, offset }) => (
+          <g key={points} transform={offset}>
             <polygon
               class={haloClass}
               stroke-width={MARK_HALO_WIDTH}

@@ -6,15 +6,14 @@ import { style } from "@vanilla-extract/css";
 /**
  * The brand mark. Its stones take the accent through `currentColor` and its
  * halo the map halo role, which is the panel's own surface tone, so the halo
- * draws the thin line between stones. It is as wide as the 24 px step of the
- * spacing scale, so the cairn, which is wider than it is tall, never widens
- * the header; its height follows the artwork.
+ * draws the thin line between stones. It is as tall as the 24 px step of the
+ * spacing scale; its width follows the artwork.
  */
 export const mark = style({
   display: "block",
   flexShrink: 0,
-  width: tokens.space.lg,
-  height: "auto",
+  height: tokens.space.lg,
+  width: "auto",
   color: tokens.color.accent,
 });
 

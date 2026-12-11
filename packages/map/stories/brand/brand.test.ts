@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { contrastRatio, tokenValues } from "@mapcairn/theme";
 import { describe, expect, it } from "vitest";
-import { DIRECTION_ART, LOGO_ART, MASCOT_ART, PREVIOUS_MARK } from "./assets";
+import { DIRECTION_ART, LOGO_ART, MASCOT_ART } from "./assets";
 import {
   DECIDED_HEADINGS,
   decidedPage,
@@ -19,12 +19,7 @@ import {
   SURFACES,
   surfaceColours,
 } from "./brand";
-import {
-  DECISION,
-  DECISION_ISSUE,
-  DIRECTION_NOTES,
-  MASCOT_NOTES,
-} from "./concepts";
+import { DECISION, DIRECTION_NOTES, MASCOT_NOTES } from "./concepts";
 
 /** The folder that holds the exploration artwork. */
 const ART_FOLDER = resolve(
@@ -163,21 +158,22 @@ describe("the logo directions page", () => {
     ]);
   });
 
-  it("records the decision and where it was made", () => {
+  it("records the outcome of the exploration", () => {
     expect(page.querySelector("h1 + p")?.textContent).toContain(DECISION);
-    expect(DECISION).toContain(DECISION_ISSUE);
     expect(mascotPage().querySelector("h1 + p")?.textContent).toContain(
       DECISION,
     );
   });
 
-  it("shows the previous mark first, kept as history, on every surface", () => {
+  it("shows the mark in use first, as the reference, on every surface", () => {
     const [reference] = page.querySelectorAll("section");
     const surfaces = reference?.querySelectorAll('[role="img"]') ?? [];
     expect(surfaces).toHaveLength(SURFACES.length);
-    expect(surfaces[0]?.getAttribute("aria-label")).toContain("Previous mark");
+    expect(surfaces[0]?.getAttribute("aria-label")).toContain(
+      "The mark in use",
+    );
     expect(
-      inlineSvg(PREVIOUS_MARK, 64).querySelectorAll(".stone"),
+      inlineSvg(LOGO_ART.mark, 64).querySelectorAll(".stone"),
     ).toHaveLength(4);
   });
 

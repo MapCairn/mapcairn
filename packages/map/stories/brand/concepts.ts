@@ -15,20 +15,18 @@ export interface ConceptNote {
   readonly assessment: string;
 }
 
-/** The issue where the choice was made, named on the pages. */
-export const DECISION_ISSUE = "#1552";
-
 /** The line that records the decision and where it was made. */
-export const DECISION = `Decided on issue ${DECISION_ISSUE}: Direction A became the mark, and no mascot was adopted.`;
+export const DECISION =
+  "None of the directions replaced the cairn the project uses, and no mascot was adopted.";
 
 /** The three logo directions, each a refinement of the current cairn. */
 export const DIRECTION_NOTES = {
   a: {
     name: "Direction A: hand-stacked (exploration)",
     rationale:
-      "The previous mark, redrawn: pebble-shaped stones with more sides, a thin slab that overhangs the thick stone under it and a smaller stone on top, each set a little off the axis of the one below. It is the quietest of the three and changes the least. At 16 and 32 pixels it falls back to three heavy stones.",
+      "The cairn in use, redrawn: pebble-shaped stones with more sides, a thin slab that overhangs the thick stone under it and a smaller stone on top, each set a little off the axis of the one below. It is the quietest of the three and changes the least. At 16 and 32 pixels it falls back to three heavy stones.",
     assessment:
-      "Assessment: chosen as the mark. It is closest to the previous mark and varies the stone sizes more than the original did. Its weakness was that it is the least distinctive of the three.",
+      "Assessment: kept as an exploration. It is closest to the cairn in use and varies the stone sizes more, but it is a refinement more than a change, and the cairn in use was kept.",
   },
   b: {
     name: "Direction B: on the trail (exploration)",

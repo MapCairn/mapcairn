@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 /**
- * The brand pages: the decided logo from the files in `docs/brand`, and the
- * logo directions and mascot concepts that led to it, kept as history, from
+ * The brand pages: the logo from the files in `docs/brand`, and the logo
+ * directions and mascot concepts explored for it, kept as history, from
  * `docs/brand/exploration`. Each is shown on light, dark and busy surfaces and
  * in one colour. Plain DOM, as the other stories are.
  */
 import { type ThemeName, tokenValues } from "@mapcairn/theme";
 import { make, page, section } from "../foundations/page";
-import { DIRECTION_ART, LOGO_ART, MASCOT_ART, PREVIOUS_MARK } from "./assets";
+import { DIRECTION_ART, LOGO_ART, MASCOT_ART } from "./assets";
 import * as styles from "./Brand.css";
 import {
   type ConceptNote,
@@ -224,25 +224,25 @@ function directionSection(
   );
 }
 
-/** The name of the reference section that shows the previous mark. */
-export const REFERENCE_HEADING = "Previous mark (history)";
+/** The name of the reference section that shows the mark in use. */
+export const REFERENCE_HEADING = "The mark in use (reference)";
 
-/** The previous mark on every surface at every size, for comparison. */
+/** The mark in use on every surface at every size, for comparison. */
 function referenceSection(): HTMLElement {
   return section(
     REFERENCE_HEADING,
     make(
       "p",
       undefined,
-      "The mark the project used before the exploration, drawn from the same file at each size, so the directions below can be judged against it.",
+      "The mark the project uses, drawn from the same file at each size, so the directions below can be judged against it.",
     ),
     cellList(
       ...SURFACES.map((spec) =>
         cellFor(
           spec,
-          "Previous mark",
+          "The mark in use",
           sizesCaption(MARK_SIZES),
-          ...MARK_SIZES.map((size) => inlineSvg(PREVIOUS_MARK, size)),
+          ...MARK_SIZES.map((size) => inlineSvg(LOGO_ART.mark, size)),
         ),
       ),
     ),
@@ -262,12 +262,12 @@ const STACKED_WIDTHS: readonly number[] = [200, 100];
 /** The width in pixels of a one-colour or reversed form. */
 const MONO_WIDTH = 280;
 
-/** The decided logo page: the production files at every size and on every surface. */
+/** The logo page: the production files at every size and on every surface. */
 export function decidedPage(): HTMLElement {
   const [mark, lockups, mono] = DECIDED_HEADINGS;
   return page(
     "Brand: the cairn",
-    `This page shows the MapCairn logo files at every size and on every surface. The mark is a cairn of four stones in a calm taper, with a thin stone that overhangs the one under it. At 16 and 32 pixels it uses a small cut of three heavier stones. ${DECISION} The files are in docs/brand, and the rules for using them are on the Brand page of the documentation site.`,
+    `This page shows the MapCairn logo files at every size and on every surface. The mark is a cairn of four uneven stones, each resting on the one below. At 16 and 32 pixels it uses a small cut of three heavier stones. ${DECISION} The files are in docs/brand, and the rules for using them are on the Brand page of the documentation site.`,
     section(
       mark,
       cellList(
@@ -331,7 +331,7 @@ export function decidedPage(): HTMLElement {
 export function logoPage(): HTMLElement {
   return page(
     "Brand history: logo directions",
-    `This page keeps the three logo directions explored before the mark was chosen. Each is shown from 16 to 256 pixels on light, dark and busy map-like surfaces, in one colour and beside the name. ${DECISION}`,
+    `This page keeps the three logo directions explored for the mark. Each is shown from 16 to 256 pixels on light, dark and busy map-like surfaces, in one colour and beside the name. ${DECISION}`,
     referenceSection(),
     directionSection("a", DIRECTION_NOTES.a.name),
     directionSection("b", DIRECTION_NOTES.b.name),
