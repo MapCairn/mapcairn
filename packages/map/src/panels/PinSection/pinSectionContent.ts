@@ -68,7 +68,7 @@ export function pinCardContent(
     lookUp: t("tools.pin.lookUp", {}),
     tryAgain: t("app.tryAgain", {}),
     lookingUp: t("tools.pin.lookingUp", {}),
-    lookupFailed: t("tools.pin.lookupFailed", {}),
+    lookupFailed: t("announce.addressError", {}),
     lookupNote: lookupNote ?? t("tools.pin.lookupNote", {}),
     noAddress: t("tools.pin.noAddress", {}),
     copy: t("tools.pin.copy", {}),

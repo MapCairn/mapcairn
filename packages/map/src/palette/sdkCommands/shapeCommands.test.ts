@@ -54,13 +54,13 @@ describe("shapeCommands", () => {
 
   it("reads the label as written, even when it equals a message key or holds markup", () => {
     const { commands } = setup([
-      { ...shape("1"), label: "tools.draw.shapesLabel" },
+      { ...shape("1"), label: "panels.shapes.title" },
       { ...shape("2"), label: "<b>x</b>" },
     ]);
 
     expect(
       commands().map((command) => resolveText(CATALOGUE, command.title)),
-    ).toEqual(["tools.draw.shapesLabel", "<b>x</b>"]);
+    ).toEqual(["panels.shapes.title", "<b>x</b>"]);
   });
 
   it("runs the shape that was chosen, not the first", () => {

@@ -243,7 +243,7 @@ test.describe("with the expanded sample language chosen", () => {
     await tapTwoPoints(mapPage);
     await mapPage.drawPrimary.click();
     for (const key of [
-      "tools.draw.shapesLabel",
+      "panels.shapes.title",
       "tools.draw.insertPointLabel",
       "tools.draw.removePointLabel",
     ] as const) {
