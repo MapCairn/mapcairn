@@ -17,6 +17,7 @@ import {
   SHARE_IMAGE_URL,
   SHARE_IMAGE_WIDTH,
   SITE_ORIGIN,
+  STORYBOOK_URL,
 } from "./src/siteConfig";
 
 /**
@@ -124,6 +125,7 @@ const config: Config = {
         {
           items: [
             { label: "Source code", href: REPOSITORY_URL },
+            { label: "Storybook", href: STORYBOOK_URL },
             {
               label: "Sponsor MapCairn",
               href: "https://github.com/sponsors/MapCairn",
