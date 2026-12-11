@@ -391,16 +391,13 @@ const BAR_BUTTONS = {
   settings: { icon: GEAR_ICON, label: "settings" },
 } as const satisfies Record<
   (typeof BAR_TOOLS)[number],
-  { icon: IconDrawing; label: keyof BarSkeletonCopy }
+  { icon: IconDrawing; label: Exclude<keyof BarSkeletonCopy, "commands"> }
 >;
 
 /** The bar for the tools, or an empty string when it draws no button, as the live chrome draws no bar. */
 function barHtml(copy: BarSkeletonCopy, tools: ReadonlySet<MapTool>): string {
   const buttons = BAR_TOOLS.filter((tool) => tools.has(tool)).map((tool) =>
-    barButtonHtml(
-      copy[BAR_BUTTONS[tool].label] as string,
-      BAR_BUTTONS[tool].icon,
-    ),
+    barButtonHtml(copy[BAR_BUTTONS[tool].label], BAR_BUTTONS[tool].icon),
   );
   if (commandsInBar(tools) && copy.commands !== undefined) {
     buttons.push(
