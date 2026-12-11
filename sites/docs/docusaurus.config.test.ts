@@ -87,7 +87,7 @@ describe("docusaurus.config", () => {
   });
 
   it("holds no third-party plugin, theme, script or client module of its own", () => {
-    expect(config.plugins).toHaveLength(4);
+    expect(config.plugins).toHaveLength(5);
     expect(config.themes).toBeUndefined();
     expect(config.scripts).toBeUndefined();
     expect(config.clientModules).toBeUndefined();
