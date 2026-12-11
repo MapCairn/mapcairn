@@ -28,6 +28,13 @@ export interface AssetsFetcher {
  */
 export const MAX_PAGE_CHARACTERS = PART_CEILING;
 
+/**
+ * The most distinct words of a query a search looks for; later ones are left
+ * out. Every section is checked for every word, so the cap bounds the work one
+ * search can ask for, whatever the query's length.
+ */
+export const MAX_QUERY_TERMS = 16;
+
 /** A page, as `list_pages` gives it. */
 export interface PageSummary {
   readonly title: string;
@@ -191,7 +198,7 @@ function searchSections(
   query: string,
   limit: number,
 ): SearchHit[] {
-  const terms = [...new Set(tokenize(query))];
+  const terms = [...new Set(tokenize(query))].slice(0, MAX_QUERY_TERMS);
   if (terms.length === 0) {
     return [];
   }

@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { SAMPLE_FILES } from "../workers/fakeAssets";
+import { UNAVAILABLE } from "../workers/mcpServer";
 import { buildFolderAssets, mcpSmokeFindings } from "./mcpSmoke";
 
 let build = "";
@@ -38,7 +39,7 @@ describe("mcpSmokeFindings", () => {
 
   it("reports a build with no index", async () => {
     expect(await mcpSmokeFindings(writeBuild({}), "accent")).toEqual([
-      "search_docs failed: The documentation index is not available.",
+      `search_docs failed: ${UNAVAILABLE}`,
     ]);
   });
 });

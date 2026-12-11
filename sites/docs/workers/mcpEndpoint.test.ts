@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { SITE_ORIGIN } from "../src/siteConfig";
 import { fakeAssets, SAMPLE_FILES } from "./fakeAssets";
 import { handleMcpRequest, MAX_REQUEST_BYTES } from "./mcpEndpoint";
+import { UNAVAILABLE } from "./mcpServer";
 
 const ENDPOINT = `${SITE_ORIGIN}/mcp`;
 /** The protocol revision most clients send, served by the SDK's stateless legacy path. */
@@ -288,7 +289,27 @@ describe("the tools", () => {
     const result = reply.result as unknown as ToolResult;
 
     expect(result.isError).toBe(true);
-    expect(textOf(result)).toBe("The documentation index is not available.");
+    expect(textOf(result)).toBe(UNAVAILABLE);
+  });
+
+  it("answers a fixed message, never an error's own text, when reading fails", async () => {
+    const throwing = {
+      async fetch(): Promise<Response> {
+        throw new Error("secret detail from deep inside");
+      },
+    };
+
+    const result = (
+      await replyOf(
+        await handleMcpRequest(
+          rpc("tools/call", { name: "search_docs", arguments: { query: "x" } }),
+          throwing,
+        ),
+      )
+    ).result as unknown as ToolResult;
+
+    expect(result.isError).toBe(true);
+    expect(textOf(result)).toBe(UNAVAILABLE);
   });
 });
 
@@ -320,8 +341,8 @@ describe("the HTTP gate", () => {
 
   it.each([
     "null",
-    "http://docs.mapcairn.com",
-    "https://docs.mapcairn.com.attacker.example",
+    SITE_ORIGIN.replace("https:", "http:"),
+    `${SITE_ORIGIN}.attacker.example`,
   ])("refuses the origin %s", async (origin) => {
     const response = await handleMcpRequest(
       post(JSON.stringify({ jsonrpc: "2.0", id: 1, method: "ping" }), {
@@ -413,6 +434,65 @@ describe("the HTTP gate", () => {
       jsonrpc: "2.0",
       id: 7,
       error: { code: -32601, message: "Method not found" },
+    });
+  });
+
+  it.each([
+    [
+      "a batch of calls",
+      [
+        { jsonrpc: "2.0", id: 1, method: "ping" },
+        { jsonrpc: "2.0", id: 2, method: "tools/list" },
+      ],
+    ],
+    [
+      "a batch holding a refused method",
+      [
+        { jsonrpc: "2.0", id: 1, method: "ping" },
+        { jsonrpc: "2.0", id: 2, method: "subscriptions/listen" },
+      ],
+    ],
+    ["an empty batch", []],
+  ])(
+    "refuses %s: one request for each body bounds the work a body can ask for",
+    async (_name, batch) => {
+      const assets = fakeAssets(SAMPLE_FILES);
+      const response = await handleMcpRequest(
+        post(JSON.stringify(batch)),
+        assets,
+      );
+
+      expect(response.status).toBe(400);
+      expect(await replyOf(response)).toEqual({
+        jsonrpc: "2.0",
+        id: null,
+        error: { code: -32600, message: "Batch requests are not supported" },
+      });
+      expect(assets.requested).toEqual([]);
+    },
+  );
+
+  it("answers a body that cannot be read with a JSON-RPC error and the safety headers", async () => {
+    const broken = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        controller.error(new Error("connection lost"));
+      },
+    });
+    const request = new Request(ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: broken,
+      duplex: "half",
+    } as RequestInit);
+
+    const response = await handleMcpRequest(request, fakeAssets(SAMPLE_FILES));
+
+    expect(response.status).toBe(500);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    expect(await replyOf(response)).toEqual({
+      jsonrpc: "2.0",
+      id: null,
+      error: { code: -32603, message: "Internal error" },
     });
   });
 

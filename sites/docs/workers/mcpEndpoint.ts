@@ -22,6 +22,7 @@ const ALLOWED_METHOD = "POST";
 const PARSE_ERROR = -32700;
 const INVALID_REQUEST = -32600;
 const METHOD_NOT_FOUND = -32601;
+const INTERNAL_ERROR = -32603;
 
 /**
  * Methods the endpoint refuses before the SDK sees them. A listen stream
@@ -73,13 +74,10 @@ function idOf(message: unknown): RpcId {
   return typeof id === "string" || typeof id === "number" ? id : null;
 }
 
-/** The first message of a body that calls a refused method, if any. */
-function refusedMessage(body: unknown): unknown {
-  const messages = Array.isArray(body) ? body : [body];
-  return messages.find((message) =>
-    REFUSED_METHODS.has(
-      (message as { method?: unknown } | null)?.method as string,
-    ),
+/** Whether a message calls a method the endpoint refuses. */
+function isRefused(message: unknown): boolean {
+  return REFUSED_METHODS.has(
+    (message as { method?: unknown } | null)?.method as string,
   );
 }
 
@@ -95,9 +93,11 @@ function parsed(text: string): { ok: true; value: unknown } | { ok: false } {
  * Answers a request to `/mcp`: the documentation's read-only MCP server over
  * Streamable HTTP, stateless, with each request served by a new server. It
  * checks the method, the origin and the body's size before anything is
- * parsed, refuses a listen stream, and adds {@link MCP_RESPONSE_HEADERS} to
- * every answer. It writes nothing to a log and keeps nothing between
- * requests, other than the build's index (`docsIndexFor`).
+ * parsed, takes one JSON-RPC message for each body (no batch), refuses a
+ * listen stream, answers anything that goes wrong with a JSON-RPC error that
+ * gives no detail, and adds {@link MCP_RESPONSE_HEADERS} to every answer. It
+ * writes nothing to a log and keeps nothing between requests, other than the
+ * build's index (`docsIndexFor`).
  * @param request - The request.
  * @param assets - The Worker's static assets, which hold the index.
  */
@@ -113,6 +113,18 @@ export async function handleMcpRequest(
   if (!originAllowed(request)) {
     return rpcError(403, null, INVALID_REQUEST, "Origin not allowed");
   }
+  try {
+    return await answer(request, assets);
+  } catch {
+    return rpcError(500, null, INTERNAL_ERROR, "Internal error");
+  }
+}
+
+/** Reads, checks and answers the body of a request that passed the gate. */
+async function answer(
+  request: Request,
+  assets: AssetsFetcher,
+): Promise<Response> {
   const body = await readRequestBody(request, MAX_REQUEST_BYTES);
   if (body.tooLarge) {
     return rpcError(413, null, INVALID_REQUEST, "Request body too large");
@@ -121,9 +133,21 @@ export async function handleMcpRequest(
   if (!message.ok) {
     return rpcError(400, null, PARSE_ERROR, "Parse error");
   }
-  const refused = refusedMessage(message.value);
-  if (refused !== undefined) {
-    return rpcError(200, idOf(refused), METHOD_NOT_FOUND, "Method not found");
+  if (Array.isArray(message.value)) {
+    return rpcError(
+      400,
+      null,
+      INVALID_REQUEST,
+      "Batch requests are not supported",
+    );
+  }
+  if (isRefused(message.value)) {
+    return rpcError(
+      200,
+      idOf(message.value),
+      METHOD_NOT_FOUND,
+      "Method not found",
+    );
   }
   const handler = createMcpHandler(
     () =>

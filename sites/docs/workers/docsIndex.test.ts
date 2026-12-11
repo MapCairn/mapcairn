@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
-import { docsIndexFor, loadDocsIndex } from "./docsIndex";
+import { SITE_ORIGIN } from "../src/siteConfig";
+import { docsIndexFor, loadDocsIndex, MAX_QUERY_TERMS } from "./docsIndex";
 import { fakeAssets, SAMPLE_FILES } from "./fakeAssets";
 
 describe("loadDocsIndex", () => {
@@ -69,6 +70,35 @@ describe("loadDocsIndex", () => {
     );
   });
 
+  it("searches for the first distinct words of a query only, up to the cap, which bounds the work of one search", async () => {
+    const index = await loadDocsIndex(fakeAssets(SAMPLE_FILES));
+    const filler = Array.from(
+      { length: MAX_QUERY_TERMS },
+      (_, word) => `nowhere${word}`,
+    );
+
+    expect(index.search([...filler, "accent"].join(" "), 5)).toEqual([]);
+    expect(
+      index
+        .search([...filler.slice(1), "accent"].join(" "), 5)
+        .map((hit) => hit.heading),
+    ).toEqual(["Accent"]);
+  });
+
+  it("counts a repeated word once towards the cap", async () => {
+    const index = await loadDocsIndex(fakeAssets(SAMPLE_FILES));
+    const repeated = Array.from(
+      { length: MAX_QUERY_TERMS * 2 },
+      () => "nowhere",
+    );
+
+    expect(
+      index
+        .search([...repeated, "accent"].join(" "), 5)
+        .map((hit) => hit.heading),
+    ).toEqual(["Accent"]);
+  });
+
   it("finds nothing for a query with no words", async () => {
     const index = await loadDocsIndex(fakeAssets(SAMPLE_FILES));
 
@@ -97,7 +127,7 @@ describe("loadDocsIndex", () => {
     expect(await index.read("/guides/theming/")).toEqual({
       title: "Theming",
       path: "/guides/theming/",
-      markdownUrl: "https://docs.mapcairn.com/guides/theming.md",
+      markdownUrl: `${SITE_ORIGIN}/guides/theming.md`,
       text: "# Theming\n\nChange the accent.\n",
       truncated: false,
     });

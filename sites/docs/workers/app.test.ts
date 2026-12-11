@@ -39,4 +39,20 @@ describe("the documentation Worker", () => {
     expect(config.assets.runWorkerFirst).toEqual([MCP_PATH]);
     expect(config.entrypoint).toBe("./workers/app.ts");
   });
+
+  it("caps the CPU time of each request, so no request can run for the platform's whole allowance", () => {
+    const { worker: config } = cloudflareConfig as {
+      worker: { limits?: { cpuMs?: number } };
+    };
+
+    expect(config.limits?.cpuMs).toBe(1_000);
+  });
+
+  it("traces one request in ten, keeping fewer records of who asked", () => {
+    const { worker: config } = cloudflareConfig as {
+      worker: { observability: { traces: { headSamplingRate: number } } };
+    };
+
+    expect(config.observability.traces.headSamplingRate).toBe(0.1);
+  });
 });

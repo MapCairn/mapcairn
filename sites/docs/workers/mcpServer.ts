@@ -34,21 +34,20 @@ function failure(message: string): CallToolResult {
   return { ...text(message), isError: true };
 }
 
+/** The one answer to a tool that failed: it names no file, error or detail of the request. */
+export const UNAVAILABLE = "The documentation is not available right now.";
+
 /**
- * Runs a tool, and answers a failure to read the build's files with its
- * message only, so no detail of the request reaches the answer or a log.
+ * Runs a tool, and answers any failure with {@link UNAVAILABLE} alone, never
+ * the error's own text, so nothing from inside the Worker reaches the answer.
  */
 async function guarded(
   run: () => Promise<CallToolResult>,
 ): Promise<CallToolResult> {
   try {
     return await run();
-  } catch (error) {
-    return failure(
-      error instanceof Error
-        ? error.message
-        : "The documentation index is not available.",
-    );
+  } catch {
+    return failure(UNAVAILABLE);
   }
 }
 
