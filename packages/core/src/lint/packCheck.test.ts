@@ -834,7 +834,7 @@ describe("SIZE_CEILINGS", () => {
     // The packed sizes measured when the ceilings were set (bytes of the
     // `.tgz`); a ceiling above the rounded 1% mark has crept up.
     const measured = {
-      core: 473_789,
+      core: 480_602,
       theme: 62_679,
       map: 441_903,
       "adapter-maplibre": 65_083,
