@@ -16,6 +16,14 @@ export interface Env {
 }
 
 /**
+ * The assets binding of the first request to the endpoint, kept for the life
+ * of the Worker instance. The index is read and prepared once for each
+ * binding object (`docsIndexFor`), so passing this one object to every request
+ * makes that once per instance, whatever object a later request's `env` holds.
+ */
+let instanceAssets: AssetsFetcher | undefined;
+
+/**
  * The documentation site's Worker. The static files answer every address
  * but {@link MCP_PATH} before the Worker runs; the Worker answers the MCP
  * endpoint and hands anything else that reaches it to the files.
@@ -23,7 +31,8 @@ export interface Env {
 export default {
   fetch(request: Request, env: Env): Promise<Response> {
     if (new URL(request.url).pathname === MCP_PATH) {
-      return handleMcpRequest(request, env.ASSETS);
+      instanceAssets ??= env.ASSETS;
+      return handleMcpRequest(request, instanceAssets);
     }
     return env.ASSETS.fetch(request);
   },

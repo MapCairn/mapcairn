@@ -92,7 +92,7 @@ The server answers the current revision of the protocol, `2026-07-28`, and the e
 | `read_page`   | `path`, a page's path as `list_pages` or `search_docs` give it        | The page as Markdown, the same text as its Markdown copy                                                                     |
 | `list_pages`  | None                                                                  | JSON: the `title`, `path` and `description` of each page `llms.txt` lists, in the order of the sidebar                       |
 
-`search_docs` searches every page, the API reference included. A section matches when every word of the query is in its heading, its page's title or its text; a section whose heading is the query comes first, then a heading match counts for more than a title match, and a title match for more than one in the text. When no section has every word, the sections with some of them are given. A search looks for the first 16 different words of the query and leaves out the rest.
+`search_docs` searches every page, the API reference included. A section matches when every word of the query is in its heading, its page's title or the first 300 characters of its text; a section whose heading is the query comes first, then a heading match counts for more than a title match, and a title match for more than one in the text. When no section has every word, the sections with some of them are given. A search looks for the first 16 different words of the query and leaves out the rest.
 
 `list_pages` follows `llms.txt`: it lists the API reference's front page and each package's page, not a page for every export. Find an export with `search_docs`, or read its package's page, which links every member.
 
@@ -117,6 +117,6 @@ A request for a page of the site, rather than for `/mcp`, runs no code and is no
 
 ## Limits
 
-Each request may use at most one second of CPU time, and each body holds one request. The server sets no rate limit of its own; Cloudflare's [Workers limits](https://developers.cloudflare.com/workers/platform/limits/) apply to it as to any Worker.
+Each body holds one request. The server sets no rate limit of its own; Cloudflare's [Workers limits](https://developers.cloudflare.com/workers/platform/limits/) apply to it as to any Worker.
 
 The same text is also published as files, with no server involved: see [Machine-readable data](machine-readable-data.md) for `llms.txt`, the Markdown copies and the JSON files.

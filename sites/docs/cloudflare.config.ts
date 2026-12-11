@@ -24,12 +24,6 @@ import { bindings, defineConfig } from "cf/config";
 const compatibilityDate = "2026-09-08";
 const hostname = "docs.mapcairn.com";
 /**
- * The most CPU time one request to `/mcp` may use, in milliseconds. The first
- * call on a new Worker instance reads and prepares the whole index; a search
- * afterwards takes far less. `app.test.ts` pins the value.
- */
-const cpuMs = 1_000;
-/**
  * The share of requests to `/mcp` traced. A trace adds the address, the user
  * agent and the body sizes to what the invocation log keeps, so one in ten is
  * enough to see how the endpoint behaves.
@@ -50,7 +44,6 @@ export default defineConfig({
     workersDev: false,
     previewUrls: true,
     placement: { mode: "smart" },
-    limits: { cpuMs },
     observability: {
       enabled: true,
       headSamplingRate: 1,

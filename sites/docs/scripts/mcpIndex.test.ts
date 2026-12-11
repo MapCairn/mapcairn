@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
 import type { DocPage } from "./markdownCopies";
-import { buildMcpIndex } from "./mcpIndex";
+import { buildMcpIndex, MCP_SECTION_CHARACTERS } from "./mcpIndex";
 import type { SearchRecord } from "./searchRecords";
 
 function page(id: string, permalink: string): DocPage {
@@ -51,7 +51,7 @@ describe("buildMcpIndex", () => {
       {
         title: "Title of api/core/BASEMAPS",
         path: "/api/core/BASEMAPS/",
-        description: "About api/core/BASEMAPS",
+        description: "",
         copy: "/api/core/BASEMAPS.md",
         listed: false,
       },
@@ -75,5 +75,25 @@ describe("buildMcpIndex", () => {
       },
       { page: 1, heading: "", anchor: "", text: "Every basemap." },
     ]);
+  });
+
+  it("keeps the start of a long section's text only, cut at a space within the cap", () => {
+    const long = `${"word ".repeat(MCP_SECTION_CHARACTERS)}end`;
+    const [section] = buildMcpIndex([THEMING], "/", () => [
+      record("/guides/theming/", "", long),
+    ]).sections;
+    const text = section?.text ?? "";
+
+    expect(text.length).toBeLessThanOrEqual(MCP_SECTION_CHARACTERS);
+    expect(text.length).toBeGreaterThan(MCP_SECTION_CHARACTERS - 6);
+    expect(text.endsWith("word")).toBe(true);
+  });
+
+  it("cuts a long run with no space at the cap", () => {
+    const [section] = buildMcpIndex([THEMING], "/", () => [
+      record("/guides/theming/", "", "x".repeat(MCP_SECTION_CHARACTERS * 2)),
+    ]).sections;
+
+    expect(section?.text).toBe("x".repeat(MCP_SECTION_CHARACTERS));
   });
 });

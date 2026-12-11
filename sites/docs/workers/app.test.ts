@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import cloudflareConfig from "../cloudflare.config";
 import { SITE_ORIGIN } from "../src/siteConfig";
 import worker, { MCP_PATH } from "./app";
@@ -40,12 +40,40 @@ describe("the documentation Worker", () => {
     expect(config.entrypoint).toBe("./workers/app.ts");
   });
 
-  it("caps the CPU time of each request, so no request can run for the platform's whole allowance", () => {
+  it("reads and prepares the index once for the Worker instance, even when each request brings its own bindings", async () => {
+    vi.resetModules();
+    const { default: fresh } = await import("./app");
+    const first = fakeAssets(SAMPLE_FILES);
+    const second = fakeAssets(SAMPLE_FILES);
+    const search = (): Request =>
+      new Request(`${SITE_ORIGIN}${MCP_PATH}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json, text/event-stream",
+          "MCP-Protocol-Version": "2025-11-25",
+        },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: 1,
+          method: "tools/call",
+          params: { name: "search_docs", arguments: { query: "accent" } },
+        }),
+      });
+
+    await (await fresh.fetch(search(), { ASSETS: first })).text();
+    await (await fresh.fetch(search(), { ASSETS: second })).text();
+
+    expect(first.requested).toEqual(["/mcp-index.json"]);
+    expect(second.requested).toEqual([]);
+  });
+
+  it("sets no CPU limit, which the Workers Free plan does not offer", () => {
     const { worker: config } = cloudflareConfig as {
-      worker: { limits?: { cpuMs?: number } };
+      worker: { limits?: unknown };
     };
 
-    expect(config.limits?.cpuMs).toBe(1_000);
+    expect(config.limits).toBeUndefined();
   });
 
   it("traces one request in ten, keeping fewer records of who asked", () => {
