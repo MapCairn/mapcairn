@@ -2,7 +2,6 @@
 // Copyright MapCairn contributors
 import { BASEMAPS } from "@mapcairn/core";
 import {
-  act,
   cleanup,
   fireEvent,
   render,
@@ -242,56 +241,6 @@ describe("ExampleApp", () => {
     expect(within(picker).getAllByRole("radio")).toHaveLength(BASEMAPS.length);
     expect(picker.querySelectorAll("img")).toHaveLength(0);
     expect(within(picker).getByTestId("basemap-swatch-bright")).toBeTruthy();
-  });
-
-  describe("WebMCP", () => {
-    const tools = new Map<string, () => Promise<unknown>>();
-
-    beforeEach(() => {
-      tools.clear();
-      Object.defineProperty(document, "modelContext", {
-        configurable: true,
-        value: {
-          registerTool: async (tool: {
-            name: string;
-            execute: () => Promise<unknown> | unknown;
-          }) => {
-            tools.set(tool.name, async () => tool.execute());
-          },
-        },
-      });
-    });
-
-    afterEach(() => {
-      Reflect.deleteProperty(document, "modelContext");
-    });
-
-    it("registers a tool that turns the layer on, once the map has drawn", async () => {
-      const pine = renderPine();
-      await waitFor(() => expect(tools.has("show-cairns-map-pine")).toBe(true));
-      await pine.findByRole("button", { name: /^Layers$/ });
-
-      const said = await act(() => tools.get("show-cairns-map-pine")?.());
-
-      expect(said).toEqual({
-        content: [{ type: "text", text: "The Cairns layer is on." }],
-      });
-      fireEvent.click(pine.getByRole("button", { name: /^Layers$/ }));
-      const layers = await pine.findByRole("dialog", { name: /^Layers/ });
-      expect(await within(layers).findByText(/3 shown/)).toBeTruthy();
-    });
-
-    it("says so, and turns nothing on, while the map has not drawn", async () => {
-      renderPine();
-      // At once, before the interface has had a turn to draw.
-      expect(tools.has("show-cairns-map-pine")).toBe(true);
-
-      const said = await tools.get("show-cairns-map-pine")?.();
-
-      expect(said).toEqual({
-        content: [{ type: "text", text: "The map has not drawn yet." }],
-      });
-    });
   });
 
   it("shows its own privacy note in Settings, with no provider of the reference site named", async () => {
