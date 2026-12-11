@@ -25,6 +25,7 @@ interface WorkerSettings {
   readonly compatibilityFlags?: readonly string[];
   readonly entrypoint?: string;
   readonly workersDev?: boolean;
+  readonly previewUrls?: boolean;
   readonly placement?: unknown;
   readonly observability?: unknown;
   readonly domains?: readonly string[];
@@ -82,6 +83,7 @@ describe("cloudflare.config.ts", () => {
       compatibilityFlags: ["nodejs_compat"],
       entrypoint: "./workers/app.ts",
       workersDev: false,
+      previewUrls: false,
       placement: { mode: "smart" },
     });
   });
@@ -127,6 +129,7 @@ describe("cloudflare.config.ts", () => {
       workersDev: true,
     });
     expect(worker.domains).toBeUndefined();
+    expect(worker.previewUrls).toBeUndefined();
     expect(worker.placement).toBeUndefined();
     expect(worker.observability).toEqual(E2E_OBSERVABILITY);
   });
@@ -244,6 +247,7 @@ describe.skipIf(!recorded)(
         compatibilityFlags: declared.compatibilityFlags,
         domains: declared.domains,
         workersDev: declared.workersDev,
+        previewUrls: false,
         placement: { mode: "smart" },
         observability: declared.observability,
       });
