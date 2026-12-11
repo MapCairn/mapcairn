@@ -179,7 +179,7 @@ describe("README.md", () => {
     const title = /^title: (.+)$/m.exec(guide)?.[1];
     const names = [
       ...README.matchAll(
-        /\[([^\]]+)\]\(https:\/\/docs\.mapcairn\.com\/guides\/browser-route\/\)/g,
+        /\[([^\]]+)\]\(https:\/\/docs\.mapcairn\.org\/guides\/browser-route\/\)/g,
       ),
     ].map((match) => match[1]);
     expect(names.length).toBeGreaterThan(0);
@@ -281,10 +281,10 @@ describe("README.md", () => {
   it("says what the real map asks of a host: the other bundlers, the policy and the privacy default", () => {
     const section = README.slice(README.indexOf("## Embed a map"));
     expect(section).toContain(
-      "docs.mapcairn.com/guides/content-security-policy/",
+      "docs.mapcairn.org/guides/content-security-policy/",
     );
     expect(section).toContain(
-      "docs.mapcairn.com/guides/extending/#show-a-real-map",
+      "docs.mapcairn.org/guides/extending/#show-a-real-map",
     );
     expect(section).toMatch(/makes no request until/);
     expect(section).toContain("builds this page's blocks as written");
@@ -295,7 +295,7 @@ describe("README.md", () => {
     const section = README.slice(README.indexOf("## Embed a map"));
     expect(section).toContain("other bundlers and browsers are not tried");
     expect(section).toContain(
-      "docs.mapcairn.com/guides/extending/#show-a-real-map",
+      "docs.mapcairn.org/guides/extending/#show-a-real-map",
     );
   });
 
@@ -374,7 +374,7 @@ describe("README.md", () => {
     );
     expect(section).toContain(LICENCE_DUTY);
     expect(section).not.toMatch(/corresponding source/);
-    expect(section).toContain("(https://docs.mapcairn.com/guides/licence/)");
+    expect(section).toContain("(https://docs.mapcairn.org/guides/licence/)");
     const start = README.indexOf("## When MapCairn fits");
     const fits = README.slice(start, README.indexOf("\n## ", start + 1));
     expect(fits).not.toMatch(/offer its app's source/);
@@ -392,7 +392,7 @@ describe("README.md", () => {
       "utf8",
     );
     expect(contributing).toContain(
-      "(https://docs.mapcairn.com/guides/licence/)",
+      "(https://docs.mapcairn.org/guides/licence/)",
     );
     expect(contributing).not.toMatch(/other licence terms/);
   });

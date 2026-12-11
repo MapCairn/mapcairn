@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import storybookConfig from "../../storybook/cloudflare.config";
 import cloudflareConfig from "../cloudflare.config";
 import {
   BASE_URL,
@@ -97,11 +98,26 @@ describe("the Worker's configuration", () => {
   });
 
   it("owns the site's hostname as its Custom Domain, with no route", () => {
-    expect(worker.domains).toEqual([new URL(SITE_ORIGIN).hostname]);
+    expect(worker.domains?.[0]).toBe(new URL(SITE_ORIGIN).hostname);
     expect(worker.triggers).toBeUndefined();
+  });
+
+  it("keeps the previous .com hostname attached until a zone redirect replaces it", () => {
+    expect(worker.domains).toEqual(["docs.mapcairn.org", "docs.mapcairn.com"]);
   });
 
   it("stays off workers.dev, as the reference site does", () => {
     expect(worker.workersDev).toBe(false);
+  });
+});
+
+describe("the Storybook Worker's configuration", () => {
+  const { worker } = storybookConfig as { worker: { domains?: string[] } };
+
+  it("owns the workbench's hostname and keeps the previous .com hostname attached", () => {
+    expect(worker.domains).toEqual([
+      new URL(STORYBOOK_URL).hostname,
+      "storybook.mapcairn.com",
+    ]);
   });
 });

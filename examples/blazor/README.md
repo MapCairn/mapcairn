@@ -1,6 +1,6 @@
 # `@mapcairn/example-blazor`
 
-A Blazor Web App on .NET 10 that draws a map with the `<mapcairn-map>` element, from the files of `@mapcairn/sdk/browser`. It is what [Use the map from Blazor](https://docs.mapcairn.com/guides/blazor/) takes its code from, and `check.mjs` drives it in a browser. No NuGet package is involved: the app serves the SDK's files as static files, as any ASP.NET page would.
+A Blazor Web App on .NET 10 that draws a map with the `<mapcairn-map>` element, from the files of `@mapcairn/sdk/browser`. It is what [Use the map from Blazor](https://docs.mapcairn.org/guides/blazor/) takes its code from, and `check.mjs` drives it in a browser. No NuGet package is involved: the app serves the SDK's files as static files, as any ASP.NET page would.
 
 **Versions tried.** .NET SDK 10.0.405 with the 10.0.16 runtime, target `net10.0`, which is the long-term-support release and the one `global.json` pins. The guide lists what else was tried (a newer release as an extra) and what was not. Chromium is the browser it was driven in.
 

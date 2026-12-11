@@ -28,7 +28,7 @@
               <a class="ProductPage_navLink" data-testid="nav-playground" href="/map">
                 "Playground"
             <li>
-              <a class="ProductPage_navLink" data-testid="nav-docs" href="https://docs.mapcairn.com/">
+              <a class="ProductPage_navLink" data-testid="nav-docs" href="https://docs.mapcairn.org/">
                 "Docs"
             <li>
               <a class="ProductPage_navLink" data-testid="nav-github" href="https://github.com/MapCairn/mapcairn">
@@ -231,7 +231,7 @@
               "You do not have to publish or offer the source of your app. If you pass the SDK on, with or without changes, include a copy of the licence and the NOTICE file, keep its notices and say which files you changed."
             <p class="ProductPage_paragraph">
               "The "
-              <a class="ProductPage_link" href="https://docs.mapcairn.com/guides/licence/">
+              <a class="ProductPage_link" href="https://docs.mapcairn.org/guides/licence/">
                 "licence guide"
               " says it in plain words, with examples. It is not legal advice."
           <div class="ProductPage_group">
@@ -269,7 +269,7 @@
               "What it lacks"
             <p class="ProductPage_paragraph">
               "Releases 0.2.0 and earlier have no prebuilt bundle for pages with no build step, and the project has one volunteer maintainer. The "
-              <a class="ProductPage_link" href="https://docs.mapcairn.com/guides/capability-matrix/">
+              <a class="ProductPage_link" href="https://docs.mapcairn.org/guides/capability-matrix/">
                 "capability matrix"
               " lists what the SDK has, partly has and lacks."
       <section aria-labelledby="embed-heading" class="ProductPage_pageColumn ProductPage_section" id="embed">
@@ -353,7 +353,7 @@
           "Search and the rest of the interface run on in-memory stand-ins until you add adapters, and the map asks a public tile provider for its tiles once it mounts, so choose the basemap whose terms and privacy you accept."
         <p class="ProductPage_paragraph">
           "The "
-          <a class="ProductPage_link" href="https://docs.mapcairn.com/">
+          <a class="ProductPage_link" href="https://docs.mapcairn.org/">
             "embedding walkthrough"
           " has all three files, what each part does and the Content Security Policy the page needs. "
           <a class="ProductPage_link" href="https://github.com/MapCairn/mapcairn/tree/main/examples/embed">
@@ -480,13 +480,13 @@
             <a class="ProductPage_footerLink ProductPage_link" data-testid="footer-source" href="https://github.com/MapCairn/mapcairn">
               "Source code"
           <li>
-            <a class="ProductPage_footerLink ProductPage_link" href="https://docs.mapcairn.com/">
+            <a class="ProductPage_footerLink ProductPage_link" href="https://docs.mapcairn.org/">
               "Documentation"
           <li>
             <a class="ProductPage_footerLink ProductPage_link" href="https://github.com/MapCairn/mapcairn/releases">
               "Release notes"
           <li>
-            <a class="ProductPage_footerLink ProductPage_link" href="https://docs.mapcairn.com/guides/licence/">
+            <a class="ProductPage_footerLink ProductPage_link" href="https://docs.mapcairn.org/guides/licence/">
               "Licence guide"
           <li>
             <a class="ProductPage_footerLink ProductPage_link" href="https://github.com/MapCairn/mapcairn/blob/main/.github/SECURITY.md">
@@ -495,7 +495,7 @@
             <a class="ProductPage_footerLink ProductPage_link" href="https://github.com/MapCairn/mapcairn/discussions">
               "Discussions"
           <li>
-            <a class="ProductPage_footerLink ProductPage_link" href="https://storybook.mapcairn.com/">
+            <a class="ProductPage_footerLink ProductPage_link" href="https://storybook.mapcairn.org/">
               "Storybook"
         <ul class="ProductPage_footerLinks">
           <li>

@@ -27,7 +27,7 @@ const TEXT_FILE = /\.(?:md|mdx|ts|tsx|mjs|cjs|yml|yaml|json|jsonc)$/;
 const SKIPPED_FILE = /(?:^|\/)package-lock\.json$/;
 const GUIDES_FOLDER = "docs/guides/";
 /** An address on the documentation site, which may end in a guide's name. */
-const SITE_URL = /https?:\/\/(?:docs\.)?mapcairn\.com\/\S*/g;
+const SITE_URL = /https?:\/\/(?:docs\.)?mapcairn\.org\/\S*/g;
 
 /**
  * The names of the guides that moved, read from `movedGuides.json`.
