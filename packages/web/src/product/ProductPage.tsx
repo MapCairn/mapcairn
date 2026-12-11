@@ -46,6 +46,7 @@ import {
   REPOSITORY_PAGES,
   SECTIONS,
   type Section,
+  STORYBOOK_LINK,
   TAGLINE,
 } from "./productContent";
 import { formatReleaseDate, type ReleaseFacts } from "./releaseDate";
@@ -432,6 +433,11 @@ function ProductFooter() {
               </a>
             </li>
           ))}
+          <li>
+            <a class={styles.footerLink} href={STORYBOOK_LINK.href}>
+              {STORYBOOK_LINK.text}
+            </a>
+          </li>
           <li>
             <a
               class={styles.footerLink}
