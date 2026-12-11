@@ -46,12 +46,6 @@ export const STORYBOOK_URL = "https://storybook.mapcairn.com/";
 export const SOURCE_REPOSITORY_URL = "https://github.com/MapCairn/mapcairn";
 
 /**
- * The project's Mastodon profile. The product page's footer links to it with
- * `rel="me"`, which lets Mastodon verify that the profile owns this site.
- */
-export const MASTODON_PROFILE_URL = "https://en.osm.town/@mapcairn";
-
-/**
  * The hostnames that stay attached to the Worker only to redirect: the two
  * the site had before it moved to its own domain, and the `www` form of the
  * current one. A page on any of them goes to {@link SITE_URL}, so an address
