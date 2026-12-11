@@ -97,7 +97,7 @@ export const GUIDE_LINKS = [
   },
   {
     label: "The documentation site: guides for using and extending the SDK",
-    href: "https://docs.mapcairn.com",
+    href: "https://docs.mapcairn.org",
   },
   {
     label: "The MapCairn repository on GitHub",

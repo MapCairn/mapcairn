@@ -134,7 +134,7 @@ afterEach(() => {
 describe("verifyBuild", () => {
   it("passes a site whose links, scripts and styles the policy allows", () => {
     const root = builtSite(
-      '<a href="https://mapcairn.com/map">m</a><a href="/">home</a><script>one()</script>',
+      '<a href="https://mapcairn.org/map">m</a><a href="/">home</a><script>one()</script>',
     );
     expect(verifyBuild(root, [ONE], [])).toEqual([]);
   });

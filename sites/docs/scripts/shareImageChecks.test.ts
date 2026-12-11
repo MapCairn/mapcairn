@@ -44,10 +44,10 @@ describe("shareImageFindings", () => {
   it("reports an image that is not the shared one", () => {
     const html = COMPLETE.replaceAll(
       SHARE_IMAGE_URL,
-      "https://docs.mapcairn.com/other.png",
+      "https://docs.mapcairn.org/other.png",
     );
     expect(shareImageFindings("index.html", html).join("\n")).toContain(
-      `og:image is https://docs.mapcairn.com/other.png, and should be ${SHARE_IMAGE_URL}`,
+      `og:image is https://docs.mapcairn.org/other.png, and should be ${SHARE_IMAGE_URL}`,
     );
   });
 
