@@ -310,6 +310,7 @@ For a dataset too large to fetch whole, use a `query` source in place of a `feed
 - Below `minzoom` it asks for nothing and says "Zoom in to level 9 to load this layer.", naming the normalised zoom level the map readout shows.
 - A view across the antimeridian is asked for as two boxes, one on each side of the line, each inside -180 to 180. The answers are joined, and a feature in both (the same id and geometry) is kept once.
 - That costs two requests to the provider instead of one, and each half can return up to `maxFeatures` plus one, so such a view can fetch up to twice the data. If either request fails the layer shows its error and nothing partial.
+- For features that live in a database table behind your own backend, [A database table as a layer](serving-layers.md#a-database-table-as-a-layer) walks through the request, the response and what to check.
 
 ```ts check
 import type { FeedLayerDefinition, PointStyle } from "@mapcairn/sdk";
