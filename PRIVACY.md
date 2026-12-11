@@ -76,9 +76,7 @@ Nominatim. A search that reads as coordinates — a pair of decimal degrees or
 degrees, minutes and seconds, a UTM reference or an MGRS reference — is read
 in your browser and is not sent to the geocoder;
 showing the place requests map tiles for that area, as any move of the map
-does. Text that does not read as coordinates, such as a typo or a reference that is out of range, is searched by name. If an assistant in your browser uses this site's search or measuring
-tools (through WebMCP), the place names it gives are sent to Nominatim in the
-same way, and coordinates are again read in your browser.
+does. Text that does not read as coordinates, such as a typo or a reference that is out of range, is searched by name.
 
 ## Data layers
 

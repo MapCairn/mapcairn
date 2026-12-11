@@ -129,7 +129,6 @@ describe("PrivacyPage in the active language", () => {
       "Nominatim",
       "Photon",
       "komoot",
-      "WebMCP",
       "Valhalla",
       "valhalla1.openstreetmap.de",
       "FOSSGIS",
