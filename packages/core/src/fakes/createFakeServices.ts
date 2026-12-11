@@ -53,7 +53,8 @@ export interface FakeServiceHandles {
   /** The routing provider the services use. */
   readonly routing: FakeRoutingProvider;
   /**
-   * The feature selection the services use. Beta with `FeatureSelection`.
+   * The feature selection the services use. Beta with
+   * {@link MemoryFeatureSelection}.
    *
    * @beta
    */
