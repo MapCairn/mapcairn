@@ -2,7 +2,9 @@
 // Copyright MapCairn contributors
 import type { LatLng } from "../ports/geometry";
 
-/** What a shape is: a single position, a path, an area or a circle. */
+/**
+ * What a shape is: a single position, a path, an area or a circle.
+ */
 export type DrawKind = "point" | "line" | "polygon" | "circle";
 
 /**
@@ -39,12 +41,17 @@ export type DrawIssue =
 
 /**
  * Why the reducer refused an action: any {@link DrawIssue}, or `drawing-full`
- * when the drawing already holds `MAX_DRAWING_SHAPES` shapes. More may be
- * added in a minor release, as for {@link DrawIssue}.
+ * when the drawing already holds `MAX_DRAWING_SHAPES` shapes.
+ *
+ * @internal
  */
 export type DrawRefusal = DrawIssue | "drawing-full";
 
-/** What the current selection points at: a shape, and optionally one of its vertices. */
+/**
+ * What the current selection points at: a shape, and optionally one of its vertices.
+ *
+ * @internal
+ */
 export interface DrawSelection {
   /** The id of the selected shape. */
   readonly shapeId: string;
@@ -52,7 +59,11 @@ export interface DrawSelection {
   readonly vertex: number | null;
 }
 
-/** The measures of a shape, in metres and square metres. Null where they do not apply. */
+/**
+ * The measures of a shape, in metres and square metres. Null where they do not apply.
+ *
+ * @internal
+ */
 export interface ShapeMeasure {
   /** The enclosed area of a polygon or circle. */
   readonly areaMetres: number | null;

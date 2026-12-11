@@ -116,6 +116,8 @@ if (!root) {
 root.append(createMap());
 ```
 
+The two calls that build the map adapter, `createMapLibreMapAdapter` and `createMapAdapter` in `createFakeServices`, are `@beta`: pin the `@mapcairn` packages to the minor ([What `@beta` means](guides/public-api.md#what-beta-means)).
+
 The attributes set the starting view and name the tools to add: here only search. The element draws zoom buttons, a compass, the map credits and a scale without being asked, and draws nothing else until you name it in `tools`. It waits for `services` before it draws, so set it after the element exists. [Embed a map](guides/embed-a-map.md) explains the rest of the file.
 
 ## Add the font (optional)

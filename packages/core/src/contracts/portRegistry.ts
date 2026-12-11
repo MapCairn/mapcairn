@@ -122,7 +122,11 @@ type PortsAreExhaustive = AssertNever<
 
 /** The contract runner for each port, with its exact subject type. */
 export interface PortContractRunners {
-  /** The contract suite for the map adapter. */
+  /**
+   * The contract suite for the map adapter.
+   *
+   * @beta Part of the `MapAdapter` port, which can still change in a 1.x release.
+   */
   readonly createMapAdapter: typeof runMapAdapterContract;
   /** The contract suite for the search provider. */
   readonly search: typeof runSearchProviderContract;

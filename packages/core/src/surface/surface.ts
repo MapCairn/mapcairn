@@ -2,7 +2,11 @@
 // Copyright MapCairn contributors
 import type { SheetDetent } from "../sheet/sheet";
 
-/** The one surface that is open over the map, or `"none"`. */
+/**
+ * The one surface that is open over the map, or `"none"`.
+ *
+ * @internal
+ */
 export type SurfaceKind =
   | "none"
   | "sheet"
@@ -11,41 +15,12 @@ export type SurfaceKind =
   | "pin"
   | "directions";
 
-/** Every {@link SurfaceKind}, for checking data that names one. */
-export const SURFACE_KINDS = [
-  "none",
-  "sheet",
-  "search",
-  "draw",
-  "pin",
-  "directions",
-] as const satisfies readonly SurfaceKind[];
-
-/** Every {@link SheetSection}, for checking data that names one. */
-export const SHEET_SECTIONS = [
-  "basemap",
-  "pin",
-  "settings",
-  "help",
-  "layers",
-  "shapes",
-] as const satisfies readonly SheetSection[];
-
-/** Every {@link FocusTarget}, for checking data that names one. */
-export const FOCUS_TARGETS = [
-  "layers",
-  "settings",
-  "search",
-  "draw",
-  "draw-shapes",
-  "pin",
-  "directions",
-] as const satisfies readonly FocusTarget[];
-
 /**
  * The sections of the sheet. `settings` and `help` open from the Settings
  * button, `shapes` from the drawing toolbar, and the rest from Layers, so each
  * sheet shows only its own.
+ *
+ * @internal
  */
 export type SheetSection =
   | "basemap"
@@ -58,6 +33,8 @@ export type SheetSection =
 /**
  * Whether a section belongs to the Settings sheet (Settings and Help) rather
  * than the Layers sheet. A closed sheet (`null`) is not a settings one.
+ *
+ * @internal
  */
 export function isSettingsSection(section: SheetSection | null): boolean {
   return section === "settings" || section === "help";
@@ -66,6 +43,8 @@ export function isSettingsSection(section: SheetSection | null): boolean {
 /**
  * The control that should receive focus when a surface closes.
  * `"layers"` names the Layers button.
+ *
+ * @internal
  */
 export type FocusTarget =
   | "layers"
@@ -82,6 +61,8 @@ export type FocusTarget =
  *   because a dropped pin is data on the map, not a surface: it can exist
  *   while the pin card is closed, or while another surface (draw, for
  *   example) is active.
+ *
+ * @internal
  */
 export interface SurfaceState {
   /** Which surface is open: none, the sheet, search, or the draw, pin or directions tool. */
@@ -106,7 +87,11 @@ export interface SurfaceState {
   readonly resumeDraw: boolean;
 }
 
-/** Nothing is open, no pin is dropped and focus belongs to the map. */
+/**
+ * Nothing is open, no pin is dropped and focus belongs to the map.
+ *
+ * @internal
+ */
 export const initialSurfaceState: SurfaceState = {
   surface: "none",
   sheetDetent: "half",
@@ -116,7 +101,11 @@ export const initialSurfaceState: SurfaceState = {
   resumeDraw: false,
 };
 
-/** An event that may change which surface is open. */
+/**
+ * An event that may change which surface is open.
+ *
+ * @internal
+ */
 export type SurfaceAction =
   | { readonly type: "openSheet"; readonly section: SheetSection }
   | { readonly type: "closeSurface" }
@@ -137,37 +126,63 @@ export type SurfaceAction =
  * closing a sheet opened over a drawing goes back to the draw tool with focus
  * on its Shapes button.
  * @param section - The section to show. Defaults to the basemap picker.
+ *
+ * @internal
  */
 export function openSheet(section: SheetSection = "basemap"): SurfaceAction {
   return { type: "openSheet", section };
 }
 
-/** Closes whichever surface is open. */
+/**
+ * Closes whichever surface is open.
+ *
+ * @internal
+ */
 export function closeSurface(): SurfaceAction {
   return { type: "closeSurface" };
 }
 
-/** Opens the search results surface. */
+/**
+ * Opens the search results surface.
+ *
+ * @internal
+ */
 export function openSearch(): SurfaceAction {
   return { type: "openSearch" };
 }
 
-/** Starts drawing shapes. It replaces any other surface, so one tool is active at a time. */
+/**
+ * Starts drawing shapes. It replaces any other surface, so one tool is active at a time.
+ *
+ * @internal
+ */
 export function startDraw(): SurfaceAction {
   return { type: "startDraw" };
 }
 
-/** Stops drawing. Does nothing when draw is not the active surface. */
+/**
+ * Stops drawing. Does nothing when draw is not the active surface.
+ *
+ * @internal
+ */
 export function stopDraw(): SurfaceAction {
   return { type: "stopDraw" };
 }
 
-/** Opens the directions panel. */
+/**
+ * Opens the directions panel.
+ *
+ * @internal
+ */
 export function startDirections(): SurfaceAction {
   return { type: "startDirections" };
 }
 
-/** Closes the directions panel. Does nothing when directions is not the active surface. */
+/**
+ * Closes the directions panel. Does nothing when directions is not the active surface.
+ *
+ * @internal
+ */
 export function stopDirections(): SurfaceAction {
   return { type: "stopDirections" };
 }
@@ -175,17 +190,27 @@ export function stopDirections(): SurfaceAction {
 /**
  * Records a dropped pin. The pin card opens unless draw or
  * directions is active, in which case that tool stays the active surface.
+ *
+ * @internal
  */
 export function dropPin(): SurfaceAction {
   return { type: "dropPin" };
 }
 
-/** Removes the pin, and closes its card if that is the active surface. */
+/**
+ * Removes the pin, and closes its card if that is the active surface.
+ *
+ * @internal
+ */
 export function clearPin(): SurfaceAction {
   return { type: "clearPin" };
 }
 
-/** Moves the sheet to a detent. Ignored unless the sheet is open. */
+/**
+ * Moves the sheet to a detent. Ignored unless the sheet is open.
+ *
+ * @internal
+ */
 export function setDetent(detent: SheetDetent): SurfaceAction {
   return { type: "setDetent", detent };
 }
@@ -193,12 +218,18 @@ export function setDetent(detent: SheetDetent): SurfaceAction {
 /**
  * The Escape key. Closes the active surface entirely, including a sheet at
  * the full detent (it does not step down to half).
+ *
+ * @internal
  */
 export function pressEscape(): SurfaceAction {
   return { type: "escape" };
 }
 
-/** The search input lost focus. Closes search, and only search. */
+/**
+ * The search input lost focus. Closes search, and only search.
+ *
+ * @internal
+ */
 export function blurSearch(): SurfaceAction {
   return { type: "blurSearch" };
 }
@@ -272,6 +303,8 @@ function dropPinState(state: SurfaceState): SurfaceState {
 /**
  * Applies an action to the surface state. Pure: unchanged states are
  * returned by reference so React can skip re-rendering.
+ *
+ * @internal
  */
 export function surfaceReducer(
   state: SurfaceState,

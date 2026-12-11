@@ -213,7 +213,7 @@ export interface LocationProviderSubject {
     readonly provider: LocationProvider;
 }
 
-// @public
+// @beta
 export interface MapAdapterControls {
     readonly basemap: BasemapDefinition;
     createFailingMount?(): MapAdapter;
@@ -247,7 +247,7 @@ export interface MapAdapterControls {
     stallNextImageTiles?(): void;
 }
 
-// @public
+// @beta
 export interface MapAdapterSubject {
     readonly adapter: MapAdapter;
     readonly controls: MapAdapterControls;
@@ -276,6 +276,7 @@ export const PORT_REGISTRY: PortRegistry;
 // @public
 export interface PortContractRunners {
     readonly clipboard: typeof runClipboardContract;
+    // @beta
     readonly createMapAdapter: typeof runMapAdapterContract;
     // @beta
     readonly featureQuery: typeof runFeatureQueryContract;
@@ -352,7 +353,7 @@ export function runLayerSourceContract(name: string, create: () => LayerSourceSu
 // @public
 export function runLocationProviderContract(name: string, create: () => LocationProviderSubject): void;
 
-// @public
+// @beta
 export function runMapAdapterContract(name: string, create: () => MapAdapterSubject): void;
 
 // @public

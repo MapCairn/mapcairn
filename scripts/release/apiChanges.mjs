@@ -456,7 +456,6 @@ export const UNIONS_THAT_MAY_GROW = new Set([
   "FileOpenErrorKind",
   "MountMapErrorKind",
   "DrawIssue",
-  "DrawRefusal",
   "ShapeImportRefusal",
   "ShapeImportSkip",
   "InvalidColourReason",

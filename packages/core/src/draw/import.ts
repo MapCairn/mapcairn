@@ -22,6 +22,8 @@ import type { DrawIssue } from "./types";
  * KML, by extension and by media type. KMZ, which is KML in a zip file, is not
  * offered. WKT has no media type of its own, so it is
  * offered by the extensions `.wkt` and `.txt`.
+ *
+ * @internal
  */
 export const SHAPE_FILE_TYPES: readonly string[] = [
   ".geojson",
@@ -44,8 +46,9 @@ export const SHAPE_FILE_TYPES: readonly string[] = [
  * bytes, so a file of non-Latin text can be larger than 1 MB on disk. Longer
  * text is refused before it is read.
  *
- * @remarks The name says bytes but the limit counts characters. The name is kept
- *   because it is part of the public API.
+ * @remarks The name says bytes but the limit counts characters.
+ *
+ * @internal
  */
 export const MAX_IMPORT_BYTES = 1_000_000;
 
@@ -59,13 +62,25 @@ export const MAX_IMPORT_BYTES = 1_000_000;
  */
 export const MAX_IMPORT_DEPTH = 32;
 
-/** The most shapes one file may hold, counting those that are skipped. */
+/**
+ * The most shapes one file may hold, counting those that are skipped.
+ *
+ * @internal
+ */
 export const MAX_IMPORT_SHAPES = 500;
 
-/** The most points one imported shape may have. A longer shape is skipped. */
+/**
+ * The most points one imported shape may have. A longer shape is skipped.
+ *
+ * @internal
+ */
 export const MAX_IMPORT_SHAPE_POINTS = 1_000;
 
-/** The most points one file may hold in all. */
+/**
+ * The most points one file may hold in all.
+ *
+ * @internal
+ */
 export const MAX_IMPORT_POINTS = 10_000;
 
 /**
@@ -120,7 +135,9 @@ export type ShapeImport =
       readonly holesDropped: number;
     };
 
-/** Options for {@link parseShapeFile}. */
+/**
+ * Options for {@link parseShapeFile}.
+ */
 export interface ShapeImportOptions {
   /**
    * The order of the two numbers in each WKT position: `lng-lat` (the
@@ -904,6 +921,8 @@ const NUMBER = String.raw`[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?`;
  * How much of the start of a text {@link suggestWktAxisOrder} looks at: 4,096
  * characters, enough for the first geometry's opening and a few lines of
  * leading text, and a bound on the work however large the file is.
+ *
+ * @internal
  */
 export const MAX_AXIS_SCAN_CHARACTERS = 4_096;
 
@@ -965,6 +984,8 @@ function insideWorld(lng: number, lat: number): boolean {
  *   {@link parseShapeFile} would refuse it. The scan is one pass with no
  *   recursion, so the depth limit does not apply to it.
  * @param order - The order the text is being read in.
+ *
+ * @internal
  */
 export function suggestWktAxisOrder(
   text: string,
@@ -995,6 +1016,8 @@ export function suggestWktAxisOrder(
  * of a circle's outline, taking the short way across the antimeridian (so
  * `east` may pass 180). Used to fit the map to what was imported.
  * @returns `undefined` when there is nothing to hold.
+ *
+ * @internal
  */
 export function shapeInputBounds(
   inputs: readonly DrawShapeInput[],

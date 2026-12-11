@@ -419,7 +419,7 @@ What to change: take what you used from the place the list below names, and remo
 - `useReadingDirection`: your own hook over `dir` on `<html>`, shown below.
 - `ReadingDirection`: the same type from `@mapcairn/core` or the root of `@mapcairn/sdk`.
 - `useLatestRef`: `useRef` and a layout effect, shown below.
-- `useModelContextTool`, `isModelContextSupported`, `ModelContextProvider`, `ModelContextToolContentBlock`, `ModelContextToolDefinition` and `ModelContextToolResult`: registration code of your own, shown below. A public registration is planned for a later release, in [issue 1098](https://github.com/MapCairn/mapcairn/issues/1098).
+- `useModelContextTool`, `isModelContextSupported`, `ModelContextProvider`, `ModelContextToolContentBlock`, `ModelContextToolDefinition` and `ModelContextToolResult`: removed with no replacement. Nothing in the SDK or the reference site uses them, and a host that wants to offer the map to an agent as tools writes that code itself, over the map handle and the ports in `services`.
 
 Before, in `0.2.0`:
 
@@ -460,41 +460,6 @@ export function useLatestRef<T>(value: T): RefObject<T> {
     ref.current = value;
   }, [value]);
   return ref;
-}
-```
-
-A WebMCP tool is registered on `document.modelContext`, where a browser has one. `registerModelContextTool` does nothing without it, logs a registration the browser refuses, whether it rejects or throws at once, as `useModelContextTool` of `0.2.0` did, and returns the function that removes the tool. The `execute` function receives the tool's input, as in `0.2.0`. [`examples/embed/src/modelContext.ts`](https://github.com/MapCairn/mapcairn/blob/main/examples/embed/src/modelContext.ts) has a similar function, for a tool that takes no input, with a React hook over it that re-registers a tool only when its name changes:
-
-```ts check
-export interface ToolDefinition {
-  readonly name: string;
-  readonly description: string;
-  readonly inputSchema: Readonly<Record<string, unknown>>;
-  readonly execute: (input: unknown) => Promise<{
-    readonly content: readonly { readonly type: "text"; readonly text: string }[];
-  }>;
-}
-
-interface ModelContext {
-  registerTool(
-    tool: ToolDefinition,
-    options: { readonly signal: AbortSignal },
-  ): Promise<void>;
-}
-
-export function registerModelContextTool(definition: ToolDefinition): () => void {
-  const controller = new AbortController();
-  const modelContext = Reflect.get(document, "modelContext") as ModelContext | undefined;
-  try {
-    modelContext
-      ?.registerTool(definition, { signal: controller.signal })
-      .catch((error: unknown) => {
-        console.error(`registerTool was refused for "${definition.name}"`, error);
-      });
-  } catch (error) {
-    console.error(`registerTool threw for "${definition.name}"`, error);
-  }
-  return () => controller.abort();
 }
 ```
 

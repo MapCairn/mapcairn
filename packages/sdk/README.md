@@ -58,7 +58,9 @@ element.addEventListener("mapcairn-view-change", (event) => console.log(event.de
 element.services = { search: mySearchProvider };
 ```
 
-`defineMapElement("my-map")` from `browser.js` registers the element under another name; give that name `display: block` in your CSS, because the stylesheet does it for `mapcairn-map` only.
+`defineMapCairnElement("my-map")` from `browser.js` registers the element under another name; give that name `display: block` in your CSS, because the stylesheet does it for `mapcairn-map` only.
+
+The names match `@mapcairn/map` where the concept is the same: `MapCairnOptions` (what `mountMap` takes), `MapHandleEvents` and `defineMapCairnElement`. `MapCairnProviders` is the providers a page writes as `services`, a part of `Services`.
 
 `HTMLElementTagNameMap` knows `mapcairn-map`, so TypeScript types `document.querySelector("mapcairn-map")`. A framework that checks the tags of its templates needs a declaration for `<mapcairn-map>`; the SDK ships none and has no dependency on any framework, and `MapCairnMapProps` is the type those declarations share. [Embed a map](https://docs.mapcairn.com/guides/embed-a-map/#typed-use-in-a-framework) has the one for each of React, Preact, Solid, Vue, Svelte, Astro and Qwik, which CI type-checks, and says what Angular gives. This route has the built-in basemaps or your own, tile layers from definitions, drawing and measuring, settings kept in the page's memory, and the accessible interface. Search and Locate me appear when the page supplies a provider. The map needs `worker-src blob:` in a strict Content Security Policy, which Safari before 15.5 does not read (what that needs is in the policy page, and is outside the support promise); the [policy for this route](https://docs.mapcairn.com/guides/content-security-policy/#the-browser-route) lists every directive, and [`examples/browser`](https://github.com/MapCairn/mapcairn/tree/main/examples/browser) is a page that runs under it.
 

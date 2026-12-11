@@ -313,7 +313,6 @@ describe("diffReports", () => {
       "FileOpenErrorKind",
       "MountMapErrorKind",
       "DrawIssue",
-      "DrawRefusal",
       "ShapeImportRefusal",
       "ShapeImportSkip",
       "InvalidColourReason",

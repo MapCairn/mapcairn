@@ -1,13 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { Services } from "@mapcairn/core";
-import { defineMapCairnElement, type MapCairnMapElement } from "@mapcairn/map";
-import { useRef, useState } from "react";
-import { CAIRNS_LAYER } from "./cairnsLayer";
+import { defineMapCairnElement } from "@mapcairn/map";
+import { useState } from "react";
 import { createExampleServices } from "./exampleServices";
 import { EXAMPLE_THEMES, type ExampleTheme } from "./exampleThemes";
 import "./mapElementJsx";
-import { useModelContextTool } from "./modelContext";
 
 // The element is defined before anything renders, because React sets an object
 // as a property only on an element that is already defined.
@@ -54,37 +52,10 @@ interface ExampleMapProps {
   readonly services: Services;
 }
 
-/**
- * One `<mapcairn-map>`, and the tool an agent in the browser can call to turn
- * the Cairns layer on in it. The tool reads the element's layer store to say
- * whether the map has drawn, and turns the layer on through the element.
- */
+/** One `<mapcairn-map>`, drawn in the theme's wrapper over the services both maps share. */
 function ExampleMap({ theme, services }: ExampleMapProps) {
-  const map = useRef<MapCairnMapElement>(null);
-
-  useModelContextTool({
-    name: `show-cairns-${theme.className}`,
-    description: `Turns on the Cairns layer in the ${theme.title} map.`,
-    inputSchema: {
-      type: "object",
-      properties: {},
-      additionalProperties: false,
-    },
-    execute: () => {
-      const element = map.current;
-      if (element?.layersState.getState().catalogue !== "ready") {
-        return {
-          content: [{ type: "text", text: "The map has not drawn yet." }],
-        };
-      }
-      element.setLayerEnabled(CAIRNS_LAYER.id, true);
-      return { content: [{ type: "text", text: "The Cairns layer is on." }] };
-    },
-  });
-
   return (
     <mapcairn-map
-      ref={map}
       label={theme.title}
       region-id={theme.className}
       tools={TOOLS}

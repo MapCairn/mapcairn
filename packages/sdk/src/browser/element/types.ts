@@ -16,11 +16,11 @@ import type {
   MountMapError,
 } from "@mapcairn/map";
 import type {
+  MapCairnOptions,
+  MapCairnProviders,
   MapHandle,
   MapOverlay,
   MountLanguage,
-  MountMapOptions,
-  MountServices,
   NoticeAction,
 } from "../types";
 
@@ -73,11 +73,11 @@ export interface MapCairnMapEventMap {
  */
 export interface MapCairnMapElement extends HTMLElement {
   /** The providers the page writes: search, suggestions, location and a layer source. Setting it draws the map again. */
-  services: MountServices | undefined;
+  services: MapCairnProviders | undefined;
   /** The basemaps offered, as plain definitions. The built-in ones when unset. Setting it draws the map again. */
   basemaps: readonly BasemapDefinition[] | undefined;
   /** The layers a person can turn on, as definitions or a function that loads them. Setting it draws the map again. */
-  layers: MountMapOptions["layers"];
+  layers: MapCairnOptions["layers"];
   /** Languages to offer besides English. Setting it draws the map again. */
   languages: readonly MountLanguage[] | undefined;
   /**
@@ -86,13 +86,13 @@ export interface MapCairnMapElement extends HTMLElement {
    * you set, not a copy, so keep it the same and do not change it afterwards.
    * `undefined` and `null` mean none.
    */
-  notes: MountMapOptions["notes"];
+  notes: MapCairnOptions["notes"];
   /** Where the privacy policy is, for a link in Settings (a path or an `http` or `https` address). Setting it draws the map again. */
   privacyHref: string | undefined;
   /** The About block in Help. Setting it draws the map again; the object is held, not copied. */
-  about: MountMapOptions["about"];
+  about: MapCairnOptions["about"];
   /** A link to the page's About page, listed after the map credits. Setting it draws the map again; the object is held, not copied. */
-  creditsLink: MountMapOptions["creditsLink"];
+  creditsLink: MapCairnOptions["creditsLink"];
   /**
    * The notice for a map that could not start or stopped working, with the
    * choice of a button, which sends `mapcairn-notice-action` and does nothing
@@ -101,7 +101,7 @@ export interface MapCairnMapElement extends HTMLElement {
    * its own for this notice. Setting it draws the map again; the object is
    * held, not copied.
    */
-  engineNotice: MountMapOptions["engineNotice"];
+  engineNotice: MapCairnOptions["engineNotice"];
   /**
    * The id of the map region, as the `region-id` attribute. A skip link the
    * page drew before the map existed can point at it. The ids inside the map
@@ -255,5 +255,5 @@ export interface MapCairnMapElement extends HTMLElement {
   ): void;
 }
 
-/** The class `defineMapElement` registers. */
+/** The class `defineMapCairnElement` registers. */
 export type MapCairnMapElementClass = new () => MapCairnMapElement;

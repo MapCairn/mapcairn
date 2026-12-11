@@ -42,7 +42,7 @@ A Vite app takes the URL from the bundler's own worker import, and another bundl
 - `loadWorkerUrl` resolves to the URL of `maplibre-gl/dist/maplibre-gl-worker.mjs` as your app serves it. MapLibre 6 runs a module worker, and without this URL it looks for the file beside its own module, which inside a bundle names the wrong file, so the map never draws. It is a function so the adapter asks for the URL only when a map mounts, which lets a bundler load the worker lazily. A host that serves a hashed worker file with a long cache lifetime adds a key that names its Content Security Policy to the URL, so a changed policy reaches devices that already have the file.
 - The adapter makes no request until a map mounts. The first mount loads the engine, its stylesheet and the worker, then the style and tiles of the basemap the app gave it, and nothing else. It has no default basemap and no origin of its own.
 - `@mapcairn/adapter-maplibre/styles.css` hides the engine's own controls, sets its type and background from the design tokens and lets the engine's cursors inherit the map's. Every rule starts from an internal attribute that the `<mapcairn-map>` element puts on its map region (not public API, so do not select on it), so it only styles a map that the element hosts. Import it once, beside the tokens and the styles of `@mapcairn/map`.
-- `TILE_LAYER_SLOW_MS` is how long a tile layer may load before the adapter reports it slow. A browser test that steps a clock past it imports it from here.
+- `createMapLibreMapAdapter` returns a `MapAdapter`, the port between the interface and an engine, which is `@beta` and can change in a `1.x` release. [The public API guide](https://docs.mapcairn.com/guides/public-api/) says what that means.
 
 The package is ESM only: it has no `main` field and no CommonJS build. A TypeScript project needs `moduleResolution` set to `node16`, `nodenext` or `bundler`; `node10` is not supported. That holds for every 1.x release ([supported versions](https://docs.mapcairn.com/guides/supported-versions/)).
 
@@ -52,12 +52,11 @@ The five MapCairn packages share one version, and this package takes `@mapcairn/
 
 | Export                                  | What it is                                                                      |
 | --------------------------------------- | ------------------------------------------------------------------------------- |
-| `createMapLibreMapAdapter(options)`     | Builds a `MapAdapter` over MapLibre GL JS                                       |
+| `createMapLibreMapAdapter(options)`     | Builds a `MapAdapter` over MapLibre GL JS (`@beta`)                             |
 | `MapLibreMapAdapterOptions`             | The options type: `loadWorkerUrl`, a function that resolves to the worker's URL |
-| `TILE_LAYER_SLOW_MS`                    | How long a tile layer may load before it is reported slow                       |
 | `@mapcairn/adapter-maplibre/styles.css` | The compiled engine styles                                                      |
 
-The adapter class, the engine loader and the options only tests use are not exported, so they can change. The built declarations do not import `maplibre-gl`, so a project that type-checks without the engine installed still works.
+`TILE_LAYER_SLOW_MS`, how long a tile layer may load before it is reported slow, is also exported and is `@internal`: the project's own tests step a clock past it, and it can change in any release. The adapter class, the engine loader and the options only tests use are not exported, so they can change. The built declarations do not import `maplibre-gl`, so a project that type-checks without the engine installed still works.
 
 ## Licence
 
