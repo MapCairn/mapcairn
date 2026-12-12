@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { SDK_PACKAGES } from "../../../scripts/sdkPackages.mjs";
 import config from "../docusaurus.config";
-import { readDocPages } from "../plugins/markdownCopiesPlugin";
+import { readSitePages } from "../plugins/markdownCopiesPlugin";
 import { SEARCH_INDEX_FILE } from "../plugins/searchIndexPlugin";
 import { sidebar } from "../sidebars";
 import { BASE_URL, SITE_ORIGIN } from "../src/siteConfig";
@@ -157,7 +157,7 @@ function searchIndexSize(build: string): number {
 export function verifyBuild(
   build: string,
   expected: readonly ExpectedInlineScript[] = EXPECTED_INLINE_SCRIPTS,
-  pages: readonly DocPage[] = readDocPages(join(SITE, "docs")),
+  pages: readonly DocPage[] = readSitePages(SITE),
   apiSections: readonly string[] = [],
   attributions: string = readFileSync(ATTRIBUTIONS_FILE, "utf8"),
 ): Finding[] {

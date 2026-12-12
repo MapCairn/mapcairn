@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { LoadContext, Plugin } from "@docusaurus/types";
 import { sidebarDocIds } from "../scripts/docChecks";
@@ -24,6 +24,42 @@ export function readDocPages(docsDir: string): DocPage[] {
   return sidebarDocIds(sidebar).map((id) =>
     parseDocSource(id, readFileSync(join(docsDir, `${id}.md`), "utf8")),
   );
+}
+
+/** The name of a blog post's file: its date, then its words, as `blog/` holds it. */
+const POST_FILE = /^\d{4}-\d{2}-\d{2}-.+\.md$/;
+
+/**
+ * Reads the blog's posts, newest first. A post is a page like any other: it
+ * has a Markdown copy, a place in the llms files and a record in the MCP
+ * index. Its source has no heading of its own (the title is in the front
+ * matter), so the copy starts with one.
+ * @param blogDir - The folder the blog plugin reads.
+ */
+export function readBlogPages(blogDir: string): DocPage[] {
+  return readdirSync(blogDir)
+    .filter((file) => POST_FILE.test(file))
+    .sort()
+    .reverse()
+    .map((file) => {
+      const page = parseDocSource(
+        `blog/${file.replace(/\.md$/, "")}`,
+        readFileSync(join(blogDir, file), "utf8"),
+      );
+      return { ...page, body: `# ${page.title}\n\n${page.body}` };
+    });
+}
+
+/**
+ * Every page of the site that has a Markdown copy: the documentation in the
+ * sidebar's order, then the blog's posts.
+ * @param siteDir - The site's folder.
+ */
+export function readSitePages(siteDir: string): DocPage[] {
+  return [
+    ...readDocPages(join(siteDir, "docs")),
+    ...readBlogPages(join(siteDir, "blog")),
+  ];
 }
 
 /**
@@ -74,7 +110,7 @@ export default function markdownCopiesPlugin(
   return ({ siteDir, siteConfig }) => ({
     name: "mapcairn-markdown-copies",
     postBuild({ outDir }) {
-      writeMarkdownFiles(outDir, readDocPages(join(siteDir, "docs")), {
+      writeMarkdownFiles(outDir, readSitePages(siteDir), {
         origin: siteConfig.url,
         baseUrl: siteConfig.baseUrl,
         version: siteVersion,
