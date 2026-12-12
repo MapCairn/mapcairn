@@ -152,13 +152,19 @@ for (const width of [390, 1280]) {
   });
 }
 
-test("a blog post has no link to a Markdown copy, because it has none", async ({
+test("a blog post links its Markdown copy, which starts with the post's title", async ({
   page,
+  request,
 }) => {
   await open(page, "/blog/what-mapcairn-is/");
-  await expect(
-    page.getByRole("link", { name: "View as Markdown" }),
-  ).toHaveCount(0);
+  const link = page.getByRole("link", { name: "View as Markdown" });
+  await expect(link).toHaveAttribute("href", "/blog/what-mapcairn-is.md");
+  const copy = await request.get("/blog/what-mapcairn-is.md");
+  expect(copy.status()).toBe(200);
+  expect(await copy.text()).toMatch(
+    /^# What MapCairn is, and what it is not\n/,
+  );
+  expect(await copy.text()).not.toContain("<!-- truncate -->");
 });
 
 test("the header marks the current section visibly, not only for a screen reader", async ({
@@ -186,7 +192,7 @@ test("every page of the site reaches the product page, the playground, the docs 
     await open(page, path);
     await expect(page.locator(".navbar .navbar__brand")).toHaveAttribute(
       "href",
-      "/",
+      "https://mapcairn.org/",
     );
     const links = page
       .locator(".navbar")

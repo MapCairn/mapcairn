@@ -7,6 +7,7 @@ import {
   DOCS_URL,
   PLAYGROUND_PATH,
   PRIVACY_PATH,
+  PRODUCT_PATH,
   SITE_URL,
   SOURCE_REPOSITORY_URL,
   STORYBOOK_URL,
@@ -73,5 +74,9 @@ describe("the shared chrome", () => {
     expect(addresses.Storybook).toBe(STORYBOOK_URL);
     expect(addresses.GitHub).toBe(SOURCE_REPOSITORY_URL);
     expect(addresses["Privacy policy"]).toBe(`${SITE_URL}${PRIVACY_PATH}`);
+  });
+
+  it("names the product page as the brand's target", () => {
+    expect(chrome.home).toBe(`${SITE_URL}${PRODUCT_PATH}`);
   });
 });
