@@ -104,7 +104,7 @@ The interface gives each new kind its own words, one announcement through `LiveR
 
 ## Later, when a host asks
 
-Tracked under `#45`, with no design fixed here. A `requests` option on the MapLibre adapter, `mountMap` and the element could add headers and a credentials mode to the engine's requests, rewrite a provider's URLs to the host's own proxy, and call an `onUnauthorised` hook once before one retry, with a documentation recipe for the proxy and a test that no credential leaks. The one shape `1.0.0` must not preclude: a list of rules, each scoped to one origin and path prefix, with an optional `rewrite`, `credentials` and a `headers` function; every type above leaves room for it.
+The request hook, `requestInit`, is built (`#45`; see `public-api.md`). What remains is the rest of what a host might ask for, with no design fixed here: an `onUnauthorised` hook that is called once before one retry, rules scoped to one origin and path prefix with an optional `rewrite`, and a documentation recipe for the proxy. The one shape `1.0.0` must not preclude is a list of such rules; every type above leaves room for it.
 
 ## Decided and open
 
