@@ -1,0 +1,33 @@
+{
+  "header": [
+    { "text": "Playground", "href": "https://mapcairn.org/map" },
+    { "text": "Docs", "href": "https://docs.mapcairn.org/" },
+    { "text": "Blog", "href": "https://docs.mapcairn.org/blog/" },
+    { "text": "Storybook", "href": "https://storybook.mapcairn.org/" },
+    { "text": "GitHub", "href": "https://github.com/MapCairn/mapcairn" }
+  ],
+  "footer": [
+    { "text": "Source code", "href": "https://github.com/MapCairn/mapcairn" },
+    { "text": "Documentation", "href": "https://docs.mapcairn.org/" },
+    { "text": "Blog", "href": "https://docs.mapcairn.org/blog/" },
+    {
+      "text": "Release notes",
+      "href": "https://github.com/MapCairn/mapcairn/releases"
+    },
+    {
+      "text": "Licence guide",
+      "href": "https://docs.mapcairn.org/guides/licence/"
+    },
+    {
+      "text": "Security",
+      "href": "https://github.com/MapCairn/mapcairn/blob/main/.github/SECURITY.md"
+    },
+    {
+      "text": "Discussions",
+      "href": "https://github.com/MapCairn/mapcairn/discussions"
+    },
+    { "text": "Storybook", "href": "https://storybook.mapcairn.org/" },
+    { "text": "Try the playground", "href": "https://mapcairn.org/map" },
+    { "text": "Privacy policy", "href": "https://mapcairn.org/privacy" }
+  ]
+}

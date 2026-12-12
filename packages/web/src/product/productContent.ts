@@ -6,7 +6,6 @@ import {
   getBasemap,
 } from "@mapcairn/core";
 import {
-  BLOG_URL,
   DOCS_URL,
   PLAYGROUND_PATH,
   SOURCE_REPOSITORY_URL,
@@ -202,15 +201,6 @@ export const GITHUB_ACTION: InlineLink = {
   text: "View on GitHub",
   href: SOURCE_REPOSITORY_URL,
 };
-
-/** The header's links, in order: the playground, the documentation, the blog, Storybook and the repository. */
-export const HEADER_LINKS: readonly InlineLink[] = [
-  { text: "Playground", href: PLAYGROUND_PATH },
-  { text: "Docs", href: DOCUMENTATION_LINK.href },
-  { text: "Blog", href: BLOG_URL },
-  { text: "Storybook", href: STORYBOOK_URL },
-  { text: "GitHub", href: SOURCE_REPOSITORY_URL },
-];
 
 /**
  * What the playground's search and directions run on, and that a host should

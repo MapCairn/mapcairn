@@ -691,6 +691,7 @@ describe("the product page stands on its own", () => {
     ).toEqual([
       "Source code",
       "Documentation",
+      "Blog",
       "Release notes",
       "Licence guide",
       "Security",

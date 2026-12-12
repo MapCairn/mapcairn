@@ -1,23 +1,43 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
+import chrome from "../../../scripts/siteChrome.json";
 import { ariaCurrentFor, HEADER_LINKS } from "./headerLinks";
-import { BASE_URL } from "./siteConfig";
+import {
+  BASE_URL,
+  HOST_ORIGIN,
+  REPOSITORY_URL,
+  SITE_ORIGIN,
+  STORYBOOK_URL,
+} from "./siteConfig";
 
-it("has the product page's header links, in its order", () => {
-  const host = readFileSync(
-    new URL(
-      "../../../packages/web/src/product/productContent.ts",
-      import.meta.url,
-    ),
-    "utf8",
+it("has the shared header links, in their order and with their labels", () => {
+  expect(HEADER_LINKS.map(({ text }) => text)).toEqual(
+    chrome.header.map(({ text }) => text),
   );
-  const block = /export const HEADER_LINKS[^=]*=\s*\[([\s\S]*?)\];/.exec(host);
-  const labels = [...(block?.[1] ?? "").matchAll(/text:\s*"([^"]+)"/g)].map(
-    (match) => match[1],
+});
+
+it("links a page of the reference site by its full address and a page of this site by its path", () => {
+  const hrefs = Object.fromEntries(
+    HEADER_LINKS.map(({ text, href }) => [text, href]),
   );
-  expect(labels).toEqual(HEADER_LINKS.map(({ text }) => text));
+  expect(hrefs.Playground).toBe(`${HOST_ORIGIN}/map`);
+  expect(hrefs.Docs).toBe(BASE_URL);
+  expect(hrefs.Blog).toBe(`${BASE_URL}blog/`);
+});
+
+it("names every address of the shared list in this site's own constants or on a host it knows", () => {
+  const known = [
+    HOST_ORIGIN,
+    SITE_ORIGIN,
+    STORYBOOK_URL.replace(/\/$/, ""),
+    REPOSITORY_URL,
+  ];
+  for (const { href } of [...chrome.header, ...chrome.footer]) {
+    expect(known.some((origin) => href.startsWith(origin))).toBe(true);
+  }
+  expect(chrome.header.map(({ href }) => href)).toContain(STORYBOOK_URL);
+  expect(chrome.header.map(({ href }) => href)).toContain(REPOSITORY_URL);
 });
 
 it("links the documentation to this site's own base path", () => {

@@ -1,11 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import {
-  BASE_URL,
-  HOST_ORIGIN,
-  REPOSITORY_URL,
-  STORYBOOK_URL,
-} from "./siteConfig";
+import chrome from "../../../scripts/siteChrome.json";
+import { BASE_URL, SITE_ORIGIN } from "./siteConfig";
 
 /** Where the blog lives on this site; the Docs link does not stand for it. */
 const BLOG_PATH = `${BASE_URL}blog/`;
@@ -21,18 +17,35 @@ export interface HeaderLink {
 }
 
 /**
- * The header's links, in the order the product page's header has them
- * (`HEADER_LINKS` in `packages/web/src/product/productContent.ts`): the
- * playground, the documentation, the blog, Storybook and the repository. `headerLinks.test.ts`
- * keeps the labels and the order equal to the product page's.
+ * A link of the shared chrome as this site writes it: a page of this site as
+ * its path under the base path, a page of the reference site as its full
+ * address, because it is on another origin, and anything else as it is.
+ * @param href - The address in `scripts/siteChrome.json`, always absolute.
  */
-export const HEADER_LINKS: readonly HeaderLink[] = [
-  { text: "Playground", href: `${HOST_ORIGIN}/map` },
-  { text: "Docs", href: BASE_URL, current: true, except: BLOG_PATH },
-  { text: "Blog", href: BLOG_PATH, current: true },
-  { text: "Storybook", href: STORYBOOK_URL },
-  { text: "GitHub", href: REPOSITORY_URL },
-];
+export function chromeHref(href: string): string {
+  return href.startsWith(`${SITE_ORIGIN}/`)
+    ? `${BASE_URL}${href.slice(SITE_ORIGIN.length + 1)}`
+    : href;
+}
+
+/** The sections of this site a header link stands for, by the path it links. */
+const SECTIONS: Readonly<Record<string, Partial<HeaderLink>>> = {
+  [BASE_URL]: { current: true, except: BLOG_PATH },
+  [BLOG_PATH]: { current: true },
+};
+
+/**
+ * The header's links, in the order the product page's header has them. Both
+ * sites read the list from `scripts/siteChrome.json`, so the labels, the order
+ * and the targets are one thing; this adds which links stand for a section of
+ * this site.
+ */
+export const HEADER_LINKS: readonly HeaderLink[] = chrome.header.map(
+  ({ text, href }) => {
+    const local = chromeHref(href);
+    return { text, href: local, ...SECTIONS[local] };
+  },
+);
 
 /**
  * The `aria-current` value for a header link. Docs and Blog each stand for a

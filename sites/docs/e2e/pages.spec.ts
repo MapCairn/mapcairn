@@ -160,3 +160,43 @@ test("a blog post has no link to a Markdown copy, because it has none", async ({
     page.getByRole("link", { name: "View as Markdown" }),
   ).toHaveCount(0);
 });
+
+test("the header marks the current section visibly, not only for a screen reader", async ({
+  page,
+}) => {
+  await prepare(page, "light", 1280);
+  const links = page.getByRole("navigation", { name: "Site links" });
+  const underline = (name: string) =>
+    links
+      .getByRole("link", { name })
+      .evaluate((link) => getComputedStyle(link).textDecorationLine);
+  await open(page, "/tasks/choose-a-basemap/");
+  expect(await underline("Docs")).toBe("underline");
+  expect(await underline("Blog")).toBe("none");
+  await open(page, "/blog/");
+  expect(await underline("Blog")).toBe("underline");
+  expect(await underline("Docs")).toBe("none");
+});
+
+test("every page of the site reaches the product page, the playground, the docs and the blog in one click", async ({
+  page,
+}) => {
+  await prepare(page, "light", 1280);
+  for (const path of ["/", "/tasks/choose-a-basemap/", "/blog/"]) {
+    await open(page, path);
+    await expect(page.locator(".navbar .navbar__brand")).toHaveAttribute(
+      "href",
+      "/",
+    );
+    const links = page
+      .locator(".navbar")
+      .getByRole("navigation", { name: "Site links" });
+    for (const name of ["Playground", "Docs", "Blog"]) {
+      await expect(links.getByRole("link", { name })).toBeVisible();
+    }
+    const footer = page.getByRole("contentinfo");
+    for (const name of ["Documentation", "Blog", "Try the playground"]) {
+      await expect(footer.getByRole("link", { name })).toBeVisible();
+    }
+  }
+});
