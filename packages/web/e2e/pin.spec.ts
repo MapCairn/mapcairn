@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { EN_GB_CATALOGUE } from "@mapcairn/core";
 import type { Page } from "@playwright/test";
+import { hostMessage } from "../src/i18n/hostMessages";
 import { expect, test } from "./fixtures";
 import type { MapPage } from "./pages/MapPage";
 import { GEOCODER_REVERSE_PATTERN } from "./support/network";
@@ -163,7 +163,7 @@ test.describe("pin", () => {
     await expect(mapPage.pinCard).toBeVisible();
     await expect(mapPage.pinLookupButton).toBeVisible();
     await expect(mapPage.pinLookupNote).toHaveText(
-      EN_GB_CATALOGUE["host.notes.pinLookup"],
+      hostMessage("host.notes.pinLookup"),
     );
     await expect(mapPage.pinLookupNote).toContainText("as the referrer");
     await expect(mapPage.pinLookupButton).toHaveAccessibleDescription(

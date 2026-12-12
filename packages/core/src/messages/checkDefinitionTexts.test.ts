@@ -10,7 +10,7 @@ const layer = {
   id: "quakes",
   name: { key: "quakes.name", text: "Earthquakes" },
   description: "Recent earthquakes.",
-  group: "layer.group.hazards",
+  group: "layers.title",
   disclaimer: { key: "quakes.disclaimer", text: "Indicative." },
   controls: [
     {
@@ -63,7 +63,7 @@ describe("checkDefinitionTexts", () => {
   it("does not report plain text, a shipped key or a layer template", () => {
     const problems = checkDefinitionTexts([layer], {});
     const keys = problems.map((problem) => problem.key);
-    expect(keys).not.toContain("layer.group.hazards");
+    expect(keys).not.toContain("layers.title");
     expect(keys).not.toContain("quakes.title");
     expect(keys).not.toContain("quakes.depth");
   });

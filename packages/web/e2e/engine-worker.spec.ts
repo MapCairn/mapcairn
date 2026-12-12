@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
+
+import { hostMessage } from "../src/i18n/hostMessages";
 import { expect, test } from "./fixtures";
 import {
   MAPLIBRE_WORKER_PATTERN,
@@ -96,7 +98,7 @@ test.describe("the engine's worker", () => {
     const notice = page.getByTestId("engine-error");
     await expect(notice).toContainText(messages["app.banner.engineFailed"]);
     await expect(
-      notice.getByRole("button", { name: messages["app.reload"] }),
+      notice.getByRole("button", { name: hostMessage("app.reload") }),
     ).toBeVisible();
     await expect(mapPage.host).toHaveAttribute("data-state", "error");
   });

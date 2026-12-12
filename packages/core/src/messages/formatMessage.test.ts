@@ -124,13 +124,13 @@ describe("joinMessages", () => {
 describe("formatMessage with a list that holds messages", () => {
   it("formats each message in a list placeholder, so a layer's keyed name is read in the language", () => {
     const catalogue = new FakeMessageCatalogue({
-      overrides: { "layer.earthquakes.name": "Aardbewings" },
+      overrides: { "basemap.bright.name": "Aardbewings" },
     });
     expect(
       formatMessage(
         catalogue,
         message("announce.layersDidNotAnswer", {
-          names: [textOrMessage("layer.earthquakes.name"), "Rain"],
+          names: [textOrMessage("basemap.bright.name"), "Rain"],
         }),
       ),
     ).toContain("Aardbewings and Rain");

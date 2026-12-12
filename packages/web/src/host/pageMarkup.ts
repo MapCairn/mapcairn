@@ -16,13 +16,6 @@ export const TITLE_ATTRIBUTE = "data-title";
 /** On a button that reloads the page. */
 export const RELOAD_ATTRIBUTE = "data-reload";
 
-/**
- * On an element whose text is one catalogue message: the message's key. The
- * server writes it in English, and a page that follows the visitor's language
- * (`followHostLanguage`) writes it again whenever the language changes.
- */
-export const MESSAGE_ATTRIBUTE = "data-message";
-
 /** On a skip link: the browser moves focus to its target, as `installSkipLinks` does. */
 export const SKIP_LINK_ATTRIBUTE = "data-skip-link";
 

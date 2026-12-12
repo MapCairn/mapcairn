@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { MessageKey, MessageStore, Services } from "@mapcairn/core";
-import { composeTitle, type PageTitleHandle } from "../i18n/pageTitle";
+import type { MessageStore, Services } from "@mapcairn/core";
+import { englishTitle, type PageTitleHandle } from "../i18n/pageTitle";
 import { documentLanguageFor } from "./documentLanguage";
-import { MESSAGE_ATTRIBUTE } from "./pageMarkup";
 
 /** What {@link followHostLanguage} reads and writes. */
 export interface FollowLanguageDeps {
@@ -18,11 +17,10 @@ export interface FollowLanguageDeps {
 
 /**
  * Keeps a page of the reference host in the language the visitor's setting and
- * browser resolve to, while the page is open: `<html lang dir>`, the tab title
- * and every element marked with a catalogue message (`MESSAGE_ATTRIBUTE`).
- * It runs once at once and again when the message store, the stored choice or
- * the browser's languages change, so the language the map's Settings switches
- * reaches the page's own words as well.
+ * browser resolve to, while the page is open: `<html lang dir>` and the tab
+ * title, which the host words in English only. It runs once at once and again
+ * when the message store, the stored choice or the browser's languages change,
+ * so the language the map's Settings switches reaches the document as well.
  *
  * @returns The function that stops following.
  */
@@ -47,14 +45,7 @@ export function followHostLanguage({
       doc.documentElement.dir = update.dir;
     }
     if (title !== undefined) {
-      doc.title = composeTitle(messages.t(title.titleKey, {}), title.brand);
-    }
-    for (const element of doc.querySelectorAll(`[${MESSAGE_ATTRIBUTE}]`)) {
-      const key = element.getAttribute(MESSAGE_ATTRIBUTE);
-      const text = messages.t(key as MessageKey, {});
-      if (element.textContent !== text) {
-        element.textContent = text;
-      }
+      doc.title = englishTitle(title);
     }
   };
   const stops = [

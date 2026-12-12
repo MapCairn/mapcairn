@@ -25,10 +25,6 @@ export const SHARED_TEXT_GROUPS: readonly SharedTextGroup[] = [
     reason: "a theme choice and the name of a basemap",
   },
   {
-    keys: ["settings.privacy.link", "privacy.title"],
-    reason: "a link in the Settings sheet and the title of the privacy page",
-  },
-  {
     keys: ["describe.tilesUnavailable", "layers.status.loadFailedNetwork"],
     reason: "the basemap's tiles failed, and a data layer failed",
   },
@@ -79,9 +75,5 @@ export const SHARED_TEXT_GROUPS: readonly SharedTextGroup[] = [
     keys: ["layers.key.toggle", "layers.key.chip"],
     reason:
       "the accessible name of the key button and the short text it shows, which a language may abbreviate",
-  },
-  {
-    keys: ["layer.earthquakes.sort.newest", "layer.gdacs.sort.newest"],
-    reason: "each data layer owns its own text, so a layer can change alone",
   },
 ];

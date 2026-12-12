@@ -273,11 +273,11 @@ describe("legendFor", () => {
 describe("legendFor with keyed definition text", () => {
   const scripted = new FakeMessageCatalogue({
     overrides: {
-      "layer.earthquakes.key.1": "Onder 2,5",
-      "layer.gdacs.key.1": "Groen waarskuwing",
-      "layer.gdacs.key.4": "Geen waarskuwingsvlak",
-      "layer.world-countries.key.1": "Onder 1 miljoen",
-      "layer.control.opacity": "Deursigtigheid",
+      "layers.title": "Onder 2,5",
+      "layers.intro": "Groen waarskuwing",
+      "layers.theFeature": "Geen waarskuwingsvlak",
+      "tools.done": "Onder 1 miljoen",
+      "tools.pin.heading": "Deursigtigheid",
     },
   });
 
@@ -289,7 +289,7 @@ describe("legendFor with keyed definition text", () => {
         steps: [
           {
             min: 0,
-            label: "layer.earthquakes.key.1",
+            label: "layers.title",
             colour: "ordinal-1",
           },
           { min: 3, label: "3 or more", colour: "ordinal-3" },
@@ -317,11 +317,11 @@ describe("legendFor with keyed definition text", () => {
             categories: [
               {
                 value: "Green",
-                label: "layer.gdacs.key.1",
+                label: "layers.intro",
                 colour: "bluish-green",
               },
             ],
-            other: { label: "layer.gdacs.key.4", colour: "sky-blue" },
+            other: { label: "layers.theFeature", colour: "sky-blue" },
           },
         },
       },
@@ -338,7 +338,7 @@ describe("legendFor with keyed definition text", () => {
           colour: {
             kind: "fixed",
             colour: "blue",
-            label: "layer.control.opacity",
+            label: "tools.pin.heading",
           },
         },
       },
@@ -360,7 +360,7 @@ describe("legendFor with keyed definition text", () => {
             steps: [
               {
                 min: 0,
-                label: "layer.world-countries.key.1",
+                label: "tools.done",
                 colour: "ordinal-1",
               },
               { min: 10, label: "Ten or more", colour: "ordinal-3" },
@@ -383,7 +383,7 @@ describe("legendFor with keyed definition text", () => {
         heatmap: {
           ...SAMPLE_HEATMAP_LAYER.heatmap,
           ramp: ["ordinal-1", "ordinal-3"],
-          words: ["layer.control.opacity", "Dense"],
+          words: ["tools.pin.heading", "Dense"],
         },
       },
       scripted,
@@ -396,7 +396,7 @@ describe("legendFor with keyed definition text", () => {
       {
         ...SAMPLE_TILE_LAYER,
         legend: [
-          { label: "layer.control.opacity", colour: "blue" },
+          { label: "tools.pin.heading", colour: "blue" },
           { label: "Plain", colour: "orange" },
         ],
       },

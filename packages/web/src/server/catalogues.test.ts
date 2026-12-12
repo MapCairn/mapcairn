@@ -13,7 +13,7 @@ describe("offeredCatalogues", () => {
     const { main, alternatives } = await offeredCatalogues();
     expect(main.language).toBe("en-GB");
     expect(alternatives).toEqual([]);
-    expect(main.t("privacy.title", {})).toBe("Privacy policy");
+    expect(main.t("settings.privacy.link", {})).toBe("Privacy policy");
   });
 
   it("loads once and shares the result between requests", async () => {

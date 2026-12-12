@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { MessageKey } from "@mapcairn/core";
+import type { HostMessageKey } from "../i18n/hostMessages";
 
 /** What went wrong, in the words the page shows. */
 export type ErrorPageKind = "not-found" | "unexpected";
@@ -9,7 +9,7 @@ export type ErrorPageKind = "not-found" | "unexpected";
 export const ERROR_PAGE_COPY: Readonly<
   Record<
     ErrorPageKind,
-    { readonly title: MessageKey; readonly message: MessageKey }
+    { readonly title: HostMessageKey; readonly message: HostMessageKey }
   >
 > = {
   "not-found": {

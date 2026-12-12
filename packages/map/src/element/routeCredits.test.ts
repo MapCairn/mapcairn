@@ -6,7 +6,7 @@ import { routeCredits } from "./routeCredits";
 
 const MESSAGES = createMessageCatalogue(
   "af",
-  { ...EN_GB_CATALOGUE, "host.credits.fixTheMap": "Maak die kaart reg" },
+  { ...EN_GB_CATALOGUE, "tools.done": "Maak die kaart reg" },
   EN_GB_CATALOGUE,
 );
 
@@ -21,7 +21,7 @@ describe("the credits while a route is drawn", () => {
       routeCredits(
         [
           { text: "Plain words", url: "http://plain.example" },
-          { text: "host.credits.fixTheMap" },
+          { text: "tools.done" },
         ],
         MESSAGES,
         [{ text: "Layer" }],

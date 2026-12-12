@@ -8,6 +8,7 @@ import {
   PRODUCT_PATH,
   SOURCE_REPOSITORY_URL,
 } from "../../constants/siteConfig";
+import { hostMessage } from "../../i18n/hostMessages";
 
 /**
  * What `/map` shows a browser that runs no scripts: that the map needs them,
@@ -15,8 +16,7 @@ import {
  * browser that runs scripts never has it in the page.
  *
  * @remarks The server writes it in English, because without scripts the page
- *   cannot read the visitor's stored language. Its words are still catalogue
- *   keys, so they are translated like the rest.
+ *   cannot read the visitor's stored language. Its words are the host's own English messages.
  */
 export function NoScriptNotice({
   messages,
@@ -27,16 +27,16 @@ export function NoScriptNotice({
   return (
     <div class={styles.cell}>
       <div class={styles.card} data-testid="no-script-notice">
-        <p class={styles.message}>{t("host.map.noScript", {})}</p>
+        <p class={styles.message}>{hostMessage("host.map.noScript")}</p>
         <ul class={styles.links}>
           <li>
             <a class={styles.link} href={PRODUCT_PATH}>
-              {t("host.about.product", {})}
+              {hostMessage("host.about.product")}
             </a>
           </li>
           <li>
             <a class={styles.link} href={SOURCE_REPOSITORY_URL}>
-              {t("host.about.link", {})}
+              {hostMessage("host.about.link")}
             </a>
           </li>
           <li>

@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import { encodeShapes } from "@mapcairn/core";
 import type { Locator, Page } from "@playwright/test";
+import { hostMessage } from "../src/i18n/hostMessages";
 import { expect, test } from "./fixtures";
 import type { MapPage } from "./pages/MapPage";
 import { axeViolations } from "./support/a11y";
@@ -92,15 +93,15 @@ test.describe("the Commands button", () => {
       options.filter({ hasText: mapPage.messages["settings.privacy.link"] }),
     ).toHaveCount(1);
     await expect(
-      options.filter({ hasText: mapPage.messages["host.credits.about"] }),
+      options.filter({ hasText: hostMessage("host.credits.about") }),
     ).toHaveCount(1);
     const source = options.filter({
-      hasText: mapPage.messages["palette.site.source"],
+      hasText: hostMessage("palette.site.source"),
     });
     await expect(source).toHaveCount(1);
     // The row says, in words, that it opens GitHub.
     await expect(source).toContainText(
-      mapPage.messages["palette.site.sourceDetail"],
+      hostMessage("palette.site.sourceDetail"),
     );
     await options
       .filter({ hasText: mapPage.messages["settings.privacy.link"] })
@@ -122,7 +123,7 @@ test.describe("the Commands button", () => {
     const opened = page.waitForEvent("popup");
     await page
       .getByTestId("palette-option")
-      .filter({ hasText: mapPage.messages["palette.site.source"] })
+      .filter({ hasText: hostMessage("palette.site.source") })
       .click();
     const popup = await opened;
     expect(popup.url()).toContain("github.com");

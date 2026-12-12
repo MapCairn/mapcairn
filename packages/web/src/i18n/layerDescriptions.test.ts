@@ -9,6 +9,7 @@ import {
 } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
 import { LAYER_DEFINITIONS } from "../layers";
+import { HOST_MESSAGES } from "./hostMessages";
 
 /**
  * A ceiling just above the longest description, so that two sentences cannot
@@ -27,7 +28,7 @@ const CATALOGUES: ReadonlyArray<{
 }> = [
   {
     language: "English",
-    strings: EN_GB_CATALOGUE,
+    strings: { ...EN_GB_CATALOGUE, ...HOST_MESSAGES },
     catalogue: createMessageCatalogue(
       "en-GB",
       EN_GB_CATALOGUE,

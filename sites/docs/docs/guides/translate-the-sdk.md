@@ -101,7 +101,7 @@ A key the catalogue leaves out falls back to the English value, with one `consol
 
 A language other than English is data: a `LanguagePack` (`{ tag, label, direction?, messages }`) with the language's tag, its name in that language and its text for every key the SDK's interface uses. It is the shape of the `languages` entries of `mountMap` and `<mapcairn-map>` (`MapCairnLanguage`), so a pack goes there as it is. The SDK ships none, so a pack comes from your own code or a package a community publishes; [Add a language](add-a-language.md) says how to write one and how to check it.
 
-A pack holds the SDK's own text only. Text that belongs to a host, such as the reference site's layer descriptions and privacy page (the keys under `layer.` and `privacy.`, which `HostMessageKey` names; `SdkMessageKey` is every other key), is the host's to translate, so a host adds its own on top of the pack: `{ ...pack.messages, ...hostMessages }`. A key added to the SDK in a later release needs a value in every pack, so check a pack again after you upgrade.
+A pack holds the SDK's own text only: `SdkMessageKey` is every `MessageKey`, and each is looked up by an SDK package. Text that belongs to a host, such as the reference site's layer descriptions and privacy page, is not in `MessageKey`: the host keeps it in its own English record (the reference site's is `packages/web/src/i18n/hostMessages.ts`) and translates it itself. A definition's text reaches the SDK as a `HostText`, which the catalogue translates from `definitionTexts` (see [Translate definitions](#translate-definitions)); text a host gives the map element is plain text, which the host sets again for each language. A key added to the SDK in a later release needs a value in every pack, so check a pack again after you upgrade.
 
 ## Offer more than one language
 
@@ -151,7 +151,7 @@ A key is plural when its English value or the translation has forms, read as `cr
 
 The problems come in English key order, then unknown keys, then unused entries and keys in both lists.
 
-To see what is left to translate, a host can copy `packages/web/scripts/catalogueCheck.mjs`. It uses only `checkMessageCatalogue`, `EN_GB_CATALOGUE` and `isHostMessageKey`, prints how many keys a catalogue is missing and how many are the same as English, then lists each. In this repository it runs as `npm run catalogue:check -- <language> <file>`; a file whose export is a language pack is read as the pack's messages and compared with the English the SDK's keys have, without the host-only keys.
+To see what is left to translate, a host can copy `packages/web/scripts/catalogueCheck.mjs`. It uses only `checkMessageCatalogue` and `EN_GB_CATALOGUE`, prints how many keys a catalogue is missing and how many are the same as English, then lists each. In this repository it runs as `npm run catalogue:check -- <language> <file>`; a file whose export is a language pack is read as the pack's messages and compared with the English the SDK ships; `--english` compares a host's own record with its own English.
 
 ## Translate definitions
 

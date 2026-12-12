@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { EN_GB_CATALOGUE } from "@mapcairn/core";
+
 import {
   DOCS_URL,
   PLAYGROUND_PATH,
   SITE_URL,
   SOURCE_REPOSITORY_URL,
 } from "../constants/siteConfig";
+import { hostMessage } from "../i18n/hostMessages";
 import {
   CAIRN_LINE,
   DISCUSSIONS_LINK,
@@ -57,7 +58,7 @@ ${INSTALL_OPTIONS.map((option) => option.command).join("\n")}
 The package re-exports the map element, the logic and the design tokens from its root, and the MapLibre adapter at \`@mapcairn/sdk/adapter-maplibre\`; \`maplibre-gl\` is a required peer, and the root never imports the engine. The individual packages (\`@mapcairn/core\`, \`@mapcairn/map\`, \`@mapcairn/theme\` and \`@mapcairn/adapter-maplibre\`) are the advanced option, for a host that wants fewer dependencies. The source is on GitHub (linked below), with an example app in \`examples/embed\` (${EXAMPLE_APP_LINK.href}). The licence allows commercial use, and an app built with the SDK keeps its own source and licence. ${STATUS_LINE}`;
 
 /** The playground's description, the same words its page renders for crawlers. */
-const PLAYGROUND_SUMMARY = EN_GB_CATALOGUE["host.map.summary"];
+const PLAYGROUND_SUMMARY = hostMessage("host.map.summary");
 
 /** The guides and documents as Markdown: the documentation site's copies and the repository's raw files. */
 const DOCUMENTS: readonly (readonly [string, string, string])[] = [

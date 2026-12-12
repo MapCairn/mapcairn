@@ -1,7 +1,7 @@
 /** @jsxImportSource hono/jsx */
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { EN_GB_CATALOGUE } from "@mapcairn/core";
+
 import { MAP_REGION_ID } from "../../app/mapElementContent";
 import { hiddenWithoutScripts, mapStage } from "../../app/shell.css";
 import { buildPageMeta, type PageTag } from "../../buildPageMeta";
@@ -12,6 +12,7 @@ import {
   MAP_STAGE_ATTRIBUTE,
 } from "../../host/pageMarkup";
 import { ENGLISH } from "../../i18n/hostLanguages";
+import { hostMessage } from "../../i18n/hostMessages";
 import { englishTitle, MAP_TITLE } from "../../i18n/pageTitle";
 import {
   breadcrumbNode,
@@ -31,7 +32,7 @@ import { MapPlaceholder } from "./MapPlaceholder";
 const MAP_URL = `${SITE_URL}${PLAYGROUND_PATH}`;
 
 /** What the playground is, in the words its page gives readers that do not run it. */
-const MAP_DESCRIPTION = EN_GB_CATALOGUE["host.map.summary"];
+const MAP_DESCRIPTION = hostMessage("host.map.summary");
 
 /** The host of the default basemap's tiles, which only this page uses. */
 const TILE_HOST = "https://tiles.openfreemap.org";
@@ -90,18 +91,12 @@ export interface MapDocumentProps {
 export function MapDocument({ nonce, assets }: MapDocumentProps) {
   return (
     <Document nonce={nonce} tags={MAP_TAGS} links={MAP_LINKS} assets={assets}>
-      <SkipLink
-        targetId={MAP_REGION_ID}
-        messageKey="ui.skipToMap"
-        class={hiddenWithoutScripts}
-      >
-        {ENGLISH.t("ui.skipToMap", {})}
+      <SkipLink targetId={MAP_REGION_ID} class={hiddenWithoutScripts}>
+        {hostMessage("ui.skipToMap")}
       </SkipLink>
       <header>
         <VisuallyHidden as="h1">MapCairn</VisuallyHidden>
-        <VisuallyHidden as="p" messageKey="host.map.summary">
-          {ENGLISH.t("host.map.summary", {})}
-        </VisuallyHidden>
+        <VisuallyHidden as="p">{MAP_DESCRIPTION}</VisuallyHidden>
       </header>
       <div class={mapStage} {...{ [MAP_STAGE_ATTRIBUTE]: "" }}>
         <MapPlaceholder messages={ENGLISH} />

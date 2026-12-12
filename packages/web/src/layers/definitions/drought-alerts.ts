@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { FeedLayerDefinition } from "@mapcairn/core";
+import { hostText } from "../../i18n/hostMessages";
 import { GDACS_ALERTS } from "./gdacs/alerts";
 
 /**
@@ -11,11 +12,11 @@ import { GDACS_ALERTS } from "./gdacs/alerts";
 const droughtAlerts: FeedLayerDefinition = {
   ...GDACS_ALERTS,
   id: "drought-alerts",
-  name: "layer.drought-alerts.name",
-  description: "layer.drought-alerts.description",
-  group: "layer.group.floodsStormsAndDroughts",
+  name: hostText("layer.drought-alerts.name"),
+  description: hostText("layer.drought-alerts.description"),
+  group: hostText("layer.group.floodsStormsAndDroughts"),
   source: { ...GDACS_ALERTS.source, filter: { field: "type", in: ["DR"] } },
-  emptyText: "layer.drought-alerts.emptyText",
+  emptyText: hostText("layer.drought-alerts.emptyText"),
 };
 
 export default droughtAlerts;

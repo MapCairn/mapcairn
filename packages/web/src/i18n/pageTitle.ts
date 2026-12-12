@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { EN_GB_CATALOGUE, type MessageKey } from "@mapcairn/core";
+import { type HostMessageKey, hostMessage } from "./hostMessages";
 
 /** Where the product name goes in a tab title: "MapCairn | Page" or "Page | MapCairn". */
 export type TitleBrandPosition = "first" | "last";
@@ -12,15 +12,15 @@ const BRAND = "MapCairn";
 const SEPARATOR = " | ";
 
 /**
- * What a page gives to have its browser tab title follow the language: the
- * catalogue key of the page's name, and where the product name goes. The
- * server writes the English title (`englishTitle`) for the first render, link
+ * What a page gives to name its browser tab: the
+ * key of the page's name in the host's own messages, and where the product name
+ * goes. The server writes the title (`englishTitle`) for the first render, link
  * previews and crawlers.
  * @remarks The title is composed here rather than held in the catalogue,
  *   because a catalogue string may not contain `|`, which separates plural forms.
  */
 export interface PageTitleHandle {
-  readonly titleKey: MessageKey;
+  readonly titleKey: HostMessageKey;
   readonly brand: TitleBrandPosition;
 }
 
@@ -45,5 +45,5 @@ export function composeTitle(page: string, brand: TitleBrandPosition): string {
 
 /** The English tab title a page's server render gives, for the server render and for crawlers. */
 export function englishTitle({ titleKey, brand }: PageTitleHandle): string {
-  return composeTitle(EN_GB_CATALOGUE[titleKey], brand);
+  return composeTitle(hostMessage(titleKey), brand);
 }

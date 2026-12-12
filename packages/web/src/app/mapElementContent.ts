@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { MessageKey } from "@mapcairn/core";
 import type { MapCairnMapElement, MapTool } from "@mapcairn/map";
 import { PRODUCT_PATH, SOURCE_REPOSITORY_URL } from "../constants/siteConfig";
+import { hostMessage } from "../i18n/hostMessages";
 
 /** The id of the map region, which the skip link moves focus to. */
 export const MAP_REGION_ID = "map";
@@ -33,13 +33,13 @@ export const MAP_TOOLS: readonly MapTool[] = [
 export const PRIVACY_HREF = "/privacy";
 
 /**
- * The notes the reference site words for what the map does not know. Each is a
- * message key, so the map shows it in the language in use.
+ * The notes the reference site words for what the map does not know. Each is the
+ * site's own English text, shown as written.
  */
 export const MAP_NOTES: NonNullable<MapCairnMapElement["notes"]> = {
-  privacy: "host.notes.privacy",
-  routing: "host.notes.routing",
-  pinLookup: "host.notes.pinLookup",
+  privacy: hostMessage("host.notes.privacy"),
+  routing: hostMessage("host.notes.routing"),
+  pinLookup: hostMessage("host.notes.pinLookup"),
 };
 
 /**
@@ -47,15 +47,15 @@ export const MAP_NOTES: NonNullable<MapCairnMapElement["notes"]> = {
  * link to its source code and the way back to the product page at `/`.
  */
 export const MAP_ABOUT: NonNullable<MapCairnMapElement["about"]> = {
-  heading: "host.about.heading",
-  text: "host.about.text",
-  link: { href: SOURCE_REPOSITORY_URL, label: "host.about.link" },
-  homeLink: { href: PRODUCT_PATH, label: "host.about.product" },
+  heading: hostMessage("host.about.heading"),
+  text: hostMessage("host.about.text"),
+  link: { href: SOURCE_REPOSITORY_URL, label: hostMessage("host.about.link") },
+  homeLink: { href: PRODUCT_PATH, label: hostMessage("host.about.product") },
 };
 
 /** The link to the product page, listed after the map credits. */
 export const MAP_CREDITS_LINK: NonNullable<MapCairnMapElement["creditsLink"]> =
-  { href: PRODUCT_PATH, label: "host.credits.about" };
+  { href: PRODUCT_PATH, label: hostMessage("host.credits.about") };
 
 /**
  * What the map says when it cannot start or stops working. Its button sends
@@ -63,7 +63,6 @@ export const MAP_CREDITS_LINK: NonNullable<MapCairnMapElement["creditsLink"]> =
  */
 export const MAP_ENGINE_NOTICE = {
   failed: "app.banner.engineFailed",
-  stopped: "app.banner.engineStopped",
-  action: "app.reload",
-} as const satisfies NonNullable<MapCairnMapElement["engineNotice"]> &
-  Record<"failed" | "stopped" | "action", MessageKey>;
+  stopped: hostMessage("app.banner.engineStopped"),
+  action: hostMessage("app.reload"),
+} satisfies NonNullable<MapCairnMapElement["engineNotice"]>;

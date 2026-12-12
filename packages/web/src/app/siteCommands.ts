@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import type { PaletteGroup, PaletteSource } from "@mapcairn/core";
 import { PRODUCT_PATH, SOURCE_REPOSITORY_URL } from "../constants/siteConfig";
+import { hostText } from "../i18n/hostMessages";
 import { PRIVACY_HREF } from "./mapElementContent";
 
 /** Where the site's commands take a person: the browser's own ways of following a link. */
@@ -18,7 +19,7 @@ export interface SiteLinks {
  */
 const SITE_GROUP: PaletteGroup = {
   id: "site",
-  title: "host.about.heading",
+  title: hostText("host.about.heading"),
   order: 0,
 };
 
@@ -38,14 +39,14 @@ export function siteCommands({ goTo, openTab }: SiteLinks): PaletteSource {
     },
     {
       id: "site.about",
-      title: "host.credits.about",
+      title: hostText("host.credits.about"),
       group: SITE_GROUP,
       run: () => goTo(PRODUCT_PATH),
     },
     {
       id: "site.source",
-      title: "palette.site.source",
-      detail: "palette.site.sourceDetail",
+      title: hostText("palette.site.source"),
+      detail: hostText("palette.site.sourceDetail"),
       group: SITE_GROUP,
       run: () => openTab(SOURCE_REPOSITORY_URL),
     },

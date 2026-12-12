@@ -1,13 +1,9 @@
 /** @jsxImportSource hono/jsx */
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import {
-  createMessageCatalogue,
-  EN_GB_CATALOGUE,
-  type MessageKey,
-} from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
 import { renderFragment } from "../server/render";
+import { HOST_MESSAGES } from "./hostMessages";
 import { MessageParts, splitAroundPlaceholders } from "./MessageParts";
 
 describe("splitAroundPlaceholders", () => {
@@ -42,19 +38,12 @@ describe("splitAroundPlaceholders", () => {
 });
 
 describe("MessageParts", () => {
-  const catalogue = (value: string) =>
-    createMessageCatalogue(
-      "en-GB",
-      { "privacy.contact.body": value },
-      EN_GB_CATALOGUE,
-    );
-  const KEY: MessageKey = "privacy.contact.body";
+  const KEY = "privacy.contact.body";
 
   it("puts each part where its placeholder is, around the text", async () => {
     const html = await renderFragment(
       <p>
         <MessageParts
-          messages={catalogue("Write to {email}, or open {issues}.")}
           messageKey={KEY}
           parts={{
             email: <a href="mailto:a@b.c">a@b.c</a>,
@@ -65,49 +54,28 @@ describe("MessageParts", () => {
     );
 
     expect(html).toBe(
-      '<p>Write to <a href="mailto:a@b.c">a@b.c</a>, or open <b>issues</b>.</p>',
+      '<p>For a question or concern about privacy, write to <a href="mailto:a@b.c">a@b.c</a>, or open an issue on <b>issues</b>.</p>',
     );
+    expect(HOST_MESSAGES[KEY]).toContain("{email}");
   });
 
   it("leaves a placeholder with no part as written", async () => {
     const html = await renderFragment(
       <p>
-        <MessageParts
-          messages={catalogue("Write to {email} or {phone}.")}
-          messageKey={KEY}
-          parts={{ email: "me" }}
-        />
+        <MessageParts messageKey={KEY} parts={{ email: "me" }} />
       </p>,
     );
 
-    expect(html).toBe("<p>Write to me or {phone}.</p>");
+    expect(html).toContain("write to me, or open an issue on {issues}.");
   });
 
-  it("uses a part more than once if the text names it twice", async () => {
+  it("escapes a part given as text", async () => {
     const html = await renderFragment(
       <p>
-        <MessageParts
-          messages={catalogue("{x} then {x}")}
-          messageKey={KEY}
-          parts={{ x: <i>x</i> }}
-        />
+        <MessageParts messageKey={KEY} parts={{ email: "<b>", issues: "&" }} />
       </p>,
     );
 
-    expect(html).toBe("<p><i>x</i> then <i>x</i></p>");
-  });
-
-  it("escapes the catalogue's own text and a part given as text", async () => {
-    const html = await renderFragment(
-      <p>
-        <MessageParts
-          messages={catalogue("1 < 2 & {x}")}
-          messageKey={KEY}
-          parts={{ x: "<b>" }}
-        />
-      </p>,
-    );
-
-    expect(html).toBe("<p>1 &lt; 2 &amp; &lt;b&gt;</p>");
+    expect(html).toContain("write to &lt;b&gt;, or open an issue on &amp;.");
   });
 });
