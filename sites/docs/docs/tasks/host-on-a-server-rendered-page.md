@@ -38,11 +38,7 @@ const TOOLS: readonly MapTool[] = ["search", "layers", "locate", "settings"];
 
 /** The whole page for a request: the tag with its placeholder, inside the shell. */
 export function renderPage(): string {
-  const messages = createMessageCatalogue(
-    "en-GB",
-    EN_GB_CATALOGUE,
-    EN_GB_CATALOGUE,
-  );
+  const messages = createMessageCatalogue("en-GB", EN_GB_CATALOGUE);
   // The function escapes every word it writes, so the markup is its own.
   const skeleton = chromeSkeletonHtml({
     copy: chromeSkeletonCopy(messages),

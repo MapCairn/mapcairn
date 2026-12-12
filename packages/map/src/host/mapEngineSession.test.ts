@@ -313,7 +313,7 @@ describe("createMapEngineSession", () => {
     );
     session.attach(host, slot);
     await settle();
-    expect(session.getSnapshot().error?.reason).toBe("load-failed");
+    expect(session.getSnapshot().error?.kind).toBe("load-failed");
     session.update(inputs());
     await settle();
     expect(adapters).toHaveLength(1);
@@ -362,7 +362,7 @@ describe("createMapEngineSession", () => {
     session.attach(host, slot);
     await settle();
     adapters[0]?.simulateFatalError();
-    expect(session.getSnapshot().error?.reason).toBe("stopped");
+    expect(session.getSnapshot().error?.kind).toBe("stopped");
     expect(calls.engineErrors).toHaveLength(1);
   });
 

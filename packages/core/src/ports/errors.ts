@@ -6,6 +6,9 @@
  * to show the user.
  */
 export class PortAbortError extends Error {
+  /** Always `aborted`, so a `catch` can read `kind` on every port error. */
+  readonly kind = "aborted";
+
   constructor() {
     super("The operation was cancelled.");
     this.name = "PortAbortError";
@@ -276,16 +279,35 @@ export type MapEngineErrorReason =
   | "export-failed";
 
 /**
+ * What a {@link MapEngineError} says in its `kind`: a {@link MapEngineErrorReason},
+ * or, on a `MapImageExportError`, one of its own
+ * {@link MapImageExportErrorKind}s. A host narrows on `kind` and treats a value
+ * it does not know as `load-failed`.
+ */
+export type MapEngineErrorKind = MapEngineErrorReason | MapImageExportErrorKind;
+
+/**
  * The only error a map adapter rejects with when its engine cannot start, and
  * the payload of its `fatalError` event when the engine stops later.
  */
 export class MapEngineError extends Error {
-  /** Why the map failed. See {@link MapEngineErrorReason}. */
+  /**
+   * What went wrong, as every other port error says it. It equals `reason`,
+   * except on a `MapImageExportError`, where it is the image kind.
+   */
+  readonly kind: MapEngineErrorKind;
+
+  /**
+   * Why the map failed. See {@link MapEngineErrorReason}.
+   *
+   * @deprecated Use `kind`, which equals it. It stays for one minor release.
+   */
   readonly reason: MapEngineErrorReason;
 
   constructor(reason: MapEngineErrorReason, message?: string) {
     super(message ?? `The map engine could not start: ${reason}.`);
     this.name = "MapEngineError";
+    this.kind = reason;
     this.reason = reason;
   }
 }
@@ -309,7 +331,7 @@ export type MapImageExportErrorKind = "invalid" | "too-large" | "timed-out";
  */
 export class MapImageExportError extends MapEngineError {
   /** Why the image was refused or not drawn: `invalid`, `too-large` or `timed-out`. */
-  readonly kind: MapImageExportErrorKind;
+  override readonly kind: MapImageExportErrorKind;
 
   constructor(kind: MapImageExportErrorKind, message: string) {
     super("export-failed", message);

@@ -171,7 +171,7 @@ export function routingErrorMessage(
 ): Message {
   switch (kind) {
     case "rate-limited":
-      return message("error.routing.rateLimited", {});
+      return message("error.routing.rate-limited", {});
     case "no-route":
       return request === "route"
         ? message("error.routing.noRoute", {})

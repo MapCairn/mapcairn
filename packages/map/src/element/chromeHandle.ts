@@ -430,7 +430,7 @@ export function createMountedChrome(
     );
     const engineReason =
       fixed.content.engineNotice !== undefined
-        ? (map.error?.reason ?? null)
+        ? (map.error?.kind ?? null)
         : null;
     engineReport.run([engineReason], () =>
       controller.engineErrorChanged(engineReason),

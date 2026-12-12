@@ -125,7 +125,7 @@ interface LiveOptions {
   readonly adapter?: MapAdapter | null;
   readonly zoom?: number;
   readonly fix?: LocationFix | null;
-  readonly error?: { reason: string } | null;
+  readonly error?: { kind: string } | null;
   readonly tileError?: boolean;
   readonly locateState?: string;
   readonly identifying?: boolean;
@@ -311,7 +311,7 @@ describe("createMountedChrome", () => {
       fixedOf(region(), given, { engineNotice: {} }),
     );
 
-    chrome.update(liveOf({ error: { reason: "no-webgl" } }));
+    chrome.update(liveOf({ error: { kind: "no-webgl" } }));
 
     expect(given.engineErrorChanged).toHaveBeenCalledWith("no-webgl");
   });
@@ -319,7 +319,7 @@ describe("createMountedChrome", () => {
   it("reports no reason when the page worded no notice, or nothing failed", () => {
     const unworded = controller();
     createMountedChrome(fixedOf(region(), unworded)).update(
-      liveOf({ error: { reason: "no-webgl" } }),
+      liveOf({ error: { kind: "no-webgl" } }),
     );
     const fine = controller();
     createMountedChrome(fixedOf(region(), fine, { engineNotice: {} })).update(

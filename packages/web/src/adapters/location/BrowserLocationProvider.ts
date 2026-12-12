@@ -84,8 +84,7 @@ function toFix(position: GeolocationPosition): LocationFix {
  *
  * @remarks Nothing touches geolocation, and so no permission prompt appears,
  *   until `locate` or `watch` is called. Call them from a user action: Safari
- *   shows its prompt only for a gesture. `supportsWatch` is true, and `watch`
- *   exists, only when the browser has geolocation at all; without it `locate`
+ *   shows its prompt only for a gesture. `watch` exists only when the browser has geolocation at all; without it `locate`
  *   rejects with `LocationError("unavailable")`.
  *
  *   Browser errors map by code: 1 is `denied`, 3 is `timeout`, and 2 or
@@ -98,6 +97,11 @@ function toFix(position: GeolocationPosition): LocationFix {
  *   repeat for as long as the signal is live.
  */
 export class BrowserLocationProvider implements LocationProvider {
+  /**
+   * Whether `watch` exists.
+   *
+   * @deprecated Test `watch !== undefined`.
+   */
   readonly supportsWatch: boolean;
   readonly watch?: (
     handlers: LocationWatchHandlers,
