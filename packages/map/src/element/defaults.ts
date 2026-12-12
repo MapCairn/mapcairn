@@ -37,7 +37,7 @@ export interface MapServicesInput {
  * gives: how its services are built, and what the definition is called.
  * `@mapcairn/map` imports no adapter and no browser service, so a caller with
  * defaults of its own passes them to `defineMapCairnElement` and
- * `mountMapCairn`. It is for `@mapcairn/sdk/browser`, and not supported
+ * `mountMapCairnWith`. It is for `@mapcairn/sdk/browser`, and not supported
  * outside it.
  *
  * @internal

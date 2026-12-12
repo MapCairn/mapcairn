@@ -334,7 +334,7 @@ export type MapCairnMapPropertyName =
 /** The class `defineMapCairnElement` registers. */
 export type MapCairnMapElementClass = new () => MapCairnMapElement;
 
-/** How the element draws its map: `mountMapCairn` over some defaults, or a stand-in in a test. */
+/** How the element draws its map: `mountMapCairnWith` over some defaults, or a stand-in in a test. */
 export type ElementMount = (
   element: HTMLElement,
   options: MapCairnOptions,

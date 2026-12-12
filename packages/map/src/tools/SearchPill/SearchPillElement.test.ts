@@ -1397,6 +1397,46 @@ describe("the private search pill element", () => {
       expect(expanded()).toBe("false");
     });
 
+    it("keeps the active suggestion when a later answer still lists it", async () => {
+      const { act, element, services } = await withSuggestions(
+        CAPE_TOWN,
+        CAPRICORN,
+      );
+      await act.focus(input());
+      await act.typeAndWait("cap");
+      const held = services.fakes.suggestions.holdNext();
+      await act.typeAndWait("capr");
+      await act.press("ArrowDown");
+      await act.press("ArrowDown");
+      expect(activeId()).toBe(options()[1]?.id);
+
+      held.resolve([CAPE_TOWN, CAPRICORN, CAPE_AGULHAS]);
+      await settle(element);
+
+      expect(optionTexts()).toHaveLength(3);
+      expect(activeId()).toBe(options()[1]?.id);
+      await act.press("Enter");
+      expect(input().value).toBe("Capricorn");
+    });
+
+    it("clears the active suggestion when a later answer no longer lists it", async () => {
+      const { act, element, services } = await withSuggestions(
+        CAPE_TOWN,
+        CAPRICORN,
+      );
+      await act.focus(input());
+      await act.typeAndWait("cap");
+      const held = services.fakes.suggestions.holdNext();
+      await act.typeAndWait("cape");
+      await act.press("ArrowDown");
+      await act.press("ArrowDown");
+
+      held.resolve([CAPE_TOWN, CAPE_AGULHAS]);
+      await settle(element);
+
+      expect(activeId()).toBeNull();
+    });
+
     it("selects a suggestion by tap without moving focus", async () => {
       const { act, onSelect } = await withSuggestions(CAPE_TOWN);
       await act.focus(input());

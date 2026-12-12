@@ -99,7 +99,7 @@ export interface HostSlots {
  * @throws MapCairnError for a call that cannot work.
  * @internal
  */
-export function mountMapCairn(
+export function mountMapCairnWith(
   element: HTMLElement,
   options: MapCairnOptions,
   defaults: MapDefaults,

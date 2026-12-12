@@ -6,7 +6,7 @@ import {
   type MapAdapterFactory,
   type Services,
 } from "@mapcairn/core";
-import { mountMapCairn } from "@mapcairn/map";
+import { mountMapCairnWith } from "@mapcairn/map";
 import { expect, vi } from "vitest";
 import { bundleDefaults } from "./services";
 import type { MapCairnOptions, MapHandle } from "./types";
@@ -32,7 +32,7 @@ export function mount(
   { createMapAdapter, decorateServices }: MountDependencies,
 ): MapHandle {
   const defaults = bundleDefaults(createMapAdapter);
-  return mountMapCairn(element, options, {
+  return mountMapCairnWith(element, options, {
     ...defaults,
     buildServices: (input) => {
       const built = defaults.buildServices(input);
