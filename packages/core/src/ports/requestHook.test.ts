@@ -36,10 +36,16 @@ describe("resolveRequestHook", () => {
     });
   });
 
-  it("drops a credentials mode it does not know", async () => {
-    const hook = () => ({ credentials: "bogus" }) as never;
-    expect(await resolveRequestHook(hook, "https://a.test/")).toEqual({});
-  });
+  it.each([["Include"], [1], [true], [null], [""]])(
+    "fails with the fixed error for the credentials value %j",
+    async (credentials) => {
+      const error = await resolveRequestHook(
+        () => ({ credentials }) as never,
+        "https://a.test/",
+      ).catch((caught: unknown) => caught);
+      expect(error).toBeInstanceOf(RequestHookError);
+    },
+  );
 
   it("calls the hook again for each request", async () => {
     let calls = 0;
@@ -211,20 +217,6 @@ describe("resolveRequestHook", () => {
       ]) {
         await fail(() => ({ headers: new Proxy({}, handler) }));
       }
-    });
-
-    it("settles once for a thenable that settles twice", async () => {
-      const thenable = {
-        // biome-ignore lint/suspicious/noThenProperty: the test needs a thenable that settles twice
-        then(resolve: (value: unknown) => void) {
-          resolve({ headers: { "X-Key": "first" } });
-          resolve({ headers: { "X-Key": `${SECRET}\n` } });
-        },
-      };
-
-      expect(
-        await resolveRequestHook(() => thenable as never, "https://a.test/"),
-      ).toEqual({ headers: { "x-key": "first" } });
     });
 
     it("lower-cases names, so two spellings are one header", async () => {

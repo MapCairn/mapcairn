@@ -99,7 +99,8 @@ function copyHeaders(headers: unknown): Record<string, string> | undefined {
 
 /**
  * The headers and credentials mode of a hook's result, read once each into a
- * fresh object. Throws when the result or its headers are malformed.
+ * fresh object. Throws when the result, its headers or its credentials mode
+ * are malformed.
  */
 function copyResult(result: unknown): RequestHookInit {
   if (result === undefined || result === null) {
@@ -111,14 +112,17 @@ function copyResult(result: unknown): RequestHookInit {
   const { headers, credentials } = result as Record<string, unknown>;
   const copy =
     headers === undefined ? undefined : (copyHeaders(headers) ?? null);
-  if (copy === null) {
+  const knownCredentials =
+    credentials === undefined ||
+    (typeof credentials === "string" && CREDENTIALS_MODES.has(credentials));
+  if (copy === null || !knownCredentials) {
     throw new RequestHookError();
   }
   return {
     ...(copy ? { headers: copy } : {}),
-    ...(typeof credentials === "string" && CREDENTIALS_MODES.has(credentials)
-      ? { credentials: credentials as RequestHookInit["credentials"] }
-      : {}),
+    ...(credentials === undefined
+      ? {}
+      : { credentials: credentials as RequestHookInit["credentials"] }),
   };
 }
 

@@ -421,13 +421,13 @@ Across origins, any custom header, `Authorization` included, makes the browser s
 
 The hook must settle quickly. A request waits for it, and the caller's abort signal does not cut that wait short, so a hook that never settles leaves the request pending.
 
-`FetchLayerSource` never keeps or shares an answer it asked for with headers or a credentials mode from the hook, so a cached answer cannot reach a later person. The engine's own tile cache is not under the SDK's control, so when a person signs out, create a new layer source and a new map adapter (and drop the old map) instead of reusing them.
+`FetchLayerSource` never keeps or shares an answer it asked for with headers or a credentials mode from the hook, and asks the browser not to store it (`cache: "no-store"`), so its own caches cannot hand it to a later person. Your server should still send `Cache-Control: private, no-store` (or `Vary: Authorization`) on authorised answers, because the engine's tile requests go through the browser cache. The engine's own tile cache is not under the SDK's control, so when a person signs out, create a new layer source and a new map adapter (and drop the old map) instead of reusing them.
 
 What the SDK promises, and what each adapter's tests hold it to:
 
 - No value the hook returns, and nothing derived from it, reaches a URL, a shared link, storage or a client error report. The hook's result is copied once into a new record (header names in lower case) that goes to `fetch` and is not kept, and the host's own object is not read again.
 - In `FetchLayerSource` and the search and routing providers, a `401` or `403` answer is an error of kind `unauthorised`, with the `status` and no headers. The host decides what to do: refresh the token for the next request, or send the person to sign in.
-- In those adapters, a hook that throws or rejects, or that returns anything malformed (headers that are not a plain record of valid names and values, such as a `Headers` instance or a value with a newline or a character past Latin-1, or an object whose getters or proxy traps throw), fails the request as `network`, with a fixed message and none of what the hook threw, so a token in its own error stays out of a report. In the map adapter the same hook failure rejects the engine's request, and a refused tile or style goes through the engine's own failure events, as any other does.
+- In those adapters, a hook that throws or rejects, or that returns anything malformed (a credentials mode that is not `omit`, `same-origin` or `include`, headers that are not a plain record of valid names and values, such as a `Headers` instance or a value with a newline or a character past Latin-1, or an object whose getters or proxy traps throw), fails the request as `network`, with a fixed message and none of what the hook threw, so a token in its own error stays out of a report. In the map adapter the same hook failure rejects the engine's request, and a refused tile or style goes through the engine's own failure events, as any other does.
 
 The reference site passes no hook, so it sends nothing it did not before.
 

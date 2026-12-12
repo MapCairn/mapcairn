@@ -49,6 +49,23 @@ export const DEFAULT_MAX_RESPONSE_BYTES = 4 * 1024 * 1024;
 /** What no hook adds. Used without waiting, so a request with no hook starts as it always did. */
 const NO_HOOK_INIT: RequestHookInit = {};
 
+/** Whether the host's hook gave this request headers or a credentials mode. */
+function isAuthorised({ headers, credentials }: RequestHookInit): boolean {
+  return headers !== undefined || credentials !== undefined;
+}
+
+/**
+ * The browser cache mode for a request. An authorised answer is never stored
+ * by the browser's own HTTP cache (`no-store`), so a later person is not
+ * served it; any other request keeps `otherwise`.
+ */
+function cacheModeFor(
+  hookInit: RequestHookInit,
+  otherwise: RequestCache | undefined,
+): RequestCache | undefined {
+  return isAuthorised(hookInit) ? "no-store" : otherwise;
+}
+
 /** A parsed answer, with the `Cache-Control` it came with. */
 interface FetchedJson {
   readonly value: unknown;
@@ -94,8 +111,12 @@ export interface FetchLayerSourceOptions {
  *
  * @remarks Requests send no cookies and no referrer, unless the host's
  *   `requestInit` hook sets a credentials mode. An answer asked for with headers
- *   or a credentials mode from that hook is never kept or shared, so it cannot
- *   reach a later person; one the hook gave nothing for is cached as below. A feed, query or detail
+ *   or a credentials mode from that hook is never kept or shared by this
+ *   source, and is fetched with the `no-store` cache mode so the browser's HTTP
+ *   cache does not keep it either; one the hook gave nothing for is cached as
+ *   below. The host's own server should send `Cache-Control: private, no-store`
+ *   (or `Vary: Authorization`) on authorised answers, because the engine's tile
+ *   requests go through the browser cache. A feed, query or detail
  *   answer is read at most `maxResponseBytes` (default
  *   {@link DEFAULT_MAX_RESPONSE_BYTES}), the same for every layer, and a larger
  *   one is refused as `invalid`. Feed responses are kept
@@ -188,11 +209,15 @@ export class FetchLayerSource implements LayerSource {
   ): Promise<readonly LayerFeature[]> {
     const { definition, controls, now, at, signal } = request;
     const url = identifyRequestUrl(definition, controls, now, at);
+    const hookInit = this.#requestInit
+      ? await this.#hookInit(url)
+      : NO_HOOK_INIT;
     const { value } = await this.#fetchJson(
       url,
       signal,
       MAX_IDENTIFY_RESPONSE_BYTES,
-      this.#requestInit ? await this.#hookInit(url) : NO_HOOK_INIT,
+      hookInit,
+      cacheModeFor(hookInit, undefined),
     );
     return decodeIdentify(definition, value, this.#decoders, at);
   }
@@ -219,9 +244,9 @@ export class FetchLayerSource implements LayerSource {
         requestSignal,
         this.#maxResponseBytes,
         hookInit,
-        fresh ? "no-cache" : undefined,
+        cacheModeFor(hookInit, fresh ? "no-cache" : undefined),
       );
-    if (hookInit.headers || hookInit.credentials) {
+    if (isAuthorised(hookInit)) {
       // An answer asked for with a person's credentials is theirs: it is
       // neither kept for the next person nor shared with another request.
       return (await fetchAnswer(signal)).value;

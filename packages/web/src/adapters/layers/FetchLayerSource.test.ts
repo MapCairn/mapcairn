@@ -408,6 +408,42 @@ describe("FetchLayerSource", () => {
       ).toEqual(["Bearer first", "Bearer first", "Bearer second"]);
     });
 
+    it("asks the browser not to store an answer asked for with the hook's headers or credentials, and only then", async () => {
+      const net = scriptedFetch();
+      net.reply(geojson([point("a")]), cacheable);
+      const withHeaders = new FetchLayerSource({
+        fetch: net.fetch,
+        requestInit: () => ({ headers: { Authorization: "Bearer t" } }),
+      });
+      const withCredentials = new FetchLayerSource({
+        fetch: net.fetch,
+        requestInit: () => ({ credentials: "include" }),
+      });
+      const plain = new FetchLayerSource({
+        fetch: net.fetch,
+        requestInit: () => undefined,
+      });
+      await withHeaders.load(request);
+      await withCredentials.load(request);
+      await plain.load(request);
+      expect(net.inits.map((init) => init?.cache)).toEqual([
+        "no-store",
+        "no-store",
+        undefined,
+      ]);
+    });
+
+    it("keeps the no-store mode for a fresh load too", async () => {
+      const net = scriptedFetch();
+      net.reply(geojson([point("a")]));
+      const source = new FetchLayerSource({
+        fetch: net.fetch,
+        requestInit: () => ({ headers: { Authorization: "Bearer t" } }),
+      });
+      await source.load({ ...request, fresh: true });
+      expect(net.inits[0]?.cache).toBe("no-store");
+    });
+
     it("does the same for a hook that only sets a credentials mode", async () => {
       const net = scriptedFetch();
       net.reply(geojson([point("a")]), cacheable);
@@ -420,7 +456,7 @@ describe("FetchLayerSource", () => {
       expect(net.urls).toHaveLength(2);
     });
 
-    it("keeps and shares an answer when the hook gives nothing for that URL, and asks the hook once for a shared request", async () => {
+    it("keeps and shares an answer when the hook gives nothing for that URL, and still asks the hook for each load", async () => {
       const hook = vi.fn(() => undefined);
       const net = scriptedFetch();
       net.reply(geojson([point("a")]), cacheable);
@@ -431,6 +467,7 @@ describe("FetchLayerSource", () => {
       await Promise.all([source.load(request), source.load(request)]);
       await source.load(request);
       expect(net.urls).toHaveLength(1);
+      expect(hook).toHaveBeenCalledTimes(3);
     });
 
     it("fails as network with a fixed message when the hook throws", async () => {
