@@ -24,7 +24,11 @@ import {
   devices,
   type Page,
 } from "@playwright/test";
-import { mockThirdPartyServices } from "../../e2e/support/network";
+import {
+  GEOCODER_RESULT,
+  GEOCODER_SEARCH_PATTERN,
+  mockThirdPartyServices,
+} from "../../e2e/support/network";
 import {
   type Build,
   type MeasureOptions,
@@ -41,16 +45,20 @@ const BITS_PER_KILOBIT = 1000;
 const BITS_PER_BYTE = 8;
 
 const FIRST_PAINT = "First contentful paint";
+const LARGEST_PAINT = "Largest contentful paint";
 const INTERFACE = "Interface drawn";
 const MAP_SETTLED = "Map settled";
+const SEARCH = "Search: the map starts moving";
 const OPEN_SHEET = "Open the sheet";
 const LAYER_ON = "Turn on a layer";
 const OPEN_SETTINGS = "Open Settings";
 
 const MEASURES = [
   FIRST_PAINT,
+  LARGEST_PAINT,
   INTERFACE,
   MAP_SETTLED,
+  SEARCH,
   OPEN_SHEET,
   LAYER_ON,
   OPEN_SETTINGS,
@@ -63,12 +71,21 @@ const MAP_OPTIONS_BUTTON =
   '[data-testid="tool-bar"] button[data-focus-target="layers"]';
 const SHEET = '[data-testid="map-options-sheet"]';
 
+/** The search box and its button. */
+const SEARCH_INPUT = '[data-testid="location-search-input"]';
+const SEARCH_BUTTON = '[data-testid="location-search-submit"]';
+const SEARCH_TEXT = "soweto";
+
 /** Notes, from before the page's own script runs, when the chrome appeared. */
 function noteWhenDrawn(settings: string) {
   const seen = window as unknown as {
     __drawn?: number;
     __settled?: number;
+    __largestPaint?: number;
   };
+  new PerformanceObserver((list) => {
+    seen.__largestPaint = list.getEntries().at(-1)?.startTime;
+  }).observe({ type: "largest-contentful-paint", buffered: true });
   const observer = new MutationObserver(() => {
     if (document.querySelector(settings)) {
       seen.__drawn ??= performance.now();
@@ -92,7 +109,7 @@ function noteWhenDrawn(settings: string) {
 function timeFromClick(
   page: Page,
   click: string,
-  drawn: { selector: string; count: number },
+  drawn: { selector: string; count: number; gone?: boolean },
 ): Promise<number> {
   return page.evaluate(
     async ({ from, until, timeout }) => {
@@ -104,7 +121,11 @@ function timeFromClick(
       // helper the page does not have.
       const start = performance.now();
       target.click();
-      while (document.querySelectorAll(until.selector).length < until.count) {
+      while (
+        until.gone
+          ? document.querySelector(until.selector) !== null
+          : document.querySelectorAll(until.selector).length < until.count
+      ) {
         if (performance.now() - start > timeout) {
           throw new Error(`${until.selector} did not appear`);
         }
@@ -160,6 +181,16 @@ async function measureOnce(
       (route) => route.abort(),
     );
     await mockThirdPartyServices(page);
+    // The page is another origin than the geocoder, so its answer needs the
+    // header a real one sends.
+    await page.route(GEOCODER_SEARCH_PATTERN, (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        headers: { "access-control-allow-origin": "*" },
+        body: JSON.stringify([GEOCODER_RESULT]),
+      }),
+    );
     await page.addInitScript(noteWhenDrawn, SETTINGS_BUTTON);
     await slowDown(await context.newCDPSession(page), options);
     await page.goto(new URL("/map", address).href, {
@@ -174,11 +205,13 @@ async function measureOnce(
       const seen = window as unknown as {
         __drawn: number;
         __settled: number;
+        __largestPaint?: number;
       };
       return {
         paint:
           performance.getEntriesByName("first-contentful-paint")[0]
             ?.startTime ?? Number.NaN,
+        largest: seen.__largestPaint ?? Number.NaN,
         drawn: seen.__drawn,
         settled: seen.__settled,
       };
@@ -197,12 +230,25 @@ async function measureOnce(
     // Settings holds the segmented controls, the first part drawn by Lit.
     const openSettings = await timeFromClick(page, SETTINGS_BUTTON, {
       selector: `${SHEET} [role="radiogroup"] [aria-checked="true"]`,
-      count: 3,
+      count: 2,
+    });
+    await page.locator(SEARCH_INPUT).click();
+    await page.keyboard.type(SEARCH_TEXT);
+    // The button flies to the first place found: the map's zoom leaves what it was.
+    const zoomBefore = await page
+      .locator("[data-map-host]")
+      .getAttribute("data-zoom");
+    const search = await timeFromClick(page, SEARCH_BUTTON, {
+      selector: `[data-map-host][data-zoom="${zoomBefore}"]`,
+      count: 0,
+      gone: true,
     });
     return {
       [FIRST_PAINT]: loaded.paint,
+      [LARGEST_PAINT]: loaded.largest,
       [INTERFACE]: loaded.drawn,
       [MAP_SETTLED]: loaded.settled,
+      [SEARCH]: search,
       [OPEN_SHEET]: openSheet,
       [LAYER_ON]: layerOn,
       [OPEN_SETTINGS]: openSettings,

@@ -11,7 +11,7 @@ import {
 import { expect, test } from "./fixtures";
 
 /**
- * Pans and zooms the playground under a throttled processor and prints how
+ * Pans, zooms and hovers over the playground under a throttled processor and prints how
  * smooth each gesture was: the gaps between animation frames, the long
  * animation frames, and the layouts, style recalculations and script time the
  * browser spent during it. The numbers are in "Panning and zooming" in the
@@ -22,6 +22,9 @@ const RUNS = Number(process.env.MAPCAIRN_PERF_RUNS || 3);
 
 /** How many times slower than the machine the page's processor runs. */
 const CPU_THROTTLE = 4;
+
+/** Pointer moves of a hover, with no button down: the map redraws only its readout. */
+const HOVER_MOVES = 80;
 
 const START_VIEW = "#map=10/-33.92/18.42";
 
@@ -145,6 +148,7 @@ test.describe("panning and zooming under a throttled processor @perf", () => {
     await cdp.send("Performance.enable");
     const pans: GestureRun[] = [];
     const zooms: GestureRun[] = [];
+    const hovers: GestureRun[] = [];
 
     for (let run = 0; run < RUNS; run += 1) {
       await mapPage.goto(START_VIEW);
@@ -179,6 +183,17 @@ test.describe("panning and zooming under a throttled processor @perf", () => {
             }
           }),
         );
+        await expect(mapPage.host).toHaveAttribute("aria-busy", "false");
+        hovers.push(
+          await record(page, cdp, async () => {
+            for (let move = 1; move <= HOVER_MOVES; move += 1) {
+              await page.mouse.move(
+                centre.x + move * DRAG_STEP_PX,
+                centre.y + move * (DRAG_STEP_PX / 2),
+              );
+            }
+          }),
+        );
       } finally {
         await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
       }
@@ -187,6 +202,7 @@ test.describe("panning and zooming under a throttled processor @perf", () => {
     const summaries = {
       "Drag pan": summariseRuns(pans),
       "Wheel zoom": summariseRuns(zooms),
+      "Pointer move": summariseRuns(hovers),
     };
     const table = gestureTable(summaries);
     console.log(
