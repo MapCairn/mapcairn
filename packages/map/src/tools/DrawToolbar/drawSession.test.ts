@@ -1649,3 +1649,70 @@ function editHandle(
   );
   return found?.position as LatLng;
 }
+
+describe("createDrawSession announcing a draft that is dropped", () => {
+  const LINE = [p(2.35, 48.85), p(2.36, 48.85)];
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("says once that an unfinished shape that is not yet valid was discarded when Draw is left", async () => {
+    const rig = await setup();
+    rig.draw(TRIANGLE.slice(0, 2));
+    await settle();
+    rig.spoken.length = 0;
+    rig.session.discardDraft();
+    await settle();
+    expect(rig.spoken).toEqual([
+      { text: "Discarded the unfinished area.", priority: "polite" },
+    ]);
+  });
+
+  it("says the same for an unfinished shape that is already valid, because leaving Draw drops it, not finishes it", async () => {
+    const rig = await setup();
+    rig.draw(TRIANGLE);
+    await settle();
+    rig.spoken.length = 0;
+    rig.session.discardDraft();
+    await settle();
+    expect(rig.shapes()).toEqual([]);
+    expect(rig.spoken).toEqual([
+      { text: "Discarded the unfinished area.", priority: "polite" },
+    ]);
+  });
+
+  it("says nothing when Draw is left with no unfinished shape", async () => {
+    const rig = await setup();
+    await drawTriangle(rig);
+    rig.session.discardDraft();
+    await settle();
+    expect(rig.spoken).toEqual([]);
+  });
+
+  it.each([
+    ["not yet valid", TRIANGLE.slice(0, 2), 0],
+    ["valid", TRIANGLE, 1],
+  ])(
+    "gives one announcement, the shown shape's, when showPoints replaces the person's own unfinished shape that is %s",
+    async (_name, own, kept) => {
+      const rig = await setup();
+      rig.draw(own);
+      await settle();
+      rig.spoken.length = 0;
+      rig.session.showPoints("line", LINE);
+      await settle();
+      expect(rig.shapes().filter((shape) => shape.done)).toHaveLength(kept);
+      expect(rig.spoken).toEqual([
+        {
+          text: "Point 2 added to Line 1. Length 732 metres.",
+          priority: "polite",
+        },
+      ]);
+    },
+  );
+});
