@@ -6,7 +6,7 @@ import type { LoadContext, Plugin } from "@docusaurus/types";
 import type { DocPage } from "../scripts/markdownCopies";
 import { buildMcpIndex, MCP_INDEX_FILE } from "../scripts/mcpIndex";
 import { extractRecords } from "../scripts/searchRecords";
-import { readDocPages } from "./markdownCopiesPlugin";
+import { readSitePages } from "./markdownCopiesPlugin";
 
 /**
  * Writes the MCP endpoint's index into a finished build: the pages the llms
@@ -38,11 +38,7 @@ export default function mcpIndexPlugin({
   return {
     name: "mapcairn-mcp-index",
     postBuild({ outDir }) {
-      writeMcpIndex(
-        outDir,
-        readDocPages(join(siteDir, "docs")),
-        siteConfig.baseUrl,
-      );
+      writeMcpIndex(outDir, readSitePages(siteDir), siteConfig.baseUrl);
     },
   };
 }

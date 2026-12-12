@@ -20,6 +20,7 @@ export const TARGETED_CLASSES: readonly string[] = [
   "menu__link",
   "table-of-contents__link",
   "breadcrumbs__link",
+  "blog-wrapper",
   "theme-code-block",
   "theme-doc-footer-edit-meta-row",
   "docRoot_",

@@ -3,8 +3,8 @@
 import chrome from "../../../scripts/siteChrome.json";
 import { BASE_URL, SITE_ORIGIN } from "./siteConfig";
 
-/** Where the blog lives on this site; the Docs link does not stand for it. */
-const BLOG_PATH = `${BASE_URL}blog/`;
+/** Where the blog lives on this site, with its trailing slash; the Docs link does not stand for it. */
+export const BLOG_PATH = `${BASE_URL}blog/`;
 
 /** One link of the header: its label and where it goes. */
 export interface HeaderLink {
@@ -27,6 +27,9 @@ export function chromeHref(href: string): string {
     ? `${BASE_URL}${href.slice(SITE_ORIGIN.length + 1)}`
     : href;
 }
+
+/** Where the brand links: the reference site's front page, the product page, which is not this site's front page. */
+export const HOME_HREF = chromeHref(chrome.home);
 
 /** The sections of this site a header link stands for, by the path it links. */
 const SECTIONS: Readonly<Record<string, Partial<HeaderLink>>> = {
