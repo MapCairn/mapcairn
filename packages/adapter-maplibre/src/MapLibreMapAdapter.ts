@@ -22,6 +22,7 @@ import type {
   MapTileOverlay,
   MapVectorTiles,
   PixelPoint,
+  RequestHook,
   ViewState,
   VisibleMap,
 } from "@mapcairn/core";
@@ -29,6 +30,7 @@ import { MAX_MERCATOR_LATITUDE, MapEngineError } from "@mapcairn/core";
 import type {
   MapEventType,
   Map as MapLibreMap,
+  RequestTransformFunction,
   Subscription,
 } from "maplibre-gl";
 import { BasemapLoadState } from "./basemapLoadState";
@@ -49,6 +51,7 @@ import { OverlayPlacement } from "./overlayPlacement";
 import type { PendingLoad } from "./pendingLoad";
 import { positionOf } from "./positionOf";
 import { RenderMapOpener } from "./renderMapOpener";
+import { withRequestHook } from "./requestHookTransform";
 // The engine styles have no exports. They are imported here, in the module the
 // factory is in, and not in the entry module: `index.ts` is not listed in
 // `sideEffects`, so a host's bundler drops its own imports, and the styles
@@ -68,6 +71,13 @@ export interface MapLibreMapAdapterOptions {
    * puts a key that names its Content Security Policy in the URL.
    */
   readonly loadWorkerUrl: () => Promise<string>;
+  /**
+   * The host's request hook: headers and a credentials mode for each request
+   * the engine makes, tiles and styles included, for a host that sits behind a
+   * login. See `RequestHook` in `@mapcairn/core`. The engine cannot send `omit`, so that mode
+   * leaves its default (cookies to the same origin only).
+   */
+  readonly requestInit?: RequestHook;
 }
 
 /** Options only a test sets. */
@@ -137,6 +147,8 @@ export class MapLibreMapAdapter implements MapAdapter {
   private readonly dataLayers: DataLayerStore;
   /** Which tile requests belong to a data layer, so they go out with no referrer. */
   private readonly layerTileRequests = new DataLayerTileRequests();
+  /** The engine's request transform: the layers' referrer policy, then the host's hook. */
+  private readonly requestTransform: RequestTransformFunction;
   private readonly loadState = new BasemapLoadState();
   /** Aborts when the adapter is destroyed, for an export that is waiting. */
   private readonly lifetime = new AbortController();
@@ -162,6 +174,10 @@ export class MapLibreMapAdapter implements MapAdapter {
     testOptions: MapLibreMapAdapterTestOptions = {},
   ) {
     this.loadWorkerUrl = options.loadWorkerUrl;
+    this.requestTransform = withRequestHook(
+      this.layerTileRequests.transform,
+      options.requestInit,
+    );
     this.failure = new FailureDetection(
       {
         tileError: () => this.emitter.emit("tileError", undefined),
@@ -197,7 +213,7 @@ export class MapLibreMapAdapter implements MapAdapter {
         zoomLimits: () => ({ min: this.getMinZoom(), max: this.getMaxZoom() }),
         engineZoom: (zoom) => this.camera.engineZoom(zoom),
         applyProjection: (map) => this.applyProjection(map),
-        transformRequest: this.layerTileRequests.transform,
+        transformRequest: this.requestTransform,
       },
       this.loadWorkerUrl,
     );
@@ -258,7 +274,7 @@ export class MapLibreMapAdapter implements MapAdapter {
           view,
           engineZoom: this.camera.engineZoom(view.zoom),
           reducedMotion,
-          transformRequest: this.layerTileRequests.transform,
+          transformRequest: this.requestTransform,
         }),
       );
     } catch (error) {

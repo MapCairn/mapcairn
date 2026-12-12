@@ -18,10 +18,12 @@ import {
   type LayerSource,
   loadsFeatures,
   maxAgeFromCacheControl,
+  type RequestHook,
   SharedResponseCache,
 } from "@mapcairn/core";
 import { defaultFetch } from "../shared/fetch";
 import { ResponseBodyError, readJsonWithin } from "../shared/readJson";
+import { withRequestHook } from "../shared/requestHook";
 
 /**
  * The most bytes of an identify answer that are read: 1 MiB. A service
@@ -62,6 +64,11 @@ export interface FetchLayerSourceOptions {
    * can replace it after construction.
    */
   readonly fetch?: typeof fetch;
+  /**
+   * The host's request hook: headers and a credentials mode for each request,
+   * for a service that sits behind a login. See {@link RequestHook}.
+   */
+  readonly requestInit?: RequestHook;
   /** Decoders by name. Defaults to the built-ins (`geojson`). */
   readonly decoders?: DecoderRegistry;
   /** The clock for the response cache. Defaults to `Date.now`. */
@@ -79,7 +86,8 @@ export interface FetchLayerSourceOptions {
  * template, fetches it, and decodes it with the decoder the definition names.
  * Nothing here knows a provider.
  *
- * @remarks Requests send no cookies and no referrer. A feed, query or detail
+ * @remarks Requests send no cookies and no referrer, unless the host's
+ *   `requestInit` hook sets a credentials mode. A feed, query or detail
  *   answer is read at most `maxResponseBytes` (default
  *   {@link DEFAULT_MAX_RESPONSE_BYTES}), the same for every layer, and a larger
  *   one is refused as `invalid`. Feed responses are kept
@@ -94,17 +102,18 @@ export interface FetchLayerSourceOptions {
  *   a kept answer is never read again and would push feed responses out,
  *   and the answer is not shared with another request in flight. It ignores
  *   `Cache-Control`, and reads at most {@link MAX_IDENTIFY_RESPONSE_BYTES}.
- *   A 401 or 403 is a `network` failure until the port has an `unauthorised`
- *   kind.
+ *   A 401 or 403 is `unauthorised`.
  */
 export class FetchLayerSource implements LayerSource {
   readonly #fetch: typeof fetch;
+  readonly #requestInit: RequestHook | undefined;
   readonly #decoders: DecoderRegistry;
   readonly #cache: SharedResponseCache<unknown>;
   readonly #maxResponseBytes: number;
 
   constructor(options: FetchLayerSourceOptions = {}) {
     this.#fetch = options.fetch ?? defaultFetch;
+    this.#requestInit = options.requestInit;
     this.#decoders = options.decoders ?? createDecoderRegistry();
     this.#cache = new SharedResponseCache({ now: options.now ?? Date.now });
     this.#maxResponseBytes =
@@ -232,13 +241,16 @@ export class FetchLayerSource implements LayerSource {
     }
     let response: Response;
     try {
-      response = await this.#fetch(url, {
-        ...(signal ? { signal } : {}),
-        credentials: "omit",
-        referrerPolicy: "no-referrer",
-        mode: "cors",
-        ...(cache ? { cache } : {}),
-      });
+      response = await this.#fetch(
+        url,
+        await withRequestHook(this.#requestInit, url, {
+          ...(signal ? { signal } : {}),
+          credentials: "omit",
+          referrerPolicy: "no-referrer",
+          mode: "cors",
+          ...(cache ? { cache } : {}),
+        }),
+      );
     } catch (error) {
       throw signal?.aborted
         ? new LayerError("aborted")
