@@ -1,7 +1,7 @@
 // @vitest-environment node
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { MountMapError, mountMapCairn } from "@mapcairn/map";
+import { MapCairnError, mountMapCairn } from "@mapcairn/map";
 import { describe, expect, it, vi } from "vitest";
 import { bundleDefaults } from "./services";
 
@@ -35,7 +35,7 @@ describe("the browser entry on a server", () => {
         "LayerError",
         "LocationError",
         "MapEngineError",
-        "MountMapError",
+        "MapCairnError",
         "PortAbortError",
         "RoutingError",
         "SearchError",
@@ -55,9 +55,9 @@ describe("the browser entry on a server", () => {
     } catch (error) {
       thrown = error;
     }
-    expect(thrown).toBeInstanceOf(MountMapError);
-    expect((thrown as MountMapError).kind).toBe("server");
-    expect((thrown as MountMapError).message).toBe(
+    expect(thrown).toBeInstanceOf(MapCairnError);
+    expect((thrown as MapCairnError).kind).toBe("server");
+    expect((thrown as MapCairnError).message).toBe(
       "A map needs a browser. Draw it from code that runs in the page, not on the server.",
     );
     expect(createMapAdapter).not.toHaveBeenCalled();
@@ -75,6 +75,6 @@ describe("the browser entry on a server", () => {
 
   it("does the same through mountMap, which is what a page imports", async () => {
     const { mountMap } = await loadEntry();
-    expect(() => mountMap({} as never)).toThrow(MountMapError);
+    expect(() => mountMap({} as never)).toThrow(MapCairnError);
   });
 });

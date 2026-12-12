@@ -58,7 +58,7 @@ export interface MapDefaults {
    */
   readonly themeWhenRemoved?: ThemeChoice;
   /**
-   * Refuses services the definition cannot draw on, with a `MountMapError`,
+   * Refuses services the definition cannot draw on, with a `MapCairnError`,
    * before anything is built or loaded. Left out when any part of them will
    * do.
    */

@@ -17,7 +17,7 @@ import {
   mountOn,
 } from "./elementTestHarness";
 import { OVERLAY_ID_PREFIX } from "./hostOverlays";
-import { MountMapError } from "./MountMapError";
+import { MapCairnError } from "./MapCairnError";
 import type { MapCairnOptions, MapHandle } from "./types";
 
 afterEach(destroyMounted);
@@ -108,11 +108,11 @@ describe("refreshLayer on a mounted map", () => {
   });
 
   it.each([[undefined], [null], [3], [{}]])(
-    "throws a MountMapError of kind invalid-option for the id %j",
+    "throws a MapCairnError of kind invalid-option for the id %j",
     async (id) => {
       const { handle } = await mounted();
       const attempt = () => handle.refreshLayer?.(id as never);
-      expect(attempt).toThrow(MountMapError);
+      expect(attempt).toThrow(MapCairnError);
       expect(attempt).toThrow(/id/);
     },
   );
@@ -212,7 +212,7 @@ describe("setOverlay and clearOverlay on a mounted map", () => {
     expect(overlayIds(adapter)).toEqual([`${OVERLAY_ID_PREFIX}a`]);
   });
 
-  it("throws a MountMapError of kind invalid-option for a bad id or shape, and draws nothing", async () => {
+  it("throws a MapCairnError of kind invalid-option for a bad id or shape, and draws nothing", async () => {
     const { handle, adapter } = await mounted();
     const cases: [unknown, unknown][] = [
       ["", { geometries: [LINE] }],
@@ -228,22 +228,22 @@ describe("setOverlay and clearOverlay on a mounted map", () => {
       } catch (caught) {
         error = caught;
       }
-      expect(error).toBeInstanceOf(MountMapError);
-      expect((error as MountMapError).kind).toBe("invalid-option");
+      expect(error).toBeInstanceOf(MapCairnError);
+      expect((error as MapCairnError).kind).toBe("invalid-option");
     }
     expect(overlayIds(adapter)).toEqual([]);
   });
 
   it("throws for a bad id to clear", async () => {
     const { handle } = await mounted();
-    expect(() => handle.clearOverlay?.("" as never)).toThrow(MountMapError);
+    expect(() => handle.clearOverlay?.("" as never)).toThrow(MapCairnError);
   });
 
   it("refuses bad input even when the map has not drawn yet", () => {
     const handle = mountOn(container(), harness(), OPTIONS);
     expect(() =>
       handle.setOverlay?.("a", { geometries: "x" } as never),
-    ).toThrow(MountMapError);
+    ).toThrow(MapCairnError);
   });
 });
 

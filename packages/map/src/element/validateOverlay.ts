@@ -7,7 +7,7 @@ import {
   MAX_IMPORT_SHAPES,
   validateGeometry,
 } from "@mapcairn/core";
-import { MountMapError } from "./MountMapError";
+import { MapCairnError } from "./MapCairnError";
 
 /** The GeoJSON types an overlay draws: lines and polygons. */
 const DRAWN_TYPES: readonly string[] = [
@@ -18,10 +18,10 @@ const DRAWN_TYPES: readonly string[] = [
 ];
 
 function invalid(message: string): never {
-  throw new MountMapError("invalid-option", message);
+  throw new MapCairnError("invalid-option", message);
 }
 
-/** Throws a `MountMapError` unless `id` is text that is not empty. */
+/** Throws a `MapCairnError` unless `id` is text that is not empty. */
 export function assertLayerId(id: unknown): asserts id is string {
   if (typeof id !== "string" || id === "") {
     invalid("id must be text that is not empty.");
@@ -77,7 +77,7 @@ function geometryOf(candidate: unknown, name: string): LayerGeometry {
  * {@link MAX_IMPORT_SHAPES} shapes and {@link MAX_IMPORT_POINTS} positions in
  * all.
  *
- * @throws MountMapError of kind `invalid-option` naming the first thing wrong.
+ * @throws MapCairnError of kind `invalid-option` naming the first thing wrong.
  */
 export function validateOverlay(
   id: unknown,

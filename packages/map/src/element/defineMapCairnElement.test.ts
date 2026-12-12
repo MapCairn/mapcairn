@@ -20,7 +20,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { defineMapCairnElement } from "./defineMapCairnElement";
 import { button } from "./elementTestHarness";
 import type { MapCairnMapElement } from "./elementTypes";
-import type { MountMapError } from "./MountMapError";
+import type { MapCairnError } from "./MapCairnError";
 
 const NAME = "test-host-map";
 const FALLBACK = "The map is on its way.";
@@ -66,8 +66,8 @@ function languageCatalogue() {
 }
 
 /** The errors an element sends. */
-function errorsOf(element: HTMLElement): MountMapError[] {
-  const errors: MountMapError[] = [];
+function errorsOf(element: HTMLElement): MapCairnError[] {
+  const errors: MapCairnError[] = [];
   element.addEventListener("mapcairn-error", (event) =>
     errors.push((event as CustomEvent).detail),
   );
@@ -257,7 +257,7 @@ describe("services that are not the whole of Services", () => {
   async function refused(
     services: Services,
     give: (element: MapCairnMapElement) => void = () => {},
-  ): Promise<MountMapError[]> {
+  ): Promise<MapCairnError[]> {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const element = make();
     const errors = errorsOf(element);
@@ -271,7 +271,7 @@ describe("services that are not the whole of Services", () => {
   }
 
   it.each(REQUIRED)(
-    "without %s is a MountMapError that names it, and no map",
+    "without %s is a MapCairnError that names it, and no map",
     async (name) => {
       const given = hostServices();
       const errors = await refused({ ...given, [name]: undefined });
@@ -355,7 +355,7 @@ describe("the same thing given as plain data and in services", () => {
       "leave services.languages out",
     ],
   ])(
-    "%s: is a MountMapError that names the fix, and no map",
+    "%s: is a MapCairnError that names the fix, and no map",
     async (name, services, give, fix) => {
       vi.spyOn(console, "error").mockImplementation(() => {});
       const element = make({ tools: "layers" });
@@ -366,7 +366,7 @@ describe("the same thing given as plain data and in services", () => {
       document.body.append(element);
       await settle();
       expect(errors.map((error) => [error.name, error.kind])).toEqual([
-        ["MountMapError", "invalid-option"],
+        ["MapCairnError", "invalid-option"],
       ]);
       expect(errors[0]?.message).toContain(`Remove ${name}`);
       expect(errors[0]?.message).toContain(fix);

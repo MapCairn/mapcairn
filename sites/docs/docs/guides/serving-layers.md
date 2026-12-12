@@ -360,7 +360,7 @@ In releases after `0.4.0`, a page that changed what a layer shows, such as one t
 
 - A feed or query layer that is on asks its source again, with `fresh` set on the request, and keeps what it shows until the answer comes. `FetchLayerSource` skips its shared cache for that request and asks the browser to revalidate its own copy (`cache: "no-cache"`). A source of your own should read `fresh` the same way if it keeps a copy: answer from the provider, not from what it holds. A source that keeps none needs nothing.
 - A tile layer, a vector tile layer or a heatmap of vector tiles that is on has its tiles requested again, with the browser asked to revalidate each one. The tile URL does not change, so your server needs no version in it.
-- Only that layer's requests are sent. A feed or query layer that is off loads fresh when it is turned on, and a tile layer that is off has its tiles revalidated when it is turned on. An id the map does not offer, a call before the map has drawn and a call after `destroy()` do nothing, and an `id` that is not text is a `MountMapError` (a `mapcairn-error` on the element).
+- Only that layer's requests are sent. A feed or query layer that is off loads fresh when it is turned on, and a tile layer that is off has its tiles revalidated when it is turned on. An id the map does not offer, a call before the map has drawn and a call after `destroy()` do nothing, and an `id` that is not text is a `MapCairnError` (a `mapcairn-error` on the element).
 
 ### What a person sees
 

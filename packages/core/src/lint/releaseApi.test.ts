@@ -313,7 +313,7 @@ describe("diffReports", () => {
       "MapEngineErrorReason",
       "MapImageExportErrorKind",
       "FileOpenErrorKind",
-      "MountMapErrorKind",
+      "MapCairnErrorKind",
       "DrawIssue",
       "ShapeImportRefusal",
       "ShapeImportSkip",

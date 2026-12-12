@@ -9,8 +9,8 @@ import {
   type MessageCatalogue,
   type MessageKey,
 } from "@mapcairn/core";
-import { MountMapError } from "./MountMapError";
-import type { MountLanguage } from "./types";
+import { MapCairnError } from "./MapCairnError";
+import type { MapCairnLanguage } from "./types";
 
 const ENGLISH_TAG = "en-GB";
 const ENGLISH_LABEL = "English";
@@ -24,7 +24,7 @@ export interface BuiltLanguages {
 }
 
 function invalid(message: string): never {
-  throw new MountMapError("invalid-option", message);
+  throw new MapCairnError("invalid-option", message);
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -59,7 +59,7 @@ function assertMessages(messages: unknown, name: string): void {
  * for is ignored with one warning: keys are added over time, so a page written
  * for a later version still works.
  */
-function overEnglish(language: MountLanguage): Record<string, string> {
+function overEnglish(language: MapCairnLanguage): Record<string, string> {
   const merged: Record<string, string> = { ...EN_GB_CATALOGUE };
   for (const [key, text] of Object.entries(language.messages)) {
     if (Object.hasOwn(EN_GB_CATALOGUE, key)) {
@@ -73,7 +73,7 @@ function overEnglish(language: MountLanguage): Record<string, string> {
   return merged;
 }
 
-function assertLanguage(language: unknown, index: number): MountLanguage {
+function assertLanguage(language: unknown, index: number): MapCairnLanguage {
   const name = `languages[${index}]`;
   if (!isObject(language)) {
     invalid(`${name} must be an object with a tag, a label and messages.`);
@@ -92,10 +92,10 @@ function assertLanguage(language: unknown, index: number): MountLanguage {
     invalid(`${name}.direction must be "ltr" or "rtl".`);
   }
   assertMessages(language.messages, name);
-  return language as unknown as MountLanguage;
+  return language as unknown as MapCairnLanguage;
 }
 
-function assertDistinctTags(languages: readonly MountLanguage[]): void {
+function assertDistinctTags(languages: readonly MapCairnLanguage[]): void {
   const seen = new Set<string>([ENGLISH_TAG]);
   for (const { tag } of languages) {
     if (seen.has(tag)) {
@@ -111,7 +111,7 @@ function assertDistinctTags(languages: readonly MountLanguage[]): void {
   }
 }
 
-function messagesFor(language: MountLanguage): MessageCatalogue {
+function messagesFor(language: MapCairnLanguage): MessageCatalogue {
   return createMessageCatalogue(
     language.tag,
     overEnglish(language) as Record<MessageKey, string>,
@@ -129,7 +129,7 @@ function messagesFor(language: MountLanguage): MessageCatalogue {
  * the language to start on. English is always first and is the fallback, so a
  * key a language leaves out reads in English.
  *
- * @throws MountMapError naming the fix for a list, a language, a tag used
+ * @throws MapCairnError naming the fix for a list, a language, a tag used
  *   twice or a `language` that is not offered.
  */
 export function buildLanguages(

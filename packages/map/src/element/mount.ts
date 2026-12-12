@@ -25,7 +25,7 @@ import { createHostOverlays } from "./hostOverlays";
 import { createInterfaceBridge } from "./interfaceBridge";
 import { READ_LANGUAGE, wireInterface } from "./interfaceWiring";
 import { buildLayers } from "./layers";
-import { MountMapError } from "./MountMapError";
+import { MapCairnError } from "./MapCairnError";
 import { createMountedMap } from "./mountedMap";
 import { createMountSessions } from "./mountSessions";
 import { sheetServicesOf } from "./sheetServices";
@@ -96,7 +96,7 @@ export interface HostSlots {
  * this. The element needs a height in CSS. It is for `@mapcairn/sdk/browser`,
  * and not supported outside it.
  *
- * @throws MountMapError for a call that cannot work.
+ * @throws MapCairnError for a call that cannot work.
  * @internal
  */
 export function mountMapCairn(
@@ -106,19 +106,19 @@ export function mountMapCairn(
   slots: HostSlots = {},
 ): MapHandle {
   if (typeof document === "undefined") {
-    throw new MountMapError(
+    throw new MapCairnError(
       "server",
       "A map needs a browser. Draw it from code that runs in the page, not on the server.",
     );
   }
   if (!(element instanceof HTMLElement)) {
-    throw new MountMapError(
+    throw new MapCairnError(
       "invalid-option",
       'A map needs an element to be drawn in, for example document.getElementById("map").',
     );
   }
   if (element.hasAttribute(MARKER)) {
-    throw new MountMapError(
+    throw new MapCairnError(
       "element-in-use",
       "This element already holds a map. Call destroy() on its handle first.",
     );

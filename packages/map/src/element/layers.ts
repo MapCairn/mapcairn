@@ -13,7 +13,7 @@ import {
   loadsFeatures,
   type SkippedDefinition,
 } from "@mapcairn/core";
-import { MountMapError } from "./MountMapError";
+import { MapCairnError } from "./MapCairnError";
 
 /** What {@link buildLayers} needs from the mount. */
 export interface LayersInput {
@@ -22,7 +22,7 @@ export interface LayersInput {
   /** The catalogue the page's services offer, when they offer one. */
   readonly offered?: LayerCatalogue | undefined;
   /** Hands the mount a problem found after the map is drawing. */
-  readonly report: (error: MountMapError) => void;
+  readonly report: (error: MapCairnError) => void;
 }
 
 /** What {@link buildLayers} makes from the `layers` option. */
@@ -36,7 +36,7 @@ export interface BuiltLayers {
 }
 
 function invalid(message: string): never {
-  throw new MountMapError("invalid-option", message);
+  throw new MapCairnError("invalid-option", message);
 }
 
 /** Whether a layer asks the layer source for its features or for what a tap found. */
@@ -81,9 +81,9 @@ function buildStatic(
   return { catalogue, present: true, dispose: () => {} };
 }
 
-function skippedMessage({ id, problems }: SkippedDefinition): MountMapError {
+function skippedMessage({ id, problems }: SkippedDefinition): MapCairnError {
   const name = id === undefined || id === "" ? "(no id)" : id;
-  return new MountMapError(
+  return new MapCairnError(
     "invalid-option",
     `layers: "${name}" was left out because it is not valid: ${problems.join("; ")}. Fix the definition.`,
   );
@@ -94,8 +94,8 @@ function isObject(value: unknown): value is object {
 }
 
 /** The message for a loaded layer that is left out because it needs a layer source the page did not give. */
-function lackingSourceMessage(id: string): MountMapError {
-  return new MountMapError(
+function lackingSourceMessage(id: string): MapCairnError {
+  return new MapCairnError(
     "invalid-option",
     `layers: "${id}" was left out because it needs services.layerSource to load its features. Pass services.layerSource, or remove it from layers.`,
   );
@@ -138,7 +138,7 @@ async function loaded(
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
     report(
-      new MountMapError(
+      new MapCairnError(
         "layers-unavailable",
         `layers: the function could not load the layers (${reason}). Fix it, or pass the definitions as a list.`,
       ),
@@ -169,7 +169,7 @@ function buildRuntime(
  * function through the runtime one, which leaves out what is wrong and says
  * so through `report`.
  *
- * @throws MountMapError for a list that is not usable or that needs a layer
+ * @throws MapCairnError for a list that is not usable or that needs a layer
  *   source the page did not give.
  */
 export function buildLayers(layers: unknown, input: LayersInput): BuiltLayers {

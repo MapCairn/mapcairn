@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { Services } from "@mapcairn/core";
-import { MountMapError } from "./MountMapError";
+import { MapCairnError } from "./MapCairnError";
 
 /**
  * The optional tools a page can add to the map: `"search"` (a search box,
@@ -50,7 +50,7 @@ const PROVIDER_NEEDS: Readonly<Partial<Record<MapTool, ProviderNeed>>> = {
 };
 
 function invalid(message: string): never {
-  throw new MountMapError("invalid-option", message);
+  throw new MapCairnError("invalid-option", message);
 }
 
 function isTool(name: unknown): name is MapTool {
@@ -98,7 +98,7 @@ function withProviders(
  * Checks the `tools` option and returns the tools to compose, none when it is
  * left out.
  *
- * @throws MountMapError naming the fix for a tools value that is not a list of
+ * @throws MapCairnError naming the fix for a tools value that is not a list of
  *   tool names. A tool whose provider is missing is not an error: it is left
  *   out, with a warning.
  */

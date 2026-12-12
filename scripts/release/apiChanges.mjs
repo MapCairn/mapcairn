@@ -457,7 +457,7 @@ export const UNIONS_THAT_MAY_GROW = new Set([
   "MapEngineErrorReason",
   "MapImageExportErrorKind",
   "FileOpenErrorKind",
-  "MountMapErrorKind",
+  "MapCairnErrorKind",
   "DrawIssue",
   "ShapeImportRefusal",
   "ShapeImportSkip",

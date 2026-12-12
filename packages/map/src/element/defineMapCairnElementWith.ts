@@ -16,7 +16,7 @@ import { mountMapCairn } from "./mount";
  * @param defaults - What the definition is called, whether its element waits
  *   for `services`, and how a map's services are built and disposed.
  * @returns The element's class, or `undefined` where there is no browser.
- * @throws MountMapError when `name` cannot name an element, or another element
+ * @throws MapCairnError when `name` cannot name an element, or another element
  *   or another definition has it.
  * @internal
  */

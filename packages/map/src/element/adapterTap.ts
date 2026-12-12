@@ -7,7 +7,7 @@ import type {
   MapMountOptions,
   ViewState,
 } from "@mapcairn/core";
-import { MountMapError } from "./MountMapError";
+import { MapCairnError } from "./MapCairnError";
 
 /** What the handle needs from the adapter the interface builds. */
 export interface AdapterTap {
@@ -126,7 +126,7 @@ export function createAdapterTap(initialView: ViewState): AdapterTap {
     release: () => {
       listeners.clear();
       settle.reject(
-        new MountMapError(
+        new MapCairnError(
           "destroyed",
           "The map was destroyed before it was ready. Draw it again if you still need a map.",
         ),

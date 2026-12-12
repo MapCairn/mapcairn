@@ -17,7 +17,7 @@ import {
   harness,
   mountOn,
 } from "./elementTestHarness";
-import { MountMapError } from "./MountMapError";
+import { MapCairnError } from "./MapCairnError";
 import type { MapCairnOptions } from "./types";
 
 afterEach(destroyMounted);
@@ -216,7 +216,7 @@ describe("an address a page gives that is not a path on its site or a web addres
     );
   const refuses = (options: MapCairnOptions, property: string) => {
     expect(() => mountOn(container(), harness(), options)).toThrow(
-      MountMapError,
+      MapCairnError,
     );
     expect(() => mountOn(container(), harness(), options)).toThrow(
       new RegExp(property.replace(".", "\\.")),
@@ -313,7 +313,7 @@ describe("what it refuses", () => {
   ])("%s", (_why, options, pattern) => {
     expect(() =>
       mountOn(container(), harness(), options as unknown as MapCairnOptions),
-    ).toThrow(MountMapError);
+    ).toThrow(MapCairnError);
     expect(() =>
       mountOn(container(), harness(), options as unknown as MapCairnOptions),
     ).toThrow(pattern);

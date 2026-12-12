@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { defineMapCairnElement } from "./defineMapCairnElement";
 import { defineMapCairnElementWith } from "./defineMapCairnElementWith";
 import { HOST_DEFAULTS } from "./hostDefaults";
-import { MountMapError } from "./MountMapError";
+import { MapCairnError } from "./MapCairnError";
 
 describe("the public definition", () => {
   it("takes the tag name only and always uses the host defaults", () => {
@@ -22,7 +22,7 @@ describe("the public definition", () => {
         ...HOST_DEFAULTS,
         definition: "another definition",
       }),
-    ).toThrow(MountMapError);
+    ).toThrow(MapCairnError);
     expect(() =>
       defineMapCairnElement("test-public-ignores-extra"),
     ).not.toThrow();
@@ -38,7 +38,7 @@ describe("defineMapCairnElementWith", () => {
       first,
     );
     expect(() => defineMapCairnElement("test-with-defaults")).toThrow(
-      MountMapError,
+      MapCairnError,
     );
   });
 });

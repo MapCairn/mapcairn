@@ -17,7 +17,7 @@ import { HOST_DEFAULTS } from "./hostDefaults";
  * @param name - The tag name, with a hyphen in it. `"mapcairn-map"` when left
  *   out. The element needs `display: block` and a height in the page's CSS.
  * @returns The element's class, or `undefined` where there is no browser.
- * @throws MountMapError when `name` cannot name an element, or another element
+ * @throws MapCairnError when `name` cannot name an element, or another element
  *   or another definition has it.
  * @example
  * ```ts

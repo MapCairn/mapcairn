@@ -10,17 +10,17 @@ import type {
   ViewState,
 } from "@mapcairn/core";
 import type {
+  MapCairnError,
   MapLayersState,
   MapStore,
   MeasureMode,
-  MountMapError,
 } from "@mapcairn/map";
 import type {
+  MapCairnLanguage,
   MapCairnOptions,
   MapCairnProviders,
   MapHandle,
   MapOverlay,
-  MountLanguage,
   NoticeAction,
 } from "../types";
 
@@ -40,11 +40,11 @@ export interface MapCairnMapEventMap {
   /** A point, shape or line of a layer was tapped. */
   "mapcairn-feature-tap": CustomEvent<MapFeatureTap>;
   /**
-   * Something went wrong: `detail` is a `MountMapError` when the map could not
+   * Something went wrong: `detail` is a `MapCairnError` when the map could not
    * be drawn from what the element was given, and a `MapEngineError` when the
    * engine failed.
    */
-  "mapcairn-error": CustomEvent<MapEngineError | MountMapError>;
+  "mapcairn-error": CustomEvent<MapEngineError | MapCairnError>;
   /**
    * The button of a notice the page worded was pressed: `detail.notice` names
    * it. Sent only for the action of `engineNotice`, and what it does, such as
@@ -79,10 +79,10 @@ export interface MapCairnMapElement extends HTMLElement {
   /** The layers a person can turn on, as definitions or a function that loads them. Setting it draws the map again. */
   layers: MapCairnOptions["layers"];
   /** Languages to offer besides English. Setting it draws the map again. */
-  languages: readonly MountLanguage[] | undefined;
+  languages: readonly MapCairnLanguage[] | undefined;
   /**
    * Notes in the page's words, for what the map does not know. See
-   * `MountNotes`. Setting it draws the map again. The element holds the object
+   * `MapCairnNotes`. Setting it draws the map again. The element holds the object
    * you set, not a copy, so keep it the same and do not change it afterwards.
    * `undefined` and `null` mean none.
    */
