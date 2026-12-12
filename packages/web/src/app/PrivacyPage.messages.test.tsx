@@ -6,6 +6,7 @@ import { applyPageLanguage } from "../host/pageLanguage";
 import { HOST_MESSAGES } from "../i18n/hostMessages";
 import { heading, privacyPageDom } from "../testing/privacyPageDom";
 import { PSEUDO_CATALOGUE, PSEUDO_TAG } from "../testing/pseudoLocale";
+import { LAST_UPDATED } from "./PrivacyPage";
 
 const PSEUDO = createMessageCatalogue(
   PSEUDO_TAG,
@@ -32,7 +33,7 @@ describe("PrivacyPage words", () => {
     const page = await privacyPageDom();
 
     expect(heading(page, 1, HOST_MESSAGES["privacy.title"])).not.toBeNull();
-    expect(page.textContent).toContain("Last updated: 2026-12-08");
+    expect(page.textContent).toContain(`Last updated: ${LAST_UPDATED}`);
   });
 });
 

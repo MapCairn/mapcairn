@@ -31,16 +31,11 @@ afterAll(() => {
 
 /**
  * A module that exports a language pack with every key the SDK uses, as a
- * team's own pack would, and so is checked against the English the SDK has,
- * without the host-only keys.
+ * team's own pack would, and so is checked against the English the SDK has.
  */
 function packFile(): string {
   const file = join(folder, "pack.mjs");
-  const messages = Object.fromEntries(
-    Object.entries(EN_GB_CATALOGUE).filter(
-      ([key]) => !/^(layer|privacy)\./.test(key),
-    ),
-  );
+  const messages = { ...EN_GB_CATALOGUE };
   writeFileSync(
     file,
     `export const SAMPLE_PACK = ${JSON.stringify({ tag: "af", label: "Sample", messages })};\n`,

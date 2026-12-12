@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { isMessageKey } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
 import { HOST_MESSAGES, hostMessage, hostText } from "./hostMessages";
@@ -13,6 +15,31 @@ describe("the host's messages", () => {
     for (const [key, text] of Object.entries(HOST_MESSAGES)) {
       expect(text.trim(), key).not.toBe("");
     }
+  });
+});
+
+/** The source of `packages/web/src`, without the tests and the record itself. */
+function hostSources(): string {
+  const root = join(__dirname, "..");
+  return readdirSync(root, { recursive: true })
+    .map(String)
+    .filter(
+      (file) =>
+        /\.tsx?$/.test(file) &&
+        !/\.test\.tsx?$/.test(file) &&
+        !file.endsWith(join("i18n", "hostMessages.ts")),
+    )
+    .map((file) => readFileSync(join(root, file), "utf8"))
+    .join("\n");
+}
+
+describe("the host's messages in use", () => {
+  it("are each named by the host's source, so a message nothing shows is deleted", () => {
+    const source = hostSources();
+    const unused = Object.keys(HOST_MESSAGES).filter(
+      (key) => !source.includes(`"${key}"`),
+    );
+    expect(unused).toEqual([]);
   });
 });
 

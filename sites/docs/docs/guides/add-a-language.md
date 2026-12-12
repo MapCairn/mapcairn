@@ -54,15 +54,9 @@ A page with no build step can load the pack as a module. A host that builds its 
 ```ts check
 import { checkMessageCatalogue, EN_GB_CATALOGUE } from "@mapcairn/sdk";
 
-const english = Object.fromEntries(
-  Object.entries(EN_GB_CATALOGUE).filter(
-    ([key]) => !key.startsWith("layer.") && !key.startsWith("privacy."),
-  ),
-);
-
 /** The keys of a pack that are not written yet, or still read as English. */
 export function unfinished(messages: Record<string, string>): string[] {
-  return checkMessageCatalogue("fr", messages, english)
+  return checkMessageCatalogue("fr", messages, EN_GB_CATALOGUE)
     .filter(
       ({ problem }) => problem === "missing" || problem === "copiedEnglish",
     )
