@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, expectTypeOf, it, vi } from "vitest";
 import { runMessageCatalogueContract } from "../contracts/messageCatalogue.contract";
 import type { MessageKey } from "../ports/messages";
-import { createMessageCatalogue } from "./createMessageCatalogue";
+import {
+  type CreateMessageCatalogueOptions,
+  createMessageCatalogue,
+} from "./createMessageCatalogue";
 import { EN_GB_CATALOGUE } from "./en-GB";
 
 function withoutKeys(keys: readonly MessageKey[]): Record<MessageKey, string> {
@@ -225,6 +228,119 @@ describe("createMessageCatalogue", () => {
       expect.stringContaining("app.sheetTitle.settings"),
     );
     warn.mockRestore();
+  });
+});
+
+describe("createMessageCatalogue fallback", () => {
+  const FIELD_LABEL = "Chosen theme";
+  const HOST_FALLBACK = { "settings.theme.label": FIELD_LABEL } as const;
+
+  it("takes no fallback and uses the SDK's English text", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const catalogue = createMessageCatalogue("fr", {});
+    expect(catalogue.t("settings.theme.label")).toBe(
+      EN_GB_CATALOGUE["settings.theme.label"],
+    );
+    warn.mockRestore();
+  });
+
+  it("reads a partial fallback from the options bag", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const catalogue = createMessageCatalogue(
+      "fr",
+      {},
+      { fallback: HOST_FALLBACK },
+    );
+    expect(catalogue.t("settings.theme.label")).toBe(FIELD_LABEL);
+    warn.mockRestore();
+  });
+
+  it("resolves a key the catalogue and the fallback both lack to SDK English, warning once", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const catalogue = createMessageCatalogue(
+      "fr",
+      {},
+      { fallback: HOST_FALLBACK, fallbackLanguage: "de" },
+    );
+    const english = EN_GB_CATALOGUE["settings.theme.dark"];
+    expect(catalogue.t("settings.theme.dark")).toBe(english);
+    expect(catalogue.t("settings.theme.dark")).toBe(english);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('"en-GB"'));
+    warn.mockRestore();
+  });
+
+  it("selects plural forms of SDK English by en-GB rules when the fallback lacks the key", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const catalogue = createMessageCatalogue("ar", {}, { fallback: {} });
+    expect(catalogue.plural("common.itemCount", { count: 1 })).toBe("1 item");
+    warn.mockRestore();
+  });
+
+  it("reads a partial record passed as the third argument as the fallback", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const catalogue = createMessageCatalogue(
+      "fr",
+      {},
+      HOST_FALLBACK as unknown as Record<MessageKey, string>,
+    );
+    expect(catalogue.t("settings.theme.label")).toBe(FIELD_LABEL);
+    warn.mockRestore();
+  });
+
+  it("resolves every missing key to English when the options have no fallback", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const catalogue = createMessageCatalogue(
+      "fr",
+      {},
+      { numberingSystem: "latn" },
+    );
+    expect(catalogue.t("settings.theme.label")).toBe(
+      EN_GB_CATALOGUE["settings.theme.label"],
+    );
+    expect(warn).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
+  });
+
+  it("still accepts a full positional fallback with an options bag", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const catalogue = createMessageCatalogue("fr", {}, EN_GB_CATALOGUE, {
+      layerTemplates: { "x.y": "z" },
+    });
+    expect(catalogue.t("settings.theme.dark")).toBe(
+      EN_GB_CATALOGUE["settings.theme.dark"],
+    );
+    expect(catalogue.layerTemplates).toEqual({ "x.y": "z" });
+    warn.mockRestore();
+  });
+
+  it("keeps every option when the options bag is the third argument", () => {
+    const catalogue = createMessageCatalogue(
+      "en-GB",
+      {},
+      { numberingSystem: "latn", fallback: EN_GB_CATALOGUE },
+    );
+    expect(catalogue.numberingSystem).toBe("latn");
+  });
+
+  it("tells a fallback record from an options bag by the dot every key has", () => {
+    type Dotted = `${string}.${string}`;
+    expectTypeOf<Exclude<MessageKey, Dotted>>().toBeNever();
+    expectTypeOf<
+      Extract<keyof CreateMessageCatalogueOptions, Dotted>
+    >().toBeNever();
+  });
+
+  it("keeps a host's partial fallback compiling when the SDK adds a key", () => {
+    // A host written before a key existed types its record without that key.
+    type HostKey = Exclude<MessageKey, "settings.theme.dark">;
+    const host: Readonly<Partial<Record<HostKey, string>>> = HOST_FALLBACK;
+    expectTypeOf(host).toExtend<
+      NonNullable<CreateMessageCatalogueOptions["fallback"]>
+    >();
+    expectTypeOf<Record<MessageKey, string>>().toExtend<
+      NonNullable<CreateMessageCatalogueOptions["fallback"]>
+    >();
   });
 });
 
