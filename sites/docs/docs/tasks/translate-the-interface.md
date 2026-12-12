@@ -9,7 +9,7 @@ description: Change the words the interface shows, or offer a choice of language
 
 Put the interface from [Get started](../get-started.md) in your own words, with the search box and the other controls translated, and offer two languages with a way to switch between them.
 
-The code uses [`createMessageCatalogue`](../api/core/createMessageCatalogue.md), [`EN_GB_CATALOGUE`](../api/core/EN_GB_CATALOGUE.md) and the element's `languages` property. This page describes the element, which is in `0.3.0`.
+The code uses [`createMessageCatalogue`](../api/core/createMessageCatalogue.md) and the element's `languages` property. This page describes the element, which is in `0.3.0`.
 
 ## How the words are held
 
@@ -25,7 +25,6 @@ import {
   createFakeServices,
   createMessageCatalogue,
   defineMapCairnElement,
-  EN_GB_CATALOGUE,
   type MapCairnMapElement,
 } from "@mapcairn/sdk";
 import { createMapLibreMapAdapter } from "@mapcairn/sdk/adapter-maplibre";
@@ -50,7 +49,7 @@ export function createMap(): MapCairnMapElement {
   map.setAttribute("zoom", "11");
   map.setAttribute("tools", "search");
   map.services = createFakeServices({
-    messages: createMessageCatalogue("fr", FRENCH, EN_GB_CATALOGUE),
+    messages: createMessageCatalogue("fr", FRENCH),
     createMapAdapter,
   });
   return map;

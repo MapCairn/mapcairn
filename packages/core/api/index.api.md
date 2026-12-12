@@ -585,7 +585,7 @@ export function createMemoryFeatureSelection(options?: MemoryFeatureSelectionOpt
 export function createMessageCatalogue(language: string, catalogue: Readonly<Partial<Record<MessageKey, string>>>, options?: CreateMessageCatalogueOptions): MessageCatalogue;
 
 // @public
-export function createMessageCatalogue(language: string, catalogue: Readonly<Partial<Record<MessageKey, string>>>, fallback: Readonly<Partial<Record<MessageKey, string>>>, options?: CreateMessageCatalogueOptions): MessageCatalogue;
+export function createMessageCatalogue(language: string, catalogue: Readonly<Partial<Record<MessageKey, string>>>, fallback: Readonly<Record<MessageKey, string>>, options?: CreateMessageCatalogueOptions): MessageCatalogue;
 
 // @public
 export interface CreateMessageCatalogueOptions {

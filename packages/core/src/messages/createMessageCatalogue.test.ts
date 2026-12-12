@@ -277,16 +277,6 @@ describe("createMessageCatalogue fallback", () => {
     warn.mockRestore();
   });
 
-  it("still accepts a partial positional fallback", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const catalogue = createMessageCatalogue("fr", {}, HOST_FALLBACK);
-    expect(catalogue.t("settings.theme.label")).toBe(FIELD_LABEL);
-    expect(catalogue.t("settings.theme.dark")).toBe(
-      EN_GB_CATALOGUE["settings.theme.dark"],
-    );
-    warn.mockRestore();
-  });
-
   it("still accepts a full positional fallback with an options bag", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const catalogue = createMessageCatalogue("fr", {}, EN_GB_CATALOGUE, {

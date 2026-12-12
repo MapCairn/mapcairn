@@ -178,14 +178,15 @@ export function createMessageCatalogue(
   options?: CreateMessageCatalogueOptions,
 ): MessageCatalogue;
 /**
- * The positional form, which keeps working: `fallback` may hold only some
- * keys. New code passes `fallback` in the options bag instead, as in
- * `createMessageCatalogue(language, catalogue, { fallback })`.
+ * The positional form, which keeps working. New code passes `fallback` in the
+ * options bag instead, as in
+ * `createMessageCatalogue(language, catalogue, { fallback })`, where it may
+ * hold only some keys.
  */
 export function createMessageCatalogue(
   language: string,
   catalogue: Readonly<Partial<Record<MessageKey, string>>>,
-  fallback: Readonly<Partial<Record<MessageKey, string>>>,
+  fallback: Readonly<Record<MessageKey, string>>,
   options?: CreateMessageCatalogueOptions,
 ): MessageCatalogue;
 export function createMessageCatalogue(
