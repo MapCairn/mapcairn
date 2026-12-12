@@ -2,17 +2,28 @@
 // Copyright MapCairn contributors
 import { formatDay, formatLocale, formatNumber } from "../format/format";
 import type { MessageCatalogue, MessageKey } from "../ports/messages";
+import { EN_GB_CATALOGUE } from "./en-GB";
 import { isolate } from "./isolate";
 import { languageDirection } from "./languageDirection";
 import { pluralFormsOf } from "./pluralForms";
 
 /** Optional controls for host translations and the fallback record. */
 export interface CreateMessageCatalogueOptions {
+  /**
+   * Text for a key the catalogue leaves out, in the language of
+   * `fallbackLanguage`. It may hold only some keys: one it lacks resolves to
+   * the SDK's English text, so a key added in a later release needs no update
+   * here. Left out, every missing key resolves to the SDK's English text.
+   */
+  readonly fallback?: Readonly<Partial<Record<MessageKey, string>>>;
   /** Translations for host-keyed layer templates, units and labels. */
   readonly layerTemplates?: Readonly<Record<string, string>>;
   /** Translations for host-keyed definition text (`HostText`), by key. */
   readonly definitionTexts?: Readonly<Record<string, string>>;
-  /** BCP 47 tag of the fallback record's language. Defaults to `en-GB`. */
+  /**
+   * BCP 47 tag of the `fallback` record's language. Defaults to `en-GB`. The
+   * SDK's own English text is always read as `en-GB`.
+   */
   readonly fallbackLanguage?: string;
   /**
    * An `Intl` numbering system such as "latn", to write numbers and days in
@@ -40,6 +51,9 @@ export interface CreateMessageCatalogueOptions {
    */
   readonly isolateParameters?: boolean;
 }
+
+/** A record of text by key that may leave keys out. */
+type FallbackRecord = Readonly<Partial<Record<MessageKey, string>>>;
 
 /** Matches a `{name}` placeholder in a catalogue string. */
 const PLACEHOLDER = /\{(\w+)\}/g;
@@ -121,22 +135,68 @@ function usableNumberingSystem(
   }
 }
 
+/** The language of the SDK's own English text, `EN_GB_CATALOGUE`. */
+const SDK_LANGUAGE = "en-GB";
+
+/**
+ * Whether the third argument is a fallback record and not an options bag.
+ * Every `MessageKey` contains a dot and no option name does, so one dotted key
+ * marks a record. A fourth argument also marks it positional (see the caller).
+ */
+function isFallbackRecord(
+  value: CreateMessageCatalogueOptions | FallbackRecord,
+): value is FallbackRecord {
+  return Object.keys(value).some((key) => key.includes("."));
+}
+
+/** The fallback record and the options, read from the third and fourth arguments. */
+function readArguments(
+  third: CreateMessageCatalogueOptions | FallbackRecord,
+  fourth: CreateMessageCatalogueOptions | undefined,
+): {
+  readonly options: CreateMessageCatalogueOptions;
+  readonly fallback: FallbackRecord | undefined;
+} {
+  if (fourth !== undefined || isFallbackRecord(third)) {
+    return { options: fourth ?? {}, fallback: third as FallbackRecord };
+  }
+  return { options: third, fallback: third.fallback };
+}
+
 /**
  * Builds the dependency-free default {@link MessageCatalogue}: a plain
  * `Record<MessageKey, string>` of resolved text (partial, for a translation
  * in progress), formatted with `Intl.PluralRules` and `Intl.ListFormat`. A key
- * missing from `catalogue` falls back to `fallback`'s value, using its
+ * missing from `catalogue` falls back to `options.fallback`, using its
  * language for plural selection and warning once per missing key for this
- * instance. Substitutions continue to use the active `language`.
+ * instance; a key missing from both resolves to the SDK's English text.
+ * Substitutions continue to use the active `language`.
  */
 export function createMessageCatalogue(
   language: string,
   catalogue: Readonly<Partial<Record<MessageKey, string>>>,
-  fallback: Readonly<Record<MessageKey, string>>,
-  options: CreateMessageCatalogueOptions = {},
+  options?: CreateMessageCatalogueOptions,
+): MessageCatalogue;
+/**
+ * The positional form, which keeps working: `fallback` may hold only some
+ * keys. New code passes `fallback` in the options bag instead, as in
+ * `createMessageCatalogue(language, catalogue, { fallback })`.
+ */
+export function createMessageCatalogue(
+  language: string,
+  catalogue: Readonly<Partial<Record<MessageKey, string>>>,
+  fallback: Readonly<Partial<Record<MessageKey, string>>>,
+  options?: CreateMessageCatalogueOptions,
+): MessageCatalogue;
+export function createMessageCatalogue(
+  language: string,
+  catalogue: Readonly<Partial<Record<MessageKey, string>>>,
+  third: CreateMessageCatalogueOptions | FallbackRecord = {},
+  fourth?: CreateMessageCatalogueOptions,
 ): MessageCatalogue {
+  const { options, fallback } = readArguments(third, fourth);
   const warned = new Set<MessageKey>();
-  const fallbackLanguage = options.fallbackLanguage ?? "en-GB";
+  const fallbackLanguage = options.fallbackLanguage ?? SDK_LANGUAGE;
   const numberingSystem = usableNumberingSystem(
     language,
     options.numberingSystem,
@@ -155,13 +215,18 @@ export function createMessageCatalogue(
     if (value !== undefined) {
       return { template: value, language };
     }
+    const own = fallback?.[key];
+    const resolved =
+      own === undefined
+        ? { template: EN_GB_CATALOGUE[key], language: SDK_LANGUAGE }
+        : { template: own, language: fallbackLanguage };
     if (!warned.has(key)) {
       warned.add(key);
       console.warn(
-        `MessageCatalogue: "${language}" has no value for "${key}"; falling back to "${fallbackLanguage}".`,
+        `MessageCatalogue: "${language}" has no value for "${key}"; falling back to "${resolved.language}".`,
       );
     }
-    return { template: fallback[key], language: fallbackLanguage };
+    return resolved;
   }
 
   return {
