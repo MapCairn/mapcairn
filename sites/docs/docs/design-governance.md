@@ -13,13 +13,13 @@ How the design system is kept: what status a part of it has, how a change is pro
 
 A part of the design system that an adopter can use has one of three statuses. They are the release tags of the SDK's API reports, so the rules of [The public API](guides/public-api.md) apply to them as they do to any export.
 
-| Status     | Tag           | What it means                                                                                                                                   |
-| ---------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Stable     | `@public`     | Covered by the compatibility rules. From `1.0.0` it only grows within `1.x`.                                                                    |
-| Beta       | `@beta`       | Shipped so it can be tried, and outside the `1.x` promise. It may change, move or go in a minor release, and the release notes name the change. |
-| Deprecated | `@deprecated` | Still works, and the tag names its replacement. It goes no sooner than the first minor release after the one that carries the tag.              |
+| Status     | Tag           | What it means                                                                                                                                                              |
+| ---------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stable     | `@public`     | Covered by the compatibility rules. From `1.0.0` it only grows within `1.x`.                                                                                               |
+| Beta       | `@beta`       | Shipped so it can be tried, and outside the `1.x` promise. It may change, move or go in a minor release, and the release notes name the change.                            |
+| Deprecated | `@deprecated` | Still works, and the tag names its replacement. Under `0.x` it goes no sooner than the first minor release after the tag; from `1.0.0`, not before the next major version. |
 
-What is public in the design system today: the colour roles (the map identity roles and `accentFill` and `selectedRow` are `@beta`), `accent` and `resolveAccent`, and the contrast check (`checkThemeContrast`). `fontFamily` and `shape` of the theme override are `@beta` ([Theming guide](guides/theming.md)). The custom property names, the derived accent values and the pairs the contrast check measures are not part of the promise. Spacing, type sizes, motion and z layers are the SDK's and an adopter does not override them, and the radii change only through the `shape` preset. The components inside `<mapcairn-map>` are private, so they carry no status; the element, its attributes, its events and its handle are what an adopter depends on.
+What is public in the design system today: the colour roles (`accentFill`, `selectedRow` and the draw and selection map roles are `@beta` in their TSDoc, and the report tags `FillColours`), `accent` and `resolveAccent`, and the contrast check (`checkThemeContrast`). `fontFamily` and `shape` of the theme override are `@beta` ([Theming guide](guides/theming.md)). The custom property names, the derived accent values and the pairs the contrast check measures are not part of the promise. Spacing, type sizes, motion and z layers are the SDK's and an adopter does not override them, and the radii change only through the `shape` preset. The components inside `<mapcairn-map>` are private, so they carry no status; the element, its attributes, its events and its handle are what an adopter depends on.
 
 ## Propose a change
 
@@ -37,7 +37,7 @@ The maintainer decides what becomes public and what is breaking. A contributor p
 The rules are in [The public API](guides/public-api.md) and [Deprecating and removing an export](guides/public-api.md#deprecating-and-removing-an-export); this is a summary.
 
 - Before `1.0.0`, a breaking change gives a minor release and a patch is not meant to break. The release notes list each breaking change with Before and After blocks. A removal may skip the notice period when the export is beta or documented as experimental, or when keeping it would be unsafe.
-- From `1.0.0`, a breaking change gives a major release, and a `1.x` release only adds. A stable export is deprecated with a tag that names its replacement and kept for at least one minor release before it is removed. A beta export may change without a notice period, and a stable export is never retagged beta.
+- From `1.0.0`, a breaking change gives a major release, and a `1.x` release only adds. A stable export is deprecated with a tag that names its replacement and kept until the next major version. A beta export may change without a notice period, and a stable export is never retagged beta.
 - A removal is marked with a `!` after the type in the pull request title and a `BREAKING CHANGE:` footer, because the squash commit drives the version.
 
 ## The accessibility bar

@@ -300,7 +300,7 @@ export class MapEngineError extends Error {
   /**
    * Why the map failed. See {@link MapEngineErrorReason}.
    *
-   * @deprecated Use `kind`, which equals it. It stays for one minor release.
+   * @deprecated Use `kind`, which equals it. It stays as the deprecation rules in the public API guide say.
    */
   readonly reason: MapEngineErrorReason;
 
