@@ -544,6 +544,7 @@ export function runMapAdapterContract(
       await controls.settle();
       expect(fatal).toHaveLength(1);
       expect(fatal[0]).toBeInstanceOf(MapEngineError);
+      expect(fatal[0]?.kind).toBe("stopped");
       expect(fatal[0]?.reason).toBe("stopped");
       expect(tileErrors).toBe(0);
     });

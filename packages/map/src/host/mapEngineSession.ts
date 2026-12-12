@@ -414,7 +414,7 @@ export function createMapEngineSession(
             return;
           }
           const engineError = toEngineError(reason);
-          failedMount = engineError.reason === "load-failed" ? target : null;
+          failedMount = engineError.kind === "load-failed" ? target : null;
           error = engineError;
           emit();
           inputs.onEngineError?.(engineError, target);

@@ -168,7 +168,7 @@ export async function showMap({
     adapter.destroy();
     page.setBusy(false);
     if (error instanceof MapEngineError) {
-      page.setStatus(`The map could not start: ${error.reason}.`);
+      page.setStatus(`The map could not start: ${error.kind}.`);
     }
     throw error;
   }

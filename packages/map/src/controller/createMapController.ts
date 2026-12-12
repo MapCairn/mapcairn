@@ -190,7 +190,7 @@ export function createMapController({
       andSync(choice.failed)(failed, kept);
     },
     engineFailed: (error, failed) => {
-      if (error.reason === "load-failed") {
+      if (error.kind === "load-failed") {
         andSync(choice.startFailed)(failed);
       }
     },

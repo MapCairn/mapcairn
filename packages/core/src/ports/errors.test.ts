@@ -9,6 +9,7 @@ import {
   type LayerErrorKind,
   LocationError,
   MapEngineError,
+  type MapEngineErrorReason,
   MapImageExportError,
   type MapImageExportErrorKind,
   PortAbortError,
@@ -139,6 +140,22 @@ describe("port errors", () => {
     expect(error.message).toContain("webgl-unavailable");
   });
 
+  it("gives every MapEngineErrorReason a kind that equals it", () => {
+    const known: Record<MapEngineErrorReason, true> = {
+      "webgl-unavailable": true,
+      "load-failed": true,
+      "interface-load-failed": true,
+      stopped: true,
+      "export-failed": true,
+    };
+    const reasons = Object.keys(known) as MapEngineErrorReason[];
+    for (const reason of reasons) {
+      const error = new MapEngineError(reason);
+      expect(error.kind).toBe(reason);
+      expect(error.reason).toBe(reason);
+    }
+  });
+
   it("carries the image export error kind, and stays a MapEngineError that failed to export", () => {
     const kinds: MapImageExportErrorKind[] = [
       "invalid",
@@ -158,6 +175,7 @@ describe("port errors", () => {
   it("names the abort error so callers can ignore it", () => {
     const error = new PortAbortError();
     expect(error.name).toBe("PortAbortError");
+    expect(error.kind).toBe("aborted");
     expect(error).toBeInstanceOf(Error);
   });
 });
