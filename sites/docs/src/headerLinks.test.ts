@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import { expect, it } from "vitest";
 import chrome from "../../../scripts/siteChrome.json";
-import { ariaCurrentFor, HEADER_LINKS } from "./headerLinks";
+import { ariaCurrentFor, HEADER_LINKS, HOME_HREF } from "./headerLinks";
 import {
   BASE_URL,
   HOST_ORIGIN,
@@ -81,4 +81,9 @@ it("marks no other link as current", () => {
   for (const link of HEADER_LINKS.filter(({ current }) => !current)) {
     expect(ariaCurrentFor(link, BASE_URL)).toBeUndefined();
   }
+});
+
+it("sends the brand to the reference site's front page, not to this site's own", () => {
+  expect(HOME_HREF).toBe(`${HOST_ORIGIN}/`);
+  expect(HOME_HREF).toBe(chrome.home);
 });
