@@ -14,7 +14,7 @@ import {
   harness,
   mountOn,
 } from "./elementTestHarness";
-import { MountMapError } from "./MountMapError";
+import { MapCairnError } from "./MapCairnError";
 
 afterEach(destroyMounted);
 
@@ -63,7 +63,7 @@ describe("a mounted map given the page's message store", () => {
   ])("refuses %s, naming the option", (_what, store) => {
     expect(() =>
       mountOn(container(), harness(), { messageStore: store as never }),
-    ).toThrow(MountMapError);
+    ).toThrow(MapCairnError);
     expect(() =>
       mountOn(container(), harness(), { messageStore: store as never }),
     ).toThrow(/messageStore/);

@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import { type MessageCatalogue, resolveText } from "@mapcairn/core";
 import type { HelpAbout } from "../panels/HelpSection/helpAbout";
-import type { MapCairnOptions, MountLink } from "./types";
+import type { MapCairnLink, MapCairnOptions } from "./types";
 
 /** The words and links a page gave, as the options hold them. */
 export type HostContent = Pick<
@@ -37,7 +37,7 @@ function optional(
   return text === undefined ? undefined : resolveText(messages, text);
 }
 
-function link(messages: MessageCatalogue, source: MountLink) {
+function link(messages: MessageCatalogue, source: MapCairnLink) {
   return { href: source.href, label: resolveText(messages, source.label) };
 }
 

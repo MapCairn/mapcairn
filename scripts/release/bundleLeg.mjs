@@ -298,7 +298,7 @@ export function cycleProblems(cycle, attributes) {
  * @property {{ canvases: number, regions: number, firstChildren: number, firstMarked: boolean }} afterFirst The first element removed.
  * @property {boolean} keptMap Whether the second element still held the same map after it was moved in the page.
  * @property {{ canvases: number, regions: number, marked: number, workers: { made: number, ended: number } }} end Both removed.
- * @property {string | undefined} errorKind The `kind` of the `MountMapError` a `mapcairn-error` event carried for a tool name that is not one.
+ * @property {string | undefined} errorKind The `kind` of the `MapCairnError` a `mapcairn-error` event carried for a tool name that is not one.
  * @property {string | undefined} errorMessage Its message.
  * @property {string[]} logged What the element wrote to `console.error` meanwhile.
  */

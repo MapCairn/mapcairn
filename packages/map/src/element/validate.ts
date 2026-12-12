@@ -11,7 +11,7 @@ import {
 } from "@mapcairn/core";
 import type { MapDefaults } from "./defaults";
 import { type BuiltLanguages, buildLanguages } from "./languages";
-import { MountMapError } from "./MountMapError";
+import { MapCairnError } from "./MapCairnError";
 import type { MeasureMode } from "./measureMode";
 import { warnOfOptionsWithNowhereToShow } from "./optionWarnings";
 import { type MapTool, validateTools } from "./tools";
@@ -94,7 +94,7 @@ function assertMessageStore(store: unknown): void {
 }
 
 function invalid(message: string): never {
-  throw new MountMapError("invalid-option", message);
+  throw new MapCairnError("invalid-option", message);
 }
 
 function isFiniteNumber(value: unknown): value is number {
@@ -102,7 +102,7 @@ function isFiniteNumber(value: unknown): value is number {
 }
 
 /**
- * Throws a `MountMapError` naming what is wrong with a position, whose
+ * Throws a `MapCairnError` naming what is wrong with a position, whose
  * longitude may be at most `maxLongitude` either side of zero.
  */
 function assertPosition(
@@ -144,7 +144,7 @@ function assertBearing(bearing: unknown, name: string): void {
   }
 }
 
-/** Throws a `MountMapError` naming the first thing wrong with a view. */
+/** Throws a `MapCairnError` naming the first thing wrong with a view. */
 export function assertView(
   view: unknown,
   name: string,
@@ -156,7 +156,7 @@ export function assertView(
 }
 
 /**
- * Throws a `MountMapError` naming the first thing wrong with the fields a
+ * Throws a `MapCairnError` naming the first thing wrong with the fields a
  * partial view holds. A field that is left out is not checked.
  */
 export function assertPartialView(view: unknown, name: string): void {
@@ -176,7 +176,7 @@ export function assertPartialView(view: unknown, name: string): void {
 }
 
 /**
- * Throws a `MountMapError` unless `enabled` is true or false. An id the map
+ * Throws a `MapCairnError` unless `enabled` is true or false. An id the map
  * does not offer is not checked here: it is ignored where the layers are.
  */
 export function assertLayerEnabled(enabled: unknown): void {
@@ -192,7 +192,7 @@ function assertEdge(value: unknown, name: string, max: number): void {
 }
 
 /**
- * Throws a `MountMapError` unless `result` has a centre and, when it has
+ * Throws a `MapCairnError` unless `result` has a centre and, when it has
  * bounds, bounds whose four edges are numbers in range and whose south edge is
  * not north of the north edge. A box across the antimeridian may be written
  * with its west edge east of its east edge, or with an edge past 180 or -180, as
@@ -228,7 +228,7 @@ export function assertShownResult(result: unknown): void {
 
 const MEASURE_MODES: readonly MeasureMode[] = ["distance", "area"];
 
-/** Throws a `MountMapError` unless `mode` is a measure mode and `points` a list of positions. */
+/** Throws a `MapCairnError` unless `mode` is a measure mode and `points` a list of positions. */
 export function assertMeasurement(mode: unknown, points: unknown): void {
   if (!MEASURE_MODES.includes(mode as MeasureMode)) {
     invalid('mode must be "distance" or "area".');
@@ -241,14 +241,14 @@ export function assertMeasurement(mode: unknown, points: unknown): void {
   });
 }
 
-/** Throws a `MountMapError` unless the value is a theme choice. */
+/** Throws a `MapCairnError` unless the value is a theme choice. */
 export function assertTheme(theme: unknown): asserts theme is ThemeChoice {
   if (!THEMES.includes(theme as ThemeChoice)) {
     invalid('theme must be "light", "dark" or "system".');
   }
 }
 
-/** Throws a `MountMapError` unless the id names a basemap of the catalogue. */
+/** Throws a `MapCairnError` unless the id names a basemap of the catalogue. */
 export function assertBasemap(catalogue: BasemapCatalogue, id: unknown): void {
   if (typeof id !== "string" || catalogue.get(id) === undefined) {
     const known = catalogue.basemaps.map((basemap) => basemap.id).join(", ");
@@ -280,7 +280,7 @@ const WITHOUT_CATALOGUE = {
 } as const;
 
 /**
- * Throws a `MountMapError` when the page gives as plain data what its services
+ * Throws a `MapCairnError` when the page gives as plain data what its services
  * already offer as a catalogue, because neither can be chosen for it.
  */
 function assertGivenOnce(
@@ -300,7 +300,7 @@ function assertGivenOnce(
 /**
  * Checks the options and fills in what was left out.
  *
- * @throws MountMapError naming the option and how to fix it.
+ * @throws MapCairnError naming the option and how to fix it.
  */
 export function validateOptions(
   options: MapCairnOptions,

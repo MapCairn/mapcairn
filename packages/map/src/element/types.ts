@@ -15,13 +15,13 @@ import type {
   ThemeChoice,
   ViewState,
 } from "@mapcairn/core";
-import type { MountMapError } from "./MountMapError";
+import type { MapCairnError } from "./MapCairnError";
 import type { MeasureMode } from "./measureMode";
 import type { MapLayersState, MapStore } from "./stores";
 import type { MapTool } from "./tools";
 
 /** A language a page adds to English, as plain data. */
-export interface MountLanguage {
+export interface MapCairnLanguage {
   /** A language tag such as `"af"`. Each language has its own, and `"en-GB"` is taken by English. */
   readonly tag: string;
   /** The language's name, in that language. It is what the language switcher shows. */
@@ -34,7 +34,7 @@ export interface MountLanguage {
 
 /**
  * A link a page gives the map: where it goes and what it is called. A link
- * whose address the part that draws it does not accept is a `MountMapError`
+ * whose address the part that draws it does not accept is a `MapCairnError`
  * that names the property, and is left out again where it is drawn: the link
  * out of the About block (`about.link`) takes an absolute `http` or `https`
  * address only, and `about.homeLink` and `creditsLink` also take a path on the
@@ -42,7 +42,7 @@ export interface MountLanguage {
  * scheme or `//other.example`. A link needs an address and a name, so an empty
  * one is an error.
  */
-export interface MountLink {
+export interface MapCairnLink {
   /** An `http` or `https` address, or, where the link allows it, a path on the page's site. */
   readonly href: string;
   /** A name that says where the link goes, not "click here". A message key, or text as written. It is read in the map's language and is not marked with a `lang` of its own. */
@@ -53,15 +53,15 @@ export interface MountLink {
  * The About block a page adds to Help: a heading, a line of text and up to two
  * links.
  */
-export interface MountAbout {
+export interface MapCairnAbout {
   /** The block's heading. A message key, or text as written. It is a heading, so an empty one is an error. */
   readonly heading: string;
   /** What the page says about itself, as plain text. */
   readonly text: string;
   /** A link out, opened in a new tab. */
-  readonly link: MountLink;
+  readonly link: MapCairnLink;
   /** A link to the page's own page about the site, opened in the same tab and shown first. */
-  readonly homeLink?: MountLink;
+  readonly homeLink?: MapCairnLink;
 }
 
 /**
@@ -71,7 +71,7 @@ export interface MountAbout {
  * the map's language and is not marked with a `lang` of its own, so give it in
  * that language.
  */
-export interface MountNotes {
+export interface MapCairnNotes {
   /** The privacy statement under Privacy in Settings. Leave it and `privacyHref` out and Settings has no Privacy part. */
   readonly privacy?: string;
   /** The note under the buttons of the directions panel. */
@@ -87,7 +87,7 @@ export interface MountNotes {
  * reload is the page's to decide. A map on a device with no WebGL, or whose
  * interface could not load, is said in the map's place and not here.
  */
-export interface MountEngineNotice {
+export interface MapCairnEngineNotice {
   /** Said when the map could not start. A message key, or text as written. It cannot be empty. */
   readonly failed: string;
   /** Said when the map stopped working after it had started. It cannot be empty. */
@@ -141,7 +141,7 @@ export interface MapCairnOptions {
     | readonly LayerDefinition[]
     | (() => Promise<readonly LayerDefinition[]>);
   /** Languages to offer besides English. The language switcher is in Settings. */
-  readonly languages?: readonly MountLanguage[];
+  readonly languages?: readonly MapCairnLanguage[];
   /**
    * The tag of the language to start on: one the page offers, or `"en-GB"`
    * when it offers none. Left as the settings have it when left out.
@@ -161,21 +161,21 @@ export interface MapCairnOptions {
    * a map and the page, must not share one, and an empty text is an error.
    */
   readonly regionId?: string;
-  /** Notes in the page's words. See {@link MountNotes}. Setting them draws the map again. */
-  readonly notes?: MountNotes;
+  /** Notes in the page's words. See {@link MapCairnNotes}. Setting them draws the map again. */
+  readonly notes?: MapCairnNotes;
   /**
    * Where the privacy policy is, shown as a link under Privacy in Settings: a
    * path on the page's site (`/privacy`) or an `http` or `https` address. Any
    * other address (`javascript:`, `data:`, `//other.example`) is a
-   * `MountMapError` naming this option. No link when left out or empty.
+   * `MapCairnError` naming this option. No link when left out or empty.
    */
   readonly privacyHref?: string;
   /** The About block in Help. None when left out. */
-  readonly about?: MountAbout;
+  readonly about?: MapCairnAbout;
   /** A link to the page's own About page, listed after the map credits. None when left out. */
-  readonly creditsLink?: MountLink;
+  readonly creditsLink?: MapCairnLink;
   /** The notice for a map that cannot run. None when left out. */
-  readonly engineNotice?: MountEngineNotice;
+  readonly engineNotice?: MapCairnEngineNotice;
   /**
    * Whether the map is wrapped in the page's `main` landmark. False when left
    * out, because a page has one `main` landmark and usually has its own.
@@ -236,11 +236,11 @@ export interface MapHandleEvents {
   readonly featuretap: MapFeatureTap;
   /**
    * The engine failed (`MapEngineError`), or the layers a page gave cannot all
-   * be used (`MountMapError`): the function that loads them failed (kind
+   * be used (`MapCairnError`): the function that loads them failed (kind
    * `layers-unavailable`), or a layer it returned was left out because it is
    * not valid or needs `services.layerSource` (kind `invalid-option`).
    */
-  readonly error: MapEngineError | MountMapError;
+  readonly error: MapEngineError | MapCairnError;
   /**
    * The button of a notice the page worded was pressed: today the action of
    * `engineNotice`. What it does is the page's to decide.
@@ -262,7 +262,7 @@ export interface NoticeAction {
 
 /** A map that was drawn in an element. */
 export interface MapHandle {
-  /** Resolves when the engine is drawing. Rejects with a `MapEngineError` when it cannot start, or a `MountMapError` of kind `destroyed`. */
+  /** Resolves when the engine is drawing. Rejects with a `MapEngineError` when it cannot start, or a `MapCairnError` of kind `destroyed`. */
   readonly ready: Promise<void>;
   /** The view the map shows, or last showed after `destroy()`. */
   getView(): ViewState;
@@ -273,7 +273,7 @@ export interface MapHandle {
    * `bounds` to at most zoom 16, or, for a result with no `bounds`, moves to its
    * `centre` at zoom 14. Only `centre` and `bounds` are read. It waits for the
    * map to draw, and does nothing after `destroy()`.
-   * @throws MountMapError when the centre or a corner of the bounds is not a
+   * @throws MapCairnError when the centre or a corner of the bounds is not a
    * position (a latitude from -90 to 90, a longitude from -180 to 180; a
    * west or east edge of the bounds may run from -540 to 540, for a box
    * across the antimeridian, no more than 360 apart).
@@ -287,7 +287,7 @@ export interface MapHandle {
    * provider proves to be down is undone. `update({ basemap })` is the page's
    * own choice and saves nothing. Does nothing after `destroy()`. In releases
    * after `0.2.0`, not in `0.2.0` or any earlier release.
-   * @throws MountMapError when `id` is not a basemap the map offers.
+   * @throws MapCairnError when `id` is not a basemap the map offers.
    */
   chooseBasemap(id: string): void;
   /**
@@ -301,7 +301,7 @@ export interface MapHandle {
    * the `draw` tool. Then it does nothing when the page did not name `draw`,
    * before the interface has drawn, and after `destroy()`. The points are
    * copied.
-   * @throws MountMapError when `mode` is not `"distance"` or `"area"`, or a
+   * @throws MapCairnError when `mode` is not `"distance"` or `"area"`, or a
    * point has a latitude outside -90 to 90 or a longitude outside -180 to 180.
    */
   showMeasurement(mode: MeasureMode, points: readonly LatLng[]): void;
@@ -335,7 +335,7 @@ export interface MapHandle {
    * Turns a layer on or off, as its switch does. An id the map does not offer is
    * ignored, and so is a call before the interface has drawn and after
    * `destroy()`.
-   * @throws MountMapError when `enabled` is not `true` or `false`.
+   * @throws MapCairnError when `enabled` is not `true` or `false`.
    */
   setLayerEnabled(id: string, enabled: boolean): void;
   /**
@@ -355,7 +355,7 @@ export interface MapHandle {
    * after saving a change on its server (#1507) is still open. It is optional
    * in the type so a host that implements the interface keeps compiling, and
    * the map always provides it.
-   * @throws MountMapError when `id` is not text.
+   * @throws MapCairnError when `id` is not text.
    */
   refreshLayer?(id: string): void;
   /**
@@ -371,7 +371,7 @@ export interface MapHandle {
    * An overlay set before the engine is drawing appears once it is. The shapes
    * are copied. It does nothing after `destroy()`.
    *
-   * @throws MountMapError when `id` is not text, or `overlay.geometries` is not
+   * @throws MapCairnError when `id` is not text, or `overlay.geometries` is not
    * a list of GeoJSON `LineString`, `MultiLineString`, `Polygon` and
    * `MultiPolygon` shapes with positions in range, at most as many shapes and
    * positions as a file the Draw tool imports may hold.
@@ -385,7 +385,7 @@ export interface MapHandle {
    * other overlay. An id that was not set is ignored, and so is a call after
    * `destroy()`.
    *
-   * @throws MountMapError when `id` is not text.
+   * @throws MapCairnError when `id` is not text.
    *
    * @beta Added with `setOverlay`.
    */

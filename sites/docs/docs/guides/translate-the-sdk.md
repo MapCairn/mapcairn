@@ -99,7 +99,7 @@ A key the catalogue leaves out falls back to the English value, with one `consol
 
 ## Use a language pack
 
-A language other than English is data: a `LanguagePack` (`{ tag, label, direction?, messages }`) with the language's tag, its name in that language and its text for every key the SDK's interface uses. It is the shape of the `languages` entries of `mountMap` and `<mapcairn-map>` (`MountLanguage`), so a pack goes there as it is. The SDK ships none, so a pack comes from your own code or a package a community publishes; [Add a language](add-a-language.md) says how to write one and how to check it.
+A language other than English is data: a `LanguagePack` (`{ tag, label, direction?, messages }`) with the language's tag, its name in that language and its text for every key the SDK's interface uses. It is the shape of the `languages` entries of `mountMap` and `<mapcairn-map>` (`MapCairnLanguage`), so a pack goes there as it is. The SDK ships none, so a pack comes from your own code or a package a community publishes; [Add a language](add-a-language.md) says how to write one and how to check it.
 
 A pack holds the SDK's own text only. Text that belongs to a host, such as the reference site's layer descriptions and privacy page (the keys under `layer.` and `privacy.`, which `HostMessageKey` names; `SdkMessageKey` is every other key), is the host's to translate, so a host adds its own on top of the pack: `{ ...pack.messages, ...hostMessages }`. A key added to the SDK in a later release needs a value in every pack, so check a pack again after you upgrade.
 
