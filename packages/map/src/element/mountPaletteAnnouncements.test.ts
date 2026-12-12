@@ -38,49 +38,79 @@ const dialogPolite = (element: HTMLElement): string =>
     .querySelector('dialog [data-testid="live-region-polite"]')
     ?.textContent?.trim() ?? "";
 
+const field = (element: HTMLElement) =>
+  element.querySelector('input[role="combobox"]') as HTMLInputElement;
+
+/** The ways a person closes the dialog, each through the palette's own handling. */
+const CLOSES: readonly [string, (element: HTMLElement) => void][] = [
+  [
+    "Escape",
+    (element) =>
+      field(element).dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "Escape",
+          bubbles: true,
+          cancelable: true,
+        }),
+      ),
+  ],
+  [
+    "the Close button",
+    (element) =>
+      (
+        element.querySelector(
+          'dialog button[aria-label="Close"]',
+        ) as HTMLElement
+      ).click(),
+  ],
+];
+
 describe("a layer that finishes loading while the command palette is open", () => {
-  it("is not said while the dialog is open, is said once when it closes, and is not repeated by the dialog", async () => {
-    const source = new FakeLayerSource();
-    source.setFeatures(SAMPLE_FEED_LAYER.id, []);
-    const release = source.hold();
-    const element = container();
-    const handle = remember(
-      mount(
-        element,
-        {
-          tools: ["layers", "commands"],
-          layers: [SAMPLE_FEED_LAYER],
-          services: { layerSource: source },
-        },
-        {
-          ...harness().dependencies,
-          decorateServices: (services) => ({
-            ...services,
-            url: new MemoryUrlState({
-              layers: { enabled: [SAMPLE_FEED_LAYER.id], controls: {} },
+  it.each(CLOSES)(
+    "is not said while the dialog is open, is said once when %s closes it, and is not repeated by the dialog",
+    async (_, close) => {
+      const source = new FakeLayerSource();
+      source.setFeatures(SAMPLE_FEED_LAYER.id, []);
+      const release = source.hold();
+      const element = container();
+      const handle = remember(
+        mount(
+          element,
+          {
+            tools: ["layers", "commands"],
+            layers: [SAMPLE_FEED_LAYER],
+            services: { layerSource: source },
+          },
+          {
+            ...harness().dependencies,
+            decorateServices: (services) => ({
+              ...services,
+              url: new MemoryUrlState({
+                layers: { enabled: [SAMPLE_FEED_LAYER.id], controls: {} },
+              }),
             }),
-          }),
-        },
-      ),
-    );
-    await drawn(handle);
-    handle.openPalette();
-    await vi.waitFor(() =>
-      expect(element.querySelector("dialog")?.open).toBe(true),
-    );
+          },
+        ),
+      );
+      await drawn(handle);
+      handle.openPalette();
+      await vi.waitFor(() =>
+        expect(element.querySelector("dialog")?.open).toBe(true),
+      );
 
-    release();
-    await vi.waitFor(() =>
-      expect(handle.layersState.getState().layers[0]?.status).not.toBe(
-        "loading",
-      ),
-    );
-    expect(mapPolite(element)).toBe("");
-    expect(dialogPolite(element)).toBe("");
+      release();
+      await vi.waitFor(() =>
+        expect(handle.layersState.getState().layers[0]?.status).not.toBe(
+          "loading",
+        ),
+      );
+      expect(mapPolite(element)).toBe("");
+      expect(dialogPolite(element)).toBe("");
 
-    (element.querySelector("dialog") as HTMLDialogElement).close();
+      close(element);
 
-    await vi.waitFor(() => expect(mapPolite(element)).toContain(LOADED));
-    expect(dialogPolite(element)).toBe("");
-  });
+      await vi.waitFor(() => expect(mapPolite(element)).toContain(LOADED));
+      expect(dialogPolite(element)).toBe("");
+    },
+  );
 });

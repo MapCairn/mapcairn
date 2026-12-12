@@ -241,7 +241,13 @@ export class PaletteElement extends PrivateElement {
     // change made in between. Where the event came at once and a failed command
     // opened the dialog again, that opening has the focus.
     if (this.#openings === opening) {
-      this.#restoreFocus();
+      // The announcer is released now too: an urgent message sent before the
+      // `close` event would go into a dialog that is already hidden.
+      try {
+        this.#releaseHeldAnnouncer();
+      } finally {
+        this.#restoreFocus();
+      }
     }
   }
 
@@ -431,11 +437,12 @@ export class PaletteElement extends PrivateElement {
   /** Shows the modal with focus in the field, and the list drawn. */
   #show(): void {
     this.#shown = true;
+    this.#openings += 1;
+    this.#dialog?.showModal();
+    // After the modal is up: a `showModal` that throws gets no `close` event to release a hold.
     this.#releaseAnnouncer ??= this.holdAnnouncer((text) =>
       this.#announcer.announce(text, { priority: "assertive" }),
     );
-    this.#openings += 1;
-    this.#dialog?.showModal();
     this.#field?.focus();
     this.requestUpdate();
   }
@@ -555,20 +562,24 @@ export class PaletteElement extends PrivateElement {
 
   /** Lets the map's announcer speak again, with what it held while the dialog was open. */
   #releaseHeldAnnouncer(): void {
-    this.#releaseAnnouncer?.();
+    const release = this.#releaseAnnouncer;
     this.#releaseAnnouncer = undefined;
+    release?.();
   }
 
   /** Forgets what the last opening held, so the next starts empty. */
   #forgetOpening(): void {
     this.#stopAnnouncing();
-    this.#releaseHeldAnnouncer();
-    this.#shown = false;
-    this.#query = "";
-    this.#activeId = undefined;
-    this.#scrolledId = undefined;
-    this.#failed = false;
-    this.#resetAnnouncing();
+    try {
+      this.#releaseHeldAnnouncer();
+    } finally {
+      this.#shown = false;
+      this.#query = "";
+      this.#activeId = undefined;
+      this.#scrolledId = undefined;
+      this.#failed = false;
+      this.#resetAnnouncing();
+    }
   }
 
   /**
