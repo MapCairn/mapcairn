@@ -94,7 +94,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
     "Location took too long. Try again, or search for a place.",
   "error.routing.network":
     "Routing service not reachable. Check your connection.",
-  "error.routing.rateLimited": "Routing service busy. Wait a moment.",
+  "error.routing.rate-limited": "Routing service busy. Wait a moment.",
   "error.routing.noRoute":
     "No route found. Move a stop nearer a road or path, or change how you travel.",
   "error.routing.noReachableArea":
