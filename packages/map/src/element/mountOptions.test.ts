@@ -5,6 +5,7 @@ import {
   FakeLayerSource,
   FakeRoutingProvider,
   type LayerFeature,
+  type LayersLoadContext,
   type MapFeatureTap,
   SAMPLE_FEED_LAYER,
   SAMPLE_TILE_LAYER,
@@ -106,6 +107,25 @@ describe("layers", () => {
     await openMapOptions(element);
     await layerSwitch(element, SAMPLE_TILE_LAYER.id);
     expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it("give the function a context with a signal that fires when the map is destroyed", async () => {
+    const element = container();
+    let signal: AbortSignal | undefined;
+    const load = vi.fn((context: LayersLoadContext) => {
+      signal = context.signal;
+      return Promise.resolve([SAMPLE_TILE_LAYER]);
+    });
+    const handle = mountOn(element, harness(), {
+      tools: ["layers"],
+      layers: load,
+    });
+    await drawn(handle);
+    await vi.waitFor(() => expect(load).toHaveBeenCalledTimes(1));
+    expect(signal).toBeInstanceOf(AbortSignal);
+    expect(signal?.aborted).toBe(false);
+    handle.destroy();
+    expect(signal?.aborted).toBe(true);
   });
 
   it("report a definition a function returned that is not valid, through the error event, and show the rest", async () => {

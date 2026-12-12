@@ -204,6 +204,23 @@ function searchFailureText(kind: SearchErrorKind): string {
 }
 ```
 
+## Contracts for a host with its own server
+
+What a host with a server of its own can rely on, and what is only planned. A planned contract is not in the SDK yet, and the planned ones that are optional can be added in a `1.x` release.
+
+| Contract                                                                    | State                                                                                                                                                                      |
+| --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Layer definitions loaded at runtime, with an `AbortSignal` (`LayersLoader`) | Exists                                                                                                                                                                     |
+| `createRuntimeLayerCatalogue({ load })`, with the signal as `load(signal)`  | Exists                                                                                                                                                                     |
+| The `unauthorised` failure kind on layers, search and routing               | Exists                                                                                                                                                                     |
+| One request hook, `requestInit`, to add headers and a `credentials` mode    | Planned for `1.0.0` ([#45](https://github.com/MapCairn/mapcairn/issues/45)); its shape is fixed in [#1597](https://github.com/MapCairn/mapcairn/issues/1597)               |
+| An `onUnauthorised` callback                                                | Planned, optional, in `1.x`                                                                                                                                                |
+| Saving and reading drawn shapes through the host                            | Planned, optional, after `1.0.0` ([#1507](https://github.com/MapCairn/mapcairn/issues/1507))                                                                               |
+| Export the map as an image from the handle and the element                  | Planned: any port shape it needs is settled for `1.0.0`, and the handle and element members are optional additions ([#48](https://github.com/MapCairn/mapcairn/issues/48)) |
+| A JSON attribute that hands layers and copy to the element from a page      | Planned, optional, in `1.x`                                                                                                                                                |
+
+The planned request hook is one optional member with the same name on every adapter options bag that makes a request (the layer source, the tile and style requests of the map adapter, search and routing): `requestInit(request) => { headers?, credentials? }`, where `request` is `{ url }`. It may return a promise. It can set headers and a `credentials` mode and nothing else. No value it returns reaches a URL, a shared link, storage or an error report.
+
 ## Who decides
 
 The maintainer decides what is public: a new entry point, a change to the tag policy, a custom property or `data-*` name becoming public, and any breaking change. A contributor proposes it in the issue and the pull request, and the pull request description names every breaking change and why. A breaking pull request is marked with a `!` after the type in its title (`refactor!: ...`) or a `BREAKING CHANGE:` footer, because the squash commit drives the version.

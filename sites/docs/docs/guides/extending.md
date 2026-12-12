@@ -166,6 +166,23 @@ The mapper builds definitions from what the SDK already offers, and meets these 
 
 The mapper does not check what it makes. A layer it cannot use becomes a candidate the catalogue skips, as `partitionDefinitions` does for any definition, and `onSkipped` gets the layer's id and each problem as a `path: message` line, for example `source.fields.title: is required`. The checks stay in core, and the layers around a skipped one are unaffected. The mapper's input should be typed, and a host that receives raw JSON checks that it is an object with a `layers` array before it maps it. Test the mapper with a payload it can map and one it cannot, as the sample's `mapServerLayers.test.ts` does.
 
+### Cancel a load when the map goes
+
+The `layers` option may be a function, `LayersLoader`, in place of a list. It is called with one argument, `{ signal }`, and `signal` fires when the map is destroyed, so a request that is still running can stop:
+
+```ts check
+import type { LayerDefinition, LayersLoader } from "@mapcairn/sdk";
+
+const layers: LayersLoader = async ({ signal }) => {
+  const response = await fetch("/api/layers", { signal });
+  return (await response.json()) as LayerDefinition[];
+};
+```
+
+A function that takes no parameter still works. Each load is given a new `{ signal }` object, and the signal is the same for the life of the map. The argument is an object so that a later `1.x` release can add members to it without breaking a function written before.
+
+A host with its own server also needs a way to sign requests. [The public API](public-api.md#contracts-for-a-host-with-its-own-server) lists which contracts exist and which are planned.
+
 ## Add a routing provider
 
 The Directions tool appears only when `services.routing` exists, and the SDK ships no provider. To offer directions, write one adapter and pass it as `routing` in the `Services` your app builds, as "Register it" under "Write a search provider" shows.

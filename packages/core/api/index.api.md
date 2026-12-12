@@ -2159,6 +2159,14 @@ export interface LayerLoadResult {
 }
 
 // @public
+export interface LayersLoadContext {
+    readonly signal: AbortSignal;
+}
+
+// @public
+export type LayersLoader = (context: LayersLoadContext) => Promise<readonly LayerDefinition[]>;
+
+// @public
 export interface LayerSource {
     identify(request: LayerIdentifyRequest): Promise<readonly LayerFeature[]>;
     load(request: LayerLoadRequest): Promise<readonly LayerFeature[] | LayerLoadResult>;
