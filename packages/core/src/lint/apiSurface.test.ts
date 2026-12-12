@@ -116,6 +116,25 @@ describe("the public surface the API reports freeze", () => {
     expect(tagOf(core, "MapAdapterFactory")).toBe("beta");
   });
 
+  it("tags the theme's font and corner options @beta, and leaves the colour options public", () => {
+    const theme = report("packages/theme/api/index.api.md");
+    const override = /export interface ThemeOverride \{[\s\S]*?\n\}/.exec(
+      theme,
+    )?.[0];
+    expect(override).toBeDefined();
+    expect(override).toMatch(/\/\/ @beta\n\s+fontFamily\?: string;/);
+    expect(override).toMatch(/\/\/ @beta\n\s+shape\?: /);
+    expect(override).not.toMatch(/\/\/ @beta\n\s+accent\?:/);
+    expect(override).not.toMatch(/\/\/ @beta\n\s+colour\?:/);
+  });
+
+  it("names the element's mount helper for the bundle after the element's definition helper", () => {
+    const map = report("packages/map/api/index.api.md");
+    expect(tagOf(map, "mountMapCairnWith")).toBe("internal");
+    expect(tagOf(map, "defineMapCairnElementWith")).toBe("internal");
+    expect(map).not.toMatch(/function mountMapCairn\(/);
+  });
+
   it("tags the adapter's tuning constant @internal", () => {
     expect(
       tagOf(

@@ -19,7 +19,7 @@ import {
 } from "@mapcairn/core";
 import { expect, vi } from "vitest";
 import type { MapDefaults } from "./defaults";
-import { type HostSlots, mountMapCairn } from "./mount";
+import { type HostSlots, mountMapCairnWith } from "./mount";
 import type { MapCairnOptions, MapHandle } from "./types";
 
 /** What the test defaults are made over. */
@@ -94,14 +94,14 @@ export function testDefaults({
   };
 }
 
-/** `mountMapCairn` over {@link testDefaults}. */
+/** `mountMapCairnWith` over {@link testDefaults}. */
 export function mount(
   element: HTMLElement,
   options: MapCairnOptions,
   dependencies: MountDependencies,
   slots?: HostSlots,
 ): MapHandle {
-  return mountMapCairn(element, options, testDefaults(dependencies), slots);
+  return mountMapCairnWith(element, options, testDefaults(dependencies), slots);
 }
 
 /** Dependencies that draw with the fake engine and record what they make. */

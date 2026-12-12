@@ -47,6 +47,9 @@ export interface ThemeOverride {
    * anything else in it. The host loads the font face (weights 400 and 600).
    * Left out, the SDK's own font stack applies, and it follows this list as
    * the fallback.
+   *
+   * @beta How a host supplies a font, and whether weights beyond 400 and 600
+   * are needed, is not settled.
    */
   fontFamily?: string;
   /**
@@ -56,6 +59,9 @@ export interface ThemeOverride {
    * `fontFamily`, it does not change a contrast, so
    * {@link checkThemeContrast} leaves it alone and
    * {@link createThemeStylesheet} reads it, refusing any other value.
+   *
+   * @beta Which corner styles the SDK offers, and what they reach, is not
+   * settled.
    */
   shape?: "square" | "default" | "round";
 }

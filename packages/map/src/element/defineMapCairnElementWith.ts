@@ -3,7 +3,7 @@
 import type { MapDefaults } from "./defaults";
 import { defineElement } from "./defineElement";
 import type { MapCairnMapElementClass } from "./elementTypes";
-import { mountMapCairn } from "./mount";
+import { mountMapCairnWith } from "./mount";
 
 /**
  * Registers the `<mapcairn-map>` element, or one under another name, over the
@@ -29,6 +29,6 @@ export function defineMapCairnElementWith(
     waitsForServices: defaults.waitsForServices,
     themeWhenRemoved: defaults.themeWhenRemoved,
     mount: (element, options, slots) =>
-      mountMapCairn(element, options, defaults, slots),
+      mountMapCairnWith(element, options, defaults, slots),
   });
 }

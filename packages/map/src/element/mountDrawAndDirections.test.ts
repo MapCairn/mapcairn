@@ -39,7 +39,7 @@ import {
   testDefaults,
 } from "./elementTestHarness";
 import type { MapCairnMapElement } from "./elementTypes";
-import { mountMapCairn } from "./mount";
+import { mountMapCairnWith } from "./mount";
 import type { MapCairnOptions, MapHandle } from "./types";
 
 afterEach(destroyMounted);
@@ -508,7 +508,7 @@ describe("a shared link's shapes on a mounted map", () => {
       const defaults = testDefaults(tools.dependencies);
       await drawn(
         remember(
-          mountMapCairn(
+          mountMapCairnWith(
             element,
             { tools: ["draw"] },
             { ...defaults, standIns: () => new Set([port]) },
@@ -831,7 +831,7 @@ describe("the directions tool on a mounted map", () => {
     const element = container();
     await drawn(
       remember(
-        mountMapCairn(
+        mountMapCairnWith(
           element,
           {
             tools: ["directions"],
