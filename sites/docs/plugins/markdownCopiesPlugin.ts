@@ -8,6 +8,7 @@ import {
   type CopyContext,
   copyText,
   type DocPage,
+  isUnpublished,
   llmsFullFiles,
   llmsFullIndexTxt,
   llmsTxt,
@@ -29,24 +30,37 @@ export function readDocPages(docsDir: string): DocPage[] {
 /** The name of a blog post's file: its date, then its words, as `blog/` holds it. */
 const POST_FILE = /^\d{4}-\d{2}-\d{2}-.+\.md$/;
 
+/** Anything the blog plugin would read as a post: a dated file of any kind, or a dated folder. */
+const POST_ENTRY = /^\d{4}-\d{2}-\d{2}-/;
+
 /**
  * Reads the blog's posts, newest first. A post is a page like any other: it
  * has a Markdown copy, a place in the llms files and a record in the MCP
  * index. Its source has no heading of its own (the title is in the front
- * matter), so the copy starts with one.
+ * matter), so the copy starts with one. A draft or an unlisted post is left
+ * out, as the framework leaves it out of the blog. A dated entry that is not a
+ * `.md` file (an `.mdx` file or a folder, which the blog plugin also reads)
+ * stops the build, because it would otherwise have no copy.
  * @param blogDir - The folder the blog plugin reads.
  */
 export function readBlogPages(blogDir: string): DocPage[] {
-  return readdirSync(blogDir)
-    .filter((file) => POST_FILE.test(file))
+  const entries = readdirSync(blogDir).filter((file) => POST_ENTRY.test(file));
+  const unreadable = entries.filter((file) => !POST_FILE.test(file));
+  if (unreadable.length > 0) {
+    throw new Error(
+      `The blog has a post the Markdown copies cannot read: ${unreadable.join(", ")}. Write a post as a single .md file.`,
+    );
+  }
+  return entries
     .sort()
     .reverse()
-    .map((file) => {
-      const page = parseDocSource(
-        `blog/${file.replace(/\.md$/, "")}`,
-        readFileSync(join(blogDir, file), "utf8"),
-      );
-      return { ...page, body: `# ${page.title}\n\n${page.body}` };
+    .flatMap((file) => {
+      const source = readFileSync(join(blogDir, file), "utf8");
+      if (isUnpublished(source)) {
+        return [];
+      }
+      const page = parseDocSource(`blog/${file.replace(/\.md$/, "")}`, source);
+      return [{ ...page, body: `# ${page.title}\n\n${page.body}` }];
     });
 }
 

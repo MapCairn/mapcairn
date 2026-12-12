@@ -5,7 +5,7 @@ import config from "./docusaurus.config";
 import { docsMissingFromSidebar, sidebarDocIds } from "./scripts/docChecks";
 import { SDK_VERSION } from "./scripts/sdkVersion";
 import { sidebar } from "./sidebars";
-import { FOOTER_LINKS } from "./src/footerLinks";
+import { FOOTER_LINKS, footerAnchor } from "./src/footerLinks";
 import { LLMS_FILE, LLMS_LABEL } from "./src/markdownLinks";
 import {
   BASE_URL,
@@ -60,9 +60,7 @@ describe("docusaurus.config", () => {
     };
     const items = footer.links.flatMap((group) => group.items);
     expect(items).toEqual(
-      FOOTER_LINKS.map(({ text, href }) => ({
-        html: `<a class="footer__link-item" href="${href}">${text}</a>`,
-      })),
+      FOOTER_LINKS.map((link) => ({ html: footerAnchor(link) })),
     );
     expect(items).toContainEqual({
       html: `<a class="footer__link-item" href="${STORYBOOK_URL}">Storybook</a>`,
