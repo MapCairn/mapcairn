@@ -1083,6 +1083,7 @@ test.describe("the product page", () => {
       await page.emulateMedia({ forcedColors: "active" });
       const product = new ProductPage(page);
       await product.goto();
+      await product.openMenu();
       for (const link of [
         product.heroGitHub,
         product.headerPlayground,
