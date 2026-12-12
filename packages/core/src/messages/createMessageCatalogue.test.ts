@@ -298,12 +298,19 @@ describe("createMessageCatalogue fallback", () => {
     expect(catalogue.numberingSystem).toBe("latn");
   });
 
+  it("tells a fallback record from an options bag by the dot every key has", () => {
+    type Dotted = `${string}.${string}`;
+    expectTypeOf<Exclude<MessageKey, Dotted>>().toBeNever();
+    expectTypeOf<
+      Extract<keyof CreateMessageCatalogueOptions, Dotted>
+    >().toBeNever();
+  });
+
   it("keeps a host's partial fallback compiling when the SDK adds a key", () => {
-    type FutureKey = MessageKey | "future.newKey";
-    const partial: Readonly<Partial<Record<FutureKey, string>>> = HOST_FALLBACK;
-    // A host's partial record is accepted wherever the SDK reads one, and a
-    // full record of today's keys stays assignable to it.
-    expectTypeOf(partial).toExtend<
+    // A host written before a key existed types its record without that key.
+    type HostKey = Exclude<MessageKey, "settings.theme.dark">;
+    const host: Readonly<Partial<Record<HostKey, string>>> = HOST_FALLBACK;
+    expectTypeOf(host).toExtend<
       NonNullable<CreateMessageCatalogueOptions["fallback"]>
     >();
     expectTypeOf<Record<MessageKey, string>>().toExtend<
