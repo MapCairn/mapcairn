@@ -27,7 +27,7 @@ describe("withRequestHook", () => {
     expect(params).toEqual({
       url: URL_,
       referrerPolicy: "no-referrer",
-      headers: { Authorization: `Bearer ${SECRET}` },
+      headers: { authorization: `Bearer ${SECRET}` },
       credentials: "include",
     });
     await transform("https://tiles.test/style.json", "Style");
@@ -43,7 +43,7 @@ describe("withRequestHook", () => {
       async () => ({ headers: { "X-Key": SECRET } }),
     );
     expect(await transform(URL_, "Tile")).toMatchObject({
-      headers: { Accept: "x", "X-Key": SECRET },
+      headers: { Accept: "x", "x-key": SECRET },
     });
   });
 
@@ -102,4 +102,45 @@ describe("withRequestHook", () => {
       logged.mockRestore();
     },
   );
+
+  it("replaces a base header of the same name whatever its case", async () => {
+    const transform = withRequestHook(
+      (url) => ({ url, headers: { Authorization: "base", Accept: "x" } }),
+      () => ({ headers: { authorization: "hook" } }),
+    );
+    const { headers } = (await transform(URL_, "Tile")) as {
+      headers: Record<string, string>;
+    };
+    expect(headers).toEqual({ Accept: "x", authorization: "hook" });
+  });
+
+  it("fails with the fixed error for a hostile result, whatever it throws", async () => {
+    const boom = () => {
+      throw new Error(`getter failed for ${SECRET}`);
+    };
+    const logged = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => undefined);
+    for (const make of [
+      () =>
+        Object.defineProperty({}, "headers", { get: boom, enumerable: true }),
+      () => ({ headers: new Proxy({}, { getPrototypeOf: boom }) }),
+      () => ({
+        headers: Object.defineProperty({}, "X-Key", {
+          get: boom,
+          enumerable: true,
+        }),
+      }),
+    ]) {
+      const error = await Promise.resolve(
+        withRequestHook(base, make)(URL_, "Tile"),
+      ).catch((caught: unknown) => caught);
+      expect(error).toBeInstanceOf(RequestHookError);
+      expect(`${String(error)} ${(error as Error).stack}`).not.toContain(
+        SECRET,
+      );
+    }
+    expect(JSON.stringify(logged.mock.calls.map(String))).not.toContain(SECRET);
+    logged.mockRestore();
+  });
 });

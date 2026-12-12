@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import {
   type RequestHook,
+  type RequestHookInit,
   SAMPLE_FEED_LAYER,
   type ServiceError,
 } from "@mapcairn/core";
@@ -213,6 +214,88 @@ describe.each(ADAPTERS)("the request hook of $name", ({ request }) => {
       }
     },
   );
+
+  const boom = () => {
+    throw new Error(`getter failed for ${SECRET}`);
+  };
+  it.each<[string, () => RequestHookInit]>([
+    [
+      "a throwing headers getter",
+      () =>
+        Object.defineProperty({}, "headers", { get: boom, enumerable: true }),
+    ],
+    [
+      "a throwing credentials getter",
+      () =>
+        Object.defineProperty({}, "credentials", {
+          get: boom,
+          enumerable: true,
+        }),
+    ],
+    [
+      "a throwing per-header getter",
+      () => ({
+        headers: Object.defineProperty({}, "X-Key", {
+          get: boom,
+          enumerable: true,
+        }),
+      }),
+    ],
+    [
+      "a proxy whose getPrototypeOf throws",
+      () => ({ headers: new Proxy({}, { getPrototypeOf: boom }) }),
+    ],
+    [
+      "a proxy whose ownKeys throws",
+      () => ({
+        headers: new Proxy(
+          {},
+          { ownKeys: boom, getPrototypeOf: () => Object.prototype },
+        ),
+      }),
+    ],
+  ])(
+    "fails as network, with no value anywhere, for %s",
+    async (_label, make) => {
+      const consoleCalls = ["error", "warn", "log", "info", "debug"].map(
+        (method) =>
+          vi
+            .spyOn(console, method as "error")
+            .mockImplementation(() => undefined),
+      );
+      const net = recordingFetch(200);
+      const error = (await request(net.fetch, make).catch(
+        (caught: unknown) => caught,
+      )) as ServiceError;
+      expect(error).toMatchObject({ kind: "network" });
+      expect(net.calls).toHaveLength(0);
+      expect(readableFrom(error)).not.toContain(SECRET);
+      expect(reportedBody(error)).not.toContain(SECRET);
+      expect(
+        JSON.stringify(
+          consoleCalls.flatMap((spy) => spy.mock.calls.map(String)),
+        ),
+      ).not.toContain(SECRET);
+      for (const spy of consoleCalls) {
+        spy.mockRestore();
+      }
+    },
+  );
+
+  it("sends the one value it read when a getter would answer differently the next time", async () => {
+    let reads = 0;
+    const headers = Object.defineProperty({}, "X-Key", {
+      get: () => (++reads === 1 ? "first" : `${SECRET}\r\nX-Evil: 1`),
+      enumerable: true,
+    });
+    const net = recordingFetch(401);
+    const error = (await request(net.fetch, () => ({ headers })).catch(
+      (caught: unknown) => caught,
+    )) as ServiceError;
+    expect(reads).toBe(1);
+    expect(new Headers(net.calls[0]?.init?.headers).get("x-key")).toBe("first");
+    expect(readableFrom(error)).not.toContain(SECRET);
+  });
 
   it("fails as network, with none of the hook's own error, when the hook throws or rejects", async () => {
     for (const hook of [

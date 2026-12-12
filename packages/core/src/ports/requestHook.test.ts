@@ -31,7 +31,7 @@ describe("resolveRequestHook", () => {
         body: "x",
       }) as never;
     expect(await resolveRequestHook(hook, "https://a.test/")).toEqual({
-      headers: { Authorization: "Bearer t" },
+      headers: { authorization: "Bearer t" },
       credentials: "include",
     });
   });
@@ -48,7 +48,7 @@ describe("resolveRequestHook", () => {
     });
     await resolveRequestHook(hook, "https://a.test/1");
     expect(await resolveRequestHook(hook, "https://a.test/2")).toEqual({
-      headers: { "X-Call": "2" },
+      headers: { "x-call": "2" },
     });
   });
 
@@ -118,6 +118,131 @@ describe("resolveRequestHook", () => {
     });
     expect(
       await resolveRequestHook(() => ({ headers }), "https://a.test/"),
-    ).toEqual({ headers });
+    ).toEqual({ headers: { "x-key": "caf\u00e9" } });
+  });
+
+  describe("a hostile hook result", () => {
+    const fail = async (hook: RequestHook) => {
+      const error = await resolveRequestHook(hook, "https://a.test/").catch(
+        (caught: unknown) => caught,
+      );
+      expect(error).toBeInstanceOf(RequestHookError);
+      const { message, stack, cause } = error as Error;
+      expect(`${message} ${stack} ${String(cause)}`).not.toContain(SECRET);
+      expect(cause).toBeUndefined();
+    };
+    const hostile = (message: string) => () => {
+      throw new Error(`${message} ${SECRET}`);
+    };
+
+    it("fails with the fixed error for a throwing headers getter", async () => {
+      await fail(() =>
+        Object.defineProperty({}, "headers", {
+          get: hostile("headers"),
+          enumerable: true,
+        }),
+      );
+    });
+
+    it("fails with the fixed error for a throwing credentials getter", async () => {
+      await fail(() =>
+        Object.defineProperty({}, "credentials", {
+          get: hostile("credentials"),
+          enumerable: true,
+        }),
+      );
+    });
+
+    it("fails with the fixed error for a throwing per-header getter", async () => {
+      await fail(() => ({
+        headers: Object.defineProperty({}, "X-Key", {
+          get: hostile("value"),
+          enumerable: true,
+        }),
+      }));
+    });
+
+    it("reads each header value once, so a getter cannot pass the check and then change", async () => {
+      let reads = 0;
+      const headers = Object.defineProperty({}, "X-Key", {
+        get: () => (++reads === 1 ? "ok" : `${SECRET}\r\nX-Evil: 1`),
+        enumerable: true,
+      });
+      const result = await resolveRequestHook(
+        () => ({ headers }),
+        "https://a.test/",
+      );
+      expect(reads).toBe(1);
+      expect(result).toEqual({ headers: { "x-key": "ok" } });
+      expect(result.headers).not.toBe(headers);
+      expect(Object.getPrototypeOf(result.headers)).toBeNull();
+    });
+
+    it("reads headers and credentials once each", async () => {
+      let reads = 0;
+      const result = Object.defineProperties(
+        {},
+        {
+          headers: {
+            get: () => {
+              reads += 1;
+              return { "X-Key": "k" };
+            },
+            enumerable: true,
+          },
+          credentials: {
+            get: () => {
+              reads += 1;
+              return "include";
+            },
+            enumerable: true,
+          },
+        },
+      );
+      await resolveRequestHook(() => result, "https://a.test/");
+      expect(reads).toBe(2);
+    });
+
+    it("fails with the fixed error for a Proxy whose traps throw", async () => {
+      const trap = hostile("trap");
+      for (const handler of [
+        { getPrototypeOf: trap },
+        { ownKeys: trap, getPrototypeOf: () => Object.prototype },
+      ]) {
+        await fail(() => ({ headers: new Proxy({}, handler) }));
+      }
+    });
+
+    it("settles once for a thenable that settles twice", async () => {
+      const thenable = {
+        // biome-ignore lint/suspicious/noThenProperty: the test needs a thenable that settles twice
+        then(resolve: (value: unknown) => void) {
+          resolve({ headers: { "X-Key": "first" } });
+          resolve({ headers: { "X-Key": `${SECRET}\n` } });
+        },
+      };
+
+      expect(
+        await resolveRequestHook(() => thenable as never, "https://a.test/"),
+      ).toEqual({ headers: { "x-key": "first" } });
+    });
+
+    it("lower-cases names, so two spellings are one header", async () => {
+      const result = await resolveRequestHook(
+        () => ({ headers: { Authorization: "a", authorization: "b" } }),
+        "https://a.test/",
+      );
+      expect(result.headers).toEqual({ authorization: "b" });
+    });
+
+    it("keeps no header that is inherited or not enumerable", async () => {
+      const headers = Object.defineProperty({ "X-Key": "k" }, "X-Hidden", {
+        value: SECRET,
+        enumerable: false,
+      });
+      expect(
+        await resolveRequestHook(() => ({ headers }), "https://a.test/"),
+      ).toEqual({ headers: { "x-key": "k" } });
+    });
   });
 });

@@ -28,10 +28,13 @@ export interface RequestHookInit {
  * a request. It lets a host that sits behind a login attach credentials: the
  * SDK never shows a login screen and never stores what the hook returns. It
  * is called for each request, so a token can be refreshed between calls.
+ * It must settle quickly: a request waits for it, and the caller's abort
+ * signal does not cut that wait short. It is given the whole URL, search text
+ * and positions included, so a host must not log it.
  *
  * @remarks Nothing the hook returns reaches a URL, a shared link, storage or
- *   an error report. A hook that throws or rejects fails the request as
- *   `network`, with a fixed message.
+ *   an error report. A hook that throws or rejects, or returns anything
+ *   malformed, fails the request as `network`, with a fixed message.
  */
 export type RequestHook = (
   request: RequestHookRequest,
@@ -64,33 +67,71 @@ const HEADER_NAME = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/;
 const HEADER_VALUE = /^[\t\u0020-\u007e\u0080-\u00ff]*$/;
 
 /**
- * Whether `headers` is a plain record of valid names and string values, which
- * `fetch` and the engine will both take. Anything else, a `Headers` instance
- * included, is refused up front so the platform never builds an error that
- * quotes a value.
+ * A fresh record of the header entries of `headers`, with lower-cased names,
+ * or `undefined` when `headers` is not a plain record of valid names and
+ * string values. Each own enumerable entry is read once, so a getter cannot
+ * pass the check and then answer something else, and nothing of the host's
+ * object is touched again. A `Headers` instance is refused.
  */
-function isValidHeaders(headers: unknown): headers is Record<string, string> {
+function copyHeaders(headers: unknown): Record<string, string> | undefined {
   if (typeof headers !== "object" || headers === null) {
-    return false;
+    return undefined;
   }
   const prototype = Object.getPrototypeOf(headers);
   if (prototype !== Object.prototype && prototype !== null) {
-    return false;
+    return undefined;
   }
-  return Object.entries(headers).every(
-    ([name, value]) =>
-      HEADER_NAME.test(name) &&
-      typeof value === "string" &&
-      HEADER_VALUE.test(value),
-  );
+  const source = headers as Record<string, unknown>;
+  const copy: Record<string, string> = Object.create(null);
+  for (const name of Object.keys(source)) {
+    const value = source[name];
+    if (
+      !HEADER_NAME.test(name) ||
+      typeof value !== "string" ||
+      !HEADER_VALUE.test(value)
+    ) {
+      return undefined;
+    }
+    copy[name.toLowerCase()] = value;
+  }
+  return copy;
+}
+
+/**
+ * The headers and credentials mode of a hook's result, read once each into a
+ * fresh object. Throws when the result or its headers are malformed.
+ */
+function copyResult(result: unknown): RequestHookInit {
+  if (result === undefined || result === null) {
+    return {};
+  }
+  if (typeof result !== "object") {
+    throw new RequestHookError();
+  }
+  const { headers, credentials } = result as Record<string, unknown>;
+  const copy =
+    headers === undefined ? undefined : (copyHeaders(headers) ?? null);
+  if (copy === null) {
+    throw new RequestHookError();
+  }
+  return {
+    ...(copy ? { headers: copy } : {}),
+    ...(typeof credentials === "string" && CREDENTIALS_MODES.has(credentials)
+      ? { credentials: credentials as RequestHookInit["credentials"] }
+      : {}),
+  };
 }
 
 /**
  * Calls `hook` for `url` and returns only the headers and credentials mode it
- * gave, so an adapter applies exactly what the contract allows.
+ * gave, copied into a new object (header names in lower case), so an adapter
+ * applies exactly what the contract allows and never reads the host's own
+ * object again.
  *
- * @throws {@link RequestHookError} when the hook throws or rejects, or gives
- *   headers that are not a plain record of valid names and values.
+ * @throws {@link RequestHookError} for anything that goes wrong, whatever its
+ *   cause: the hook throws or rejects, its result is odd (a throwing getter or
+ *   a hostile proxy), or its headers are not a plain record of valid names
+ *   and values.
  * @internal
  */
 export async function resolveRequestHook(
@@ -100,20 +141,9 @@ export async function resolveRequestHook(
   if (hook === undefined) {
     return {};
   }
-  let result: RequestHookInit | undefined;
   try {
-    result = await hook({ url });
+    return copyResult(await hook({ url }));
   } catch {
     throw new RequestHookError();
   }
-  const { headers, credentials } = result ?? {};
-  if (headers !== undefined && !isValidHeaders(headers)) {
-    throw new RequestHookError();
-  }
-  return {
-    ...(headers ? { headers } : {}),
-    ...(credentials !== undefined && CREDENTIALS_MODES.has(credentials)
-      ? { credentials }
-      : {}),
-  };
 }
