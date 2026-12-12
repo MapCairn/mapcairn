@@ -11,6 +11,7 @@ export * from "./location";
 export * from "./map";
 export * from "./messages";
 export * from "./preferences";
+export * from "./requestHook";
 export * from "./routing";
 export * from "./search";
 export * from "./selection";

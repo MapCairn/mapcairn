@@ -5,6 +5,7 @@
 ```ts
 
 import type { MapAdapter } from '@mapcairn/core';
+import type { RequestHook } from '@mapcairn/core';
 
 // @beta
 export function createMapLibreMapAdapter(options: MapLibreMapAdapterOptions): MapAdapter;
@@ -12,6 +13,7 @@ export function createMapLibreMapAdapter(options: MapLibreMapAdapterOptions): Ma
 // @public
 export interface MapLibreMapAdapterOptions {
     readonly loadWorkerUrl: () => Promise<string>;
+    readonly requestInit?: RequestHook;
 }
 
 // @internal

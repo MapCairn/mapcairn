@@ -4,6 +4,7 @@ import {
   type Bounds,
   failureKindForStatus,
   PortAbortError,
+  type RequestHook,
   SearchError,
   type SearchErrorKind,
   type SearchResult,
@@ -13,6 +14,7 @@ import {
 import { defaultFetch, isAbortError, throwIfAborted } from "../shared/fetch";
 import { RequestSpacer } from "../shared/RequestSpacer";
 import { bodyFailureMessage, readJsonWithin } from "../shared/readJson";
+import { withRequestHook } from "../shared/requestHook";
 
 const DEFAULT_ENDPOINT = "https://photon.komoot.io/api/";
 const DEFAULT_LIMIT = 5;
@@ -64,6 +66,11 @@ export interface PhotonSuggestionProviderOptions {
    * or a polyfill installed after construction is still honoured.
    */
   readonly fetch?: typeof fetch;
+  /**
+   * The host's request hook: headers and a credentials mode for each request,
+   * for a service that sits behind a login. See {@link RequestHook}.
+   */
+  readonly requestInit?: RequestHook;
   /**
    * The service address. Defaults to the public server at
    * `https://photon.komoot.io/api/`. A host with commercial use points this at
@@ -207,6 +214,7 @@ function toSearchResult(feature: PhotonFeature): SearchResult | null {
  */
 export class PhotonSuggestionProvider implements SuggestionProvider {
   readonly #fetch: typeof fetch;
+  readonly #requestInit: RequestHook | undefined;
   readonly #endpoint: string;
   readonly #defaultLimit: number;
   readonly #timeoutMs: number;
@@ -217,6 +225,7 @@ export class PhotonSuggestionProvider implements SuggestionProvider {
     this.#maxResponseBytes =
       options.maxResponseBytes ?? DEFAULT_MAX_RESPONSE_BYTES;
     this.#fetch = options.fetch ?? defaultFetch;
+    this.#requestInit = options.requestInit;
     this.#endpoint = options.endpoint ?? DEFAULT_ENDPOINT;
     this.#defaultLimit = options.defaultLimit ?? DEFAULT_LIMIT;
     this.#timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
@@ -294,12 +303,16 @@ export class PhotonSuggestionProvider implements SuggestionProvider {
     try {
       let response: Response;
       try {
-        response = await this.#fetch(`${this.#endpoint}?${params}`, {
-          signal: own.signal,
-          headers: { Accept: "application/json" },
-          credentials: "omit",
-          referrerPolicy: "no-referrer",
-        });
+        const url = `${this.#endpoint}?${params}`;
+        response = await this.#fetch(
+          url,
+          await withRequestHook(this.#requestInit, url, {
+            signal: own.signal,
+            headers: { Accept: "application/json" },
+            credentials: "omit",
+            referrerPolicy: "no-referrer",
+          }),
+        );
       } catch (error) {
         throw failure(error, "network");
       }

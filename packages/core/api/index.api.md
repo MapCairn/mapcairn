@@ -3356,6 +3356,25 @@ export interface RequestedImage {
 export type RequestFailureKind = "network" | "unauthorised" | "rate-limited" | "server" | "invalid";
 
 // @public
+export type RequestHook = (request: RequestHookRequest) => RequestHookInit | undefined | Promise<RequestHookInit | undefined>;
+
+// @internal
+export class RequestHookError extends Error {
+    constructor();
+}
+
+// @public
+export interface RequestHookInit {
+    readonly credentials?: "omit" | "same-origin" | "include";
+    readonly headers?: Readonly<Record<string, string>>;
+}
+
+// @public
+export interface RequestHookRequest {
+    readonly url: string;
+}
+
+// @public
 export function resolveBasemapFor(catalogue: BasemapCatalogue, id: string | null | undefined, theme: ResolvedTheme): BasemapDefinition;
 
 // @public
@@ -3372,6 +3391,9 @@ export function resolveLanguage(choice: string | null, offered: readonly string[
 
 // @public
 export function resolveLayerTemplate(template: LayerTemplate, catalogue: MessageCatalogue): string;
+
+// @internal
+export function resolveRequestHook(hook: RequestHook | undefined, url: string): Promise<RequestHookInit>;
 
 // @public
 export function resolveSlot(control: DateTimeControlDefinition, value: string, now: number): string | undefined;

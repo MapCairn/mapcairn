@@ -385,6 +385,121 @@ describe("FetchLayerSource", () => {
     expect(net.urls).toHaveLength(2);
   });
 
+  describe("with a request hook", () => {
+    const cacheable = { "cache-control": "public, max-age=600" };
+    const request = { definition: SAMPLE_FEED_LAYER, controls: {}, now };
+
+    it("never keeps or shares an answer the hook's headers asked for, so a later person is asked for themselves", async () => {
+      let person = "first";
+      const net = scriptedFetch();
+      net.reply(geojson([point("a")]), cacheable);
+      const source = new FetchLayerSource({
+        fetch: net.fetch,
+        requestInit: () => ({ headers: { Authorization: `Bearer ${person}` } }),
+      });
+      await Promise.all([source.load(request), source.load(request)]);
+      person = "second";
+      await source.load(request);
+      expect(net.urls).toHaveLength(3);
+      expect(
+        net.inits.map((init) =>
+          new Headers(init?.headers).get("authorization"),
+        ),
+      ).toEqual(["Bearer first", "Bearer first", "Bearer second"]);
+    });
+
+    it("asks the browser not to store an answer asked for with the hook's headers or credentials, and only then", async () => {
+      const net = scriptedFetch();
+      net.reply(geojson([point("a")]), cacheable);
+      const withHeaders = new FetchLayerSource({
+        fetch: net.fetch,
+        requestInit: () => ({ headers: { Authorization: "Bearer t" } }),
+      });
+      const withCredentials = new FetchLayerSource({
+        fetch: net.fetch,
+        requestInit: () => ({ credentials: "include" }),
+      });
+      const plain = new FetchLayerSource({
+        fetch: net.fetch,
+        requestInit: () => undefined,
+      });
+      await withHeaders.load(request);
+      await withCredentials.load(request);
+      await plain.load(request);
+      expect(net.inits.map((init) => init?.cache)).toEqual([
+        "no-store",
+        "no-store",
+        undefined,
+      ]);
+    });
+
+    it("keeps the no-store mode for a fresh load too", async () => {
+      const net = scriptedFetch();
+      net.reply(geojson([point("a")]));
+      const source = new FetchLayerSource({
+        fetch: net.fetch,
+        requestInit: () => ({ headers: { Authorization: "Bearer t" } }),
+      });
+      await source.load({ ...request, fresh: true });
+      expect(net.inits[0]?.cache).toBe("no-store");
+    });
+
+    it("does the same for a hook that only sets a credentials mode", async () => {
+      const net = scriptedFetch();
+      net.reply(geojson([point("a")]), cacheable);
+      const source = new FetchLayerSource({
+        fetch: net.fetch,
+        requestInit: () => ({ credentials: "include" }),
+      });
+      await source.load(request);
+      await source.load(request);
+      expect(net.urls).toHaveLength(2);
+    });
+
+    it("keeps and shares an answer when the hook gives nothing for that URL, and still asks the hook for each load", async () => {
+      const hook = vi.fn(() => undefined);
+      const net = scriptedFetch();
+      net.reply(geojson([point("a")]), cacheable);
+      const source = new FetchLayerSource({
+        fetch: net.fetch,
+        requestInit: hook,
+      });
+      await Promise.all([source.load(request), source.load(request)]);
+      await source.load(request);
+      expect(net.urls).toHaveLength(1);
+      expect(hook).toHaveBeenCalledTimes(3);
+    });
+
+    it("fails as network with a fixed message when the hook throws", async () => {
+      const net = scriptedFetch();
+      const source = new FetchLayerSource({
+        fetch: net.fetch,
+        requestInit: () => {
+          throw new Error("secret-token");
+        },
+      });
+      const error = await source.load(request).catch((e: unknown) => e);
+      expect(error).toMatchObject({
+        kind: "network",
+        message: "The request hook failed.",
+      });
+      expect(net.urls).toHaveLength(0);
+    });
+
+    it("says only that the request failed when fetch rejects, with no text from the error", async () => {
+      const net = scriptedFetch();
+      net.replyWith(async () => {
+        throw new TypeError("could not reach https://x.test with secret-token");
+      });
+      const source = new FetchLayerSource({ fetch: net.fetch });
+      const error = await source.load(request).catch((e: unknown) => e);
+      expect(error).toMatchObject({
+        kind: "network",
+        message: "The request failed.",
+      });
+    });
+  });
+
   it("keeps a response for the definition's cache time when the provider sends no max-age", async () => {
     let clock = now;
     const net = scriptedFetch();
