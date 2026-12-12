@@ -12,7 +12,10 @@ export interface AttributionEntry {
    * asks for it, so the credit is never out of date.
    */
   readonly text: string;
-  /** An `https` link, when the provider requires the credit to link somewhere. */
+  /**
+   * A web address, when the provider requires the credit to link somewhere
+   * (`https` for a layer definition, which the validator requires).
+   */
   readonly href?: string;
 }
 
