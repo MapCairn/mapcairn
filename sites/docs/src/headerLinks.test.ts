@@ -26,15 +26,15 @@ it("links a page of the reference site by its full address and a page of this si
   expect(hrefs.Blog).toBe(`${BASE_URL}blog/`);
 });
 
-it("names every address of the shared list in this site's own constants or on a host it knows", () => {
-  const known = [
+it("names every address of the shared list on a host this site knows", () => {
+  const known = new Set([
     HOST_ORIGIN,
     SITE_ORIGIN,
-    STORYBOOK_URL.replace(/\/$/, ""),
-    REPOSITORY_URL,
-  ];
+    new URL(STORYBOOK_URL).origin,
+    new URL(REPOSITORY_URL).origin,
+  ]);
   for (const { href } of [...chrome.header, ...chrome.footer]) {
-    expect(known.some((origin) => href.startsWith(origin))).toBe(true);
+    expect(known.has(new URL(href).origin)).toBe(true);
   }
   expect(chrome.header.map(({ href }) => href)).toContain(STORYBOOK_URL);
   expect(chrome.header.map(({ href }) => href)).toContain(REPOSITORY_URL);

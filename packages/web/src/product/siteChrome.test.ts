@@ -26,7 +26,11 @@ describe("the shared chrome", () => {
       FOOTER_LINKS.find(({ text }) => text === "Privacy policy")?.href,
     ).toBe("/privacy");
     expect(
-      hrefs.filter((href) => href.startsWith("https://mapcairn.org")),
+      hrefs.filter(
+        (href) =>
+          new URL(href, "https://base.invalid").origin ===
+          "https://mapcairn.org",
+      ),
     ).toEqual([]);
   });
 
