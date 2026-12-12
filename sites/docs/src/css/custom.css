@@ -95,8 +95,9 @@ body {
   text-underline-offset: 0.25em;
 }
 
-/* The sidebar and the page sit in the same 72 rem column as the header. */
-[class*="docRoot_"] {
+/* The sidebar and the page sit in the same 72 rem column as the header. The blog's frame (`theme/BlogLayout`) is the same box. */
+[class*="docRoot_"],
+.page-frame {
   width: 100%;
   max-width: var(--ifm-container-width);
   margin-inline: auto;
@@ -148,6 +149,11 @@ body {
 .drawer-nav {
   padding: var(--mc-space-xs) var(--mc-space-sm);
   border-block-end: 1px solid var(--mc-color-hairline);
+}
+
+/* Five links are wider than a phone's drawer, so they wrap onto a second row rather than run off its edge. */
+.drawer-nav .header-links__list {
+  flex-wrap: wrap;
 }
 
 /*
@@ -340,6 +346,141 @@ body {
   display: flex;
   flex-wrap: wrap;
   margin: 0;
+}
+
+/*
+ * The blog's frame: the documentation's, drawn from the same numbers. The side
+ * column holds the recent posts where the docs have their tree, with the same
+ * width and rail, and `frame.spec.ts` keeps its edges where the docs' are. The
+ * column is a drawer entry below the framework's 996 px breakpoint, as the
+ * docs tree is.
+ */
+.page-frame {
+  display: flex;
+}
+
+.page-frame__side {
+  display: none;
+}
+
+.page-frame__main {
+  display: flex;
+  width: 100%;
+  padding-block-start: var(--mc-space-md);
+}
+
+.page-frame__main > .row {
+  width: 100%;
+  margin-inline: 0;
+}
+
+@media (min-width: 997px) {
+  .page-frame__side {
+    display: block;
+    flex: 0 0 var(--doc-sidebar-width);
+    width: var(--doc-sidebar-width);
+    margin-block-start: calc(-1 * var(--ifm-navbar-height));
+    border-inline-end: 1px solid var(--ifm-toc-border-color);
+  }
+
+  .page-frame__side > nav {
+    position: sticky;
+    top: 0;
+    max-height: 100vh;
+    padding-block-start: calc(var(--ifm-navbar-height) + var(--mc-space-md));
+    overflow-y: auto;
+  }
+
+  .page-frame__main {
+    flex-grow: 1;
+    max-width: calc(100% - var(--doc-sidebar-width));
+  }
+}
+
+.page-frame__side-title,
+.page-frame__side-year {
+  margin: 0;
+  padding-inline: var(--mc-space-md);
+  color: var(--mc-color-text-muted);
+  font-size: var(--mc-type-small-size);
+  line-height: var(--mc-type-small-line-height);
+  font-weight: var(--mc-type-weight-semibold);
+}
+
+.page-frame__side-year {
+  margin-block-start: var(--mc-space-sm);
+}
+
+/*
+ * The blog's headings and lines, set as a documentation page's are: the page
+ * and the post titles at the display step, a title in the list at the title
+ * step, all in the text colour; the date and the author as small muted text;
+ * the links in the text underlined, as in the docs.
+ */
+.blog-wrapper main h1 {
+  font-size: var(--mc-type-display-size);
+  line-height: var(--mc-type-display-line-height);
+  letter-spacing: var(--mc-type-display-tracking);
+}
+
+.blog-wrapper article > header h2 {
+  margin-block-end: 0;
+  font-size: var(--mc-type-title-size);
+  line-height: var(--mc-type-title-line-height);
+  letter-spacing: var(--mc-type-title-tracking);
+}
+
+.blog-wrapper article > header h2 a {
+  color: var(--mc-color-text);
+  text-decoration: none;
+}
+
+.blog-wrapper article > header h2 a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+}
+
+.blog-wrapper article > header time,
+.blog-wrapper article > header .avatar__name,
+.blog-wrapper article > header .avatar__name * {
+  margin: 0;
+  color: var(--mc-color-text-muted);
+  font-size: var(--mc-type-small-size);
+  line-height: var(--mc-type-small-line-height);
+  font-weight: var(--mc-type-weight-regular);
+}
+
+.blog-wrapper article > footer .col {
+  text-align: start;
+  flex-basis: auto;
+}
+
+.blog-wrapper article > footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--mc-size-min-target);
+  color: var(--mc-color-accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.blog-wrapper article > footer b {
+  font-weight: var(--mc-type-weight-regular);
+}
+
+.blog-breadcrumbs {
+  --ifm-breadcrumb-size-multiplier: 0.8;
+  margin-block-end: 0.8rem;
+}
+
+.blog-wrapper article > header .avatar {
+  margin-block-end: var(--mc-space-sm);
+}
+
+.blog-wrapper article > footer {
+  margin-block-start: 0;
 }
 
 /* The link to a page's Markdown copy, above the page's text. Its link looks like the footer links (they share one rule, above), on a target of the project's minimum size. */

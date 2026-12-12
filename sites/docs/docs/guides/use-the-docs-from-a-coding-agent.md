@@ -21,7 +21,7 @@ It cannot change anything: the server is read-only, has no write tool, needs no 
 
 ## Read a page as Markdown
 
-You do not need the server to give an agent a page. Every documentation page has a Markdown copy, which is a static file, and there are four ways to find it:
+You do not need the server to give an agent a page. Every documentation page and every blog post has a Markdown copy, which is a static file, and there are four ways to find it:
 
 - **The link.** Each page has a "View as Markdown" link above its text. It opens the page's copy, which is the page's address without its trailing slash and with `.md` on the end: `/tasks/choose-a-basemap/` has its copy at `/tasks/choose-a-basemap.md`.
 - **The head.** Each page's `<head>` has a `<link rel="alternate" type="text/markdown">` that names the same file.

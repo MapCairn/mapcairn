@@ -1,4 +1,5 @@
 {
+  "home": "https://mapcairn.org/",
   "header": [
     { "text": "Playground", "href": "https://mapcairn.org/map" },
     { "text": "Docs", "href": "https://docs.mapcairn.org/" },

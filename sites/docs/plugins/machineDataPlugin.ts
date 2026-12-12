@@ -15,7 +15,7 @@ import {
 } from "../scripts/machineData";
 import type { CopyContext, DocPage } from "../scripts/markdownCopies";
 import { SDK_VERSION } from "../scripts/sdkVersion";
-import { readDocPages } from "./markdownCopiesPlugin";
+import { readSitePages } from "./markdownCopiesPlugin";
 
 /**
  * Reads what the API generator left for the build.
@@ -83,7 +83,7 @@ export default function machineDataPlugin({
     postBuild({ outDir }) {
       writeMachineData(
         outDir,
-        readDocPages(join(siteDir, "docs")),
+        readSitePages(siteDir),
         readCatalogueData(join(siteDir, "docs", "api", CATALOGUE_FILE_NAME)),
         {
           origin: siteConfig.url,
