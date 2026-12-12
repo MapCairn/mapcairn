@@ -44,7 +44,7 @@ export const PACKAGES = SDK_PACKAGES;
 /**
  * The most a tarball may weigh, in bytes of the packed `.tgz`. `core`, `theme`,
  * `map` and `adapter-maplibre` are set at the size each has (480,602, 62,679,
- * 441,903 and 66,072 bytes) plus 1%, rounded up to the next 1,000, so a bundled
+ * 441,903 and 66,173 bytes) plus 1%, rounded up to the next 1,000, so a bundled
  * dependency, a stray data file or a source text in a source map fails. `core`
  * was raised for the request error family (`ServiceError`,
  * `failureKindForStatus`, the request failure kinds and their message keys), and

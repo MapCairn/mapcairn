@@ -461,7 +461,7 @@ describe("MapLibreMapAdapter", () => {
         await transform("https://tiles.example/1/2/3.pbf", "Tile"),
       ).toEqual({
         url: "https://tiles.example/1/2/3.pbf",
-        headers: { "X-Key": "k" },
+        headers: { "x-key": "k" },
       });
       expect(requestInit).toHaveBeenCalledWith({
         url: "https://tiles.example/1/2/3.pbf",
