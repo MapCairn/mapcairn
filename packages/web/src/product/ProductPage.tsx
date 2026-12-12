@@ -296,10 +296,14 @@ function SectionView({ section }: { readonly section: Section }) {
   );
 }
 
+/** The id of the header's links, which the menu button opens. */
+const MENU_ID = "site-menu";
+
 /**
  * The header: a slim bar that stays at the top while the page scrolls, with
- * the brand and three text links, the playground, the documentation and the
- * repository, at every width and never behind a menu.
+ * the brand and its text links. Where they fit they sit in the row; on a
+ * narrow screen a menu button opens them in a popover, which the browser
+ * opens, closes and dismisses itself, so the page still runs no script.
  */
 function ProductHeader() {
   return (
@@ -308,7 +312,16 @@ function ProductHeader() {
         <a class={styles.brand} href={PRODUCT_PATH}>
           <Brand />
         </a>
-        <nav aria-label="Main" class={styles.navBox}>
+        <button
+          type="button"
+          class={styles.menuButton}
+          popovertarget={MENU_ID}
+          aria-label="Menu"
+          data-testid="nav-menu"
+        >
+          <Icon name="list" />
+        </button>
+        <nav id={MENU_ID} popover aria-label="Main" class={styles.navBox}>
           <ul class={styles.nav}>
             {HEADER_LINKS.map(({ text, href }) => (
               <li key={href}>

@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { ariaCurrentFor, HEADER_LINKS } from "../headerLinks";
 
 /**
- * The product page's three links as a list of links. The header shows it from
+ * The product page's links as a list of links. The header shows it from
  * the width at which the framework's sidebar toggle disappears, and the
  * drawer shows it below that, so the links are in one place at a time and the
  * header never has more in its row than a phone has room for.

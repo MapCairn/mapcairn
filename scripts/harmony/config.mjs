@@ -90,6 +90,10 @@ export const POSITIONED_COMPONENTS = [
   },
   { prefix: "packages/web/src/parts/SkipLink/", kind: "the host's SkipLink" },
   {
+    prefix: "packages/web/src/product/ProductPage.css.ts",
+    kind: "the header's menu popover (top layer, fixed under the header)",
+  },
+  {
     prefix: "packages/map/src/host/mapRegion.css",
     kind: "engine host (map region)",
   },

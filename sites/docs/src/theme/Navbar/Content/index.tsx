@@ -12,7 +12,7 @@ import SearchButton from "../../../components/Search/SearchButton";
 
 /**
  * The header's content: the sidebar toggle on a narrow screen, the brand, the
- * search button and the colour-mode toggle, with the product page's three
+ * search button and the colour-mode toggle, with the product page's
  * links beside them from the width at which the row has room. Below that the
  * links are the first thing in the drawer (`Navbar/MobileSidebar/Layout`), so
  * nothing in the row overlaps and there is still a way back to `/` and `/map`

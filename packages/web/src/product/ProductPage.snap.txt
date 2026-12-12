@@ -22,7 +22,10 @@
                 <polygon class="Brand_stone" points="240,150 232,122 262,104 312,110 330,136 316,156" stroke-width="16">
           <span class="Brand_name" data-testid="brand-name">
             "MapCairn"
-        <nav aria-label="Main" class="ProductPage_navBox">
+        <button aria-label="Menu" class="ProductPage_menuButton" data-testid="nav-menu" popovertarget="site-menu" type="button">
+          <svg aria-hidden="true" class="Icon_icon" fill="currentColor" focusable="false" height="1em" viewBox="0 0 256 256" width="1em" xmlns="http://www.w3.org/2000/svg">
+            <path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z">
+        <nav aria-label="Main" class="ProductPage_navBox" id="site-menu" popover="true">
           <ul class="ProductPage_nav">
             <li>
               <a class="ProductPage_navLink" data-testid="nav-playground" href="/map">
@@ -30,6 +33,12 @@
             <li>
               <a class="ProductPage_navLink" data-testid="nav-docs" href="https://docs.mapcairn.org/">
                 "Docs"
+            <li>
+              <a class="ProductPage_navLink" data-testid="nav-blog" href="https://docs.mapcairn.org/blog/">
+                "Blog"
+            <li>
+              <a class="ProductPage_navLink" data-testid="nav-storybook" href="https://storybook.mapcairn.org/">
+                "Storybook"
             <li>
               <a class="ProductPage_navLink" data-testid="nav-github" href="https://github.com/MapCairn/mapcairn">
                 "GitHub"
