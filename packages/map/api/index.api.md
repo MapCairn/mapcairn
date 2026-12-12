@@ -11,6 +11,7 @@ import type { LatLng } from '@mapcairn/core';
 import type { LayerCatalogue } from '@mapcairn/core';
 import type { LayerDefinition } from '@mapcairn/core';
 import type { LayerGeometry } from '@mapcairn/core';
+import type { LayersLoader } from '@mapcairn/core';
 import type { MapEngineError } from '@mapcairn/core';
 import type { MapFeatureTap } from '@mapcairn/core';
 import type { MessageCatalogue } from '@mapcairn/core';
@@ -196,7 +197,7 @@ export interface MapCairnOptions {
     readonly label?: string;
     readonly language?: string;
     readonly languages?: readonly MapCairnLanguage[];
-    readonly layers?: readonly LayerDefinition[] | (() => Promise<readonly LayerDefinition[]>);
+    readonly layers?: readonly LayerDefinition[] | LayersLoader;
     readonly mainLandmark?: boolean;
     readonly messageStore?: MessageStore;
     readonly notes?: MapCairnNotes;

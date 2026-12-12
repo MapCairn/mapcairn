@@ -10,6 +10,7 @@ import {
   type LayerCatalogue,
   type LayerDefinition,
   type LayerSource,
+  type LayersLoader,
   loadsFeatures,
   type SkippedDefinition,
 } from "@mapcairn/core";
@@ -130,11 +131,12 @@ function withoutLacking(
 
 /** Runs the page's function, reporting a failure before the catalogue shows it as one. */
 async function loaded(
-  load: () => Promise<readonly LayerDefinition[]>,
+  load: LayersLoader,
+  signal: AbortSignal,
   { report }: LayersInput,
 ): Promise<readonly LayerDefinition[]> {
   try {
-    return await load();
+    return await load({ signal });
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
     report(
@@ -147,12 +149,10 @@ async function loaded(
   }
 }
 
-function buildRuntime(
-  load: () => Promise<readonly LayerDefinition[]>,
-  input: LayersInput,
-): BuiltLayers {
+function buildRuntime(load: LayersLoader, input: LayersInput): BuiltLayers {
   const catalogue = createRuntimeLayerCatalogue({
-    load: async () => withoutLacking(await loaded(load, input), input),
+    load: async (signal) =>
+      withoutLacking(await loaded(load, signal, input), input),
     options: registries(),
     onSkipped: (skipped) => {
       for (const entry of skipped) {
@@ -182,10 +182,7 @@ export function buildLayers(layers: unknown, input: LayersInput): BuiltLayers {
     };
   }
   if (typeof layers === "function") {
-    return buildRuntime(
-      layers as () => Promise<readonly LayerDefinition[]>,
-      input,
-    );
+    return buildRuntime(layers as LayersLoader, input);
   }
   if (!Array.isArray(layers)) {
     invalid(

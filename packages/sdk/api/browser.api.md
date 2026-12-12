@@ -347,6 +347,14 @@ export interface LayerLoadResult {
 }
 
 // @public
+export interface LayersLoadContext {
+    readonly signal: AbortSignal;
+}
+
+// @public
+export type LayersLoader = (context: LayersLoadContext) => Promise<readonly LayerDefinition[]>;
+
+// @public
 export interface LayerSource {
     identify(request: LayerIdentifyRequest): Promise<readonly LayerFeature[]>;
     load(request: LayerLoadRequest): Promise<readonly LayerFeature[] | LayerLoadResult>;
@@ -515,7 +523,7 @@ export interface MapCairnOptions {
     readonly label?: string;
     readonly language?: string;
     readonly languages?: readonly MapCairnLanguage[];
-    readonly layers?: readonly LayerDefinition[] | (() => Promise<readonly LayerDefinition[]>);
+    readonly layers?: readonly LayerDefinition[] | LayersLoader;
     readonly mainLandmark?: boolean;
     readonly notes?: MapCairnNotes;
     readonly privacyHref?: string;
