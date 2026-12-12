@@ -787,8 +787,8 @@ export interface RouteResult {
 
 // @public
 export interface RoutingCredit {
+    readonly href?: string;
     readonly text: DefinitionText;
-    readonly url?: string;
 }
 
 // @public

@@ -114,7 +114,7 @@ export interface RoutingCredit {
    * address, `https` where the provider has one. With any other address the
    * words are shown with no link.
    */
-  readonly url?: string;
+  readonly href?: string;
 }
 
 /**

@@ -22,17 +22,17 @@ function isDefinitionText(value: unknown): value is DefinitionText {
  * to a web address, or nothing for an entry with no words to show.
  */
 function listed(entry: unknown, messages: MessageCatalogue) {
-  const { text, url } = (entry ?? {}) as {
+  const { text, href } = (entry ?? {}) as {
     readonly text?: unknown;
-    readonly url?: unknown;
+    readonly href?: unknown;
   };
   const words = isDefinitionText(text) ? resolveText(messages, text) : "";
   if (words.trim() === "") {
     return [];
   }
   return [
-    typeof url === "string" && isWebAddress(url)
-      ? { text: words, href: url }
+    typeof href === "string" && isWebAddress(href)
+      ? { text: words, href }
       : { text: words },
   ];
 }

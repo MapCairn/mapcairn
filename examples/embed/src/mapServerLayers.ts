@@ -304,13 +304,13 @@ function filter(
 
 /** What every definition has, whatever it draws. */
 function common(layer: ServerLayer): LayerCandidate {
-  const { text, url } = layer.credit;
+  const { text, href } = layer.credit;
   return {
     id: layerId(layer.id),
     name: layer.title,
     description: layer.description,
     group: LAYER_GROUP,
-    attribution: [url === undefined ? { text } : { text, href: url }],
+    attribution: [href === undefined ? { text } : { text, href }],
     controls: [],
   };
 }

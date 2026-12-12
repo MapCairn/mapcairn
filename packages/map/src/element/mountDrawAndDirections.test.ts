@@ -858,11 +858,11 @@ describe("the routing credits on a mounted map", () => {
     const routing = new FakeRoutingProvider();
     Object.assign(routing, {
       credits: [
-        { text: "© OpenStreetMap contributors", url: "https://osm.example" },
-        { text: "Routes by Example", url: "https://routes.example/terms" },
+        { text: "© OpenStreetMap contributors", href: "https://osm.example" },
+        { text: "Routes by Example", href: "https://routes.example/terms" },
         { text: { key: "my.fix", text: "Fix the route data" } },
         { text: "tools.directions.getRoute" },
-        { text: "Unsafe address", url: "javascript:alert(1)" },
+        { text: "Unsafe address", href: "javascript:alert(1)" },
       ],
     });
     return routing;
