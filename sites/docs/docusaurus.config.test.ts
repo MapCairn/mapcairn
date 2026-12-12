@@ -5,6 +5,7 @@ import config from "./docusaurus.config";
 import { docsMissingFromSidebar, sidebarDocIds } from "./scripts/docChecks";
 import { SDK_VERSION } from "./scripts/sdkVersion";
 import { sidebar } from "./sidebars";
+import { FOOTER_LINKS } from "./src/footerLinks";
 import { LLMS_FILE, LLMS_LABEL } from "./src/markdownLinks";
 import {
   BASE_URL,
@@ -45,16 +46,6 @@ describe("docusaurus.config", () => {
     expect(blog.onInlineAuthors).toBe("throw");
   });
 
-  it("links the blog from the footer", () => {
-    const footer = config.themeConfig?.footer as {
-      links: Array<{ items: Array<{ label?: string; to?: string }> }>;
-    };
-    expect(footer.links[0]?.items).toContainEqual({
-      label: "Blog",
-      to: "/blog/",
-    });
-  });
-
   it("says in the footer, on every page, which version of the SDK the pages are checked against", () => {
     const footer = config.themeConfig?.footer as { copyright: string };
     expect(footer.copyright).toContain(
@@ -63,12 +54,22 @@ describe("docusaurus.config", () => {
     expect(footer.copyright).not.toContain("%sdkVersion%");
   });
 
-  it("links the Storybook workbench from the footer", () => {
+  it("renders its footer from the shared list, one link for each entry, with the blog and Storybook among them", () => {
     const footer = config.themeConfig?.footer as {
-      links: { items: { label?: string; href?: string }[] }[];
+      links: { items: { html?: string }[] }[];
     };
     const items = footer.links.flatMap((group) => group.items);
-    expect(items).toContainEqual({ label: "Storybook", href: STORYBOOK_URL });
+    expect(items).toEqual(
+      FOOTER_LINKS.map(({ text, href }) => ({
+        html: `<a class="footer__link-item" href="${href}">${text}</a>`,
+      })),
+    );
+    expect(items).toContainEqual({
+      html: `<a class="footer__link-item" href="${STORYBOOK_URL}">Storybook</a>`,
+    });
+    expect(items).toContainEqual({
+      html: `<a class="footer__link-item" href="${BASE_URL}blog/">Blog</a>`,
+    });
   });
 
   it("links the index of Markdown copies from the footer as a plain link to the file", () => {

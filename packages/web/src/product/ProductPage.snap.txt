@@ -486,11 +486,14 @@
       <nav aria-label="Footer" class="ProductPage_footerNav">
         <ul class="ProductPage_footerLinks">
           <li>
-            <a class="ProductPage_footerLink ProductPage_link" data-testid="footer-source" href="https://github.com/MapCairn/mapcairn">
+            <a class="ProductPage_footerLink ProductPage_link" href="https://github.com/MapCairn/mapcairn">
               "Source code"
           <li>
             <a class="ProductPage_footerLink ProductPage_link" href="https://docs.mapcairn.org/">
               "Documentation"
+          <li>
+            <a class="ProductPage_footerLink ProductPage_link" href="https://docs.mapcairn.org/blog/">
+              "Blog"
           <li>
             <a class="ProductPage_footerLink ProductPage_link" href="https://github.com/MapCairn/mapcairn/releases">
               "Release notes"
@@ -506,7 +509,6 @@
           <li>
             <a class="ProductPage_footerLink ProductPage_link" href="https://storybook.mapcairn.org/">
               "Storybook"
-        <ul class="ProductPage_footerLinks">
           <li>
             <a class="ProductPage_footerLink ProductPage_link" href="/map">
               "Try the playground"

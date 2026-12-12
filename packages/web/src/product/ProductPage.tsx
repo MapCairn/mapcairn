@@ -5,11 +5,7 @@ import type { Child } from "hono/jsx";
 import { COPY_CODE_SCRIPT } from "../app/copyCodeScript";
 import { DOCUMENT_SCROLL } from "../app/documentScroll";
 import { MAP_LINK_REDIRECT_SCRIPT } from "../app/mapLinkRedirect";
-import {
-  PLAYGROUND_PATH,
-  PRODUCT_PATH,
-  SOURCE_REPOSITORY_URL,
-} from "../constants/siteConfig";
+import { PRODUCT_PATH } from "../constants/siteConfig";
 import { LiveRegions } from "../parts/LiveRegions/LiveRegions";
 import { skipLink } from "../parts/SkipLink/SkipLink.css";
 import { visuallyHidden } from "../parts/VisuallyHidden/VisuallyHidden.css";
@@ -31,7 +27,6 @@ import {
   type Feature,
   GITHUB_ACTION,
   type Group,
-  HEADER_LINKS,
   HEADLINE,
   INSTALL_GROUP_LABEL,
   INSTALL_OPTIONS,
@@ -42,14 +37,13 @@ import {
   NPM_ACTION,
   PLAYGROUND_ACTION,
   RELEASE_TEXT,
-  REPOSITORY_PAGES,
   SECTIONS,
   type Section,
-  STORYBOOK_LINK,
   TAGLINE,
 } from "./productContent";
 import { formatReleaseDate, type ReleaseFacts } from "./releaseDate";
 import { SurveyArt } from "./SurveyArt";
+import { FOOTER_LINKS, HEADER_LINKS } from "./siteChrome";
 
 /** The id of the main landmark, the skip link's target. */
 const MAIN_ID = "content";
@@ -429,39 +423,13 @@ function ProductFooter() {
       </p>
       <nav aria-label="Footer" class={styles.footerNav}>
         <ul class={styles.footerLinks}>
-          <li>
-            <a
-              class={styles.footerLink}
-              href={SOURCE_REPOSITORY_URL}
-              data-testid="footer-source"
-            >
-              Source code
-            </a>
-          </li>
-          {REPOSITORY_PAGES.map(({ text, href }) => (
+          {FOOTER_LINKS.map(({ text, href }) => (
             <li key={href}>
               <a class={styles.footerLink} href={href}>
                 {text}
               </a>
             </li>
           ))}
-          <li>
-            <a class={styles.footerLink} href={STORYBOOK_LINK.href}>
-              {STORYBOOK_LINK.text}
-            </a>
-          </li>
-        </ul>
-        <ul class={styles.footerLinks}>
-          <li>
-            <a class={styles.footerLink} href={PLAYGROUND_PATH}>
-              Try the playground
-            </a>
-          </li>
-          <li>
-            <a class={styles.footerLink} href="/privacy">
-              Privacy policy
-            </a>
-          </li>
         </ul>
       </nav>
     </footer>

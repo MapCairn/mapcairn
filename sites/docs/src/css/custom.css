@@ -249,7 +249,7 @@ body {
 }
 
 .navbar__link:hover,
-.navbar__link--active {
+.navbar__link[aria-current] {
   color: var(--mc-color-accent);
 }
 
@@ -260,7 +260,7 @@ body {
   text-underline-offset: 0.25em;
 }
 
-.navbar__link--active {
+.navbar__link[aria-current] {
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 0.25em;

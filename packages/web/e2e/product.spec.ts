@@ -307,6 +307,35 @@ test.describe("the product page", () => {
     ).toHaveAttribute("href", "https://github.com/MapCairn/mapcairn");
   });
 
+  test("lays the header's links out in the row after the brand at a desktop width, not over it", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const product = new ProductPage(page);
+    await product.goto();
+    const brand = await product.header
+      .getByRole("link", { name: /MapCairn/ })
+      .boundingBox();
+    const header = await product.header.boundingBox();
+    expect(brand).not.toBeNull();
+    expect(header).not.toBeNull();
+    for (const link of [
+      product.headerPlayground,
+      product.headerDocs,
+      product.headerBlog,
+      product.headerGitHub,
+    ]) {
+      const box = await link.boundingBox();
+      expect(box).not.toBeNull();
+      expect(box?.x ?? 0).toBeGreaterThan(
+        (brand?.x ?? 0) + (brand?.width ?? 0),
+      );
+      expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(
+        (header?.y ?? 0) + (header?.height ?? 0) + 1,
+      );
+    }
+  });
+
   test("links the documentation, release notes, licence guide, security policy and Discussions from the footer", async ({
     page,
   }) => {

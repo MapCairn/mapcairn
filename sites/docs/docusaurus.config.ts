@@ -9,17 +9,15 @@ import { remarkSdkVersion } from "./plugins/remarkSdkVersion";
 import searchIndexPlugin from "./plugins/searchIndexPlugin";
 import securityHeadersPlugin from "./plugins/securityHeadersPlugin";
 import { SDK_VERSION as sdkVersion } from "./scripts/sdkVersion";
-import { LLMS_FILE, LLMS_LABEL } from "./src/markdownLinks";
+import { FOOTER_LINKS, type FooterLink } from "./src/footerLinks";
 import {
   BASE_URL,
-  HOST_ORIGIN,
   REPOSITORY_URL,
   SHARE_IMAGE_ALT,
   SHARE_IMAGE_HEIGHT,
   SHARE_IMAGE_URL,
   SHARE_IMAGE_WIDTH,
   SITE_ORIGIN,
-  STORYBOOK_URL,
 } from "./src/siteConfig";
 
 /**
@@ -31,22 +29,15 @@ import {
 const classOnlyPrismTheme = { plain: {}, styles: [] };
 
 /**
- * A link to a page of the reference site, which is on another origin and not
- * part of this site. The framework puts its base path in front of an `href`
- * in the footer, so these two are written as HTML, which it leaves as
- * written. The header's links are in `src/headerLinks.ts`.
+ * A link of the footer, written as HTML, which the framework leaves as
+ * written: it puts its base path in front of an `href`, and a plain link to a
+ * file the build writes after it checks its links, such as the index of
+ * Markdown copies, would fail that check (`verifyBuild.ts` checks that every
+ * page carries it and that the file exists). The list is `src/footerLinks.ts`.
  */
-function hostLink(path: string, label: string, className: string): string {
-  return `<a class="${className}" href="${HOST_ORIGIN}${path}">${label}</a>`;
+function footerLink({ text, href }: FooterLink): { html: string } {
+  return { html: `<a class="footer__link-item" href="${href}">${text}</a>` };
 }
-
-/**
- * The footer's link to the index of Markdown copies. It is a plain link to a
- * file the build writes after the framework checks its links, so it is
- * written as HTML, which the framework leaves as written, and
- * `verifyBuild.ts` checks that every page carries it and that the file exists.
- */
-const llmsLink = `<a class="footer__link-item" href="${BASE_URL}${LLMS_FILE}">${LLMS_LABEL}</a>`;
 
 const config: Config = {
   title: "MapCairn documentation",
@@ -144,22 +135,7 @@ const config: Config = {
     footer: {
       links: [
         {
-          items: [
-            { label: "Blog", to: "/blog/" },
-            { label: "Source code", href: REPOSITORY_URL },
-            { label: "Storybook", href: STORYBOOK_URL },
-            {
-              label: "Sponsor MapCairn",
-              href: "https://github.com/sponsors/MapCairn",
-            },
-            {
-              html: hostLink("/map", "Try the playground", "footer__link-item"),
-            },
-            {
-              html: hostLink("/privacy", "Privacy policy", "footer__link-item"),
-            },
-            { html: llmsLink },
-          ],
+          items: FOOTER_LINKS.map(footerLink),
         },
       ],
       copyright: `Built with love in South Africa. MapCairn is open source under the Apache-2.0 licence. These pages are checked against <code>@mapcairn/sdk</code> ${sdkVersion}, the version in this repository.`,

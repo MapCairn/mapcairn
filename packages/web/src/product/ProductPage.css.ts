@@ -228,6 +228,12 @@ export const brand = style({
  */
 export const navBox = style({
   display: "block",
+  // The links are a popover, whose own rules would pin the box to the corner
+  // of the screen; in the row it is an ordinary box.
+  position: "static",
+  inset: "auto",
+  width: "auto",
+  height: "auto",
   minWidth: 0,
   margin: 0,
   padding: 0,
