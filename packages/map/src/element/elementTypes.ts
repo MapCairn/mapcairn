@@ -12,15 +12,15 @@ import type {
   ThemeChoice,
   ViewState,
 } from "@mapcairn/core";
-import type { MountMapError } from "./MountMapError";
+import type { MapCairnError } from "./MapCairnError";
 import type { MeasureMode } from "./measureMode";
 import type { HostSlots } from "./mount";
 import type { MapLayersState, MapStore } from "./stores";
 import type {
+  MapCairnLanguage,
   MapCairnOptions,
   MapHandle,
   MapOverlay,
-  MountLanguage,
   NoticeAction,
 } from "./types";
 
@@ -37,11 +37,11 @@ export interface MapCairnMapEventMap {
   /** A point, shape or line of a layer was tapped. */
   "mapcairn-feature-tap": CustomEvent<MapFeatureTap>;
   /**
-   * Something went wrong: `detail` is a `MountMapError` when the map could not
+   * Something went wrong: `detail` is a `MapCairnError` when the map could not
    * be drawn from what the element was given, and a `MapEngineError` when the
    * engine failed.
    */
-  "mapcairn-error": CustomEvent<MapEngineError | MountMapError>;
+  "mapcairn-error": CustomEvent<MapEngineError | MapCairnError>;
   /**
    * The button of a notice the page worded was pressed: `detail.notice` names
    * it. Sent only for the action of `engineNotice`, and what it does, such as
@@ -105,7 +105,7 @@ export interface MapCairnMapElement extends HTMLElement {
    * Languages to offer besides English. They are given once: leave this unset
    * when `services` has `languages`. Setting it draws the map again.
    */
-  languages: readonly MountLanguage[] | undefined;
+  languages: readonly MapCairnLanguage[] | undefined;
   /**
    * Notes in the page's words, for what the map does not know. See
    * {@link MapCairnOptions.notes}. Setting it draws the map again. The element

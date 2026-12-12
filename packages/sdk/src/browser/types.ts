@@ -12,24 +12,24 @@ import type {
   ViewState,
 } from "@mapcairn/core";
 import type {
+  MapCairnAbout,
+  MapCairnEngineNotice,
+  MapCairnLanguage,
+  MapCairnLink,
+  MapCairnNotes,
   MapTool,
-  MountAbout,
-  MountEngineNotice,
-  MountLanguage,
-  MountLink,
-  MountNotes,
 } from "@mapcairn/map";
 
 export type {
+  MapCairnAbout,
+  MapCairnEngineNotice,
+  MapCairnLanguage,
+  MapCairnLink,
+  MapCairnNotes,
   MapHandle,
   MapHandleEvents,
   MapOverlay,
   MapUpdate,
-  MountAbout,
-  MountEngineNotice,
-  MountLanguage,
-  MountLink,
-  MountNotes,
   NoticeAction,
   SetViewOptions,
 } from "@mapcairn/map";
@@ -85,7 +85,7 @@ export interface MapCairnOptions {
     | readonly LayerDefinition[]
     | (() => Promise<readonly LayerDefinition[]>);
   /** Languages to offer besides English. The language switcher is in Settings. */
-  readonly languages?: readonly MountLanguage[];
+  readonly languages?: readonly MapCairnLanguage[];
   /** The tag of the language to start on, from `languages` or `"en-GB"`. The browser's choice when left out. */
   readonly language?: string;
   /** `"system"` (when left out) follows the device. */
@@ -107,21 +107,21 @@ export interface MapCairnOptions {
    * out, because a page has one `main` landmark and usually has its own.
    */
   readonly mainLandmark?: boolean;
-  /** Notes in the page's words, for what the map does not know. See `MountNotes`. */
-  readonly notes?: MountNotes;
+  /** Notes in the page's words, for what the map does not know. See `MapCairnNotes`. */
+  readonly notes?: MapCairnNotes;
   /**
    * Where the privacy policy is, shown as a link under Privacy in Settings: a
    * path on the page's site (`/privacy`) or an `http` or `https` address. Any
    * other address (`javascript:`, `data:`, `//other.example`) is a
-   * `MountMapError` naming this option. No link when left out or empty.
+   * `MapCairnError` naming this option. No link when left out or empty.
    */
   readonly privacyHref?: string;
   /** The About block in Help. None when left out. */
-  readonly about?: MountAbout;
+  readonly about?: MapCairnAbout;
   /** A link to the page's own About page, listed after the map credits. None when left out. */
-  readonly creditsLink?: MountLink;
+  readonly creditsLink?: MapCairnLink;
   /** The notice for a map that cannot run, with the choice of a button that sends the `noticeaction` event, which the page must listen for. None when left out. */
-  readonly engineNotice?: MountEngineNotice;
+  readonly engineNotice?: MapCairnEngineNotice;
   /** The providers the page writes. */
   readonly services?: MapCairnProviders;
 }

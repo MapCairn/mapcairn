@@ -14,7 +14,7 @@
  * More kinds may be added in a minor release, so a reader treats a kind it
  * does not know as a map that could not be drawn.
  */
-export type MountMapErrorKind =
+export type MapCairnErrorKind =
   | "server"
   | "element-in-use"
   | "invalid-option"
@@ -25,13 +25,13 @@ export type MountMapErrorKind =
  * What drawing a map, its handle and an element's definition throw for a call
  * that cannot work. The message says what to do about it.
  */
-export class MountMapError extends Error {
+export class MapCairnError extends Error {
   /** Which kind of failure it was. */
-  readonly kind: MountMapErrorKind;
+  readonly kind: MapCairnErrorKind;
 
-  constructor(kind: MountMapErrorKind, message: string) {
+  constructor(kind: MapCairnErrorKind, message: string) {
     super(message);
-    this.name = "MountMapError";
+    this.name = "MapCairnError";
     this.kind = kind;
   }
 }

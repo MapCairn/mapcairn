@@ -12,7 +12,7 @@ import { createElementClass } from "./createElementClass";
 import { defineElement as defineDrawing } from "./defineElement";
 import { harness, mount } from "./elementTestHarness";
 import type { ElementMount, MapCairnMapElement } from "./elementTypes";
-import { MountMapError } from "./MountMapError";
+import { MapCairnError } from "./MapCairnError";
 import type { HostSlots } from "./mount";
 import { NO_LAYERS } from "./stores";
 import type { MapCairnOptions, MapHandle } from "./types";
@@ -143,7 +143,7 @@ describe("defining the element", () => {
 
   it("says what is wrong with a name that is not a custom element name", () => {
     for (const name of ["map", "My-Map", "my map"]) {
-      expect(() => defineElement(name, vi.fn())).toThrow(MountMapError);
+      expect(() => defineElement(name, vi.fn())).toThrow(MapCairnError);
     }
     expect(() => defineElement("map", vi.fn())).toThrow(/hyphen/);
   });
@@ -349,8 +349,8 @@ describe("attributes read when the element connects", () => {
     document.body.append(element);
     await settle();
     expect(seen).toHaveBeenCalledTimes(1);
-    const error = seen.mock.calls[0]?.[0].detail as MountMapError;
-    expect(error).toBeInstanceOf(MountMapError);
+    const error = seen.mock.calls[0]?.[0].detail as MapCairnError;
+    expect(error).toBeInstanceOf(MapCairnError);
     expect(error.message).toContain('"warp-drive" is not a tool');
     expect(console.error).toHaveBeenCalledWith(error.message);
     expect(element.map).toBeUndefined();
@@ -477,7 +477,7 @@ describe("attributes that change after the map is drawn", () => {
     element.addEventListener("mapcairn-error", seen);
     element.setAttribute("zoom", "far");
     expect(handle.setView).not.toHaveBeenCalled();
-    const error = seen.mock.calls[0]?.[0].detail as MountMapError;
+    const error = seen.mock.calls[0]?.[0].detail as MapCairnError;
     expect(error.message).toBe(
       'The zoom attribute must be a number, for example zoom="5".',
     );
@@ -713,7 +713,7 @@ describe("data properties", () => {
     } as unknown as MapHandle;
     const mountFn = vi.fn((_element: HTMLElement, options: MapCairnOptions) => {
       if (options.services === undefined) {
-        throw new MountMapError("invalid-option", "Pass services.");
+        throw new MapCairnError("invalid-option", "Pass services.");
       }
       return stub;
     });
@@ -939,7 +939,7 @@ describe("errors", () => {
     await settle();
     const seen = vi.fn();
     element.addEventListener("mapcairn-error", seen);
-    const error = new MountMapError("invalid-option", "A layer was left out.");
+    const error = new MapCairnError("invalid-option", "A layer was left out.");
     listeners.get("error")?.(error);
     expect(seen).toHaveBeenCalledTimes(1);
     expect(console.error).toHaveBeenCalledWith("A layer was left out.");

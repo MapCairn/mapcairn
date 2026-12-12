@@ -23,7 +23,7 @@ import {
   mountOn,
   remember,
 } from "./elementTestHarness";
-import { MountMapError } from "./MountMapError";
+import { MapCairnError } from "./MapCairnError";
 
 afterEach(destroyMounted);
 
@@ -121,8 +121,8 @@ describe("layers", () => {
     await openMapOptions(element);
     await layerSwitch(element, SAMPLE_TILE_LAYER.id);
     await vi.waitFor(() => expect(errors).toHaveLength(1));
-    expect(errors[0]).toBeInstanceOf(MountMapError);
-    expect((errors[0] as MountMapError).message).toContain(
+    expect(errors[0]).toBeInstanceOf(MapCairnError);
+    expect((errors[0] as MapCairnError).message).toContain(
       '"broken" was left out',
     );
   });
@@ -133,8 +133,8 @@ describe("layers", () => {
       tools: ["layers"],
       layers: () => Promise.resolve([SAMPLE_FEED_LAYER]),
     });
-    const errors: MountMapError[] = [];
-    handle.on("error", (error) => errors.push(error as MountMapError));
+    const errors: MapCairnError[] = [];
+    handle.on("error", (error) => errors.push(error as MapCairnError));
     await drawn(handle);
     await openMapOptions(element);
     await vi.waitFor(() => expect(errors).toHaveLength(1));
@@ -450,8 +450,8 @@ describe("the layers function", () => {
       tools: ["layers"],
       layers: () => Promise.reject(new Error("offline")),
     });
-    const errors: MountMapError[] = [];
-    handle.on("error", (error) => errors.push(error as MountMapError));
+    const errors: MapCairnError[] = [];
+    handle.on("error", (error) => errors.push(error as MapCairnError));
     await drawn(handle);
     await openMapOptions(element);
     await vi.waitFor(() => expect(errors).toHaveLength(1));
@@ -601,7 +601,7 @@ describe("the id of the map region", () => {
   ])("refuses an id that %s, naming the option", (_why, regionId) => {
     expect(() =>
       mountOn(container(), harness(), { regionId: regionId as string }),
-    ).toThrow(MountMapError);
+    ).toThrow(MapCairnError);
     expect(() =>
       mountOn(container(), harness(), { regionId: regionId as string }),
     ).toThrow(/regionId/);
@@ -626,7 +626,7 @@ describe("the main landmark", () => {
   it("refuses a value that is not true or false", () => {
     expect(() =>
       mountOn(container(), harness(), { mainLandmark: "yes" as never }),
-    ).toThrow(MountMapError);
+    ).toThrow(MapCairnError);
     expect(() =>
       mountOn(container(), harness(), { mainLandmark: "yes" as never }),
     ).toThrow(/mainLandmark must be true or false/);

@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { isSitePath, isWebAddress } from "../ui/linkAddress";
-import { MountMapError } from "./MountMapError";
+import { MapCairnError } from "./MapCairnError";
 import type { MapCairnOptions } from "./types";
 
 function invalid(message: string): never {
-  throw new MountMapError("invalid-option", message);
+  throw new MapCairnError("invalid-option", message);
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -70,7 +70,7 @@ function assertLink(link: unknown, name: string, rule: AddressRule): void {
 }
 
 /**
- * Throws a `MountMapError` naming the first thing wrong with the words and
+ * Throws a `MapCairnError` naming the first thing wrong with the words and
  * links a page gave: the notes, the privacy address, the About block, the
  * credits link and the notice for a map that cannot run.
  */

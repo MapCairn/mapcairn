@@ -18,7 +18,7 @@ import {
   harness,
   mountOn,
 } from "./elementTestHarness";
-import { MountMapError } from "./MountMapError";
+import { MapCairnError } from "./MapCairnError";
 import type { MapCairnOptions, MapHandle } from "./types";
 
 afterEach(destroyMounted);
@@ -116,10 +116,10 @@ describe("chooseBasemap on the handle", () => {
     ["an id the map does not offer", "nowhere"],
     ["a number", 3],
     ["nothing", undefined],
-  ])("refuses %s with a MountMapError and saves nothing", async (_name, id) => {
+  ])("refuses %s with a MapCairnError and saves nothing", async (_name, id) => {
     const { handle, state } = await mounted({ tools: ["layers"] });
 
-    expect(() => handle.chooseBasemap(id as never)).toThrow(MountMapError);
+    expect(() => handle.chooseBasemap(id as never)).toThrow(MapCairnError);
     expect(() => handle.chooseBasemap(id as never)).toThrow(/not offered/);
     expect(state.settings.get().basemapId).toBeNull();
   });
@@ -277,7 +277,7 @@ describe("showMeasurement on the handle", () => {
     const { handle } = await mounted({ tools: ["settings"] });
 
     expect(() => handle.showMeasurement("volume" as never, LINE)).toThrow(
-      MountMapError,
+      MapCairnError,
     );
   });
 
@@ -318,13 +318,13 @@ describe("showMeasurement on the handle", () => {
       /points\[1\]/,
     ],
   ])(
-    "refuses %s with a MountMapError and opens nothing",
+    "refuses %s with a MapCairnError and opens nothing",
     async (_n, mode, points, message) => {
       const { element, handle } = await mounted();
 
       expect(() =>
         handle.showMeasurement(mode as never, points as never),
-      ).toThrow(MountMapError);
+      ).toThrow(MapCairnError);
       expect(() =>
         handle.showMeasurement(mode as never, points as never),
       ).toThrow(message);

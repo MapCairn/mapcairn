@@ -9,7 +9,7 @@ import {
   harness,
   mountOn,
 } from "./elementTestHarness";
-import { MountMapError } from "./MountMapError";
+import { MapCairnError } from "./MapCairnError";
 import type { MapCairnOptions, MapHandle } from "./types";
 
 afterEach(destroyMounted);
@@ -136,14 +136,14 @@ describe("setLayerEnabled with a value that is not true or false", () => {
     ["nothing", undefined],
     ["null", null],
   ])(
-    "refuses %s with a MountMapError and changes nothing",
+    "refuses %s with a MapCairnError and changes nothing",
     async (_name, value) => {
       const { handle } = await mountedWithLayers();
       await listed(handle);
       const first = handle.layersState.getState();
 
       expect(() => handle.setLayerEnabled(TILE, value as never)).toThrow(
-        MountMapError,
+        MapCairnError,
       );
       expect(() => handle.setLayerEnabled(TILE, value as never)).toThrow(
         /true or false/,

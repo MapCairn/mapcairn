@@ -10,7 +10,7 @@ import {
   harness,
   mountOn,
 } from "./elementTestHarness";
-import { MountMapError } from "./MountMapError";
+import { MapCairnError } from "./MapCairnError";
 import type { MapHandle } from "./types";
 
 afterEach(destroyMounted);
@@ -111,12 +111,12 @@ describe("showResult on the handle", () => {
       /south.*north/,
     ],
   ])(
-    "refuses %s with a MountMapError and moves nothing",
+    "refuses %s with a MapCairnError and moves nothing",
     async (_name, result, message) => {
       const handle = await mounted();
       const before = handle.getView();
 
-      expect(() => handle.showResult(result as never)).toThrow(MountMapError);
+      expect(() => handle.showResult(result as never)).toThrow(MapCairnError);
       expect(() => handle.showResult(result as never)).toThrow(message);
       expect(handle.getView()).toEqual(before);
     },

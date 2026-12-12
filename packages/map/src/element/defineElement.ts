@@ -7,7 +7,7 @@ import {
   SERVICES_ELEMENT_MARKER,
 } from "./createElementClass";
 import type { ElementDrawing, MapCairnMapElementClass } from "./elementTypes";
-import { MountMapError } from "./MountMapError";
+import { MapCairnError } from "./MapCairnError";
 
 /** The names this accepts: lower case, starting with a letter, with a hyphen in it. */
 const ELEMENT_NAME = /^[a-z][a-z0-9._]*-[a-z0-9._-]*$/;
@@ -42,7 +42,7 @@ function displayed(definition: string): string {
 /**
  * The class already registered under `name`, when this definition made it.
  *
- * @throws MountMapError when another element or another definition has the name.
+ * @throws MapCairnError when another element or another definition has the name.
  */
 function sameDefinition(
   existing: CustomElementConstructor,
@@ -53,7 +53,7 @@ function sameDefinition(
     Reflect.has(existing, marker),
   );
   if (!marked) {
-    throw new MountMapError(
+    throw new MapCairnError(
       "invalid-option",
       `"${name}" is already used by another element. Pass a different name to ${displayed(definition)}, for example "my-map".`,
     );
@@ -61,7 +61,7 @@ function sameDefinition(
   const registered =
     Reflect.get(existing, DEFINITION_MARKER) ?? BUNDLE_DEFINITION;
   if (registered !== definition) {
-    throw new MountMapError(
+    throw new MapCairnError(
       "invalid-option",
       `"${name}" is already registered by ${displayed(registered)}, so ${displayed(definition)} cannot register it too. A page uses one of the two: remove one of the calls (importing @mapcairn/sdk/browser/element is a call of its defineMapCairnElement), or give one of them another name.`,
     );
@@ -75,7 +75,7 @@ function sameDefinition(
  * does nothing.
  *
  * @returns The class registered under `name`, or `undefined` with no browser.
- * @throws MountMapError when `name` is not lower case with a hyphen in it, or
+ * @throws MapCairnError when `name` is not lower case with a hyphen in it, or
  *   another element or definition has it.
  */
 export function defineElement(
@@ -89,13 +89,13 @@ export function defineElement(
     return undefined;
   }
   if (!ELEMENT_NAME.test(name)) {
-    throw new MountMapError(
+    throw new MapCairnError(
       "invalid-option",
       `"${name}" cannot be an element name. Use lower case letters and digits with a hyphen in the middle, for example "my-map".`,
     );
   }
   if (RESERVED_NAMES.includes(name)) {
-    throw new MountMapError(
+    throw new MapCairnError(
       "invalid-option",
       `"${name}" is a reserved name that no element may take. Use another, for example "my-map".`,
     );

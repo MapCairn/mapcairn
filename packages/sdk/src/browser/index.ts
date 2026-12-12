@@ -142,15 +142,15 @@ import "@mapcairn/map/styles.css";
 import "@mapcairn/adapter-maplibre/styles.css";
 
 export type {
+  MapCairnErrorKind,
   MapLayerState,
   MapLayerStatus,
   MapLayersState,
   MapStore,
   MapTool,
   MeasureMode,
-  MountMapErrorKind,
 } from "@mapcairn/map";
-export { MountMapError } from "@mapcairn/map";
+export { MapCairnError } from "@mapcairn/map";
 export { defineMapCairnElement } from "./element/defineMapCairnElement";
 export type {
   MapCairnMapElement,
@@ -159,17 +159,17 @@ export type {
 } from "./element/types";
 export { mountMap } from "./mountMap";
 export type {
+  MapCairnAbout,
+  MapCairnEngineNotice,
+  MapCairnLanguage,
+  MapCairnLink,
+  MapCairnNotes,
   MapCairnOptions,
   MapCairnProviders,
   MapHandle,
   MapHandleEvents,
   MapOverlay,
   MapUpdate,
-  MountAbout,
-  MountEngineNotice,
-  MountLanguage,
-  MountLink,
-  MountNotes,
   NoticeAction,
   SetViewOptions,
 } from "./types";

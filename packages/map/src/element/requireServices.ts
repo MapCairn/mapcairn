@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { Services } from "@mapcairn/core";
-import { MountMapError } from "./MountMapError";
+import { MapCairnError } from "./MapCairnError";
 
 /** The members of `Services` that are not optional. */
 type RequiredMember = {
@@ -31,14 +31,14 @@ const REQUIRED_MEMBERS: Readonly<Record<RequiredMember, true>> = {
  * property of the object itself, because the map copies it. A member is not
  * checked in depth.
  *
- * @throws MountMapError naming every member that is missing.
+ * @throws MapCairnError naming every member that is missing.
  */
 export function requireServices(provided: Partial<Services>): Services {
   const missing = (Object.keys(REQUIRED_MEMBERS) as RequiredMember[]).filter(
     (member) => !(Object.hasOwn(provided, member) && provided[member]),
   );
   if (missing.length > 0) {
-    throw new MountMapError(
+    throw new MapCairnError(
       "invalid-option",
       `services is missing ${missing.join(", ")}. Pass the whole of Services, with each required member as a property of the object itself.`,
     );
