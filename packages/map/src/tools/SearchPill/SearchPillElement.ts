@@ -211,11 +211,8 @@ export class SearchPillElement extends PrivateElement {
   #lastRequestId = 0;
   /** Whether the box has drawn before, so a request found at the first draw is known to be old. */
   #hasDrawn = false;
-  /** The active option belongs to one list of options; a new list resets it. */
-  #active: {
-    readonly options: readonly SearchResult[];
-    readonly index: number;
-  } | null = null;
+  /** The id of the active option. A later list that still holds the place keeps it active; one that does not clears it. */
+  #active: string | null = null;
 
   constructor() {
     super();
@@ -441,11 +438,9 @@ export class SearchPillElement extends PrivateElement {
     const options = listedOptions(state, suggestions);
     const active = this.#active;
     const activeIndex =
-      active !== null &&
-      active.options === options &&
-      active.index < options.length
-        ? active.index
-        : -1;
+      active === null
+        ? -1
+        : options.findIndex((option) => option.id === active);
     const expanded =
       this.#listOpen && (state.status !== "idle" || suggestions.length > 0);
     return { query, state, suggestions, options, activeIndex, expanded };
@@ -609,10 +604,8 @@ export class SearchPillElement extends PrivateElement {
     this.#listOpen = true;
     if (options.length > 0) {
       const from = expanded ? activeIndex : -1;
-      this.#active = {
-        options,
-        index: nextActiveIndex(key, from, options.length),
-      };
+      this.#active =
+        options[nextActiveIndex(key, from, options.length)]?.id ?? null;
     }
     this.requestUpdate();
   }
