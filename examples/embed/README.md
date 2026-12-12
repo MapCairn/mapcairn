@@ -21,13 +21,12 @@ The page shows two maps, each inside a wrapper with its own class (`map-pine` an
 
 The example's layers come from a runtime layer catalogue, built by `createExampleCatalogue` in `src/exampleServices.ts`.
 
-| File                        | What it holds                                                                                                                                                                                                                                         |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/cairnsLayer.ts`        | One layer written by hand, as an outside app would write it, and the features the fake layer source returns for it.                                                                                                                                   |
-| `src/serverMetadata.ts`     | The types of a made-up server's layer metadata: ids, titles, geometry types, field lists, renderers (unique values, class breaks, equal intervals), a feature or tile service and a credit.                                                           |
-| `src/sampleServerLayers.ts` | That server's answer for four layers, a constant that nothing requests, and the features the fake source returns for two of them.                                                                                                                     |
-| `src/mapServerLayers.ts`    | The sample mapper: server metadata to layer definitions. Read [Supply layers at runtime](https://docs.mapcairn.org/guides/extending/#supply-layers-at-runtime) for what it maps.                                                                      |
-| `src/signedInRequests.ts`   | A request hook for a host behind a login: a bearer token for the host's own server and nothing for any other origin. Read [Serve a host that sits behind a login](https://docs.mapcairn.org/guides/extending/#serve-a-host-that-sits-behind-a-login). |
+| File                        | What it holds                                                                                                                                                                               |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/cairnsLayer.ts`        | One layer written by hand, as an outside app would write it, and the features the fake layer source returns for it.                                                                         |
+| `src/serverMetadata.ts`     | The types of a made-up server's layer metadata: ids, titles, geometry types, field lists, renderers (unique values, class breaks, equal intervals), a feature or tile service and a credit. |
+| `src/sampleServerLayers.ts` | That server's answer for four layers, a constant that nothing requests, and the features the fake source returns for two of them.                                                           |
+| `src/mapServerLayers.ts`    | The sample mapper: server metadata to layer definitions. Read [Supply layers at runtime](https://docs.mapcairn.org/guides/extending/#supply-layers-at-runtime) for what it maps.            |
 
 One of the four sample layers, `survey-notes`, has no text field to title a feature with, so the catalogue skips it and the example logs the reason to the console, one line with the path of each problem.
 

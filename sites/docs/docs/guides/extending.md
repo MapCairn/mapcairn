@@ -392,9 +392,9 @@ The SDK never shows a login screen and never stores a credential. A host whose l
 requestInit(request: { url: string }) => { headers?, credentials? } | undefined | Promise<...>
 ```
 
-It is called for each request, so a token can be refreshed between calls, and it can set headers and a credentials mode (`omit`, `same-origin` or `include`) and nothing else: the method, body, signal and referrer policy stay the SDK's. Without it, the host's own adapters send no cookies, as before.
+It is called for each request, so a token can be refreshed between calls, and it can set headers and a credentials mode (`omit`, `same-origin` or `include`) and nothing else: the method, body, signal and referrer policy stay the SDK's. Without it, the host's own fetch adapters send no cookies, as before.
 
-`examples/embed/src/signedInRequests.ts` is a sample that adds a bearer token to a request for the host's own server and leaves every other request alone, as the code below does, because the hook is called for every request, a public basemap's included, and its answer goes to whoever the URL names. Return nothing for an origin you do not own. The same function goes to `FetchLayerSource`, the search and routing providers and the map adapter.
+The hook is called for every request, a public basemap's included, and what it returns goes to whoever the URL names, so the example below adds a bearer token for the host's own server and returns nothing for any other origin. The same function goes to `FetchLayerSource`, the search and routing providers and the map adapter.
 
 ```ts check
 import type { RequestHook } from "@mapcairn/sdk";
@@ -415,11 +415,15 @@ export function adapterForSignedInHost(
 
 `FetchLayerSource`, `NominatimSearchProvider`, `PhotonSuggestionProvider` and `ValhallaRoutingProvider` are the host's code in `packages/web/src/adapters`, so a host that copies one has the option, and a host's own adapter takes `requestInit` by the same name and merges the headers and credentials mode it returns into the init it passes to `fetch`, with no other change to it. `createMapLibreMapAdapter` applies it through the engine's request transform, so tiles, styles, sprites and glyphs are covered, and so is an image export. The engine has no `omit` mode, so a hook that asks for it leaves the engine's default, which sends cookies to the same origin only. A tile or style that needs a cookie from another origin needs `include`.
 
+The hook sees only the first URL of a request. If the host's own server redirects to another origin, `fetch` keeps custom headers on the redirect and strips only `Authorization`, so send a bearer `Authorization` header, or keep redirects on your own origin. The SDK's fetch adapters send `omit` when the hook sets no credentials mode; the map adapter leaves the engine's default, which sends cookies to the same origin only.
+
+Across origins, any custom header, `Authorization` included, makes the browser send a preflight request, so the host's server must allow it in `Access-Control-Allow-Headers`. `credentials: "include"` needs a non-wildcard `Access-Control-Allow-Origin` and `Access-Control-Allow-Credentials: true`. Headers returned for a public provider's URL can make that request fail, so scope the hook by origin.
+
 What the SDK promises, and what each adapter's tests hold it to:
 
 - No value the hook returns, and nothing derived from it, reaches a URL, a shared link, storage or a client error report. The hook's result goes to `fetch` and is not kept.
 - In `FetchLayerSource` and the search and routing providers, a `401` or `403` answer is an error of kind `unauthorised`, with the `status` and no headers. The host decides what to do: refresh the token for the next request, or send the person to sign in.
-- In those adapters, a hook that throws or rejects fails the request as `network`, with a fixed message and none of what the hook threw, so a token in its own error stays out of a report. In the map adapter the same hook failure rejects the engine's request, and a refused tile or style goes through the engine's own failure events, as any other does.
+- In those adapters, a hook that throws or rejects, or that returns headers that are not a plain record of valid names and values (a `Headers` instance, a value with a newline or a character past Latin-1), fails the request as `network`, with a fixed message and none of what the hook threw, so a token in its own error stays out of a report. In the map adapter the same hook failure rejects the engine's request, and a refused tile or style goes through the engine's own failure events, as any other does.
 
 The reference site passes no hook, so it sends nothing it did not before.
 

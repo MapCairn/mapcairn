@@ -19,6 +19,7 @@ import {
   loadsFeatures,
   maxAgeFromCacheControl,
   type RequestHook,
+  RequestHookError,
   SharedResponseCache,
 } from "@mapcairn/core";
 import { defaultFetch } from "../shared/fetch";
@@ -42,6 +43,16 @@ export const MAX_IDENTIFY_RESPONSE_BYTES = 1024 * 1024;
  * without being held in memory whole.
  */
 export const DEFAULT_MAX_RESPONSE_BYTES = 4 * 1024 * 1024;
+
+/**
+ * The message for a request that did not get an answer. A failed request hook
+ * gets its own fixed text: nothing the hook returned or threw may reach it.
+ */
+function failureMessage(error: unknown): string {
+  return error instanceof RequestHookError
+    ? error.message
+    : `The request failed: ${String(error)}`;
+}
 
 /** A parsed answer, with the `Cache-Control` it came with. */
 interface FetchedJson {
@@ -254,7 +265,7 @@ export class FetchLayerSource implements LayerSource {
     } catch (error) {
       throw signal?.aborted
         ? new LayerError("aborted")
-        : new LayerError("network", `The request failed: ${String(error)}`);
+        : new LayerError("network", failureMessage(error));
     }
     if (!response.ok) {
       throw new LayerError(

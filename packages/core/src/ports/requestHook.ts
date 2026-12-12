@@ -15,7 +15,11 @@ export interface RequestHookRequest {
 export interface RequestHookInit {
   /** Headers to send. They replace a header of the same name the SDK sets. */
   readonly headers?: Readonly<Record<string, string>>;
-  /** The `fetch` credentials mode. The SDK sends `omit` when the hook does not set one. */
+  /**
+   * The `fetch` credentials mode. The SDK's fetch adapters send `omit` when the
+   * hook sets none; the map adapter leaves the engine's default, which sends
+   * cookies to the same origin only.
+   */
   readonly credentials?: "omit" | "same-origin" | "include";
 }
 
@@ -53,11 +57,40 @@ const CREDENTIALS_MODES: ReadonlySet<string> = new Set([
   "include",
 ]);
 
+/** A header name as HTTP writes it: one or more token characters. */
+const HEADER_NAME = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/;
+
+/** A header value `fetch` accepts: Latin-1, with no control character but a tab. */
+const HEADER_VALUE = /^[\t\u0020-\u007e\u0080-\u00ff]*$/;
+
+/**
+ * Whether `headers` is a plain record of valid names and string values, which
+ * `fetch` and the engine will both take. Anything else, a `Headers` instance
+ * included, is refused up front so the platform never builds an error that
+ * quotes a value.
+ */
+function isValidHeaders(headers: unknown): headers is Record<string, string> {
+  if (typeof headers !== "object" || headers === null) {
+    return false;
+  }
+  const prototype = Object.getPrototypeOf(headers);
+  if (prototype !== Object.prototype && prototype !== null) {
+    return false;
+  }
+  return Object.entries(headers).every(
+    ([name, value]) =>
+      HEADER_NAME.test(name) &&
+      typeof value === "string" &&
+      HEADER_VALUE.test(value),
+  );
+}
+
 /**
  * Calls `hook` for `url` and returns only the headers and credentials mode it
  * gave, so an adapter applies exactly what the contract allows.
  *
- * @throws {@link RequestHookError} when the hook throws or rejects.
+ * @throws {@link RequestHookError} when the hook throws or rejects, or gives
+ *   headers that are not a plain record of valid names and values.
  * @internal
  */
 export async function resolveRequestHook(
@@ -74,6 +107,9 @@ export async function resolveRequestHook(
     throw new RequestHookError();
   }
   const { headers, credentials } = result ?? {};
+  if (headers !== undefined && !isValidHeaders(headers)) {
+    throw new RequestHookError();
+  }
   return {
     ...(headers ? { headers } : {}),
     ...(credentials !== undefined && CREDENTIALS_MODES.has(credentials)

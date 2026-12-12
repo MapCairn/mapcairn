@@ -74,4 +74,32 @@ describe("withRequestHook", () => {
     expect(error).toBeInstanceOf(RequestHookError);
     expect(`${String(error)} ${(error as Error).stack}`).not.toContain(SECRET);
   });
+
+  it.each([
+    ["a newline in a token", { Authorization: `Bearer ${SECRET}\n` }],
+    ["a non-Latin-1 value", { "X-Key": `${SECRET}\u2603` }],
+    ["a non-Latin-1 name", { [`X-${SECRET}\u2603`]: "v" }],
+    ["a Headers instance", new Headers({ "X-Key": SECRET })],
+  ])(
+    "fails with the fixed error, holding no value, for malformed headers: %s",
+    async (_label, headers) => {
+      const logged = vi
+        .spyOn(console, "error")
+        .mockImplementation(() => undefined);
+      const transform = withRequestHook(base, () => ({
+        headers: headers as Record<string, string>,
+      }));
+      const error = await Promise.resolve(transform(URL_, "Tile")).catch(
+        (caught: unknown) => caught,
+      );
+      expect(error).toBeInstanceOf(RequestHookError);
+      expect(`${String(error)} ${(error as Error).stack}`).not.toContain(
+        SECRET,
+      );
+      expect(JSON.stringify(logged.mock.calls.map(String))).not.toContain(
+        SECRET,
+      );
+      logged.mockRestore();
+    },
+  );
 });

@@ -181,6 +181,39 @@ describe.each(ADAPTERS)("the request hook of $name", ({ request }) => {
     }
   });
 
+  it.each([
+    ["a newline in a token", { Authorization: `Bearer ${SECRET}\n` }],
+    ["a non-Latin-1 value", { "X-Key": `${SECRET}\u2603` }],
+    ["a non-Latin-1 name", { [`X-${SECRET}\u2603`]: "v" }],
+    ["a Headers instance", new Headers({ "X-Key": SECRET })],
+  ])(
+    "fails as network, with no value anywhere, for malformed headers: %s",
+    async (_label, headers) => {
+      const consoleCalls = ["error", "warn", "log", "info", "debug"].map(
+        (method) =>
+          vi
+            .spyOn(console, method as "error")
+            .mockImplementation(() => undefined),
+      );
+      const net = recordingFetch(200);
+      const error = (await request(net.fetch, () => ({
+        headers: headers as Record<string, string>,
+      })).catch((caught: unknown) => caught)) as ServiceError;
+      expect(error).toMatchObject({ kind: "network" });
+      expect(net.calls).toHaveLength(0);
+      expect(readableFrom(error)).not.toContain(SECRET);
+      expect(reportedBody(error)).not.toContain(SECRET);
+      expect(
+        JSON.stringify(
+          consoleCalls.flatMap((spy) => spy.mock.calls.map(String)),
+        ),
+      ).not.toContain(SECRET);
+      for (const spy of consoleCalls) {
+        spy.mockRestore();
+      }
+    },
+  );
+
   it("fails as network, with none of the hook's own error, when the hook throws or rejects", async () => {
     for (const hook of [
       () => {

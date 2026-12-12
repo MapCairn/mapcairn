@@ -69,4 +69,55 @@ describe("resolveRequestHook", () => {
       expect(cause).toBeUndefined();
     }
   });
+
+  const SECRET = "tok-9f2c1e-secret";
+
+  it.each([
+    ["a newline in a value", { Authorization: `Bearer ${SECRET}\n` }],
+    ["a carriage return in a value", { "X-Key": `${SECRET}\r\nX-Evil: 1` }],
+    ["a character past Latin-1 in a value", { "X-Key": `${SECRET}\u2603` }],
+    ["a non-Latin-1 name", { [`X-${SECRET}\u00e9\u2603`]: "v" }],
+    ["a name with a space", { [`X Key ${SECRET}`]: "v" }],
+    ["an empty name", { "": SECRET }],
+    ["a value that is not a string", { "X-Key": 5 as never }],
+  ])(
+    "fails with the fixed error, holding no value, for %s",
+    async (_label, headers) => {
+      const error = await resolveRequestHook(
+        () => ({ headers }),
+        "https://a.test/",
+      ).catch((caught: unknown) => caught);
+      expect(error).toBeInstanceOf(RequestHookError);
+      const { message, stack, cause } = error as Error;
+      expect(`${message} ${stack} ${String(cause)}`).not.toContain(SECRET);
+      expect(cause).toBeUndefined();
+    },
+  );
+
+  it.each([
+    ["a Headers instance", () => new Headers({ "X-Key": SECRET })],
+    ["an array", () => [["X-Key", SECRET]]],
+    ["a string", () => SECRET],
+  ])(
+    "fails with the fixed error for headers that are %s",
+    async (_label, make) => {
+      const error = await resolveRequestHook(
+        () => ({ headers: make() as never }),
+        "https://a.test/",
+      ).catch((caught: unknown) => caught);
+      expect(error).toBeInstanceOf(RequestHookError);
+      expect(
+        `${(error as Error).message} ${(error as Error).stack}`,
+      ).not.toContain(SECRET);
+    },
+  );
+
+  it("accepts a null-prototype record and a Latin-1 value", async () => {
+    const headers = Object.assign(Object.create(null), {
+      "X-Key": "caf\u00e9",
+    });
+    expect(
+      await resolveRequestHook(() => ({ headers }), "https://a.test/"),
+    ).toEqual({ headers });
+  });
 });
