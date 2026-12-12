@@ -210,7 +210,7 @@ Spatial queries and reports stay on your server. The optional `FeatureQuery` and
 
 ### Browsers without WebGL
 
-MapLibre needs WebGL. When it is missing, an adapter rejects with a `MapEngineError` whose reason is `webgl-unavailable` (`packages/core/src/ports/errors.ts`). The message catalogue has the text (`app.webgl.title` and `app.webgl.advice` in `packages/core/src/messages/en-GB.ts`), and `<mapcairn-map>` shows them in the map's place, so a page with the element has nothing to add. A host with an interface of its own shows the message itself.
+MapLibre needs WebGL. When it is missing, an adapter rejects with a `MapEngineError` whose `kind` is `webgl-unavailable` (`packages/core/src/ports/errors.ts`). The message catalogue has the text (`app.webgl.title` and `app.webgl.advice` in `packages/core/src/messages/en-GB.ts`), and `<mapcairn-map>` shows them in the map's place, so a page with the element has nothing to add. A host with an interface of its own shows the message itself.
 
 ## What was not tested
 

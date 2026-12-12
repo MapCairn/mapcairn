@@ -233,7 +233,7 @@ export async function showMap({
     adapter.destroy();
     page.setBusy(false);
     if (error instanceof MapEngineError) {
-      page.setStatus(`The map could not start: ${error.reason}.`);
+      page.setStatus(`The map could not start: ${error.kind}.`);
     }
     throw error;
   }
@@ -281,7 +281,7 @@ export async function showMap({
 }
 ```
 
-`mount` takes the host element, the view, the basemap and `reducedMotion`. It rejects with a `MapEngineError` when the engine cannot start, with the reason in `reason`, such as `webgl-unavailable`. The example subscribes first, so it misses no event, and takes everything down if the mount fails.
+`mount` takes the host element, the view, the basemap and `reducedMotion`. It rejects with a `MapEngineError` when the engine cannot start, with the reason in `kind`, such as `webgl-unavailable`. The example subscribes first, so it misses no event, and takes everything down if the mount fails.
 
 A data layer is a call on the adapter. The example draws three invented points with `setFeatureLayer`. The adapter keeps data layers through a basemap swap, so the example sets the layer once:
 

@@ -94,7 +94,7 @@ const EXPECTED_PLACEHOLDERS: Record<MessageKey, readonly string[]> = {
   "error.location.unavailable": [],
   "error.location.timeout": [],
   "error.routing.network": [],
-  "error.routing.rateLimited": [],
+  "error.routing.rate-limited": [],
   "error.routing.noRoute": [],
   "error.routing.noReachableArea": [],
   "error.routing.invalid": [],
