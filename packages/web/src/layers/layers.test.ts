@@ -19,6 +19,7 @@ import {
   isMessageKey,
   type LayerDefinition,
   LayerError,
+  legendFor,
   parseTemplate,
   readyLayers,
   resolveText,
@@ -225,6 +226,30 @@ describe("the host's layer definitions", () => {
         );
       }
       expect(isMessageKey(definition.group), definition.id).toBe(true);
+    }
+  });
+
+  it("tells every class of an area layer apart by more than its colour", () => {
+    const english = new FakeMessageCatalogue();
+    const areaKeys = LAYER_DEFINITIONS.flatMap((definition) => {
+      const entries = legendFor(definition, english).entries.filter(
+        (entry) => entry.swatch === "area",
+      );
+      return entries.map((entry) => ({ id: definition.id, entry }));
+    });
+    expect(areaKeys.length).toBeGreaterThan(0);
+    const signal = ({ entry }: (typeof areaKeys)[number]): string =>
+      [entry.pattern, entry.dash, entry.width].join("|");
+    for (const first of areaKeys) {
+      for (const second of areaKeys) {
+        if (first === second || first.id !== second.id) {
+          continue;
+        }
+        expect(
+          signal(first),
+          `${first.id}: "${first.entry.label}" and "${second.entry.label}" share their pattern, dash and width`,
+        ).not.toBe(signal(second));
+      }
     }
   });
 
