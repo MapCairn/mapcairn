@@ -63,6 +63,67 @@ describe("createLiveAnnouncer", () => {
   });
 });
 
+describe("holding the announcer while the page is inert", () => {
+  it("keeps a polite message back and says it once when released", async () => {
+    const live = createLiveAnnouncer();
+    const release = live.hold(() => {});
+
+    live.announce("Sample points: 3 shown");
+    await vi.advanceTimersByTimeAsync(THROTTLE_MS * 3);
+    expect(live.getTexts().polite).toBe("");
+
+    release();
+    expect(live.getTexts().polite).toBe("Sample points: 3 shown");
+    await vi.advanceTimersByTimeAsync(THROTTLE_MS * 3);
+    expect(live.getTexts().polite).toBe("Sample points: 3 shown");
+  });
+
+  it("replays what waited with the usual rules: the latest, and every kept message in order", async () => {
+    const live = createLiveAnnouncer();
+    const heard: string[] = [];
+    live.subscribe(() => heard.push(live.getTexts().polite));
+    const release = live.hold(() => {});
+
+    live.announce("Loading");
+    live.announce("Loaded");
+    live.announce("Layer turned on", { keep: true });
+    release();
+    await vi.advanceTimersByTimeAsync(THROTTLE_MS * 3);
+
+    expect(heard).toEqual(["Loaded", "Layer turned on"]);
+  });
+
+  it("hands an assertive message to the sink at once and does not repeat it on release", async () => {
+    const live = createLiveAnnouncer();
+    const urgent = vi.fn();
+    const release = live.hold(urgent);
+
+    live.announce("Could not load", { priority: "assertive" });
+
+    expect(urgent).toHaveBeenCalledExactlyOnceWith("Could not load");
+    expect(live.getTexts().assertive).toBe("");
+    release();
+    await vi.advanceTimersByTimeAsync(THROTTLE_MS * 3);
+    expect(live.getTexts().assertive).toBe("");
+    expect(urgent).toHaveBeenCalledTimes(1);
+  });
+
+  it("says messages straight away again after release, and a second release does nothing", async () => {
+    const live = createLiveAnnouncer();
+    const release = live.hold(() => {});
+    release();
+    release();
+
+    live.announce("Zoomed in");
+    live.announce("Failed", { priority: "assertive" });
+
+    expect(live.getTexts()).toEqual({
+      polite: "Zoomed in",
+      assertive: "Failed",
+    });
+  });
+});
+
 describe("announceThrough", () => {
   const { messages: catalogue } = createFakeServices();
   const said: [string, unknown][] = [];

@@ -920,6 +920,134 @@ describe("an input method that is composing", () => {
 });
 
 describe("what the dialog announces", () => {
+  it("holds the map's announcer from the opening to the close, and says an urgent message in its own assertive region", async () => {
+    const palette = await made(ALPHABET);
+    const release = vi.fn<() => void>();
+    let urgent: (message: string) => void = () => {};
+    palette.element.holdAnnouncer = vi.fn((sink) => {
+      urgent = sink;
+      return release;
+    });
+
+    await openFrom(palette);
+    expect(palette.element.holdAnnouncer).toHaveBeenCalledTimes(1);
+    expect(release).not.toHaveBeenCalled();
+
+    urgent("Could not load");
+    await settle(palette.element);
+    expect(screen.getByTestId("live-region-assertive").textContent).toBe(
+      "Could not load",
+    );
+
+    palette.element.close();
+    await vi.waitFor(() => expect(release).toHaveBeenCalledTimes(1));
+  });
+
+  it("takes no hold when the modal cannot be shown", async () => {
+    const palette = await made(ALPHABET);
+    const hold = vi.fn(() => () => {});
+    palette.element.holdAnnouncer = hold;
+    vi.spyOn(HTMLDialogElement.prototype, "showModal").mockImplementation(
+      () => {
+        throw new DOMException("not connected", "InvalidStateError");
+      },
+    );
+
+    expect(() => palette.element.open()).toThrow();
+
+    expect(hold).not.toHaveBeenCalled();
+  });
+
+  it("finishes forgetting the opening, and takes a fresh hold next time, when a release throws", async () => {
+    const palette = await made(ALPHABET);
+    let held = 0;
+    palette.element.holdAnnouncer = () => {
+      held += 1;
+      const first = held === 1;
+      return () => {
+        if (first) {
+          throw new Error("subscriber failed");
+        }
+      };
+    };
+    await openFrom(palette);
+    await type(palette.element, "b");
+
+    expect(() => palette.element.close()).toThrow("subscriber failed");
+    await vi.waitFor(() => expect(dialog().hasAttribute("open")).toBe(false));
+    await settle(palette.element);
+
+    await openFrom(palette);
+    expect(held).toBe(2);
+    expect(input().value).toBe("");
+  });
+
+  it("lets the announcer go as soon as close() is called, so an urgent message goes to the map, not the hidden dialog", async () => {
+    const palette = await made(ALPHABET);
+    const release = vi.fn<() => void>();
+    palette.element.holdAnnouncer = () => release;
+    await openFrom(palette);
+    // A browser fires `close` a task later: here it does not fire at all.
+    vi.spyOn(HTMLDialogElement.prototype, "close").mockImplementation(function (
+      this: HTMLDialogElement,
+    ) {
+      this.removeAttribute("open");
+    });
+
+    palette.element.close();
+
+    expect(release).toHaveBeenCalledTimes(1);
+  });
+
+  it("releases and takes the hold again when a command fails and the dialog reopens", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const palette = await made([
+      command("a", "Alpha", {
+        run: () => Promise.reject(new Error("boom")),
+      }),
+    ]);
+    const events: string[] = [];
+    palette.element.holdAnnouncer = () => {
+      events.push("hold");
+      return () => events.push("release");
+    };
+    await openFrom(palette);
+
+    await press(palette.element, "Enter");
+    await vi.waitFor(() => expect(dialog().hasAttribute("open")).toBe(true));
+
+    expect(events).toEqual(["hold", "release", "hold"]);
+  });
+
+  it("starts afresh when it opens straight after a close whose event has not come yet", async () => {
+    const palette = await made(ALPHABET);
+    const events: string[] = [];
+    palette.element.holdAnnouncer = () => {
+      events.push("hold");
+      return () => events.push("release");
+    };
+    await openFrom(palette);
+
+    palette.element.close();
+    palette.element.open();
+    await settle(palette.element);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(events).toEqual(["hold", "release", "hold"]);
+    expect(dialog().hasAttribute("open")).toBe(true);
+  });
+
+  it("lets the announcer go when the element leaves the page while open", async () => {
+    const palette = await made(ALPHABET);
+    const release = vi.fn<() => void>();
+    palette.element.holdAnnouncer = () => release;
+    await openFrom(palette);
+
+    palette.element.remove();
+
+    expect(release).toHaveBeenCalledTimes(1);
+  });
+
   it("says nothing for an opening, however long it waits, as nothing is typed", async () => {
     vi.useFakeTimers();
     const palette = await made(ALPHABET);

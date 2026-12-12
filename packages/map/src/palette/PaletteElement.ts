@@ -145,6 +145,15 @@ export class PaletteElement extends PrivateElement {
    */
   searchFor: ((text: string) => void) | undefined = undefined;
 
+  /**
+   * Holds the map's own announcer while the dialog is open, because the page
+   * behind a modal is inert: a polite message waits for the close, and the
+   * function it is given says an urgent one in the dialog's own assertive
+   * region. Returns how to release the hold.
+   */
+  holdAnnouncer: (urgent: (message: string) => void) => () => void =
+    () => () => {};
+
   readonly #id = `${this.localName}-${++palettes}`;
   #shown = false;
   #query = "";
@@ -157,6 +166,7 @@ export class PaletteElement extends PrivateElement {
    */
   #announcer = createLiveAnnouncer();
   #regions: LiveRegions | undefined = undefined;
+  #releaseAnnouncer: (() => void) | undefined = undefined;
   #opener: HTMLElement | undefined = undefined;
   /** Whether the dialog is yet to give focus back, which it does once for each opening. */
   #focusDue = false;
@@ -189,6 +199,7 @@ export class PaletteElement extends PrivateElement {
       this.#onFullscreen,
     );
     this.#stopAnnouncing();
+    this.#releaseHeldAnnouncer();
     this.#listWatch.stop();
     this.#regions?.destroy();
     this.#regions = undefined;
@@ -230,7 +241,13 @@ export class PaletteElement extends PrivateElement {
     // change made in between. Where the event came at once and a failed command
     // opened the dialog again, that opening has the focus.
     if (this.#openings === opening) {
-      this.#restoreFocus();
+      // The announcer is released now too: an urgent message sent before the
+      // `close` event would go into a dialog that is already hidden.
+      try {
+        this.#releaseHeldAnnouncer();
+      } finally {
+        this.#restoreFocus();
+      }
     }
   }
 
@@ -422,6 +439,10 @@ export class PaletteElement extends PrivateElement {
     this.#shown = true;
     this.#openings += 1;
     this.#dialog?.showModal();
+    // After the modal is up: a `showModal` that throws gets no `close` event to release a hold.
+    this.#releaseAnnouncer ??= this.holdAnnouncer((text) =>
+      this.#announcer.announce(text, { priority: "assertive" }),
+    );
     this.#field?.focus();
     this.requestUpdate();
   }
@@ -539,15 +560,26 @@ export class PaletteElement extends PrivateElement {
     }
   }
 
+  /** Lets the map's announcer speak again, with what it held while the dialog was open. */
+  #releaseHeldAnnouncer(): void {
+    const release = this.#releaseAnnouncer;
+    this.#releaseAnnouncer = undefined;
+    release?.();
+  }
+
   /** Forgets what the last opening held, so the next starts empty. */
   #forgetOpening(): void {
     this.#stopAnnouncing();
-    this.#shown = false;
-    this.#query = "";
-    this.#activeId = undefined;
-    this.#scrolledId = undefined;
-    this.#failed = false;
-    this.#resetAnnouncing();
+    try {
+      this.#releaseHeldAnnouncer();
+    } finally {
+      this.#shown = false;
+      this.#query = "";
+      this.#activeId = undefined;
+      this.#scrolledId = undefined;
+      this.#failed = false;
+      this.#resetAnnouncing();
+    }
   }
 
   /**
