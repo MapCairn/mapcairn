@@ -3,20 +3,13 @@
 import type { MessageKey } from "../ports/messages";
 
 /**
- * The keys of text only the reference host shows: those under the prefixes
- * `layer.` (the data layers' wording) and `privacy.` (the privacy page). They
- * are in `MessageKey` so one catalogue holds everything, and a language
- * pack leaves them out: the host translates them beside the pack. The prefixes
- * are listed once more, as data, in `lint/hostKeys.ts`, which a test keeps in
- * step with this type.
+ * The keys the SDK's own interface looks up: every `MessageKey`. A host's own
+ * text (a site's data layers, its privacy page) is not in the union; it keeps
+ * its own catalogue and reaches the SDK as a `HostText` or as plain text.
+ * `lint/messageKeyUse.test.ts` keeps `MessageKey` to the keys an SDK package
+ * looks up.
  */
-export type HostMessageKey = Extract<
-  MessageKey,
-  `layer.${string}` | `privacy.${string}`
->;
-
-/** The keys the SDK's own interface uses: every `MessageKey` that is not a `HostMessageKey`. */
-export type SdkMessageKey = Exclude<MessageKey, HostMessageKey>;
+export type SdkMessageKey = MessageKey;
 
 /**
  * One language a host or a community package supplies: data only, with no code,

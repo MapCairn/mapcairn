@@ -11,10 +11,9 @@
 // (run through tsx); [export] names the export that holds the messages, and
 // defaults to the module's only export, else its default export. An export
 // that is a language pack (`{ tag, label, messages }`, the shape of
-// `LanguagePack`) stands for its `messages`, and is compared
-// with the English the SDK's keys have, without the host-only keys. The
-// English to compare with is otherwise EN_GB_CATALOGUE, or a host's own
-// English read the same way from --english and --english-export. --plural and --not-plural, each
+// `LanguagePack`) stands for its `messages`. The English to compare with is
+// EN_GB_CATALOGUE, the SDK's own, or a host's own English read the same way
+// from --english and --english-export. --plural and --not-plural, each
 // repeatable, pass keys to checkMessageCatalogue's `pluralKeys` and
 // `notPlural`. A relative path is read from the folder npm was run in.
 //
@@ -33,7 +32,6 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { checkMessageCatalogue, EN_GB_CATALOGUE } from "@mapcairn/core";
-import { isHostMessageKey } from "../../core/src/lint/hostKeys.ts";
 
 const USAGE =
   "Usage: pnpm run catalogue:check <language> <file> [export] [--english <file>] [--english-export <export>] [--plural <key>]... [--not-plural <key>]...";
@@ -122,10 +120,9 @@ function isLanguagePack(value) {
  * The messages in `source`: its JSON, or the export named `wanted`, else
  * its only or default export, refused unless it is a plain object (its
  * prototype `Object.prototype` or `null`) whose values are all text. A
- * language pack's export is read as its `messages`, and said to be a pack.
+ * language pack's export is read as its `messages`.
  */
 async function readCatalogue(source, wanted) {
-  let isPack = false;
   const path = resolve(process.env.INIT_CWD ?? process.cwd(), source);
   let messages;
   if (isJson(path)) {
@@ -141,7 +138,6 @@ async function readCatalogue(source, wanted) {
     }
     messages = module[name];
     if (isLanguagePack(messages)) {
-      isPack = true;
       messages = messages.messages;
     }
   }
@@ -160,24 +156,14 @@ async function readCatalogue(source, wanted) {
       fail(`${source} has a value for "${key}" that is not text.`);
     }
   }
-  return { messages, isPack };
+  return messages;
 }
 
-const { messages: catalogue, isPack } = await readCatalogue(file, exportName);
-/** The English the SDK ships, for a file with no English of its own beside it. */
-function shippedEnglish(forPack) {
-  if (!forPack) {
-    return EN_GB_CATALOGUE;
-  }
-  return Object.fromEntries(
-    Object.entries(EN_GB_CATALOGUE).filter(([key]) => !isHostMessageKey(key)),
-  );
-}
-
+const catalogue = await readCatalogue(file, exportName);
 const english =
   values.english === undefined
-    ? shippedEnglish(isPack)
-    : (await readCatalogue(values.english, values["english-export"])).messages;
+    ? EN_GB_CATALOGUE
+    : await readCatalogue(values.english, values["english-export"]);
 const problems = checkMessageCatalogue(language, catalogue, english, {
   pluralKeys: values.plural,
   notPlural: values["not-plural"],

@@ -9,6 +9,7 @@ import {
 } from "@mapcairn/core";
 import { describe, expect, it, vi } from "vitest";
 import { PRODUCT_PATH, SOURCE_REPOSITORY_URL } from "../constants/siteConfig";
+import { HOST_MESSAGES } from "../i18n/hostMessages";
 import { PSEUDO_CATALOGUE, PSEUDO_TAG } from "../testing/pseudoLocale";
 import { PRIVACY_HREF } from "./mapElementContent";
 import { siteCommands } from "./siteCommands";
@@ -46,17 +47,28 @@ describe("the reference site's commands", () => {
     expect(links.openTab.mock.calls).toEqual([[SOURCE_REPOSITORY_URL]]);
   });
 
-  it("have very short titles, and the source command says it opens GitHub, in English and in the pseudo-locale", () => {
+  it("have very short titles, and the source command says it opens GitHub, in English, and read from the host's own translations when it has them", () => {
     const { list } = commands();
     const english = createMessageCatalogue(
       "en-GB",
       EN_GB_CATALOGUE,
       EN_GB_CATALOGUE,
     );
+    const hostKeys = [
+      "host.about.heading",
+      "host.credits.about",
+      "palette.site.source",
+      "palette.site.sourceDetail",
+    ] as const;
     const pseudo = createMessageCatalogue(
       PSEUDO_TAG,
       PSEUDO_CATALOGUE,
       EN_GB_CATALOGUE,
+      {
+        definitionTexts: Object.fromEntries(
+          hostKeys.map((key) => [key, `\u2039${HOST_MESSAGES[key]}\u203a`]),
+        ),
+      },
     );
     const titles = (messages: typeof english) =>
       list.map((command) => resolveText(messages, command.title));

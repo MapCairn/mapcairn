@@ -58,7 +58,6 @@ export const ARABIC_SAMPLE: Readonly<Partial<CatalogueText>> = {
   "tools.search.places": "البحث عن أماكن",
   "tools.search.results": "نتائج البحث",
   "app.tryAgain": "حاول مرة أخرى",
-  "ui.skipToMap": "انتقل إلى الخريطة",
   "units.metre":
     "zero{{count} متر} one{{count} متر} two{{count} مترين} few{{count} أمتار} many{{count} مترًا} other{{count} متر}",
   "units.kilometre":

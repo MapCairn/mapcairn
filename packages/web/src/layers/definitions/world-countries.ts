@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { FeedLayerDefinition, ShapeStyle } from "@mapcairn/core";
+import { hostText } from "../../i18n/hostMessages";
 
 /**
  * Country outlines from Natural Earth, shaded by estimated population in
@@ -17,16 +18,16 @@ import type { FeedLayerDefinition, ShapeStyle } from "@mapcairn/core";
  */
 const worldCountries: FeedLayerDefinition<ShapeStyle> = {
   id: "world-countries",
-  name: "layer.world-countries.name",
-  description: "layer.world-countries.description",
-  group: "layer.group.boundaries",
+  name: hostText("layer.world-countries.name"),
+  description: hostText("layer.world-countries.description"),
+  group: hostText("layer.group.boundaries"),
   attribution: [
     {
       text: "Made with Natural Earth",
       url: "https://www.naturalearthdata.com/",
     },
   ],
-  disclaimer: "layer.world-countries.disclaimer",
+  disclaimer: hostText("layer.world-countries.disclaimer"),
   controls: [],
   source: {
     kind: "feed",
@@ -49,31 +50,31 @@ const worldCountries: FeedLayerDefinition<ShapeStyle> = {
       steps: [
         {
           min: 0,
-          label: "layer.world-countries.key.1",
+          label: hostText("layer.world-countries.key.1"),
           colour: "ordinal-1",
           width: 0.8,
         },
         {
           min: 1_000_000,
-          label: "layer.world-countries.key.2",
+          label: hostText("layer.world-countries.key.2"),
           colour: "ordinal-2",
           width: 1.2,
         },
         {
           min: 10_000_000,
-          label: "layer.world-countries.key.3",
+          label: hostText("layer.world-countries.key.3"),
           colour: "ordinal-3",
           width: 1.8,
         },
         {
           min: 50_000_000,
-          label: "layer.world-countries.key.4",
+          label: hostText("layer.world-countries.key.4"),
           colour: "ordinal-4",
           width: 2.6,
         },
         {
           min: 200_000_000,
-          label: "layer.world-countries.key.5",
+          label: hostText("layer.world-countries.key.5"),
           colour: "ordinal-5",
           width: 3.6,
         },
@@ -99,19 +100,19 @@ const worldCountries: FeedLayerDefinition<ShapeStyle> = {
     sorts: [
       {
         id: "name",
-        label: "layer.world-countries.sort.name",
+        label: hostText("layer.world-countries.sort.name"),
         field: "title",
         direction: "asc",
       },
       {
         id: "population",
-        label: "layer.world-countries.sort.population",
+        label: hostText("layer.world-countries.sort.population"),
         field: "population",
         direction: "desc",
       },
     ],
   },
-  emptyText: "layer.world-countries.emptyText",
+  emptyText: hostText("layer.world-countries.emptyText"),
   saveFeatures: true,
 };
 

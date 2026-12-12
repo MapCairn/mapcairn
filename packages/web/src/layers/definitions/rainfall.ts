@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { TileLayerDefinition } from "@mapcairn/core";
+import { hostText } from "../../i18n/hostMessages";
 import { RAINFALL_KEY } from "./imerg/rainfallKey";
 
 /**
@@ -18,9 +19,9 @@ import { RAINFALL_KEY } from "./imerg/rainfallKey";
  */
 const rainfall: TileLayerDefinition = {
   id: "rainfall",
-  name: "layer.rainfall.name",
-  description: "layer.rainfall.description",
-  group: "layer.group.floodsStormsAndDroughts",
+  name: hostText("layer.rainfall.name"),
+  description: hostText("layer.rainfall.description"),
+  group: hostText("layer.group.floodsStormsAndDroughts"),
   attribution: [
     {
       text: "We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS).",
@@ -32,13 +33,13 @@ const rainfall: TileLayerDefinition = {
     },
   ],
   legend: RAINFALL_KEY,
-  disclaimer: "layer.rainfall.disclaimer",
+  disclaimer: hostText("layer.rainfall.disclaimer"),
   controls: [
     {
       kind: "date",
       id: "date",
-      label: "layer.control.date",
-      description: "layer.rainfall.control.date.description",
+      label: hostText("layer.control.date"),
+      description: hostText("layer.rainfall.control.date.description"),
       min: "2000-06-01",
       max: { daysAgo: 3 },
       default: { daysAgo: 3 },
@@ -46,7 +47,7 @@ const rainfall: TileLayerDefinition = {
     {
       kind: "opacity",
       id: "opacity",
-      label: "layer.control.opacity",
+      label: hostText("layer.control.opacity"),
       default: 0.8,
     },
   ],

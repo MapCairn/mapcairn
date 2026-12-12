@@ -3,6 +3,7 @@
 
 import { EN_GB_CATALOGUE } from "@mapcairn/core";
 import { expect, type Locator, type Page } from "@playwright/test";
+import { hostMessage } from "../../src/i18n/hostMessages";
 import {
   type CatalogueText,
   namePattern,
@@ -155,7 +156,9 @@ export class MapPage {
     this.page = page;
     this.messages = messages;
     this.heading = page.getByRole("heading", { level: 1 });
-    this.skipLink = page.getByRole("link", { name: m["ui.skipToMap"] });
+    this.skipLink = page.getByRole("link", {
+      name: hostMessage("ui.skipToMap"),
+    });
     this.region = page.getByRole("region", {
       name: m["host.map.label"],
       exact: true,

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { TileLayerDefinition } from "@mapcairn/core";
+import { hostText } from "../../i18n/hostMessages";
 
 /**
  * NASA's Black Marble: a cloud-free picture of the Earth's lights at night
@@ -14,7 +15,7 @@ const earthAtNight: TileLayerDefinition = {
     key: "layer.earth-at-night.description",
     text: "The lights of cities, roads and ships seen from space, as a cloud-free picture from 2016. Detail stops at about 500 m.",
   },
-  group: "layer.group.imagery",
+  group: hostText("layer.group.imagery"),
   attribution: [
     {
       text: "We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS).",
@@ -29,7 +30,7 @@ const earthAtNight: TileLayerDefinition = {
     {
       kind: "opacity",
       id: "opacity",
-      label: "layer.control.opacity",
+      label: hostText("layer.control.opacity"),
       default: 0.9,
     },
   ],

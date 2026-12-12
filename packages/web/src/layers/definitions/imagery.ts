@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { TileLayerDefinition } from "@mapcairn/core";
+import { hostText } from "../../i18n/hostMessages";
 
 /**
  * NASA GIBS daily true-colour imagery from VIIRS on NOAA-21, as WMTS tiles.
@@ -10,9 +11,9 @@ import type { TileLayerDefinition } from "@mapcairn/core";
  */
 const imagery: TileLayerDefinition = {
   id: "imagery",
-  name: "layer.imagery.name",
-  description: "layer.imagery.description",
-  group: "layer.group.imagery",
+  name: hostText("layer.imagery.name"),
+  description: hostText("layer.imagery.description"),
+  group: hostText("layer.group.imagery"),
   attribution: [
     {
       text: "We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS).",
@@ -23,7 +24,7 @@ const imagery: TileLayerDefinition = {
     {
       kind: "date",
       id: "date",
-      label: "layer.control.date",
+      label: hostText("layer.control.date"),
       min: "2024-02-29",
       max: { daysAgo: 1 },
       default: { daysAgo: 1 },
@@ -31,7 +32,7 @@ const imagery: TileLayerDefinition = {
     {
       kind: "opacity",
       id: "opacity",
-      label: "layer.control.opacity",
+      label: hostText("layer.control.opacity"),
       default: 0.85,
     },
   ],

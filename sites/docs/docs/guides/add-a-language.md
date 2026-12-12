@@ -14,7 +14,7 @@ English (British) is the only language the SDK and the reference site support, a
 - A tag and a name: the BCP 47 tag (`fr`) and the language's name in that language (`Français`), which the Language field shows.
 - The text for every key the interface uses, with every `{placeholder}` the English text has, spelled the same, and the plural forms the language needs.
 - The reading direction, when the tag does not imply it.
-- Text for the host's own keys (`layer.` and `privacy.`) and for its definitions, if the host has them. A pack holds the SDK's text only.
+- Text for the host's own words (a site's layer names, its privacy page), if the host has them. A pack holds the SDK's text only: `MessageKey` has no key that no SDK package looks up.
 - A font for a script IBM Plex Sans does not cover, and a person who speaks the language to review the words. The SDK has no machine translation.
 
 ## A checked starting template
@@ -25,20 +25,10 @@ English (British) is the only language the SDK and the reference site support, a
 import {
   EN_GB_CATALOGUE,
   type LanguagePack,
-  type MessageKey,
   type SdkMessageKey,
 } from "@mapcairn/sdk";
 
-/** Whether a key belongs to the reference host, not to the SDK's interface. */
-function isHostKey(key: string): boolean {
-  return key.startsWith("layer.") || key.startsWith("privacy.");
-}
-
-const messages = Object.fromEntries(
-  (Object.keys(EN_GB_CATALOGUE) as MessageKey[])
-    .filter((key) => !isHostKey(key))
-    .map((key) => [key, EN_GB_CATALOGUE[key]]),
-) as Record<SdkMessageKey, string>;
+const messages: Record<SdkMessageKey, string> = { ...EN_GB_CATALOGUE };
 
 export const FRENCH: LanguagePack = {
   tag: "fr",
@@ -64,15 +54,9 @@ A page with no build step can load the pack as a module. A host that builds its 
 ```ts check
 import { checkMessageCatalogue, EN_GB_CATALOGUE } from "@mapcairn/sdk";
 
-const english = Object.fromEntries(
-  Object.entries(EN_GB_CATALOGUE).filter(
-    ([key]) => !key.startsWith("layer.") && !key.startsWith("privacy."),
-  ),
-);
-
 /** The keys of a pack that are not written yet, or still read as English. */
 export function unfinished(messages: Record<string, string>): string[] {
-  return checkMessageCatalogue("fr", messages, english)
+  return checkMessageCatalogue("fr", messages, EN_GB_CATALOGUE)
     .filter(
       ({ problem }) => problem === "missing" || problem === "copiedEnglish",
     )

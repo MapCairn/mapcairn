@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { FeedLayerDefinition } from "@mapcairn/core";
+import { hostText } from "../../../i18n/hostMessages";
 
 /** The parts every GDACS alert layer adds for itself. */
 type OwnParts = "id" | "name" | "description" | "group" | "emptyText";
@@ -20,7 +21,7 @@ export const GDACS_ALERTS: Omit<FeedLayerDefinition, OwnParts> = {
       url: "https://www.gdacs.org/",
     },
   ],
-  disclaimer: "layer.gdacs.disclaimer",
+  disclaimer: hostText("layer.gdacs.disclaimer"),
   controls: [],
   source: {
     kind: "feed",
@@ -48,24 +49,24 @@ export const GDACS_ALERTS: Omit<FeedLayerDefinition, OwnParts> = {
       categories: [
         {
           value: "Green",
-          label: "layer.gdacs.key.1",
+          label: hostText("layer.gdacs.key.1"),
           colour: "bluish-green",
           shape: "circle",
         },
         {
           value: "Orange",
-          label: "layer.gdacs.key.2",
+          label: hostText("layer.gdacs.key.2"),
           colour: "orange",
           shape: "square",
         },
         {
           value: "Red",
-          label: "layer.gdacs.key.3",
+          label: hostText("layer.gdacs.key.3"),
           colour: "vermillion",
           shape: "triangle",
         },
       ],
-      other: { label: "layer.gdacs.key.4", colour: "sky-blue" },
+      other: { label: hostText("layer.gdacs.key.4"), colour: "sky-blue" },
     },
   },
   card: {
@@ -76,7 +77,7 @@ export const GDACS_ALERTS: Omit<FeedLayerDefinition, OwnParts> = {
       { key: "gdacs.card.from", text: "From {from|date}" },
       { key: "gdacs.card.lastUpdated", text: "Last updated {to|date}" },
     ],
-    link: { field: "report", label: "layer.gdacs.card.link" },
+    link: { field: "report", label: hostText("layer.gdacs.card.link") },
   },
   list: {
     secondary: {
@@ -86,13 +87,13 @@ export const GDACS_ALERTS: Omit<FeedLayerDefinition, OwnParts> = {
     sorts: [
       {
         id: "newest",
-        label: "layer.gdacs.sort.newest",
+        label: hostText("layer.gdacs.sort.newest"),
         field: "from",
         direction: "desc",
       },
       {
         id: "alert",
-        label: "layer.gdacs.sort.alert",
+        label: hostText("layer.gdacs.sort.alert"),
         field: "score",
         direction: "desc",
       },
@@ -103,7 +104,7 @@ export const GDACS_ALERTS: Omit<FeedLayerDefinition, OwnParts> = {
     origins: ["https://www.gdacs.org"],
     decoder: "geojson",
     colour: "blue",
-    label: "layer.gdacs.detail.label",
-    dataCost: "layer.gdacs.detail.dataCost",
+    label: hostText("layer.gdacs.detail.label"),
+    dataCost: hostText("layer.gdacs.detail.dataCost"),
   },
 };

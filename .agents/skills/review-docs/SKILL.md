@@ -38,7 +38,7 @@ Treat these words as claims to count, not as style: "all", "every", "none", "onl
 
 ## 4. Check documents against each other and against the plans
 
-- `PRIVACY.md` mirrors the privacy page (`packages/web/src/app/PrivacyPage.tsx`, with its text in the `privacy.*` catalogue entries). `PrivacyPolicyFile.test.tsx` compares the two, so run it and then read what a test cannot judge: that each provider, kind of data and retention the code now sends or stores is named in both. Report a difference as a pair of lines.
+- `PRIVACY.md` mirrors the privacy page (`packages/web/src/app/PrivacyPage.tsx`, with its text in the `privacy.*` entries of `HOST_MESSAGES` in `packages/web/src/i18n/hostMessages.ts`). `PrivacyPolicyFile.test.tsx` compares the two, so run it and then read what a test cannot judge: that each provider, kind of data and retention the code now sends or stores is named in both. Report a difference as a pair of lines.
 - A feature described in the present tense must exist in the code. Read `docs/plans/` for the feature's status: a planned feature written as built is a finding, and a plan whose work has shipped and still says "planned" is one too.
 - A list in two places (the skills and agents in `AGENTS.md`, `CLAUDE.md` and `docs/guides/working-with-agents.md`; the packages in `README.md` and the package READMEs; the layers in `ATTRIBUTIONS.md`) lists the same members.
 - `ROADMAP.md` names milestones that exist (`pnpm run roadmap:check`, part of the lint; read its result as above). A number or name repeated in `README.md`, `ARCHITECTURE.md` or a guide agrees with the owner of that fact.

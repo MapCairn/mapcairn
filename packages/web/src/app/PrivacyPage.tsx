@@ -1,19 +1,16 @@
 /** @jsxImportSource hono/jsx */
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import {
-  type MessageCatalogue,
-  type MessageKey,
-  THEME_STORAGE_KEY,
-} from "@mapcairn/core";
+import { type MessageCatalogue, THEME_STORAGE_KEY } from "@mapcairn/core";
 import type { Child } from "hono/jsx";
 import {
   PLAYGROUND_PATH,
   PRODUCT_PATH,
   SITE_URL,
 } from "../constants/siteConfig";
+import { type HostMessageKey, hostMessage } from "../i18n/hostMessages";
 import { MessageParts } from "../i18n/MessageParts";
-import { composeTitle, PRIVACY_TITLE } from "../i18n/pageTitle";
+import { englishTitle, PRIVACY_TITLE } from "../i18n/pageTitle";
 import { visuallyHidden } from "../parts/VisuallyHidden/VisuallyHidden.css";
 import { DOCUMENT_SCROLL } from "./documentScroll";
 import * as styles from "./PrivacyPage.css";
@@ -56,21 +53,19 @@ function code(text: string): Child {
 
 /** One section of the policy: a heading and a paragraph, both from the catalogue. */
 function PolicySection({
-  messages,
   heading,
   body,
   parts = {},
 }: {
-  readonly messages: MessageCatalogue;
-  readonly heading: MessageKey;
-  readonly body: MessageKey;
+  readonly heading: HostMessageKey;
+  readonly body: HostMessageKey;
   readonly parts?: Readonly<Record<string, Child>>;
 }) {
   return (
     <>
-      <h2 class={styles.sectionTitle}>{messages.t(heading, {})}</h2>
+      <h2 class={styles.sectionTitle}>{hostMessage(heading)}</h2>
       <p class={styles.body}>
-        <MessageParts messages={messages} messageKey={body} parts={parts} />
+        <MessageParts messageKey={body} parts={parts} />
       </p>
     </>
   );
@@ -82,21 +77,19 @@ function PolicyContent({ messages }: { readonly messages: MessageCatalogue }) {
   const newTab = t("layers.card.opensInNewTab", {});
   return (
     <>
-      <h1 class={styles.heading}>{t("privacy.title", {})}</h1>
+      <h1 class={styles.heading}>{hostMessage("privacy.title")}</h1>
       <p class={styles.updated}>
-        {t("privacy.updated", { date: LAST_UPDATED })}
+        {hostMessage("privacy.updated", { date: LAST_UPDATED })}
       </p>
 
-      <p class={styles.body}>{t("privacy.intro", {})}</p>
+      <p class={styles.body}>{hostMessage("privacy.intro")}</p>
 
       <PolicySection
-        messages={messages}
         heading="privacy.cookies.heading"
         body="privacy.cookies.body"
       />
 
       <PolicySection
-        messages={messages}
         heading="privacy.storage.heading"
         body="privacy.storage.body"
         parts={{
@@ -109,7 +102,6 @@ function PolicyContent({ messages }: { readonly messages: MessageCatalogue }) {
       />
 
       <PolicySection
-        messages={messages}
         heading="privacy.analytics.heading"
         body="privacy.analytics.body"
         parts={{
@@ -119,14 +111,12 @@ function PolicyContent({ messages }: { readonly messages: MessageCatalogue }) {
       />
 
       <PolicySection
-        messages={messages}
         heading="privacy.errors.heading"
         body="privacy.errors.body"
         parts={{ exampleUrl: code(`${SITE_URL}/`) }}
       />
 
       <PolicySection
-        messages={messages}
         heading="privacy.hosting.heading"
         body="privacy.hosting.body"
         parts={{
@@ -137,7 +127,7 @@ function PolicyContent({ messages }: { readonly messages: MessageCatalogue }) {
               target="_blank"
               rel="noreferrer"
             >
-              {t("privacy.hosting.link", {})}
+              {hostMessage("privacy.hosting.link")}
               <span class={visuallyHidden}> {newTab}</span>
             </a>
           ),
@@ -145,37 +135,28 @@ function PolicyContent({ messages }: { readonly messages: MessageCatalogue }) {
       />
 
       <PolicySection
-        messages={messages}
         heading="privacy.tiles.heading"
         body="privacy.tiles.body"
       />
 
       <PolicySection
-        messages={messages}
         heading="privacy.layers.heading"
         body="privacy.layers.body"
       />
 
-      <PolicySection
-        messages={messages}
-        heading="privacy.pins.heading"
-        body="privacy.pins.body"
-      />
+      <PolicySection heading="privacy.pins.heading" body="privacy.pins.body" />
 
       <PolicySection
-        messages={messages}
         heading="privacy.routes.heading"
         body="privacy.routes.body"
       />
 
       <PolicySection
-        messages={messages}
         heading="privacy.location.heading"
         body="privacy.location.body"
       />
 
       <PolicySection
-        messages={messages}
         heading="privacy.contact.heading"
         body="privacy.contact.body"
         parts={{
@@ -186,18 +167,18 @@ function PolicyContent({ messages }: { readonly messages: MessageCatalogue }) {
           ),
           issues: (
             <a class={styles.inlineLink} href={ISSUES_URL}>
-              {t("privacy.contact.issuesLink", {})}
+              {hostMessage("privacy.contact.issuesLink")}
             </a>
           ),
         }}
       />
 
       <a class={styles.link} href={PRODUCT_PATH}>
-        {t("privacy.backToProduct", {})}
+        {hostMessage("privacy.backToProduct")}
       </a>
 
       <a class={styles.link} href={PLAYGROUND_PATH}>
-        {t("privacy.back", {})}
+        {hostMessage("privacy.back")}
       </a>
     </>
   );
@@ -218,7 +199,7 @@ export interface PrivacyPageProps {
 /**
  * The site's privacy policy, rendered on the server in every language the host
  * offers: the default one as the page, the others in templates beside it.
- * @remarks Every word comes from the message catalogue (`privacy.*` keys), in
+ * @remarks Every word comes from the host's own messages (`privacy.*` keys), in
  *   English, which the site offers alone. A placeholder in a paragraph stands for a link or a
  *   `<code>` span the page supplies, so the markup stays here and a translator
  *   moves it with the sentence. Reads `THEME_STORAGE_KEY` from
@@ -237,10 +218,7 @@ export function PrivacyPage({ messages, alternatives = [] }: PrivacyPageProps) {
           <template
             key={alternative.language}
             data-language={alternative.language}
-            data-title={composeTitle(
-              alternative.t(PRIVACY_TITLE.titleKey, {}),
-              PRIVACY_TITLE.brand,
-            )}
+            data-title={englishTitle(PRIVACY_TITLE)}
           >
             <PolicyContent messages={alternative} />
           </template>

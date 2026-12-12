@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { TileLayerDefinition } from "@mapcairn/core";
+import { hostText } from "../../i18n/hostMessages";
 import { RAINFALL_KEY } from "./imerg/rainfallKey";
 
 /**
@@ -25,9 +26,9 @@ import { RAINFALL_KEY } from "./imerg/rainfallKey";
  */
 const rainfallHalfHourly: TileLayerDefinition = {
   id: "rainfall-half-hourly",
-  name: "layer.rainfall-half-hourly.name",
-  description: "layer.rainfall-half-hourly.description",
-  group: "layer.group.floodsStormsAndDroughts",
+  name: hostText("layer.rainfall-half-hourly.name"),
+  description: hostText("layer.rainfall-half-hourly.description"),
+  group: hostText("layer.group.floodsStormsAndDroughts"),
   attribution: [
     {
       text: "We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS).",
@@ -39,13 +40,15 @@ const rainfallHalfHourly: TileLayerDefinition = {
     },
   ],
   legend: RAINFALL_KEY,
-  disclaimer: "layer.rainfall-half-hourly.disclaimer",
+  disclaimer: hostText("layer.rainfall-half-hourly.disclaimer"),
   controls: [
     {
       kind: "datetime",
       id: "time",
-      label: "layer.rainfall-half-hourly.control.time.label",
-      description: "layer.rainfall-half-hourly.control.time.description",
+      label: hostText("layer.rainfall-half-hourly.control.time.label"),
+      description: hostText(
+        "layer.rainfall-half-hourly.control.time.description",
+      ),
       stepMinutes: 30,
       min: "1998-01-01t0000",
       max: { minutesAgo: 420 },
@@ -54,7 +57,7 @@ const rainfallHalfHourly: TileLayerDefinition = {
     {
       kind: "opacity",
       id: "opacity",
-      label: "layer.control.opacity",
+      label: hostText("layer.control.opacity"),
       default: 0.8,
     },
   ],

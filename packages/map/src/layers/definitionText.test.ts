@@ -28,15 +28,15 @@ import { mapKeyBlocks } from "./mapKeyBlocks";
 
 const scripted = new FakeMessageCatalogue({
   overrides: {
-    "layer.earthquakes.name": "Aardbewings",
-    "layer.earthquakes.emptyText": "Geen aardbewings nie.",
-    "layer.gdacs.key.1": "Groen waarskuwing",
+    "basemap.bright.name": "Aardbewings",
+    "layers.theFeature": "Geen aardbewings nie.",
+    "layers.title": "Groen waarskuwing",
   },
 });
 
 /** A definition whose name and empty text are message keys. */
 function keyed<T extends LayerDefinition>(definition: T): T {
-  return { ...definition, name: "layer.earthquakes.name" };
+  return { ...definition, name: "basemap.bright.name" };
 }
 
 const say = (message: Message) => formatMessage(scripted, message);
@@ -56,7 +56,7 @@ describe("definition text in pure helpers", () => {
   it("says a keyed layer's empty text and a failure in the language", () => {
     const layer: FeedLayerDefinition = {
       ...keyed(SAMPLE_FEED_LAYER),
-      emptyText: "layer.earthquakes.emptyText",
+      emptyText: "layers.theFeature",
     };
     const empty = outcomeOfFailure(layer, new LayerError("empty"), 1);
     expect(say(empty?.spoken.message as Message)).toBe(
@@ -137,7 +137,7 @@ describe("definition text in pure helpers", () => {
         colour: {
           kind: "fixed",
           colour: "blue",
-          label: "layer.gdacs.key.1",
+          label: "layers.title",
         },
       },
     };
@@ -185,7 +185,7 @@ describe("definition text in pure helpers", () => {
           categories: [
             {
               value: "Green",
-              label: "layer.gdacs.key.1",
+              label: "layers.title",
               colour: "bluish-green",
             },
           ],

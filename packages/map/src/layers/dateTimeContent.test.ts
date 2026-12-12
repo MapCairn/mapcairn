@@ -58,13 +58,13 @@ describe("dateTimeContent", () => {
   it("resolves the group name and the help line through the catalogue", () => {
     const keyed: DateTimeControlDefinition = {
       ...control,
-      label: "layer.earthquakes.control.window.label",
-      description: "layer.earthquakes.control.small.description",
+      label: "layers.title",
+      description: "layers.intro",
     };
     const catalogue = new FakeMessageCatalogue({
       overrides: {
-        "layer.earthquakes.control.window.label": "Tydperk",
-        "layer.earthquakes.control.small.description": "Kleiner",
+        "layers.title": "Tydperk",
+        "layers.intro": "Kleiner",
       },
     });
 
