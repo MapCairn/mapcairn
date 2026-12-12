@@ -197,7 +197,7 @@ async function measureOnce(
     // Settings holds the segmented controls, the first part drawn by Lit.
     const openSettings = await timeFromClick(page, SETTINGS_BUTTON, {
       selector: `${SHEET} [role="radiogroup"] [aria-checked="true"]`,
-      count: 3,
+      count: 2,
     });
     return {
       [FIRST_PAINT]: loaded.paint,
