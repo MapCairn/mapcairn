@@ -36,6 +36,8 @@ const FENCE = /^\s*(```|~~~)/;
 const LINK_TARGET = /\]\(([^)\s]+)\)/g;
 const HAS_SCHEME = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
 const MARKDOWN_PAGE = /\.mdx?$/;
+/** The line that ends a blog post's excerpt: a marker for the blog, not text. */
+const TRUNCATE = /^\s*<!--\s*truncate\s*-->\s*$/;
 /** A line that holds nothing but HTML tags, such as the wrapper a page puts around its blocks. */
 const TAGS_ONLY = /^\s*(?:<\/?[A-Za-z][^>]*>\s*)+$/;
 /**
@@ -165,7 +167,10 @@ export function copyText(
     const line = inFence || FENCE.test(raw) ? raw : raw.replace(DECORATIVE, "");
     const emptied = line !== raw && line.trim() === "";
     const drop =
-      emptied || (!inFence && !FENCE.test(line) && TAGS_ONLY.test(line));
+      emptied ||
+      (!inFence &&
+        !FENCE.test(line) &&
+        (TAGS_ONLY.test(line) || TRUNCATE.test(line)));
     const blankAfterDrop: boolean = afterDropped && line.trim() === "";
     afterDropped = drop || blankAfterDrop;
     if (!drop && !blankAfterDrop) {
@@ -215,7 +220,7 @@ function byteLength(text: string): number {
  * The area a page belongs to: the package for an API reference page, the
  * name of a page generated from `ARCHITECTURE.md` or `DESIGN.md` (its overview
  * and each of its parts),
- * `changelog`, and `guides` for every other page.
+ * `changelog`, `blog` for a post, and `guides` for every other page.
  * @param id - The page's path under `docs/` without the extension.
  */
 export function areaOf(id: string): string {
@@ -226,6 +231,9 @@ export function areaOf(id: string): string {
   }
   if (first === "generated" && depth >= 2) {
     return second;
+  }
+  if (first === "blog") {
+    return "blog";
   }
   return first === "changelog" ? "changelog" : "guides";
 }
