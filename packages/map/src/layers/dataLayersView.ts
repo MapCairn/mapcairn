@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
+  type AttributionEntry,
   type ControlValues,
   type FieldValue,
   isFeedLayer,
   isQueryLayer,
-  type LayerAttribution,
   type LayerDefinition,
   type LayerFeature,
   type LayersUrlState,
@@ -252,8 +252,8 @@ export function creditsOf(
   enabled: readonly string[],
   definitions: ReadonlyMap<string, LayerDefinition>,
   year: string,
-): LayerAttribution[] {
-  const byText = new Map<string, LayerAttribution>();
+): AttributionEntry[] {
+  const byText = new Map<string, AttributionEntry>();
   for (const id of enabled) {
     for (const credit of definitions.get(id)?.attribution ?? []) {
       const text = credit.text.replaceAll("{year}", year);

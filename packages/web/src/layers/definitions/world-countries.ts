@@ -24,7 +24,7 @@ const worldCountries: FeedLayerDefinition<ShapeStyle> = {
   attribution: [
     {
       text: "Made with Natural Earth",
-      url: "https://www.naturalearthdata.com/",
+      href: "https://www.naturalearthdata.com/",
     },
   ],
   disclaimer: hostText("layer.world-countries.disclaimer"),

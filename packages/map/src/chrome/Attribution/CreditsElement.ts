@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { ViewState } from "@mapcairn/core";
+import type { AttributionEntry, ViewState } from "@mapcairn/core";
 import { html, nothing, type PropertyDeclarations } from "lit";
 import { repeat } from "lit/directives/repeat.js";
 import { isMapHost } from "../../host/pointerTargets";
@@ -10,11 +10,7 @@ import { defineUnderFreeName, PrivateElement } from "../../lit/PrivateElement";
 import { iconButtonTemplate } from "../../ui/IconButton/iconButtonTemplate";
 import { isHostLink, isWebAddress } from "../../ui/linkAddress";
 import * as styles from "./Attribution.css";
-import type {
-  AttributionAboutLink,
-  CreditEntry,
-  CreditsContent,
-} from "./creditsContent";
+import type { AttributionAboutLink, CreditsContent } from "./creditsContent";
 import {
   type CreditsInputs,
   type CreditsState,
@@ -37,7 +33,7 @@ type Placement = "above" | "beside";
 const NO_ZOOMS: CreditsInputs["onUserZoom"] = () => () => {};
 
 /** One credit: a link when it has a web address, and plain text when not. */
-function creditLine({ text, href }: CreditEntry): unknown {
+function creditLine({ text, href }: AttributionEntry): unknown {
   return html`<li>${
     href !== undefined && isWebAddress(href)
       ? html`<a href=${href} rel="noopener" class=${styles.link}>${text}</a>`

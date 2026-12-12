@@ -10,7 +10,7 @@
 
 export type {
   AreaGeometry,
-  BasemapAttributionEntry,
+  AttributionEntry,
   BasemapDefinition,
   BasemapSource,
   Bounds,
@@ -43,7 +43,6 @@ export type {
   IdentifyTarget,
   KeyedLayerText,
   LatLng,
-  LayerAttribution,
   LayerControlDefinition,
   LayerDefinition,
   LayerDefinitionBase,

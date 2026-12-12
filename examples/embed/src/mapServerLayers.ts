@@ -310,7 +310,7 @@ function common(layer: ServerLayer): LayerCandidate {
     name: layer.title,
     description: layer.description,
     group: LAYER_GROUP,
-    attribution: [url === undefined ? { text } : { text, url }],
+    attribution: [url === undefined ? { text } : { text, href: url }],
     controls: [],
   };
 }

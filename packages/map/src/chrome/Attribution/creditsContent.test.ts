@@ -45,7 +45,7 @@ describe("creditsContent", () => {
   it("lists the map's credits, the engine's included, then those of the layers", () => {
     const { entries } = content({
       layerCredits: [
-        { text: "Credit: Sample provider", url: "https://sample.test/" },
+        { text: "Credit: Sample provider", href: "https://sample.test/" },
         { text: "Plain layer credit" },
       ],
     });
@@ -65,7 +65,7 @@ describe("creditsContent", () => {
   it("lists a layer credit the map already gives only once, keeping the map's", () => {
     const { entries } = content({
       layerCredits: [
-        { text: "OpenStreetMap contributors", url: "https://osm.example/" },
+        { text: "OpenStreetMap contributors", href: "https://osm.example/" },
       ],
     });
 

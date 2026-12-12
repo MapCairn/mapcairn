@@ -16,7 +16,7 @@ export const CAIRNS_LAYER: FeedLayerDefinition<PointStyle> = {
   name: "Cairns",
   description: "Three made-up cairns, served from memory.",
   group: "Example",
-  attribution: [{ text: "Example data", url: "https://example.org/" }],
+  attribution: [{ text: "Example data", href: "https://example.org/" }],
   controls: [],
   source: {
     kind: "feed",

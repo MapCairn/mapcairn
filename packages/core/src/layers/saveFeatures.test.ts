@@ -107,7 +107,7 @@ describe("creditLines and savedFileName", () => {
     expect(
       creditLines(
         [
-          { text: "(c) {year} Provider", url: "https://p.test/terms" },
+          { text: "(c) {year} Provider", href: "https://p.test/terms" },
           { text: "Plain" },
         ],
         "2026",

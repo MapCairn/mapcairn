@@ -1,9 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type {
-  BasemapAttributionEntry,
-  BasemapDefinition,
-} from "../ports/basemap";
+import type { AttributionEntry, BasemapDefinition } from "../ports/basemap";
 import type { ResolvedTheme } from "../ports/settings";
 
 /**
@@ -34,12 +31,12 @@ export const DEFAULT_BASEMAP_BACKGROUND = "#f8f4f0";
  */
 export const DEFAULT_DARK_BASEMAP_BACKGROUND = "#45516e";
 
-const OPEN_STREET_MAP_CREDIT: BasemapAttributionEntry = {
+const OPEN_STREET_MAP_CREDIT: AttributionEntry = {
   text: "© OpenStreetMap contributors",
   href: "https://www.openstreetmap.org/copyright",
 };
 
-const OPEN_FREE_MAP_CREDITS: readonly BasemapAttributionEntry[] = [
+const OPEN_FREE_MAP_CREDITS: readonly AttributionEntry[] = [
   OPEN_STREET_MAP_CREDIT,
   { text: "OpenFreeMap", href: "https://openfreemap.org" },
   { text: "OpenMapTiles", href: "https://openmaptiles.org" },
@@ -58,7 +55,7 @@ const OPEN_FREE_MAP_STYLES = "https://tiles.openfreemap.org/styles";
 // longer text is shown in full, with the licence linked as CC BY 4.0 asks. The
 // image export wraps long credits onto more lines. VersaTiles asks for no credit
 // of its own; it is named as the provider.
-const VERSATILES_CREDITS: readonly BasemapAttributionEntry[] = [
+const VERSATILES_CREDITS: readonly AttributionEntry[] = [
   OPEN_STREET_MAP_CREDIT,
   { text: "VersaTiles", href: "https://versatiles.org" },
   {
@@ -330,7 +327,7 @@ export function creditsLine(
 }
 
 /** The credit for MapLibre GL JS, which draws every basemap. */
-export const MAPLIBRE_CREDIT: BasemapAttributionEntry = {
+export const MAPLIBRE_CREDIT: AttributionEntry = {
   text: "MapLibre",
   href: "https://maplibre.org",
 };
@@ -341,6 +338,6 @@ export const MAPLIBRE_CREDIT: BasemapAttributionEntry = {
  */
 export function buildAttribution(
   basemap: BasemapDefinition,
-): readonly BasemapAttributionEntry[] {
+): readonly AttributionEntry[] {
   return [...basemap.attribution, MAPLIBRE_CREDIT];
 }

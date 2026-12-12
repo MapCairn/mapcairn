@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { LayerAttribution } from "@mapcairn/core";
+import type { AttributionEntry } from "@mapcairn/core";
 import { memoLast } from "../lit/memoLast";
 import { catalogueView } from "./catalogueView";
 import type { DataLayers } from "./dataLayers";
@@ -43,7 +43,7 @@ export function createDataLayersReader(
   const choicesMemo = memoLast<DataLayers["choices"]>();
   const turnedOffMemo = memoLast<DataLayers["turnedOff"]>();
   const urlMemo = memoLast<DataLayers["urlValue"]>();
-  const creditsMemo = memoLast<readonly LayerAttribution[]>();
+  const creditsMemo = memoLast<readonly AttributionEntry[]>();
   const wholeMemo = memoLast<DataLayers>();
 
   return {

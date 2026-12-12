@@ -12,7 +12,7 @@ const MESSAGES = createMessageCatalogue(
 
 describe("the credits while a route is drawn", () => {
   it("are the layers' alone when the provider asks for none", () => {
-    const layers = [{ text: "Layer", url: "https://layer.example" }];
+    const layers = [{ text: "Layer", href: "https://layer.example" }];
     expect(routeCredits(undefined, MESSAGES, layers)).toEqual(layers);
   });
 
@@ -27,7 +27,7 @@ describe("the credits while a route is drawn", () => {
         [{ text: "Layer" }],
       ),
     ).toEqual([
-      { text: "Plain words", url: "http://plain.example" },
+      { text: "Plain words", href: "http://plain.example" },
       { text: "Maak die kaart reg" },
       { text: "Layer" },
     ]);
@@ -41,10 +41,10 @@ describe("the credits while a route is drawn", () => {
           { text: "Shared", url: "https://second.example" },
         ],
         MESSAGES,
-        [{ text: "Shared", url: "https://layer.example" }, { text: "Other" }],
+        [{ text: "Shared", href: "https://layer.example" }, { text: "Other" }],
       ),
     ).toEqual([
-      { text: "Shared", url: "https://first.example" },
+      { text: "Shared", href: "https://first.example" },
       { text: "Other" },
     ]);
   });

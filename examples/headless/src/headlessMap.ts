@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  type BasemapAttributionEntry,
+  type AttributionEntry,
   type BasemapDefinition,
   buildAttribution,
   getBasemap,
@@ -70,7 +70,7 @@ export interface Page {
   /** Marks the map region busy or not. */
   setBusy(busy: boolean): void;
   /** Shows the credits the basemap's provider requires. */
-  setCredits(entries: readonly BasemapAttributionEntry[]): void;
+  setCredits(entries: readonly AttributionEntry[]): void;
 }
 
 /** The part of a keyboard event that {@link HeadlessMap.handleKey} reads. */

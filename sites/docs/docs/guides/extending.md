@@ -112,7 +112,7 @@ The file is generated from the package's values (`pnpm run tokens:update`) and n
 - Its `name` is a `DefinitionText`: a `MessageKey` (`basemap.<id>.name`, with the English in `EN_GB_CATALOGUE`, so a language can translate it), a `HostText` (`{ key, text }`, translated from `MessageCatalogue.definitionTexts`) or a plain string, which is shown as written and is what a basemap of your own host can use.
 - A `raster` source is a tile URL template with 256 px tiles, and a `vector` source is a MapLibre style URL.
 - Set the zoom limits, the provider credits and `appearance`.
-- A credit in `attribution` is `{ text, href }`. A data layer's credit, in `LayerDefinition.attribution`, is `{ text, url }`: they are two separate interfaces (`BasemapAttributionEntry` and `LayerAttribution`), so write the link under the name the definition's own type uses.
+- A credit in a basemap's `attribution` and in a data layer's `LayerDefinition.attribution` has one shape, `AttributionEntry`: `{ text, href? }`. A routing provider's `credits` use `url` for the link (`RoutingCredit`).
 - Allow the provider's origins in your page's Content Security Policy: read the style and its tile sets to find every host they request (sprite, glyphs, terrain), and add only those (see [Content Security Policy](content-security-policy.md)).
 
 This is a whole raster basemap, added to the SDK's own. `id`, `name`, `source`, `minZoom`, `maxZoom`, `attribution` and `appearance` are required; `thumbnail`, `swatch` and `nonCommercial` are optional:

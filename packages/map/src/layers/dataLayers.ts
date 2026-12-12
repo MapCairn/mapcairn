@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type {
+  AttributionEntry,
   Bounds,
   IdentifyTarget,
-  LayerAttribution,
   LayersUrlState,
 } from "@mapcairn/core";
 import type { CatalogueView } from "./catalogueView";
@@ -72,7 +72,7 @@ export interface DataLayers {
    */
   readonly urlValue: LayersUrlState;
   /** The credits of the layers that are on, for the map credits. */
-  readonly credits: readonly LayerAttribution[];
+  readonly credits: readonly AttributionEntry[];
   /** The clock the session uses, for relative times in cards and lists. */
   readonly now: () => number;
   /** Turns a layer on or off. An unknown id, or a layer already in that state, is ignored. Turning a layer off closes its open card and list of choices, and any change lets go of the Undo offer. */
