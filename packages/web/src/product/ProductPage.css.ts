@@ -22,6 +22,12 @@ const TABLET = "screen and (min-width: 48rem)";
 /** Phones about 320 px wide, where the header trims its side padding so three targets a step apart fit. */
 const NARROW = "screen and (max-width: 22.5rem)";
 
+/** Below this width the header's links go behind the menu button, where the browser supports popovers. */
+const MENU = "screen and (max-width: 36rem)";
+
+/** A browser that opens popovers itself; without one the links stay in the row and scroll. */
+const POPOVER = "selector(:popover-open)";
+
 /** From here the button, the install command and the links sit side by side where they fit. */
 const ROOMY = "screen and (min-width: 30rem)";
 
@@ -216,11 +222,70 @@ export const brand = style({
 /**
  * The header's navigation: it may shrink, and scrolls sideways inside itself
  * when very large text leaves no room, so the header stays one row tall and
- * the scroll padding, which is in rem like the header, still clears it.
+ * the scroll padding, which is in rem like the header, still clears it. On a
+ * narrow screen, where popovers work, it is the menu's popover instead: a
+ * card under the header's end, closed until the menu button opens it.
  */
 export const navBox = style({
+  display: "block",
   minWidth: 0,
+  margin: 0,
+  padding: 0,
+  border: 0,
+  backgroundColor: "transparent",
+  color: "inherit",
   overflowX: "auto",
+  "@supports": {
+    [POPOVER]: {
+      "@media": {
+        [MENU]: {
+          position: "fixed",
+          insetBlockStart: `calc(${SAFE_TOP} + ${HEADER_HEIGHT})`,
+          insetBlockEnd: "auto",
+          insetInlineStart: "auto",
+          insetInlineEnd: tokens.space.sm,
+          overflowX: "visible",
+          padding: tokens.space.xs,
+          backgroundColor: tokens.color.pageBackground,
+          border: `1px solid ${tokens.color.hairline}`,
+          borderRadius: tokens.radius.inner,
+          boxShadow: tokens.shadow.floating,
+          selectors: { "&:not(:popover-open)": { display: "none" } },
+        },
+      },
+    },
+  },
+});
+
+/** The menu button: a 44 px target that shows only where the links sit behind it. */
+export const menuButton = style({
+  display: "none",
+  alignItems: "center",
+  justifyContent: "center",
+  minHeight: tokens.size.minTarget,
+  minWidth: tokens.size.minTarget,
+  padding: 0,
+  border: 0,
+  borderRadius: tokens.radius.inner,
+  backgroundColor: "transparent",
+  color: tokens.color.accent,
+  cursor: "pointer",
+  transition: PRESS_TRANSITION,
+  selectors: {
+    "&:focus-visible": focusRing,
+    "&:active": {
+      transform: PRESSED,
+      backgroundColor: tokens.color.accentTint,
+    },
+  },
+  "@supports": {
+    [POPOVER]: { "@media": { [MENU]: { display: "inline-flex" } } },
+  },
+  "@media": {
+    [HOVER]: {
+      selectors: { "&:hover": { backgroundColor: tokens.color.accentTint } },
+    },
+  },
 });
 
 /** The header's links, in one row, a step apart so a tap lands on one. */
@@ -230,6 +295,13 @@ export const nav = style({
   margin: 0,
   padding: 0,
   listStyle: "none",
+  "@supports": {
+    [POPOVER]: {
+      "@media": {
+        [MENU]: { flexDirection: "column", rowGap: tokens.space.xs },
+      },
+    },
+  },
 });
 
 /** One header link: a 44 px target, text only, tinted under a pointer. */

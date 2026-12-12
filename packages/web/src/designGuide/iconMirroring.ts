@@ -44,6 +44,7 @@ export const ICON_MIRRORING: Readonly<Record<string, IconMirroring>> = {
   FileText: fixed("A pictogram of a file."),
   FileXls: fixed("A pictogram of a file."),
   Link: fixed("A chain, not a direction."),
+  List: fixed("Three stacked lines, not a direction."),
   Footprints: fixed("A pictogram of a thing, not a direction."),
   Hourglass: fixed("A symmetric shape."),
   Info: fixed("A letter in a circle."),

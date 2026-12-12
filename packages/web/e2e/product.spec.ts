@@ -287,6 +287,7 @@ test.describe("the product page", () => {
   }) => {
     const product = new ProductPage(page);
     await product.goto();
+    await product.openMenu();
     const repository = page.locator(
       'a[href="https://github.com/MapCairn/mapcairn"]',
     );
@@ -296,7 +297,11 @@ test.describe("the product page", () => {
       "https://github.com/MapCairn/mapcairn",
     );
     await expect(product.headerDocs).toHaveAttribute("href", DOCS_URL);
-    await expect(product.header.locator('a[href^="https://"]')).toHaveCount(2);
+    await expect(product.headerBlog).toHaveAttribute(
+      "href",
+      `${DOCS_URL}blog/`,
+    );
+    await expect(product.header.locator('a[href^="https://"]')).toHaveCount(4);
     await expect(
       product.footer.getByRole("link", { name: "Source code" }),
     ).toHaveAttribute("href", "https://github.com/MapCairn/mapcairn");
@@ -440,6 +445,7 @@ test.describe("the product page", () => {
       await page.setViewportSize({ width, height: 700 });
       const product = new ProductPage(page);
       await product.goto();
+      await product.openMenu();
       await page.evaluate(() => window.scrollTo(0, 2000));
       await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(2000);
       const header = await product.header.boundingBox();
@@ -448,6 +454,7 @@ test.describe("the product page", () => {
       for (const link of [
         product.headerPlayground,
         product.headerDocs,
+        product.headerBlog,
         product.headerGitHub,
       ]) {
         await expect(link).toBeInViewport({ ratio: 1 });
@@ -466,10 +473,12 @@ test.describe("the product page", () => {
       await page.setViewportSize({ width, height: 700 });
       const product = new ProductPage(page);
       await product.goto();
+      await product.openMenu();
       const boxes = [];
       for (const link of [
         product.headerPlayground,
         product.headerDocs,
+        product.headerBlog,
         product.headerGitHub,
       ]) {
         const box = await link.boundingBox();
@@ -480,7 +489,12 @@ test.describe("the product page", () => {
       for (const [index, box] of boxes.entries()) {
         const next = boxes[index + 1];
         if (box && next) {
-          expect(next.x - (box.x + box.width)).toBeGreaterThanOrEqual(8);
+          // In the row the next link is beside this one; in the menu, below it.
+          const gap = Math.max(
+            next.x - (box.x + box.width),
+            next.y - (box.y + box.height),
+          );
+          expect(gap).toBeGreaterThanOrEqual(8);
         }
       }
     });
@@ -578,9 +592,12 @@ test.describe("the product page", () => {
         }
       }
       expect(hidden).toEqual([]);
-      // The header stays one row tall, so its own links are reachable too.
+      // The header stays one row tall, so its own links (or the menu button that opens them) are reachable too.
       const header = (await product.header.boundingBox())?.height ?? 0;
-      const link = (await product.headerPlayground.boundingBox())?.height ?? 0;
+      const control = (await product.headerMenu.isVisible())
+        ? product.headerMenu
+        : product.headerPlayground;
+      const link = (await control.boundingBox())?.height ?? 0;
       expect(header).toBeLessThan(link * 1.5);
     });
   }
@@ -592,6 +609,7 @@ test.describe("the product page", () => {
       await page.setViewportSize(viewport);
       const product = new ProductPage(page);
       await product.goto();
+      await product.openMenu();
       await expect(product.headerPlayground).toBeInViewport();
     });
   }
@@ -611,6 +629,9 @@ test.describe("the product page", () => {
     }) => {
       const product = new ProductPage(page);
       await product.goto();
+      if (where === "the header") {
+        await product.openMenu();
+      }
       await find(product).click();
       await expect(page).toHaveURL(/\/map$/);
       await mapPage.waitForMap();
@@ -1062,10 +1083,12 @@ test.describe("the product page", () => {
       await page.emulateMedia({ forcedColors: "active" });
       const product = new ProductPage(page);
       await product.goto();
+      await product.openMenu();
       for (const link of [
         product.heroGitHub,
         product.headerPlayground,
         product.headerDocs,
+        product.headerBlog,
         product.headerGitHub,
       ]) {
         await expect(link).toBeVisible();

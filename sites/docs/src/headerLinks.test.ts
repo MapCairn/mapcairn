@@ -24,6 +24,29 @@ it("links the documentation to this site's own base path", () => {
   expect(HEADER_LINKS.find(({ current }) => current)?.href).toBe(BASE_URL);
 });
 
+it("links the blog to this site's /blog/ page", () => {
+  expect(HEADER_LINKS.find(({ text }) => text === "Blog")?.href).toBe(
+    `${BASE_URL}blog/`,
+  );
+});
+
+it("marks Blog as the current page on its list and as the current section on a post, and Docs not at all inside the blog", () => {
+  const blog = HEADER_LINKS.find(({ text }) => text === "Blog");
+  const docs = HEADER_LINKS.find(({ text }) => text === "Docs");
+  expect(blog).toBeDefined();
+  expect(docs).toBeDefined();
+  if (!blog || !docs) {
+    return;
+  }
+  expect(ariaCurrentFor(blog, `${BASE_URL}blog/`)).toBe("page");
+  expect(ariaCurrentFor(blog, `${BASE_URL}blog/mapcairn-0-6-0/`)).toBe("true");
+  expect(ariaCurrentFor(blog, `${BASE_URL}tasks/add-a-layer/`)).toBeUndefined();
+  expect(ariaCurrentFor(docs, `${BASE_URL}blog/`)).toBeUndefined();
+  expect(
+    ariaCurrentFor(docs, `${BASE_URL}blog/mapcairn-0-6-0/`),
+  ).toBeUndefined();
+});
+
 it("marks Docs as the current page only on its own front page, and as the current section elsewhere", () => {
   const docs = HEADER_LINKS.find(({ current }) => current);
   expect(docs).toBeDefined();

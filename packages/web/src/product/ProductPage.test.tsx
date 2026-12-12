@@ -6,7 +6,7 @@ import { compositeOver, contrastRatio, tokenValues } from "@mapcairn/theme";
 import { describe, expect, it } from "vitest";
 import { COPY_CODE_SCRIPT } from "../app/copyCodeScript";
 import { MAP_LINK_REDIRECT_SCRIPT } from "../app/mapLinkRedirect";
-import { DOCS_URL, STORYBOOK_URL } from "../constants/siteConfig";
+import { BLOG_URL, DOCS_URL, STORYBOOK_URL } from "../constants/siteConfig";
 import { screen, within } from "../testing/domQueries";
 import { productPageHtml, renderProductPage } from "../testing/productPageDom";
 import { CAPTURE_SUBJECTS, CAPTURE_THEMES } from "./captureSubjects";
@@ -448,7 +448,7 @@ describe("the product page stands on its own", () => {
     expect(screen.getByRole("contentinfo")).toContainElement(footer ?? null);
   });
 
-  it("keeps the brand, Playground, Docs and GitHub in the header, and nothing else", () => {
+  it("keeps the brand, Playground, Docs, Blog, Storybook and GitHub in the header, and nothing else", () => {
     renderPage();
     const header = screen.getByRole("banner");
     expect(
@@ -459,8 +459,20 @@ describe("the product page stands on its own", () => {
       ["MapCairn", "/"],
       ["Playground", "/map"],
       ["Docs", DOCS_URL],
+      ["Blog", BLOG_URL],
+      ["Storybook", STORYBOOK_URL],
       ["GitHub", REPO],
     ]);
+  });
+
+  it("opens the header's links from a labelled menu button with the browser's own popover, so the page needs no script", () => {
+    renderPage();
+    const header = screen.getByRole("banner");
+    const button = within(header).getByRole("button", { name: "Menu" });
+    const nav = within(header).getByRole("navigation", { name: "Main" });
+    expect(button.getAttribute("popovertarget")).toBe(nav.id);
+    expect(nav.hasAttribute("popover")).toBe(true);
+    expect(productPageHtml()).not.toMatch(/<script[^>]*>[^<]*menu/i);
   });
 
   it("links the playground from the header, the hero's button and the footer, and nowhere else", () => {
@@ -718,6 +730,7 @@ describe("the product page stands on its own", () => {
     const named = new Set<string>([
       ...FOOTER_REPOSITORY_PAGES.map(([, href]) => href),
       STORYBOOK_URL,
+      BLOG_URL,
       EXAMPLE_APP,
       CAPABILITY_MATRIX,
       GET_STARTED_URL,

@@ -20,6 +20,8 @@ export class ProductPage {
   readonly skipLink: Locator;
   readonly headerPlayground: Locator;
   readonly headerDocs: Locator;
+  readonly headerMenu: Locator;
+  readonly headerBlog: Locator;
   readonly headerGitHub: Locator;
   /** The hero's View on GitHub, a quiet text link. */
   readonly heroGitHub: Locator;
@@ -47,6 +49,8 @@ export class ProductPage {
       name: "Playground",
     });
     this.headerDocs = this.header.getByRole("link", { name: "Docs" });
+    this.headerMenu = this.header.getByRole("button", { name: "Menu" });
+    this.headerBlog = this.header.getByRole("link", { name: "Blog" });
     this.headerGitHub = this.header.getByRole("link", { name: "GitHub" });
     this.heroGitHub = this.main.getByRole("link", { name: "View on GitHub" });
     this.heroNpm = this.main.getByRole("link", { name: "View on npm" });
@@ -92,5 +96,16 @@ export class ProductPage {
   async goto(hash = ""): Promise<void> {
     await this.page.goto(`/${hash}`);
     await expect(this.headline).toBeVisible();
+  }
+
+  /**
+   * Opens the header's menu when the links sit behind it (a narrow screen);
+   * where they are in the row it does nothing.
+   */
+  async openMenu(): Promise<void> {
+    if (await this.headerMenu.isVisible()) {
+      await this.headerMenu.click();
+      await expect(this.headerPlayground).toBeVisible();
+    }
   }
 }

@@ -34,6 +34,9 @@ export const PRIVACY_PATH = "/privacy";
  */
 export const DOCS_URL = "https://docs.mapcairn.org/";
 
+/** The documentation site's blog, with a trailing slash. */
+export const BLOG_URL = `${DOCS_URL}blog/`;
+
 /**
  * Where the Storybook workbench of the map element's interface is served, with
  * a trailing slash. A third Worker answers it (`sites/storybook`) on its own

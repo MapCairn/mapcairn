@@ -7,6 +7,7 @@ import {
   CHECK_ICON,
   COPY_ICON,
   HEART_FILL_ICON,
+  LIST_ICON,
   X_ICON,
 } from "../icons.generated";
 import { icon } from "../parts/Icon/Icon.css";
@@ -23,6 +24,7 @@ const ICONS = {
   check: CHECK_ICON,
   copy: COPY_ICON,
   heartSolid: HEART_FILL_ICON,
+  list: LIST_ICON,
   x: X_ICON,
 } as const;
 
