@@ -13,7 +13,7 @@ export type {
 } from "./elementTypes";
 export { MapCairnError, type MapCairnErrorKind } from "./MapCairnError";
 export type { MeasureMode } from "./measureMode";
-export { type HostSlots, mountMapCairn } from "./mount";
+export { type HostSlots, mountMapCairnWith } from "./mount";
 export type {
   MapLayerState,
   MapLayerStatus,

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { createMapLibreMapAdapter } from "@mapcairn/adapter-maplibre";
-import { mountMapCairn } from "@mapcairn/map";
+import { mountMapCairnWith } from "@mapcairn/map";
 import { embeddedWorkerUrl } from "./embeddedWorker";
 import { bundleDefaults } from "./services";
 import type { MapCairnOptions, MapHandle } from "./types";
@@ -32,5 +32,5 @@ export function mountMap(
   element: HTMLElement,
   options: MapCairnOptions = {},
 ): MapHandle {
-  return mountMapCairn(element, options, BUNDLE_DEFAULTS);
+  return mountMapCairnWith(element, options, BUNDLE_DEFAULTS);
 }

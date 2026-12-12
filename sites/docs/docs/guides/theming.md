@@ -18,7 +18,7 @@ The SDK's interface takes one brand accent, a font family and a corner style fro
 | `fontFamily` | A list of plain family names. You supply the font file: the SDK bundles none.                                                                                     | `@beta`   |
 | `shape`      | `"square"`, `"default"` or `"round"`, which sets the corners of the pill, sheet, controls and inner shapes.                                                       | `@beta`   |
 
-`@public` options follow the promise in [The public API](public-api.md). `fontFamily` and `shape` are unsettled, and the decision is that both are `@beta` for `1.0.0`. The tag is added with the audit of the untagged exports (#1444) and is not yet in the API reports, so treat both as `@beta` now. [What `@beta` means](public-api.md#what-beta-means) says what may change in a `1.x` release. The derived accent values, the generated CSS text and the custom property names are not part of the promise, and the set of colour pairs that is checked may grow in a minor release.
+`@public` options follow the promise in [The public API](public-api.md). `fontFamily` and `shape` are unsettled, so both are `@beta`. [What `@beta` means](public-api.md#what-beta-means) says what may change in a `1.x` release. The derived accent values, the generated CSS text and the custom property names are not part of the promise, and the set of colour pairs that is checked may grow in a minor release.
 
 Spacing, density, slot positions, icons, the page background, the map overlay colours and the data palette stay the SDK's. In high-contrast and forced-colours modes the SDK keeps its own values and skips your theme.
 

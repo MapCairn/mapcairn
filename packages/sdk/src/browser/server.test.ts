@@ -1,7 +1,7 @@
 // @vitest-environment node
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { MapCairnError, mountMapCairn } from "@mapcairn/map";
+import { MapCairnError, mountMapCairnWith } from "@mapcairn/map";
 import { describe, expect, it, vi } from "vitest";
 import { bundleDefaults } from "./services";
 
@@ -51,7 +51,7 @@ describe("the browser entry on a server", () => {
     const createMapAdapter = vi.fn();
     let thrown: unknown;
     try {
-      mountMapCairn({} as never, {}, bundleDefaults(createMapAdapter));
+      mountMapCairnWith({} as never, {}, bundleDefaults(createMapAdapter));
     } catch (error) {
       thrown = error;
     }
