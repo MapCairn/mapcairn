@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import {
   type LayerDefinition,
+  type LayersLoadContext,
   readyLayers,
   SAMPLE_FEED_LAYER,
   SAMPLE_HEATMAP_LAYER,
@@ -199,6 +200,63 @@ describe("buildLayers with a function", () => {
       "layers: the function could not load the layers (offline). Fix it, or pass the definitions as a list.",
     );
     await vi.waitFor(() => expect(catalogue.getState().status).toBe("failed"));
+  });
+
+  it("is given a new context for each load and one signal for the life of the map", async () => {
+    const contexts: { readonly signal: AbortSignal }[] = [];
+    const { catalogue, dispose } = buildLayers((context: LayersLoadContext) => {
+      contexts.push(context);
+      return Promise.resolve([SAMPLE_TILE_LAYER]);
+    }, options());
+    catalogue.subscribe(() => {});
+    await vi.waitFor(() => expect(catalogue.getState().status).toBe("ready"));
+    await catalogue.refresh();
+    expect(contexts).toHaveLength(2);
+    expect(contexts[1]).not.toBe(contexts[0]);
+    expect(contexts[1]?.signal).toBe(contexts[0]?.signal);
+    expect(contexts[0]?.signal.aborted).toBe(false);
+    dispose();
+    expect(contexts[0]?.signal.aborted).toBe(true);
+  });
+
+  it("says nothing of a load that answers after dispose, even with a layer that needs a source", async () => {
+    const seen = options();
+    let answer: (layers: readonly LayerDefinition[]) => void = () => {};
+    const { catalogue, dispose } = buildLayers(
+      () =>
+        new Promise<readonly LayerDefinition[]>((resolve) => {
+          answer = resolve;
+        }),
+      seen,
+    );
+    catalogue.subscribe(() => {});
+    await vi.waitFor(() => expect(catalogue.getState().status).toBe("loading"));
+    dispose();
+    answer([SAMPLE_FEED_LAYER]);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(seen.errors).toEqual([]);
+    expect(catalogue.getState().status).toBe("loading");
+  });
+
+  it("says nothing of a load that fails with an AbortError after dispose", async () => {
+    const seen = options();
+    const { catalogue, dispose } = buildLayers(
+      ({ signal }: LayersLoadContext) =>
+        new Promise<readonly LayerDefinition[]>((_resolve, reject) => {
+          signal.addEventListener("abort", () =>
+            reject(
+              new DOMException("The operation was aborted.", "AbortError"),
+            ),
+          );
+        }),
+      seen,
+    );
+    catalogue.subscribe(() => {});
+    await vi.waitFor(() => expect(catalogue.getState().status).toBe("loading"));
+    dispose();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(seen.errors).toEqual([]);
+    expect(catalogue.getState().status).toBe("loading");
   });
 
   it("stops reporting after dispose", async () => {

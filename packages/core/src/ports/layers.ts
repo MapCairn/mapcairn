@@ -200,6 +200,27 @@ export interface LayerSource {
 }
 
 /**
+ * What a page's layers function is given. More members may be added in a
+ * minor release, so a function reads the members it needs by name.
+ */
+export interface LayersLoadContext {
+  /**
+   * Fires when the map that asked is destroyed. Pass it to `fetch` so a
+   * request nobody waits for any more is cancelled.
+   */
+  readonly signal: AbortSignal;
+}
+
+/**
+ * A function the page writes to supply its layers at runtime: the `layers`
+ * option of the map element and of `mountMap`. A function that takes no
+ * parameter is still a `LayersLoader`.
+ */
+export type LayersLoader = (
+  context: LayersLoadContext,
+) => Promise<readonly LayerDefinition[]>;
+
+/**
  * Why a catalogue could not be loaded: the kind of the `ServiceError` its
  * loader threw, `network` for any other throw, or `invalid` when the payload
  * was not a list. More may be added in a minor release, so a reader treats a

@@ -54,6 +54,8 @@ export type {
   LayerLoadRequest,
   LayerLoadResult,
   LayerSource,
+  LayersLoadContext,
+  LayersLoader,
   LayerTemplate,
   LineDash,
   ListSort,

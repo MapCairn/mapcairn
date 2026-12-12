@@ -121,7 +121,7 @@ The layer's credit joins the basemap's in the map credits when the layer is on, 
 
 ## Layers from a server
 
-A layer list can be a function that loads the definitions, `() => Promise<readonly LayerDefinition[]>`, in place of the list itself. One it cannot load, or a definition in what it returns that is not valid, is sent as a `mapcairn-error` and the rest are kept. A feed, query or heatmap layer, and a tile layer with an `identify` block, also need `services.layerSource` to load what they show. [Extending MapCairn](../guides/extending.md#supply-layers-at-runtime) describes a catalogue that reads its definitions from a server and leaves out one that fails.
+A layer list can be a function that loads the definitions, `(context) => Promise<readonly LayerDefinition[]>` (`LayersLoader`), in place of the list itself. The function may take no parameter. `context.signal` is an `AbortSignal` that fires when the map is destroyed: pass it to `fetch` so a request nobody waits for is cancelled. One it cannot load, or a definition in what it returns that is not valid, is sent as a `mapcairn-error` and the rest are kept. A feed, query or heatmap layer, and a tile layer with an `identify` block, also need `services.layerSource` to load what they show. [Extending MapCairn](../guides/extending.md#supply-layers-at-runtime) describes a catalogue that reads its definitions from a server and leaves out one that fails.
 
 ## Before you publish
 

@@ -5,6 +5,7 @@ import type {
   LatLng,
   LayerDefinition,
   LayerGeometry,
+  LayersLoader,
   MapEngineError,
   MapFeatureTap,
   MessageKey,
@@ -135,11 +136,10 @@ export interface MapCairnOptions {
    * layer without an `identify` block never needs one. A function that fails, a
    * layer it returns that is not valid and one that needs
    * `services.layerSource` when there is none are reported through the `error`
-   * event, and the rest are kept.
+   * event, and the rest are kept. The function is called with `{ signal }`, and
+   * `signal` fires when the map is destroyed; it may take no parameter.
    */
-  readonly layers?:
-    | readonly LayerDefinition[]
-    | (() => Promise<readonly LayerDefinition[]>);
+  readonly layers?: readonly LayerDefinition[] | LayersLoader;
   /** Languages to offer besides English. The language switcher is in Settings. */
   readonly languages?: readonly MapCairnLanguage[];
   /**
