@@ -18,7 +18,7 @@ import type { MapCairnMapElementClass } from "./types";
  *   out. Another name needs `display: block` in the page's CSS: the stylesheet
  *   gives that to `mapcairn-map` only.
  * @returns The element's class, or `undefined` where there is no browser.
- * @throws MountMapError when `name` cannot name an element.
+ * @throws MapCairnError when `name` cannot name an element.
  * @example
  * ```ts
  * defineMapCairnElement();

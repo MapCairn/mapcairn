@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import { FakeRoutingProvider } from "@mapcairn/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { MountMapError } from "./MountMapError";
+import { MapCairnError } from "./MapCairnError";
 import { MAP_TOOLS, validateTools } from "./tools";
 import { validateOptions } from "./validate";
 
@@ -17,9 +17,9 @@ function problem(run: () => unknown): string {
   try {
     run();
   } catch (error) {
-    expect(error).toBeInstanceOf(MountMapError);
-    expect((error as MountMapError).kind).toBe("invalid-option");
-    return (error as MountMapError).message;
+    expect(error).toBeInstanceOf(MapCairnError);
+    expect((error as MapCairnError).kind).toBe("invalid-option");
+    return (error as MapCairnError).message;
   }
   throw new Error("It did not throw.");
 }

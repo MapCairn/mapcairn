@@ -355,7 +355,7 @@ async function interactiveProblems(page, mode) {
   try {
     await page
       .getByTestId("error")
-      .filter({ hasText: "MountMapError" })
+      .filter({ hasText: "MapCairnError" })
       .waitFor({ timeout: EVENT_TIMEOUT });
   } catch {
     problems.push(`the error event did not reach C# (${await text("error")})`);

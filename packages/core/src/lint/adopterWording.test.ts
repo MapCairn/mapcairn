@@ -257,7 +257,7 @@ describe("the check for internals in adopter-facing text", () => {
       "// There is no shadow root.",
       "/** One announcer for each mount. */",
       "const announcer = createAnnouncer();",
-      'throw new MountMapError("a", "React is " + "bundled.");',
+      'throw new MapCairnError("a", "React is " + "bundled.");',
       "console.warn(`The ${name} has no shadow root.`);",
     ].join("\n");
     expect(findingsIn("a.ts", literalsOf(source))).toEqual([

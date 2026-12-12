@@ -10,7 +10,7 @@ import {
 } from "@mapcairn/core";
 import { describe, expect, it, vi } from "vitest";
 import { buildLayers } from "./layers";
-import { MountMapError } from "./MountMapError";
+import { MapCairnError } from "./MapCairnError";
 
 const SOURCE = { load: vi.fn(), loadDetail: vi.fn(), identify: vi.fn() };
 
@@ -18,16 +18,16 @@ function problem(run: () => unknown): string {
   try {
     run();
   } catch (error) {
-    expect(error).toBeInstanceOf(MountMapError);
-    expect((error as MountMapError).kind).toBe("invalid-option");
-    return (error as MountMapError).message;
+    expect(error).toBeInstanceOf(MapCairnError);
+    expect((error as MapCairnError).kind).toBe("invalid-option");
+    return (error as MapCairnError).message;
   }
   throw new Error("It did not throw.");
 }
 
 function reported() {
-  const errors: MountMapError[] = [];
-  return { errors, report: (error: MountMapError) => errors.push(error) };
+  const errors: MapCairnError[] = [];
+  return { errors, report: (error: MapCairnError) => errors.push(error) };
 }
 
 describe("buildLayers with definitions", () => {

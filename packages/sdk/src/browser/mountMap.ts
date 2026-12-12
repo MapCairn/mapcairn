@@ -18,7 +18,7 @@ export const BUNDLE_DEFAULTS = bundleDefaults(() =>
  * credits and the scale. Name more in `tools`, and give `layers` and
  * `languages` as plain data. The element needs a height in CSS.
  *
- * @throws MountMapError when called where there is no browser, when the
+ * @throws MapCairnError when called where there is no browser, when the
  *   element already holds a map, or when an option cannot be used. The message
  *   says what to change.
  * @example

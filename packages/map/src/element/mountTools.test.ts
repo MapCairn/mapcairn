@@ -29,7 +29,7 @@ import {
   mountOn,
   remember,
 } from "./elementTestHarness";
-import { MountMapError } from "./MountMapError";
+import { MapCairnError } from "./MapCairnError";
 
 afterEach(destroyMounted);
 
@@ -161,7 +161,7 @@ describe("the search tool", () => {
     const element = container();
     expect(() =>
       mountOn(element, harness(), { tools: ["searh" as never] }),
-    ).toThrow(MountMapError);
+    ).toThrow(MapCairnError);
     expect(element.hasAttribute("data-mapcairn")).toBe(false);
     expect(element.childNodes).toHaveLength(0);
   });

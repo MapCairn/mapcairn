@@ -49,7 +49,7 @@ const COMMON = [
 /** What a framework that passes objects to the element must also refuse. */
 const OBJECTS = [
   "Type 'number' is not assignable to type 'Services'",
-  "Type 'string' is not assignable to type 'MountAbout'",
+  "Type 'string' is not assignable to type 'MapCairnAbout'",
 ];
 
 /** A misspelt field of an event's `detail`. */
@@ -87,7 +87,7 @@ const FRAMEWORKS: readonly Framework[] = [
       ...OBJECTS,
       `Argument of type '"mapcairn-clik"' is not assignable to parameter of type 'keyof MapCairnMapEventMap'`,
       "Argument of type 'number' is not assignable to parameter of type 'CustomEvent<LatLng>'",
-      "parameter of type 'CustomEvent<MapEngineError | MountMapError>'",
+      "parameter of type 'CustomEvent<MapCairnError | MapEngineError>'",
     ],
   },
   {

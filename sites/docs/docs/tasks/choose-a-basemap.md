@@ -22,7 +22,7 @@ With no `basemap` attribute the element shows Bright in the light theme and Fior
 
 ## Start on one basemap
 
-Set the `basemap` attribute to a basemap's id to show it in every theme until a person chooses another. It is the page's choice, not a person's: where the link or the saved settings already name a basemap that is on offer, that one is shown instead. An id the catalogue does not hold is a `mapcairn-error` with a `MountMapError` that lists the ids on offer.
+Set the `basemap` attribute to a basemap's id to show it in every theme until a person chooses another. It is the page's choice, not a person's: where the link or the saved settings already name a basemap that is on offer, that one is shown instead. An id the catalogue does not hold is a `mapcairn-error` with a `MapCairnError` that lists the ids on offer.
 
 ```ts check
 import type { MapCairnMapElement } from "@mapcairn/sdk";
@@ -36,7 +36,7 @@ A later change of the attribute changes the basemap on a map that is showing.
 
 ## Choose a basemap from your page
 
-There are two ways to change the basemap after the map has drawn. `chooseBasemap(id)` does what a person does in Layers: the choice is saved and written to the link once the map has loaded the basemap, and one whose provider turns out to be down is undone. `update({ basemap: id })` on the handle, `map.map`, is the page's own choice and saves nothing. On the handle, an id the map does not offer throws a `MountMapError`; on the element, `chooseBasemap` sends a `mapcairn-error` instead. The handle is `undefined` until the map has drawn, and `chooseBasemap` on the element does nothing until then. This function wires a `<select>` of your own to `chooseBasemap`:
+There are two ways to change the basemap after the map has drawn. `chooseBasemap(id)` does what a person does in Layers: the choice is saved and written to the link once the map has loaded the basemap, and one whose provider turns out to be down is undone. `update({ basemap: id })` on the handle, `map.map`, is the page's own choice and saves nothing. On the handle, an id the map does not offer throws a `MapCairnError`; on the element, `chooseBasemap` sends a `mapcairn-error` instead. The handle is `undefined` until the map has drawn, and `chooseBasemap` on the element does nothing until then. This function wires a `<select>` of your own to `chooseBasemap`:
 
 ```ts check
 import type { MapCairnMapElement } from "@mapcairn/sdk";

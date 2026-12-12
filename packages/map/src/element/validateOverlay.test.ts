@@ -6,7 +6,7 @@ import {
   MAX_IMPORT_SHAPES,
 } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
-import { MountMapError } from "./MountMapError";
+import { MapCairnError } from "./MapCairnError";
 import { assertLayerId, validateOverlay } from "./validateOverlay";
 
 const LINE: LayerGeometry = {
@@ -28,9 +28,9 @@ function refusal(id: unknown, overlay: unknown): string {
   try {
     validateOverlay(id, overlay);
   } catch (error) {
-    expect(error).toBeInstanceOf(MountMapError);
-    expect((error as MountMapError).kind).toBe("invalid-option");
-    return (error as MountMapError).message;
+    expect(error).toBeInstanceOf(MapCairnError);
+    expect((error as MapCairnError).kind).toBe("invalid-option");
+    return (error as MapCairnError).message;
   }
   throw new Error("Expected the overlay to be refused.");
 }
@@ -42,9 +42,9 @@ describe("assertLayerId", () => {
   });
 
   it.each([[""], [undefined], [null], [3], [{}]])(
-    "refuses %j with a MountMapError",
+    "refuses %j with a MapCairnError",
     (id) => {
-      expect(() => assertLayerId(id)).toThrow(MountMapError);
+      expect(() => assertLayerId(id)).toThrow(MapCairnError);
     },
   );
 });

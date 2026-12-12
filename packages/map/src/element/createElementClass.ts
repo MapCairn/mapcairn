@@ -17,16 +17,16 @@ import type {
 } from "./elementTypes";
 import { samePlainData, sameServices } from "./equality";
 import type { HostContent } from "./hostText";
-import { MountMapError } from "./MountMapError";
+import { MapCairnError } from "./MapCairnError";
 import type { MeasureMode } from "./measureMode";
 import { type MapLayersState, type MapStore, NO_LAYERS } from "./stores";
 import type { MapTool } from "./tools";
 import type {
+  MapCairnLanguage,
   MapCairnOptions,
   MapHandle,
   MapHandleEvents,
   MapOverlay,
-  MountLanguage,
 } from "./types";
 import { WORLD_VIEW } from "./validate";
 
@@ -135,7 +135,7 @@ function pageStructure(
 function viewAttributeValue(name: ViewAttribute, value: string): number {
   const number = value.trim() === "" ? Number.NaN : Number(value);
   if (!Number.isFinite(number)) {
-    throw new MountMapError(
+    throw new MapCairnError(
       "invalid-option",
       `The ${name} attribute must be a number, for example ${name}="5".`,
     );
@@ -161,7 +161,7 @@ export function createElementClass(
     #services: Services | undefined;
     #basemaps: MapCairnOptions["basemaps"];
     #layers: MapCairnOptions["layers"];
-    #languages: readonly MountLanguage[] | undefined;
+    #languages: readonly MapCairnLanguage[] | undefined;
     #messageStore: MessageStore | undefined;
     #handle: MapHandle | undefined;
     #lastView: ViewState | undefined;
@@ -684,7 +684,7 @@ export function createElementClass(
     }
 
     /**
-     * Runs a step that can fail on what the page wrote. A `MountMapError` is
+     * Runs a step that can fail on what the page wrote. A `MapCairnError` is
      * the page's to fix and nobody called, so it is sent as `mapcairn-error`
      * and logged; any other error is not ours to hide.
      */
@@ -692,7 +692,7 @@ export function createElementClass(
       try {
         step();
       } catch (error) {
-        if (!(error instanceof MountMapError)) {
+        if (!(error instanceof MapCairnError)) {
           throw error;
         }
         console.error(error.message);

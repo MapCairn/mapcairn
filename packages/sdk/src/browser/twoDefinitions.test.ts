@@ -8,19 +8,19 @@
  */
 import {
   defineMapCairnElement as defineMapPackageElement,
-  MountMapError,
+  MapCairnError,
 } from "@mapcairn/map";
 import { describe, expect, it } from "vitest";
 import { defineMapCairnElement as defineBundleElement } from "./element/defineMapCairnElement";
 
 /** What a call threw, as the error it must be. */
-function refusal(define: () => unknown): MountMapError {
+function refusal(define: () => unknown): MapCairnError {
   try {
     define();
   } catch (error) {
-    expect(error).toBeInstanceOf(MountMapError);
-    expect((error as MountMapError).kind).toBe("invalid-option");
-    return error as MountMapError;
+    expect(error).toBeInstanceOf(MapCairnError);
+    expect((error as MapCairnError).kind).toBe("invalid-option");
+    return error as MapCairnError;
   }
   throw new Error("It did not throw.");
 }

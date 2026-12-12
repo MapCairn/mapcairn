@@ -17,7 +17,7 @@ import {
   mountOn,
   remember,
 } from "./elementTestHarness";
-import { MountMapError } from "./MountMapError";
+import { MapCairnError } from "./MapCairnError";
 
 afterEach(destroyMounted);
 
@@ -210,8 +210,8 @@ describe("destroy", () => {
       outcome,
       new Promise((resolve) => setTimeout(() => resolve("still pending"), 100)),
     ]);
-    expect(error).toBeInstanceOf(MountMapError);
-    expect((error as MountMapError).kind).toBe("destroyed");
+    expect(error).toBeInstanceOf(MapCairnError);
+    expect((error as MapCairnError).kind).toBe("destroyed");
   });
 
   it("raises no unhandled rejection for a handle nobody awaits", async () => {
@@ -429,14 +429,14 @@ describe("what it refuses, and says how to fix", () => {
 
   it("an element that is not an element", () => {
     expect(() => mount(null as never, {}, harness().dependencies)).toThrow(
-      MountMapError,
+      MapCairnError,
     );
   });
 
   it("updates to a basemap that is not offered", async () => {
     const handle = mountOn(container(), harness());
     await drawn(handle);
-    expect(() => handle.update({ basemap: "nowhere" })).toThrow(MountMapError);
+    expect(() => handle.update({ basemap: "nowhere" })).toThrow(MapCairnError);
   });
 
   it("warns once about an element with no height", () => {
@@ -512,8 +512,8 @@ describe("options that are not usable", () => {
       } catch (error) {
         thrown = error;
       }
-      expect(thrown).toBeInstanceOf(MountMapError);
-      expect((thrown as MountMapError).message).toBe(
+      expect(thrown).toBeInstanceOf(MapCairnError);
+      expect((thrown as MapCairnError).message).toBe(
         "The options must be an object, or left out.",
       );
     },
