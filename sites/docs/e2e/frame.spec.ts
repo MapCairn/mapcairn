@@ -123,6 +123,9 @@ test("a blog post names its section, links its Markdown copy and has a table of 
     page.getByRole("link", { name: "View as Markdown" }),
   ).toHaveAttribute("href", "/blog/mapcairn-0-6-0.md");
   await expect(page.locator(".table-of-contents")).toBeVisible();
+  await expect(
+    page.locator(".blog-breadcrumbs [aria-current='page']"),
+  ).toHaveText("MapCairn 0.6.0 is out");
 });
 
 test("the author is a plain line of text, not a bold link", async ({

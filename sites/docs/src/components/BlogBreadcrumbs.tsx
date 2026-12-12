@@ -33,7 +33,9 @@ export default function BlogBreadcrumbs({
           </Link>
         </li>
         <li className="breadcrumbs__item breadcrumbs__item--active">
-          <span className="breadcrumbs__link">{title}</span>
+          <span className="breadcrumbs__link" aria-current="page">
+            {title}
+          </span>
         </li>
       </ul>
     </nav>

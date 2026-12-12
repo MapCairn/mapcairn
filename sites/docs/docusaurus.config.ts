@@ -9,7 +9,7 @@ import { remarkSdkVersion } from "./plugins/remarkSdkVersion";
 import searchIndexPlugin from "./plugins/searchIndexPlugin";
 import securityHeadersPlugin from "./plugins/securityHeadersPlugin";
 import { SDK_VERSION as sdkVersion } from "./scripts/sdkVersion";
-import { FOOTER_LINKS, type FooterLink } from "./src/footerLinks";
+import { FOOTER_LINKS, footerAnchor } from "./src/footerLinks";
 import {
   BASE_URL,
   REPOSITORY_URL,
@@ -27,17 +27,6 @@ import {
  * and the Content-Security-Policy has no inline style.
  */
 const classOnlyPrismTheme = { plain: {}, styles: [] };
-
-/**
- * A link of the footer, written as HTML, which the framework leaves as
- * written: it puts its base path in front of an `href`, and a plain link to a
- * file the build writes after it checks its links, such as the index of
- * Markdown copies, would fail that check (`verifyBuild.ts` checks that every
- * page carries it and that the file exists). The list is `src/footerLinks.ts`.
- */
-function footerLink({ text, href }: FooterLink): { html: string } {
-  return { html: `<a class="footer__link-item" href="${href}">${text}</a>` };
-}
 
 const config: Config = {
   title: "MapCairn documentation",
@@ -135,7 +124,7 @@ const config: Config = {
     footer: {
       links: [
         {
-          items: FOOTER_LINKS.map(footerLink),
+          items: FOOTER_LINKS.map((link) => ({ html: footerAnchor(link) })),
         },
       ],
       copyright: `Built with love in South Africa. MapCairn is open source under the Apache-2.0 licence. These pages are checked against <code>@mapcairn/sdk</code> ${sdkVersion}, the version in this repository.`,
