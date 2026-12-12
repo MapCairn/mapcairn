@@ -5,6 +5,7 @@ import {
   failureKindForStatus,
   type LatLng,
   PortAbortError,
+  type RequestHook,
   SearchError,
   type SearchOptions,
   type SearchProvider,
@@ -13,6 +14,7 @@ import {
 import { defaultFetch, isAbortError, throwIfAborted } from "../shared/fetch";
 import { RequestSpacer } from "../shared/RequestSpacer";
 import { bodyFailureMessage, readJsonWithin } from "../shared/readJson";
+import { withRequestHook } from "../shared/requestHook";
 
 const DEFAULT_ENDPOINT = "https://nominatim.openstreetmap.org";
 const DEFAULT_LIMIT = 6;
@@ -35,6 +37,11 @@ export interface NominatimSearchProviderOptions {
    * or a polyfill installed after construction is still honoured.
    */
   readonly fetch?: typeof fetch;
+  /**
+   * The host's request hook: headers and a credentials mode for each request,
+   * for a service that sits behind a login. See {@link RequestHook}.
+   */
+  readonly requestInit?: RequestHook;
   /** The service address. Defaults to `https://nominatim.openstreetmap.org`. */
   readonly endpoint?: string;
   /**
@@ -157,6 +164,7 @@ function toSearchResult(item: NominatimItem): SearchResult | null {
  */
 export class NominatimSearchProvider implements SearchProvider {
   readonly #fetch: typeof fetch;
+  readonly #requestInit: RequestHook | undefined;
   readonly #endpoint: string;
   readonly #countryCodes: string | undefined;
   readonly #defaultLimit: number;
@@ -170,6 +178,7 @@ export class NominatimSearchProvider implements SearchProvider {
       options.minIntervalMs ?? DEFAULT_MIN_INTERVAL_MS,
     );
     this.#fetch = options.fetch ?? defaultFetch;
+    this.#requestInit = options.requestInit;
     this.#endpoint = (options.endpoint ?? DEFAULT_ENDPOINT).replace(/\/$/, "");
     this.#countryCodes = options.countryCodes;
     this.#defaultLimit = options.defaultLimit ?? DEFAULT_LIMIT;
@@ -234,12 +243,16 @@ export class NominatimSearchProvider implements SearchProvider {
     throwIfAborted(signal);
     let response: Response;
     try {
-      response = await this.#fetch(`${this.#endpoint}/${path}?${params}`, {
-        signal,
-        headers: { Accept: "application/json" },
-        credentials: "omit",
-        referrerPolicy: "strict-origin",
-      });
+      const url = `${this.#endpoint}/${path}?${params}`;
+      response = await this.#fetch(
+        url,
+        await withRequestHook(this.#requestInit, url, {
+          signal,
+          headers: { Accept: "application/json" },
+          credentials: "omit",
+          referrerPolicy: "strict-origin",
+        }),
+      );
     } catch (error) {
       if (signal?.aborted || isAbortError(error)) {
         throw new PortAbortError();

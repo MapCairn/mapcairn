@@ -8,6 +8,7 @@ import {
   type ReachableAreaFeature,
   type ReachableAreaRequest,
   type ReachableAreaResult,
+  type RequestHook,
   type RouteLeg,
   type RouteRequest,
   type RouteResult,
@@ -23,6 +24,7 @@ import {
   bodyFailureReason,
   readJsonWithin,
 } from "../shared/readJson";
+import { withRequestHook } from "../shared/requestHook";
 import { decodePolyline } from "./polyline";
 
 const DEFAULT_ENDPOINT = "https://valhalla1.openstreetmap.de";
@@ -59,6 +61,11 @@ export interface ValhallaRoutingProviderOptions {
    * or a polyfill installed after construction is still honoured.
    */
   readonly fetch?: typeof fetch;
+  /**
+   * The host's request hook: headers and a credentials mode for each request,
+   * for a service that sits behind a login. See {@link RequestHook}.
+   */
+  readonly requestInit?: RequestHook;
   /**
    * The service address. Defaults to the public Valhalla server run by the
    * FOSSGIS community, `https://valhalla1.openstreetmap.de`, which is used
@@ -328,6 +335,7 @@ export class ValhallaRoutingProvider implements RoutingProvider {
   /** What the service's usage terms ask the map to credit while its result is drawn. */
   readonly credits = ROUTING_CREDITS;
   readonly #fetch: typeof fetch;
+  readonly #requestInit: RequestHook | undefined;
   readonly #endpoint: string;
   readonly #spacer: RequestSpacer;
   readonly #maxResponseBytes: number;
@@ -336,6 +344,7 @@ export class ValhallaRoutingProvider implements RoutingProvider {
     this.#maxResponseBytes =
       options.maxResponseBytes ?? DEFAULT_MAX_RESPONSE_BYTES;
     this.#fetch = options.fetch ?? defaultFetch;
+    this.#requestInit = options.requestInit;
     this.#endpoint = (options.endpoint ?? DEFAULT_ENDPOINT).replace(/\/$/, "");
     this.#spacer = new RequestSpacer(
       options.minIntervalMs ?? DEFAULT_MIN_INTERVAL_MS,
@@ -408,13 +417,16 @@ export class ValhallaRoutingProvider implements RoutingProvider {
     const url = `${this.#endpoint}/${path}?json=${encodeURIComponent(JSON.stringify(query))}`;
     let response: Response;
     try {
-      response = await this.#fetch(url, {
-        signal,
-        headers: { Accept: "application/json" },
-        credentials: "omit",
-        referrerPolicy: "strict-origin",
-        cache: "no-store",
-      });
+      response = await this.#fetch(
+        url,
+        await withRequestHook(this.#requestInit, url, {
+          signal,
+          headers: { Accept: "application/json" },
+          credentials: "omit",
+          referrerPolicy: "strict-origin",
+          cache: "no-store",
+        }),
+      );
     } catch (error) {
       if (signal?.aborted || isAbortError(error)) {
         throw abortedError();

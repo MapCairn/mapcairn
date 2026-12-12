@@ -202,8 +202,9 @@ export const KEYBOARD_SCENARIOS = {
       input.focus();
       await userEvent.keyboard("Cap");
       await untilShown(element, "location-search-results");
-      // Suggestions for each letter arrive in turn and reset the active option,
-      // so press again until the list has settled and one stays active.
+      // Suggestions for each letter arrive in turn, and an answer that no longer
+      // lists the active place clears it, so press again until the list has
+      // settled and an option is active.
       await waitFor(async () => {
         await userEvent.keyboard("{ArrowDown}");
         await expect(

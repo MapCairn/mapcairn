@@ -446,6 +446,37 @@ describe("MapLibreMapAdapter", () => {
     });
   });
 
+  describe("request hook", () => {
+    type Transform = (url: string, type: string) => unknown | Promise<unknown>;
+
+    it("applies the host's requestInit to the requests of the map on screen", async () => {
+      const requestInit = vi.fn(() => ({ headers: { "X-Key": "k" } }));
+      const adapter = new MapLibreMapAdapter({
+        ...TEST_ADAPTER_OPTIONS,
+        requestInit,
+      });
+      const { map } = await mounted({}, adapter);
+      const transform = map.options.transformRequest as Transform;
+      expect(
+        await transform("https://tiles.example/1/2/3.pbf", "Tile"),
+      ).toEqual({
+        url: "https://tiles.example/1/2/3.pbf",
+        headers: { "x-key": "k" },
+      });
+      expect(requestInit).toHaveBeenCalledWith({
+        url: "https://tiles.example/1/2/3.pbf",
+      });
+    });
+
+    it("leaves the engine's own transform alone when the host gives no hook", async () => {
+      const { map } = await mounted();
+      const transform = map.options.transformRequest as Transform;
+      expect(transform("https://tiles.example/1/2/3.pbf", "Tile")).toEqual({
+        url: "https://tiles.example/1/2/3.pbf",
+      });
+    });
+  });
+
   describe("engine DOM accessibility", () => {
     it("leaves the host as the only focus stop and hides the canvas", async () => {
       const { map, host } = await mounted();

@@ -384,6 +384,53 @@ If your site is commercial, has real traffic or has to stay up, run your own ser
 
 For code that follows these policies, read the host's adapters in `packages/web/src/adapters`: `search` (`NominatimSearchProvider`, `PhotonSuggestionProvider`), `routing` (`ValhallaRoutingProvider`) and `shared` (`RequestSpacer`, which keeps requests apart by the service's minimum interval). They are the host's code, not part of an SDK package, so copy what you need and check it against the policy of the service you use. Tell visitors what each request sends, as [Tell visitors what is sent](#tell-visitors-what-is-sent) says.
 
+## Serve a host that sits behind a login
+
+The SDK never shows a login screen and never stores a credential. A host whose layers, tiles or services need a signed-in person tells the SDK how to authenticate with one function, `requestInit`, on the options of each adapter that makes a request. It is the type `RequestHook` from `@mapcairn/core`:
+
+```ts no-check
+requestInit(request: { url: string }) => { headers?, credentials? } | undefined | Promise<...>
+```
+
+It is called for each request, so a token can be refreshed between calls, and it can set headers and a credentials mode (`omit`, `same-origin` or `include`) and nothing else: the method, body, signal and referrer policy stay the SDK's. Without it, the host's own fetch adapters send no cookies, as before.
+
+The hook is called for every request, a public basemap's included, and what it returns goes to whoever the URL names, so the example below adds a bearer token for the host's own server and returns nothing for any other origin. The same function goes to `FetchLayerSource`, the search and routing providers and the map adapter.
+
+```ts check
+import type { RequestHook } from "@mapcairn/sdk";
+import { createMapLibreMapAdapter } from "@mapcairn/sdk/adapter-maplibre";
+
+export function adapterForSignedInHost(
+  apiOrigin: string,
+  getToken: () => Promise<string>,
+  loadWorkerUrl: () => Promise<string>,
+) {
+  const requestInit: RequestHook = async ({ url }) =>
+    URL.canParse(url) && new URL(url).origin === apiOrigin
+      ? { headers: { Authorization: `Bearer ${await getToken()}` } }
+      : undefined;
+  return createMapLibreMapAdapter({ loadWorkerUrl, requestInit });
+}
+```
+
+`FetchLayerSource`, `NominatimSearchProvider`, `PhotonSuggestionProvider` and `ValhallaRoutingProvider` are the host's code in `packages/web/src/adapters`, so a host that copies one has the option, and a host's own adapter takes `requestInit` by the same name and merges the headers and credentials mode it returns into the init it passes to `fetch`, with no other change to it. `createMapLibreMapAdapter` applies it through the engine's request transform, so tiles, styles, sprites and glyphs are covered, and so is an image export. The engine has no `omit` mode, so a hook that asks for it leaves the engine's default, which sends cookies to the same origin only. A tile or style that needs a cookie from another origin needs `include`.
+
+The hook sees the whole URL of a request, search text and positions included, so do not log it, and only its first URL. If the host's own server redirects to another origin, a browser keeps custom headers on the redirect and, by the current specification, strips only `Authorization` (older browsers differ), so send a bearer `Authorization` header, or keep redirects on your own origin. The SDK's fetch adapters send `omit` when the hook sets no credentials mode; the map adapter leaves the engine's default, which sends cookies to the same origin only.
+
+Across origins, any custom header, `Authorization` included, makes the browser send a preflight request, so the host's server must allow it in `Access-Control-Allow-Headers`. `credentials: "include"` needs a non-wildcard `Access-Control-Allow-Origin` and `Access-Control-Allow-Credentials: true`. Headers returned for a public provider's URL can make that request fail, so scope the hook by origin.
+
+The hook must settle quickly. A request waits for it, and the caller's abort signal does not cut that wait short, so a hook that never settles leaves the request pending.
+
+`FetchLayerSource` never keeps or shares an answer it asked for with headers or a credentials mode from the hook, and asks the browser not to store it (`cache: "no-store"`), so its own caches cannot hand it to a later person. Your server should still send `Cache-Control: private, no-store` (or `Vary: Authorization`) on authorised answers, because the engine's tile requests go through the browser cache. The engine's own tile cache is not under the SDK's control, so when a person signs out, create a new layer source and a new map adapter (and drop the old map) instead of reusing them.
+
+What the SDK promises, and what each adapter's tests hold it to:
+
+- No value the hook returns, and nothing derived from it, reaches a URL, a shared link, storage or a client error report. The hook's result is copied once into a new record (header names in lower case) that goes to `fetch` and is not kept, and the host's own object is not read again.
+- In `FetchLayerSource` and the search and routing providers, a `401` or `403` answer is an error of kind `unauthorised`, with the `status` and no headers. The host decides what to do: refresh the token for the next request, or send the person to sign in.
+- In those adapters, a hook that throws or rejects, or that returns anything malformed (a credentials mode that is not `omit`, `same-origin` or `include`, headers that are not a plain record of valid names and values, such as a `Headers` instance or a value with a newline or a character past Latin-1, or an object whose getters or proxy traps throw), fails the request as `network`, with a fixed message and none of what the hook threw, so a token in its own error stays out of a report. In the map adapter the same hook failure rejects the engine's request, and a refused tile or style goes through the engine's own failure events, as any other does.
+
+The reference site passes no hook, so it sends nothing it did not before.
+
 ## Add commands to the command palette
 
 The map has a command palette: a dialog that lists commands in groups and finds them as a person types. A command is data, and the page registers a source of them on the element or on the handle `mountMap` returns:

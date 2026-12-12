@@ -18,10 +18,15 @@ import {
   type LayerSource,
   loadsFeatures,
   maxAgeFromCacheControl,
+  type RequestHook,
+  RequestHookError,
+  type RequestHookInit,
+  resolveRequestHook,
   SharedResponseCache,
 } from "@mapcairn/core";
 import { defaultFetch } from "../shared/fetch";
 import { ResponseBodyError, readJsonWithin } from "../shared/readJson";
+import { applyRequestHookInit } from "../shared/requestHook";
 
 /**
  * The most bytes of an identify answer that are read: 1 MiB. A service
@@ -40,6 +45,26 @@ export const MAX_IDENTIFY_RESPONSE_BYTES = 1024 * 1024;
  * without being held in memory whole.
  */
 export const DEFAULT_MAX_RESPONSE_BYTES = 4 * 1024 * 1024;
+
+/** What no hook adds. Used without waiting, so a request with no hook starts as it always did. */
+const NO_HOOK_INIT: RequestHookInit = {};
+
+/** Whether the host's hook gave this request headers or a credentials mode. */
+function isAuthorised({ headers, credentials }: RequestHookInit): boolean {
+  return headers !== undefined || credentials !== undefined;
+}
+
+/**
+ * The browser cache mode for a request. An authorised answer is never stored
+ * by the browser's own HTTP cache (`no-store`), so a later person is not
+ * served it; any other request keeps `otherwise`.
+ */
+function cacheModeFor(
+  hookInit: RequestHookInit,
+  otherwise: RequestCache | undefined,
+): RequestCache | undefined {
+  return isAuthorised(hookInit) ? "no-store" : otherwise;
+}
 
 /** A parsed answer, with the `Cache-Control` it came with. */
 interface FetchedJson {
@@ -62,6 +87,11 @@ export interface FetchLayerSourceOptions {
    * can replace it after construction.
    */
   readonly fetch?: typeof fetch;
+  /**
+   * The host's request hook: headers and a credentials mode for each request,
+   * for a service that sits behind a login. See {@link RequestHook}.
+   */
+  readonly requestInit?: RequestHook;
   /** Decoders by name. Defaults to the built-ins (`geojson`). */
   readonly decoders?: DecoderRegistry;
   /** The clock for the response cache. Defaults to `Date.now`. */
@@ -79,7 +109,14 @@ export interface FetchLayerSourceOptions {
  * template, fetches it, and decodes it with the decoder the definition names.
  * Nothing here knows a provider.
  *
- * @remarks Requests send no cookies and no referrer. A feed, query or detail
+ * @remarks Requests send no cookies and no referrer, unless the host's
+ *   `requestInit` hook sets a credentials mode. An answer asked for with headers
+ *   or a credentials mode from that hook is never kept or shared by this
+ *   source, and is fetched with the `no-store` cache mode so the browser's HTTP
+ *   cache does not keep it either; one the hook gave nothing for is cached as
+ *   below. The host's own server should send `Cache-Control: private, no-store`
+ *   (or `Vary: Authorization`) on authorised answers, because the engine's tile
+ *   requests go through the browser cache. A feed, query or detail
  *   answer is read at most `maxResponseBytes` (default
  *   {@link DEFAULT_MAX_RESPONSE_BYTES}), the same for every layer, and a larger
  *   one is refused as `invalid`. Feed responses are kept
@@ -94,17 +131,18 @@ export interface FetchLayerSourceOptions {
  *   a kept answer is never read again and would push feed responses out,
  *   and the answer is not shared with another request in flight. It ignores
  *   `Cache-Control`, and reads at most {@link MAX_IDENTIFY_RESPONSE_BYTES}.
- *   A 401 or 403 is a `network` failure until the port has an `unauthorised`
- *   kind.
+ *   A 401 or 403 is `unauthorised`.
  */
 export class FetchLayerSource implements LayerSource {
   readonly #fetch: typeof fetch;
+  readonly #requestInit: RequestHook | undefined;
   readonly #decoders: DecoderRegistry;
   readonly #cache: SharedResponseCache<unknown>;
   readonly #maxResponseBytes: number;
 
   constructor(options: FetchLayerSourceOptions = {}) {
     this.#fetch = options.fetch ?? defaultFetch;
+    this.#requestInit = options.requestInit;
     this.#decoders = options.decoders ?? createDecoderRegistry();
     this.#cache = new SharedResponseCache({ now: options.now ?? Date.now });
     this.#maxResponseBytes =
@@ -170,10 +208,16 @@ export class FetchLayerSource implements LayerSource {
     request: LayerIdentifyRequest,
   ): Promise<readonly LayerFeature[]> {
     const { definition, controls, now, at, signal } = request;
+    const url = identifyRequestUrl(definition, controls, now, at);
+    const hookInit = this.#requestInit
+      ? await this.#hookInit(url)
+      : NO_HOOK_INIT;
     const { value } = await this.#fetchJson(
-      identifyRequestUrl(definition, controls, now, at),
+      url,
       signal,
       MAX_IDENTIFY_RESPONSE_BYTES,
+      hookInit,
+      cacheModeFor(hookInit, undefined),
     );
     return decodeIdentify(definition, value, this.#decoders, at);
   }
@@ -183,7 +227,7 @@ export class FetchLayerSource implements LayerSource {
    * answer first forgets what is kept for the URL, and any request in flight
    * for it, and asks the browser to revalidate its own copy.
    */
-  #get(
+  async #get(
     url: string,
     signal: AbortSignal | undefined,
     { minimumSeconds = 0, fresh = false }: GetOptions = {},
@@ -191,15 +235,26 @@ export class FetchLayerSource implements LayerSource {
     if (fresh) {
       this.#cache.discard(url);
     }
+    const hookInit = this.#requestInit
+      ? await this.#hookInit(url)
+      : NO_HOOK_INIT;
+    const fetchAnswer = (requestSignal: AbortSignal | undefined) =>
+      this.#fetchJson(
+        url,
+        requestSignal,
+        this.#maxResponseBytes,
+        hookInit,
+        cacheModeFor(hookInit, fresh ? "no-cache" : undefined),
+      );
+    if (isAuthorised(hookInit)) {
+      // An answer asked for with a person's credentials is theirs: it is
+      // neither kept for the next person nor shared with another request.
+      return (await fetchAnswer(signal)).value;
+    }
     return this.#cache.load(
       url,
       async (requestSignal) => {
-        const { value, cacheControl } = await this.#fetchJson(
-          url,
-          requestSignal,
-          this.#maxResponseBytes,
-          fresh ? "no-cache" : undefined,
-        );
+        const { value, cacheControl } = await fetchAnswer(requestSignal);
         return {
           value,
           maxAgeSeconds: Math.max(
@@ -210,6 +265,18 @@ export class FetchLayerSource implements LayerSource {
       },
       signal,
     );
+  }
+
+  /**
+   * What the host's request hook adds for `url`.
+   *
+   * @throws `LayerError` `network`, with a fixed message, when the hook fails
+   *   or gives anything malformed.
+   */
+  #hookInit(url: string): Promise<RequestHookInit> {
+    return resolveRequestHook(this.#requestInit, url).catch(() => {
+      throw new LayerError("network", new RequestHookError().message);
+    });
   }
 
   /**
@@ -225,6 +292,7 @@ export class FetchLayerSource implements LayerSource {
     url: string,
     signal: AbortSignal | undefined,
     maxBytes: number,
+    hookInit: RequestHookInit,
     cache?: RequestCache,
   ): Promise<FetchedJson> {
     if (signal?.aborted) {
@@ -232,17 +300,23 @@ export class FetchLayerSource implements LayerSource {
     }
     let response: Response;
     try {
-      response = await this.#fetch(url, {
-        ...(signal ? { signal } : {}),
-        credentials: "omit",
-        referrerPolicy: "no-referrer",
-        mode: "cors",
-        ...(cache ? { cache } : {}),
-      });
-    } catch (error) {
+      response = await this.#fetch(
+        url,
+        applyRequestHookInit(
+          {
+            ...(signal ? { signal } : {}),
+            credentials: "omit",
+            referrerPolicy: "no-referrer",
+            mode: "cors",
+            ...(cache ? { cache } : {}),
+          },
+          hookInit,
+        ),
+      );
+    } catch {
       throw signal?.aborted
         ? new LayerError("aborted")
-        : new LayerError("network", `The request failed: ${String(error)}`);
+        : new LayerError("network", "The request failed.");
     }
     if (!response.ok) {
       throw new LayerError(

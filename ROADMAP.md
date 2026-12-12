@@ -1,6 +1,6 @@
 # Roadmap
 
-_Last reviewed: 2026-12-11. Reviewed every year, and sooner when a decision below changes._
+_Last reviewed: 2026-12-12. Reviewed every year, and sooner when a decision below changes._
 
 This is what MapCairn intends to do over the next twelve months, and what it will not do. Everything under "Priorities" and "Intentions" is a plan or an idea, not a promise and not a delivery date, and nothing in it is built unless the text says so. The project has one volunteer maintainer (see [`GOVERNANCE.md`](.github/GOVERNANCE.md)), so the order can change and some items may not happen. The [open issues](https://github.com/MapCairn/mapcairn/issues) are the detailed plan and hold the current state of each item, and [`docs/plans/`](docs/plans/README.md) holds the written plans for large changes.
 
@@ -14,7 +14,7 @@ MapCairn is a mapping SDK that renders with MapLibre in the browser and takes da
 
 Everything on this roadmap works towards the 1.0.0 release of the SDK packages, and work that 1.0.0 does not need is ranked after it. The packages are on npm at `0.x`, where a minor release may break the public API ([what counts as the public API](https://docs.mapcairn.org/guides/public-api/)). After 1.0.0 a breaking change needs a new major version. 1.0.0 needs:
 
-- **A stable public API.** The ways of using the SDK without its interface or without a build step, the selection port and the theming hook are settled, each export is stabilised or tagged `@beta` on purpose ([#1444](https://github.com/MapCairn/mapcairn/issues/1444)), the rules for changing the API in 1.x are written down, and every member of the API catalogue has a description.
+- **A stable public API.** The ways of using the SDK without its interface or without a build step, the selection port and the theming hook are settled, each export is stabilised or tagged `@beta` on purpose, the rules for changing the API in 1.x are written down, and every member of the API catalogue has a description.
 - **Documentation.** A generated API reference, a getting-started page for each way to use the SDK, and a review of every README as an adopter would read it.
 - **Accessibility.** Announcements confirmed with a screen reader, the custom element checked with the main front-end frameworks, and the mobile navigation menu fixed.
 - **Privacy and terms.** The credit wording on the reference site matches each provider's terms, and the privacy position in [`PRIVACY.md`](PRIVACY.md) does not change.
@@ -30,7 +30,7 @@ A milestone leaves this list in the pull request that closes its last issue. A n
 
 ### Now
 
-1. **SDK, [1.0.0](https://github.com/MapCairn/mapcairn/milestone/16).** The release that lands every breaking change, so that after it only 1.x updates ship. It settles selection ([#49](https://github.com/MapCairn/mapcairn/issues/49), [#969](https://github.com/MapCairn/mapcairn/issues/969)), the theming hook ([#220](https://github.com/MapCairn/mapcairn/issues/220)), English as the only supported language with the translation mechanism kept ([#1608](https://github.com/MapCairn/mapcairn/issues/1608)), the element and bar API ([#1368](https://github.com/MapCairn/mapcairn/issues/1368)), attributions ([#1300](https://github.com/MapCairn/mapcairn/issues/1300)), message keys ([#1387](https://github.com/MapCairn/mapcairn/issues/1387)), and the `@beta` audit ([#1444](https://github.com/MapCairn/mapcairn/issues/1444)), plus the port shapes for filters, order and opacity ([#62](https://github.com/MapCairn/mapcairn/issues/62), [#176](https://github.com/MapCairn/mapcairn/issues/176)), login ([#45](https://github.com/MapCairn/mapcairn/issues/45)) and image export ([#48](https://github.com/MapCairn/mapcairn/issues/48)).
+1. **SDK, [1.0.0](https://github.com/MapCairn/mapcairn/milestone/16).** The release that lands every breaking change, so that after it only 1.x updates ship. It settles selection ([#49](https://github.com/MapCairn/mapcairn/issues/49), [#969](https://github.com/MapCairn/mapcairn/issues/969)), plus the port shapes for filters, order and opacity ([#62](https://github.com/MapCairn/mapcairn/issues/62), [#176](https://github.com/MapCairn/mapcairn/issues/176)), login ([#45](https://github.com/MapCairn/mapcairn/issues/45)) and image export ([#48](https://github.com/MapCairn/mapcairn/issues/48)).
 2. **SDK, [Embeddable SDK](https://github.com/MapCairn/mapcairn/milestone/6).** A team can embed the map in its own application without copying the reference host. The `<mapcairn-map>` element, `@mapcairn/sdk/browser` with `mountMap`, and the headless `core` and MapLibre adapter packages are built and checked from the packed packages by the consumer check. What is open is the documentation site served at `docs.mapcairn.org` ([#199](https://github.com/MapCairn/mapcairn/issues/199), [plan 0017](docs/plans/0017-documentation-site.md)), the design pass on the product page ([#642](https://github.com/MapCairn/mapcairn/issues/642)) and a review of the host site and every README as an adopter ([#624](https://github.com/MapCairn/mapcairn/issues/624)).
 
 ### Next
