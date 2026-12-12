@@ -277,6 +277,31 @@ describe("createMessageCatalogue fallback", () => {
     warn.mockRestore();
   });
 
+  it("reads a partial record passed as the third argument as the fallback", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const catalogue = createMessageCatalogue(
+      "fr",
+      {},
+      HOST_FALLBACK as unknown as Record<MessageKey, string>,
+    );
+    expect(catalogue.t("settings.theme.label")).toBe(FIELD_LABEL);
+    warn.mockRestore();
+  });
+
+  it("resolves every missing key to English when the options have no fallback", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const catalogue = createMessageCatalogue(
+      "fr",
+      {},
+      { numberingSystem: "latn" },
+    );
+    expect(catalogue.t("settings.theme.label")).toBe(
+      EN_GB_CATALOGUE["settings.theme.label"],
+    );
+    expect(warn).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
+  });
+
   it("still accepts a full positional fallback with an options bag", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const catalogue = createMessageCatalogue("fr", {}, EN_GB_CATALOGUE, {

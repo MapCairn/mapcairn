@@ -9,7 +9,7 @@ description: Change the words the interface shows, or offer a choice of language
 
 Put the interface from [Get started](../get-started.md) in your own words, with the search box and the other controls translated, and offer two languages with a way to switch between them.
 
-The code uses [`createMessageCatalogue`](../api/core/createMessageCatalogue-function.md) and the element's `languages` property. This page describes the element, which is in `0.3.0`.
+The code uses [`createMessageCatalogue`](../api/core/createMessageCatalogue-function.md), [`EN_GB_CATALOGUE`](../api/core/EN_GB_CATALOGUE.md) and the element's `languages` property. This page describes the element, which is in `0.3.0`.
 
 ## How the words are held
 
@@ -17,7 +17,7 @@ Every piece of text the interface shows is a key in a message catalogue: `tools.
 
 ## Change the words
 
-`createMessageCatalogue(language, catalogue, fallback)` builds the catalogue the services use. This one changes the search box's placeholder to French and leaves every other word English. Create `src/french.ts` with it. It has its own `createMap`, and keeps the search box from Get started:
+`createMessageCatalogue(language, catalogue)` builds the catalogue the services use. This one changes the search box's placeholder to French and leaves every other word English. Create `src/french.ts` with it. It has its own `createMap`, and keeps the search box from Get started:
 
 ```ts check
 /// <reference types="vite/client" />
