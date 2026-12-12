@@ -2,6 +2,15 @@
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
 import chrome from "../../../../scripts/siteChrome.json";
+import {
+  BLOG_URL,
+  DOCS_URL,
+  PLAYGROUND_PATH,
+  PRIVACY_PATH,
+  SITE_URL,
+  SOURCE_REPOSITORY_URL,
+  STORYBOOK_URL,
+} from "../constants/siteConfig";
 import { FOOTER_LINKS, HEADER_LINKS } from "./siteChrome";
 
 describe("the shared chrome", () => {
@@ -49,5 +58,20 @@ describe("the shared chrome", () => {
         expect(footer.href).toBe(href);
       }
     }
+  });
+
+  it("names the addresses the host's own constants name", () => {
+    const addresses = Object.fromEntries(
+      [...chrome.header, ...chrome.footer].map(({ text, href }) => [
+        text,
+        href,
+      ]),
+    );
+    expect(addresses.Playground).toBe(`${SITE_URL}${PLAYGROUND_PATH}`);
+    expect(addresses.Docs).toBe(DOCS_URL);
+    expect(addresses.Blog).toBe(BLOG_URL);
+    expect(addresses.Storybook).toBe(STORYBOOK_URL);
+    expect(addresses.GitHub).toBe(SOURCE_REPOSITORY_URL);
+    expect(addresses["Privacy policy"]).toBe(`${SITE_URL}${PRIVACY_PATH}`);
   });
 });
