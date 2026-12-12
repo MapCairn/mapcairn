@@ -258,9 +258,9 @@ describe("FoundElement", () => {
       });
       await mount({
         messages: new FakeMessageCatalogue({
-          overrides: { "layer.fire-alerts.name": "Brandwaarskuwings" },
+          overrides: { "basemap.osm.name": "Brandwaarskuwings" },
         }),
-        layers: found([named("layer.fire-alerts.name"), named("Plain layer")]),
+        layers: found([named("basemap.osm.name"), named("Plain layer")]),
       });
 
       const rows = all("feature-choices-row");

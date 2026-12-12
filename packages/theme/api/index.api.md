@@ -179,7 +179,9 @@ export interface ThemeOverride {
         light?: Partial<ThemeColours>;
         dark?: Partial<ThemeColours>;
     };
+    // @beta
     fontFamily?: string;
+    // @beta
     shape?: "square" | "default" | "round";
 }
 

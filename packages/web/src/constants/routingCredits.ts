@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { RoutingCredit } from "@mapcairn/core";
+import { hostMessage } from "../i18n/hostMessages";
 
 /**
  * The credits for a route or travel-time area on the map: OpenStreetMap, whose
@@ -9,8 +10,7 @@ import type { RoutingCredit } from "@mapcairn/core";
  * provider carries them (`ValhallaRoutingProvider.credits`) and the map lists
  * them only while a result is drawn, because nothing else on the map comes from
  * that service. The wording of the first matches the basemap credits, so the
- * credits list it once. The last is a message key, so it reads in the language
- * in use.
+ * credits list it once. The last is the site's own English text.
  */
 export const ROUTING_CREDITS: readonly RoutingCredit[] = [
   {
@@ -22,7 +22,7 @@ export const ROUTING_CREDITS: readonly RoutingCredit[] = [
     url: "https://valhalla1.openstreetmap.de",
   },
   {
-    text: "host.credits.fixTheMap",
+    text: hostMessage("host.credits.fixTheMap"),
     url: "https://www.openstreetmap.org/fixthemap",
   },
 ];

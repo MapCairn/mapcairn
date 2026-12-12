@@ -308,7 +308,7 @@ export interface MapUpdate {
 export type MeasureMode = "distance" | "area";
 
 // @internal
-export function mountMapCairn(element: HTMLElement, options: MapCairnOptions, defaults: MapDefaults, slots?: HostSlots): MapHandle;
+export function mountMapCairnWith(element: HTMLElement, options: MapCairnOptions, defaults: MapDefaults, slots?: HostSlots): MapHandle;
 
 // @public
 export interface NoticeAction {

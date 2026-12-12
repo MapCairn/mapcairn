@@ -8,6 +8,7 @@ import {
   EN_GB_CATALOGUE,
 } from "@mapcairn/core";
 import type { Page } from "@playwright/test";
+import { hostMessage } from "../src/i18n/hostMessages";
 import { expect, test } from "./fixtures";
 import { MapPage } from "./pages/MapPage";
 import { axeViolations } from "./support/a11y";
@@ -114,14 +115,14 @@ test("a stored sample right-to-left language is marked before app scripts run", 
 test.describe("with the sample language chosen", () => {
   test.use({ language: "en-XA" });
 
-  test("the chrome speaks it", async ({ page, mapPage, messages }) => {
+  test("the chrome speaks it", async ({ page, mapPage }) => {
     await mapPage.goto();
     await expect(page.locator("html")).toHaveAttribute("lang", "en-XA");
     await expect(mapPage.searchInput).toBeVisible();
     await mapPage.openSettings();
     await expect(mapPage.settingsHeading).toBeVisible();
     await expect(page.getByTestId("settings-privacy-note")).toContainText(
-      messages["host.notes.privacy"].slice(0, 12),
+      hostMessage("host.notes.privacy").slice(0, 12),
     );
   });
 });
@@ -185,11 +186,11 @@ test("the Language setting appears when a language is offered, switches to it an
 test.describe("the error page", () => {
   const MISSING_PAGE = "/this-route-does-not-exist";
 
-  /** The page's heading, in the language of `text`. */
-  function notFoundHeading(page: Page, text: typeof EN_GB_CATALOGUE) {
+  /** The page's heading, which the host words in English only. */
+  function notFoundHeading(page: Page) {
     return page.getByRole("heading", {
       level: 1,
-      name: text["app.error.notFound.title"],
+      name: hostMessage("app.error.notFound.title"),
     });
   }
 
@@ -202,7 +203,7 @@ test.describe("the error page", () => {
       }) => {
         await page.emulateMedia({ colorScheme });
         await page.goto(MISSING_PAGE);
-        await expect(notFoundHeading(page, EN_GB_CATALOGUE)).toBeVisible();
+        await expect(notFoundHeading(page)).toBeVisible();
         expect(await axeViolations(page)).toEqual([]);
       });
     }
@@ -213,7 +214,7 @@ test.describe("the error page", () => {
 
     test("stays in English", async ({ page }) => {
       await page.goto(MISSING_PAGE);
-      await expect(notFoundHeading(page, EN_GB_CATALOGUE)).toBeVisible();
+      await expect(notFoundHeading(page)).toBeVisible();
       await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
     });
   });
@@ -224,7 +225,7 @@ test.describe("the error page", () => {
         localStorage.setItem("mapcairn:language", JSON.stringify("fr"));
       });
       await page.goto(MISSING_PAGE);
-      await expect(notFoundHeading(page, EN_GB_CATALOGUE)).toBeVisible();
+      await expect(notFoundHeading(page)).toBeVisible();
       await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
     });
   });

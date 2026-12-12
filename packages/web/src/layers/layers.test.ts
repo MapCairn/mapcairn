@@ -8,17 +8,17 @@ import {
   decodeDetail,
   decodeFeed,
   defaultControlValues,
-  EN_GB_CATALOGUE,
   FakeMessageCatalogue,
   feedUrl,
+  type HostText,
   type IdentifiableLayerDefinition,
   type IdentifyTarget,
   identifyUrl,
   isFeedLayer,
   isIdentifiable,
-  isMessageKey,
   type LayerDefinition,
   LayerError,
+  legendFor,
   parseTemplate,
   readyLayers,
   resolveText,
@@ -29,6 +29,7 @@ import {
 import { describe, expect, it, vi } from "vitest";
 import { DEFAULT_MAX_RESPONSE_BYTES } from "../adapters/layers/FetchLayerSource";
 import { buildContentSecurityPolicy } from "../constants/securityHeaders";
+import { HOST_MESSAGES, hostText } from "../i18n/hostMessages";
 import {
   createHostLayerCatalogue,
   LAYER_DECODERS,
@@ -53,11 +54,11 @@ const RESPONSE_LIMIT_MARGIN = 4;
  * The largest size, in bytes, an English `dataCost` text states, such as
  * "about 30 KB, up to 220 KB for a week" (220 KB), in KB, MB or GB, with a
  * comma or a point in the figure. The text must be a
- * message key whose English reads that way, so the test fails, rather than
+ * host text whose English reads that way, so the test fails, rather than
  * passes, when a cost is worded in a way this does not understand.
  */
 function largestDocumentedBytes(dataCost: unknown): number {
-  const text = EN_GB_CATALOGUE[dataCost as keyof typeof EN_GB_CATALOGUE];
+  const text = isHostText(dataCost) ? dataCost.text : undefined;
   const unitBytes = { KB: 1000, MB: 1_000_000, GB: 1_000_000_000 };
   const sizes = [...String(text).matchAll(/([\d,.]+) (KB|MB|GB)/g)].map(
     ([, amount, unit]) =>
@@ -151,7 +152,7 @@ function count(decode: () => readonly unknown[]): number {
 }
 
 /** Whether `value` is a host text, `{ key, text }`, rather than a plain string or a shipped key. */
-function isHostText(value: unknown): boolean {
+function isHostText(value: unknown): value is HostText {
   return (
     typeof value === "object" &&
     value !== null &&
@@ -196,7 +197,8 @@ describe("the host's layer definitions", () => {
     }
   });
 
-  it("writes its own readable text as message keys the English catalogue holds, or as host text", () => {
+  it("writes its own readable text as host text from the host's messages, never as a bare key", () => {
+    const hostKeys = new Set(Object.keys(HOST_MESSAGES));
     const strings = (value: unknown): string[] => {
       if (typeof value === "string") {
         return [value];
@@ -212,19 +214,47 @@ describe("the host's layer definitions", () => {
         : [];
     };
     for (const definition of LAYER_DEFINITIONS) {
-      const dotted = strings(definition).filter((text) =>
-        /^layer\.[\w.-]+$/.test(text),
+      expect(
+        strings(definition).filter((text) => hostKeys.has(text)),
+        definition.id,
+      ).toEqual([]);
+      for (const text of [
+        definition.name,
+        definition.description,
+        definition.group,
+      ]) {
+        expect(isHostText(text), definition.id).toBe(true);
+      }
+    }
+    expect(
+      resolveText(
+        new FakeMessageCatalogue(),
+        hostText("layer.earthquakes.name"),
+      ),
+    ).toBe("Earthquakes");
+  });
+
+  it("tells every class of an area layer apart by more than its colour", () => {
+    const english = new FakeMessageCatalogue();
+    const areaKeys = LAYER_DEFINITIONS.flatMap((definition) => {
+      const entries = legendFor(definition, english).entries.filter(
+        (entry) => entry.swatch === "area",
       );
-      expect(dotted.length, definition.id).toBeGreaterThan(0);
-      for (const text of dotted) {
-        expect(isMessageKey(text), `${definition.id}: ${text}`).toBe(true);
+      return entries.map((entry) => ({ id: definition.id, entry }));
+    });
+    expect(areaKeys.length).toBeGreaterThan(0);
+    const signal = ({ entry }: (typeof areaKeys)[number]): string =>
+      [entry.pattern, entry.dash, entry.width].join("|");
+    for (const first of areaKeys) {
+      for (const second of areaKeys) {
+        if (first === second || first.id !== second.id) {
+          continue;
+        }
+        expect(
+          signal(first),
+          `${first.id}: "${first.entry.label}" and "${second.entry.label}" share their pattern, dash and width`,
+        ).not.toBe(signal(second));
       }
-      for (const text of [definition.name, definition.description]) {
-        expect(isMessageKey(text) || isHostText(text), definition.id).toBe(
-          true,
-        );
-      }
-      expect(isMessageKey(definition.group), definition.id).toBe(true);
     }
   });
 

@@ -201,7 +201,7 @@ test("every page of the site reaches the product page, the playground, the docs 
       await expect(links.getByRole("link", { name })).toBeVisible();
     }
     const footer = page.getByRole("contentinfo");
-    for (const name of ["Documentation", "Blog", "Try the playground"]) {
+    for (const name of ["Blog", "Try the playground", "Source code"]) {
       await expect(footer.getByRole("link", { name })).toBeVisible();
     }
   }

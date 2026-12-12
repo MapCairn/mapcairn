@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { FeedLayerDefinition } from "@mapcairn/core";
+import { hostText } from "../../i18n/hostMessages";
 
 /**
  * USGS earthquakes from the live GeoJSON summary feeds. The feed file name
@@ -15,9 +16,9 @@ import type { FeedLayerDefinition } from "@mapcairn/core";
  */
 const earthquakes: FeedLayerDefinition = {
   id: "earthquakes",
-  name: "layer.earthquakes.name",
-  description: "layer.earthquakes.description",
-  group: "layer.group.earthquakesAndVolcanoes",
+  name: hostText("layer.earthquakes.name"),
+  description: hostText("layer.earthquakes.description"),
+  group: hostText("layer.group.earthquakesAndVolcanoes"),
   attribution: [
     {
       text: "Credit: U.S. Geological Survey",
@@ -28,16 +29,19 @@ const earthquakes: FeedLayerDefinition = {
     {
       kind: "segmented",
       id: "window",
-      label: "layer.earthquakes.control.window.label",
+      label: hostText("layer.earthquakes.control.window.label"),
       options: [
         {
           value: "hour",
-          label: "layer.earthquakes.control.window.option.hour",
+          label: hostText("layer.earthquakes.control.window.option.hour"),
         },
-        { value: "day", label: "layer.earthquakes.control.window.option.day" },
+        {
+          value: "day",
+          label: hostText("layer.earthquakes.control.window.option.day"),
+        },
         {
           value: "week",
-          label: "layer.earthquakes.control.window.option.week",
+          label: hostText("layer.earthquakes.control.window.option.week"),
         },
       ],
       default: "day",
@@ -45,8 +49,8 @@ const earthquakes: FeedLayerDefinition = {
     {
       kind: "switch",
       id: "small",
-      label: "layer.earthquakes.control.small.label",
-      description: "layer.earthquakes.control.small.description",
+      label: hostText("layer.earthquakes.control.small.label"),
+      description: hostText("layer.earthquakes.control.small.description"),
       default: false,
       enabledWhen: { control: "window", in: ["day"] },
     },
@@ -84,11 +88,31 @@ const earthquakes: FeedLayerDefinition = {
       kind: "steps",
       field: "magnitude",
       steps: [
-        { min: -10, label: "layer.earthquakes.key.1", colour: "ordinal-1" },
-        { min: 2.5, label: "layer.earthquakes.key.2", colour: "ordinal-2" },
-        { min: 4.5, label: "layer.earthquakes.key.3", colour: "ordinal-3" },
-        { min: 6, label: "layer.earthquakes.key.4", colour: "ordinal-4" },
-        { min: 7, label: "layer.earthquakes.key.5", colour: "ordinal-5" },
+        {
+          min: -10,
+          label: hostText("layer.earthquakes.key.1"),
+          colour: "ordinal-1",
+        },
+        {
+          min: 2.5,
+          label: hostText("layer.earthquakes.key.2"),
+          colour: "ordinal-2",
+        },
+        {
+          min: 4.5,
+          label: hostText("layer.earthquakes.key.3"),
+          colour: "ordinal-3",
+        },
+        {
+          min: 6,
+          label: hostText("layer.earthquakes.key.4"),
+          colour: "ordinal-4",
+        },
+        {
+          min: 7,
+          label: hostText("layer.earthquakes.key.5"),
+          colour: "ordinal-5",
+        },
       ],
     },
     size: {
@@ -101,11 +125,11 @@ const earthquakes: FeedLayerDefinition = {
         [7, 16],
       ],
       labels: [
-        "layer.earthquakes.key.1",
-        "layer.earthquakes.key.2",
-        "layer.earthquakes.key.3",
-        "layer.earthquakes.key.4",
-        "layer.earthquakes.key.5",
+        hostText("layer.earthquakes.key.1"),
+        hostText("layer.earthquakes.key.2"),
+        hostText("layer.earthquakes.key.3"),
+        hostText("layer.earthquakes.key.4"),
+        hostText("layer.earthquakes.key.5"),
       ],
     },
   },
@@ -119,7 +143,7 @@ const earthquakes: FeedLayerDefinition = {
       { key: "earthquakes.card.depth", text: "{depth|km} deep" },
       "{time|date} ({time|relative})",
     ],
-    link: { field: "url", label: "layer.earthquakes.card.link" },
+    link: { field: "url", label: hostText("layer.earthquakes.card.link") },
   },
   list: {
     secondary: {
@@ -129,19 +153,19 @@ const earthquakes: FeedLayerDefinition = {
     sorts: [
       {
         id: "newest",
-        label: "layer.earthquakes.sort.newest",
+        label: hostText("layer.earthquakes.sort.newest"),
         field: "time",
         direction: "desc",
       },
       {
         id: "strongest",
-        label: "layer.earthquakes.sort.strongest",
+        label: hostText("layer.earthquakes.sort.strongest"),
         field: "magnitude",
         direction: "desc",
       },
     ],
   },
-  emptyText: "layer.earthquakes.emptyText",
+  emptyText: hostText("layer.earthquakes.emptyText"),
   saveFeatures: true,
 };
 

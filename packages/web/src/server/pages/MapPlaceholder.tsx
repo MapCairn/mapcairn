@@ -6,6 +6,7 @@ import { chromeSkeletonCopy, chromeSkeletonHtml } from "@mapcairn/map";
 import { MAP_REGION_ID, MAP_TOOLS } from "../../app/mapElementContent";
 import { mapPlaceholder, placeholderChrome } from "../../app/shell.css";
 import { MAP_PLACEHOLDER_ATTRIBUTE } from "../../host/pageMarkup";
+import { hostMessage } from "../../i18n/hostMessages";
 import { VisuallyHidden } from "../parts/VisuallyHidden";
 import { NoScriptNotice } from "./NoScriptNotice";
 
@@ -21,7 +22,6 @@ export function MapPlaceholder({
 }: {
   readonly messages: MessageCatalogue;
 }) {
-  const { t } = messages;
   return (
     <main
       class={mapPlaceholder}
@@ -34,9 +34,7 @@ export function MapPlaceholder({
         <NoScriptNotice messages={messages} />
       </noscript>
       <div class={placeholderChrome}>
-        <VisuallyHidden messageKey="app.loadingMap">
-          {t("app.loadingMap", {})}
-        </VisuallyHidden>
+        <VisuallyHidden>{hostMessage("app.loadingMap")}</VisuallyHidden>
         <div
           class={placeholderChrome}
           // biome-ignore lint/security/noDangerouslySetInnerHtml: chromeSkeletonHtml escapes every word it writes; see ChromeSkeleton.test.ts

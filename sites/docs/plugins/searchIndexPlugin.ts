@@ -13,9 +13,13 @@ export const SEARCH_INDEX_FILE = "search-index.json";
 /** Pages that have an article but are not worth finding. */
 const UNSEARCHED_PAGES = new Set(["404.html"]);
 
+/** The tag the framework writes in a page it builds but does not list, such as an unlisted post. */
+const NOINDEX = /<meta\s+name="robots"\s+content="[^"]*noindex/i;
+
 /**
  * Writes the search index: the sections of every built page, read back from
- * the finished HTML so every page is covered whatever made it. No third party
+ * the finished HTML so every page is covered whatever made it, except a page
+ * that asks not to be indexed. No third party
  * is involved, and the browser fetches the file from this origin when the
  * search box is first opened.
  * @param outDir - The build folder.
@@ -25,12 +29,12 @@ const UNSEARCHED_PAGES = new Set(["404.html"]);
 export function writeSearchIndex(outDir: string, baseUrl: string): number {
   const records = htmlFiles(outDir)
     .filter((file) => !UNSEARCHED_PAGES.has(file))
-    .flatMap((file) =>
-      extractRecords(
-        readFileSync(join(outDir, file), "utf8"),
-        pagePathToUrl(file, baseUrl),
-      ),
-    );
+    .flatMap((file) => {
+      const html = readFileSync(join(outDir, file), "utf8");
+      return NOINDEX.test(html)
+        ? []
+        : extractRecords(html, pagePathToUrl(file, baseUrl));
+    });
   writeFileSync(join(outDir, SEARCH_INDEX_FILE), JSON.stringify(records));
   return records.length;
 }

@@ -67,6 +67,18 @@ function frontMatterOf(source: string): Map<string, string> {
   return values;
 }
 
+/**
+ * Whether a source's front matter keeps the page out of a production build's
+ * lists: `draft: true` (the framework builds no page for it) or `unlisted: true`
+ * (it builds the page but links and indexes it nowhere). Its copy must not
+ * exist either.
+ * @param source - The file's text.
+ */
+export function isUnpublished(source: string): boolean {
+  const values = frontMatterOf(source);
+  return values.get("draft") === "true" || values.get("unlisted") === "true";
+}
+
 function permalinkOf(id: string, slug: string | undefined): string {
   // A folder's `index` page is the folder's own address, as the framework serves it.
   const path = slug === undefined ? `/${id.replace(/(^|\/)index$/, "")}` : slug;

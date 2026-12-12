@@ -38,7 +38,7 @@ export interface LocationProvider {
    * Whether `watch` is available. Always equal to whether `watch` is present.
    *
    * @deprecated Test `watch !== undefined` instead. A provider still sets it
-   * for one minor release; after that it is removed.
+   * until it is removed, as the deprecation rules in the public API guide say.
    */
   readonly supportsWatch: boolean;
   /** Finds the position once. Call it only from a user action, because the browser may ask for permission. */

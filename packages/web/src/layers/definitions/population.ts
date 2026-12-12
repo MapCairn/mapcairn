@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { TileLayerDefinition } from "@mapcairn/core";
+import { hostText } from "../../i18n/hostMessages";
 
 /**
  * Gridded Population of the World (GPWv4) population density for 2020, served
@@ -8,9 +9,9 @@ import type { TileLayerDefinition } from "@mapcairn/core";
  */
 const population: TileLayerDefinition = {
   id: "population",
-  name: "layer.population.name",
-  description: "layer.population.description",
-  group: "layer.group.people",
+  name: hostText("layer.population.name"),
+  description: hostText("layer.population.description"),
+  group: hostText("layer.group.people"),
   attribution: [
     {
       text: "We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS).",
@@ -25,7 +26,7 @@ const population: TileLayerDefinition = {
     {
       kind: "opacity",
       id: "opacity",
-      label: "layer.control.opacity",
+      label: hostText("layer.control.opacity"),
       default: 0.75,
     },
   ],

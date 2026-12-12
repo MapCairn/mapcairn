@@ -18,13 +18,14 @@ import {
   PRIVACY_HREF,
   START_VIEW,
 } from "../app/mapElementContent";
+import { HOST_MESSAGES } from "../i18n/hostMessages";
 import { PSEUDO_CATALOGUE, PSEUDO_TAG } from "../testing/pseudoLocale";
 import { startMapPage } from "./startMapPage";
 
 /** What the page the server writes holds, as far as the script reads it. */
 const PAGE = `
-  <a href="#map" data-skip-link data-message="ui.skipToMap">Skip to map</a>
-  <header><p data-message="host.map.summary">summary</p></header>
+  <a href="#map" data-skip-link>Skip to map</a>
+  <header><p>summary</p></header>
   <div data-map-stage>
     <main id="map" data-map-placeholder data-testid="map-placeholder"></main>
     <template data-brand-template><svg data-testid="brand-mark"></svg><span>MapCairn</span></template>
@@ -190,12 +191,7 @@ describe("the playground's script", () => {
     expect(element.messageStore).toBeDefined();
     expect(element.messageStore?.getState().messages.language).toBe(PSEUDO_TAG);
     expect(document.documentElement.lang).toBe(PSEUDO_TAG);
-    expect(document.title).toBe(
-      `MapCairn | ${PSEUDO_CATALOGUE["host.title.map"]}`,
-    );
-    expect(document.querySelector("a")?.textContent).toBe(
-      PSEUDO_CATALOGUE["ui.skipToMap"],
-    );
+    expect(document.title).toBe("MapCairn | Interactive map");
   });
 
   it("is given the page's reading direction, which it follows, so the element writes none of its own", async () => {
@@ -345,7 +341,7 @@ describe("a start-up failure after error reporting is installed", () => {
     expect(run).toThrow();
 
     const button = document.querySelector("[data-map-placeholder] button");
-    expect(button?.textContent).toBe(EN_GB_CATALOGUE["app.reload"]);
+    expect(button?.textContent).toBe(HOST_MESSAGES["app.reload"]);
     expect(reload).not.toHaveBeenCalled();
     (button as HTMLButtonElement).click();
 

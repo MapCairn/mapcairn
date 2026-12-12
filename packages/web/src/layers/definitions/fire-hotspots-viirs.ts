@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { TileLayerDefinition } from "@mapcairn/core";
+import { hostText } from "../../i18n/hostMessages";
 
 /**
  * NASA GIBS thermal anomalies from VIIRS on NOAA-21 at 375 m, through the
@@ -9,9 +10,9 @@ import type { TileLayerDefinition } from "@mapcairn/core";
  */
 const fireHotspotsViirs: TileLayerDefinition = {
   id: "fire-hotspots-viirs",
-  name: "layer.fire-hotspots-viirs.name",
-  description: "layer.fire-hotspots-viirs.description",
-  group: "layer.group.fires",
+  name: hostText("layer.fire-hotspots-viirs.name"),
+  description: hostText("layer.fire-hotspots-viirs.description"),
+  group: hostText("layer.group.fires"),
   attribution: [
     {
       text: "We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS).",
@@ -22,7 +23,7 @@ const fireHotspotsViirs: TileLayerDefinition = {
     {
       kind: "date",
       id: "date",
-      label: "layer.control.date",
+      label: hostText("layer.control.date"),
       min: "2025-09-04",
       max: { daysAgo: 1 },
       default: { daysAgo: 1 },
@@ -30,7 +31,7 @@ const fireHotspotsViirs: TileLayerDefinition = {
     {
       kind: "opacity",
       id: "opacity",
-      label: "layer.control.opacity",
+      label: hostText("layer.control.opacity"),
       default: 1,
     },
   ],

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { FeedLayerDefinition } from "@mapcairn/core";
+import { hostText } from "../../i18n/hostMessages";
 import { GDACS_ALERTS } from "./gdacs/alerts";
 
 /**
@@ -11,11 +12,11 @@ import { GDACS_ALERTS } from "./gdacs/alerts";
 const volcanoAlerts: FeedLayerDefinition = {
   ...GDACS_ALERTS,
   id: "volcano-alerts",
-  name: "layer.volcano-alerts.name",
-  description: "layer.volcano-alerts.description",
-  group: "layer.group.earthquakesAndVolcanoes",
+  name: hostText("layer.volcano-alerts.name"),
+  description: hostText("layer.volcano-alerts.description"),
+  group: hostText("layer.group.earthquakesAndVolcanoes"),
   source: { ...GDACS_ALERTS.source, filter: { field: "type", in: ["VO"] } },
-  emptyText: "layer.volcano-alerts.emptyText",
+  emptyText: hostText("layer.volcano-alerts.emptyText"),
 };
 
 export default volcanoAlerts;

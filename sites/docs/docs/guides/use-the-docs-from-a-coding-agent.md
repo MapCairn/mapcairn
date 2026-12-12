@@ -17,7 +17,7 @@ That address is a read-only MCP (Model Context Protocol) server for these pages,
 - read a page as Markdown;
 - read an API member, such as `/api/core/BASEMAPS/`, by the path a search gives.
 
-It cannot change anything: the server is read-only, has no write tool, needs no account, key or sign-in, and does no tracking. What Cloudflare logs for it is below, and the site's [privacy policy](https://mapcairn.com/privacy) covers the rest.
+It cannot change anything: the server is read-only, has no write tool, needs no account, key or sign-in, and does no tracking. What Cloudflare logs for it is below, and the site's [privacy policy](https://mapcairn.org/privacy) covers the rest.
 
 ## Read a page as Markdown
 
@@ -126,7 +126,7 @@ The server writes no log line of its own, so the text of a search and the path o
 
 The Worker that serves the site keeps Cloudflare's own log of each request to `/mcp`, and a trace of one request in ten (its observability settings are in `sites/docs/cloudflare.config.ts` in the repository). Cloudflare's [invocation logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/#invocation-logs) record the method, the address, the request headers (which include your IP address and user agent), some of Cloudflare's request properties, such as the country, and the response status, and they never record a request or response body. Its [traces](https://developers.cloudflare.com/workers/observability/traces/spans-and-attributes/) record the address, the user agent and the sizes of the bodies. Cloudflare [keeps logs and traces for seven days](https://developers.cloudflare.com/observability/pricing/) by default.
 
-A request for a page of the site, rather than for `/mcp`, runs no code and is not in those logs. The site's pages use cookieless page-view analytics, as the [privacy policy](https://mapcairn.com/privacy) describes; the MCP server adds none.
+A request for a page of the site, rather than for `/mcp`, runs no code and is not in those logs. The site's pages use cookieless page-view analytics, as the [privacy policy](https://mapcairn.org/privacy) describes; the MCP server adds none.
 
 ## Limits
 

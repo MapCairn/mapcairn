@@ -16,6 +16,11 @@ describe("writeSearchIndex", () => {
   mkdirSync(join(out, "guides"));
   writeFileSync(join(out, "guides", "index.html"), page("Guides", "Many."));
   writeFileSync(join(out, "404.html"), page("Page not found", "Gone."));
+  mkdirSync(join(out, "hidden"));
+  writeFileSync(
+    join(out, "hidden", "index.html"),
+    `<html><head><meta name="robots" content="noindex, nofollow"></head>${page("Unlisted", "Not for the list.")}</html>`,
+  );
   const count = writeSearchIndex(out, "/docs/");
   const records = JSON.parse(
     readFileSync(join(out, SEARCH_INDEX_FILE), "utf8"),
@@ -27,6 +32,10 @@ describe("writeSearchIndex", () => {
       "/docs/",
       "/docs/guides/",
     ]);
+  });
+
+  it("leaves a page that asks not to be indexed out, as an unlisted post does", () => {
+    expect(records.some((record) => record.page === "Unlisted")).toBe(false);
   });
 
   it("leaves the not-found page out of the index", () => {

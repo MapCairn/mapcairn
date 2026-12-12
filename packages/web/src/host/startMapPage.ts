@@ -4,6 +4,7 @@ import {
   createMessageStore,
   type MessageCatalogue,
   type MessageStore,
+  resolveText,
   type Services,
 } from "@mapcairn/core";
 import type { MapCairnMapElement } from "@mapcairn/map";
@@ -97,18 +98,17 @@ function showStartFailure(
   messages: MessageCatalogue,
   reload: () => void,
 ): void {
-  const { t } = messages;
   const card = placeholder.ownerDocument.createElement("div");
   card.className = notice.card;
   card.tabIndex = -1;
   card.dataset.testid = "map-start-failure";
   const message = placeholder.ownerDocument.createElement("p");
   message.className = notice.message;
-  message.textContent = t(MAP_ENGINE_NOTICE.failed, {});
+  message.textContent = resolveText(messages, MAP_ENGINE_NOTICE.failed);
   const button = placeholder.ownerDocument.createElement("button");
   button.type = "button";
   button.className = notice.link;
-  button.textContent = t(MAP_ENGINE_NOTICE.action, {});
+  button.textContent = resolveText(messages, MAP_ENGINE_NOTICE.action);
   button.addEventListener("click", reload);
   card.append(message, button);
   placeholder.removeAttribute("aria-busy");

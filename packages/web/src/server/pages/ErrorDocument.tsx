@@ -25,11 +25,7 @@ export function ErrorDocument({
 }: ErrorDocumentProps) {
   return (
     <Document nonce={nonce} tags={siteTags()} assets={assets}>
-      <ErrorPage
-        kind={kind}
-        messages={catalogues.main}
-        alternatives={catalogues.alternatives}
-      />
+      <ErrorPage kind={kind} alternatives={catalogues.alternatives} />
     </Document>
   );
 }

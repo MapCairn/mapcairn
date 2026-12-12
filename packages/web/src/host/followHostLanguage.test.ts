@@ -55,7 +55,6 @@ function follow(
 
 beforeEach(() => {
   document.title = "Server title";
-  document.body.innerHTML = `<a data-message="ui.skipToMap">Skip to map</a><p data-message="host.map.summary">summary</p>`;
 });
 
 afterEach(() => {
@@ -66,19 +65,11 @@ afterEach(() => {
 });
 
 describe("followHostLanguage", () => {
-  it("sets lang on the document to the language in use, and the title and marked words in it", () => {
+  it("sets lang on the document to the language in use, and the title in the host's English", () => {
     follow(createFakeServices({ messages: PSEUDO }));
 
     expect(document.documentElement.lang).toBe(PSEUDO_TAG);
-    expect(document.title).toBe(
-      `MapCairn | ${PSEUDO_CATALOGUE["host.title.map"]}`,
-    );
-    expect(document.querySelector("a")?.textContent).toBe(
-      PSEUDO_CATALOGUE["ui.skipToMap"],
-    );
-    expect(document.querySelector("p")?.textContent).toBe(
-      PSEUDO_CATALOGUE["host.map.summary"],
-    );
+    expect(document.title).toBe("MapCairn | Interactive map");
   });
 
   it("leaves the tab title as the server wrote it for a page that names none, and still follows lang", () => {
@@ -88,7 +79,7 @@ describe("followHostLanguage", () => {
     expect(document.documentElement.lang).toBe(PSEUDO_TAG);
   });
 
-  it("follows the language when the person's choice loads, and the words with it", async () => {
+  it("follows the language when the person's choice loads, and the title with it", async () => {
     const services = offering((tag) =>
       Promise.resolve(
         tag === PSEUDO_TAG
@@ -102,12 +93,7 @@ describe("followHostLanguage", () => {
     await vi.waitFor(() =>
       expect(document.documentElement.lang).toBe(PSEUDO_TAG),
     );
-    expect(document.title).toBe(
-      `MapCairn | ${PSEUDO_CATALOGUE["host.title.map"]}`,
-    );
-    expect(document.querySelector("a")?.textContent).toBe(
-      PSEUDO_CATALOGUE["ui.skipToMap"],
-    );
+    expect(document.title).toBe("MapCairn | Interactive map");
   });
 
   it("follows the person changing the choice while the page is open, right to left where the language reads so", async () => {

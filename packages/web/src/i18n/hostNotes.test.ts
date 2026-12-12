@@ -5,9 +5,10 @@ import { resolve } from "node:path";
 import { EN_GB_CATALOGUE } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
 import { privacyPageDom } from "../testing/privacyPageDom";
+import { HOST_MESSAGES } from "./hostMessages";
 
-const SETTINGS_PRIVACY_NOTE = EN_GB_CATALOGUE["host.notes.privacy"];
-const PIN_LOOKUP_NOTE = EN_GB_CATALOGUE["host.notes.pinLookup"];
+const SETTINGS_PRIVACY_NOTE = HOST_MESSAGES["host.notes.privacy"];
+const PIN_LOOKUP_NOTE = HOST_MESSAGES["host.notes.pinLookup"];
 const SEARCH_HELP = EN_GB_CATALOGUE["panels.help.searchDescription"];
 
 /** Collapses line wraps and runs of spaces, as the copies wrap differently. */
@@ -77,7 +78,7 @@ describe("the host's privacy notes", () => {
   });
 
   it("say what the routing note sends and to whom", () => {
-    const routing = EN_GB_CATALOGUE["host.notes.routing"];
+    const routing = HOST_MESSAGES["host.notes.routing"];
     expect(routing).toMatch(/FOSSGIS[\s\S]*Valhalla/);
     expect(routing).toMatch(/IP address/);
     expect(routing).toMatch(/referrer/);

@@ -12,14 +12,14 @@ import type { Scenario, Steps } from "../scenario";
 const NOTICE_TOOLS = "layers";
 
 /**
- * The page's words for a map that cannot run, as message keys, so they are
- * said in the language of the toolbar. The notice is the page's: the map has
+ * The page's words for a map that cannot run: a message key is said in the
+ * language of the toolbar, and plain text is shown as written. The notice is the page's: the map has
  * no words of its own for it.
  */
 const ENGINE_NOTICE = {
   failed: "app.banner.engineFailed",
-  stopped: "app.banner.engineStopped",
-  action: "app.reload",
+  stopped: "The map stopped working. Reload the page to try again.",
+  action: "Reload",
 } as const;
 
 /** What the SDK reports to the console when an engine cannot start or stops. */

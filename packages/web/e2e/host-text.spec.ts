@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { DefinitionText, HostText } from "@mapcairn/core";
+import { hostMessage } from "../src/i18n/hostMessages";
 import earthAtNight from "../src/layers/definitions/earth-at-night";
 import { expect, test } from "./fixtures";
 import { filledPattern } from "./support/language";
@@ -43,7 +44,7 @@ test.describe("a host key with no entry in the language", () => {
     await toggle.focus();
     await page.keyboard.press("Space");
     await expect(toggle).toBeChecked();
-    const opacity = messages["layer.control.opacity"];
+    const opacity = hostMessage("layer.control.opacity");
     await mapPage.openLayerDetails(earthAtNight.id);
     await expect(item.getByRole("slider", { name: opacity })).toBeVisible();
     // A right-to-left sentence isolates the name, so match around the marks.
