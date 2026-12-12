@@ -1289,6 +1289,7 @@ export class FakeLocationProvider implements LocationProvider {
     locate(options?: LocateOptions): Promise<LocationFix>;
     readonly locateCalls: (LocateOptions | undefined)[];
     setFix(fix: LocationFix): void;
+    // @deprecated
     readonly supportsWatch: boolean;
     readonly watch?: LocationProvider["watch"];
     get watcherCount(): number;

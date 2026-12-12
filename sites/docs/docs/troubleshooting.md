@@ -11,13 +11,13 @@ Find the message your app shows when the map does not start or the SDK stops wit
 
 ## The map does not start
 
-The `<mapcairn-map>` element tells your app when the engine cannot start or stops later through the `mapcairn-error` event, whose `detail` is a [`MapEngineError`](api/core/MapEngineError.md), and the handle's `ready` promise rejects with the same error when the map cannot start. The error's `kind` (also `reason`, which is deprecated and equal to it) is one of `webgl-unavailable`, `load-failed`, `stopped` and `export-failed`, and in `0.3.0` also `interface-load-failed`, which is not in `0.2.0` or any earlier release ([`MapEngineErrorReason`](api/core/MapEngineErrorReason.md)). An engine that cannot start rejects the adapter's `mount`, and the element turns that into the event. The SDK decides nothing about what the visitor sees, except in the two cases below: your app words its own notice with the `engineNotice` property. The English catalogue has `app.banner.engineFailed` ("The map could not start. Reload the page to try again.") and `app.banner.engineStopped` ("The map stopped working. Reload the page to try again.") if you want words to start from.
+The `<mapcairn-map>` element tells your app when the engine cannot start or stops later through the `mapcairn-error` event, whose `detail` is a [`MapEngineError`](api/core/MapEngineError.md), and the handle's `ready` promise rejects with the same error when the map cannot start. The error's `reason` is one of `webgl-unavailable`, `load-failed`, `stopped` and `export-failed`, and in `0.3.0` also `interface-load-failed`, which is not in `0.2.0` or any earlier release ([`MapEngineErrorReason`](api/core/MapEngineErrorReason.md)). Its `kind` says the same, except on a [`MapImageExportError`](api/core/MapImageExportError.md), where `kind` is `invalid`, `too-large` or `timed-out` and `reason` is `export-failed`. Read `kind`: `reason` is deprecated, and a failure of `toImage` still has `reason === "export-failed"`. An engine that cannot start rejects the adapter's `mount`, and the element turns that into the event. The SDK decides nothing about what the visitor sees, except in the two cases below: your app words its own notice with the `engineNotice` property. The English catalogue has `app.banner.engineFailed` ("The map could not start. Reload the page to try again.") and `app.banner.engineStopped` ("The map stopped working. Reload the page to try again.") if you want words to start from.
 
-Two failures are the exception, in `0.3.0`. A device with no WebGL, reason `webgl-unavailable`, is said in the map's place with the keys `app.webgl.title` and `app.webgl.advice`. And a map with the reason `interface-load-failed`, the part of the interface that the element fetches apart that cannot be loaded, or that a map drawn in the browser has waited 30 seconds for, shows the `app.banner.engineFailed` notice in the map's place, sends `mapcairn-error` once and draws no map. It is not the basemap's fault, so do not change the basemap in answer, and do not save another one. Check that your server serves every script file of your build. None of this is in `0.2.0` or any earlier release.
+Two failures are the exception, in `0.3.0`. A device with no WebGL, kind `webgl-unavailable`, is said in the map's place with the keys `app.webgl.title` and `app.webgl.advice`. And a map with the kind `interface-load-failed`, the part of the interface that the element fetches apart that cannot be loaded, or that a map drawn in the browser has waited 30 seconds for, shows the `app.banner.engineFailed` notice in the map's place, sends `mapcairn-error` once and draws no map. It is not the basemap's fault, so do not change the basemap in answer, and do not save another one. Check that your server serves every script file of your build. None of this is in `0.2.0` or any earlier release.
 
 ### `MapLibre could not start: ...`
 
-Thrown by the adapter's `mount`, and reported through `mapcairn-error`. The reason is `webgl-unavailable` when MapLibre says it could not create a WebGL 2 context, and `load-failed` for any other failure when the map was created.
+Thrown by the adapter's `mount`, and reported through `mapcairn-error`. The kind is `webgl-unavailable` when MapLibre says it could not create a WebGL 2 context, and `load-failed` for any other failure when the map was created.
 
 Cause: the browser cannot give the page a WebGL 2 context. Hardware acceleration may be off, or the browser may run without a graphics device, as some headless and remote sessions do.
 
@@ -25,7 +25,7 @@ Fix: nothing in the page can create a graphics context the browser refuses. Show
 
 ### `MapLibre could not be loaded: ...`
 
-Thrown by `mount`, and reported through `mapcairn-error`. Reason `load-failed`. The adapter could not load the engine or its worker file, and the text after the colon is the underlying error.
+Thrown by `mount`, and reported through `mapcairn-error`. Kind `load-failed`. The adapter could not load the engine or its worker file, and the text after the colon is the underlying error.
 
 Cause: `loadWorkerUrl` returned an address that does not serve the worker file, a Content Security Policy refused the engine's worker or a request for it, or the engine's chunk is missing after a deploy.
 
@@ -35,7 +35,7 @@ A failed load can be retried: the adapter does not keep a rejected load, so the 
 
 ### `The basemap style could not be loaded: ...`
 
-Thrown by `mount` when the first basemap fails, and reported through `mapcairn-error`; when a later change of basemap fails, the map keeps the basemap it had and says so in a message over the map. Reason `load-failed`. When the engine's worker is blocked while the map is starting, the text after the colon is `Error: Worker failed to load.`, which is MapLibre's own message for a worker that never started. The basemap's style file could not be fetched or was not a style.
+Thrown by `mount` when the first basemap fails, and reported through `mapcairn-error`; when a later change of basemap fails, the map keeps the basemap it had and says so in a message over the map. Kind `load-failed`. When the engine's worker is blocked while the map is starting, the text after the colon is `Error: Worker failed to load.`, which is MapLibre's own message for a worker that never started. The basemap's style file could not be fetched or was not a style.
 
 Cause: the visitor is offline, the style address is wrong, the provider is down, or `connect-src` in your policy does not list the provider's origin.
 
@@ -45,7 +45,7 @@ Fix: open the style address from the basemap's definition in a browser. If it lo
 
 Also `Worker failed to load.`, the text of the engine's own error that starts this check.
 
-Reported through `mapcairn-error` with reason `stopped`, never thrown, and only after the map has loaded. When the engine reports a worker error on a loaded map, which is MapLibre's `Worker failed to load.` and is also logged as `MapLibre basemap error`, the adapter waits 5 seconds for signs that the engine still draws. If there are none, it reports this message. An error the engine recovers from reports nothing.
+Reported through `mapcairn-error` with kind `stopped`, never thrown, and only after the map has loaded. When the engine reports a worker error on a loaded map, which is MapLibre's `Worker failed to load.` and is also logged as `MapLibre basemap error`, the adapter waits 5 seconds for signs that the engine still draws. If there are none, it reports this message. An error the engine recovers from reports nothing.
 
 Cause: the engine's worker stopped after the map had loaded. The browser console may say why, for example a policy violation.
 
@@ -53,7 +53,7 @@ Fix: if the console names a policy violation, allow what it names under `worker-
 
 ### `This map adapter has already been mounted or destroyed.`
 
-Thrown by `mount`. Reason `load-failed`. An adapter object can mount one map in its life.
+Thrown by `mount`. Kind `load-failed`. An adapter object can mount one map in its life.
 
 Cause: your `createMapAdapter` returns the same adapter every time it is called, or one adapter was given to two maps.
 
@@ -61,7 +61,7 @@ Fix: make `createMapAdapter` build a new adapter on every call, as `() => create
 
 ### `The map host is not an HTML element.`
 
-Thrown by `mount`. Reason `load-failed`. The adapter was asked to draw into something that is not an element.
+Thrown by `mount`. Kind `load-failed`. The adapter was asked to draw into something that is not an element.
 
 Cause: `mount` was called by hand with a value that is not an element.
 

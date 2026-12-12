@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { DevicePreferences, MapEngineErrorReason } from "@mapcairn/core";
+import type { DevicePreferences, MapEngineErrorKind } from "@mapcairn/core";
 import type {
   BannerKind,
   BannersView,
@@ -45,13 +45,15 @@ export function leadingBanner(
 }
 
 /**
- * The notice each reason for a map that cannot run is said by. A reason left
+ * The notice each kind of failure for a map that cannot run is said by. A kind left
  * out is said elsewhere: no WebGL and a failed load of the interface each draw
  * their own notice in the map's place, and a failed image export is not the
  * map's failure.
  */
-const ENGINE_NOTICES: Partial<Record<MapEngineErrorReason, EngineNoticeKind>> =
-  { "load-failed": "failed", stopped: "stopped" };
+const ENGINE_NOTICES: Partial<Record<MapEngineErrorKind, EngineNoticeKind>> = {
+  "load-failed": "failed",
+  stopped: "stopped",
+};
 
 /** What the status banners are built over. */
 export interface BannersOptions {
@@ -157,8 +159,8 @@ export function createBanners({ preferences, changed }: BannersOptions) {
       locateFailed = failed;
       observe();
     },
-    engineErrorChanged: (reason: MapEngineErrorReason | null): void => {
-      const next = reason === null ? null : (ENGINE_NOTICES[reason] ?? null);
+    engineErrorChanged: (kind: MapEngineErrorKind | null): void => {
+      const next = kind === null ? null : (ENGINE_NOTICES[kind] ?? null);
       // A dismissal is for the failure it named, so another kind, or none, ends it.
       if (next !== engine) {
         engineDismissed = false;

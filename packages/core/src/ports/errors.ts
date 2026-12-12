@@ -280,7 +280,7 @@ export type MapEngineErrorReason =
 
 /**
  * What a {@link MapEngineError} says in its `kind`: a {@link MapEngineErrorReason},
- * or, on a {@link MapImageExportError}, one of its own
+ * or, on a `MapImageExportError`, one of its own
  * {@link MapImageExportErrorKind}s. A host narrows on `kind` and treats a value
  * it does not know as `load-failed`.
  */
@@ -293,7 +293,7 @@ export type MapEngineErrorKind = MapEngineErrorReason | MapImageExportErrorKind;
 export class MapEngineError extends Error {
   /**
    * What went wrong, as every other port error says it. It equals `reason`,
-   * except on a {@link MapImageExportError}, where it is the image kind.
+   * except on a `MapImageExportError`, where it is the image kind.
    */
   readonly kind: MapEngineErrorKind;
 

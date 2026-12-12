@@ -13,7 +13,7 @@ import { TOOLS } from "./tools";
 
 /** What the check reads back from the page. */
 interface Reports {
-  /** The reason of each `mapcairn-error` the element sent. */
+  /** The kind of each `mapcairn-error` the element sent. */
   errors: string[];
 }
 
@@ -57,9 +57,7 @@ map.setAttribute("tools", TOOLS.join(" "));
 map.basemaps = [BASEMAP];
 map.addEventListener("mapcairn-error", (event) => {
   const { detail } = event;
-  window.__reports.errors.push(
-    "reason" in detail ? detail.reason : detail.kind,
-  );
+  window.__reports.errors.push(detail.kind);
 });
 map.services = createFakeServices({
   createMapAdapter: () => createMapLibreMapAdapter({ loadWorkerUrl }),

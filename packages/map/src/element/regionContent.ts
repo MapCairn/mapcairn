@@ -266,7 +266,7 @@ export function createRegionContent(
     syncBindings(adapter);
     syncDirections(adapter);
     syncOverlays(adapter, view, projection);
-    syncCard(error?.reason === "webgl-unavailable");
+    syncCard(error?.kind === "webgl-unavailable");
   };
 
   /** Follows the session and draws what is true now. */

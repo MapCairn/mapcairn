@@ -19,9 +19,9 @@ export interface LocationProviderControls {
   willFail(kind: LocationErrorKind): void;
   /** Keeps the next `locate` pending until its signal aborts. */
   hold(): void;
-  /** Delivers a fix to the active watch. Used only when `supportsWatch`. */
+  /** Delivers a fix to the active watch. Used only when the provider has a `watch`. */
   emitFix(fix: LocationFix): void;
-  /** Delivers an error of this kind to the active watch. Used only when `supportsWatch`. */
+  /** Delivers an error of this kind to the active watch. Used only when the provider has a `watch`. */
   emitError(kind: LocationErrorKind): void;
 }
 
@@ -54,14 +54,14 @@ const ERROR_KINDS: readonly LocationErrorKind[] = [
 /**
  * Runs the shared behavioural suite for a `LocationProvider`. Every
  * test calls `create` for a fresh subject. The watch tests run only when the
- * provider reports `supportsWatch`, so run the suite once for each case.
+ * provider has a `watch`, so run the suite once for each case.
  */
 export function runLocationProviderContract(
   name: string,
   create: () => LocationProviderSubject,
 ): void {
   describe(`LocationProvider contract: ${name}`, () => {
-    it("reports supportsWatch consistently with the presence of watch", () => {
+    it("keeps the deprecated supportsWatch equal to the presence of watch", () => {
       const { provider } = create();
       expect(typeof provider.supportsWatch).toBe("boolean");
       expect(typeof provider.watch === "function").toBe(provider.supportsWatch);
