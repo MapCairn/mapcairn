@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  type BasemapAttributionEntry,
+  type AttributionEntry,
   buildAttribution,
   FakeMapAdapter,
   FakeMapHost,
@@ -44,7 +44,7 @@ function press(key: string, modifiers: Partial<KeyPress> = {}): KeyPress {
 function recordingPage() {
   const statuses: string[] = [];
   const busy: boolean[] = [];
-  let credits: readonly BasemapAttributionEntry[] = [];
+  let credits: readonly AttributionEntry[] = [];
   const page: Page = {
     setStatus: (text) => statuses.push(text),
     setBusy: (value) => busy.push(value),

@@ -106,8 +106,8 @@ output {
 import "./page.css";
 import { createMapLibreMapAdapter } from "@mapcairn/adapter-maplibre";
 import {
+  type AttributionEntry,
   BASEMAPS,
-  type BasemapAttributionEntry,
   MapEngineError,
 } from "@mapcairn/core";
 import { type Page, START_BASEMAP_ID, showMap } from "./headlessMap";
@@ -128,7 +128,7 @@ const credits = required("credits", HTMLParagraphElement);
 // The map region is the one keyboard stop, and this page gives it the arrow and zoom keys.
 host.tabIndex = 0;
 
-function creditNode(entry: BasemapAttributionEntry): Node {
+function creditNode(entry: AttributionEntry): Node {
   if (!entry.href) {
     return document.createTextNode(entry.text);
   }

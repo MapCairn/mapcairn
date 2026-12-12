@@ -2,11 +2,20 @@
 // Copyright MapCairn contributors
 import type { DefinitionText } from "./messages";
 
-/** One credit line a tile provider requires. */
-export interface BasemapAttributionEntry {
-  /** The credit as it is shown, such as the provider's name. */
+/**
+ * One credit line a provider requires, for a basemap or a data layer.
+ */
+export interface AttributionEntry {
+  /**
+   * The credit as it is shown, such as the provider's name. A data layer's
+   * credit may use `{year}` for the current year, for a provider whose notice
+   * asks for it, so the credit is never out of date.
+   */
   readonly text: string;
-  /** Link target, when the provider requires the credit to link somewhere. */
+  /**
+   * A web address, when the provider requires the credit to link somewhere
+   * (`https` for a layer definition, which the validator requires).
+   */
   readonly href?: string;
 }
 
@@ -103,7 +112,7 @@ export interface BasemapDefinition {
    */
   readonly swatch?: string;
   /** Provider credits, in display order. */
-  readonly attribution: readonly BasemapAttributionEntry[];
+  readonly attribution: readonly AttributionEntry[];
   /** Whether the basemap itself is light or dark, used for chrome contrast. */
   readonly appearance: "light" | "dark";
   /**

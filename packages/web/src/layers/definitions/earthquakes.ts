@@ -22,7 +22,7 @@ const earthquakes: FeedLayerDefinition = {
   attribution: [
     {
       text: "Credit: U.S. Geological Survey",
-      url: "https://earthquake.usgs.gov/",
+      href: "https://earthquake.usgs.gov/",
     },
   ],
   controls: [

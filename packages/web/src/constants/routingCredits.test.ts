@@ -25,7 +25,7 @@ describe("ROUTING_CREDITS", () => {
       "Routing by Valhalla, run by FOSSGIS",
       "Fix the map",
     ]);
-    expect(ROUTING_CREDITS.at(-1)?.url).toBe(FIX_THE_MAP);
+    expect(ROUTING_CREDITS.at(-1)?.href).toBe(FIX_THE_MAP);
   });
 
   it("takes the Fix the map text from the host's messages", () => {

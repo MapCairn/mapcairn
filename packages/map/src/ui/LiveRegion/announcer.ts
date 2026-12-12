@@ -59,6 +59,8 @@ interface Channel {
   lastFlushedAt: number;
   /** The messages waiting for the throttle window to end, oldest first. */
   queue: Waiting[];
+  /** How many holds are keeping the queue from being spoken. */
+  holds: number;
   throttleTimer: ReturnType<typeof setTimeout> | null;
   clearTimer: ReturnType<typeof setTimeout> | null;
 }
@@ -74,6 +76,13 @@ export interface AnnouncerHost {
 /** The announcer: send messages, and stop its timers when the host unmounts. */
 export interface Announcer {
   readonly announce: AnnounceText;
+  /**
+   * Keeps the messages of one priority from being spoken, for when the region
+   * cannot be heard. They queue by the usual rules and are spoken, one per
+   * window, when the returned function releases the hold. Releasing twice does
+   * nothing.
+   */
+  readonly hold: (priority: AnnouncePriority) => () => void;
   /** Cancels timers. Safe to call more than once; the announcer still works afterwards. */
   readonly dispose: () => void;
 }
@@ -85,6 +94,7 @@ function emptyChannel(): Channel {
     lastAcceptedAt: Number.NEGATIVE_INFINITY,
     lastFlushedAt: Number.NEGATIVE_INFINITY,
     queue: [],
+    holds: 0,
     throttleTimer: null,
     clearTimer: null,
   };
@@ -135,7 +145,11 @@ export function createAnnouncer({
   const schedule = (priority: AnnouncePriority) => {
     const channel = channels[priority];
     const [head] = channel.queue;
-    if (head === undefined || channel.throttleTimer !== null) {
+    if (
+      head === undefined ||
+      channel.holds > 0 ||
+      channel.throttleTimer !== null
+    ) {
       return;
     }
     const wait = channel.lastFlushedAt + THROTTLE_MS - now();
@@ -180,6 +194,20 @@ export function createAnnouncer({
     schedule(priority);
   };
 
+  const hold = (priority: AnnouncePriority) => {
+    const channel = channels[priority];
+    let held = true;
+    channel.holds += 1;
+    return () => {
+      if (!held) {
+        return;
+      }
+      held = false;
+      channel.holds -= 1;
+      schedule(priority);
+    };
+  };
+
   const dispose = () => {
     for (const channel of Object.values(channels)) {
       if (channel.throttleTimer !== null) {
@@ -194,5 +222,5 @@ export function createAnnouncer({
     }
   };
 
-  return { announce, dispose };
+  return { announce, hold, dispose };
 }

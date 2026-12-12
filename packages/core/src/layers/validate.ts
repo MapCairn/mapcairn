@@ -733,8 +733,11 @@ export function validateLayerDefinition(
     value.attribution.forEach((entry, index) => {
       const item = isObject(entry) ? entry : {};
       problems.text(item.text, `attribution[${index}].text`);
-      if (item.url !== undefined && !isHttpsUrl(item.url)) {
-        problems.add(`attribution[${index}].url`, "must be an https URL");
+      if (item.url !== undefined) {
+        problems.add(`attribution[${index}].url`, "renamed to href");
+      }
+      if (item.href !== undefined && !isHttpsUrl(item.href)) {
+        problems.add(`attribution[${index}].href`, "must be an https URL");
       }
     });
   }

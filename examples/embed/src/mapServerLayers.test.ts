@@ -71,7 +71,7 @@ describe("mapServerLayers", () => {
       description: "Huts a walker can shelter in, and whether each is open.",
       group: "Sample server",
       attribution: [
-        { text: "Example hut register", url: "https://example.org/" },
+        { text: "Example hut register", href: "https://example.org/" },
       ],
       controls: [],
       source: {

@@ -232,7 +232,7 @@ export type AreaUnitMessageKey = "units.squareMetre" | "units.hectare" | "units.
 export function assertValidDefinitions<T extends readonly LayerDefinition[]>(definitions: T, options: ValidationOptions): T;
 
 // @public
-export interface BasemapAttributionEntry {
+export interface AttributionEntry {
     readonly href?: string;
     readonly text: string;
 }
@@ -249,7 +249,7 @@ export interface BasemapCatalogue {
 // @public
 export interface BasemapDefinition {
     readonly appearance: "light" | "dark";
-    readonly attribution: readonly BasemapAttributionEntry[];
+    readonly attribution: readonly AttributionEntry[];
     readonly id: string;
     readonly maxZoom: number;
     readonly minZoom: number;
@@ -332,7 +332,7 @@ export interface BufferOptions {
 }
 
 // @public
-export function buildAttribution(basemap: BasemapDefinition): readonly BasemapAttributionEntry[];
+export function buildAttribution(basemap: BasemapDefinition): readonly AttributionEntry[];
 
 // @public
 export function buildThemeBootstrapScript(offeredLanguages?: readonly (string | LanguageOption)[]): string;
@@ -614,7 +614,7 @@ export function createRuntimeLayerCatalogue(input: RuntimeLayerCatalogueOptions)
 export function createStaticLayerCatalogue(definitions: readonly LayerDefinition[], options: ValidationOptions): LayerCatalogue;
 
 // @public
-export function creditLines(attribution: readonly LayerAttribution[], year: string): string[];
+export function creditLines(attribution: readonly AttributionEntry[], year: string): string[];
 
 // @public
 export function creditsLine(basemap: BasemapDefinition, layerCredits?: readonly {
@@ -2062,12 +2062,6 @@ export interface LatLng {
 }
 
 // @public
-export interface LayerAttribution {
-    readonly text: string;
-    readonly url?: string;
-}
-
-// @public
 export interface LayerCatalogue {
     getState(): CatalogueState;
     refresh(): Promise<void>;
@@ -2082,7 +2076,7 @@ export type LayerDefinition = FeedLayerDefinition | HeatmapLayerDefinition | Til
 
 // @public
 export interface LayerDefinitionBase {
-    readonly attribution: readonly LayerAttribution[];
+    readonly attribution: readonly AttributionEntry[];
     readonly controls: readonly LayerControlDefinition[];
     readonly description: DefinitionText;
     readonly disclaimer?: DefinitionText;
@@ -2571,7 +2565,7 @@ export interface MapKeyOptions {
 }
 
 // @public
-export const MAPLIBRE_CREDIT: BasemapAttributionEntry;
+export const MAPLIBRE_CREDIT: AttributionEntry;
 
 // @beta
 export type MapLookRule = {
@@ -3458,8 +3452,8 @@ export interface RouteResult {
 
 // @public
 export interface RoutingCredit {
+    readonly href?: string;
     readonly text: DefinitionText;
-    readonly url?: string;
 }
 
 // @public

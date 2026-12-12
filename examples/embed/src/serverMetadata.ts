@@ -104,7 +104,7 @@ export interface ServerLayer {
     readonly field: string;
     readonly values: readonly (string | number)[];
   };
-  readonly credit: { readonly text: string; readonly url?: string };
+  readonly credit: { readonly text: string; readonly href?: string };
 }
 
 /** The server's answer to a request for its layers. */

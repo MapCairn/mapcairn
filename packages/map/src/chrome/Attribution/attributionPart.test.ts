@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
+  type AttributionEntry,
   type BasemapDefinition,
   createMessageCatalogue,
   DEFAULT_FAKE_VIEW,
   EN_GB_CATALOGUE,
   FAKE_VECTOR_BASEMAP,
-  type LayerAttribution,
 } from "@mapcairn/core";
 import { screen } from "@testing-library/dom";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -36,7 +36,7 @@ const messages = createMessageCatalogue(
 /** What the part is given besides its credits' words, which {@link props} builds. */
 interface Given extends Partial<AttributionProps> {
   readonly basemap?: BasemapDefinition;
-  readonly layerCredits?: readonly LayerAttribution[];
+  readonly layerCredits?: readonly AttributionEntry[];
   readonly aboutLink?: AttributionAboutLink;
   readonly regionName?: string;
 }

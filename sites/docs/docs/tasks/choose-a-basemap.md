@@ -83,7 +83,7 @@ export const services = createFakeServices({
 
 ## Add a basemap of your own
 
-A definition of your own is plain data. `id`, `name`, `source`, `minZoom`, `maxZoom`, `attribution` and `appearance` are required. A plain-string `name` is shown as written and is not translated; only a `HostText` (`{ key, text }`, looked up in `MessageCatalogue.definitionTexts`) or a `MessageKey` is. A basemap's credit is `{ text, href }`, where a data layer's is `{ text, url }`. This one is a raster basemap, offered beside the SDK's own:
+A definition of your own is plain data. `id`, `name`, `source`, `minZoom`, `maxZoom`, `attribution` and `appearance` are required. A plain-string `name` is shown as written and is not translated; only a `HostText` (`{ key, text }`, looked up in `MessageCatalogue.definitionTexts`) or a `MessageKey` is. A basemap's credit is `{ text, href }`, the same shape a data layer's credit has (`AttributionEntry`). This one is a raster basemap, offered beside the SDK's own:
 
 ```ts check
 import {

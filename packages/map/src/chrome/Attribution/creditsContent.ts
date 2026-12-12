@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
+  type AttributionEntry,
   type BasemapDefinition,
   buildAttribution,
-  type LayerAttribution,
   type MessageCatalogue,
 } from "@mapcairn/core";
 
@@ -15,14 +15,6 @@ export interface AttributionAboutLink {
   readonly label: string;
 }
 
-/** One credit as it is drawn. */
-export interface CreditEntry {
-  /** The credit's wording, which also tells one credit from another. */
-  readonly text: string;
-  /** The address given for it, if any. It is linked only if it is a web address. */
-  readonly href: string | undefined;
-}
-
 /** Everything the credits say. */
 export interface CreditsContent {
   /** The button's name. */
@@ -30,7 +22,7 @@ export interface CreditsContent {
   /** The name of the popover's region. */
   readonly regionName: string;
   /** The map's credits, then the data layers'. */
-  readonly entries: readonly CreditEntry[];
+  readonly entries: readonly AttributionEntry[];
   /** The host's About link as given, listed after the credits, or null for none. */
   readonly about: AttributionAboutLink | null;
 }
@@ -38,7 +30,7 @@ export interface CreditsContent {
 /** What {@link creditsContent} reads. */
 export interface CreditsContentInputs {
   readonly basemap: BasemapDefinition;
-  readonly layerCredits: readonly LayerAttribution[];
+  readonly layerCredits: readonly AttributionEntry[];
   /**
    * A link to the host's About page, listed after the credits, so a visitor
    * who arrives on the map from a shared link can find the product behind it.
@@ -68,10 +60,8 @@ export function creditsContent({
     buttonLabel: messages.t("chrome.attribution.label", {}),
     regionName,
     entries: [
-      ...mapEntries.map(({ text, href }) => ({ text, href })),
-      ...layerCredits
-        .filter((credit) => !given.has(credit.text))
-        .map(({ text, url }) => ({ text, href: url })),
+      ...mapEntries,
+      ...layerCredits.filter((credit) => !given.has(credit.text)),
     ],
     about: aboutLink ?? null,
   };

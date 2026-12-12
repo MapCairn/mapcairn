@@ -23,7 +23,7 @@ const example: TileLayerDefinition = {
   name: "Example overlay",
   description: "What the overlay shows, in one sentence.",
   group: "Imagery",
-  attribution: [{ text: "Example provider", url: "https://example.org/" }],
+  attribution: [{ text: "Example provider", href: "https://example.org/" }],
   controls: [{ kind: "opacity", id: "opacity", label: "Opacity", default: 0.8 }],
   source: {
     kind: "tiles",
@@ -44,7 +44,7 @@ Every kind of layer has these keys:
 | `name`        | The layer's name in the list and the key.                                                                                      |
 | `description` | One sentence on what the layer shows.                                                                                          |
 | `group`       | The heading the layer is listed under, such as `Hazards`.                                                                      |
-| `attribution` | The credits shown while the layer is on: a list of `{ text, url }`.                                                            |
+| `attribution` | The credits shown while the layer is on: a list of `{ text, href }`.                                                           |
 | `controls`    | What a person can adjust. The list may be empty. A control is `segmented`, `switch`, `date`, `datetime`, `opacity` or `range`. |
 | `disclaimer`  | Optional. Shown on every card.                                                                                                 |
 | `variables`   | Optional. URL variables computed from control values with a lookup table.                                                      |
@@ -163,7 +163,7 @@ const districts: FeedLayerDefinition<ShapeStyle> = {
   name: "Districts by density",
   description: "Example districts shaded by people per square kilometre.",
   group: "Boundaries",
-  attribution: [{ text: "Example provider", url: "https://example.org/" }],
+  attribution: [{ text: "Example provider", href: "https://example.org/" }],
   controls: [],
   source: {
     kind: "feed",
@@ -214,7 +214,7 @@ const density: HeatmapLayerDefinition = {
   name: "Event density",
   description: "How dense the example events are.",
   group: "Density",
-  attribution: [{ text: "Example provider", url: "https://example.org/" }],
+  attribution: [{ text: "Example provider", href: "https://example.org/" }],
   controls: [
     { kind: "range", id: "radius", label: "Radius", min: 4, max: 80, step: 2, default: 20, unit: " px" },
     { kind: "range", id: "intensity", label: "Intensity", min: 0.1, max: 5, step: 0.1, default: 1 },
@@ -258,7 +258,7 @@ const parks: VectorTileLayerDefinition = {
   name: "Parks and water",
   description: "Example areas and roads from vector tiles.",
   group: "Boundaries",
-  attribution: [{ text: "Example provider", url: "https://example.org/" }],
+  attribution: [{ text: "Example provider", href: "https://example.org/" }],
   controls: [],
   source: { kind: "vector-tiles", tiles: "https://tiles.example.org/{z}/{x}/{y}.pbf", maxzoom: 14 },
   minzoom: 3,
@@ -320,7 +320,7 @@ const places: FeedLayerDefinition<PointStyle> = {
   name: "Places in view",
   description: "Example places, requested for the part of the map in view.",
   group: "Places",
-  attribution: [{ text: "Example provider", url: "https://example.org/" }],
+  attribution: [{ text: "Example provider", href: "https://example.org/" }],
   controls: [],
   source: {
     kind: "query",
@@ -354,7 +354,7 @@ const floodDepth: IdentifiableLayerDefinition = {
   name: "Flood depth",
   description: "Example modelled flood depth, with the depth at a tap.",
   group: "Imagery",
-  attribution: [{ text: "Example provider", url: "https://example.org/" }],
+  attribution: [{ text: "Example provider", href: "https://example.org/" }],
   controls: [
     {
       kind: "segmented",

@@ -86,7 +86,7 @@ function messageKeyBlock(withRemoved: boolean): string {
 
 function layerBaseBlock(withDataCost: boolean): string {
   const cost = withDataCost ? "    readonly dataCost: DefinitionText;\n" : "";
-  return `// @public\nexport interface LayerDefinitionBase {\n    readonly attribution: readonly LayerAttribution[];\n${cost}    readonly description: DefinitionText;\n}`;
+  return `// @public\nexport interface LayerDefinitionBase {\n    readonly attribution: readonly AttributionEntry[];\n${cost}    readonly description: DefinitionText;\n}`;
 }
 
 const CORE = "packages/core/api/index.api.md";

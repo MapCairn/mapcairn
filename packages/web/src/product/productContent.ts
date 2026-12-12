@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  type BasemapAttributionEntry,
+  type AttributionEntry,
   buildAttribution,
   getBasemap,
 } from "@mapcairn/core";
@@ -419,7 +419,7 @@ export function plateAlt(id: CaptureSubjectId): string {
  */
 export function plateCredits(
   id: CaptureSubjectId,
-): readonly BasemapAttributionEntry[] {
+): readonly AttributionEntry[] {
   const credits = Object.values(captureSubject(id).basemaps).flatMap(
     (basemapId) => {
       const basemap = getBasemap(basemapId);

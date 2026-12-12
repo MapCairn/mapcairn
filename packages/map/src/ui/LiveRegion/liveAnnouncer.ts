@@ -19,6 +19,14 @@ export type LiveTexts = Readonly<Record<AnnouncePriority, string>>;
 export interface LiveAnnouncer {
   /** Says a message in the region of its priority, as {@link createAnnouncer} does. */
   readonly announce: AnnounceText;
+  /**
+   * Holds the polite region back while the page is inert, as behind a modal
+   * dialog, where a region is not spoken. A polite message waits and is spoken
+   * once, by the usual rules, when the returned function releases the hold. An
+   * assertive message is not held: it goes to `urgent`, which says it
+   * somewhere that can be heard, and the app's own region does not repeat it.
+   */
+  readonly hold: (urgent: (message: string) => void) => () => void;
   /** What the regions say now; the same object until a region changes. */
   readonly getTexts: () => LiveTexts;
   /** Calls `listener` after each change to a region. Returns how to stop. */
@@ -34,8 +42,27 @@ export function createLiveAnnouncer(): LiveAnnouncer {
     setText: (priority, text) =>
       store.show({ ...store.getSnapshot(), [priority]: text }),
   });
+  let urgent: ((message: string) => void) | undefined;
+  const announce: AnnounceText = (message, options) => {
+    if (urgent !== undefined && options?.priority === "assertive") {
+      urgent(message);
+      return;
+    }
+    announcer.announce(message, options);
+  };
+  const hold = (sink: (message: string) => void) => {
+    urgent = sink;
+    const release = announcer.hold("polite");
+    return () => {
+      if (urgent === sink) {
+        urgent = undefined;
+      }
+      release();
+    };
+  };
   return {
-    announce: announcer.announce,
+    announce,
+    hold,
     getTexts: store.getSnapshot,
     subscribe: store.subscribe,
     dispose: announcer.dispose,

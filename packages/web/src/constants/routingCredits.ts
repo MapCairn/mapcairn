@@ -15,14 +15,14 @@ import { hostMessage } from "../i18n/hostMessages";
 export const ROUTING_CREDITS: readonly RoutingCredit[] = [
   {
     text: "© OpenStreetMap contributors",
-    url: "https://www.openstreetmap.org/copyright",
+    href: "https://www.openstreetmap.org/copyright",
   },
   {
     text: "Routing by Valhalla, run by FOSSGIS",
-    url: "https://valhalla1.openstreetmap.de",
+    href: "https://valhalla1.openstreetmap.de",
   },
   {
     text: hostMessage("host.credits.fixTheMap"),
-    url: "https://www.openstreetmap.org/fixthemap",
+    href: "https://www.openstreetmap.org/fixthemap",
   },
 ];
