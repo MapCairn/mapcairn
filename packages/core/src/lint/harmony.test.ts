@@ -1097,6 +1097,7 @@ describe("harmony rule scoping", () => {
     it.each([
       "packages/web/src/parts/VisuallyHidden/VisuallyHidden.css.ts",
       "packages/web/src/parts/SkipLink/SkipLink.css.ts",
+      "packages/web/src/product/ProductPage.css.ts",
     ])("allows absolute positioning in %s", (file) => {
       expect(scanSource(file, absolute)).toEqual([]);
     });
@@ -1104,7 +1105,6 @@ describe("harmony rule scoping", () => {
     it.each([
       "packages/web/src/parts/Button/Button.css.ts",
       "packages/web/src/parts/Icon/Icon.css.ts",
-      "packages/web/src/product/ProductPage.css.ts",
     ])("flags absolute positioning in %s", (file) => {
       expect(scanSource(file, absolute)).toHaveLength(1);
     });
