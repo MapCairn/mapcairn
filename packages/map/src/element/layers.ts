@@ -110,9 +110,11 @@ function lackingSourceMessage(id: string): MapCairnError {
  */
 function withoutLacking(
   payload: unknown,
+  signal: AbortSignal,
   { layerSource, report }: LayersInput,
 ): unknown {
-  if (!Array.isArray(payload) || layerSource !== undefined) {
+  // A map that is gone shows and reports nothing, so a late answer is left alone.
+  if (signal.aborted || !Array.isArray(payload) || layerSource !== undefined) {
     return payload;
   }
   return payload.filter((entry) => {
@@ -129,7 +131,11 @@ function withoutLacking(
   });
 }
 
-/** Runs the page's function, reporting a failure before the catalogue shows it as one. */
+/**
+ * Runs the page's function, reporting a failure before the catalogue shows it
+ * as one. A failure after the map was destroyed, such as the `AbortError` of a
+ * cancelled `fetch`, is not reported.
+ */
 async function loaded(
   load: LayersLoader,
   signal: AbortSignal,
@@ -138,6 +144,9 @@ async function loaded(
   try {
     return await load({ signal });
   } catch (error) {
+    if (signal.aborted) {
+      throw error;
+    }
     const reason = error instanceof Error ? error.message : String(error);
     report(
       new MapCairnError(
@@ -152,7 +161,7 @@ async function loaded(
 function buildRuntime(load: LayersLoader, input: LayersInput): BuiltLayers {
   const catalogue = createRuntimeLayerCatalogue({
     load: async (signal) =>
-      withoutLacking(await loaded(load, signal, input), input),
+      withoutLacking(await loaded(load, signal, input), signal, input),
     options: registries(),
     onSkipped: (skipped) => {
       for (const entry of skipped) {
