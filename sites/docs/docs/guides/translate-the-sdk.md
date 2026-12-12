@@ -54,7 +54,7 @@ The catalogue formats the numbers, days and lists that go into a string, so a tr
 - Numbers and days follow the language's own `Intl` defaults, so Persian writes native digits and a Persian or Thai day is in that language's calendar (Solar Hijri, Buddhist).
 - Substituted numbers and days use `formatLocale(catalogue)` (the active language plus its numbering system), and lists use the active language. A component or helper that formats a number or a day itself passes `formatLocale(catalogue)`, not `catalogue.language`.
 - Coordinates stay ASCII in every language when the app writes them, but `parseCoordinates` reads digits of any script, so a person can type in their own habit (the rules are in [Using the reference site](using-the-reference-site.md)).
-- A host that wants Latin digits next to its coordinates passes `numberingSystem: "latn"` in the fourth argument of `createMessageCatalogue`; the calendar is not changed. A malformed value (it must be 3 to 8 letters or digits) is ignored with one `console.warn`.
+- A host that wants Latin digits next to its coordinates passes `numberingSystem: "latn"` in the options of `createMessageCatalogue` (its third argument); the calendar is not changed. A malformed value (it must be 3 to 8 letters or digits) is ignored with one `console.warn`.
 
 ### Right-to-left text
 
@@ -78,24 +78,16 @@ The catalogue formats the numbers, days and lists that go into a string, so a tr
 A host that speaks one language, other than English, gives the element its own `messages`, as a member of the `services` it sets. The element is in `0.3.0`; `0.2.0`'s `ServicesProvider` instructions are replaced in [Migrate from 0.2.0 to the map element](migrate-to-the-element.md). [Translate the interface](../tasks/translate-the-interface.md) builds a whole app around this:
 
 ```ts check
-import {
-  createMessageCatalogue,
-  EN_GB_CATALOGUE,
-  type MessageKey,
-} from "@mapcairn/sdk";
+import { createMessageCatalogue, type MessageKey } from "@mapcairn/sdk";
 
 const FR_CATALOGUE: Partial<Record<MessageKey, string>> = {
   "tools.search.places": "Rechercher un lieu",
 };
 
-export const messages = createMessageCatalogue(
-  "fr",
-  FR_CATALOGUE,
-  EN_GB_CATALOGUE,
-);
+export const messages = createMessageCatalogue("fr", FR_CATALOGUE);
 ```
 
-A key the catalogue leaves out falls back to the English value, with one `console.warn` for each missing key, so a half-finished translation still works. To change one word and keep the rest English, pass only that key: `{ "layers.title": "Data" }`. A fallback record in another language is supported with `fallbackLanguage` in the fourth argument, for example `{ fallbackLanguage: "fr" }`. Plural selection uses that fallback language, while number and day formatting uses the active language with its numbering system.
+A key the catalogue leaves out falls back to the English value, with one `console.warn` for each missing key, so a half-finished translation still works. To change one word and keep the rest English, pass only that key: `{ "layers.title": "Data" }`. A fallback record in another language is supported with `fallback` and `fallbackLanguage` in the options, for example `{ fallback: FR_CATALOGUE, fallbackLanguage: "fr" }`. The record may hold only some keys: a key it leaves out resolves to the SDK's English text, so a key the SDK adds in a later release needs no change in your code. Plural selection uses the language of the text that was found, while number and day formatting uses the active language with its numbering system. Older code passes the fallback as a third argument, `createMessageCatalogue("fr", FR_CATALOGUE, EN_GB_CATALOGUE, options)`; that form still works.
 
 ## Use a language pack
 
@@ -164,7 +156,7 @@ const layer = {
   group: { key: "host.group.water", text: "Water" },
 };
 
-const french = createMessageCatalogue("fr", FR_CATALOGUE, EN_GB_CATALOGUE, {
+const french = createMessageCatalogue("fr", FR_CATALOGUE, {
   definitionTexts: {
     "host.rivers.name": "Rivières",
     "host.group.water": "Eau",
@@ -172,7 +164,7 @@ const french = createMessageCatalogue("fr", FR_CATALOGUE, EN_GB_CATALOGUE, {
 });
 ```
 
-`MessageCatalogue.definitionTexts` holds the translation by key; `createMessageCatalogue` accepts it in its fourth argument, and a catalogue of your own may provide the same optional property. A key with no own entry shows the source text without a warning, and a blank entry shows the source text with one warning. The same text is used for the visible words, the accessible names and the announcements that name the layer. Keys of `definitionTexts` and `layerTemplates` are separate, so a key can have a name and a template. Layers that write their `group` with the same words share one heading. Attribution, licence names and links are legal text and stay as they are.
+`MessageCatalogue.definitionTexts` holds the translation by key; `createMessageCatalogue` accepts it in its options, and a catalogue of your own may provide the same optional property. A key with no own entry shows the source text without a warning, and a blank entry shows the source text with one warning. The same text is used for the visible words, the accessible names and the announcements that name the layer. Keys of `definitionTexts` and `layerTemplates` are separate, so a key can have a name and a template. Layers that write their `group` with the same words share one heading. Attribution, licence names and links are legal text and stay as they are.
 
 Code of your own that reads a definition's `name`, `group`, `label` or similar must call `resolveText(catalogue, text)`, because the field may be a `HostText`. A name that reaches an announcement is passed on with `textOrMessage(name)`, and the `announce*` name parameters take a `MessagePart`: a string, a `Message` or a `HostText`.
 
@@ -209,12 +201,9 @@ const cardTitle = {
 Pass the host's separate layer-template table when building the catalogue:
 
 ```ts no-check
-const messages = createMessageCatalogue(
-  "fr",
-  FR_MESSAGES,
-  EN_GB_CATALOGUE,
-  { layerTemplates: FR_LAYER_TEMPLATES },
-);
+const messages = createMessageCatalogue("fr", FR_MESSAGES, {
+  layerTemplates: FR_LAYER_TEMPLATES,
+});
 ```
 
 - The source `text` supplies the fallback when the key is missing or its translation does not preserve the source's field and formatter placeholders, including repeated placeholders.

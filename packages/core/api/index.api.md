@@ -582,12 +582,16 @@ export function createLanguageCatalogue(languages: readonly LanguageOption[], de
 export function createMemoryFeatureSelection(options?: MemoryFeatureSelectionOptions): FeatureSelection;
 
 // @public
+export function createMessageCatalogue(language: string, catalogue: Readonly<Partial<Record<MessageKey, string>>>, options?: CreateMessageCatalogueOptions): MessageCatalogue;
+
+// @public
 export function createMessageCatalogue(language: string, catalogue: Readonly<Partial<Record<MessageKey, string>>>, fallback: Readonly<Record<MessageKey, string>>, options?: CreateMessageCatalogueOptions): MessageCatalogue;
 
 // @public
 export interface CreateMessageCatalogueOptions {
     readonly definitionTexts?: Readonly<Record<string, string>>;
     readonly direction?: "ltr" | "rtl";
+    readonly fallback?: Readonly<Partial<Record<MessageKey, string>>>;
     readonly fallbackLanguage?: string;
     readonly isolateParameters?: boolean;
     readonly layerTemplates?: Readonly<Record<string, string>>;

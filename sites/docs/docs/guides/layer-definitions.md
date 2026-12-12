@@ -75,7 +75,7 @@ These fields hold text a person reads: `name`, `description`, `group`, `disclaim
 
 Card titles and lines, list secondary lines, feed polygon and line labels, and range and interval units are a `LayerTemplate`: a plain string, or an object with a host-defined `key` and source `text`.
 
-- The optional `MessageCatalogue.layerTemplates` record holds a translation by key. `createMessageCatalogue` accepts it as its fourth argument.
+- The optional `MessageCatalogue.layerTemplates` record holds a translation by key. `createMessageCatalogue` accepts it in its options.
 - A translation may reorder placeholders but must keep every source field and formatter, duplicates included. If the key is missing or the placeholders differ, the source text is used.
 - A unit includes its own spacing, such as ` per km²`.
 - Vector-tile labels stay plain property names because the map engine reads them directly, and credits in `attribution` are never translated.
