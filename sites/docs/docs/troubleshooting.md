@@ -115,9 +115,10 @@ Thrown by `mountMap` of `@mapcairn/sdk/browser` when it runs where there is no d
 Invalid layer definitions:
 x: attribution: must be a non-empty list
 x: source.tiles: must be an https URL template
+x: attribution[0].url: renamed to href
 ```
 
-Fix each line. The path after the id (`attribution`, `source.tiles`) is the field. [Layer definitions](guides/layer-definitions.md) has a definition that passes. A host whose layers can be wrong without stopping the app uses `createRuntimeLayerCatalogue`, which leaves out a failing layer and reports why.
+Fix each line. A credit's link is `href`, so `attribution[0].url: renamed to href` means the key still has its old name. The path after the id (`attribution`, `source.tiles`) is the field. [Layer definitions](guides/layer-definitions.md) has a definition that passes. A host whose layers can be wrong without stopping the app uses `createRuntimeLayerCatalogue`, which leaves out a failing layer and reports why.
 
 ### `The basemap id "<id>" is used twice.`
 

@@ -14,7 +14,7 @@ export type AreaGeometry = {
 };
 
 // @public
-export interface BasemapAttributionEntry {
+export interface AttributionEntry {
     readonly href?: string;
     readonly text: string;
 }
@@ -22,7 +22,7 @@ export interface BasemapAttributionEntry {
 // @public
 export interface BasemapDefinition {
     readonly appearance: "light" | "dark";
-    readonly attribution: readonly BasemapAttributionEntry[];
+    readonly attribution: readonly AttributionEntry[];
     readonly id: string;
     readonly maxZoom: number;
     readonly minZoom: number;
@@ -257,12 +257,6 @@ export interface LatLng {
 }
 
 // @public
-export interface LayerAttribution {
-    readonly text: string;
-    readonly url?: string;
-}
-
-// @public
 export type LayerControlDefinition = SegmentedControlDefinition | SwitchControlDefinition | DateControlDefinition | DateTimeControlDefinition | OpacityControlDefinition | RangeControlDefinition;
 
 // @public
@@ -270,7 +264,7 @@ export type LayerDefinition = FeedLayerDefinition | HeatmapLayerDefinition | Til
 
 // @public
 export interface LayerDefinitionBase {
-    readonly attribution: readonly LayerAttribution[];
+    readonly attribution: readonly AttributionEntry[];
     readonly controls: readonly LayerControlDefinition[];
     readonly description: DefinitionText;
     readonly disclaimer?: DefinitionText;
@@ -793,8 +787,8 @@ export interface RouteResult {
 
 // @public
 export interface RoutingCredit {
+    readonly href?: string;
     readonly text: DefinitionText;
-    readonly url?: string;
 }
 
 // @public

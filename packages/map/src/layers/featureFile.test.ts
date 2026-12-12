@@ -16,7 +16,7 @@ const definition: FeedLayerDefinition = {
   ...SAMPLE_FEED_LAYER,
   id: "sample-points",
   attribution: [
-    { text: "Sample provider {year}", url: "https://example.test/terms" },
+    { text: "Sample provider {year}", href: "https://example.test/terms" },
   ],
   saveFeatures: true,
 };

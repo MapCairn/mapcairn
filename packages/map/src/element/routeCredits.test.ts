@@ -12,7 +12,7 @@ const MESSAGES = createMessageCatalogue(
 
 describe("the credits while a route is drawn", () => {
   it("are the layers' alone when the provider asks for none", () => {
-    const layers = [{ text: "Layer", url: "https://layer.example" }];
+    const layers = [{ text: "Layer", href: "https://layer.example" }];
     expect(routeCredits(undefined, MESSAGES, layers)).toEqual(layers);
   });
 
@@ -20,14 +20,14 @@ describe("the credits while a route is drawn", () => {
     expect(
       routeCredits(
         [
-          { text: "Plain words", url: "http://plain.example" },
+          { text: "Plain words", href: "http://plain.example" },
           { text: "tools.done" },
         ],
         MESSAGES,
         [{ text: "Layer" }],
       ),
     ).toEqual([
-      { text: "Plain words", url: "http://plain.example" },
+      { text: "Plain words", href: "http://plain.example" },
       { text: "Maak die kaart reg" },
       { text: "Layer" },
     ]);
@@ -37,14 +37,14 @@ describe("the credits while a route is drawn", () => {
     expect(
       routeCredits(
         [
-          { text: "Shared", url: "https://first.example" },
-          { text: "Shared", url: "https://second.example" },
+          { text: "Shared", href: "https://first.example" },
+          { text: "Shared", href: "https://second.example" },
         ],
         MESSAGES,
-        [{ text: "Shared", url: "https://layer.example" }, { text: "Other" }],
+        [{ text: "Shared", href: "https://layer.example" }, { text: "Other" }],
       ),
     ).toEqual([
-      { text: "Shared", url: "https://first.example" },
+      { text: "Shared", href: "https://first.example" },
       { text: "Other" },
     ]);
   });
@@ -69,7 +69,7 @@ describe("the credits while a route is drawn", () => {
     ["nothing", undefined],
     ["null", null],
     ["a string", "Routes by Example"],
-    ["no text", { url: "https://example.org" }],
+    ["no text", { href: "https://example.org" }],
     ["a number as text", { text: 7 }],
     ["null as text", { text: null }],
     ["empty text", { text: "" }],
@@ -95,8 +95,8 @@ describe("the credits while a route is drawn", () => {
     ["a number", 5],
     ["null", null],
     ["an address object", new URL("https://example.org")],
-  ])("keep the words and drop %s in place of an address", (_name, url) => {
-    expect(given([{ text: "Words", url }])).toEqual([
+  ])("keep the words and drop %s in place of an address", (_name, href) => {
+    expect(given([{ text: "Words", href }])).toEqual([
       { text: "Words" },
       ...LAYERS,
     ]);
@@ -104,8 +104,8 @@ describe("the credits while a route is drawn", () => {
 
   it.each(["javascript:alert(1)", "data:text/html,x", "/relative", ""])(
     "keep the words and drop the address %j",
-    (url) => {
-      expect(routeCredits([{ text: "Words", url }], MESSAGES, [])).toEqual([
+    (href) => {
+      expect(routeCredits([{ text: "Words", href }], MESSAGES, [])).toEqual([
         { text: "Words" },
       ]);
     },

@@ -17,19 +17,9 @@
  * label templates can use a host-defined key; their `{field}` placeholders
  * remain the definition's own. Credits are legal text and are never translated.
  */
+import type { AttributionEntry } from "../ports/basemap";
 import type { DefinitionText } from "../ports/messages";
 import type { LayerTemplate } from "./template";
-
-/** A credit line a provider asks for. */
-export interface LayerAttribution {
-  /**
-   * The credit. `{year}` stands for the current year, for a provider whose
-   * notice asks for it, so the credit is never out of date.
-   */
-  readonly text: string;
-  /** An `https` link to the provider or its terms. */
-  readonly url?: string;
-}
 
 /** One option of a segmented control. */
 export interface SegmentedOption {
@@ -624,7 +614,7 @@ export interface LayerDefinitionBase {
   /** A heading the layer is listed under, such as `Hazards`. */
   readonly group: DefinitionText;
   /** The credits that are shown while the layer is on. */
-  readonly attribution: readonly LayerAttribution[];
+  readonly attribution: readonly AttributionEntry[];
   /** Shown on every card, for example that alerts are automatic estimates. */
   readonly disclaimer?: DefinitionText;
   /** What the person can adjust, such as a date or a time window. */

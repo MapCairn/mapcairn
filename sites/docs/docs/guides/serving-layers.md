@@ -92,7 +92,7 @@ const parks: FeedLayerDefinition<PointStyle> = {
   name: "Parks",
   description: "Example parks from a feature service, asked for by view.",
   group: "Places",
-  attribution: [{ text: "Example provider", url: "https://example.org/" }],
+  attribution: [{ text: "Example provider", href: "https://example.org/" }],
   controls: [],
   source: {
     kind: "query",
@@ -139,7 +139,7 @@ const roads: IdentifiableLayerDefinition = {
   name: "Roads",
   description: "Example road map drawn by a WMS, with the road at a tap.",
   group: "Places",
-  attribution: [{ text: "Example provider", url: "https://example.org/" }],
+  attribution: [{ text: "Example provider", href: "https://example.org/" }],
   controls: [],
   source: {
     kind: "tiles",
@@ -179,7 +179,7 @@ const imagery: LayerDefinition = {
   name: "Imagery",
   description: "Example imagery from a WMTS tile service.",
   group: "Imagery",
-  attribution: [{ text: "Example provider", url: "https://example.org/" }],
+  attribution: [{ text: "Example provider", href: "https://example.org/" }],
   controls: [],
   source: {
     kind: "tiles",
@@ -253,7 +253,7 @@ const sites: FeedLayerDefinition<PointStyle> = {
   name: "Sites",
   description: "Example sites from a database table, asked for by view.",
   group: "Places",
-  attribution: [{ text: "Example organisation", url: "https://example.org/" }],
+  attribution: [{ text: "Example organisation", href: "https://example.org/" }],
   controls: [
     {
       id: "status",

@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { fixedDecimal, withFixedDecimals } from "../geometry/fixedDecimal";
+import type { AttributionEntry } from "../ports/basemap";
 import type { FieldValue, LayerFeature } from "../ports/layers";
 import {
   type FeedLayerDefinition,
   isFeedLayer,
-  type LayerAttribution,
   type LayerDefinition,
 } from "./definition";
 
@@ -83,12 +83,12 @@ export function savedFeatureSet(
  * brackets, so the credit and the terms it points to travel with the file.
  */
 export function creditLines(
-  attribution: readonly LayerAttribution[],
+  attribution: readonly AttributionEntry[],
   year: string,
 ): string[] {
   return attribution.map((credit) => {
     const text = credit.text.replaceAll("{year}", year);
-    return credit.url === undefined ? text : `${text} (${credit.url})`;
+    return credit.href === undefined ? text : `${text} (${credit.href})`;
   });
 }
 

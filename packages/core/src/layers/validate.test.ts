@@ -211,9 +211,17 @@ describe("validateLayerDefinition", () => {
       "an attribution link that is not https",
       SAMPLE_FEED_LAYER,
       (d) => {
-        d.attribution = [{ text: "A", url: "http://a.test" }];
+        d.attribution = [{ text: "A", href: "http://a.test" }];
       },
-      "attribution[0].url:",
+      "attribution[0].href: must be an https URL",
+    ],
+    [
+      "an attribution link under its old name",
+      SAMPLE_FEED_LAYER,
+      (d) => {
+        d.attribution = [{ text: "A", url: "https://a.test" }];
+      },
+      "attribution[0].url: renamed to href",
     ],
     [
       "an empty disclaimer",

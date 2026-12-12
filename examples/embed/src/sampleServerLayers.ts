@@ -42,7 +42,7 @@ export const SAMPLE_SERVER_LAYERS: ServerLayerList = {
         url: "https://example.org/server/huts/query?f=geojson",
       },
       visibleValues: { field: "status", values: ["open", "locked"] },
-      credit: { text: "Example hut register", url: "https://example.org/" },
+      credit: { text: "Example hut register", href: "https://example.org/" },
     },
     {
       id: "glens_rainfall",
@@ -67,7 +67,7 @@ export const SAMPLE_SERVER_LAYERS: ServerLayerList = {
         kind: "features",
         url: "https://example.org/server/glens/query?f=geojson",
       },
-      credit: { text: "Example weather service", url: "https://example.org/" },
+      credit: { text: "Example weather service", href: "https://example.org/" },
     },
     {
       id: "snow_cover",

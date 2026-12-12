@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
+  type AttributionEntry,
   type DefinitionText,
-  type LayerAttribution,
   type MessageCatalogue,
   resolveText,
 } from "@mapcairn/core";
@@ -22,17 +22,17 @@ function isDefinitionText(value: unknown): value is DefinitionText {
  * to a web address, or nothing for an entry with no words to show.
  */
 function listed(entry: unknown, messages: MessageCatalogue) {
-  const { text, url } = (entry ?? {}) as {
+  const { text, href } = (entry ?? {}) as {
     readonly text?: unknown;
-    readonly url?: unknown;
+    readonly href?: unknown;
   };
   const words = isDefinitionText(text) ? resolveText(messages, text) : "";
   if (words.trim() === "") {
     return [];
   }
   return [
-    typeof url === "string" && isWebAddress(url)
-      ? { text: words, url }
+    typeof href === "string" && isWebAddress(href)
+      ? { text: words, href }
       : { text: words },
   ];
 }
@@ -50,9 +50,9 @@ function listed(entry: unknown, messages: MessageCatalogue) {
 export function routeCredits(
   asked: unknown,
   messages: MessageCatalogue,
-  layerCredits: readonly LayerAttribution[],
-): readonly LayerAttribution[] {
-  const byWords = new Map<string, LayerAttribution>();
+  layerCredits: readonly AttributionEntry[],
+): readonly AttributionEntry[] {
+  const byWords = new Map<string, AttributionEntry>();
   for (const credit of [
     ...(Array.isArray(asked) ? asked : []).flatMap((entry) =>
       listed(entry, messages),

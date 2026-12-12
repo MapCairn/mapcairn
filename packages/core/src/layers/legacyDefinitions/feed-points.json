@@ -7,7 +7,7 @@
   "attribution": [
     {
       "text": "Sample provider",
-      "url": "https://sample.test/"
+      "href": "https://sample.test/"
     }
   ],
   "controls": [

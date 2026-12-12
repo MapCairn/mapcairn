@@ -32,11 +32,11 @@ const rainfallHalfHourly: TileLayerDefinition = {
   attribution: [
     {
       text: "We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS).",
-      url: "https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api",
+      href: "https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api",
     },
     {
       text: "GPM IMERG half-hourly precipitation (Early and Final runs), Huffman, G. J., Stocker, E. F., Bolvin, D. T., Nelkin, E. J., Tan, J., NASA GES DISC",
-      url: "https://gpm.nasa.gov/data/imerg",
+      href: "https://gpm.nasa.gov/data/imerg",
     },
   ],
   legend: RAINFALL_KEY,

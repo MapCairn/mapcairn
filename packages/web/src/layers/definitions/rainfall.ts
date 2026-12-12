@@ -25,11 +25,11 @@ const rainfall: TileLayerDefinition = {
   attribution: [
     {
       text: "We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS).",
-      url: "https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api",
+      href: "https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api",
     },
     {
       text: "GPM IMERG precipitation, Huffman, G. J., Stocker, E. F., Bolvin, D. T., Nelkin, E. J., Tan, J., NASA GES DISC",
-      url: "https://doi.org/10.5067/GPM/IMERG/3B-HH/07",
+      href: "https://doi.org/10.5067/GPM/IMERG/3B-HH/07",
     },
   ],
   legend: RAINFALL_KEY,

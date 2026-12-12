@@ -18,7 +18,7 @@ export const GDACS_ALERTS: Omit<FeedLayerDefinition, OwnParts> = {
   attribution: [
     {
       text: "Global Disaster Alert and Coordination System, GDACS",
-      url: "https://www.gdacs.org/",
+      href: "https://www.gdacs.org/",
     },
   ],
   disclaimer: hostText("layer.gdacs.disclaimer"),

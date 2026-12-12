@@ -22,7 +22,7 @@ export const SAMPLE_FEED_LAYER: FeedLayerDefinition<PointStyle> = {
   name: "Sample points",
   description: "Points from a sample feed.",
   group: "Samples",
-  attribution: [{ text: "Sample provider", url: "https://sample.test/" }],
+  attribution: [{ text: "Sample provider", href: "https://sample.test/" }],
   controls: [
     {
       kind: "segmented",
