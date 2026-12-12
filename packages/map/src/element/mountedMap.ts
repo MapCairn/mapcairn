@@ -697,6 +697,7 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
       before: live.polite,
       readCommands: inputs.readCommands,
       focusMap: () => drawnMap?.focusMap(),
+      holdAnnouncer: sessions.live.hold,
       searchFor: tools.has("search") ? controller.searchFor : undefined,
       messages,
       shortcut: hasCommands ? shortcut : undefined,

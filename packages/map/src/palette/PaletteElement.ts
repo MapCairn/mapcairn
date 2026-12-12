@@ -145,6 +145,15 @@ export class PaletteElement extends PrivateElement {
    */
   searchFor: ((text: string) => void) | undefined = undefined;
 
+  /**
+   * Holds the map's own announcer while the dialog is open, because the page
+   * behind a modal is inert: a polite message waits for the close, and the
+   * function it is given says an urgent one in the dialog's own assertive
+   * region. Returns how to release the hold.
+   */
+  holdAnnouncer: (urgent: (message: string) => void) => () => void =
+    () => () => {};
+
   readonly #id = `${this.localName}-${++palettes}`;
   #shown = false;
   #query = "";
@@ -157,6 +166,7 @@ export class PaletteElement extends PrivateElement {
    */
   #announcer = createLiveAnnouncer();
   #regions: LiveRegions | undefined = undefined;
+  #releaseAnnouncer: (() => void) | undefined = undefined;
   #opener: HTMLElement | undefined = undefined;
   /** Whether the dialog is yet to give focus back, which it does once for each opening. */
   #focusDue = false;
@@ -189,6 +199,7 @@ export class PaletteElement extends PrivateElement {
       this.#onFullscreen,
     );
     this.#stopAnnouncing();
+    this.#releaseHeldAnnouncer();
     this.#listWatch.stop();
     this.#regions?.destroy();
     this.#regions = undefined;
@@ -420,6 +431,9 @@ export class PaletteElement extends PrivateElement {
   /** Shows the modal with focus in the field, and the list drawn. */
   #show(): void {
     this.#shown = true;
+    this.#releaseAnnouncer ??= this.holdAnnouncer((text) =>
+      this.#announcer.announce(text, { priority: "assertive" }),
+    );
     this.#openings += 1;
     this.#dialog?.showModal();
     this.#field?.focus();
@@ -539,9 +553,16 @@ export class PaletteElement extends PrivateElement {
     }
   }
 
+  /** Lets the map's announcer speak again, with what it held while the dialog was open. */
+  #releaseHeldAnnouncer(): void {
+    this.#releaseAnnouncer?.();
+    this.#releaseAnnouncer = undefined;
+  }
+
   /** Forgets what the last opening held, so the next starts empty. */
   #forgetOpening(): void {
     this.#stopAnnouncing();
+    this.#releaseHeldAnnouncer();
     this.#shown = false;
     this.#query = "";
     this.#activeId = undefined;

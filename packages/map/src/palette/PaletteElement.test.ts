@@ -920,6 +920,40 @@ describe("an input method that is composing", () => {
 });
 
 describe("what the dialog announces", () => {
+  it("holds the map's announcer from the opening to the close, and says an urgent message in its own assertive region", async () => {
+    const palette = await made(ALPHABET);
+    const release = vi.fn<() => void>();
+    let urgent: (message: string) => void = () => {};
+    palette.element.holdAnnouncer = vi.fn((sink) => {
+      urgent = sink;
+      return release;
+    });
+
+    await openFrom(palette);
+    expect(palette.element.holdAnnouncer).toHaveBeenCalledTimes(1);
+    expect(release).not.toHaveBeenCalled();
+
+    urgent("Could not load");
+    await settle(palette.element);
+    expect(screen.getByTestId("live-region-assertive").textContent).toBe(
+      "Could not load",
+    );
+
+    palette.element.close();
+    await vi.waitFor(() => expect(release).toHaveBeenCalledTimes(1));
+  });
+
+  it("lets the announcer go when the element leaves the page while open", async () => {
+    const palette = await made(ALPHABET);
+    const release = vi.fn<() => void>();
+    palette.element.holdAnnouncer = () => release;
+    await openFrom(palette);
+
+    palette.element.remove();
+
+    expect(release).toHaveBeenCalledTimes(1);
+  });
+
   it("says nothing for an opening, however long it waits, as nothing is typed", async () => {
     vi.useFakeTimers();
     const palette = await made(ALPHABET);

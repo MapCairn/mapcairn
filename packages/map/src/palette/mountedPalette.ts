@@ -20,6 +20,8 @@ export interface MountedPaletteInputs {
   readonly focusMap: () => void;
   /** Hands text to the search box, or undefined when the page has none, which leaves the dialog without a Search row. */
   readonly searchFor: ((text: string) => void) | undefined;
+  /** Holds the map's announcer while the dialog is open (see `PaletteElement.holdAnnouncer`). */
+  readonly holdAnnouncer: (urgent: (message: string) => void) => () => void;
   /** The catalogue in use. */
   readonly messages: MessageCatalogue;
   /** The shortcut the footer names, or undefined when the page has none, which leaves the dialog without a footer. */
@@ -60,6 +62,7 @@ export function createMountedPalette(
     target.messages = messages;
     target.readCommands = inputs.readCommands;
     target.focusMap = inputs.focusMap;
+    target.holdAnnouncer = inputs.holdAnnouncer;
     target.searchFor = inputs.searchFor;
   };
 
