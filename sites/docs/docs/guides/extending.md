@@ -97,7 +97,7 @@ A map drawn by `mountMap` or `<mapcairn-map>` ([the browser route](browser-route
 import tokens from "@mapcairn/theme/tokens.json" with { type: "json" };
 ```
 
-The file has three sets. `light` and `dark` hold what changes with the theme (the colour roles, the two shadows and the backdrop blur); `global` holds space, radius, type, size, focus, motion and z layers. A token's path in its set is its path in `tokens` (`color.surface`, `space.md`, `type.body.size`). The generated custom property names are private, so these paths are the stable names.
+The file has three sets. `light` and `dark` hold what changes with the theme (the colour roles, the two shadows and the backdrop blur); `global` holds space, radius, type, size, focus, motion and layers. A token's path in its set is its path in `tokens` (`colour.surface`, `space.md`, `type.body.size`). The generated custom property names are private, so these paths are the stable names.
 
 Each colour role is an `oklch` colour with a hex fallback, and carries the lowest contrast it measures against the roles it is drawn on, in its description and in the `com.mapcairn` extension. The file holds the default colour set only: the opaque and `prefers-contrast: more` sets are not in the file.
 

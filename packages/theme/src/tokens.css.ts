@@ -85,7 +85,7 @@ globalFontFace("IBM Plex Sans Fallback", {
  * type error rather than a silently missing variable.
  */
 export const tokens = createThemeContract({
-  color: colourContract,
+  colour: colourContract,
   shadow: { floating: null, sheet: null },
   effect: { blur: null },
   space: {
@@ -130,7 +130,7 @@ export const tokens = createThemeContract({
     easing: null,
     spring: null,
   },
-  z: {
+  layer: {
     map: null,
     mapOverlay: null,
     chrome: null,
@@ -147,7 +147,7 @@ const typeStepNames = Object.keys(typeScale) as (keyof typeof typeScale)[];
 
 /** The groups of the contract that change with the theme. */
 const themedContract = {
-  color: tokens.color,
+  colour: tokens.colour,
   shadow: tokens.shadow,
   effect: tokens.effect,
 };
@@ -160,7 +160,7 @@ const staticContract = {
   size: tokens.size,
   focus: tokens.focus,
   motion: tokens.motion,
-  z: tokens.z,
+  layer: tokens.layer,
 };
 
 /** Themed values for one theme, taking colours from the given set. */
@@ -169,13 +169,13 @@ function themedValues(
   set: "colour" | "opaque" | "contrastMore" = "colour",
   backdropBlur: string = blurValue,
 ): {
-  color: ColourRoles;
+  colour: ColourRoles;
   shadow: ThemeValues["shadow"];
   effect: { blur: string };
 } {
   const values = themeValues[theme];
   return {
-    color: values[set],
+    colour: values[set],
     shadow: values.shadow,
     effect: { blur: backdropBlur },
   };
@@ -205,7 +205,7 @@ createGlobalTheme(":root", staticContract, {
     easing: motion.easing,
     spring: motion.spring,
   },
-  z: zIndex,
+  layer: zIndex,
 });
 
 /**
@@ -277,8 +277,8 @@ function opaqueVars(
   set: "opaque" | "contrastMore",
 ): Record<string, string> {
   return assignVars(
-    { color: tokens.color, effect: tokens.effect },
-    { color: themeValues[theme][set], effect: { blur: "none" } },
+    { colour: tokens.colour, effect: tokens.effect },
+    { colour: themeValues[theme][set], effect: { blur: "none" } },
   );
 }
 
@@ -318,7 +318,7 @@ overrideInEveryTheme({ media: "(prefers-contrast: more)" }, (theme) =>
 overrideInEveryTheme({ media: "(forced-colors: active)" }, () => ({
   ...Object.fromEntries(
     Object.entries(forcedColors).map(([role, value]) => [
-      tokens.color[role as keyof ColourRoles],
+      tokens.colour[role as keyof ColourRoles],
       value,
     ]),
   ),
@@ -352,7 +352,7 @@ export const blur = tokens.effect.blur;
  * into a vanilla-extract style.
  */
 export const surfaceBlurStyle = {
-  backgroundColor: tokens.color.surface,
+  backgroundColor: tokens.colour.surface,
   backdropFilter: tokens.effect.blur,
   WebkitBackdropFilter: tokens.effect.blur,
 } as const;
@@ -363,8 +363,8 @@ export const surfaceBlurStyle = {
  * outline, so that `forced-colors: active` (which removes shadows but keeps
  * outlines) still shows a ring, recoloured to `Highlight`.
  */
-export const focusRing = {
-  outline: `${tokens.focus.outerWidth} solid ${tokens.color.focusRing}`,
+export const focusRingStyle = {
+  outline: `${tokens.focus.outerWidth} solid ${tokens.colour.focusRing}`,
   outlineOffset: tokens.focus.innerWidth,
-  boxShadow: `0 0 0 ${tokens.focus.innerWidth} ${tokens.color.focusRingInner}`,
+  boxShadow: `0 0 0 ${tokens.focus.innerWidth} ${tokens.colour.focusRingInner}`,
 } as const;

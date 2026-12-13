@@ -13,8 +13,8 @@ Object.assign(document.body.style, {
   fontFamily: tokens.type.family,
   fontSize: tokens.type.body.size,
   lineHeight: tokens.type.body.lineHeight,
-  color: tokens.color.text,
-  backgroundColor: tokens.color.pageBackground,
+  color: tokens.colour.text,
+  backgroundColor: tokens.colour.pageBackground,
 });
 
 const root = document.getElementById("root");

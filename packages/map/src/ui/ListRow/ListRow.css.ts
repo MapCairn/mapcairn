@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { focusRing, tokens } from "@mapcairn/theme";
+import { focusRingStyle, tokens } from "@mapcairn/theme";
 import { style } from "@vanilla-extract/css";
 import { primitiveRecipe } from "../primitiveRecipe";
 
@@ -10,7 +10,7 @@ export const listRow = style({
   padding: 0,
   listStyle: "none",
   selectors: {
-    "& + &": { borderBlockStart: `1px solid ${tokens.color.hairline}` },
+    "& + &": { borderBlockStart: `1px solid ${tokens.colour.hairline}` },
   },
 });
 
@@ -34,7 +34,7 @@ export const row = primitiveRecipe({
     border: "none",
     borderInlineStart: `${tokens.space.xxs} solid transparent`,
     backgroundColor: "transparent",
-    color: tokens.color.text,
+    color: tokens.colour.text,
     fontFamily: tokens.type.family,
     fontWeight: tokens.type.weight.regular,
     fontSize: tokens.type.body.size,
@@ -43,13 +43,13 @@ export const row = primitiveRecipe({
     textAlign: "start",
     cursor: "pointer",
     selectors: {
-      "&:focus-visible": focusRing,
-      "&:active": { backgroundColor: tokens.color.hairline },
+      "&:focus-visible": focusRingStyle,
+      "&:active": { backgroundColor: tokens.colour.hairline },
     },
     "@media": {
       "(hover: hover)": {
         selectors: {
-          "&:hover": { backgroundColor: tokens.color.hairline },
+          "&:hover": { backgroundColor: tokens.colour.hairline },
         },
       },
       // Forced colours would draw every row's clear edge in the text colour.
@@ -59,15 +59,15 @@ export const row = primitiveRecipe({
   variants: {
     selected: {
       true: {
-        backgroundColor: tokens.color.selectedRow,
-        borderInlineStartColor: tokens.color.accent,
+        backgroundColor: tokens.colour.selectedRow,
+        borderInlineStartColor: tokens.colour.accent,
         selectors: {
-          "&:active": { backgroundColor: tokens.color.selectedRow },
+          "&:active": { backgroundColor: tokens.colour.selectedRow },
         },
         "@media": {
           "(hover: hover)": {
             selectors: {
-              "&:hover": { backgroundColor: tokens.color.selectedRow },
+              "&:hover": { backgroundColor: tokens.colour.selectedRow },
             },
           },
           "(forced-colors: active)": { borderInlineStartColor: "Highlight" },
@@ -89,11 +89,11 @@ export const text = style({
 
 /** The secondary line under the label. */
 export const secondary = style({
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
   letterSpacing: tokens.type.small.tracking,
 });
 
 /** The selected check. */
-export const check = style({ color: tokens.color.accent });
+export const check = style({ color: tokens.colour.accent });

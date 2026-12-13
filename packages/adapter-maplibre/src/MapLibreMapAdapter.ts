@@ -62,7 +62,11 @@ import "./styles.css";
 
 export { TILE_LAYER_SLOW_MS } from "./tileLayerTraffic";
 
-/** Options for {@link createMapLibreMapAdapter}. */
+/**
+ * Options for {@link createMapLibreMapAdapter}.
+ * @beta The factory is `@beta` with the map adapter port, and nothing else
+ *   takes these options, so they settle with it.
+ */
 export interface MapLibreMapAdapterOptions {
   /**
    * Resolves to the URL of the engine's worker script, as the host serves

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { focusRing, tokens } from "@mapcairn/theme";
+import { focusRingStyle, tokens } from "@mapcairn/theme";
 import { style } from "@vanilla-extract/css";
 
 /** Space reserved between the track edge and the thumb. */
@@ -32,7 +32,7 @@ export const label = style({
   display: "flex",
   alignItems: "center",
   minHeight: tokens.size.control,
-  color: tokens.color.text,
+  color: tokens.colour.text,
   fontFamily: tokens.type.family,
   fontWeight: tokens.type.weight.regular,
   fontSize: tokens.type.body.size,
@@ -48,7 +48,7 @@ export const label = style({
 export const description = style({
   marginBlockStart: `calc(${tokens.space.xxs} * -1)`,
   paddingBlockEnd: tokens.space.xs,
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
   fontFamily: tokens.type.family,
   fontWeight: tokens.type.weight.regular,
   fontSize: tokens.type.small.size,
@@ -91,7 +91,7 @@ export const input = style({
   backgroundColor: "transparent",
   cursor: "pointer",
   selectors: {
-    "&:focus-visible": focusRing,
+    "&:focus-visible": focusRingStyle,
     "&:disabled": { cursor: "not-allowed" },
   },
 });
@@ -110,22 +110,22 @@ export const track = style({
   width: trackWidth,
   height: trackHeight,
   padding: trackInset,
-  border: `2px solid ${tokens.color.controlBoundary}`,
+  border: `2px solid ${tokens.colour.controlBoundary}`,
   borderRadius: tokens.radius.pill,
-  backgroundColor: tokens.color.surfaceRaised,
+  backgroundColor: tokens.colour.surfaceRaised,
   forcedColorAdjust: "none",
   pointerEvents: "none",
   selectors: {
     [`${input}[data-state="checked"] + &`]: {
-      backgroundColor: tokens.color.accentFill,
-      borderColor: tokens.color.accentFill,
+      backgroundColor: tokens.colour.accentFill,
+      borderColor: tokens.colour.accentFill,
     },
   },
   "@media": {
     "(hover: hover)": {
       selectors: {
         [`${input}:hover:not(:disabled)[data-state="unchecked"] + &`]: {
-          backgroundColor: tokens.color.accentTint,
+          backgroundColor: tokens.colour.accentTint,
         },
       },
     },
@@ -142,15 +142,15 @@ export const thumb = style({
   height: tokens.size.icon,
   padding: tokens.space.xxs,
   borderRadius: tokens.radius.round,
-  backgroundColor: tokens.color.controlBoundary,
-  color: tokens.color.accent,
+  backgroundColor: tokens.colour.controlBoundary,
+  color: tokens.colour.accent,
   forcedColorAdjust: "none",
   transitionProperty: "transform",
   transitionDuration: tokens.motion.duration.base,
   transitionTimingFunction: tokens.motion.easing,
   selectors: {
     [`${input}[data-state="checked"] + ${track} > &`]: {
-      backgroundColor: tokens.color.accentContrast,
+      backgroundColor: tokens.colour.accentContrast,
       transform: `translateX(${tokens.size.icon})`,
     },
     [`[dir="rtl"] ${input}[data-state="checked"] + ${track} > &`]: {

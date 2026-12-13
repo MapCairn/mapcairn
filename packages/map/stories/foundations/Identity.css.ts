@@ -38,13 +38,13 @@ export const tileArt = style({
   inlineSize: "100%",
   blockSize: "auto",
   borderRadius: tokens.radius.inner,
-  border: `1px solid ${tokens.color.hairline}`,
+  border: `1px solid ${tokens.colour.hairline}`,
 });
 
 /** The casing under a route. */
 export const routeCasing = style({
   fill: "none",
-  stroke: tokens.color.mapRouteCasing,
+  stroke: tokens.colour.mapRouteCasing,
   strokeWidth: `calc(${tokens.space.xs} + ${tokens.space.xxs})`,
   ...roundStroke,
 });
@@ -52,7 +52,7 @@ export const routeCasing = style({
 /** A route's line. */
 export const routeLine = style({
   fill: "none",
-  stroke: tokens.color.mapRoute,
+  stroke: tokens.colour.mapRoute,
   strokeWidth: `calc(${tokens.space.xxs} + ${tokens.focus.innerWidth})`,
   ...roundStroke,
 });
@@ -78,7 +78,7 @@ export const rowCheck = style({
   inlineSize: tokens.space.md,
   blockSize: tokens.space.md,
   fill: "none",
-  stroke: tokens.color.accent,
+  stroke: tokens.colour.accent,
   strokeWidth: tokens.focus.innerWidth,
   strokeLinecap: "round",
   strokeLinejoin: "round",
@@ -86,13 +86,13 @@ export const rowCheck = style({
 
 /** The secondary line of a row sample. */
 export const rowMuted = style({
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
   fontSize: tokens.type.small.size,
 });
 
 /** Link text: the accent, which stays the text role. */
 export const link = style({
-  color: tokens.color.accent,
+  color: tokens.colour.accent,
   textDecoration: "underline",
 });
 
@@ -100,7 +100,7 @@ export const link = style({
 export const chromeSurface = style({
   padding: tokens.space.md,
   borderRadius: tokens.radius.control,
-  backgroundColor: tokens.color.surface,
+  backgroundColor: tokens.colour.surface,
 });
 
 /** A chip: the accent tint, which stays the role for a chip, a pressed bar button and a hover. */
@@ -110,7 +110,7 @@ export const chip = style({
   minBlockSize: tokens.size.minTarget,
   padding: `0 ${tokens.space.sm}`,
   borderRadius: tokens.radius.pill,
-  border: `1px solid ${tokens.color.accent}`,
-  backgroundColor: tokens.color.accentTint,
-  color: tokens.color.text,
+  border: `1px solid ${tokens.colour.accent}`,
+  backgroundColor: tokens.colour.accentTint,
+  color: tokens.colour.text,
 });

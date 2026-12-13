@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { focusRing, tokens, zLayer } from "@mapcairn/theme";
+import { focusRingStyle, tokens, zLayer } from "@mapcairn/theme";
 import { globalStyle, style } from "@vanilla-extract/css";
 import {
   CHROME_CONTAINER,
@@ -33,7 +33,7 @@ export const pill = style({
   paddingInlineStart: tokens.space.md,
   paddingInlineEnd: tokens.space.xxs,
   selectors: {
-    "&:has(> input:focus-visible)": focusRing,
+    "&:has(> input:focus-visible)": focusRingStyle,
   },
 });
 
@@ -81,7 +81,7 @@ export const input = style({
   border: "none",
   borderRadius: tokens.radius.inner,
   backgroundColor: "transparent",
-  color: tokens.color.text,
+  color: tokens.colour.text,
   fontFamily: tokens.type.family,
   fontWeight: tokens.type.weight.regular,
   fontSize: tokens.type.large.size,
@@ -92,7 +92,7 @@ export const input = style({
     // The pill draws the focus ring (:has(> input:focus-visible)); a transparent
     // outline hides the browser default but stays visible in forced-colours mode.
     "&:focus": { outline: "2px solid transparent" },
-    "&::placeholder": { color: tokens.color.textMuted, opacity: 1 },
+    "&::placeholder": { color: tokens.colour.textMuted, opacity: 1 },
   },
 });
 
@@ -146,20 +146,20 @@ export const option = style({
   paddingBlock: tokens.space.xs,
   paddingInline: tokens.space.md,
   borderInlineStart: `${tokens.space.xxs} solid transparent`,
-  color: tokens.color.text,
+  color: tokens.colour.text,
   cursor: "pointer",
   selectors: {
-    "& + &": { borderBlockStart: `1px solid ${tokens.color.hairline}` },
+    "& + &": { borderBlockStart: `1px solid ${tokens.colour.hairline}` },
     '&[aria-selected="true"]': {
-      backgroundColor: tokens.color.selectedRow,
-      borderInlineStartColor: tokens.color.accent,
+      backgroundColor: tokens.colour.selectedRow,
+      borderInlineStartColor: tokens.colour.accent,
     },
   },
   "@media": {
     "(hover: hover)": {
       selectors: {
         '&:hover:not([aria-selected="true"])': {
-          backgroundColor: tokens.color.hairline,
+          backgroundColor: tokens.colour.hairline,
         },
       },
     },
@@ -183,7 +183,7 @@ export const optionLabel = style({ fontWeight: tokens.type.weight.semibold });
 
 /** The quieter second line. */
 export const optionSecondary = style({
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
   letterSpacing: tokens.type.small.tracking,
@@ -192,7 +192,7 @@ export const optionSecondary = style({
 /** The chevron that marks the active option. It takes no space when absent. */
 export const chevron = style({
   flexShrink: 0,
-  color: tokens.color.accent,
+  color: tokens.colour.accent,
 });
 
 /** A line of text in the panel (searching, nothing found, unavailable). */
@@ -209,14 +209,14 @@ export const message = style({
   fontSize: tokens.type.body.size,
   lineHeight: tokens.type.body.lineHeight,
   letterSpacing: tokens.type.body.tracking,
-  color: tokens.color.text,
+  color: tokens.colour.text,
 });
 
 /* The words give way, so a button beside them keeps its own on one line. */
 globalStyle(`${message} > button`, { flexShrink: 0 });
 
 globalStyle(`${listbox} + ${message}`, {
-  borderBlockStart: `1px solid ${tokens.color.hairline}`,
+  borderBlockStart: `1px solid ${tokens.colour.hairline}`,
 });
 
 /**

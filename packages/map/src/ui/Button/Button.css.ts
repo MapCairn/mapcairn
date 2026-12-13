@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { focusRing, tokens } from "@mapcairn/theme";
+import { focusRingStyle, tokens } from "@mapcairn/theme";
 import { primitiveRecipe } from "../primitiveRecipe";
 
 const notDisabled = ':not([aria-disabled="true"])';
@@ -31,7 +31,7 @@ export const button = primitiveRecipe({
     cursor: "pointer",
     transition: `transform ${tokens.motion.duration.fast} ${tokens.motion.easing}, opacity ${tokens.motion.duration.fast} ${tokens.motion.easing}`,
     selectors: {
-      "&:focus-visible": focusRing,
+      "&:focus-visible": focusRingStyle,
       [`&:active${notDisabled}`]: { transform: "scale(0.98)" },
       '&[aria-disabled="true"]': { opacity: 0.5, cursor: "not-allowed" },
       '&[aria-busy="true"]': { cursor: "progress" },
@@ -40,8 +40,8 @@ export const button = primitiveRecipe({
   variants: {
     variant: {
       primary: {
-        backgroundColor: tokens.color.accentFill,
-        color: tokens.color.accentContrast,
+        backgroundColor: tokens.colour.accentFill,
+        color: tokens.colour.accentContrast,
         "@media": {
           "(hover: hover)": {
             selectors: { [`&:hover${notDisabled}`]: { opacity: 0.9 } },
@@ -49,14 +49,14 @@ export const button = primitiveRecipe({
         },
       },
       secondary: {
-        backgroundColor: tokens.color.surfaceRaised,
-        borderColor: tokens.color.controlBoundary,
-        color: tokens.color.text,
+        backgroundColor: tokens.colour.surfaceRaised,
+        borderColor: tokens.colour.controlBoundary,
+        color: tokens.colour.text,
         "@media": {
           "(hover: hover)": {
             selectors: {
               [`&:hover${notDisabled}`]: {
-                backgroundColor: tokens.color.accentTint,
+                backgroundColor: tokens.colour.accentTint,
               },
             },
           },
@@ -64,12 +64,12 @@ export const button = primitiveRecipe({
       },
       quiet: {
         backgroundColor: "transparent",
-        color: tokens.color.accent,
+        color: tokens.colour.accent,
         "@media": {
           "(hover: hover)": {
             selectors: {
               [`&:hover${notDisabled}`]: {
-                backgroundColor: tokens.color.accentTint,
+                backgroundColor: tokens.colour.accentTint,
               },
             },
           },

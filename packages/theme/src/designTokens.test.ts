@@ -88,7 +88,7 @@ describe("the committed token file", () => {
   });
 
   it("has a token for every custom property of the contract, in both themes where it changes with the theme", () => {
-    const themed = new Set(["color", "shadow", "effect"]);
+    const themed = new Set(["colour", "shadow", "effect"]);
     const contract = contractPaths(tokens);
     const expectedThemed = contract.filter((at) =>
       themed.has(at.split(".")[0]),
@@ -236,7 +236,7 @@ describe("the Design Tokens Community Group shape", () => {
       value: 0.9375,
       unit: "rem",
     });
-    expect(global.get("z.sheet")?.$value).toBe(
+    expect(global.get("layer.sheet")?.$value).toBe(
       Number(tokenValues.zIndex.sheet),
     );
     expect(global.get("motion.duration.base")?.$value).toEqual({
@@ -256,7 +256,7 @@ describe("the Design Tokens Community Group shape", () => {
   });
 
   it("writes the colours in oklch with a hex fallback, and keeps translucency as alpha", () => {
-    expect(light.get("color.text")?.$value).toEqual({
+    expect(light.get("colour.text")?.$value).toEqual({
       colorSpace: "oklch",
       components: [0.22, 0.01, 250],
       hex: toHex({ ...parseColour("oklch(0.22 0.01 250)"), a: 1 }),
@@ -321,7 +321,7 @@ describe("the contrast carried by the colour roles", () => {
   });
 
   it("says it in the description, so a tool that shows only the description shows it", () => {
-    expect(light.get("color.text")?.$description).toMatch(
+    expect(light.get("colour.text")?.$description).toMatch(
       /^Lowest measured contrast: \d+\.\d\d?:1 on surface \(needs 4\.5:1\)/,
     );
     expect(light.get("color.mapBackground")?.$description).toBeUndefined();

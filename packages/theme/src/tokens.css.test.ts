@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { compile, processVanillaFile } from "@vanilla-extract/integration";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
-  focusRing,
+  focusRingStyle,
   surfaceBlurStyle,
   surfaceBlurSupported,
   tokens,
@@ -36,7 +36,7 @@ describe("token contract", () => {
 
   it("exposes every token group the design system documents", () => {
     expect(Object.keys(tokens)).toEqual([
-      "color",
+      "colour",
       "shadow",
       "effect",
       "space",
@@ -45,22 +45,22 @@ describe("token contract", () => {
       "size",
       "focus",
       "motion",
-      "z",
+      "layer",
     ]);
     expect(Object.keys(tokens.shadow)).toEqual(["floating", "sheet"]);
   });
 
   it("names the z layers in stacking order and resolves them through zLayer", () => {
-    expect(Object.keys(tokens.z)).toEqual([...zLayerOrder]);
+    expect(Object.keys(tokens.layer)).toEqual([...zLayerOrder]);
     for (const name of zLayerOrder) {
-      expect(zLayer(name)).toBe(tokens.z[name]);
+      expect(zLayer(name)).toBe(tokens.layer[name]);
     }
   });
 
   it("builds the focus ring from an outline and an inner shadow", () => {
-    expect(focusRing.outline).toContain(tokens.color.focusRing);
-    expect(focusRing.boxShadow).toContain(tokens.color.focusRingInner);
-    expect(focusRing.outlineOffset).toBe(tokens.focus.innerWidth);
+    expect(focusRingStyle.outline).toContain(tokens.colour.focusRing);
+    expect(focusRingStyle.boxShadow).toContain(tokens.colour.focusRingInner);
+    expect(focusRingStyle.outlineOffset).toBe(tokens.focus.innerWidth);
   });
 
   it("prefixes the backdrop filter for Safari", () => {

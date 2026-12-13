@@ -12,5 +12,5 @@ import type { ZLayerName } from "./tokenValues";
  *   export serialisable values, not functions.
  */
 export function zLayer(name: ZLayerName): string {
-  return tokens.z[name];
+  return tokens.layer[name];
 }

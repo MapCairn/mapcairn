@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { focusRing, tokens } from "@mapcairn/theme";
+import { focusRingStyle, tokens } from "@mapcairn/theme";
 import { style } from "@vanilla-extract/css";
 
 /** A native input or select, as tall as every other control and as round as the segmented controls beside it. */
@@ -8,17 +8,17 @@ export const nativeInput = style({
   boxSizing: "border-box",
   minHeight: tokens.size.minTarget,
   paddingInline: tokens.space.sm,
-  border: `1px solid ${tokens.color.controlBoundary}`,
+  border: `1px solid ${tokens.colour.controlBoundary}`,
   borderRadius: tokens.radius.control,
-  backgroundColor: tokens.color.surfaceRaised,
-  color: tokens.color.text,
+  backgroundColor: tokens.colour.surfaceRaised,
+  color: tokens.colour.text,
   fontFamily: tokens.type.family,
   fontWeight: tokens.type.weight.regular,
   fontSize: tokens.type.large.size,
   lineHeight: tokens.type.large.lineHeight,
   fontVariantNumeric: "tabular-nums",
   selectors: {
-    "&:focus-visible": focusRing,
+    "&:focus-visible": focusRingStyle,
     "&:disabled": { opacity: 0.5 },
   },
 });
@@ -52,7 +52,7 @@ export const nativeSelectCaret = style({
   alignSelf: "center",
   marginInlineEnd: tokens.space.sm,
   pointerEvents: "none",
-  color: tokens.color.text,
+  color: tokens.colour.text,
   selectors: {
     [`${nativeSelectField}:has(select:disabled) &`]: { opacity: 0.5 },
   },

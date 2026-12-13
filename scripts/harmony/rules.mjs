@@ -333,13 +333,13 @@ function checkOutline({ decl, code, report }) {
     (decl.prop === "outline" && /^(?:none|0|0px)(?:\s|$)/.test(value)) ||
     (decl.prop === "outlineStyle" && value === "none");
   const replaced =
-    /\bfocusRing\b/.test(code.slice(decl.ruleStart, decl.ruleEnd)) ||
+    /\bfocusRing(?:Style)?\b/.test(code.slice(decl.ruleStart, decl.ruleEnd)) ||
     ringDelegated(code, decl.ruleStart);
   if (removes && !replaced) {
     report(
       "outline",
       decl.line,
-      `${decl.prop}: ${value} removes the focus indicator. Keep the outline, or replace it with the focusRing token in the same style rule.`,
+      `${decl.prop}: ${value} removes the focus indicator. Keep the outline, or replace it with the focusRingStyle token in the same style rule.`,
     );
   }
 }
@@ -347,7 +347,7 @@ function checkOutline({ decl, code, report }) {
 /**
  * Whether the style whose rule opens at `ruleStart` hands its focus ring to
  * the visible part inside it: a hit area larger than what it draws (a slider
- * thumb, a switch) whose child style carries the `focusRing` token under a
+ * thumb, a switch) whose child style carries the `focusRingStyle` token under a
  * `${name}:focus-visible > &` selector in the same file.
  *
  * @param {string} code
@@ -362,7 +362,7 @@ function ringDelegated(code, ruleStart) {
     return false;
   }
   const selector = `\\[\\s*\`\\$\\{${name}\\}:focus-visible\\s*>\\s*&\`\\s*\\]`;
-  return new RegExp(`${selector}\\s*:\\s*focusRing\\b`).test(code);
+  return new RegExp(`${selector}\\s*:\\s*focusRingStyle\\b`).test(code);
 }
 
 /** @param {DeclarationContext} c */

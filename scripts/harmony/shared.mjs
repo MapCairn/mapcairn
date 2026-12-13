@@ -35,7 +35,7 @@ export function checkColours(tokens, report) {
       report(
         "colour-literal",
         tok.line,
-        `Colour literal "${hit}". Use a tokens.color role.`,
+        `Colour literal "${hit}". Use a tokens.colour role.`,
       );
     }
   }

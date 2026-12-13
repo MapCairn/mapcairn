@@ -33,5 +33,5 @@ globalStyle(`${controlGroup} > button:last-child`, {
  */
 globalStyle(`${controlGroup} > button + button`, {
   boxSizing: "content-box",
-  borderBlockStart: `1px solid ${tokens.color.hairline}`,
+  borderBlockStart: `1px solid ${tokens.colour.hairline}`,
 });

@@ -9,7 +9,7 @@ export const page = style({
   gridTemplateRows: "1fr 1fr",
   gap: tokens.space.sm,
   height: "100%",
-  backgroundColor: tokens.color.pageBackground,
+  backgroundColor: tokens.colour.pageBackground,
 });
 
 /** The box one map fills. */

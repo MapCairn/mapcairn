@@ -8,6 +8,7 @@ export {
   type DerivedRole,
   type DerivedSource,
   type FillColours,
+  type ResolveAccentOptions,
   resolveAccent,
 } from "./accent";
 export {
@@ -45,7 +46,7 @@ export {
 export { mapOverlayTokens } from "./mapOverlayTokens";
 export {
   blur,
-  focusRing,
+  focusRingStyle,
   surfaceBlurStyle,
   surfaceBlurSupported,
   tokens,
@@ -55,6 +56,9 @@ export type { ThemeName, ZLayerName } from "./tokenValues";
  * Every design-token value as plain typed data: the oklch colours, spacing,
  * sizes and type scale that `tokens` turns into CSS custom properties. Read it
  * where the value itself is needed, such as in a contrast calculation.
+ * @beta The names and shapes of the values behind the token contract are the
+ *   SDK's to change; a host reads `tokens` and the colour roles, and `ThemeName`
+ *   and `ZLayerName` are exported on their own.
  */
 export * as tokenValues from "./tokenValues";
 export { zLayer } from "./zLayer";

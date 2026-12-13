@@ -92,7 +92,7 @@ export interface FillColours {
 }
 
 // @public
-export const focusRing: {
+export const focusRingStyle: {
     readonly outline: `var(--${string}) solid var(--${string})`;
     readonly outlineOffset: `var(--${string})`;
     readonly boxShadow: `0 0 0 var(--${string}) var(--${string})`;
@@ -136,7 +136,13 @@ export type PairKind = "text" | "non-text";
 export function parseColour(colour: string): Rgba;
 
 // @public
-export function resolveAccent(accent: unknown, explicit?: Partial<Record<ThemeName, Partial<ThemeColours>>>, themes?: readonly ThemeName[]): AccentResolution;
+export function resolveAccent(accent: unknown, options?: ResolveAccentOptions): AccentResolution;
+
+// @public
+export interface ResolveAccentOptions {
+    explicit?: Partial<Record<ThemeName, Partial<ThemeColours>>>;
+    themes?: readonly ThemeName[];
+}
 
 // @public
 export interface Rgba {
@@ -216,7 +222,7 @@ export function toHex(colour: Rgba): string;
 
 // @public
 export const tokens: {
-    color: {
+    colour: {
         surface: `var(--${string})`;
         surfaceRaised: `var(--${string})`;
         text: `var(--${string})`;
@@ -335,7 +341,7 @@ export const tokens: {
         easing: `var(--${string})`;
         spring: `var(--${string})`;
     };
-    z: {
+    layer: {
         map: `var(--${string})`;
         mapOverlay: `var(--${string})`;
         chrome: `var(--${string})`;

@@ -50,17 +50,17 @@ export function moduleIdsOf(bundle) {
  * page rule that names an attribute, a class, an id or a state beats them, as
  * it beats any other rule, when it comes later or is more specific.
  *
- * @param {{ tokens: any, focusRing: { outline: string, outlineOffset: string } }} theme `tokens` and `focusRing` of `@mapcairn/theme`, whose values are custom property references.
+ * @param {{ tokens: any, focusRingStyle: { outline: string, outlineOffset: string } }} theme `tokens` and `focusRingStyle` of `@mapcairn/theme`, whose values are custom property references.
  * @returns {string}
  */
-export function pageReset({ tokens, focusRing }) {
+export function pageReset({ tokens, focusRingStyle }) {
   return [
     "mapcairn-map{display:block}",
     "[data-mapcairn] *:where(:not(svg,svg *)){all:revert}",
     "[data-mapcairn],[data-mapcairn] *,[data-mapcairn] *::before,[data-mapcairn] *::after{box-sizing:border-box}",
-    `[data-mapcairn] :where(:focus-visible){outline:${focusRing.outline};outline-offset:${focusRing.outlineOffset}}`,
+    `[data-mapcairn] :where(:focus-visible){outline:${focusRingStyle.outline};outline-offset:${focusRingStyle.outlineOffset}}`,
     "[data-mapcairn] svg[fill=currentColor]{fill:currentColor;stroke:none}",
-    `[data-mapcairn]{font-family:${tokens.type.family};font-size:${tokens.type.body.size};line-height:${tokens.type.body.lineHeight};letter-spacing:${tokens.type.body.tracking};font-weight:${tokens.type.weight.regular};color:${tokens.color.text};text-transform:none;text-align:start}`,
+    `[data-mapcairn]{font-family:${tokens.type.family};font-size:${tokens.type.body.size};line-height:${tokens.type.body.lineHeight};letter-spacing:${tokens.type.body.tracking};font-weight:${tokens.type.weight.regular};color:${tokens.colour.text};text-transform:none;text-align:start}`,
   ].join("");
 }
 
