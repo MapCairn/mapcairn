@@ -187,7 +187,7 @@ export const orderName = style({
 export const orderActions = style({
   display: "flex",
   flexShrink: 0,
-  gap: tokens.space.xxs,
+  gap: tokens.space.xs,
 });
 
 /** Muted supporting text: data cost, status, notes. */

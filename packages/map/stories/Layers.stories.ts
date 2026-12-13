@@ -26,5 +26,7 @@ export const PointsLoading = scenarioStory(scenarios.PointsLoading);
 export const PointsFailed = scenarioStory(scenarios.PointsFailed);
 export const PointsInvalid = scenarioStory(scenarios.PointsInvalid);
 export const PointsOffline = scenarioStory(scenarios.PointsOffline);
+export const OrderOnTheMap = scenarioStory(scenarios.OrderOnTheMap);
+export const OrderMoved = scenarioStory(scenarios.OrderMoved);
 export const ImagerySlow = scenarioStory(scenarios.ImagerySlow);
 export const ImageryUnavailable = scenarioStory(scenarios.ImageryUnavailable);

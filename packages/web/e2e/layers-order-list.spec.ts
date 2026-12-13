@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import { expect, test } from "./fixtures";
 import { mockLayerProviders } from "./support/layers";
+import { collapseCredits } from "./support/states";
 
 /** Three layers on, bottom first: the list shows them top first. */
 const THREE = "#layers=imagery,earthquakes,world-countries";
@@ -10,7 +11,7 @@ const MIDDLE = "Earthquakes";
 const BOTTOM = "Satellite imagery";
 
 test.describe("the order on the map list", () => {
-  test.use({ reducedMotion: "reduce" });
+  test.use({ reducedMotion: "reduce", fastCredits: true });
 
   test.beforeEach(async ({ page }) => {
     await mockLayerProviders(page);
@@ -155,6 +156,7 @@ test.describe("the order on the map list", () => {
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await mapPage.goto(THREE);
+    await collapseCredits(mapPage);
     await expect(mapPage.mapKey).toBeVisible();
     const names = () =>
       mapPage.mapKey.getByRole("heading", { level: 3 }).allTextContents();

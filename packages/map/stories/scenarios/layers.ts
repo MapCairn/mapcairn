@@ -78,6 +78,15 @@ async function pointsOn(steps: Steps): Promise<void> {
   await turnOn(steps, SAMPLE_FEED_LAYER.id);
 }
 
+/** Turns on points, rainfall and imagery, so the Order on the map list has three rows, and returns the list. */
+async function orderedThree(steps: Steps): Promise<HTMLElement> {
+  await openLayers(steps);
+  await turnOn(steps, SAMPLE_TILE_LAYER.id);
+  await turnOn(steps, RAINFALL_LAYER.id);
+  await turnOn(steps, SAMPLE_FEED_LAYER.id);
+  return byTestId(steps.element, "layer-order");
+}
+
 /** The map the services drew. */
 function engine({ services }: Steps): FakeMapAdapter {
   return services.fakes.maps[0] as FakeMapAdapter;
@@ -208,6 +217,31 @@ export const LAYERS_SCENARIOS = {
     play: async (steps) => {
       await pointsOn(steps);
       await byTestId(steps.element, "layer-status-sample-points");
+    },
+  },
+  OrderOnTheMap: {
+    tools: "layers",
+    script: ({ fakes }) => {
+      fakes.layers.setLayers(LAYERS);
+      fakes.layerSource.setFeatures(SAMPLE_FEED_LAYER.id, POINTS);
+    },
+    play: async (steps) => {
+      await orderedThree(steps);
+    },
+  },
+  OrderMoved: {
+    tools: "layers",
+    script: ({ fakes }) => {
+      fakes.layers.setLayers(LAYERS);
+      fakes.layerSource.setFeatures(SAMPLE_FEED_LAYER.id, POINTS);
+    },
+    play: async (steps) => {
+      const list = await orderedThree(steps);
+      await userEvent.click(
+        await within(list).findByRole("button", {
+          name: `Move ${SAMPLE_TILE_LAYER.name} up`,
+        }),
+      );
     },
   },
   ImagerySlow: {
