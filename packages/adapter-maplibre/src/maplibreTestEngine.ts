@@ -760,35 +760,46 @@ function declaredEncoding(source: Record<string, unknown>): {
     : {};
 }
 
-/** The paint property that holds each engine layer type's opacity. */
-const OPACITY_PROPERTY: Readonly<Record<string, string>> = {
-  raster: "raster-opacity",
-  line: "line-opacity",
-  heatmap: "heatmap-opacity",
-  symbol: "icon-opacity",
-  fill: "fill-opacity",
-};
+/** The opacity an engine layer is drawn with: 1 where the adapter set none. */
+function engineLayerOpacities(layer: Record<string, unknown>): number[] {
+  const paint = layer.paint as Record<string, unknown>;
+  const number = (property: string) =>
+    typeof paint[property] === "number" ? (paint[property] as number) : 1;
+  switch (layer.type) {
+    case "raster":
+    case "line":
+    case "heatmap":
+      return [number(`${String(layer.type)}-opacity`)];
+    case "symbol":
+      return [number("icon-opacity"), number("text-opacity")];
+    case "fill": {
+      const value = paint["fill-opacity"];
+      // A hatch has no opacity of its own; a fill's own is multiplied by the adapter's.
+      if ("fill-pattern" in paint) {
+        return [number("fill-opacity")];
+      }
+      return [
+        Array.isArray(value) && value[0] === "*" ? (value[1] as number) : 1,
+      ];
+    }
+    default:
+      return [];
+  }
+}
 
 /**
  * The opacity the engine draws the data layer `id` with, in the map adapter
- * contract's terms: what the adapter set on its engine layers (a fill's own
- * opacity is multiplied in), or 1 for a layer it set nothing on.
+ * contract's terms: the one value every one of its engine layers carries (a
+ * fill's own opacity multiplied in, a symbol's icon and text both), 1 for a
+ * layer the adapter set nothing on, and NaN when the engine layers disagree,
+ * so an adapter that fades only some of them fails the contract.
  */
 export function describeOpacity(map: FakeMapLibreMap, id: string): number {
-  for (const layer of map.styleLayers) {
-    const property = OPACITY_PROPERTY[String(layer.type)];
-    const value = (layer.paint as Record<string, unknown>)[property ?? ""];
-    if (layer.source !== `mapcairn:${id}` || value === undefined) {
-      continue;
-    }
-    if (Array.isArray(value) && value[0] === "*") {
-      return value[1] as number;
-    }
-    if (typeof value === "number" && layer.type !== "fill") {
-      return value;
-    }
-  }
-  return 1;
+  const values = map.styleLayers
+    .filter((layer) => layer.source === `mapcairn:${id}`)
+    .flatMap(engineLayerOpacities);
+  const [first = 1] = values;
+  return values.every((value) => value === first) ? first : Number.NaN;
 }
 
 /**

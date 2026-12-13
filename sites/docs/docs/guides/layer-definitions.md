@@ -63,7 +63,7 @@ The kind comes from the shape of the data you have:
 
 ## Opacity
 
-An `opacity` control makes a layer see-through, whatever its kind: a tile layer, points, polygons and lines, a vector tile layer or a heatmap. It is the only way to set an opacity, and a layer without one is drawn opaque (a heatmap without one is drawn at 0.8). The value is from 0.1 to 1, and a link keeps it, as in `imagery.opacity=0.85`. The Layers section draws the control as a slider. A host that writes its own map adapter draws it by implementing `setLayerOpacity`, an optional member of `MapAdapter` tagged `@beta`; an adapter without it draws every layer opaque, and the contract suite (`runMapAdapterContract`) asks for it. It replaces the `opacity` fields that `MapTileOverlay` and `MapHeatmapStyle` had.
+An `opacity` control makes a layer see-through, whatever its kind: a tile layer, points, polygons and lines, a vector tile layer or a heatmap. It is the only way to set an opacity, and a layer without one is drawn opaque (a heatmap without one is drawn at 0.8). The value is from 0.1 to 1, and a link keeps it, as in `imagery.opacity=0.85`. The Layers section draws the control as a slider. A host that writes its own map adapter draws it by implementing `setLayerOpacity`, an optional member of `MapAdapter` tagged `@beta`; an adapter without it draws every layer opaque, and the contract suite (`runMapAdapterContract`) asks for it. The affected area shown for a selected feature is not faded with its layer. It replaces the `opacity` fields that `MapTileOverlay` and `MapHeatmapStyle` had.
 
 ## The order layers are drawn in
 

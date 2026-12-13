@@ -51,7 +51,8 @@ export const PACKAGES = SDK_PACKAGES;
  * `map` for the stacking order of layers (`layerStack.ts` and the order the
  * drawing hands the adapter) and the opacity it hands every layer kind, and
  * `adapter-maplibre` for the request hook's engine transform and
- * `setLayerOpacity` (`layerOpacity.ts` and the store's `setOpacity`). `sdk` keeps the earlier rule, about one and a half times the size of what it holds
+ * `setLayerOpacity` (`layerOpacity.ts` and the store's `setOpacity`). `sdk`
+ * keeps the earlier rule, about one and a half times the size of what it holds
  * outside the bundle (see `BUNDLE_CEILINGS`). Raising one is a deliberate edit
  * in a pull request.
  *

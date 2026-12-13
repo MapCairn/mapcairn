@@ -875,7 +875,9 @@ export interface MapAdapter {
    * see-through as one. It costs no request, applies to a layer set later
    * under the same id, survives setting the layer again and `setBasemap`, and
    * is forgotten by `removeLayer`. The selection ring, highlights and drawn
-   * shapes are not data layers and are not affected.
+   * shapes are not data layers and are not affected, and neither is the
+   * affected area the ui shows for a selected feature, which it draws under
+   * its own id.
    *
    * @beta Added with the opacity of every layer kind. It is optional so an
    *   adapter written before it stays valid: the ui calls it only where it is
