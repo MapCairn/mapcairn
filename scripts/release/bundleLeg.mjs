@@ -640,7 +640,7 @@ export const HOST_STYLES = {
   searchInputBoxSizing: "border-box",
   creditsListBoxSizing: "border-box",
   creditsLinkBoxSizing: "border-box",
-  creditsLinkHeight: 26.2,
+  creditsLinkHeight: 44,
   radioBoxSizing: "border-box",
   radioHeight: 44,
 };
