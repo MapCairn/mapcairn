@@ -81,7 +81,7 @@
     "@cloudflare/vite-plugin": "2.0.0-rc.10",
     "@mapcairn/sdk": "0.6.0",
     "@phosphor-icons/core": "^2.1.1",
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "^1.66.0",
     "@testing-library/jest-dom": "^8.0.0",
     "@types/node": "^26.6.11",
     "@vanilla-extract/vite-plugin": "^5.2.6",

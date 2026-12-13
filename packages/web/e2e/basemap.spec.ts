@@ -422,12 +422,7 @@ test.describe("basemaps", () => {
       test(`has no axe violation over ${name} in a ${colorScheme} theme, with the sheet and the credits open @a11y`, async ({
         page,
         mapPage,
-        browserName,
       }) => {
-        test.skip(
-          browserName === "firefox",
-          "Firefox's content process crashes (signal 11) when an axe scan runs with the options sheet open and the credits are opened after it (#1526).",
-        );
         await page.emulateMedia({ colorScheme });
         await seedStoredSettings(page, { basemapId });
         await mapPage.goto();

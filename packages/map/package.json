@@ -121,7 +121,7 @@
     "@mapcairn/core": "0.6.0",
     "@mapcairn/theme": "0.6.0",
     "@phosphor-icons/core": "^2.1.1",
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "^1.66.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@types/node": "^26.6.11",
