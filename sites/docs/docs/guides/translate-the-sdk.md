@@ -23,11 +23,12 @@ The SDK supplies:
 
 The host supplies:
 
-- its catalogue, and the `layerTemplates` and `definitionTexts` for its own layers and basemaps, in each language it offers;
+- its catalogue: a BCP 47 tag (`fr`), the language's name in that language (`Français`), which the Language field shows, the text for every key the interface uses with every `{placeholder}` the English text has spelled the same and the plural forms the language needs, and the reading direction when the tag does not imply it;
+- the `layerTemplates` and `definitionTexts` for its own layers and basemaps, in each language it offers, and text for its own words (a site's layer names, its privacy page). A pack holds the SDK's text only: `MessageKey` has no key that no SDK package looks up;
 - `<html lang>` and `<html dir>`, kept in step with the language in use;
-- a font for any script that IBM Plex Sans does not cover.
+- a font for any script that IBM Plex Sans does not cover, and a person who speaks the language to review the words.
 
-The SDK ships no other language. It has no machine translation and falls back to English for a missing key, it ships no non-Latin font, and a catalogue is a plain object, not a translator-friendly file format. It sends the visitor's language to a search or routing provider only if that provider's adapter does (see "What a language does not change").
+The SDK ships no other language, and a language pack from a community is outside the supported set, so the project does not review its words. The SDK has no machine translation and falls back to English for a missing key, it ships no non-Latin font, and a catalogue is a plain object, not a translator-friendly file format. It sends the visitor's language to a search or routing provider only if that provider's adapter does (see "What a language does not change").
 
 ## How the text is organised
 
@@ -72,14 +73,6 @@ The catalogue formats the numbers, days and lists that go into a string, so a tr
 | `units.symbol.metre`, `units.symbol.kilometre`, `units.symbol.foot`, `units.symbol.mile`, `units.symbol.squareMetre`, `units.symbol.hectare`, `units.symbol.squareKilometre`, `units.symbol.squareFoot`, `units.symbol.acre`, `units.symbol.squareMile` | The short symbols on the scale bar, in the measure readout and in directions. A symbol is a short label that does not change with the figure, so keep it to a few characters: the scale bar widens its label to fit but its line keeps its fixed width. |
 | `units.reading` (`{number} {symbol}`)                                                                                                                                                                                                                   | The order and the spacing of a figure and its symbol, so a language can write "myl" for a mile or put the symbol first.                                                                                                                                 |
 | The `units.*` plural keys                                                                                                                                                                                                                               | The spoken forms.                                                                                                                                                                                                                                       |
-
-## What a team supplies
-
-- A tag and a name: the BCP 47 tag (`fr`) and the language's name in that language (`Français`), which the Language field shows.
-- The text for every key the interface uses, with every `{placeholder}` the English text has, spelled the same, and the plural forms the language needs.
-- The reading direction, when the tag does not imply it.
-- Text for the host's own words (a site's layer names, its privacy page), if the host has them. A pack holds the SDK's text only: `MessageKey` has no key that no SDK package looks up.
-- A font for a script IBM Plex Sans does not cover, and a person who speaks the language to review the words. The SDK has no machine translation.
 
 ## A checked starting template
 
@@ -139,20 +132,51 @@ A translation is often longer than English. Before you ship, look at the map at 
 A host that speaks one language, other than English, gives the element its own `messages`, as a member of the `services` it sets. This changes the search box's placeholder to French and leaves every other word English:
 
 ```ts check
-import { createMessageCatalogue, type MessageKey } from "@mapcairn/sdk";
+/// <reference types="vite/client" />
+import {
+  createFakeServices,
+  createMessageCatalogue,
+  defineMapCairnElement,
+  type MapCairnMapElement,
+  type MessageKey,
+} from "@mapcairn/sdk";
+import { createMapLibreMapAdapter } from "@mapcairn/sdk/adapter-maplibre";
 
 const FR_CATALOGUE: Partial<Record<MessageKey, string>> = {
   "tools.search.places": "Rechercher un lieu",
 };
 
 export const messages = createMessageCatalogue("fr", FR_CATALOGUE);
+
+const createMapAdapter = () =>
+  createMapLibreMapAdapter({
+    loadWorkerUrl: async () => {
+      const worker = await import(
+        "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"
+      );
+      return worker.default;
+    },
+  });
+
+export function createMap(): MapCairnMapElement {
+  defineMapCairnElement();
+  const map = document.createElement("mapcairn-map") as MapCairnMapElement;
+  map.setAttribute("latitude", "-33.92");
+  map.setAttribute("longitude", "18.42");
+  map.setAttribute("zoom", "11");
+  map.setAttribute("tools", "search");
+  map.services = createFakeServices({ messages, createMapAdapter });
+  return map;
+}
 ```
+
+The first argument of `createMessageCatalogue` is the catalogue's language, a BCP 47 tag. It sets how numbers, lists and plurals are formatted, and the reading direction when it is a right-to-left language. The element puts the tag in the `lang` attribute of its own element, and the direction in `dir`.
 
 A key the catalogue leaves out falls back to the English value, with one `console.warn` for each missing key, so a half-finished translation still works. To change one word and keep the rest English, pass only that key: `{ "layers.title": "Data" }`. A fallback record in another language is supported with `fallback` and `fallbackLanguage` in the options, for example `{ fallback: FR_CATALOGUE, fallbackLanguage: "fr" }`. The record may hold only some keys: a key it leaves out resolves to the SDK's English text, so a key the SDK adds in a later release needs no change in your code. Plural selection uses the language of the text that was found, while number and day formatting uses the active language with its numbering system. Older code passes the fallback as a third argument, `createMessageCatalogue("fr", FR_CATALOGUE, EN_GB_CATALOGUE, options)`; that form still works.
 
 ## Use a language pack
 
-A language other than English is data: a `LanguagePack` (`{ tag, label, direction?, messages }`) with the language's tag, its name in that language and its text for every key the SDK's interface uses. It is the shape of the `languages` entries of `mountMap` and `<mapcairn-map>` (`MapCairnLanguage`), so a pack goes there as it is. The SDK ships none, so a pack comes from your own code or a package a community publishes; [What a team supplies](#what-a-team-supplies) says how to write one and how to check it.
+A language other than English is data: a `LanguagePack` (`{ tag, label, direction?, messages }`) with the language's tag, its name in that language and its text for every key the SDK's interface uses. It is the shape of the `languages` entries of `mountMap` and `<mapcairn-map>` (`MapCairnLanguage`), so a pack goes there as it is. The SDK ships none, so a pack comes from your own code or a package a community publishes; [A checked starting template](#a-checked-starting-template) says how to write one and how to check it.
 
 A pack holds the SDK's own text only: `SdkMessageKey` is every `MessageKey`, and each is looked up by an SDK package. Text that belongs to a host, such as the reference site's layer descriptions and privacy page, is not in `MessageKey`: the host keeps it in its own English record (the reference site's is `packages/web/src/i18n/hostMessages.ts`) and translates it itself. A definition's text reaches the SDK as a `HostText`, which the catalogue translates from `definitionTexts` (see [Translate definitions](#translate-definitions)); text a host gives the map element is plain text, which the host sets again for each language. A key added to the SDK in a later release needs a value in every pack, so check a pack again after you upgrade.
 
@@ -234,7 +258,7 @@ expect(
 ).toEqual([]);
 ```
 
-Both catalogues are plain objects, so one loaded from JSON works as well as a module. Pass as `english` the English your host shows: `EN_GB_CATALOGUE`, or your own English for the same keys if you replaced its wording.
+Both catalogues are plain objects, so one loaded from JSON works as well as a module. Pass as `english` the English your host shows: `EN_GB_CATALOGUE`, or your own English for the same keys if you replaced its wording. [Troubleshooting](../troubleshooting.md) explains the catalogue errors and warnings.
 
 | Problem              | Meaning                                                                                                                                                                                                                                                                                                                        |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
