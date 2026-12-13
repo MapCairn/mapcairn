@@ -22,8 +22,7 @@ import type { MapCairnMapElementClass } from "./types";
  *
  * Nothing here adds `mapcairn-map` to `HTMLElementTagNameMap`, so the types of
  * this entry and of `@mapcairn/sdk` load together. Declare the tag for your
- * element type: `declare global { interface HTMLElementTagNameMap {
- * "mapcairn-map": MapCairnMapElement } }`.
+ * element type, as the guide "Embed a map" shows.
  *
  * @param name - The tag name, with a hyphen in it. `"mapcairn-map"` when left
  *   out. Another name needs `display: block` in the page's CSS: the stylesheet
