@@ -99,5 +99,7 @@ export const DIRECTIONS_SCENARIOS = {
   InvalidRequest: DIRECTIONS_ERRORS.invalid,
   NoRoute: DIRECTIONS_ERRORS["no-route"],
   RateLimited: DIRECTIONS_ERRORS["rate-limited"],
+  AccessRefused: DIRECTIONS_ERRORS.unauthorised,
+  ServerError: DIRECTIONS_ERRORS.server,
   UnsupportedMode: DIRECTIONS_ERRORS.unsupported,
 } as const satisfies Record<string, Scenario>;
