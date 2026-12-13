@@ -38,11 +38,10 @@ export const listRow = style({
  */
 export const row = primitiveRecipe({
   base: {
+    border: "none",
     ...rowBox,
     width: "100%",
     margin: 0,
-    border: "none",
-    borderInlineStart: rowBox.borderInlineStart,
     backgroundColor: "transparent",
     color: tokens.colour.text,
     fontFamily: tokens.type.family,
