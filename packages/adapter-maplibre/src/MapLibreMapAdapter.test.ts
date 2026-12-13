@@ -3171,13 +3171,7 @@ describe("MapLibreMapAdapter data layers", () => {
       const stack = ["pts", "heat", "area", "regions", "districts", "imagery"];
       adapter.setLayerOrder(stack);
       const order = layerIds(map).map((id) => String(id).split(":")[1]);
-      const firstOf = (name: string) => order.indexOf(name);
-      const lastOf = (name: string) => order.lastIndexOf(name);
-      for (const [lower, higher] of stack
-        .slice(1)
-        .map((name, at) => [stack[at] as string, name])) {
-        expect(lastOf(lower)).toBeLessThan(firstOf(higher));
-      }
+      // Each layer's engine layers form one run, and the runs follow the stack.
       expect(order.filter((name, at) => name !== order[at - 1])).toEqual(stack);
     });
 

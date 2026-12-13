@@ -50,7 +50,13 @@ export function bandRank(definition: LayerDefinition): number {
  * stack, bottom first.
  */
 export function topOfBand(ranks: readonly number[], rank: number): number {
-  return ranks.findLastIndex((other) => other <= rank) + 1;
+  let at = 0;
+  ranks.forEach((other, index) => {
+    if (other <= rank) {
+      at = index + 1;
+    }
+  });
+  return at;
 }
 
 /**

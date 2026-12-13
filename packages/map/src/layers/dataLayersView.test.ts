@@ -455,13 +455,17 @@ describe("turnedOffOf and stillOff", () => {
 
   it("keeps the ids of a batch that are still off and still listed", () => {
     expect(
-      stillOff({ ids: ["a", "b", "gone"], group: null }, ["b"], known),
+      stillOff(
+        { ids: ["a", "b", "gone"], before: [], group: null },
+        ["b"],
+        known,
+      ),
     ).toEqual(["a"]);
   });
 
   it("describes the offer Undo would act on, with its group", () => {
     expect(
-      turnedOffOf({ ids: ["a", "b"], group: "Samples" }, [], known),
+      turnedOffOf({ ids: ["a", "b"], before: [], group: "Samples" }, [], known),
     ).toEqual({
       count: 2,
       ids: ["a", "b"],
@@ -471,8 +475,12 @@ describe("turnedOffOf and stillOff", () => {
 
   it("is null with no offer, and once every layer of it is on again or gone", () => {
     expect(turnedOffOf(null, [], known)).toBeNull();
-    expect(turnedOffOf({ ids: ["a"], group: null }, ["a"], known)).toBeNull();
-    expect(turnedOffOf({ ids: ["gone"], group: null }, [], known)).toBeNull();
+    expect(
+      turnedOffOf({ ids: ["a"], before: [], group: null }, ["a"], known),
+    ).toBeNull();
+    expect(
+      turnedOffOf({ ids: ["gone"], before: [], group: null }, [], known),
+    ).toBeNull();
   });
 });
 
