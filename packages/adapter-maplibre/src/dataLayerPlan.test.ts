@@ -59,7 +59,7 @@ describe("planDataLayer", () => {
       { kind: "features", features: [] },
       {
         kind: "tiles",
-        overlay: { tiles: "t/{z}", tileSize: 256, maxzoom: 5, opacity: 1 },
+        overlay: { tiles: "t/{z}", tileSize: 256, maxzoom: 5 },
       },
       { kind: "shapes", shapes: { colour: "#000", geometries: [] } },
     ];
@@ -127,7 +127,6 @@ describe("tileTemplateOf", () => {
   const HEAT_STYLE = {
     radius: 20,
     intensity: 1,
-    opacity: 0.8,
     ramp: ["#fee8c8", "#e34a33"],
   };
   const plan = (layer: DataLayer) => planDataLayer("a", layer, () => undefined);
@@ -141,7 +140,6 @@ describe("tileTemplateOf", () => {
             tiles: "https://t.test/{z}/{x}/{y}.png",
             tileSize: 256,
             maxzoom: 5,
-            opacity: 1,
           },
         }).source,
       ),
@@ -246,7 +244,6 @@ const LINE = {
 const HEATMAP = {
   radius: 20,
   intensity: 1,
-  opacity: 0.8,
   ramp: ["#fee8c8", "#e34a33"],
 } as const;
 
@@ -291,7 +288,6 @@ describe("style validation", () => {
           tiles: "https://t.test/{z}/{x}/{y}.png",
           tileSize: 256,
           maxzoom: 5,
-          opacity: 0.5,
         },
       },
       {
@@ -415,7 +411,6 @@ describe("style validation", () => {
           tiles: "https://t.test/{z}/{x}/{y}.png",
           tileSize: 256,
           maxzoom: 5,
-          opacity: 0.5,
         },
       },
       () => undefined,

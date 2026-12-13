@@ -2,10 +2,12 @@
 // Copyright MapCairn contributors
 import {
   createFormatterRegistry,
+  DEFAULT_HEATMAP_OPACITY,
   FakeMapAdapter,
   FakeMessageCatalogue,
   type LayerDefinition,
   type LayerFeature,
+  type MapAdapter,
   SAMPLE_ALERT_LAYER,
   SAMPLE_AREA_LAYER,
   SAMPLE_FEED_LAYER,
@@ -67,6 +69,7 @@ function adapterWithSpies() {
     shape: vi.spyOn(adapter, "setShapeLayer"),
     remove: vi.spyOn(adapter, "removeLayer"),
     order: vi.spyOn(adapter, "setLayerOrder"),
+    opacity: vi.spyOn(adapter, "setLayerOpacity"),
   };
 }
 
@@ -340,7 +343,7 @@ describe("drawLayers: a refresh", () => {
 });
 
 describe("drawLayers: tile layers", () => {
-  it("hands over the tiles and opacity once, and again when the date or the opacity changes", () => {
+  it("hands over the tiles once, and again only when the date changes", () => {
     const spies = adapterWithSpies();
     const dated = (controls: Record<string, string>) =>
       layer(SAMPLE_TILE_LAYER, { controls });
@@ -352,7 +355,7 @@ describe("drawLayers: tile layers", () => {
       context(),
     );
     expect(spies.tile).toHaveBeenCalledTimes(1);
-    expect(spies.tile.mock.calls[0]?.[1]).toMatchObject({ opacity: 0.5 });
+    expect(spies.tile.mock.calls[0]?.[1]).not.toHaveProperty("opacity");
 
     drawLayers(
       spies.adapter,
@@ -379,19 +382,148 @@ describe("drawLayers: tile layers", () => {
       first,
       context(),
     );
-    expect(spies.tile).toHaveBeenCalledTimes(3);
+    expect(spies.tile).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("drawLayers: opacity", () => {
+  const withOpacity = <D extends LayerDefinition>(definition: D): D => ({
+    ...definition,
+    controls: [
+      ...definition.controls.filter((control) => control.kind !== "opacity"),
+      { kind: "opacity", id: "opacity", label: "Opacity", default: 1 },
+    ],
+  });
+  const faded = (value: string) => ({ opacity: value });
+
+  it("sets the opacity of a tile layer once, and again only when it changes", () => {
+    const spies = adapterWithSpies();
+    const state = (value: string) =>
+      layer(SAMPLE_TILE_LAYER, { controls: faded(value) });
+    const first = drawLayers(
+      spies.adapter,
+      [state("0.5")],
+      null,
+      NOTHING,
+      context(),
+    );
+    expect(spies.opacity.mock.calls).toEqual([[SAMPLE_TILE_LAYER.id, 0.5]]);
+    const same = drawLayers(
+      spies.adapter,
+      [state("0.5")],
+      null,
+      first,
+      context(),
+    );
+    expect(spies.opacity).toHaveBeenCalledTimes(1);
+    drawLayers(spies.adapter, [state("0.8")], null, same, context());
+    expect(spies.opacity.mock.calls.at(-1)).toEqual([
+      SAMPLE_TILE_LAYER.id,
+      0.8,
+    ]);
+    expect(spies.tile).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["a feed layer", withOpacity(SAMPLE_FEED_LAYER), { features: POINTS }],
+    ["an area layer", withOpacity(SAMPLE_AREA_LAYER), { features: AREAS }],
+    ["a vector tile layer", withOpacity(SAMPLE_VECTOR_LAYER), {}],
+  ])("sets the opacity of %s", (_name, definition, state) => {
+    const spies = adapterWithSpies();
+    drawLayers(
+      spies.adapter,
+      [layer(definition, { ...state, controls: faded("0.4") })],
+      null,
+      NOTHING,
+      context(),
+    );
+    expect(spies.opacity.mock.calls[0]).toEqual([definition.id, 0.4]);
+    expect(spies.adapter.opacityOf(definition.id)).toBe(0.4);
+  });
+
+  it("sets the opacity of each heatmap a vector tile layer draws, and of the layer", () => {
+    const spies = adapterWithSpies();
+    drawLayers(
+      spies.adapter,
+      [layer(withOpacity(SAMPLE_VECTOR_LAYER), { controls: faded("0.4") })],
+      null,
+      NOTHING,
+      context(),
+    );
+    expect(spies.opacity.mock.calls).toEqual([
+      [SAMPLE_VECTOR_LAYER.id, 0.4],
+      [`${SAMPLE_VECTOR_LAYER.id}:heatmap:2`, 0.4],
+    ]);
+  });
+
+  it("asks for nothing for a layer with no opacity control, which is drawn opaque", () => {
+    const spies = adapterWithSpies();
+    drawLayers(
+      spies.adapter,
+      [
+        layer(SAMPLE_FEED_LAYER, { features: POINTS }),
+        layer(SAMPLE_AREA_LAYER, { features: AREAS }),
+      ],
+      null,
+      NOTHING,
+      context(),
+    );
+    expect(spies.opacity).not.toHaveBeenCalled();
+  });
+
+  it("draws a heatmap with no opacity control at its default opacity", () => {
+    const spies = adapterWithSpies();
+    const noControl = {
+      ...SAMPLE_HEATMAP_LAYER,
+      controls: SAMPLE_HEATMAP_LAYER.controls.filter(
+        (control) => control.kind !== "opacity",
+      ),
+    };
+    drawLayers(
+      spies.adapter,
+      [layer(noControl, { features: POINTS })],
+      null,
+      NOTHING,
+      context(),
+    );
+    expect(spies.opacity.mock.calls).toEqual([
+      [SAMPLE_HEATMAP_LAYER.id, DEFAULT_HEATMAP_OPACITY],
+    ]);
+  });
+
+  it("sets it again for a layer drawn again after it was removed, because the adapter forgot it", () => {
+    const spies = adapterWithSpies();
+    const on = layer(SAMPLE_TILE_LAYER, { controls: faded("0.5") });
+    const first = drawLayers(spies.adapter, [on], null, NOTHING, context());
+    const off = drawLayers(spies.adapter, [], null, first, context());
+    drawLayers(spies.adapter, [on], null, off, context());
+    expect(spies.opacity).toHaveBeenCalledTimes(2);
   });
 
   it("uses full opacity when the value is not a number", () => {
     const spies = adapterWithSpies();
     drawLayers(
       spies.adapter,
-      [layer(SAMPLE_TILE_LAYER, { controls: { opacity: "faint" } })],
+      [layer(SAMPLE_TILE_LAYER, { controls: faded("faint") })],
       null,
       NOTHING,
       context(),
     );
-    expect(spies.tile.mock.calls[0]?.[1]).toMatchObject({ opacity: 1 });
+    expect(spies.opacity).not.toHaveBeenCalled();
+  });
+
+  it("draws every layer opaque on an adapter without setLayerOpacity", () => {
+    const bare: MapAdapter = new FakeMapAdapter();
+    bare.setLayerOpacity = undefined;
+    expect(() =>
+      drawLayers(
+        bare,
+        [layer(SAMPLE_TILE_LAYER, { controls: faded("0.5") })],
+        null,
+        NOTHING,
+        context(),
+      ),
+    ).not.toThrow();
   });
 });
 

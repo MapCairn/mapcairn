@@ -760,6 +760,37 @@ function declaredEncoding(source: Record<string, unknown>): {
     : {};
 }
 
+/** The paint property that holds each engine layer type's opacity. */
+const OPACITY_PROPERTY: Readonly<Record<string, string>> = {
+  raster: "raster-opacity",
+  line: "line-opacity",
+  heatmap: "heatmap-opacity",
+  symbol: "icon-opacity",
+  fill: "fill-opacity",
+};
+
+/**
+ * The opacity the engine draws the data layer `id` with, in the map adapter
+ * contract's terms: what the adapter set on its engine layers (a fill's own
+ * opacity is multiplied in), or 1 for a layer it set nothing on.
+ */
+export function describeOpacity(map: FakeMapLibreMap, id: string): number {
+  for (const layer of map.styleLayers) {
+    const property = OPACITY_PROPERTY[String(layer.type)];
+    const value = (layer.paint as Record<string, unknown>)[property ?? ""];
+    if (layer.source !== `mapcairn:${id}` || value === undefined) {
+      continue;
+    }
+    if (Array.isArray(value) && value[0] === "*") {
+      return value[1] as number;
+    }
+    if (typeof value === "number" && layer.type !== "fill") {
+      return value;
+    }
+  }
+  return 1;
+}
+
 /**
  * Describes the data layers the adapter added to a test engine, lowest
  * first, in the map adapter contract's terms. A data layer owns several
@@ -789,9 +820,6 @@ export function describeDataLayers(map: FakeMapLibreMap): DrawnLayer[] {
         id,
         kind: "tiles",
         tiles: (source.tiles as string[])[0] as string,
-        opacity: (layer.paint as Record<string, number>)[
-          "raster-opacity"
-        ] as number,
       });
     } else if (part.startsWith("styled-")) {
       const isArea = ofSource.some(
