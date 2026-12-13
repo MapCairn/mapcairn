@@ -6,6 +6,7 @@
  * go of when a map is destroyed.
  */
 import {
+  createMemoryFeatureSelection,
   FakeLayerSource,
   FakeLocationProvider,
   type FakeMapAdapter,
@@ -301,7 +302,33 @@ describe("the services it builds", () => {
     expect(seen[1]?.routing).toBe(routing);
   });
 
-  it("takes the five providers a page may write, and nothing else a page's script slips in", async () => {
+  it("has no selection store of its own, and passes the page's through", async () => {
+    const seen: Services[] = [];
+    const decorateServices = (services: Services) => {
+      seen.push(services);
+      return services;
+    };
+    const selection = createMemoryFeatureSelection();
+    for (const options of [{}, { services: { selection } }]) {
+      await drawn(
+        remember(
+          mount(container(), options, {
+            ...harness().dependencies,
+            decorateServices,
+          }),
+        ),
+      );
+    }
+    expect(seen[0] !== undefined && "selection" in seen[0]).toBe(false);
+    expect(seen[1]?.selection).toBe(selection);
+    // A store is not a stand-in: the interface offers selection with it.
+    const { standIns } = bundleDefaults(
+      harness().dependencies.createMapAdapter,
+    );
+    expect(standIns?.({ selection }).has("selection")).toBe(false);
+  });
+
+  it("takes the six providers a page may write, and nothing else a page's script slips in", async () => {
     const slipped = { writeText: vi.fn() };
     let seen: Services | undefined;
     const handle = mount(

@@ -25,14 +25,20 @@ async function setup(withStore = true) {
   layersSession.connect();
   await settled();
   const layers = createDataLayersReader(layersSession).read("en-GB");
+  const store = new MemoryFeatureSelection();
   const session = createSelectionSession({
-    store: withStore ? new MemoryFeatureSelection() : NO_SELECTION_STORE,
+    store: withStore ? store : NO_SELECTION_STORE,
     announce: () => harness.announce,
     messages: () => createFakeServices().messages,
     formatters: () => DEFAULT_FORMATTERS,
     now: () => NOW,
   });
-  return { session, layers, reader: createFeatureSelectionReader(session) };
+  return {
+    session,
+    store,
+    layers,
+    reader: createFeatureSelectionReader(session),
+  };
 }
 
 describe("createFeatureSelectionReader", () => {
@@ -42,16 +48,18 @@ describe("createFeatureSelectionReader", () => {
     expect(reader.read(layers)).toBeNull();
   });
 
-  it("gives the same object until the entries or the mode change", async () => {
-    const { session, reader, layers } = await setup();
+  it("gives the same object until the entries change", async () => {
+    const { session, store, reader, layers } = await setup();
     const first = reader.read(layers);
 
     expect(reader.read(layers)).toBe(first);
-    session.setSelecting(true);
+    store.replaceExternally([{ layerId: "gone", featureId: "a" }]);
+    session.connect();
 
     const after = reader.read(layers);
     expect(after).not.toBe(first);
-    expect(after).toMatchObject({ selecting: true, limit: session.limit });
+    expect(after?.entries).toHaveLength(1);
+    expect(after?.limit).toBe(session.limit);
   });
 
   it("hands on the session's own actions and limit, not copies", async () => {
@@ -61,13 +69,7 @@ describe("createFeatureSelectionReader", () => {
 
     expect(read).not.toBeNull();
     expect(read?.limit).toBe(session.limit);
-    for (const name of [
-      "setSelecting",
-      "toggle",
-      "add",
-      "remove",
-      "clear",
-    ] as const) {
+    for (const name of ["toggle", "add", "remove", "clear"] as const) {
       expect(read?.[name], name).toBe(session[name]);
     }
   });

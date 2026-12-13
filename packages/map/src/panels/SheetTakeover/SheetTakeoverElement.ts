@@ -123,6 +123,7 @@ export class SheetTakeoverElement extends PrivateElement {
     element.formatters = found.formatters;
     element.geometry = found.geometry;
     element.map = found.map;
+    element.selection = found.selection ?? null;
     element.announce = this.announce;
     element.onShowOnMap = found.onShowOnMap;
     return element;
