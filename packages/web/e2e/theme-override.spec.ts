@@ -14,8 +14,7 @@ import { collapseCredits } from "./support/states";
  * policy. The stylesheets come from `/design/host-theme/:name`
  * (`src/routes/design.host-theme.ts`), a route in development and e2e builds
  * that calls the generator in the app's own build, as a host's route or build
- * step would: the generated names match the page's own stylesheet only when
- * both come from one build.
+ * step would.
  *
  * The scopes wrap the guide's "Host themes" probes (`HostThemeSection`), which
  * read the accent, the tint, the surface, the text, the font family and the

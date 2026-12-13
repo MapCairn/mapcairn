@@ -274,7 +274,7 @@ describe("stylesheetProblems", () => {
     ).toEqual([]);
   });
 
-  it("fails when the component sheet reads a generated name the tokens do not define", () => {
+  it("fails when the component sheet reads a token name the tokens do not define", () => {
     expect(stylesheetProblems(`${tokens}.x{width:var(--zzz9999)}`)).toEqual([
       "the built CSS reads --zzz9999, which no sheet defines",
     ]);
@@ -291,7 +291,9 @@ describe("stylesheetProblems", () => {
       path.join(REPO, "packages/map/dist/styles.css"),
       "utf8",
     );
-    const readable = [...styles.matchAll(/var\(\s*(--[a-z]+(?:-[a-z]+)+)\b/g)]
+    const readable = [
+      ...styles.matchAll(/var\(\s*(--(?!mapcairn-)[a-z]+(?:-[a-z]+)+)\b/g),
+    ]
       .map((match) => match[1])
       .sort();
     expect([...new Set(readable)]).toEqual([...SCRIPT_SET_PROPERTIES].sort());

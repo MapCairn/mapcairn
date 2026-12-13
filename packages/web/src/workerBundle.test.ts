@@ -15,8 +15,10 @@ const bundleRoot = workerBundleRoot(webRoot) ?? "";
  * say "maplibre". Raise it on purpose, with a reason, when the server code
  * grows.
  *
- * Measured over every file in the bundle: 579,100 bytes, in one script and one
- * stylesheet (the Worker is built as a single module). The release facts on
+ * Measured over every file in the bundle: 604,416 bytes, in one script and one
+ * stylesheet (the Worker is built as a single module). The stylesheet grew when
+ * the token custom properties took readable names (`--mapcairn-colour-surface`
+ * for `--rogqo00`), which every rule repeats. The release facts on
  * the product page read the section headings of `CHANGELOG.md` only
  * (`vite/changelogHeadings.ts`), so a release adds one line, not its notes
  * (the whole file was 94,500 bytes at 0.6.0). The Worker renders every
@@ -25,7 +27,7 @@ const bundleRoot = workerBundleRoot(webRoot) ?? "";
  * text need. It was 3,100,000 while a React server renderer and a router were
  * in it (1,476,472 bytes once Hono served every page).
  */
-const MAX_BUNDLE_BYTES = 590_000;
+const MAX_BUNDLE_BYTES = 616_000;
 
 /**
  * The files the Cloudflare Vite plugin wrote for the Worker. The Worker only

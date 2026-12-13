@@ -4,7 +4,7 @@
 import {
   assignVars,
   createGlobalTheme,
-  createThemeContract,
+  createGlobalThemeContract,
   type GlobalStyleRule,
   globalFontFace,
   globalStyle,
@@ -49,6 +49,9 @@ const DARK = attribute("dark");
 const OS_DARK_SELECTOR = ":root:not([data-theme])";
 const OS_DARK_QUERY = "(prefers-color-scheme: dark)";
 
+/** What every token custom property's name starts with, after the `--`. */
+const PROPERTY_PREFIX = "mapcairn";
+
 const colourContract = Object.fromEntries(
   colourRoleNames.map((name) => [name, null]),
 ) as { [Role in keyof ColourRoles]: null };
@@ -83,65 +86,78 @@ globalFontFace("IBM Plex Sans Fallback", {
  * assigned once on `:root`.
  *
  * Components use these references in vanilla-extract styles, so a typo is a
- * type error rather than a silently missing variable.
+ * type error rather than a silently missing variable. Each property is named
+ * from its token's path under a `mapcairn-` prefix (`--mapcairn-colour-surface`),
+ * not from a build's hash, so a stylesheet that `createThemeStylesheet` wrote
+ * for one build of the packages still applies to the next. The names are
+ * private: a host never writes one, and a test pins the list.
  */
-export const tokens = createThemeContract({
-  colour: colourContract,
-  shadow: { floating: null, sheet: null },
-  effect: { blur: null },
-  space: {
-    xxs: null,
-    xs: null,
-    sm: null,
-    md: null,
-    lg: null,
-    xl: null,
-    inset: null,
-  },
-  radius: { pill: null, sheet: null, control: null, inner: null, round: null },
-  type: {
-    family: null,
-    familyMono: null,
-    weight: { regular: null, semibold: null },
-    small: { size: null, lineHeight: null, tracking: null },
-    body: { size: null, lineHeight: null, tracking: null },
-    large: { size: null, lineHeight: null, tracking: null },
-    title: { size: null, lineHeight: null, tracking: null },
-    display: { size: null, lineHeight: null, tracking: null },
-    nonLatin: {
-      tracking: null,
-      lineHeight: {
-        small: null,
-        body: null,
-        large: null,
-        title: null,
-        display: null,
+export const tokens = createGlobalThemeContract(
+  {
+    colour: colourContract,
+    shadow: { floating: null, sheet: null },
+    effect: { blur: null },
+    space: {
+      xxs: null,
+      xs: null,
+      sm: null,
+      md: null,
+      lg: null,
+      xl: null,
+      inset: null,
+    },
+    radius: {
+      pill: null,
+      sheet: null,
+      control: null,
+      inner: null,
+      round: null,
+    },
+    type: {
+      family: null,
+      familyMono: null,
+      weight: { regular: null, semibold: null },
+      small: { size: null, lineHeight: null, tracking: null },
+      body: { size: null, lineHeight: null, tracking: null },
+      large: { size: null, lineHeight: null, tracking: null },
+      title: { size: null, lineHeight: null, tracking: null },
+      display: { size: null, lineHeight: null, tracking: null },
+      nonLatin: {
+        tracking: null,
+        lineHeight: {
+          small: null,
+          body: null,
+          large: null,
+          title: null,
+          display: null,
+        },
       },
     },
+    size: {
+      control: null,
+      minTarget: null,
+      gapBetweenTargets: null,
+      icon: null,
+    },
+    focus: { innerWidth: null, outerWidth: null },
+    motion: {
+      duration: { fast: null, base: null, slow: null },
+      easing: null,
+      spring: null,
+    },
+    layer: {
+      map: null,
+      mapOverlay: null,
+      chrome: null,
+      chromeRaised: null,
+      sheet: null,
+      toolbar: null,
+      popover: null,
+      toast: null,
+    },
   },
-  size: {
-    control: null,
-    minTarget: null,
-    gapBetweenTargets: null,
-    icon: null,
-  },
-  focus: { innerWidth: null, outerWidth: null },
-  motion: {
-    duration: { fast: null, base: null, slow: null },
-    easing: null,
-    spring: null,
-  },
-  layer: {
-    map: null,
-    mapOverlay: null,
-    chrome: null,
-    chromeRaised: null,
-    sheet: null,
-    toolbar: null,
-    popover: null,
-    toast: null,
-  },
-});
+  (_value, path) => `${PROPERTY_PREFIX}-${path.join("-")}`,
+);
 
 /** The steps of the type scale, in size order. */
 const typeStepNames = Object.keys(typeScale) as (keyof typeof typeScale)[];

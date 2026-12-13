@@ -1,0 +1,55 @@
+@media (not (prefers-contrast: more)) and (not (forced-colors: active)) {
+  :root[data-theme="light"] .brand:not([data-theme]) {
+    --mapcairn-colour-accent: #0b5c3a;
+    --mapcairn-colour-accentTint: #d9efe4;
+    --mapcairn-colour-accentFill: #0b5c3a;
+    --mapcairn-colour-selectedRow: #d9efe4;
+  }
+}
+@media (not (prefers-color-scheme: dark)) and (not (prefers-contrast: more)) and (not (forced-colors: active)) {
+  :root:not([data-theme]) .brand:not([data-theme]) {
+    --mapcairn-colour-accent: #0b5c3a;
+    --mapcairn-colour-accentTint: #d9efe4;
+    --mapcairn-colour-accentFill: #0b5c3a;
+    --mapcairn-colour-selectedRow: #d9efe4;
+  }
+}
+@media (not (prefers-contrast: more)) and (not (forced-colors: active)) {
+  :root .brand[data-theme="light"] {
+    --mapcairn-colour-accent: #0b5c3a;
+    --mapcairn-colour-accentTint: #d9efe4;
+    --mapcairn-colour-accentFill: #0b5c3a;
+    --mapcairn-colour-selectedRow: #d9efe4;
+  }
+}
+@media (not (prefers-contrast: more)) and (not (forced-colors: active)) {
+  :root[data-theme="dark"] .brand:not([data-theme]) {
+    --mapcairn-colour-accent: #7fd9aa;
+    --mapcairn-colour-accentTint: #17382a;
+    --mapcairn-colour-accentFill: #00ad71;
+    --mapcairn-colour-selectedRow: #003e25;
+  }
+}
+@media (prefers-color-scheme: dark) and (not (prefers-contrast: more)) and (not (forced-colors: active)) {
+  :root:not([data-theme]) .brand:not([data-theme]) {
+    --mapcairn-colour-accent: #7fd9aa;
+    --mapcairn-colour-accentTint: #17382a;
+    --mapcairn-colour-accentFill: #00ad71;
+    --mapcairn-colour-selectedRow: #003e25;
+  }
+}
+@media (not (prefers-contrast: more)) and (not (forced-colors: active)) {
+  :root .brand[data-theme="dark"] {
+    --mapcairn-colour-accent: #7fd9aa;
+    --mapcairn-colour-accentTint: #17382a;
+    --mapcairn-colour-accentFill: #00ad71;
+    --mapcairn-colour-selectedRow: #003e25;
+  }
+}
+:root .brand {
+  --mapcairn-type-family: "Source Serif 4", serif, "IBM Plex Sans Variable", "IBM Plex Sans Fallback", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mapcairn-radius-pill: 24px;
+  --mapcairn-radius-sheet: 28px;
+  --mapcairn-radius-control: 22px;
+  --mapcairn-radius-inner: 16px;
+}
