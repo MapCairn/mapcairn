@@ -254,17 +254,28 @@ describe("@mapcairn/theme dist", () => {
   });
 
   it("declares exactly the committed token custom properties, with stable names that no build hash decides", () => {
-    const listed = JSON.parse(
-      readFileSync(
-        path.join(REPO, "packages/theme/src/fixtures/tokenProperties.json"),
-        "utf8",
-      ),
-    ) as string[];
     expect([...definedProperties(read("theme", "tokens.css"))].sort()).toEqual(
-      [...listed].sort(),
+      [...committedTokenProperties()].sort(),
     );
   });
+
+  it("is declared again, under the same names, by the browser route's stylesheet, so one generated theme file serves both routes", () => {
+    const declared = definedProperties(read("sdk", "browser.css"));
+    for (const name of committedTokenProperties()) {
+      expect(declared.has(name), name).toBe(true);
+    }
+  });
 });
+
+/** The token custom properties `@mapcairn/theme` commits to, in `src/fixtures/tokenProperties.json`. */
+function committedTokenProperties(): string[] {
+  return JSON.parse(
+    readFileSync(
+      path.join(REPO, "packages/theme/src/fixtures/tokenProperties.json"),
+      "utf8",
+    ),
+  ) as string[];
+}
 
 /** The custom properties a stylesheet sets, such as `--mapcairn-colour-text`. */
 function definedProperties(stylesheet: string): Set<string> {

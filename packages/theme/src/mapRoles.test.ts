@@ -69,7 +69,7 @@ const translucentFills: readonly (keyof ColourRoles)[] = [
 ];
 
 describe("the identity roles", () => {
-  it("come after every older role, so the older roles keep their generated names", () => {
+  it("come after every older role, so the token list only grows at its end", () => {
     expect(colourRoleNames.slice(-identityRoles.length)).toEqual(identityRoles);
   });
 

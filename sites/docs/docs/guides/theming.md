@@ -18,7 +18,7 @@ The SDK's interface takes one brand accent, a font family and a corner style fro
 | `fontFamily` | A list of plain family names. You supply the font file: the SDK bundles none.                                                                                     | `@beta`   |
 | `shape`      | `"square"`, `"default"` or `"round"`, which sets the corners of the pill, sheet, controls and inner shapes.                                                       | `@beta`   |
 
-`@public` options follow the promise in [The public API](public-api.md). `fontFamily` and `shape` are unsettled, so both are `@beta`. [What `@beta` means](public-api.md#what-beta-means) says what may change in a `1.x` release. The derived accent values, the generated CSS text and the custom property names are not part of the promise, and the set of colour pairs that is checked may grow in a minor release.
+`@public` options follow the promise in [The public API](public-api.md). `fontFamily` and `shape` are unsettled, so both are `@beta`. [What `@beta` means](public-api.md#what-beta-means) says what may change in a `1.x` release. The derived accent values and the generated CSS text are not part of the promise, and the set of colour pairs that is checked may grow in a minor release. The custom property names the file writes are stable (`--mapcairn-` and the token's path) though still private: a file generated on a `1.x` release keeps applying through `1.x`.
 
 Spacing, density, slot positions, icons, the page background, the map overlay colours and the data palette stay the SDK's. In high-contrast and forced-colours modes the SDK keeps its own values and skips your theme.
 
@@ -47,7 +47,7 @@ export function failingBrandPairs(): string[] {
 
 `createThemeStylesheet(override, { scope })` returns the CSS, or a refusal that holds no CSS and lists the findings, so the SDK keeps its own colours. The scope is `:root`, an `#id` or a `.class`. Use `:root` to theme the whole page, or a class of your own to theme one map. The stylesheet is plain CSS, so it passes `style-src 'self'` when you serve it as a file ([Content Security Policy](content-security-policy.md)).
 
-Run the function when you build the site, not in the visitor's browser, and generate the file again when you upgrade the SDK, because the custom property names it writes belong to the installed version and a newer version may write more roles (0.5.0 adds `accentFill` and `selectedRow`).
+Run the function when you build the site, not in the visitor's browser, and generate the file again when you upgrade the SDK until `1.0.0`. From `1.0.0` a file you generated keeps applying through `1.x`, because the custom property names it writes do not change, and a role the SDK adds later keeps the SDK's own value until you generate the file again (0.5.0 added `accentFill` and `selectedRow`).
 
 ### With a bundler
 
