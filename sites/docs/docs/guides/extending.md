@@ -187,7 +187,7 @@ A host with its own server also needs a way to sign requests. [The public API](p
 
 A feature's card has a Select toggle when the page gives the map a store for the selected set, and only then. The store is a `FeatureSelection`: `getState()` returns the references in selection order, `subscribe(listener)` returns how to stop, and `add`, `remove`, `replace` and `clear` change it, up to its `limit`. Each reference is a layer id and a feature id, the pair a tap reports as `featuretap`.
 
-Make one with `createMemoryFeatureSelection({ limit })` (200 at most unless you give another), or write your own, for instance one that keeps the set on your server: keep a local copy, write behind it, and call the subscribers when it changes or when it loads. `runFeatureSelectionContract` from `@mapcairn/core` (`@beta`) checks a store of your own. Pass it as `services.selection`; the browser route re-exports the factory, `featureRefKey` and `DEFAULT_SELECTION_LIMIT`:
+Make one with `createMemoryFeatureSelection({ limit })` (200 at most unless you give another), or write your own, for instance one that keeps the set on your server: keep a local copy, write behind it, and call the subscribers when it changes or when it loads. `runFeatureSelectionContract` from `@mapcairn/core/contracts` (`@beta`) checks a store of your own. Pass it as `services.selection`; the browser route re-exports the factory, `featureRefKey` and `DEFAULT_SELECTION_LIMIT`:
 
 ```ts check
 import { createMemoryFeatureSelection, mountMap } from "@mapcairn/sdk/browser";
@@ -202,16 +202,16 @@ if (element) {
   });
 
   // A list, a count or a Clear button of your own reads the store.
-  const stop = selection.subscribe(() => {
+  selection.subscribe(() => {
     console.log(`${selection.getState().length} selected`);
   });
 
-  // Show the whole set by moving the map to its bounds.
+  // To zoom to the set, work out the bounds of its features from your own
+  // data (these are the bounds of two of them) and show them.
   map.showResult({
-    centre: { lat: -33.92, lng: 18.42 },
+    centre: { lat: -33.95, lng: 18.5 },
     bounds: { south: -34.1, west: 18.3, north: -33.8, east: 18.7 },
   });
-  stop();
 }
 ```
 
