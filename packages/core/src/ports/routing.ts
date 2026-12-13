@@ -22,7 +22,9 @@ export interface RouteLineGeometry {
   readonly coordinates: number[][];
 }
 
-/** One stretch of a route, between two consecutive stops. */
+/**
+ * One stretch of a route, between two consecutive stops.
+ */
 export interface RouteLeg {
   /** Always `Feature`, as GeoJSON writes it. */
   readonly type: "Feature";
@@ -37,7 +39,9 @@ export interface RouteLeg {
   };
 }
 
-/** A request for a route through the stops, in order. */
+/**
+ * A request for a route through the stops, in order.
+ */
 export interface RouteRequest {
   /** At least two positions: where to start, any stops between, and where to end. */
   readonly stops: readonly LatLng[];
@@ -47,7 +51,9 @@ export interface RouteRequest {
   readonly signal?: AbortSignal;
 }
 
-/** A route: one line feature for each leg, with totals. */
+/**
+ * A route: one line feature for each leg, with totals.
+ */
 export interface RouteResult {
   /** One feature for each pair of consecutive stops, in order. */
   readonly features: readonly RouteLeg[];
@@ -66,7 +72,9 @@ export type AreaGeometry =
   | { readonly type: "Polygon"; readonly coordinates: number[][][] }
   | { readonly type: "MultiPolygon"; readonly coordinates: number[][][][] };
 
-/** One area that can be reached within a time. */
+/**
+ * One area that can be reached within a time.
+ */
 export interface ReachableAreaFeature {
   /** Always `Feature`, as GeoJSON writes it. */
   readonly type: "Feature";
@@ -91,7 +99,9 @@ export interface ReachableAreaRequest {
   readonly signal?: AbortSignal;
 }
 
-/** The areas reachable from an origin: usually one, and more when the network is split. */
+/**
+ * The areas reachable from an origin: usually one, and more when the network is split.
+ */
 export interface ReachableAreaResult {
   /** The areas reachable, usually one. */
   readonly features: readonly ReachableAreaFeature[];

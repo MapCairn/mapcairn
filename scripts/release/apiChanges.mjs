@@ -457,6 +457,8 @@ export const UNIONS_THAT_MAY_GROW = new Set([
   "MapEngineErrorKind",
   "MapEngineErrorReason",
   "MapImageExportErrorKind",
+  "ClipboardFailureKind",
+  "FileSaveFailureKind",
   "FileOpenErrorKind",
   "MapCairnErrorKind",
   "DrawIssue",

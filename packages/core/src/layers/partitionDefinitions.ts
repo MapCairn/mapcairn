@@ -5,7 +5,9 @@ import type { LayerDefinition } from "./definition";
 import { jsonEqual } from "./jsonEqual";
 import { type ValidationOptions, validateLayerDefinition } from "./validate";
 
-/** The valid definitions in a list, and what was wrong with the others. */
+/**
+ * The valid definitions in a list, and what was wrong with the others.
+ */
 export interface PartitionedDefinitions {
   /** The definitions that passed validation, in their original order. */
   readonly layers: readonly LayerDefinition[];

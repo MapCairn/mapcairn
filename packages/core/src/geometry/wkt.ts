@@ -7,7 +7,9 @@ import { GeometryError } from "./errors";
 import { fixedDecimal } from "./fixedDecimal";
 import { MAX_COLLECTION_DEPTH, validateGeometry } from "./validate";
 
-/** Options for {@link formatWkt}. */
+/**
+ * Options for {@link formatWkt}.
+ */
 export interface FormatWktOptions {
   /**
    * Round every number to this many decimal places, a whole number from 0 to
@@ -25,7 +27,9 @@ export interface FormatWktOptions {
  */
 export type WktAxisOrder = "lng-lat" | "lat-lng";
 
-/** Options for {@link parseWkt} and {@link readWktSequence}. */
+/**
+ * Options for {@link parseWkt} and {@link readWktSequence}.
+ */
 export interface ParseWktOptions {
   /** Which number of a position is the longitude. Default `lng-lat`. */
   readonly axisOrder?: WktAxisOrder;
@@ -106,7 +110,11 @@ function splitSuffix(word: string): [string, string] {
  */
 const GEOMETRY_START = /[^\S\r\n]*([A-Za-z]+)(\s*=)?/y;
 
-/** The only SRID the reader accepts: WGS 84, which WKT without a prefix is in. */
+/**
+ * The only SRID the reader accepts: WGS 84, which WKT without a prefix is in.
+ *
+ * @internal
+ */
 export const SUPPORTED_WKT_SRID = 4326;
 
 /**

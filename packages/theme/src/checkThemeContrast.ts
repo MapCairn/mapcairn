@@ -21,6 +21,14 @@ import {
 import type { ThemeName } from "./names";
 import { type ColourRoles, themeValues } from "./tokenValues";
 
+/**
+ * The corner styles `ThemeOverride.shape` takes: `square`, `default` (the
+ * SDK's own) or `round`.
+ *
+ * @beta Which corner styles the SDK offers is not settled.
+ */
+export type ThemeShape = "square" | "default" | "round";
+
 /** A proposed theme: some colour roles, per theme. A role left out keeps its default. */
 export interface ThemeOverride {
   /**
@@ -65,7 +73,7 @@ export interface ThemeOverride {
    * @beta Which corner styles the SDK offers, and what they reach, is not
    * settled.
    */
-  shape?: "square" | "default" | "round";
+  shape?: ThemeShape;
 }
 
 /** Keys of an override that are not colours: they are not checked here, and not unknown. */

@@ -14,7 +14,9 @@ import { mapPositions } from "./positions";
 import type { GeometryInput, PolygonalGeometry } from "./types";
 import { isEmptyGeometry, validateGeometry } from "./validate";
 
-/** Options for {@link buffer}. */
+/**
+ * Options for {@link geometryBuffer}.
+ */
 export interface BufferOptions {
   /**
    * How many segments approximate each quarter of a round corner or end cap.
@@ -32,7 +34,7 @@ const METRES_PER_DEGREE = 111_194.9266;
 
 /**
  * The smallest share of a degree of longitude, relative to a degree of
- * latitude, that {@link simplify} scales by. It keeps the scale finite at a
+ * latitude, that {@link geometrySimplify} scales by. It keeps the scale finite at a
  * pole, where the true share is zero.
  */
 const MIN_LONGITUDE_SCALE = 1e-3;
@@ -87,7 +89,9 @@ function bufferShape(
     if (parts.length === 0) {
       return null;
     }
-    return parts.length === 1 ? (parts[0] as PolygonalGeometry) : union(parts);
+    return parts.length === 1
+      ? (parts[0] as PolygonalGeometry)
+      : geometryUnion(parts);
   }
   const area = geometry.type === "Polygon" || geometry.type === "MultiPolygon";
   if (distance < 0 && !area) {
@@ -135,7 +139,7 @@ function bufferShape(
  *   `empty` for a geometry with no positions; `unsupported` when the buffer
  *   would cross the antimeridian or enclose a pole.
  */
-export function buffer(
+export function geometryBuffer(
   input: GeometryInput,
   distance: number,
   options: BufferOptions = {},
@@ -166,7 +170,9 @@ export function buffer(
  *   input or an empty polygon, `unsupported` for anything but a `Polygon` or
  *   `MultiPolygon`.
  */
-export function union(geometries: readonly GeometryInput[]): PolygonalGeometry {
+export function geometryUnion(
+  geometries: readonly GeometryInput[],
+): PolygonalGeometry {
   if (geometries.length === 0) {
     throw new GeometryError("empty", "There is nothing to merge.");
   }
@@ -187,7 +193,7 @@ export function union(geometries: readonly GeometryInput[]): PolygonalGeometry {
  *   empty polygon, `unsupported` for anything but a `Polygon` or
  *   `MultiPolygon`.
  */
-export function intersect(
+export function geometryIntersect(
   first: GeometryInput,
   second: GeometryInput,
 ): PolygonalGeometry | null {
@@ -208,7 +214,7 @@ export function intersect(
  *   empty polygon, `unsupported` for anything but a `Polygon` or
  *   `MultiPolygon`.
  */
-export function difference(
+export function geometryDifference(
   first: GeometryInput,
   second: GeometryInput,
 ): PolygonalGeometry | null {
@@ -278,7 +284,10 @@ function simplifyShape(geometry: Geometry, tolerance: number): Geometry {
  * @throws `GeometryError` of kind `invalid` for a malformed geometry or a bad
  *   tolerance, `empty` for a geometry with no positions.
  */
-export function simplify(input: GeometryInput, tolerance: number): Geometry {
+export function geometrySimplify(
+  input: GeometryInput,
+  tolerance: number,
+): Geometry {
   if (!Number.isFinite(tolerance) || tolerance < 0) {
     throw new GeometryError(
       "invalid",

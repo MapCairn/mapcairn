@@ -15,13 +15,23 @@ import {
 } from "./conversions";
 import { AREA_SYMBOL_KEY, writeDistanceReading, writeReading } from "./reading";
 
-/** The units a distance can be shown in. */
+/**
+ * The units a distance can be shown in.
+ */
 export type DistanceUnit = "m" | "km" | "ft" | "mi";
 
-/** The units an area can be shown in. */
+/**
+ * The units an area can be shown in.
+ *
+ * @internal
+ */
 export type AreaUnit = "m2" | "ha" | "km2" | "ft2" | "ac" | "mi2";
 
-/** A rounded measurement and the unit it is in. */
+/**
+ * A rounded measurement and the unit it is in.
+ *
+ * @internal
+ */
 export interface MeasurementReading<Unit extends string> {
   /** The measurement, rounded for reading. */
   readonly value: number;
@@ -29,14 +39,18 @@ export interface MeasurementReading<Unit extends string> {
   readonly unit: Unit;
 }
 
-/** The message key that names a distance unit in words, with the count it takes. */
+/**
+ * The message key that names a distance unit in words, with the count it takes.
+ */
 export type DistanceUnitMessageKey =
   | "units.metre"
   | "units.kilometre"
   | "units.foot"
   | "units.mile";
 
-/** The message key that names an area unit in words, with the count it takes. */
+/**
+ * The message key that names an area unit in words, with the count it takes.
+ */
 export type AreaUnitMessageKey =
   | "units.squareMetre"
   | "units.hectare"
@@ -86,6 +100,8 @@ function roundForDisplay(value: number): number {
  * 1 km and kilometres above; imperial uses feet under 0.1 mi and miles above.
  * The unit is chosen from the rounded figure, so 999.6 m reads "1 km", not
  * "1,000 m".
+ *
+ * @internal
  */
 export function readDistance(
   metres: number,
@@ -107,6 +123,8 @@ export function readDistance(
  * Picks the unit and rounds an area for display. Metric uses m² under 1 ha,
  * hectares under 1 km² and km² above; imperial uses ft² under 0.1 ac, acres
  * under 1 mi² and mi² above.
+ *
+ * @internal
  */
 export function readArea(
   squareMetres: number,
@@ -170,7 +188,11 @@ export function formatArea(
   return writeReading(catalogue, value, AREA_SYMBOL_KEY[unit]);
 }
 
-/** A distance in a given unit as words, "1.25 kilometres": the unit's plural key with the count. */
+/**
+ * A distance in a given unit as words, "1.25 kilometres": the unit's plural key with the count.
+ *
+ * @internal
+ */
 export function describeDistanceReading(
   value: number,
   unit: DistanceUnit,
@@ -182,6 +204,8 @@ export function describeDistanceReading(
  * Describes a distance in words for a screen reader, for example
  * "1.25 kilometres" or "1 mile", as a message to format with the active
  * catalogue.
+ *
+ * @internal
  */
 export function describeDistance(
   metres: number,
@@ -195,6 +219,8 @@ export function describeDistance(
  * Describes an area in words for a screen reader, for example
  * "1.25 hectares" or "1 square mile", as a message to format with the active
  * catalogue.
+ *
+ * @internal
  */
 export function describeArea(
   squareMetres: number,

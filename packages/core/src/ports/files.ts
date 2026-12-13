@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-/** A file the person is offered to keep. */
+/**
+ * A file the person is offered to keep.
+ */
 export interface SavedFile {
   /** The name the file is saved under, for example `shapes.geojson`. */
   readonly filename: string;
@@ -10,10 +12,17 @@ export interface SavedFile {
   readonly content: string;
 }
 
+/**
+ * Why a file could not be offered: the browser cannot save (`unsupported`) or
+ * it tried and failed (`failed`). A later release may add a kind, so read it
+ * with a default branch.
+ */
+export type FileSaveFailureKind = "unsupported" | "failed";
+
 /** The result of offering a file. */
 export type FileSaveResult =
   | { readonly ok: true }
-  | { readonly ok: false; readonly kind: "unsupported" | "failed" };
+  | { readonly ok: false; readonly kind: FileSaveFailureKind };
 
 /**
  * Offers a file for the person to keep, as a download. Nothing is sent
@@ -25,7 +34,9 @@ export interface FileSaver {
   save(file: SavedFile): Promise<FileSaveResult>;
 }
 
-/** What the person is asked to choose from, and how much may be read. */
+/**
+ * What the person is asked to choose from, and how much may be read.
+ */
 export interface FileOpenOptions {
   /**
    * The file types the picker offers, as extensions (`.geojson`) and media
@@ -39,7 +50,9 @@ export interface FileOpenOptions {
   readonly signal?: AbortSignal;
 }
 
-/** A file the person chose, read as text. */
+/**
+ * A file the person chose, read as text.
+ */
 export interface OpenedFile {
   /** The file's name, for example `shapes.geojson`. Never a path. */
   readonly name: string;

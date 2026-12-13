@@ -18,8 +18,8 @@ import { asFeature, NAIROBI, PARIS, rectangle } from "./fixtures";
 import {
   boundingBox,
   boundingBoxToBounds,
-  centroid,
   geometryArea,
+  geometryCentroid,
   geometryLength,
   pointInPolygon,
 } from "./queries";
@@ -137,18 +137,18 @@ describe("boundingBoxToBounds", () => {
 
 describe("centroid", () => {
   it("returns the middle of a square", () => {
-    expect(centroid(rectangle(0, 0, 4, 2))).toEqual({ lat: 1, lng: 2 });
+    expect(geometryCentroid(rectangle(0, 0, 4, 2))).toEqual({ lat: 1, lng: 2 });
   });
 
   it("returns a point as itself", () => {
-    expect(centroid({ type: "Point", coordinates: PARIS })).toEqual({
+    expect(geometryCentroid({ type: "Point", coordinates: PARIS })).toEqual({
       lat: PARIS[1],
       lng: PARIS[0],
     });
   });
 
   it("averages the positions of a multipoint", () => {
-    const result = centroid({
+    const result = geometryCentroid({
       type: "MultiPoint",
       coordinates: [
         [0, 0],
@@ -159,12 +159,12 @@ describe("centroid", () => {
   });
 
   it("accepts a feature and a collection", () => {
-    expect(centroid(asFeature(rectangle(0, 0, 2, 2)))).toEqual({
+    expect(geometryCentroid(asFeature(rectangle(0, 0, 2, 2)))).toEqual({
       lat: 1,
       lng: 1,
     });
     expect(
-      centroid({
+      geometryCentroid({
         type: "GeometryCollection",
         geometries: [
           { type: "Point", coordinates: [0, 0] },
@@ -176,7 +176,7 @@ describe("centroid", () => {
 
   it("refuses an empty geometry", () => {
     expect(
-      kindOf(() => centroid({ type: "MultiPoint", coordinates: [] })),
+      kindOf(() => geometryCentroid({ type: "MultiPoint", coordinates: [] })),
     ).toBe("empty");
   });
 });

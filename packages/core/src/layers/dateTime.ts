@@ -20,6 +20,8 @@ export const MINUTES_PER_DAY = 1440;
 /**
  * The furthest back a relative bound may reach, about a hundred years in
  * minutes, so a slot is always a date `Date` can write.
+ *
+ * @internal
  */
 export const MAX_MINUTES_AGO = 52_596_000;
 const SLOT = /^(\d{4}-\d{2}-\d{2})t(\d{2})(\d{2})$/;
@@ -32,7 +34,11 @@ function startOf(value: string): number {
   );
 }
 
-/** A slot's start in milliseconds since the epoch, or null when it is not a real UTC day and time. */
+/**
+ * A slot's start in milliseconds since the epoch, or null when it is not a real UTC day and time.
+ *
+ * @internal
+ */
 export function slotTime(value: unknown): number | null {
   if (typeof value !== "string" || !SLOT.test(value)) {
     return null;
@@ -41,18 +47,30 @@ export function slotTime(value: unknown): number | null {
   return !Number.isNaN(time) && slotValue(time) === value ? time : null;
 }
 
-/** Whether a value is a real UTC day and time written `YYYY-MM-DDtHHMM`. */
+/**
+ * Whether a value is a real UTC day and time written `YYYY-MM-DDtHHMM`.
+ *
+ * @internal
+ */
 export function isSlotValue(value: unknown): value is string {
   return slotTime(value) !== null;
 }
 
-/** Writes a time as a slot, `YYYY-MM-DDtHHMM` in UTC, dropping seconds. */
+/**
+ * Writes a time as a slot, `YYYY-MM-DDtHHMM` in UTC, dropping seconds.
+ *
+ * @internal
+ */
 export function slotValue(time: number): string {
   const iso = new Date(time).toISOString();
   return `${iso.slice(0, 10)}t${iso.slice(11, 13)}${iso.slice(14, 16)}`;
 }
 
-/** The ISO instant a provider names a slot by, such as `2026-11-11T14:30:00Z`. Expects a valid slot. */
+/**
+ * The ISO instant a provider names a slot by, such as `2026-11-11T14:30:00Z`. Expects a valid slot.
+ *
+ * @internal
+ */
 export function slotInstant(value: string): string {
   return `${new Date(startOf(value)).toISOString().slice(0, 19)}Z`;
 }
@@ -75,7 +93,11 @@ function boundTime(
   return floorToStep(time, stepMinutes);
 }
 
-/** The first and newest slots a control offers at `now`. */
+/**
+ * The first and newest slots a control offers at `now`.
+ *
+ * @internal
+ */
 export function dateTimeRange(
   control: DateTimeControlDefinition,
   now: number,
@@ -101,6 +123,8 @@ function clampSlot(
 /**
  * The control's default slot at `now`, kept inside its bounds, since a
  * relative default can pass a fixed bound as time goes on.
+ *
+ * @internal
  */
 export function defaultSlot(
   control: DateTimeControlDefinition,
@@ -116,6 +140,8 @@ export function defaultSlot(
 /**
  * A slot the control offers for an untrusted value: rounded down to the step
  * and moved inside the bounds, or undefined when it is not a slot at all.
+ *
+ * @internal
  */
 export function resolveSlot(
   control: DateTimeControlDefinition,
@@ -126,7 +152,11 @@ export function resolveSlot(
   return time === null ? undefined : clampSlot(control, time, now);
 }
 
-/** One slot a day offers, with its start time as the label, such as `14:30`. */
+/**
+ * One slot a day offers, with its start time as the label, such as `14:30`.
+ *
+ * @internal
+ */
 export interface DaySlot {
   /** The slot's value, as a date and time control stores it. */
   readonly value: string;
@@ -141,6 +171,8 @@ function timeLabel(value: string): string {
 /**
  * The slots the control offers on one UTC day (`YYYY-MM-DD`), earliest first:
  * the whole day, cut at the first and newest slots, and none outside them.
+ *
+ * @internal
  */
 export function slotsOnDay(
   control: DateTimeControlDefinition,
@@ -165,12 +197,20 @@ export function slotsOnDay(
   return slots;
 }
 
-/** Words for a UTC day, such as "11 November 2026". Expects a real `YYYY-MM-DD` day. */
+/**
+ * Words for a UTC day, such as "11 November 2026". Expects a real `YYYY-MM-DD` day.
+ *
+ * @internal
+ */
 export function describeDay(day: string): Message<"format.day"> {
   return message("format.day", { date: new Date(`${day}T00:00:00Z`) });
 }
 
-/** Words for when a slot starts, with its time zone, such as "14:30 UTC on 11 November 2026". Expects a valid slot. */
+/**
+ * Words for when a slot starts, with its time zone, such as "14:30 UTC on 11 November 2026". Expects a valid slot.
+ *
+ * @internal
+ */
 export function describeSlotStart(value: string): Message<"format.timeOnDay"> {
   return message("format.timeOnDay", {
     time: message("format.utcTime", { time: timeLabel(value) }),
@@ -178,7 +218,11 @@ export function describeSlotStart(value: string): Message<"format.timeOnDay"> {
   });
 }
 
-/** Words for the slot shown, with its time zone, such as "14:30 to 15:00 UTC on 11 November 2026". Expects a valid slot. */
+/**
+ * Words for the slot shown, with its time zone, such as "14:30 to 15:00 UTC on 11 November 2026". Expects a valid slot.
+ *
+ * @internal
+ */
 export function describeSlot(
   value: string,
   stepMinutes: number,

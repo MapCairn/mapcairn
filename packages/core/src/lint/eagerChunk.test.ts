@@ -97,10 +97,10 @@ describe("the eager chunk of an app that uses the fakes", () => {
   );
 
   it(
-    "is found by the same read when an app calls buffer",
+    "is found by the same read when an app calls geometryBuffer",
     async () => {
       const chunks = await buildApp(
-        `import { buffer } from ${JSON.stringify(CORE_ENTRY)};\nconsole.log(buffer({ type: "Point", coordinates: [0, 0] }, 10));\n`,
+        `import { geometryBuffer } from ${JSON.stringify(CORE_ENTRY)};\nconsole.log(geometryBuffer({ type: "Point", coordinates: [0, 0] }, 10));\n`,
       );
       expect(eagerChunks(chunks).filter(holdsJsts).map(nameOf)).not.toEqual([]);
     },
