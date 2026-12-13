@@ -21,18 +21,18 @@ Run `node scripts/agents/docs-refs.mjs --ref <sha> <files>`, with the pull reque
 
 Read the document line by line. A sentence that states a fact is checked in the file that owns it, and the report names that file. Where to look:
 
-| The document names                       | Check in                                                                          |
-| ---------------------------------------- | --------------------------------------------------------------------------------- |
-| a command or script                      | `package.json` of the root and the workspace; read what the script runs            |
-| an export or a prop                      | `packages/*/api/*.api.md`, then the source for its behaviour                      |
-| a token, colour or size                  | `packages/theme/src/tokens.css.ts` and `tokenValues.ts`                           |
-| a route, header or origin                | `packages/web/src/routes.ts`, `public/_headers`, `src/constants/securityHeaders.ts` |
-| a setting, storage key or default        | the adapter and its test; the default is in the code, not the label               |
-| a number, limit or timeout               | the named constant; a figure with no constant behind it is reported                |
-| a layer, provider or basemap             | its definition under `packages/web/src/layers/definitions` or `packages/core/src` |
-| a licence                                | the package `LICENSE`, `scripts/sdkLicences.allowlist.json`, `ATTRIBUTIONS.md`    |
-| a CI check, workflow or job              | `.github/workflows`                                                                |
-| what a test or a check proves            | read the test: a claim about what it covers must match its assertions             |
+| The document names                | Check in                                                                                 |
+| --------------------------------- | ---------------------------------------------------------------------------------------- |
+| a command or script               | `package.json` of the root and the workspace; read what the script runs                  |
+| an export or a prop               | `packages/*/api/*.api.md`, then the source for its behaviour                             |
+| a token, colour or size           | `packages/theme/src/tokens.css.ts` and `tokenValues.ts`                                  |
+| a route, header or origin         | `packages/web/src/server/app.tsx`, `public/_headers`, `src/constants/securityHeaders.ts` |
+| a setting, storage key or default | the adapter and its test; the default is in the code, not the label                      |
+| a number, limit or timeout        | the named constant; a figure with no constant behind it is reported                      |
+| a layer, provider or basemap      | its definition under `packages/web/src/layers/definitions` or `packages/core/src`        |
+| a licence                         | the package `LICENSE`, `scripts/sdkLicences.allowlist.json`, `ATTRIBUTIONS.md`           |
+| a CI check, workflow or job       | `.github/workflows`                                                                      |
+| what a test or a check proves     | read the test: a claim about what it covers must match its assertions                    |
 
 Treat these words as claims to count, not as style: "all", "every", "none", "only", "identical", "always", "never", "the same as". Find the cases that would break each.
 
