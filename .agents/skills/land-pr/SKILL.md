@@ -64,13 +64,13 @@ Report each as `path:line - change, class, what disagrees`, with the other findi
 gh pr checks <n>
 ```
 
-`gh pr checks <n>` is a one-shot read: it exits 0 when every check passed, 8 while one is pending and 1 on a failure. To wait, start a loop in the background (the tool's background option), with a long interval, once the first checks are listed, because a loop that starts before any check exists may end at once on the exit code:
+`gh pr checks <n>` is a one-shot read: it exits 0 when every check passed, 8 while one is pending and 1 on a failure. To wait, start the wait script in the background (the tool's background option); it polls the required checks once a minute with one read-only call, so no foreground `sleep` is needed:
 
 ```bash
-until gh pr checks <n> --required; [ $? -ne 8 ]; do sleep 120; done
+node scripts/agents/waitForChecks.mjs <n> [--timeout <seconds>]
 ```
 
-`gh run watch <run-id> --exit-status` does the same for one run. Read the loop's output only when it finishes, then read `gh pr checks <n>` once more for the final state. Do not poll in the foreground, and do not hand in your report while a loop or watcher is still running: it is background work of yours, so stop it first. Report when CI on the final head is green or has failed, or has not started after the approval wait described below.
+It prints one line for each poll and ends with `pass` (exit 0), `fail` (exit 1) or `pending` when the timeout runs out (exit 3; the default is 1800 seconds, the most 7200), and exit 2 for bad arguments or a gh error. A check that has not started yet counts as pending. `gh run watch <run-id> --exit-status` does the same for one run. Read the script's output only when it finishes, then read `gh pr checks <n>` once more for the final state. Do not poll in the foreground, and do not hand in your report while the script or a watcher is still running: it is background work of yours, so stop it first. Report when CI on the final head is green or has failed, or has not started after the approval wait described below.
 
 The `build` and `e2e` checks are required. A first-time contributor's workflows can wait for a maintainer to approve them, so the checks may never progress: report that and stop instead of waiting. If a check fails, read its log (`gh run view <run-id> --log-failed`), fix the cause in a new commit, and push. Do not retry a failing run blindly, weaken an assertion, or exclude code from coverage. A genuinely flaky test gets an issue; one re-run is fine, a pattern of re-runs is not. A timeout that passes when its spec runs alone is a load flake: report it as `pick-up-issue` section 5 says.
 

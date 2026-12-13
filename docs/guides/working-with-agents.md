@@ -118,6 +118,10 @@ The `test-reviewer` agent runs `review-tests` on a pull request. It is the one r
 
 `write-docs` is the writing side: how to write a guide, a task page or a blog post in the MapCairn voice (warm, plain, curious about maps, honest about limits), with checked code samples and facts verified against the code. It has no agent of its own either; the implementer loads it, then `review-docs` reads the result.
 
+## Waiting for CI
+
+An agent waits for a pull request's required checks with `node scripts/agents/waitForChecks.mjs <n> [--timeout <seconds>]`, started in the tool's background option, not with a foreground `sleep`, which some tools refuse. It makes one read-only call, `gh pr checks <n> --repo MapCairn/mapcairn --required --json name,bucket`, once a minute, prints one line for each poll and ends with `pass`, `fail` or `pending`. A failed or cancelled check ends it at once. The timeout defaults to 1800 seconds and may be at most 7200. The exit code is 0 for a pass, 1 for a failure, 2 for bad arguments or a gh error and 3 when the checks had not finished by the timeout. It never prints gh's own output, so a token cannot reach the log. Read its output when it finishes, then read `gh pr checks <n>` once for the final state, as `land-pr` section 3 says. The allowlist accepts exactly this form for the read-only reviewers too.
+
 ## Keeping a change small
 
 The `delete-first` skill asks, before anything is built and again on the diff, whether the code, option, abstraction, file, dependency or document needs to exist, what the repository, the platform or a dependency already does, what can be deleted instead, and the smallest change that meets the acceptance criteria. At review it reports unnecessary additions, duplication, interfaces with one implementation (counting the fake), dead code, configuration nobody reads and documents that restate code, each with `path:line` and what to cut. It never proposes removing the only test of a behaviour, or any accessibility, privacy, security, licence, names or portability check or review step; a duplicate test may be reported with what it duplicates and where the remaining coverage lives. It leaves alone duplication that `AGENTS.md` or a check requires, such as generated copies, and reports a question rather than a cut when unsure. A deletion that is a change of its own gets its own issue (`AGENTS.md`, "Own the code"). It runs before `simplify`, which tidies code already written, and beside `design-solution`, which weighs options, and `fresh-eyes-reviewer`, which reads against every rule.
@@ -236,6 +240,7 @@ Allowed:
 - `git ls-tree -r --name-only <sha> -- <path>`
 - `gh pr diff <n> --repo MapCairn/mapcairn` (also `--name-only`, `--patch`, `--exclude <pattern>`), and `gh pr view`, `gh issue view` (also `--json <fields>`, `--comments`) and `gh pr checks` (also `--json <fields>`, `--required`) in the same form; `--repo` is required
 - `node scripts/agents/thread.mjs pr <n>`
+- `node scripts/agents/waitForChecks.mjs <n> [--timeout <seconds>]`, which waits for the required checks of a pull request with one read-only `gh pr checks` call a minute and ends with `pass`, `fail` or `pending` (see "Waiting for CI")
 - `grep -rn <pattern> <path>` and `rg <pattern> <path>`, with the pattern and at least one path
 - `test-reviewer` only, in its worktree: `cd .claude/worktrees/review-<n> && pnpm exec vitest run <file>`, after `pnpm install --frozen-lockfile --ignore-scripts` there
 
