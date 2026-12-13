@@ -115,6 +115,17 @@ function areaOf(
   return provider.reachableArea?.bind(provider);
 }
 
+/** The provider's `reachableArea`, for a test that runs only when it has one. */
+function requireArea(
+  provider: RoutingProvider,
+): (request: ReachableAreaRequest) => Promise<ReachableAreaResult> {
+  const found = areaOf(provider);
+  if (found === undefined) {
+    throw new Error("The provider has no reachableArea.");
+  }
+  return found;
+}
+
 const MODES: readonly TravelMode[] = ["drive", "walk", "cycle"];
 
 // Written out, not read from REQUEST_FAILURE_KINDS: a suite must not start
@@ -305,57 +316,60 @@ export function runRoutingProviderContract(
     });
 
     describe("reachableArea", () => {
-      it("resolves polygon features, each with the minutes it covers", async () => {
-        const { provider, controls } = create();
-        const reachableArea = areaOf(provider);
-        if (reachableArea === undefined) {
-          return;
-        }
-        controls.willReturnArea(AREA);
-        const result = await reachableArea({
-          origin: PARIS,
-          minutes: 10,
-          mode: "walk",
-        });
-        expect(result.features.length).toBeGreaterThan(0);
-        for (const area of result.features) {
-          expect(area.type).toBe("Feature");
-          expect(["Polygon", "MultiPolygon"]).toContain(area.geometry.type);
-          expect(area.geometry.coordinates.length).toBeGreaterThan(0);
-          expect(Number.isFinite(area.properties.minutes)).toBe(true);
-          expect(area.properties.minutes).toBeGreaterThan(0);
-        }
-      });
+      // A provider without the member has no area tests to run.
+      const itArea = areaOf(create().provider) === undefined ? it.skip : it;
 
-      for (const mode of MODES) {
-        it(`answers the ${mode} mode, or rejects it as unsupported`, async () => {
+      itArea(
+        "resolves polygon features, each with the minutes it covers",
+        async () => {
           const { provider, controls } = create();
-          const reachableArea = areaOf(provider);
-          if (reachableArea === undefined) {
-            return;
-          }
+          const reachableArea = requireArea(provider);
           controls.willReturnArea(AREA);
-          const outcome = await reachableArea({
+          const result = await reachableArea({
             origin: PARIS,
             minutes: 10,
-            mode,
-          }).then(
-            () => "resolved",
-            (reason: unknown) => reason,
-          );
-          if (outcome !== "resolved") {
-            expect(outcome).toBeInstanceOf(RoutingError);
-            expect((outcome as RoutingError).kind).toBe("unsupported");
+            mode: "walk",
+          });
+          expect(result.features.length).toBeGreaterThan(0);
+          for (const area of result.features) {
+            expect(area.type).toBe("Feature");
+            expect(["Polygon", "MultiPolygon"]).toContain(area.geometry.type);
+            expect(area.geometry.coordinates.length).toBeGreaterThan(0);
+            expect(Number.isFinite(area.properties.minutes)).toBe(true);
+            expect(area.properties.minutes).toBeGreaterThan(0);
           }
-        });
+        },
+      );
+
+      for (const mode of MODES) {
+        itArea(
+          `answers the ${mode} mode, or rejects it as unsupported`,
+          async () => {
+            const { provider, controls } = create();
+            const reachableArea = areaOf(provider);
+            if (reachableArea === undefined) {
+              return;
+            }
+            controls.willReturnArea(AREA);
+            const outcome = await reachableArea({
+              origin: PARIS,
+              minutes: 10,
+              mode,
+            }).then(
+              () => "resolved",
+              (reason: unknown) => reason,
+            );
+            if (outcome !== "resolved") {
+              expect(outcome).toBeInstanceOf(RoutingError);
+              expect((outcome as RoutingError).kind).toBe("unsupported");
+            }
+          },
+        );
       }
 
-      it("rejects a mode it does not know as unsupported", async () => {
+      itArea("rejects a mode it does not know as unsupported", async () => {
         const { provider, controls } = create();
-        const reachableArea = areaOf(provider);
-        if (reachableArea === undefined) {
-          return;
-        }
+        const reachableArea = requireArea(provider);
         controls.willReturnArea(AREA);
         expect(
           await failureKind(
@@ -368,46 +382,67 @@ export function runRoutingProviderContract(
         ).toBe("unsupported");
       });
 
-      it("rejects minutes that are not greater than zero as invalid", async () => {
-        const { provider, controls } = create();
-        const reachableArea = areaOf(provider);
-        if (reachableArea === undefined) {
-          return;
-        }
-        controls.willReturnArea(AREA);
-        for (const minutes of [0, -5, Number.NaN, Number.POSITIVE_INFINITY]) {
-          expect(
-            await failureKind(
-              reachableArea({ origin: PARIS, minutes, mode: "walk" }),
-            ),
-          ).toBe("invalid");
-        }
-      });
+      itArea(
+        "rejects minutes that are not greater than zero as invalid",
+        async () => {
+          const { provider, controls } = create();
+          const reachableArea = requireArea(provider);
+          controls.willReturnArea(AREA);
+          for (const minutes of [0, -5, Number.NaN, Number.POSITIVE_INFINITY]) {
+            expect(
+              await failureKind(
+                reachableArea({ origin: PARIS, minutes, mode: "walk" }),
+              ),
+            ).toBe("invalid");
+          }
+        },
+      );
 
-      it("rejects an origin that is not on the globe as invalid", async () => {
-        const { provider, controls } = create();
-        const reachableArea = areaOf(provider);
-        if (reachableArea === undefined) {
-          return;
-        }
-        controls.willReturnArea(AREA);
-        for (const origin of NOT_ON_THE_GLOBE) {
-          expect(
-            await failureKind(
-              reachableArea({ origin, minutes: 10, mode: "walk" }),
-            ),
-          ).toBe("invalid");
-        }
-      });
+      itArea(
+        "rejects an origin that is not on the globe as invalid",
+        async () => {
+          const { provider, controls } = create();
+          const reachableArea = requireArea(provider);
+          controls.willReturnArea(AREA);
+          for (const origin of NOT_ON_THE_GLOBE) {
+            expect(
+              await failureKind(
+                reachableArea({ origin, minutes: 10, mode: "walk" }),
+              ),
+            ).toBe("invalid");
+          }
+        },
+      );
 
       for (const kind of SCRIPTED_FAILURES) {
-        it(`rejects a ${kind} failure with a RoutingError of that kind`, async () => {
+        itArea(
+          `rejects a ${kind} failure with a RoutingError of that kind`,
+          async () => {
+            const { provider, controls } = create();
+            const reachableArea = areaOf(provider);
+            if (reachableArea === undefined) {
+              return;
+            }
+            controls.willFail(kind);
+            expect(
+              await failureKind(
+                reachableArea({
+                  origin: PARIS,
+                  minutes: 10,
+                  mode: "walk",
+                }),
+              ),
+            ).toBe(kind);
+          },
+        );
+      }
+
+      itArea(
+        "refuses an answer larger than the provider's limit as invalid",
+        async () => {
           const { provider, controls } = create();
-          const reachableArea = areaOf(provider);
-          if (reachableArea === undefined) {
-            return;
-          }
-          controls.willFail(kind);
+          const reachableArea = requireArea(provider);
+          controls.respondWithOversizeAnswer();
           expect(
             await failureKind(
               reachableArea({
@@ -416,64 +451,46 @@ export function runRoutingProviderContract(
                 mode: "walk",
               }),
             ),
-          ).toBe(kind);
-        });
-      }
+          ).toBe("invalid");
+        },
+      );
 
-      it("refuses an answer larger than the provider's limit as invalid", async () => {
-        const { provider, controls } = create();
-        const reachableArea = areaOf(provider);
-        if (reachableArea === undefined) {
-          return;
-        }
-        controls.respondWithOversizeAnswer();
-        expect(
-          await failureKind(
-            reachableArea({
-              origin: PARIS,
-              minutes: 10,
-              mode: "walk",
-            }),
-          ),
-        ).toBe("invalid");
-      });
+      itArea(
+        "rejects as aborted when the signal has already fired",
+        async () => {
+          const { provider, controls } = create();
+          const reachableArea = requireArea(provider);
+          controls.willReturnArea(AREA);
+          expect(
+            await failureKind(
+              reachableArea({
+                origin: PARIS,
+                minutes: 10,
+                mode: "walk",
+                signal: AbortSignal.abort(),
+              }),
+            ),
+          ).toBe("aborted");
+        },
+      );
 
-      it("rejects as aborted when the signal has already fired", async () => {
-        const { provider, controls } = create();
-        const reachableArea = areaOf(provider);
-        if (reachableArea === undefined) {
-          return;
-        }
-        controls.willReturnArea(AREA);
-        expect(
-          await failureKind(
-            reachableArea({
-              origin: PARIS,
-              minutes: 10,
-              mode: "walk",
-              signal: AbortSignal.abort(),
-            }),
-          ),
-        ).toBe("aborted");
-      });
-
-      it("rejects as aborted when the signal fires mid-request", async () => {
-        const { provider, controls } = create();
-        const reachableArea = areaOf(provider);
-        if (reachableArea === undefined) {
-          return;
-        }
-        controls.hold();
-        const controller = new AbortController();
-        const pending = reachableArea({
-          origin: PARIS,
-          minutes: 10,
-          mode: "walk",
-          signal: controller.signal,
-        });
-        controller.abort();
-        expect(await failureKind(pending)).toBe("aborted");
-      });
+      itArea(
+        "rejects as aborted when the signal fires mid-request",
+        async () => {
+          const { provider, controls } = create();
+          const reachableArea = requireArea(provider);
+          controls.hold();
+          const controller = new AbortController();
+          const pending = reachableArea({
+            origin: PARIS,
+            minutes: 10,
+            mode: "walk",
+            signal: controller.signal,
+          });
+          controller.abort();
+          expect(await failureKind(pending)).toBe("aborted");
+        },
+      );
     });
   });
 }

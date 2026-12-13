@@ -347,8 +347,12 @@ describe("MapLibreMapAdapter", () => {
         expect(FakeMapLibreMap.instances).toHaveLength(1);
       });
       const map = latestMap();
-      map.fire("error", { error: new Error("Style unreachable") });
-      await expect(result).rejects.toMatchObject({ kind: "load-failed" });
+      const styleError = new Error("Style unreachable");
+      map.fire("error", { error: styleError });
+      await expect(result).rejects.toMatchObject({
+        kind: "load-failed",
+        cause: styleError,
+      });
       expect(map.removed).toBe(true);
       expect(map.listenerCount()).toBe(0);
     });
