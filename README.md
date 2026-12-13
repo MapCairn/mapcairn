@@ -285,7 +285,7 @@ pnpm run dev
 
 ## Packages
 
-Most apps install only `@mapcairn/sdk`. The packages inside it are published on their own too, and each is the advanced option, for a host that wants fewer dependencies or only one piece. A host that brings its own interface can use just `core` and the adapter, with no React: [Build a map without React](https://docs.mapcairn.org/guides/without-react/).
+Most apps install only `@mapcairn/sdk`. The packages inside it are published on their own too, and each is the advanced option, for a host that wants fewer dependencies or only one piece. A host that brings its own interface can use just `core`, the adapter and the adapter's peer `theme`, with no React: [Build a map without React](https://docs.mapcairn.org/guides/without-react/).
 
 | Package                                                             | Provides                                                                                                                                      |
 | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
