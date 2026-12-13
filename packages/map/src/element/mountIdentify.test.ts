@@ -170,28 +170,6 @@ const spoken = (element: HTMLElement) =>
     .map((node) => node.textContent)
     .join(" ");
 
-/**
- * Records every text the live regions hold from now on, so a message another
- * announcement replaces soon after is still seen. Call `stop` when done.
- */
-function recordSpeech(element: HTMLElement) {
-  const texts: string[] = [];
-  const observer = new MutationObserver(() => texts.push(spoken(element)));
-  observer.observe(element, {
-    subtree: true,
-    childList: true,
-    characterData: true,
-  });
-  return {
-    heard: (text: string) =>
-      vi.waitFor(
-        () => expect(texts.some((said) => said.includes(text))).toBe(true),
-        SPOKEN,
-      ),
-    stop: () => observer.disconnect(),
-  };
-}
-
 function hears(element: HTMLElement, text: string): Promise<void> {
   return vi.waitFor(() => expect(spoken(element)).toContain(text), SPOKEN);
 }
@@ -820,28 +798,30 @@ describe("the selected set", () => {
       expect(toggle.hasAttribute("tabindex")).toBe(false);
     });
 
-    it("selects the feature and says so once, then deselects it and says that", async () => {
+    it("selects the feature and says so, then deselects it and says that", async () => {
       const selection = new MemoryFeatureSelection();
       const mounted = await identifyMap([SAMPLE_FEED_LAYER], feature, {
         selection,
       });
       const toggle = await openToggle(mounted);
+      // The zoom the setup made is announced a moment later. A press that
+      // came first would have its message replaced by it, as the announcer
+      // coalesces what is not kept.
+      await hears(mounted.element, "Zoom level");
 
-      const speech = recordSpeech(mounted.element);
       toggle.click();
       expect(selection.getState()).toEqual([REFERENCE]);
       await vi.waitFor(() =>
         expect(toggle.getAttribute("aria-pressed")).toBe("true"),
       );
-      await speech.heard("Added Alpha. 1 selected.");
+      await hears(mounted.element, "Added Alpha. 1 selected.");
 
       toggle.click();
       expect(selection.getState()).toEqual([]);
       await vi.waitFor(() =>
         expect(toggle.getAttribute("aria-pressed")).toBe("false"),
       );
-      await speech.heard("Removed Alpha. 0 selected.");
-      speech.stop();
+      await hears(mounted.element, "Removed Alpha. 0 selected.");
     });
 
     it("keeps focus on the toggle after a press", async () => {

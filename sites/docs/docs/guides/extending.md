@@ -207,7 +207,7 @@ if (element) {
   });
 
   // To zoom to the set, work out the bounds of its features from your own
-  // data (these are the bounds of two of them) and show them.
+  // data and show them (the numbers here are an example).
   map.showResult({
     centre: { lat: -33.95, lng: 18.5 },
     bounds: { south: -34.1, west: 18.3, north: -33.8, east: 18.7 },
