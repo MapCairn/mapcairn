@@ -128,6 +128,7 @@ export function createDirectionsPanelBinding(): PartBinding<
       panel.setMode = directions.setMode;
       panel.requestRoute = directions.requestRoute;
       panel.requestArea = directions.requestArea;
+      panel.canFindAreas = directions.canFindAreas;
       panel.retry = directions.retry;
       panel.cancel = directions.cancel;
       panel.clear = directions.clear;

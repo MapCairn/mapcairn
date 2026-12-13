@@ -551,7 +551,6 @@ export function runMapAdapterContract(
       expect(fatal).toHaveLength(1);
       expect(fatal[0]).toBeInstanceOf(MapEngineError);
       expect(fatal[0]?.kind).toBe("stopped");
-      expect(fatal[0]?.reason).toBe("stopped");
       expect(tileErrors).toBe(0);
     });
 
@@ -1522,7 +1521,7 @@ export function runMapAdapterContract(
         controls.failNextImage();
         await expect(adapter.toImage()).rejects.toMatchObject({
           name: "MapEngineError",
-          reason: "export-failed",
+          kind: "export-failed",
         });
         const again = await adapter.toImage();
         expect(again.type).toBe("image/png");
@@ -1654,7 +1653,6 @@ export function runMapAdapterContract(
           await expect(huge).rejects.toBeInstanceOf(MapImageExportError);
           await expect(huge).rejects.toMatchObject({
             kind: "too-large",
-            reason: "export-failed",
           });
           await expect(
             adapter.toImage({
@@ -1691,7 +1689,6 @@ export function runMapAdapterContract(
           for (const request of invalid) {
             await expect(adapter.toImage(request)).rejects.toMatchObject({
               kind: "invalid",
-              reason: "export-failed",
             });
           }
         });
@@ -1707,7 +1704,6 @@ export function runMapAdapterContract(
             adapter.toImage({ view: { bounds: BOX } }),
           ).rejects.toMatchObject({
             kind: "timed-out",
-            reason: "export-failed",
           });
           expect(adapter.getView()).toEqual(before);
           const again = await adapter.toImage({ view: { bounds: BOX } });
@@ -1730,7 +1726,7 @@ export function runMapAdapterContract(
           await controls.settle();
           await expect(
             adapter.toImage({ view: { bounds: BOX } }),
-          ).rejects.toMatchObject({ kind: "invalid", reason: "export-failed" });
+          ).rejects.toMatchObject({ kind: "invalid" });
           const image = await adapter.toImage({
             view: { center: CENTRE, zoom },
           });

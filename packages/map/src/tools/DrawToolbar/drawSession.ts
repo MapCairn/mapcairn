@@ -82,7 +82,7 @@ const WKT_FILENAME = "mapcairn-shapes.wkt";
 const FILE_OPEN_MESSAGES: Readonly<
   Record<Exclude<FileOpenError["kind"], "cancelled">, Message>
 > = {
-  "too-large": describeShapeImport({ ok: false, refusal: "too-large" }),
+  "too-large": describeShapeImport({ ok: false, kind: "too-large" }),
   unreadable: message("tools.draw.file.unreadable", {}),
   unsupported: message("tools.draw.file.unsupported", {}),
 };
@@ -740,7 +740,7 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
     ) {
       reportImport(
         "error",
-        describeShapeImport({ ok: false, refusal: "drawing-full" }),
+        describeShapeImport({ ok: false, kind: "drawing-full" }),
       );
       return null;
     }

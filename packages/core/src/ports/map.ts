@@ -714,7 +714,7 @@ export interface MapEvents {
   tileLayerRecovered: MapTileLayerRecovered;
   /**
    * The engine stopped working after it had loaded (for example its worker
-   * failed), so the map can no longer draw. The error's reason is
+   * failed), so the map can no longer draw. The error's kind is
    * `stopped`. A failed tile or source is a `tileError` instead, and a
    * failed `mount` or `setBasemap` rejects its promise.
    */
@@ -904,7 +904,7 @@ export interface MapAdapter {
    * rounded to whole pixels, and a box must have its west below its east, so
    * one across the antimeridian has its east past 180.
    *
-   * Rejects with a `MapEngineError` whose reason is `export-failed` when the
+   * Rejects with a `MapEngineError` whose kind is `export-failed` when the
    * engine cannot produce an image, and also while a basemap swap is still
    * loading, so a half-swapped map is never saved. That is checked again just
    * before the pixels are copied, so a swap that is still loading then is

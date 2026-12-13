@@ -112,7 +112,7 @@ export class BrowserClipboard implements ClipboardPort {
     try {
       return await this.#write(text);
     } catch {
-      return { ok: false, reason: "failed" };
+      return { ok: false, kind: "failed" };
     }
   }
 
@@ -139,12 +139,12 @@ export class BrowserClipboard implements ClipboardPort {
     if (attempted) {
       return {
         ok: false,
-        reason: isPermissionError(apiError) ? "denied" : "failed",
+        kind: isPermissionError(apiError) ? "denied" : "failed",
       };
     }
     return {
       ok: false,
-      reason: legacy === "unsupported" ? "unsupported" : "failed",
+      kind: legacy === "unsupported" ? "unsupported" : "failed",
     };
   }
 }

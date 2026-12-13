@@ -3,6 +3,7 @@
 import {
   createFakeServices,
   type DirectionStop,
+  FakeRoutingProvider,
   MAX_DIRECTION_STOPS,
 } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
@@ -34,25 +35,29 @@ function setup() {
     announce: () => () => undefined,
     units: () => "metric",
   });
-  return { session };
+  return { session, services };
 }
 
 describe("readDirections", () => {
   it.each(ACTIONS)("hands on the session's own %s, not a copy", (name) => {
-    const { session } = setup();
+    const { session, services } = setup();
 
-    const read = readDirections(session, session.getSnapshot(), true);
+    const read = readDirections(
+      session,
+      session.getSnapshot(),
+      services.routing,
+    );
 
     expect(read[name]).toBe(session[name]);
   });
 
   it("hands on the snapshot and whether the host gave a routing provider", () => {
-    const { session } = setup();
+    const { session, services } = setup();
     session.addStop(PARIS, "Paris");
     const snapshot = session.getSnapshot();
 
-    const available = readDirections(session, snapshot, true);
-    const unavailable = readDirections(session, snapshot, false);
+    const available = readDirections(session, snapshot, services.routing);
+    const unavailable = readDirections(session, snapshot, undefined);
 
     expect(available).toMatchObject({
       available: true,
@@ -63,8 +68,26 @@ describe("readDirections", () => {
     expect(unavailable.available).toBe(false);
   });
 
-  it("has no result until a request is done, and then the result of the request", () => {
+  it("says areas can be found when the provider has a reachableArea, and not when it has none", () => {
     const { session } = setup();
+    const snapshot = session.getSnapshot();
+    const routesOnly = new FakeRoutingProvider({ reachableArea: false });
+
+    expect(
+      readDirections(session, snapshot, new FakeRoutingProvider()),
+    ).toMatchObject({ available: true, canFindAreas: true });
+    expect(readDirections(session, snapshot, routesOnly)).toMatchObject({
+      available: true,
+      canFindAreas: false,
+    });
+    expect(readDirections(session, snapshot, undefined)).toMatchObject({
+      available: false,
+      canFindAreas: false,
+    });
+  });
+
+  it("has no result until a request is done, and then the result of the request", () => {
+    const { session, services } = setup();
     const idle = session.getSnapshot();
     const result = { kind: "route", features: [] } as never;
     const done = {
@@ -72,21 +95,24 @@ describe("readDirections", () => {
       state: { status: "done", result },
     } as ReturnType<DirectionsSession["getSnapshot"]>;
 
-    expect(readDirections(session, idle, true).result).toBeNull();
-    expect(readDirections(session, done, true).result).toBe(result);
+    expect(readDirections(session, idle, services.routing).result).toBeNull();
+    expect(readDirections(session, done, services.routing).result).toBe(result);
   });
 
   it("says another stop fits until the list is full", () => {
-    const { session } = setup();
+    const { session, services } = setup();
     const snapshot = session.getSnapshot();
     const full = Array.from({ length: MAX_DIRECTION_STOPS }, (_, index) => ({
       id: `stop-${index}`,
       position: PARIS,
     })) as readonly DirectionStop[];
 
-    expect(readDirections(session, snapshot, true).canAddStop).toBe(true);
+    expect(readDirections(session, snapshot, services.routing).canAddStop).toBe(
+      true,
+    );
     expect(
-      readDirections(session, { ...snapshot, stops: full }, true).canAddStop,
+      readDirections(session, { ...snapshot, stops: full }, services.routing)
+        .canAddStop,
     ).toBe(false);
   });
 });

@@ -379,7 +379,7 @@ describe("parseShapeFile with WKT", () => {
           const point = valid ? "POINT (1 1)" : "POINT (999 1)";
           expect(parseShapeFile(Array(count).fill(point).join("\n"))).toEqual({
             ok: false,
-            refusal: "too-many-shapes",
+            kind: "too-many-shapes",
           });
         },
       ),
@@ -441,7 +441,7 @@ describe("parseShapeFile with hostile input", () => {
           });
           expect(parseShapeFile(text)).toEqual({
             ok: false,
-            refusal: "too-many-shapes",
+            kind: "too-many-shapes",
           });
         },
       ),

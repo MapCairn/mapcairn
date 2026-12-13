@@ -53,7 +53,7 @@ import type { UrlState } from '@mapcairn/core';
 // @public
 export type ClipboardContractFailure = Extract<ClipboardResult, {
     ok: false;
-}>["reason"];
+}>["kind"];
 
 // @public
 export interface ClipboardControls {
@@ -150,7 +150,7 @@ export interface FileOpenerSubject {
 // @public
 export type FileSaverContractFailure = Extract<FileSaveResult, {
     ok: false;
-}>["reason"];
+}>["kind"];
 
 // @public
 export interface FileSaverControls {

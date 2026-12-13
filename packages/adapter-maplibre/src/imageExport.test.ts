@@ -117,7 +117,7 @@ describe("MapImageExporter", () => {
   it("refuses when the host has no mounted map, without touching the engine", async () => {
     const { exporter, map } = setup({ mountedMap: () => undefined });
     await expect(exporter.toImage()).rejects.toMatchObject({
-      reason: "export-failed",
+      kind: "export-failed",
       message: "The map is not mounted.",
     });
     expect(map.triggerRepaint).not.toHaveBeenCalled();
@@ -126,7 +126,7 @@ describe("MapImageExporter", () => {
   it("refuses while the host says a swap is pending", async () => {
     const { exporter, map } = setup({ isSwapPending: () => true });
     await expect(exporter.toImage()).rejects.toMatchObject({
-      reason: "export-failed",
+      kind: "export-failed",
     });
     expect(map.triggerRepaint).not.toHaveBeenCalled();
   });
@@ -139,7 +139,7 @@ describe("MapImageExporter", () => {
     map.triggerRepaint.mockImplementation(() => {});
     const image = exporter.toImage();
     const refused = expect(image).rejects.toMatchObject({
-      reason: "export-failed",
+      kind: "export-failed",
     });
     await vi.waitFor(() => expect(map.triggerRepaint).toHaveBeenCalled());
     swapping = true;
@@ -154,7 +154,7 @@ describe("MapImageExporter", () => {
     map.triggerRepaint.mockImplementation(() => {});
     const image = exporter.toImage();
     const refused = expect(image).rejects.toMatchObject({
-      reason: "export-failed",
+      kind: "export-failed",
       message: "The map did not draw a frame to save.",
     });
     await vi.advanceTimersByTimeAsync(IMAGE_WAIT_MS);
@@ -168,7 +168,7 @@ describe("MapImageExporter", () => {
     map.triggerRepaint.mockImplementation(() => {});
     const image = exporter.toImage();
     const refused = expect(image).rejects.toMatchObject({
-      reason: "export-failed",
+      kind: "export-failed",
       message: "The map is not mounted.",
     });
     await vi.advanceTimersByTimeAsync(10);
@@ -188,7 +188,7 @@ describe("MapImageExporter", () => {
     map.loaded.mockReturnValue(false);
     const image = exporter.toImage();
     const refused = expect(image).rejects.toMatchObject({
-      reason: "export-failed",
+      kind: "export-failed",
       message: "The map is not mounted.",
     });
     await vi.advanceTimersByTimeAsync(10);
@@ -214,7 +214,7 @@ describe("MapImageExporter", () => {
     try {
       const image = exporter.toImage({ drawing: DOT_DRAWING });
       const refused = expect(image).rejects.toMatchObject({
-        reason: "export-failed",
+        kind: "export-failed",
         message: "The map is not mounted.",
       });
       await new Promise((resolve) => setTimeout(resolve, 5));
@@ -401,11 +401,11 @@ describe("MapImageExporter", () => {
     const { exporter } = setup();
     canvasStub.failNext = true;
     await expect(exporter.toImage()).rejects.toMatchObject({
-      reason: "export-failed",
+      kind: "export-failed",
     });
     canvasStub.throwNext = new DOMException("tainted", "SecurityError");
     await expect(exporter.toImage()).rejects.toMatchObject({
-      reason: "export-failed",
+      kind: "export-failed",
     });
   });
 
@@ -527,10 +527,10 @@ describe("MapImageExporter", () => {
         exporter.toImage({
           size: { width: MAX_IMAGE_SIDE_PX + 1, height: 10 },
         }),
-      ).rejects.toMatchObject({ kind: "too-large", reason: "export-failed" });
+      ).rejects.toMatchObject({ kind: "too-large" });
       await expect(
         exporter.toImage({ size: { width: 0, height: 10 } }),
-      ).rejects.toMatchObject({ kind: "invalid", reason: "export-failed" });
+      ).rejects.toMatchObject({ kind: "invalid" });
       expect(openRenderMap).not.toHaveBeenCalled();
     });
 
@@ -544,7 +544,7 @@ describe("MapImageExporter", () => {
       swapping.host.isSwapPending = () => true;
       await expect(
         swapping.exporter.toImage({ pixelRatio: 2 }),
-      ).rejects.toMatchObject({ reason: "export-failed" });
+      ).rejects.toMatchObject({ kind: "export-failed" });
       expect(gone.openRenderMap).not.toHaveBeenCalled();
       expect(swapping.openRenderMap).not.toHaveBeenCalled();
     });
@@ -558,7 +558,6 @@ describe("MapImageExporter", () => {
       let settled = false;
       const refused = expect(image).rejects.toMatchObject({
         kind: "timed-out",
-        reason: "export-failed",
       });
       void image.catch(() => {
         settled = true;
@@ -634,7 +633,7 @@ describe("MapImageExporter", () => {
       const { exporter, host } = setup();
       host.openRenderMap = vi.fn(() => Promise.reject(new Error("no WebGL")));
       await expect(exporter.toImage({ pixelRatio: 2 })).rejects.toMatchObject({
-        reason: "export-failed",
+        kind: "export-failed",
         message: expect.stringContaining("no WebGL"),
       });
       const request = vi.mocked(host.openRenderMap).mock.calls[0]?.[0];
@@ -647,7 +646,7 @@ describe("MapImageExporter", () => {
       });
       await expect(
         exporter.toImage({ size: { width: 640, height: 480 }, pixelRatio: 2 }),
-      ).rejects.toMatchObject({ kind: "too-large", reason: "export-failed" });
+      ).rejects.toMatchObject({ kind: "too-large" });
       expect(methodsOf()).toEqual(["drawImage"]);
       expect(render.map.remove).toHaveBeenCalledTimes(1);
       expect(containerOf(openRenderMap).isConnected).toBe(false);
@@ -749,7 +748,7 @@ describe("MapImageExporter", () => {
         const { exporter, host, openRenderMap, lifetime, log } = setupHeld();
         const image = exporter.toImage({ pixelRatio: 2 });
         const refused = expect(image).rejects.toMatchObject({
-          reason: "export-failed",
+          kind: "export-failed",
           message: "The map is not mounted.",
         });
         await vi.advanceTimersByTimeAsync(10);
@@ -804,7 +803,7 @@ describe("MapImageExporter", () => {
         idles[0]?.();
         await first;
         await expect(stale).rejects.toMatchObject({
-          reason: "export-failed",
+          kind: "export-failed",
           message: "The map changed while the image was waiting.",
         });
         expect(log.opened).toBe(1);
@@ -820,7 +819,7 @@ describe("MapImageExporter", () => {
           throw new Error("context lost");
         });
         await expect(exporter.toImage({ pixelRatio: 2 })).rejects.toMatchObject(
-          { reason: "export-failed" },
+          { kind: "export-failed" },
         );
         expect(containerOf(openRenderMap).isConnected).toBe(false);
       });
@@ -841,7 +840,7 @@ describe("MapImageExporter", () => {
         canvasStub.failNext = true;
         idles[0]?.();
         await expect(failing).rejects.toMatchObject({
-          reason: "export-failed",
+          kind: "export-failed",
         });
         await vi.waitFor(() => expect(idles).toHaveLength(2));
         idles[1]?.();

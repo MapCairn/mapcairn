@@ -63,7 +63,7 @@ export const DEFAULT_FAKE_VIEW: ViewState = Object.freeze({
  * @beta See {@link MapAdapter}.
  */
 export interface FakeMapAdapterOptions {
-  /** Makes `mount` reject with a `MapEngineError` of this reason. */
+  /** Makes `mount` reject with a `MapEngineError` of this kind. */
   readonly failMount?: MapEngineErrorReason;
 }
 

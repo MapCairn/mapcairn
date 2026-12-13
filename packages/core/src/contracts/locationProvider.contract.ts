@@ -61,10 +61,12 @@ export function runLocationProviderContract(
   create: () => LocationProviderSubject,
 ): void {
   describe(`LocationProvider contract: ${name}`, () => {
-    it("keeps the deprecated supportsWatch equal to the presence of watch", () => {
+    // A provider without a watch has no watch tests to run.
+    const itWatch = create().provider.watch === undefined ? it.skip : it;
+
+    it("says it can watch by having a watch, and by nothing else", () => {
       const { provider } = create();
-      expect(typeof provider.supportsWatch).toBe("boolean");
-      expect(typeof provider.watch === "function").toBe(provider.supportsWatch);
+      expect("supportsWatch" in provider).toBe(false);
     });
 
     it("resolves a fix with a position, an accuracy and a timestamp", async () => {
@@ -113,45 +115,55 @@ export function runLocationProviderContract(
       await expect(pending).rejects.toBeInstanceOf(PortAbortError);
     });
 
-    it("delivers watch fixes and typed errors until the signal aborts", () => {
-      const { provider, controls } = create();
-      if (provider.watch === undefined) {
-        return;
-      }
-      const fixes: LocationFix[] = [];
-      const errors: Error[] = [];
-      const controller = new AbortController();
-      provider.watch(
-        { onFix: (fix) => fixes.push(fix), onError: (e) => errors.push(e) },
-        { signal: controller.signal },
-      );
-      controls.emitFix(FIX);
-      controls.emitError("unavailable");
-      expect(fixes).toHaveLength(1);
-      expect(errors).toHaveLength(1);
-      expect(errors[0]).toBeInstanceOf(LocationError);
-      expect((errors[0] as LocationError).kind).toBe("unavailable");
-      controller.abort();
-      controls.emitFix(NEXT_FIX);
-      controls.emitError("timeout");
-      expect(fixes).toHaveLength(1);
-      expect(errors).toHaveLength(1);
-    });
+    itWatch(
+      "delivers watch fixes and typed errors until the signal aborts",
+      () => {
+        const { provider, controls } = create();
+        const { watch } = provider;
+        if (watch === undefined) {
+          throw new Error("The provider has no watch.");
+        }
+        const fixes: LocationFix[] = [];
+        const errors: Error[] = [];
+        const controller = new AbortController();
+        watch.call(
+          provider,
+          { onFix: (fix) => fixes.push(fix), onError: (e) => errors.push(e) },
+          { signal: controller.signal },
+        );
+        controls.emitFix(FIX);
+        controls.emitError("unavailable");
+        expect(fixes).toHaveLength(1);
+        expect(errors).toHaveLength(1);
+        expect(errors[0]).toBeInstanceOf(LocationError);
+        expect((errors[0] as LocationError).kind).toBe("unavailable");
+        controller.abort();
+        controls.emitFix(NEXT_FIX);
+        controls.emitError("timeout");
+        expect(fixes).toHaveLength(1);
+        expect(errors).toHaveLength(1);
+      },
+    );
 
-    it("does not start a watch with a signal that is already aborted", () => {
-      const { provider, controls } = create();
-      if (provider.watch === undefined) {
-        return;
-      }
-      const fixes: LocationFix[] = [];
-      const controller = new AbortController();
-      controller.abort();
-      provider.watch(
-        { onFix: (fix) => fixes.push(fix), onError: () => undefined },
-        { signal: controller.signal },
-      );
-      controls.emitFix(FIX);
-      expect(fixes).toHaveLength(0);
-    });
+    itWatch(
+      "does not start a watch with a signal that is already aborted",
+      () => {
+        const { provider, controls } = create();
+        const { watch } = provider;
+        if (watch === undefined) {
+          throw new Error("The provider has no watch.");
+        }
+        const fixes: LocationFix[] = [];
+        const controller = new AbortController();
+        controller.abort();
+        watch.call(
+          provider,
+          { onFix: (fix) => fixes.push(fix), onError: () => undefined },
+          { signal: controller.signal },
+        );
+        controls.emitFix(FIX);
+        expect(fixes).toHaveLength(0);
+      },
+    );
   });
 }

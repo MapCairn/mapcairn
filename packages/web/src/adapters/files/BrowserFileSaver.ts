@@ -66,7 +66,7 @@ export class BrowserFileSaver implements FileSaver {
       typeof urls?.createObjectURL !== "function" ||
       typeof urls.revokeObjectURL !== "function"
     ) {
-      return Promise.resolve({ ok: false, reason: "unsupported" });
+      return Promise.resolve({ ok: false, kind: "unsupported" });
     }
     const revoke = urls.revokeObjectURL.bind(urls);
     let href: string | undefined;
@@ -89,7 +89,7 @@ export class BrowserFileSaver implements FileSaver {
       if (href !== undefined) {
         revoke(href);
       }
-      return Promise.resolve({ ok: false, reason: "failed" });
+      return Promise.resolve({ ok: false, kind: "failed" });
     }
   }
 }

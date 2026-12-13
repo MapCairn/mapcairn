@@ -259,6 +259,7 @@ export class MapLibreMapAdapter implements MapAdapter {
       throw new MapEngineError(
         "load-failed",
         `MapLibre could not be loaded: ${String(error)}`,
+        { cause: error },
       );
     }
     if (this.destroyed) {
@@ -287,6 +288,7 @@ export class MapLibreMapAdapter implements MapAdapter {
       throw new MapEngineError(
         reason,
         `MapLibre could not start: ${String(error)}`,
+        { cause: error },
       );
     }
     this.map = map;
@@ -686,6 +688,7 @@ export class MapLibreMapAdapter implements MapAdapter {
       new MapEngineError(
         "load-failed",
         `The basemap style could not be loaded: ${String(error)}`,
+        { cause: error },
       ),
     );
   }

@@ -189,7 +189,6 @@ describe("createLocateSession", () => {
   it("treats an unexpected failure as unavailable", async () => {
     const services = createFakeServices({
       location: {
-        supportsWatch: false,
         locate: () => Promise.reject(new Error("boom")),
       },
     });
@@ -281,7 +280,6 @@ describe("createLocateSession", () => {
   it("ignores a PortAbortError that is not from its own signal", async () => {
     const services = createFakeServices({
       location: {
-        supportsWatch: false,
         locate: () => Promise.reject(new PortAbortError()),
       },
     });
@@ -296,7 +294,6 @@ describe("createLocateSession", () => {
     let deliver: (fix: typeof DEFAULT_FAKE_FIX) => void = () => undefined;
     const services = createFakeServices({
       location: {
-        supportsWatch: false,
         locate: () =>
           new Promise((resolve) => {
             deliver = resolve;
@@ -316,7 +313,6 @@ describe("createLocateSession", () => {
     let fail: (failure: unknown) => void = () => undefined;
     const services = createFakeServices({
       location: {
-        supportsWatch: false,
         locate: () =>
           new Promise((_resolve, reject) => {
             fail = reject;

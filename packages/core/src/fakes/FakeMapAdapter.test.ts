@@ -86,7 +86,7 @@ describe("FakeMapAdapter", () => {
       .mount(new FakeMapHost(), OPTIONS)
       .catch((e: unknown) => e);
     expect(error).toBeInstanceOf(MapEngineError);
-    expect((error as MapEngineError).reason).toBe("load-failed");
+    expect((error as MapEngineError).kind).toBe("load-failed");
     expect(adapter.mountCount).toBe(0);
   });
 
@@ -254,7 +254,7 @@ describe("FakeMapAdapter", () => {
       .setBasemap(FAKE_RASTER_BASEMAP)
       .catch((e: unknown) => e);
     expect(error).toBeInstanceOf(MapEngineError);
-    expect((error as MapEngineError).reason).toBe("load-failed");
+    expect((error as MapEngineError).kind).toBe("load-failed");
     expect(adapter.getMaxZoom()).toBe(FAKE_VECTOR_BASEMAP.maxZoom);
     expect(adapter.getView().zoom).toBe(6);
     expect(events).toEqual([]);
@@ -386,7 +386,7 @@ describe("FakeMapAdapter", () => {
     const swap = adapter.deferNextBasemap();
     const swapping = adapter.setBasemap(FAKE_RASTER_BASEMAP);
     await expect(adapter.toImage()).rejects.toMatchObject({
-      reason: "export-failed",
+      kind: "export-failed",
     });
     swap.resolve();
     await swapping;
@@ -399,7 +399,7 @@ describe("FakeMapAdapter", () => {
     const image = adapter.toImage();
     const swap = adapter.deferNextBasemap();
     void adapter.setBasemap(FAKE_RASTER_BASEMAP);
-    await expect(image).rejects.toMatchObject({ reason: "export-failed" });
+    await expect(image).rejects.toMatchObject({ kind: "export-failed" });
     swap.resolve();
   });
 

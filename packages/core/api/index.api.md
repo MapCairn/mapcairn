@@ -471,7 +471,7 @@ export function clearsInlineEnd(anchor: {
 // @public
 export type ClipboardFailureReason = Extract<ClipboardResult, {
     ok: false;
-}>["reason"];
+}>["kind"];
 
 // @public
 export interface ClipboardPort {
@@ -483,7 +483,7 @@ export type ClipboardResult = {
     readonly ok: true;
 } | {
     readonly ok: false;
-    readonly reason: "denied" | "unsupported" | "failed";
+    readonly kind: "denied" | "unsupported" | "failed";
 };
 
 // @internal
@@ -1177,6 +1177,9 @@ export const ENGINE_ZOOM_OFFSET = -1;
 export const EQUATOR_METRES_PER_PIXEL_AT_ZOOM_0 = 156543.03392804097;
 
 // @internal
+export function errorOptions(options: PortErrorOptions | undefined): ErrorOptions | undefined;
+
+// @internal
 export function escapeAction(state: DrawState): DrawAction | null;
 
 // @public
@@ -1293,8 +1296,6 @@ export class FakeLocationProvider implements LocationProvider {
     locate(options?: LocateOptions): Promise<LocationFix>;
     readonly locateCalls: (LocateOptions | undefined)[];
     setFix(fix: LocationFix): void;
-    // @deprecated
-    readonly supportsWatch: boolean;
     readonly watch?: LocationProvider["watch"];
     get watcherCount(): number;
 }
@@ -1302,7 +1303,7 @@ export class FakeLocationProvider implements LocationProvider {
 // @public
 export interface FakeLocationProviderOptions {
     readonly fix?: LocationFix;
-    readonly supportsWatch?: boolean;
+    readonly watch?: boolean;
 }
 
 // @beta
@@ -1439,17 +1440,23 @@ export type FakeRoutingFailure = Exclude<RoutingErrorKind, "aborted">;
 
 // @public
 export class FakeRoutingProvider implements RoutingProvider {
+    constructor(options?: FakeRoutingProviderOptions);
     clearFailure(): void;
     failWith(kind: FakeRoutingFailure): void;
     holdNextReachableArea(): HeldReachableAreaCall;
     holdNextRoute(): HeldRouteCall;
-    reachableArea(request: ReachableAreaRequest): Promise<ReachableAreaResult>;
+    readonly reachableArea?: RoutingProvider["reachableArea"];
     readonly reachableAreaCalls: ReachableAreaRequest[];
     route(request: RouteRequest): Promise<RouteResult>;
     readonly routeCalls: RouteRequest[];
     setReachableArea(result: ReachableAreaResult | null): void;
     setRoute(result: RouteResult | null): void;
     setSupportedModes(modes: readonly TravelMode[]): void;
+}
+
+// @public
+export interface FakeRoutingProviderOptions {
+    readonly reachableArea?: boolean;
 }
 
 // @public
@@ -1627,7 +1634,7 @@ export interface FileOpener {
 
 // @public
 export class FileOpenError extends Error {
-    constructor(kind: FileOpenErrorKind, message?: string);
+    constructor(kind: FileOpenErrorKind, message?: string, options?: PortErrorOptions);
     readonly kind: FileOpenErrorKind;
 }
 
@@ -1644,7 +1651,7 @@ export interface FileOpenOptions {
 // @public
 export type FileSaveFailureReason = Extract<FileSaveResult, {
     ok: false;
-}>["reason"];
+}>["kind"];
 
 // @public
 export interface FileSaver {
@@ -1656,7 +1663,7 @@ export type FileSaveResult = {
     readonly ok: true;
 } | {
     readonly ok: false;
-    readonly reason: "unsupported" | "failed";
+    readonly kind: "unsupported" | "failed";
 };
 
 // @public
@@ -1751,7 +1758,7 @@ export function geometryArea(input: GeometryInput): number;
 
 // @public
 export class GeometryError extends Error {
-    constructor(kind: GeometryErrorKind, message?: string | Message);
+    constructor(kind: GeometryErrorKind, message?: string | Message, options?: PortErrorOptions);
     readonly description: Message | undefined;
     readonly kind: GeometryErrorKind;
 }
@@ -2229,7 +2236,7 @@ export interface LocateOptions {
 
 // @public
 export class LocationError extends Error {
-    constructor(kind: LocationErrorKind, message?: string);
+    constructor(kind: LocationErrorKind, message?: string, options?: PortErrorOptions);
     readonly kind: LocationErrorKind;
 }
 
@@ -2246,8 +2253,6 @@ export interface LocationFix {
 // @public
 export interface LocationProvider {
     locate(options?: LocateOptions): Promise<LocationFix>;
-    // @deprecated
-    readonly supportsWatch: boolean;
     watch?(handlers: LocationWatchHandlers, options: {
         readonly signal: AbortSignal;
     }): void;
@@ -2329,10 +2334,8 @@ export type MapEditHandleKind = "vertex" | "midpoint" | "radius";
 
 // @public
 export class MapEngineError extends Error {
-    constructor(reason: MapEngineErrorReason, message?: string);
+    constructor(kind: MapEngineErrorReason, message?: string, options?: PortErrorOptions);
     readonly kind: MapEngineErrorKind;
-    // @deprecated
-    readonly reason: MapEngineErrorReason;
 }
 
 // @public
@@ -2454,7 +2457,7 @@ export interface MapImageDrawing {
 
 // @public
 export class MapImageExportError extends MapEngineError {
-    constructor(kind: MapImageExportErrorKind, message: string);
+    constructor(kind: MapImageExportErrorKind, message: string, options?: PortErrorOptions);
     readonly kind: MapImageExportErrorKind;
 }
 
@@ -3178,8 +3181,13 @@ export function polygonSelfIntersects(vertices: readonly LatLng[]): boolean;
 
 // @public
 export class PortAbortError extends Error {
-    constructor();
+    constructor(options?: PortErrorOptions);
     readonly kind = "aborted";
+}
+
+// @public
+export interface PortErrorOptions {
+    readonly cause?: unknown;
 }
 
 // @public
@@ -3472,7 +3480,7 @@ export function routingErrorMessage(kind: Exclude<RoutingErrorKind, "aborted">, 
 // @public
 export interface RoutingProvider {
     readonly credits?: readonly RoutingCredit[];
-    reachableArea(request: ReachableAreaRequest): Promise<ReachableAreaResult>;
+    reachableArea?(request: ReachableAreaRequest): Promise<ReachableAreaResult>;
     route(request: RouteRequest): Promise<RouteResult>;
 }
 
@@ -3642,8 +3650,7 @@ export class ServiceError<K extends string = string> extends Error {
 }
 
 // @public
-export interface ServiceErrorOptions {
-    readonly cause?: unknown;
+export interface ServiceErrorOptions extends PortErrorOptions {
     readonly status?: number;
 }
 
@@ -3752,7 +3759,7 @@ export function shapeGeometry(shape: DrawShape): Geometry | null;
 // @public
 export type ShapeImport = {
     readonly ok: false;
-    readonly refusal: ShapeImportRefusal;
+    readonly kind: ShapeImportRefusal;
     readonly detail?: Message;
 } | {
     readonly ok: true;

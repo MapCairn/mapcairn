@@ -3,6 +3,7 @@
 import {
   type DirectionStop,
   type LatLng,
+  type RoutingProvider,
   canAddStop as stopsHaveRoom,
   type TravelMode,
 } from "@mapcairn/core";
@@ -24,6 +25,8 @@ export type {
 export interface DirectionsView {
   /** Whether the host provides a routing service. Without one the tool is not offered. */
   readonly available: boolean;
+  /** Whether the provider can find travel time areas. Without that the tool offers none. */
+  readonly canFindAreas: boolean;
   /** The stops, in order. */
   readonly stops: readonly DirectionStop[];
   /** How the next request travels. Changing it clears the result. */
@@ -64,10 +67,11 @@ export interface DirectionsView {
 export function readDirections(
   session: DirectionsSession,
   { stops, mode, state }: ReturnType<DirectionsSession["getSnapshot"]>,
-  available: boolean,
+  routing: RoutingProvider | undefined,
 ): DirectionsView {
   return {
-    available,
+    available: routing !== undefined,
+    canFindAreas: routing?.reachableArea !== undefined,
     stops,
     mode,
     state,

@@ -6,13 +6,13 @@ import type { FileSaveResult, FileSaver, SavedFile } from "../ports/files";
 export type FileSaveFailureReason = Extract<
   FileSaveResult,
   { ok: false }
->["reason"];
+>["kind"];
 
 /**
  * A recording {@link FileSaver}.
  *
  * How to script it: it succeeds by default. `failWith(reason)` makes every
- * later save resolve to `{ ok: false, reason }` and `succeed()` restores
+ * later save resolve to `{ ok: false, kind }` and `succeed()` restores
  * success. `saved` holds the files that were saved and `attempts` every file
  * offered. It never rejects.
  */
@@ -38,7 +38,7 @@ export class FakeFileSaver implements FileSaver {
   save(file: SavedFile): Promise<FileSaveResult> {
     this.attempts.push(file);
     if (this.#failure !== null) {
-      return Promise.resolve({ ok: false, reason: this.#failure });
+      return Promise.resolve({ ok: false, kind: this.#failure });
     }
     this.saved.push(file);
     return Promise.resolve({ ok: true });

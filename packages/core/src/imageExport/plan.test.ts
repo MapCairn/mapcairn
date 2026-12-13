@@ -233,7 +233,7 @@ describe("planRequestedImage", () => {
       VISIBLE,
     );
     expect(error).toBeInstanceOf(MapImageExportError);
-    expect(error).toMatchObject({ kind: "too-large", reason: "export-failed" });
+    expect(error).toMatchObject({ kind: "too-large" });
     expect(error?.message).toContain("8194");
     expect(
       refusal({ size: { width: 3000, height: 3000 }, pixelRatio: 2 }, VISIBLE),
@@ -322,7 +322,6 @@ describe("planRequestedImage", () => {
   ])("refuses %s as invalid", (_name, options) => {
     expect(refusal(options, VISIBLE)).toMatchObject({
       kind: "invalid",
-      reason: "export-failed",
     });
   });
 

@@ -456,7 +456,7 @@ export async function scriptClipboard(page: Page, ok = true): Promise<void> {
           written: string[];
         };
         if (!state.ok) {
-          return { ok: false, reason: "denied" };
+          return { ok: false, kind: "denied" };
         }
         state.written.push(text);
         return { ok: true };

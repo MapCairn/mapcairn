@@ -146,10 +146,12 @@ export interface RoutingProvider {
    */
   route(request: RouteRequest): Promise<RouteResult>;
   /**
-   * Finds the area reachable from `origin` within `minutes`. Rejects with
+   * Finds the area reachable from `origin` within `minutes`. Leave it out when
+   * the service finds routes only: the interface then offers no travel-time
+   * areas, and its presence says the provider can. Rejects with
    * `invalid` for a position that is not on the globe or minutes that are
    * not greater than zero, `no-route` when nothing is reachable, and
    * `unsupported` for a mode the provider does not offer.
    */
-  reachableArea(request: ReachableAreaRequest): Promise<ReachableAreaResult>;
+  reachableArea?(request: ReachableAreaRequest): Promise<ReachableAreaResult>;
 }
