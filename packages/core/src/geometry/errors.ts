@@ -3,6 +3,7 @@
 import { createMessageCatalogue } from "../messages/createMessageCatalogue";
 import { EN_GB_CATALOGUE } from "../messages/en-GB";
 import { formatMessage } from "../messages/formatMessage";
+import { errorOptions, type PortErrorOptions } from "../ports/errors";
 import type { Message } from "../ports/messages";
 
 /**
@@ -31,11 +32,16 @@ export class GeometryError extends Error {
    */
   readonly description: Message | undefined;
 
-  constructor(kind: GeometryErrorKind, message?: string | Message) {
+  constructor(
+    kind: GeometryErrorKind,
+    message?: string | Message,
+    options?: PortErrorOptions,
+  ) {
     super(
       typeof message === "object"
         ? formatMessage(ENGLISH, message)
         : (message ?? `The geometry was refused: ${kind}.`),
+      errorOptions(options),
     );
     this.name = "GeometryError";
     this.kind = kind;

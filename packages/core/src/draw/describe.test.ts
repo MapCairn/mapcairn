@@ -419,35 +419,33 @@ describe("describeShapeImport", () => {
 
   it("says why a file was refused and what to do", () => {
     expect(
-      english(describeShapeImport({ ok: false, refusal: "drawing-full" })),
+      english(describeShapeImport({ ok: false, kind: "drawing-full" })),
     ).toBe("That would make more than 1,000 shapes. Delete some shapes first.");
-    expect(english(describeShapeImport({ ok: false, refusal: "empty" }))).toBe(
+    expect(english(describeShapeImport({ ok: false, kind: "empty" }))).toBe(
       "The file is empty.",
     );
-    expect(
-      english(describeShapeImport({ ok: false, refusal: "too-large" })),
-    ).toBe("The file is larger than 1 MB. Split it into smaller files.");
-    expect(
-      english(describeShapeImport({ ok: false, refusal: "too-deep" })),
-    ).toBe(
+    expect(english(describeShapeImport({ ok: false, kind: "too-large" }))).toBe(
+      "The file is larger than 1 MB. Split it into smaller files.",
+    );
+    expect(english(describeShapeImport({ ok: false, kind: "too-deep" }))).toBe(
       "The file is nested too deeply to read. Check that it is a GeoJSON, GPX or KML file.",
     );
     expect(
-      english(describeShapeImport({ ok: false, refusal: "not-recognised" })),
+      english(describeShapeImport({ ok: false, kind: "not-recognised" })),
     ).toBe(
       "This file is not a shape file. Use GeoJSON, GPX, KML, WKT or a CSV from this map. For a KMZ, unzip it and use the .kml.",
     );
     expect(
-      english(describeShapeImport({ ok: false, refusal: "gpx-unreadable" })),
+      english(describeShapeImport({ ok: false, kind: "gpx-unreadable" })),
     ).toBe("The GPX could not be read, so none of the file was imported.");
     expect(
-      english(describeShapeImport({ ok: false, refusal: "kml-unreadable" })),
+      english(describeShapeImport({ ok: false, kind: "kml-unreadable" })),
     ).toBe("The KML could not be read, so none of the file was imported.");
     expect(
       english(
         describeShapeImport({
           ok: false,
-          refusal: "wkt-unreadable",
+          kind: "wkt-unreadable",
           detail: 'Expected ")" at position 33.',
         }),
       ),
@@ -455,12 +453,12 @@ describe("describeShapeImport", () => {
       'The WKT could not be read, so none of the file was imported. Expected ")" at position 33.',
     );
     expect(
-      english(describeShapeImport({ ok: false, refusal: "too-many-shapes" })),
+      english(describeShapeImport({ ok: false, kind: "too-many-shapes" })),
     ).toBe(
       "The file holds more than 500 shapes. Import at most 500 at a time.",
     );
     expect(
-      english(describeShapeImport({ ok: false, refusal: "too-many-points" })),
+      english(describeShapeImport({ ok: false, kind: "too-many-points" })),
     ).toBe(
       "The file holds more than 10,000 points. Simplify the shapes or split the file.",
     );
@@ -487,7 +485,7 @@ describe("draw messages as keys and parameters", () => {
     expect(
       formatMessage(
         german,
-        describeShapeImport({ ok: false, refusal: "drawing-full" }),
+        describeShapeImport({ ok: false, kind: "drawing-full" }),
       ),
     ).toBe("That would make more than 1.000 shapes. Delete some shapes first.");
   });

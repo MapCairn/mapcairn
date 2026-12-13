@@ -310,6 +310,7 @@ describe("diffReports", () => {
       "LayerErrorKind",
       "RoutingErrorKind",
       "FeatureQueryErrorKind",
+      "MapEngineErrorKind",
       "MapEngineErrorReason",
       "MapImageExportErrorKind",
       "FileOpenErrorKind",

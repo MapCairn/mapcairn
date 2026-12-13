@@ -130,7 +130,7 @@ export interface DirectionsSession {
   readonly setMode: (mode: TravelMode) => void;
   /** Asks the service for a route through the stops. Needs at least two. */
   readonly requestRoute: () => void;
-  /** Asks the service for the area reachable from the first stop within `minutes`. */
+  /** Asks the service for the area reachable from the first stop within `minutes`. A provider with no `reachableArea` fails it as `unsupported`; the panel offers no area then. */
   readonly requestArea: (minutes: number) => void;
   /** Asks again for the request that failed. */
   readonly retry: () => void;
@@ -175,6 +175,9 @@ async function find(
     };
   }
   const origin = places[0]?.position as LatLng;
+  if (service.reachableArea === undefined) {
+    throw new RoutingError("unsupported", "The provider finds no areas.");
+  }
   const found = await service.reachableArea({
     origin,
     minutes: request.minutes,

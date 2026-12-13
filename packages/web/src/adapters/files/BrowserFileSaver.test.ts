@@ -133,7 +133,7 @@ describe("BrowserFileSaver", () => {
       mimeType: "text/plain",
       content: "a",
     });
-    expect(result).toEqual({ ok: false, reason: "failed" });
+    expect(result).toEqual({ ok: false, kind: "failed" });
     expect(revoked).toEqual(["blob:test/1"]);
   });
 
@@ -142,7 +142,7 @@ describe("BrowserFileSaver", () => {
     const noDocument = new BrowserFileSaver({ getDocument: () => undefined });
     expect(await noDocument.save(file)).toEqual({
       ok: false,
-      reason: "unsupported",
+      kind: "unsupported",
     });
     const noBody = new BrowserFileSaver({
       getDocument: () => ({ body: null }) as unknown as Document,
@@ -153,7 +153,7 @@ describe("BrowserFileSaver", () => {
     });
     expect(await noBody.save(file)).toEqual({
       ok: false,
-      reason: "unsupported",
+      kind: "unsupported",
     });
     const noRevoke = new BrowserFileSaver({
       getDocument: () => document,
@@ -161,7 +161,7 @@ describe("BrowserFileSaver", () => {
     });
     expect(await noRevoke.save(file)).toEqual({
       ok: false,
-      reason: "unsupported",
+      kind: "unsupported",
     });
   });
 

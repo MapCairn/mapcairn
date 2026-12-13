@@ -209,7 +209,7 @@ describe("FailureDetection.handleError", () => {
     vi.advanceTimersByTime(GRACE_MS);
     expect(reports.fatalError).toHaveBeenCalledOnce();
     expect(reports.fatalError.mock.calls[0]?.[0]).toMatchObject({
-      reason: "stopped",
+      kind: "stopped",
     });
     expect(reports.tileError).not.toHaveBeenCalled();
   });

@@ -85,7 +85,7 @@ describe("the notice for a map that could not start", () => {
     expect(onEngineError).toHaveBeenCalledOnce();
     const [error, basemap] = onEngineError.mock.calls[0] ?? [];
     expect(error).toBeInstanceOf(MapEngineError);
-    expect(error).toMatchObject({ reason: "interface-load-failed" });
+    expect(error).toMatchObject({ kind: "interface-load-failed" });
     expect(basemap).toBe(FAKE_RASTER_BASEMAP);
   });
 

@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import {
   createFakeServices,
+  FakeRoutingProvider,
   formatMessage,
   MAX_DIRECTION_STOPS,
   RoutingError,
@@ -576,6 +577,22 @@ describe("createDirectionsSession", () => {
       expect(spoken[0]?.text).toMatch(
         /^Area reachable within 15 minutes driving found, covering /,
       );
+    });
+
+    it("fails as unsupported for a provider that has no reachableArea, and still finds routes", async () => {
+      const routesOnly = new FakeRoutingProvider({ reachableArea: false });
+      const { session } = withTwoStops({ provider: () => routesOnly });
+      session.requestArea(10);
+      await flush();
+      expect(session.getSnapshot().state).toEqual({
+        status: "error",
+        request: "area",
+        minutes: 10,
+        kind: "unsupported",
+      });
+      session.requestRoute();
+      await flush();
+      expect(session.getSnapshot().state.status).toBe("done");
     });
 
     it("needs a first stop", async () => {

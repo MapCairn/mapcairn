@@ -34,16 +34,9 @@ export interface LocationWatchHandlers {
  * `LocationError` or `PortAbortError`.
  */
 export interface LocationProvider {
-  /**
-   * Whether `watch` is available. Always equal to whether `watch` is present.
-   *
-   * @deprecated Test `watch !== undefined` instead. A provider still sets it
-   * until it is removed, as the deprecation rules in the public API guide say.
-   */
-  readonly supportsWatch: boolean;
   /** Finds the position once. Call it only from a user action, because the browser may ask for permission. */
   locate(options?: LocateOptions): Promise<LocationFix>;
-  /** Starts watching until the signal fires. Present only when `supportsWatch`. */
+  /** Starts watching until the signal fires. Leave it out when the provider cannot watch: its presence says it can. */
   watch?(
     handlers: LocationWatchHandlers,
     options: { readonly signal: AbortSignal },

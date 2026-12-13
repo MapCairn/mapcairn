@@ -13,7 +13,7 @@ export interface SavedFile {
 /** The result of offering a file. */
 export type FileSaveResult =
   | { readonly ok: true }
-  | { readonly ok: false; readonly reason: "unsupported" | "failed" };
+  | { readonly ok: false; readonly kind: "unsupported" | "failed" };
 
 /**
  * Offers a file for the person to keep, as a download. Nothing is sent

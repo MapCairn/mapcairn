@@ -125,7 +125,7 @@ export type ShapeImportSkip =
 export type ShapeImport =
   | {
       readonly ok: false;
-      readonly refusal: ShapeImportRefusal;
+      readonly kind: ShapeImportRefusal;
       readonly detail?: Message;
     }
   | {
@@ -704,8 +704,8 @@ function addWktReadings(collector: Collector, text: string): WktOutcome {
 
 function refuse(refusal: ShapeImportRefusal, detail?: Message): ShapeImport {
   return detail === undefined
-    ? { ok: false, refusal }
-    : { ok: false, refusal, detail };
+    ? { ok: false, kind: refusal }
+    : { ok: false, kind: refusal, detail };
 }
 
 /** Adds what GeoJSON text holds, or says why the whole text is refused. */

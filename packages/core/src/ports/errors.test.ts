@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
+import { GeometryError } from "../geometry/errors";
 import {
   FeatureQueryError,
   type FeatureQueryErrorKind,
@@ -133,10 +134,11 @@ describe("port errors", () => {
     );
   });
 
-  it("carries the map engine error reason", () => {
+  it("carries the map engine error kind", () => {
     const error = new MapEngineError("webgl-unavailable");
     expect(error.name).toBe("MapEngineError");
-    expect(error.reason).toBe("webgl-unavailable");
+    expect(error.kind).toBe("webgl-unavailable");
+    expect("reason" in error).toBe(false);
     expect(error.message).toContain("webgl-unavailable");
   });
 
@@ -152,7 +154,6 @@ describe("port errors", () => {
     for (const reason of reasons) {
       const error = new MapEngineError(reason);
       expect(error.kind).toBe(reason);
-      expect(error.reason).toBe(reason);
     }
   });
 
@@ -166,10 +167,49 @@ describe("port errors", () => {
       const error = new MapImageExportError(kind, "Too big.");
       expect(error).toBeInstanceOf(MapEngineError);
       expect(error.name).toBe("MapImageExportError");
-      expect(error.reason).toBe("export-failed");
+      expect("reason" in error).toBe(false);
       expect(error.kind).toBe(kind);
       expect(error.message).toBe("Too big.");
     }
+  });
+
+  it("takes the same options bag on every port error class", () => {
+    const cause = new Error("underneath");
+    const made: readonly Error[] = [
+      new ServiceError("network", "Offline.", { cause, status: 0 }),
+      new SearchError("network", "Offline.", { cause }),
+      new LocationError("denied", "No.", { cause }),
+      new FileOpenError("unreadable", "Bad.", { cause }),
+      new MapEngineError("load-failed", "Gone.", { cause }),
+      new MapImageExportError("too-large", "Big.", { cause }),
+      new GeometryError("invalid", "Bad shape.", { cause }),
+      new PortAbortError({ cause }),
+    ];
+    for (const error of made) {
+      expect(error.cause).toBe(cause);
+    }
+  });
+
+  it("leaves cause unset when none is given", () => {
+    const made: readonly Error[] = [
+      new LocationError("denied"),
+      new FileOpenError("unreadable"),
+      new MapEngineError("load-failed"),
+      new MapImageExportError("invalid", "Bad."),
+      new GeometryError("empty"),
+      new PortAbortError(),
+      new ServiceError("network", "Offline.", {}),
+    ];
+    for (const error of made) {
+      expect("cause" in error).toBe(false);
+    }
+  });
+
+  it("carries the HTTP status on the request family only", () => {
+    expect(new RoutingError("server", "Down.", { status: 503 }).status).toBe(
+      503,
+    );
+    expect(new SearchError("network").status).toBeUndefined();
   });
 
   it("names the abort error so callers can ignore it", () => {

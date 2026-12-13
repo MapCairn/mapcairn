@@ -258,7 +258,7 @@ describe("MapLibreMapAdapter", () => {
       const result = adapter.mount(createHost(), MOUNT);
       await expect(result).rejects.toBeInstanceOf(MapEngineError);
       await expect(result).rejects.toMatchObject({
-        reason: "webgl-unavailable",
+        kind: "webgl-unavailable",
       });
     });
 
@@ -268,7 +268,7 @@ describe("MapLibreMapAdapter", () => {
       FakeMapLibreMap.nextConstructError = lookalike;
       const adapter = new MapLibreMapAdapter(TEST_ADAPTER_OPTIONS);
       await expect(adapter.mount(createHost(), MOUNT)).rejects.toMatchObject({
-        reason: "load-failed",
+        kind: "load-failed",
       });
     });
 
@@ -277,7 +277,7 @@ describe("MapLibreMapAdapter", () => {
       const adapter = new MapLibreMapAdapter(TEST_ADAPTER_OPTIONS);
       await expect(adapter.mount(createHost(), MOUNT)).rejects.toMatchObject({
         name: "MapEngineError",
-        reason: "load-failed",
+        kind: "load-failed",
       });
     });
 
@@ -291,7 +291,7 @@ describe("MapLibreMapAdapter", () => {
       });
       const failing = new fresh.MapLibreMapAdapter(TEST_ADAPTER_OPTIONS);
       await expect(failing.mount(createHost(), MOUNT)).rejects.toMatchObject({
-        reason: "load-failed",
+        kind: "load-failed",
       });
       expect(FakeMapLibreMap.instances).toHaveLength(0);
 
@@ -318,7 +318,7 @@ describe("MapLibreMapAdapter", () => {
 
       await expect(failing.mount(createHost(), MOUNT)).rejects.toMatchObject({
         name: "MapEngineError",
-        reason: "load-failed",
+        kind: "load-failed",
       });
       expect(engine.setWorkerUrl).not.toHaveBeenCalled();
       expect(FakeMapLibreMap.instances).toHaveLength(0);
@@ -347,8 +347,12 @@ describe("MapLibreMapAdapter", () => {
         expect(FakeMapLibreMap.instances).toHaveLength(1);
       });
       const map = latestMap();
-      map.fire("error", { error: new Error("Style unreachable") });
-      await expect(result).rejects.toMatchObject({ reason: "load-failed" });
+      const styleError = new Error("Style unreachable");
+      map.fire("error", { error: styleError });
+      await expect(result).rejects.toMatchObject({
+        kind: "load-failed",
+        cause: styleError,
+      });
       expect(map.removed).toBe(true);
       expect(map.listenerCount()).toBe(0);
     });
@@ -383,7 +387,7 @@ describe("MapLibreMapAdapter", () => {
       });
       latestMap().fire("style.load");
       latestMap().fire("error", workerFailure());
-      await expect(result).rejects.toMatchObject({ reason: "load-failed" });
+      await expect(result).rejects.toMatchObject({ kind: "load-failed" });
       expect(fatalError).not.toHaveBeenCalled();
     });
 
@@ -420,7 +424,7 @@ describe("MapLibreMapAdapter", () => {
     it("rejects a second mount", async () => {
       const { adapter } = await mounted();
       await expect(adapter.mount(createHost(), MOUNT)).rejects.toMatchObject({
-        reason: "load-failed",
+        kind: "load-failed",
       });
     });
 
@@ -1736,7 +1740,7 @@ describe("MapLibreMapAdapter", () => {
         expect(fatalError).toHaveBeenCalledTimes(1);
         expect(fatalError.mock.calls[0]?.[0]).toMatchObject({
           name: "MapEngineError",
-          reason: "stopped",
+          kind: "stopped",
         });
       });
 
@@ -1824,7 +1828,7 @@ describe("MapLibreMapAdapter", () => {
           "Worker failed to load. Check that the worker URL is correct.",
         ),
       });
-      await expect(result).rejects.toMatchObject({ reason: "load-failed" });
+      await expect(result).rejects.toMatchObject({ kind: "load-failed" });
       expect(fatalError).not.toHaveBeenCalled();
     });
 
@@ -2207,7 +2211,7 @@ describe("MapLibreMapAdapter", () => {
       map.fire("error", { error: new Error("404 style") });
       await expect(swapping).rejects.toMatchObject({
         name: "MapEngineError",
-        reason: "load-failed",
+        kind: "load-failed",
       });
       // Reported once, through the promise, not also as a tile error.
       expect(tileError).not.toHaveBeenCalled();
@@ -2501,7 +2505,7 @@ describe("MapLibreMapAdapter", () => {
       const adapter = new MapLibreMapAdapter(TEST_ADAPTER_OPTIONS);
       adapter.destroy();
       await expect(adapter.mount(createHost(), MOUNT)).rejects.toMatchObject({
-        reason: "load-failed",
+        kind: "load-failed",
       });
     });
   });
@@ -3367,7 +3371,7 @@ describe("MapLibreMapAdapter data layers", () => {
       const { adapter, map } = await ready();
       const swapping = adapter.setBasemap(DARK);
       await expect(adapter.toImage()).rejects.toMatchObject({
-        reason: "export-failed",
+        kind: "export-failed",
       });
       map.fire("style.load");
       await swapping;
@@ -3384,7 +3388,7 @@ describe("MapLibreMapAdapter data layers", () => {
       });
       void adapter.setBasemap(DARK);
       const refused = expect(image).rejects.toMatchObject({
-        reason: "export-failed",
+        kind: "export-failed",
       });
       map.fire("render");
       await refused;
@@ -3646,7 +3650,7 @@ describe("MapLibreMapAdapter data layers", () => {
       const image = adapter.toImage();
       const failed = expect(image).rejects.toMatchObject({
         name: "MapEngineError",
-        reason: "export-failed",
+        kind: "export-failed",
       });
       await vi.advanceTimersByTimeAsync(IMAGE_WAIT_MS);
       await failed;
@@ -3659,12 +3663,12 @@ describe("MapLibreMapAdapter data layers", () => {
       await expect(
         new MapLibreMapAdapter(TEST_ADAPTER_OPTIONS).toImage(),
       ).rejects.toMatchObject({
-        reason: "export-failed",
+        kind: "export-failed",
       });
       const { adapter } = await ready();
       adapter.destroy();
       await expect(adapter.toImage()).rejects.toMatchObject({
-        reason: "export-failed",
+        kind: "export-failed",
       });
     });
 
@@ -3673,7 +3677,7 @@ describe("MapLibreMapAdapter data layers", () => {
       canvasStub.failNext = true;
       await expect(adapter.toImage()).rejects.toMatchObject({
         name: "MapEngineError",
-        reason: "export-failed",
+        kind: "export-failed",
         message: expect.stringContaining("encode"),
       });
     });
@@ -3687,7 +3691,7 @@ describe("MapLibreMapAdapter data layers", () => {
       const error = await adapter.toImage().catch((reason: unknown) => reason);
       expect(error).toBeInstanceOf(MapEngineError);
       expect(error).toMatchObject({
-        reason: "export-failed",
+        kind: "export-failed",
         message: expect.stringContaining("browser blocked reading the map"),
       });
     });
@@ -3696,7 +3700,7 @@ describe("MapLibreMapAdapter data layers", () => {
       const { adapter } = await ready();
       canvasStub.throwNext = new Error("out of memory");
       await expect(adapter.toImage()).rejects.toMatchObject({
-        reason: "export-failed",
+        kind: "export-failed",
         message: expect.stringContaining("out of memory"),
       });
     });
@@ -3706,7 +3710,7 @@ describe("MapLibreMapAdapter data layers", () => {
       restoreCanvas();
       vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
       await expect(adapter.toImage()).rejects.toMatchObject({
-        reason: "export-failed",
+        kind: "export-failed",
       });
     });
 
@@ -3758,7 +3762,7 @@ describe("MapLibreMapAdapter data layers", () => {
           },
         });
         const refused = expect(image).rejects.toMatchObject({
-          reason: "export-failed",
+          kind: "export-failed",
           message: "The map is not mounted.",
         });
         await new Promise((resolve) => setTimeout(resolve, 5));
@@ -4057,7 +4061,7 @@ describe("MapLibreMapAdapter data layers", () => {
         const { adapter } = await readyForRender();
         void adapter.setBasemap(DARK);
         await expect(adapter.toImage({ pixelRatio: 2 })).rejects.toMatchObject({
-          reason: "export-failed",
+          kind: "export-failed",
         });
         expect(FakeMapLibreMap.instances).toHaveLength(1);
       });
@@ -4072,7 +4076,7 @@ describe("MapLibreMapAdapter data layers", () => {
         FakeMapLibreMap.holdIdle = true;
         await expect(
           patient.toImage({ size: { width: 100, height: 100 } }),
-        ).rejects.toMatchObject({ kind: "timed-out", reason: "export-failed" });
+        ).rejects.toMatchObject({ kind: "timed-out" });
         const render = latestMap();
         expect(render).not.toBe(map);
         expect(render.removed).toBe(true);
@@ -4103,7 +4107,7 @@ describe("MapLibreMapAdapter data layers", () => {
         FakeMapLibreMap.unfittableBounds = true;
         await expect(
           adapter.toImage({ view: { bounds: BOX } }),
-        ).rejects.toMatchObject({ kind: "invalid", reason: "export-failed" });
+        ).rejects.toMatchObject({ kind: "invalid" });
         expect(renderMap().removed).toBe(true);
         expect((renderMap().options.container as HTMLElement).isConnected).toBe(
           false,
@@ -4184,7 +4188,7 @@ describe("MapLibreMapAdapter data layers", () => {
           renderMap().fire("idle");
           await first.catch(() => undefined);
           await expect(stale).rejects.toMatchObject({
-            reason: "export-failed",
+            kind: "export-failed",
             message: expect.stringMatching(
               /The map changed while the image was waiting\.|basemap is still loading/,
             ),
@@ -4226,7 +4230,7 @@ describe("MapLibreMapAdapter data layers", () => {
         FakeMapLibreMap.holdIdle = true;
         const image = adapter.toImage({ pixelRatio: 2 });
         const refused = expect(image).rejects.toMatchObject({
-          reason: "export-failed",
+          kind: "export-failed",
           message: "The map is not mounted.",
         });
         await vi.waitFor(() => {
@@ -4260,7 +4264,7 @@ describe("MapLibreMapAdapter data layers", () => {
         const { adapter } = await readyForRender();
         FakeMapLibreMap.nextConstructError = new FakeGPUInitializationError();
         await expect(adapter.toImage({ pixelRatio: 2 })).rejects.toMatchObject({
-          reason: "export-failed",
+          kind: "export-failed",
         });
       });
     });

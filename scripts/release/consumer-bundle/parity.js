@@ -14,7 +14,7 @@ const search = {
   ],
   reverse: async () => null,
 };
-const location = { supportsWatch: false, locate: () => new Promise(() => {}) };
+const location = { locate: () => new Promise(() => {}) };
 const routing = {
   route: () => new Promise(() => {}),
   reachableArea: () => new Promise(() => {}),
