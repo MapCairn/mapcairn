@@ -226,6 +226,16 @@ const isObject = (v) => {
 };
 /** @param {string} v */
 const isOperand = (v) => v !== "" && !v.startsWith("-");
+/**
+ * A `git tag --sort` key: one of a few fixed names, optionally reversed with a
+ * leading `-`. Any other key (`%(...)` field names, several keys) is refused.
+ *
+ * @param {string} v
+ */
+const isTagSortKey = (v) =>
+  /^-?(?:refname|version:refname|creatordate|taggerdate|committerdate)$/.test(
+    v,
+  );
 /** @param {string} v */
 const isWordDiff = (v) => ["color", "plain", "porcelain", "none"].includes(v);
 
@@ -670,7 +680,7 @@ const ENTRIES = [
           "--contains": isRevision,
           "--points-at": isRevision,
           "--merged": isRevision,
-          "--sort": isText,
+          "--sort": isTagSortKey,
         },
         inlineOnly: ["--sort"],
       },
