@@ -1,10 +1,10 @@
 # Security policy
 
-_Last updated: 2026-11-11_
+_Last updated: 2026-12-13_
 
 ## Scope
 
-MapCairn is server-rendered on Cloudflare Workers. There is no database, no
+MapCairn is two things: the SDK packages published to npm (`@mapcairn/core`, `@mapcairn/theme`, `@mapcairn/map`, `@mapcairn/adapter-maplibre` and `@mapcairn/sdk`), and a reference site built on them. The site is server-rendered on Cloudflare Workers. There is no database, no
 accounts and no authentication. The only data accepted from users is the
 automatic error report described in [`PRIVACY.md`](../PRIVACY.md), which is
 written to Cloudflare's logs and not stored anywhere else. Everything else
@@ -15,6 +15,7 @@ endpoint, which are logged as [`PRIVACY.md`](../PRIVACY.md) describes.
 The security surface is small. [`docs/assurance-case.md`](../docs/assurance-case.md) sets out the trust boundaries, the threats considered at each, and why the project believes its security requirements are met. Reports are most useful when they concern:
 
 - Cross-site scripting or other injection in the web app (`packages/web`)
+- A vulnerability in an SDK package (`packages/core`, `packages/theme`, `packages/map`, `packages/adapter-maplibre` or `packages/sdk`), such as markup injection through the element or its text, or unsafe handling of an input the package parses (a layer definition, a shared link or an imported file). How a host uses the SDK, and the host's own headers and Content Security Policy, are the host's to secure
 - Abuse of the error-report endpoint (`packages/web/src/routes/log-error.ts`)
 - The documentation site's MCP endpoint at `docs.mapcairn.org/mcp`: a way to read a file outside the published documentation, to make it request another server, to bypass its origin check, or to make one request cost far more than its limits allow
 - Weaknesses in the Content Security Policy or other response headers
@@ -27,15 +28,23 @@ The security surface is small. [`docs/assurance-case.md`](../docs/assurance-case
 - No accounts and no stored personal data on a server. Settings stay in your browser's local storage, and the map view stays in the address fragment, which is not sent to the server.
 - Searches, routes and data layers go from your browser to their public providers, only when you ask for them (the search box also asks for suggestions as you type), with no cookies. Basemap tile requests, submitted searches, address lookups and routes also send the site's address, without the page or the map position, as the referrer; the search and routing servers ask for it, and a basemap provider may. Data layer requests, tiles included, send no referrer. The providers see your IP address.
 - Production pages are served with a Content Security Policy that allows no `unsafe-inline` source, and with headers that stop framing and downgrades.
-- You cannot expect control over the third-party providers, a service level, or fixes for old versions.
+- You cannot expect control over the third-party providers, a service level, or fixes for old versions (the next section says which versions of the SDK packages get fixes).
 
 The full list, with the evidence for each point and the known residual risks, is in [`docs/assurance-case.md`](../docs/assurance-case.md).
 
 ## Supported versions
 
-Only the currently deployed `main` branch is supported. There are no long-lived
-release branches and no backports. Fixes land on `main` and are deployed from
-there.
+**The reference site.** Only the currently deployed `main` branch is supported. Fixes land on `main` and are deployed from there.
+
+**The SDK packages.** From `1.0.0`:
+
+- The latest `1.x` minor release receives security fixes, each as a patch release.
+- After `2.0.0` is released, the last `1.x` minor release keeps receiving security fixes for six months. An older `1.x` minor release receives none, so the fix for an app on one is to upgrade to the latest minor release, which only adds to the API ([The public API](https://docs.mapcairn.org/guides/public-api/)).
+- A patch release is published for all five packages together, under one version. Each package requires the exact version of the others it was built with, so a fix in one package is a new version of all five. There are no independent patch releases for a single package.
+- Before `1.0.0` a release makes none of these promises, and the current `0.x` minor release is the one to run.
+- Frameworks, Blazor on .NET and Firefox are best effort. What is promised is limited to what a required check runs, as [Supported versions](https://docs.mapcairn.org/guides/supported-versions/) says.
+
+A security fix in the SDK packages is announced as a GitHub security advisory, and the affected versions are deprecated on npm with a message that names the fixed version. The npm step is the maintainer's by design: no agent or workflow runs it (`docs/guides/releasing.md`, "What agents never do").
 
 ## Reporting a vulnerability
 

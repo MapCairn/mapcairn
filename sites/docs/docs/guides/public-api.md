@@ -7,7 +7,7 @@ description: What counts as public in the SDK packages, how it is reported and w
 
 # The public API
 
-What counts as public across the five packages (`@mapcairn/core`, `@mapcairn/map`, `@mapcairn/theme`, the MapLibre adapter `@mapcairn/adapter-maplibre` and the umbrella `@mapcairn/sdk` that re-exports them), so you know what you can rely on and how a change is classed for a release. The release scripts and reviewers use this guide as their rule.
+What counts as public across the five packages (`@mapcairn/core`, `@mapcairn/map`, `@mapcairn/theme`, the MapLibre adapter `@mapcairn/adapter-maplibre` and the umbrella `@mapcairn/sdk` that re-exports them), so you know what you can rely on and how a change is classed for a release. The release scripts and reviewers use this guide as their rule. Which Node, browser and MapLibre versions are promised for every `1.x` release, and which releases get security fixes, is in [The promise for 1.x](supported-versions.md#the-promise-for-1x).
 
 `@mapcairn/map` exports the definition of the `<mapcairn-map>` element, the types of the element and its handle, `MapCairnMapProps` (the attributes and properties a framework's template can set, which the [typed use in a framework](embed-a-map.md#typed-use-in-a-framework) declarations share), and the server skeleton of the controls. The interface inside the element, its components and its hooks, is private. An app that used the React exports of `0.2.0` follows [Migrate from 0.2.0 to the map element](migrate-to-the-element.md).
 
