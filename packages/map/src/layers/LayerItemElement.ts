@@ -196,16 +196,12 @@ export class LayerItemElement extends PrivateElement {
       class=${styles.disclosure}
       data-testid=${`layer-details-${id}`}
       ?open=${open}
-      @toggle=${(event: Event) => {
-        if (!disclosure.locked) {
-          this.setExpanded?.((event.target as HTMLDetailsElement).open);
-        }
-      }}
     >
       <summary
         class=${styles.listSummary}
         aria-label=${disclosure.label}
         ?hidden=${disclosure.locked}
+        @click=${(event: Event) => this.#chosen(event, disclosure)}
       >${disclosure.summary}</summary>
       <div class=${styles.details}>${details.controls.map((control) => this.#layerControl(id, control))}${this.#key(id, details.key)}${
         details.hint === null
@@ -216,6 +212,18 @@ export class LayerItemElement extends PrivateElement {
             >${details.hint}</p>`
       }${details.list === null ? nothing : this.#list(id, details.list)}${this.#saveButtons(id, details)}</div>
     </details>`;
+  }
+
+  /**
+   * A person pressed the summary: records the state they are choosing now, at
+   * the click, not from the browser's later `toggle` event, which a draw in
+   * between could answer with the state it just drew.
+   */
+  #chosen(event: Event, disclosure: DisclosureView): void {
+    const details = (event.currentTarget as HTMLElement).parentElement;
+    if (!disclosure.locked && details instanceof HTMLDetailsElement) {
+      this.setExpanded?.(!details.open);
+    }
   }
 
   /**

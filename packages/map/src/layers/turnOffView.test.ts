@@ -12,6 +12,7 @@ const messages = new FakeMessageCatalogue({
     "layers.turnOff.count": "K-count {count}",
     "layers.turnOff.none": "K-none",
     "layers.turnOff.group": "K-group {count} {group}",
+    "layers.turnOff.groupShort": "K-short {count}",
     "layers.turnOff.doneAll": "K-done-all {count}",
     "layers.turnOff.doneGroup": "K-done-group {count} {group}",
     "layers.turnOff.undo": "K-undo",
@@ -85,12 +86,13 @@ describe("turnOffGroupView", () => {
     count: 2,
   };
 
-  it("is the quiet button for the group, with the count and the heading, laid out without a box", () => {
+  it("is the quiet button for the group, which says the count and is named with the heading, laid out without a box", () => {
     expect(turnOffGroupView(input)).toEqual({
       rowClass: styles.groupActions,
       button: {
         variant: "quiet",
-        label: "K-group 2 Samples",
+        label: "K-short 2",
+        ariaLabel: "K-group 2 Samples",
         detail: null,
         className: styles.groupTurnOff,
         disabled: false,
@@ -148,7 +150,7 @@ describe("turnOffGroupView", () => {
 
   it("says the group's name as the person reads it", () => {
     expect(
-      turnOffGroupView({ ...input, heading: "Imagery" })?.button?.label,
+      turnOffGroupView({ ...input, heading: "Imagery" })?.button?.ariaLabel,
     ).toBe("K-group 2 Imagery");
   });
 });

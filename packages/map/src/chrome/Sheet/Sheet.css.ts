@@ -8,7 +8,11 @@ import {
 } from "@mapcairn/theme";
 import { style } from "@vanilla-extract/css";
 import { chromeVar, chromeVars } from "../MapChrome/chromeVars";
-import { cueClearanceSelectors, moreCue as moreCueBase } from "../moreCue.css";
+import {
+  CUE_CLEARANCE,
+  MORE_CUE_ROOM,
+  moreCue as moreCueBase,
+} from "../moreCue.css";
 import { panelWidth } from "../panelWidth";
 import { safeArea } from "../safeArea";
 
@@ -195,6 +199,21 @@ export const title = style({
 /** Keeps Close in its grid cell. */
 export const close = style({ gridArea: "close" });
 
+/** Where the content stops showing in the sheet layout: the visible foot, above the cue's own row, which the offset, the home indicator and the cue's room lift. */
+const SHEET_CUE_TOP = `calc(100% - var(--sheet-offset, 0px) - ${safeArea.bottom} - ${MORE_CUE_ROOM})`;
+
+/**
+ * The mask that fades the content's end out before the cue, in the sheet layout
+ * (where the content's own foot is off screen at the lower detents, and the
+ * cue lies over the foot of what shows): the content is gone by the cue's top,
+ * so the cue covers no row text, over one spacing step.
+ */
+function sheetFade(above: boolean): string {
+  const edge = tokens.space.md;
+  const start = above ? `transparent, black ${edge}` : "black, black";
+  return `linear-gradient(to bottom, ${start}, black calc(${SHEET_CUE_TOP} - ${edge}), transparent ${SHEET_CUE_TOP})`;
+}
+
 /**
  * The scrolling content. Overscroll stays inside so the page and the map do
  * not move, and the bottom padding clears the home indicator.
@@ -216,10 +235,32 @@ export const content = style({
   paddingBlockEnd: `calc(${tokens.space.md} + ${safeArea.bottom})`,
   selectors: {
     // At the full detent the browser scrolls a focused control into view, and
-    // it stops above the cue.
-    ...cueClearanceSelectors,
+    // it stops above the cue, which only the sheet layout draws.
+    [`${surface}[data-layout="sheet"] &[data-scroll-more="below"], ${surface}[data-layout="sheet"] &[data-scroll-more="both"]`]:
+      { scrollPaddingBlockEnd: CUE_CLEARANCE },
     [`${surface}[data-layout="sheet"] &`]: {
       paddingBlockEnd: `calc(${tokens.space.md} + ${safeArea.bottom} + var(--sheet-offset, 0px))`,
+    },
+    // The end that has more is faded out before the cue, not at the content's
+    // own foot, which is off screen at half. `scrollFade` fades the start.
+    [`${surface}[data-layout="sheet"] &[data-scroll-more="below"]`]: {
+      WebkitMaskImage: sheetFade(false),
+      maskImage: sheetFade(false),
+    },
+    [`${surface}[data-layout="sheet"] &[data-scroll-more="both"]`]: {
+      WebkitMaskImage: sheetFade(true),
+      maskImage: sheetFade(true),
+    },
+  },
+  "@media": {
+    // High contrast wants every edge at full strength, as `scrollFade` does.
+    "(forced-colors: active)": {
+      selectors: {
+        [`${surface}[data-layout="sheet"] &[data-scroll-more]`]: {
+          WebkitMaskImage: "none",
+          maskImage: "none",
+        },
+      },
     },
   },
 });
