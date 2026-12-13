@@ -32,6 +32,7 @@ import type { ToolBarElement } from "../ToolBar/ToolBarElement";
 import { defineToolBar } from "../ToolBar/ToolBarElement";
 import { toolBarPart } from "../ToolBar/toolBarPart";
 import { registerToolBarTargets } from "../ToolBar/toolBarTargets";
+import { isLandscapeBox, isShortBox } from "./chromeBox";
 import type { SlotName } from "./chromeMeasure";
 import type { BottomCentreUse, ChromePartProps } from "./chromePart";
 import type { ChromeSession, ChromeState } from "./chromeSession";
@@ -211,6 +212,8 @@ export class MapChromeElement extends PrivateElement {
       data-layout=${state.layout}
       data-bar=${this.#barTakesRow(state) ? "true" : "false"}
       data-hide-bottom=${state.hideBottom ? "true" : "false"}
+      data-short=${isShortBox(state) ? "true" : "false"}
+      data-landscape=${isLandscapeBox(state) ? "true" : "false"}
       class=${styles.root}
     >${this.#topStart()}${panel ? this.#bar(state) : nothing}${this.#endStack(state)}${this.#sheet()}${this.#background()}${this.#mapKey(state)}${panel ? nothing : this.#bar(state)}${this.#bottomStart()}${this.#bottomCentre()}${this.#bottomEnd()}</div>`;
     this.#composed.end();

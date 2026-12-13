@@ -4,6 +4,7 @@ import {
   FakeMessageCatalogue,
   PANEL_MAX_HEIGHT_EXCLUSIVE,
   PANEL_MIN_WIDTH,
+  SHORT_PANEL_MIN_WIDTH,
 } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
 import { MAP_TOOLS, type MapTool } from "../../element/tools";
@@ -428,7 +429,7 @@ describe("chromeSkeletonHtml escaping", () => {
 describe("panelLayoutQuery", () => {
   it("is built from the constants chooseLayout uses, so the two cannot drift", () => {
     expect(panelLayoutQuery).toBe(
-      `(min-width: ${PANEL_MIN_WIDTH}px), (height < ${PANEL_MAX_HEIGHT_EXCLUSIVE}px)`,
+      `(min-width: ${PANEL_MIN_WIDTH}px), (min-width: ${SHORT_PANEL_MIN_WIDTH}px) and (height < ${PANEL_MAX_HEIGHT_EXCLUSIVE}px)`,
     );
   });
 });

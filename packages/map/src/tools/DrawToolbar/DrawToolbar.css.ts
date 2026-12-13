@@ -2,8 +2,16 @@
 // Copyright MapCairn contributors
 import { tokens } from "@mapcairn/theme";
 import { globalStyle, style } from "@vanilla-extract/css";
-import { BOTTOM_ROW_MAX_SCREEN_SHARE_CSS } from "../../chrome/bottomRowCap";
+import {
+  BOTTOM_ROW_MAX_SCREEN_SHARE_CSS,
+  CHROME_HEIGHT_CSS,
+} from "../../chrome/bottomRowCap";
 import { roomForRestOfChrome } from "../../chrome/bottomRowCap.css";
+import {
+  inLandscapeBox,
+  inShortBox,
+  landscapeBox,
+} from "../../chrome/chromeBox.css";
 import { CHROME_CONTAINER } from "../../chrome/commandsRoom";
 import {
   cueClearanceSelectors,
@@ -62,13 +70,7 @@ const floorBlockSize = `calc(${buttonBlockSize} + ${tokens.space.xs} * 2 + ${MOR
  * is always in view. The floor keeps one row above the footer whatever the
  * screen.
  */
-const maxBlockSize = `max(${floorBlockSize}, min(${aboveMapCentre}, calc(100dvh - (${roomForRestOfChrome}))))`;
-
-/** A screen so short that the instruction line gives way and the rows sit closer. */
-const shortScreen = "(max-height: 640px)";
-
-/** A landscape phone has width to spare and little height, so the footer sits beside the controls. */
-const landscape = "(max-height: 520px) and (min-width: 640px)";
+const maxBlockSize = `max(${floorBlockSize}, min(${aboveMapCentre}, calc(${CHROME_HEIGHT_CSS} - (${roomForRestOfChrome}))))`;
 
 /**
  * The toolbar surface. It holds the cap and the shadow; the controls scroll in
@@ -83,8 +85,8 @@ export const toolbar = style({
   fontSize: tokens.type.body.size,
   lineHeight: tokens.type.body.lineHeight,
   letterSpacing: tokens.type.body.tracking,
-  "@media": {
-    [landscape]: { flexDirection: "row" },
+  selectors: {
+    [inLandscapeBox]: { flexDirection: "row" },
   },
 });
 
@@ -109,19 +111,16 @@ export const scroller = style([
     selectors: {
       "&::-webkit-scrollbar": { display: "none" },
       ...cueClearanceSelectors,
-    },
-    "@media": {
-      // The rows sit closer on a short screen, where the cap leaves room for
+      // The rows sit closer in a short box, where the cap leaves room for
       // little more than the header, the shape switch and the buttons, so a
       // phone about as tall as the product captures shows all of them.
-      [shortScreen]: { gap: tokens.space.xxs, padding: tokens.space.xxs },
+      [inShortBox]: { gap: tokens.space.xxs, padding: tokens.space.xxs },
       // Beside the footer there is no cue, so nothing needs clearing.
-      [landscape]: {
-        selectors: {
-          '&[data-scroll-more="below"], &[data-scroll-more="both"]': {
-            scrollPaddingBlockEnd: tokens.space.md,
-          },
-        },
+      [`${inLandscapeBox}[data-scroll-more="below"]`]: {
+        scrollPaddingBlockEnd: tokens.space.md,
+      },
+      [`${inLandscapeBox}[data-scroll-more="both"]`]: {
+        scrollPaddingBlockEnd: tokens.space.md,
       },
     },
   },
@@ -135,11 +134,9 @@ export const scroller = style([
 export const moreCueBelow = style([
   moreCueInFlow,
   {
-    "@media": {
-      [landscape]: {
-        selectors: {
-          "[data-scroll-more] + &": { display: "none" },
-        },
+    selectors: {
+      [`${landscapeBox} [data-scroll-more] + &`]: {
+        display: "none",
       },
     },
   },
@@ -224,8 +221,8 @@ export const footer = style({
   flex: "none",
   padding: tokens.space.xs,
   boxShadow: `inset 0 1px 0 ${tokens.colour.hairline}`,
-  "@media": {
-    [landscape]: {
+  selectors: {
+    [inLandscapeBox]: {
       flex: "0 1 38%",
       minInlineSize: 0,
       alignItems: "center",
@@ -369,7 +366,7 @@ export const hint = style({
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
   letterSpacing: tokens.type.small.tracking,
-  "@media": {
-    [shortScreen]: { display: "none" },
+  selectors: {
+    [inShortBox]: { display: "none" },
   },
 });
