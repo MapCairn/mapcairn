@@ -633,15 +633,11 @@ export interface HostText {
 export type DefinitionText = MessageKey | string | HostText;
 
 /**
- * The parameters a key's placeholders need, for each key that has any. A key
- * missing here has no placeholders and takes an empty object, so it still
- * takes a `params` argument (for a consistent call shape), but an empty one.
- * {@link MessageParams} reads it; a host reads `MessageParams` and does not
- * write this.
- *
- * @internal
+ * The parameters a key's placeholders need. A key with no placeholders maps
+ * to an empty object, so it still takes a `params` argument (for a
+ * consistent call shape), but an empty one.
  */
-export interface MessageParamOverrides {
+interface MessageParamOverrides {
   // Common joins
   readonly "common.followedBy": {
     readonly first: string;
