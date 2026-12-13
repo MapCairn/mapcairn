@@ -26,7 +26,7 @@ Unless you ran `gh repo set-default MapCairn/mapcairn` (see `pick-up-issue`), ad
    - The checks you ran with their results, and any that failed or were skipped.
    - For a map or interface change, what the `review-ui` skill found (or "no findings"), and for a visible change what the `visual-check` skill saw at each size and theme, in words, and that the images are kept locally and will be attached on request, with no local path. A person opening the pull request attaches the images for a visible change; an agent does not attach them (`gh` cannot upload them) and says they are available on request.
    - That the simplify step was run.
-4. `gh pr create --title "<Conventional Commit title>" --body-file <file>`, from a fork with `--repo MapCairn/mapcairn --head <your-login>:<branch>` if you do not have write access.
+4. `gh pr create --title "<Conventional Commit title>" --body-file <file>`, from a fork with `--repo MapCairn/mapcairn --head <your-login>:<branch>` if you do not have write access. Write the description, and every later comment, in your own folder from `node scripts/agents/scratchDir.mjs issue-<n>` (it prints a new folder, `issue-<n>-<random>`, under the temporary folder; pass your tool's session scratchpad path as a second argument where it gives you one), and never reuse a shared file name such as `pr.md` or `comment.md`, which another agent working at the same time may overwrite. After each `gh pr create`, `gh pr edit` or comment, read the text back with `gh pr view <n> --json body` (or `gh pr view <n> --comments`) and confirm it is yours.
 5. No assistant attribution in the title or body (a `Co-Authored-By` trailer is allowed on commits), no `@mentions` of people, no maintainer name, no names of commercial products used as comparisons, and no name on the maintainer's private list (`pnpm run names:check` and the pull request check refuse them).
 
 ## 2. Review it with fresh eyes
@@ -64,13 +64,13 @@ Report each as `path:line - change, class, what disagrees`, with the other findi
 gh pr checks <n>
 ```
 
-`gh pr checks <n>` is a one-shot read: it exits 0 when every check passed, 8 while one is pending and 1 on a failure. To wait, start a loop in the background (the tool's background option), with a long interval, once the first checks are listed, because a loop that starts before any check exists may end at once on the exit code:
+`gh pr checks <n>` is a one-shot read: it exits 0 when every check passed, 8 while one is pending and 1 on a failure. To wait, start the wait script in the background (the tool's background option); it polls the required checks once a minute with one read-only call, so no foreground `sleep` is needed:
 
 ```bash
-until gh pr checks <n> --required; [ $? -ne 8 ]; do sleep 120; done
+node scripts/agents/waitForChecks.mjs <n> [--timeout <seconds>]
 ```
 
-`gh run watch <run-id> --exit-status` does the same for one run. Read the loop's output only when it finishes, then read `gh pr checks <n>` once more for the final state. Do not poll in the foreground, and do not hand in your report while a loop or watcher is still running: it is background work of yours, so stop it first. Report when CI on the final head is green or has failed, or has not started after the approval wait described below.
+It prints one line for each poll and ends with `pass` (exit 0), `fail` (exit 1) or `pending` when the timeout runs out (exit 3; the default is 1800 seconds, the most 7200), and exit 2 for bad arguments or a gh error. A check that has not started yet counts as pending. `gh run watch <run-id> --exit-status` does the same for one run. Read the script's output only when it finishes, then read `gh pr checks <n>` once more for the final state. Do not poll in the foreground, and do not hand in your report while the script or a watcher is still running: it is background work of yours, so stop it first. Report when CI on the final head is green or has failed, or has not started after the approval wait described below.
 
 The `build` and `e2e` checks are required. A first-time contributor's workflows can wait for a maintainer to approve them, so the checks may never progress: report that and stop instead of waiting. If a check fails, read its log (`gh run view <run-id> --log-failed`), fix the cause in a new commit, and push. Do not retry a failing run blindly, weaken an assertion, or exclude code from coverage. A genuinely flaky test gets an issue; one re-run is fine, a pattern of re-runs is not. A timeout that passes when its spec runs alone is a load flake: report it as `pick-up-issue` section 5 says.
 
