@@ -60,21 +60,18 @@ async function walk(
   browserName: string,
 ): Promise<Stop[]> {
   await start.focus();
-  const visited = [await whereFocus(page)];
+  const origin = await whereFocus(page);
+  const visited = [origin];
+  let last = origin.name;
   for (let stop = 0; stop < MAX_STOPS; stop += 1) {
     await page.keyboard.press(tabKey(browserName));
     const here = await whereFocus(page);
-    if (
-      here.name === visited[0].name &&
-      here.name !== visited[visited.length - 1].name
-    ) {
+    if (here.name === origin.name && here.name !== last) {
       break;
     }
-    if (
-      here.name !== "other" &&
-      here.name !== visited[visited.length - 1].name
-    ) {
+    if (here.name !== "other" && here.name !== last) {
       visited.push(here);
+      last = here.name;
     }
   }
   const first = visited.findIndex((stop) => stop.name === "top-start");
@@ -101,11 +98,15 @@ function stopNamed(stops: readonly Stop[], name: string): Stop {
 
 /** Expects every stop of a layout after the first to lie strictly lower than the one before. */
 function expectStrictlyDownwards(stops: readonly Stop[]): void {
-  stops.slice(1).forEach((stop, index) => {
-    expect(stop.top, `${stop.name} below ${stops[index].name}`).toBeGreaterThan(
-      stops[index].top,
-    );
-  });
+  let above: Stop | undefined;
+  for (const stop of stops) {
+    if (above !== undefined) {
+      expect(stop.top, `${stop.name} below ${above.name}`).toBeGreaterThan(
+        above.top,
+      );
+    }
+    above = stop;
+  }
 }
 
 /** Expects the bar, the bottom edge of the sheet layout, to be lower than every other stop. */
@@ -147,10 +148,9 @@ for (const theme of ["light", "dark"] as const) {
       ]);
       const column = stops.slice(0, 3);
       expectStrictlyDownwards(column);
+      const columnLeft = stopNamed(column, "top-start").left;
       for (const stop of column) {
-        expect(stop.left, `${stop.name} in the left column`).toBe(
-          column[0].left,
-        );
+        expect(stop.left, `${stop.name} in the left column`).toBe(columnLeft);
         expect(stopNamed(stops, "end-stack").left).toBeGreaterThan(stop.left);
       }
     });
@@ -228,14 +228,16 @@ for (const theme of ["light", "dark"] as const) {
       // the chrome ends and leaves the page.
       await mapPage.sheetClose.focus();
       const stops = [await whereFocus(page)];
+      let last = stops[0]?.name;
       for (let step = 0; step < MAX_STOPS; step += 1) {
         await page.keyboard.press(tabKey(browserName));
         const here = await whereFocus(page);
         if (here.name === "other" || here.name === "top-start") {
           break;
         }
-        if (here.name !== stops[stops.length - 1].name) {
+        if (here.name !== last) {
           stops.push(here);
+          last = here.name;
         }
       }
 
