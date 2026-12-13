@@ -1088,7 +1088,6 @@ export type DrawnLayer = {
     readonly id: string;
     readonly kind: "tiles";
     readonly tiles: string;
-    readonly opacity: number;
 } | {
     readonly id: string;
     readonly kind: "styled";
@@ -1337,6 +1336,7 @@ export class FakeMapAdapter implements MapAdapter {
     mount(host: MapHostElement, options: MapMountOptions): Promise<void>;
     mountCount: number;
     on<K extends keyof MapEvents>(event: K, handler: (payload: MapEvents[K]) => void): () => void;
+    opacityOf(id: string): number;
     panBy(dx: number, dy: number): void;
     project(latlng: LatLng): PixelPoint;
     projection: MapProjection;
@@ -1351,6 +1351,7 @@ export class FakeMapAdapter implements MapAdapter {
     setFeatureLayer(id: string, features: readonly MapFeature[]): void;
     setHeatmapLayer(id: string, heatmap: MapHeatmap): void;
     setKeyboardEnabled(enabled: boolean): void;
+    setLayerOpacity(id: string, opacity: number): void;
     setLayerOrder(ids: readonly string[]): void;
     setProjection(projection: MapProjection): void;
     setShapeLayer(id: string, shapes: MapShapes): void;
@@ -2299,6 +2300,7 @@ export interface MapAdapter {
     setFeatureLayer(id: string, features: readonly MapFeature[]): void;
     setHeatmapLayer(id: string, heatmap: MapHeatmap): void;
     setKeyboardEnabled(enabled: boolean): void;
+    setLayerOpacity?(id: string, opacity: number): void;
     setLayerOrder?(ids: readonly string[]): void;
     setProjection(projection: MapProjection): void;
     setShapeLayer(id: string, shapes: MapShapes): void;
@@ -2430,7 +2432,6 @@ export type MapHeatmapSource = {
 // @beta
 export interface MapHeatmapStyle {
     readonly intensity: number;
-    readonly opacity: number;
     readonly radius: number;
     readonly ramp: readonly string[];
 }
@@ -2671,7 +2672,6 @@ export type MapTileLayerWrongFormat = MapTileLayerUnavailable;
 export interface MapTileOverlay {
     readonly bounds?: readonly [number, number, number, number];
     readonly maxzoom: number;
-    readonly opacity: number;
     readonly tiles: string;
     readonly tileSize: 256 | 512;
 }

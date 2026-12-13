@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
+import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { axeViolations } from "./support/a11y";
 import { mockLayerProviders } from "./support/layers";
@@ -35,7 +36,7 @@ test.describe("the Select toggle on the feature card", () => {
     await scriptSelection(page);
     await mapPage.goto(QUAKE_VIEW);
     await mapPage.focusMap();
-    await page.keyboard.press("i");
+    await openCardWithI(page);
     await expect(page.getByTestId("sheet-title")).toBeFocused();
 
     const toggle = page.getByTestId("feature-card-select");
@@ -93,7 +94,7 @@ test.describe("the Select toggle on the feature card", () => {
     await scriptSelection(page, { limit: 1, refs: [OTHER_QUAKE] });
     await mapPage.goto(QUAKE_VIEW);
     await mapPage.focusMap();
-    await page.keyboard.press("i");
+    await openCardWithI(page);
     const toggle = page.getByTestId("feature-card-select");
 
     await toggle.click();
@@ -112,12 +113,26 @@ test.describe("the Select toggle on the feature card", () => {
     await mockLayerProviders(page);
     await mapPage.goto(QUAKE_VIEW);
     await mapPage.focusMap();
-    await page.keyboard.press("i");
+    await openCardWithI(page);
 
     await expect(page.getByTestId("feature-card")).toBeVisible();
     await expect(page.getByTestId("feature-card-select")).toHaveCount(0);
   });
 });
+
+/**
+ * Presses the I key on the focused map until the card opens. The quake feed
+ * loads after the page does, so a press before it has loaded finds nothing,
+ * and on a slow machine that is the first press.
+ */
+async function openCardWithI(page: Page): Promise<void> {
+  await expect(async () => {
+    await page.keyboard.press("i");
+    await expect(page.getByTestId("sheet-title")).toBeVisible({
+      timeout: 2_000,
+    });
+  }).toPass({ timeout: 20_000 });
+}
 
 /** Whether the element has focus, for a loop that presses Tab until it does. */
 function isFocused(element: Element): boolean {
@@ -148,7 +163,7 @@ test.describe("the Select toggle on the feature card @a11y", () => {
           await mapPage.goto(QUAKE_VIEW);
           await collapseCredits(mapPage);
           await mapPage.focusMap();
-          await page.keyboard.press("i");
+          await openCardWithI(page);
           await expect(page.getByTestId("feature-card-select")).toHaveAttribute(
             "aria-pressed",
             String(selected),

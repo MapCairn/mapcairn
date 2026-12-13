@@ -128,6 +128,12 @@ export interface MapAdapterControls {
   /** Describes the data layers the engine draws, lowest first. */
   drawnLayers(): readonly DrawnLayer[];
   /**
+   * The opacity the engine draws the layer under `id` with, from 0 to 1: 1
+   * for a layer that was given none. For a layer drawn from several engine
+   * layers, the opacity they all carry.
+   */
+  layerOpacity(id: string): number;
+  /**
    * Builds an adapter whose `mount` rejects with a `MapEngineError`, for
    * example by hiding WebGL. Optional because some engines cannot fail.
    */
@@ -183,6 +189,12 @@ export function runMapAdapterContract(
         basemap: controls.basemap,
         reducedMotion: true,
       };
+    }
+
+    /** Sets a layer's opacity, which an adapter under test must offer. */
+    function fade(adapter: MapAdapter, id: string, opacity: number): void {
+      expect(adapter.setLayerOpacity).toBeTypeOf("function");
+      adapter.setLayerOpacity?.(id, opacity);
     }
 
     /** Sets the stacking order, which an adapter under test must offer. */
@@ -948,13 +960,12 @@ export function runMapAdapterContract(
         });
       });
 
-      it("draws a tile overlay, and changes its opacity in place", async () => {
+      it("draws a tile overlay, and draws it again when its tiles change", async () => {
         const { adapter, controls } = await mounted();
         adapter.setTileLayer("imagery", TILES);
-        adapter.setTileLayer("imagery", { ...TILES, opacity: 0.4 });
         await controls.settle();
         expect(controls.drawnLayers()).toEqual([
-          { id: "imagery", kind: "tiles", tiles: TILES.tiles, opacity: 0.4 },
+          { id: "imagery", kind: "tiles", tiles: TILES.tiles },
         ]);
         adapter.setTileLayer("imagery", {
           ...TILES,
@@ -966,7 +977,6 @@ export function runMapAdapterContract(
             id: "imagery",
             kind: "tiles",
             tiles: "https://tiles.test/2026-11-07/{z}/{y}/{x}.jpg",
-            opacity: 0.8,
           },
         ]);
       });
@@ -1037,7 +1047,7 @@ export function runMapAdapterContract(
           const { adapter, controls } = await mounted();
           adapter.setTileLayer("imagery", TILES);
           adapter.setFeatureLayer("quakes", [POINT_A]);
-          adapter.setTileLayer("imagery", { ...TILES, opacity: 0.4 });
+          adapter.setTileLayer("imagery", TILES);
           await controls.settle();
           expect(stack(controls)).toEqual(["imagery", "quakes"]);
           order(adapter, ["quakes", "imagery"]);
@@ -1081,6 +1091,104 @@ export function runMapAdapterContract(
         });
       });
 
+      describe("setLayerOpacity", () => {
+        const KINDS: readonly [string, (adapter: MapAdapter) => void][] = [
+          ["a feed layer", (a) => a.setFeatureLayer("layer", [POINT_A])],
+          ["a tile overlay", (a) => a.setTileLayer("layer", TILES)],
+          ["shapes", (a) => a.setShapeLayer("layer", SHAPES)],
+          ["styled areas", (a) => a.setStyledShapes("layer", STYLED_AREAS)],
+          ["styled lines", (a) => a.setStyledShapes("layer", STYLED_LINES)],
+          ["a vector tile layer", (a) => a.setVectorLayer("layer", VECTOR)],
+          [
+            "a heatmap of points",
+            (a) => a.setHeatmapLayer("layer", HEATMAP_POINTS),
+          ],
+          [
+            "a heatmap of vector tiles",
+            (a) => a.setHeatmapLayer("layer", HEATMAP_VECTOR),
+          ],
+        ];
+
+        it("draws a layer opaque until it is given an opacity", async () => {
+          const { adapter, controls } = await mounted();
+          adapter.setTileLayer("layer", TILES);
+          await controls.settle();
+          expect(controls.layerOpacity("layer")).toBe(1);
+        });
+
+        it.each(KINDS)("makes %s see-through", async (_name, draw) => {
+          const { adapter, controls } = await mounted();
+          draw(adapter);
+          fade(adapter, "layer", 0.4);
+          await controls.settle();
+          expect(controls.layerOpacity("layer")).toBe(0.4);
+          fade(adapter, "layer", 1);
+          await controls.settle();
+          expect(controls.layerOpacity("layer")).toBe(1);
+        });
+
+        it("changes a tile layer's opacity without drawing it again", async () => {
+          const { adapter, controls } = await mounted();
+          adapter.setTileLayer("layer", TILES);
+          await controls.settle();
+          const before = controls.drawnLayers();
+          fade(adapter, "layer", 0.5);
+          await controls.settle();
+          expect(controls.drawnLayers()).toEqual(before);
+          expect(controls.layerOpacity("layer")).toBe(0.5);
+        });
+
+        it("applies to a layer set afterwards under the same id, and when it is set again", async () => {
+          const { adapter, controls } = await mounted();
+          fade(adapter, "layer", 0.3);
+          adapter.setFeatureLayer("layer", [POINT_A]);
+          await controls.settle();
+          expect(controls.layerOpacity("layer")).toBe(0.3);
+          adapter.setFeatureLayer("layer", [POINT_A, POINT_B]);
+          await controls.settle();
+          expect(controls.layerOpacity("layer")).toBe(0.3);
+        });
+
+        it("is allowed before the map is mounted, and the layer is drawn with it when it mounts", async () => {
+          const subject = create();
+          live.push(subject.adapter);
+          const { adapter, controls } = subject;
+          adapter.setShapeLayer("layer", SHAPES);
+          fade(adapter, "layer", 0.6);
+          await adapter.mount(controls.host, mountOptions(controls, 5));
+          await controls.settle();
+          expect(controls.layerOpacity("layer")).toBe(0.6);
+        });
+
+        it("keeps a layer's opacity through a basemap swap, and affects no other layer", async () => {
+          const { adapter, controls } = await mounted();
+          adapter.setTileLayer("layer", TILES);
+          adapter.setStyledShapes("other", STYLED_AREAS);
+          fade(adapter, "layer", 0.4);
+          await adapter.setBasemap(controls.basemap);
+          await controls.settle();
+          expect(controls.layerOpacity("layer")).toBe(0.4);
+          expect(controls.layerOpacity("other")).toBe(1);
+        });
+
+        it("is forgotten with the layer", async () => {
+          const { adapter, controls } = await mounted();
+          adapter.setTileLayer("layer", TILES);
+          fade(adapter, "layer", 0.4);
+          adapter.removeLayer("layer");
+          adapter.setTileLayer("layer", TILES);
+          await controls.settle();
+          expect(controls.layerOpacity("layer")).toBe(1);
+        });
+
+        it("ignores a layer that is not drawn", async () => {
+          const { adapter, controls } = await mounted();
+          expect(() => fade(adapter, "never-drawn", 0.4)).not.toThrow();
+          await controls.settle();
+          expect(controls.drawnLayers()).toEqual([]);
+        });
+      });
+
       it("keeps every data layer through a basemap swap", async () => {
         const { adapter, controls } = await mounted();
         adapter.setTileLayer("imagery", TILES);
@@ -1088,7 +1196,7 @@ export function runMapAdapterContract(
         await adapter.setBasemap(controls.basemap);
         await controls.settle();
         expect(controls.drawnLayers()).toEqual([
-          { id: "imagery", kind: "tiles", tiles: TILES.tiles, opacity: 0.8 },
+          { id: "imagery", kind: "tiles", tiles: TILES.tiles },
           { id: "quakes", kind: "features", count: 2 },
         ]);
       });
@@ -1143,7 +1251,7 @@ export function runMapAdapterContract(
           await adapter.setBasemap(controls.basemap);
           await controls.settle();
           expect(controls.drawnLayers()).toEqual([
-            { id: "imagery", kind: "tiles", tiles: TILES.tiles, opacity: 0.8 },
+            { id: "imagery", kind: "tiles", tiles: TILES.tiles },
           ]);
         });
 
@@ -1156,7 +1264,7 @@ export function runMapAdapterContract(
           await adapter.mount(controls.host, mountOptions(controls, 5));
           await controls.settle();
           expect(controls.drawnLayers()).toEqual([
-            { id: "imagery", kind: "tiles", tiles: TILES.tiles, opacity: 0.8 },
+            { id: "imagery", kind: "tiles", tiles: TILES.tiles },
           ]);
         });
       });
@@ -2076,7 +2184,6 @@ const VECTOR: MapVectorTiles = {
 const HEATMAP_STYLE = {
   radius: 20,
   intensity: 1,
-  opacity: 0.8,
   ramp: ["#440154", "#21918c", "#fde725"],
 } as const;
 
@@ -2121,7 +2228,6 @@ const TILES: MapTileOverlay = {
   tiles: "https://tiles.test/2026-11-08/{z}/{y}/{x}.jpg",
   tileSize: 256,
   maxzoom: 9,
-  opacity: 0.8,
 };
 
 const SHAPES: MapShapes = {

@@ -53,7 +53,6 @@ export function heatmapLayer(
       "heatmap-weight": options.weight,
       "heatmap-radius": style.radius,
       "heatmap-intensity": style.intensity,
-      "heatmap-opacity": style.opacity,
       "heatmap-color": heatmapColour(style.ramp),
     },
   };
