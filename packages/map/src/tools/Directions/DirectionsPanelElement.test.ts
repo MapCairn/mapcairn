@@ -165,7 +165,11 @@ describe("the private directions panel element", () => {
   });
 
   it("leaves out the travel time areas, and keeps the rest, when the provider cannot find them", async () => {
-    await mountPanel({ stops: [STOP], canFindAreas: false });
+    await mountPanel({
+      stops: [STOP],
+      search: false,
+      canFindAreas: false,
+    });
 
     expect(queried("directions-area-actions")).toBeNull();
     expect(queried("directions-note")).toBeNull();
