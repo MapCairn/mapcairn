@@ -7,6 +7,10 @@
  * `createVar`s because they are written through CSSOM, never through a
  * `style` attribute (production CSP is `style-src 'self'`).
  *
+ * `--chrome-width` and `--chrome-height` are internal, script-set properties,
+ * not part of the stable `--mapcairn` contract. The chrome needs a map box with
+ * a definite height: a parent with an auto height is unsupported.
+ *
  * Every value is in CSS pixels, measured from the chrome container. Readers
  * must give each one a fallback, because the properties are absent during
  * server rendering and before the first measurement.

@@ -28,7 +28,10 @@ export const PANEL_MAX_HEIGHT_EXCLUSIVE = 500;
  * Width from which a short box (under {@link PANEL_MAX_HEIGHT_EXCLUSIVE} high)
  * is a side panel: the panel's 360px column, the end stack beside it and a
  * margin of map. A narrower short box is a bottom sheet, whose detents fit any
- * height, so the panel never covers the end stack.
+ * height, so the panel never covers the end stack. The panel's column is a fixed
+ * 360 px while the controls scale with the text size; the browser-route
+ * `embed-size` spec checks the panel and the end stack stay apart at 200 percent
+ * text from this width.
  *
  * @internal
  */

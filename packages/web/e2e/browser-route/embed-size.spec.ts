@@ -202,3 +202,34 @@ for (const theme of THEMES) {
     });
   }
 }
+
+/** Short boxes just wide enough for the side panel, which scale text. */
+const NARROW_SHORT_BOXES = [480, 520, 560].map((width) => ({
+  width,
+  height: 300,
+  layout: "panel",
+})) as ReadonlyArray<(typeof BOXES)[number]>;
+/** The root font size the text-size setting reaches, in percent. */
+const LARGE_TEXT_PERCENT = 200;
+
+for (const theme of THEMES) {
+  for (const box of NARROW_SHORT_BOXES) {
+    test(`the open panel and the end stack do not overlap at ${LARGE_TEXT_PERCENT} percent text in a ${box.width} by ${box.height} box, in the ${theme} theme`, async ({
+      page,
+    }) => {
+      const mapPage = await openBox(page, box, theme);
+      await page.evaluate((percent) => {
+        document.documentElement.style.fontSize = `${percent}%`;
+      }, LARGE_TEXT_PERCENT);
+
+      await mapPage.mapOptionsButton.click();
+      await expect(mapPage.sheet).toBeVisible();
+
+      const chrome = await boxOf(mapPage.chrome);
+      const sheet = await boxOf(mapPage.sheet);
+      const stack = await boxOf(page.getByTestId("end-stack"));
+      expectInside(stack, chrome);
+      expect(sheet.x + sheet.width).toBeLessThanOrEqual(stack.x + SLACK);
+    });
+  }
+}
