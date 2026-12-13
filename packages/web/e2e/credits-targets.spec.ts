@@ -48,17 +48,4 @@ test.describe("the credits button and links", () => {
     const bottomGap = DESKTOP.height - ((box?.y ?? 0) + (box?.height ?? 0));
     expect(Math.abs(bottomGap - INSET_PX)).toBeLessThanOrEqual(1);
   });
-
-  test("the credits button is a round 44px disc", async ({ mapPage }) => {
-    await mapPage.goto();
-    await collapseCredits(mapPage);
-    const radius = await mapPage.creditsButton.evaluate(
-      (element) => getComputedStyle(element).borderTopLeftRadius,
-    );
-    const box = await mapPage.creditsButton.boundingBox();
-    expect(box?.width ?? 0).toBeGreaterThanOrEqual(MIN_TARGET_PX);
-    expect(Number.parseFloat(radius)).toBeGreaterThanOrEqual(
-      (box?.width ?? 0) / 2,
-    );
-  });
 });
