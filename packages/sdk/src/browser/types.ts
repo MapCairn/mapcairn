@@ -6,6 +6,7 @@ import type {
   LayerSource,
   LayersLoader,
   LocationProvider,
+  RequestHook,
   RoutingProvider,
   SearchProvider,
   SuggestionProvider,
@@ -124,4 +125,16 @@ export interface MapCairnOptions {
   readonly engineNotice?: MapCairnEngineNotice;
   /** The providers the page writes. */
   readonly services?: MapCairnProviders;
+  /**
+   * For a page behind a login: called for each request the map's engine makes
+   * (basemap tiles, styles, sprites and glyphs, and an image export), with
+   * `{ url }`, and may return headers and a `credentials` mode, or a promise of
+   * them. Nothing else is applied. A hook that throws, or returns anything
+   * malformed, fails that request as `network` with a fixed message that holds
+   * none of its text. It does not reach the providers in `services`: give each
+   * of those its own `requestInit`. The request goes to the engine's cache, so
+   * the page's server should mark an authorised answer
+   * `Cache-Control: private, no-store`.
+   */
+  readonly requestInit?: RequestHook;
 }

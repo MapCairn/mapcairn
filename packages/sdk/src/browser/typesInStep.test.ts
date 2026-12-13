@@ -4,7 +4,7 @@
  * The bundle declares its element, event map and option types itself, beside
  * `@mapcairn/map`'s. These hold the two in step. They differ on purpose in
  * `services`, where the bundle takes a page's providers only, and so in the
- * `this` of the element's listeners, and in `messageStore`, which a page hands
+ * `this` of the element's listeners, and in `requestInit`, which only `mountMap` offers because it builds the adapter that applies it, and in `messageStore`, which a page hands
  * to the element in `@mapcairn/map` and the bundle, which builds its own
  * services, does not offer: the bundle's element is made by the same class, so
  * a page that sets it still works at run time, but it is untyped there. The assertions are of types, so
@@ -45,16 +45,16 @@ describe("the types the bundle declares beside map's", () => {
     expectTypeOf<browser.MapCairnMapEventMap>().toEqualTypeOf<map.MapCairnMapEventMap>();
   });
 
-  it("have the same options, apart from what services takes and messageStore", () => {
+  it("have the same options, apart from what services takes, requestInit and messageStore", () => {
     expectTypeOf<keyof browser.MapCairnOptions>().toEqualTypeOf<
-      Exclude<keyof map.MapCairnOptions, "messageStore">
+      Exclude<keyof map.MapCairnOptions, "messageStore"> | "requestInit"
     >();
-    expectTypeOf<Omit<browser.MapCairnOptions, "services">>().toEqualTypeOf<
-      Omit<map.MapCairnOptions, "services" | "messageStore">
-    >();
+    expectTypeOf<
+      Omit<browser.MapCairnOptions, "services" | "requestInit">
+    >().toEqualTypeOf<Omit<map.MapCairnOptions, "services" | "messageStore">>();
   });
 
-  it("give the element the same members, apart from what services takes and messageStore", () => {
+  it("give the element the same members, apart from what services takes, requestInit and messageStore", () => {
     expectTypeOf<keyof browser.MapCairnMapElement>().toEqualTypeOf<
       Exclude<keyof map.MapCairnMapElement, "messageStore">
     >();

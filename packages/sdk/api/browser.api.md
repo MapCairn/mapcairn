@@ -523,6 +523,7 @@ export interface MapCairnOptions {
     readonly notes?: MapCairnNotes;
     readonly privacyHref?: string;
     readonly regionId?: string;
+    readonly requestInit?: RequestHook;
     readonly services?: MapCairnProviders;
     readonly theme?: ThemeChoice;
     readonly tools?: readonly MapTool[];
@@ -755,6 +756,20 @@ export interface RelativeTime {
 
 // @public
 export type RequestFailureKind = "network" | "unauthorised" | "rate-limited" | "server" | "invalid";
+
+// @public
+export type RequestHook = (request: RequestHookRequest) => RequestHookInit | undefined | Promise<RequestHookInit | undefined>;
+
+// @public
+export interface RequestHookInit {
+    readonly credentials?: "omit" | "same-origin" | "include";
+    readonly headers?: Readonly<Record<string, string>>;
+}
+
+// @public
+export interface RequestHookRequest {
+    readonly url: string;
+}
 
 // @public
 export interface RouteLeg {
