@@ -43,14 +43,16 @@ export const PACKAGES = SDK_PACKAGES;
 
 /**
  * The most a tarball may weigh, in bytes of the packed `.tgz`. `core`, `theme`,
- * `map` and `adapter-maplibre` are set at the size each has (480,602, 62,679,
- * 448,021 and 66,173 bytes) plus 1%, rounded up to the next 1,000, so a bundled
+ * `map` and `adapter-maplibre` are set at the size each has (480,602, 64,630,
+ * 449,764 and 66,173 bytes) plus 1%, rounded up to the next 1,000, so a bundled
  * dependency, a stray data file or a source text in a source map fails. `core`
  * was raised for the request error family (`ServiceError`,
  * `failureKindForStatus`, the request failure kinds and their message keys),
  * `map` for the stacking order of layers (`layerStack.ts` and the order the
  * drawing hands the adapter), and `adapter-maplibre` for the request hook's
- * engine transform. `sdk` keeps the earlier rule, about one and a half times the size of what it holds
+ * engine transform. `theme` and `map` were raised for the stable token
+ * property names (`--mapcairn-colour-surface` in place of `--rogqo00`), which
+ * their stylesheets repeat at each use. `sdk` keeps the earlier rule, about one and a half times the size of what it holds
  * outside the bundle (see `BUNDLE_CEILINGS`). Raising one is a deliberate edit
  * in a pull request.
  *
@@ -58,8 +60,8 @@ export const PACKAGES = SDK_PACKAGES;
  */
 export const SIZE_CEILINGS = {
   core: 486_000,
-  theme: 64_000,
-  map: 449_000,
+  theme: 66_000,
+  map: 455_000,
   "adapter-maplibre": 67_000,
   sdk: 25_000,
 };

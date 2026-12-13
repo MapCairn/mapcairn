@@ -396,8 +396,8 @@ export function umbrellaLeftovers(source) {
  * The custom properties `styles.css` reads that a component sets from script
  * (the sheet's offset, the chrome's measured boxes), so no stylesheet defines
  * them. They were read from the built `styles.css`; a new one is added here
- * when a component starts setting it. Every other name it reads is a generated
- * token, which `tokens.css` must define.
+ * when a component starts setting it. Every other name it reads is a token
+ * (`--mapcairn-colour-surface`), which `tokens.css` must define.
  */
 export const SCRIPT_SET_PROPERTIES = [
   "--basemap-swatch",
@@ -427,7 +427,7 @@ export const SCRIPT_SET_PROPERTIES = [
 /**
  * The problems in the stylesheet a client build made from the two imports:
  * the dark theme of `tokens.css` is in it, `styles.css` reads custom
- * properties, and every generated property `styles.css` reads is one
+ * properties, and every token property `styles.css` reads is one
  * `tokens.css` defines (the two sheets are built against the same names).
  *
  * @param {string} css The built stylesheet text, all files joined.

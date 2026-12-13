@@ -291,7 +291,9 @@ describe("stylesheetProblems", () => {
       path.join(REPO, "packages/map/dist/styles.css"),
       "utf8",
     );
-    const readable = [...styles.matchAll(/var\(\s*(--[a-z]+(?:-[a-z]+)+)\b/g)]
+    const readable = [
+      ...styles.matchAll(/var\(\s*(--(?!mapcairn-)[a-z]+(?:-[a-z]+)+)\b/g),
+    ]
       .map((match) => match[1])
       .sort();
     expect([...new Set(readable)]).toEqual([...SCRIPT_SET_PROPERTIES].sort());
