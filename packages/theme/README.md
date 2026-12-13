@@ -36,7 +36,7 @@ Object.assign(document.body.style, {
 });
 ```
 
-Each value in `tokens` is a string of the form `var(--…)`, so it works in any style object. The package needs no vanilla-extract plugin: `dist` holds plain JavaScript and the compiled `tokens.css`. The generated custom property names are private and can change in any release, so use `tokens` and never write the names into a stylesheet of your own. [How the CSS ships](https://github.com/MapCairn/mapcairn/blob/main/DESIGN.md#how-the-css-ships) says what is and is not settled.
+Each value in `tokens` is a string of the form `var(--…)`, so it works in any style object. The package needs no vanilla-extract plugin: `dist` holds plain JavaScript and the compiled `tokens.css`. The custom property names are `--mapcairn-` and the token's path (`--mapcairn-colour-surface`), the same in every build. They are private, and a major release may change them, so use `tokens` and never write the names into a stylesheet of your own; `createThemeStylesheet` writes them for you, and its file keeps applying through `1.x`. [How the CSS ships](https://github.com/MapCairn/mapcairn/blob/main/DESIGN.md#how-the-css-ships) says what is and is not settled.
 
 ## What it exports
 

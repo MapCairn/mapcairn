@@ -472,9 +472,9 @@ function refused(
  *
  * The host serves the result as a same-origin file, linked after the SDK's
  * own stylesheet: it holds no inline style, needs no nonce and shows no flash
- * under a strict policy. The names it writes are resolved from the built
- * `tokens`, so they match the SDK's stylesheet only for the same installed
- * version of this package, and the host never writes one.
+ * under a strict policy. The names it writes are the stable `--mapcairn-…`
+ * names of the built `tokens`, so a file generated on a `1.x` release keeps
+ * applying through `1.x`, and the host never writes one.
  *
  * A theme below WCAG 2.2 AA is refused: the result carries the findings and
  * no CSS, so a host fixes its colours first. The check measures the colours

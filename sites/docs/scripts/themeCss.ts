@@ -86,7 +86,7 @@ const SELECTOR = "html, html[data-theme]";
  * The stylesheet that maps the documentation framework's variables onto the
  * SDK's tokens, and gives every token a stable alias (`--mc-colour-accent`) for
  * the site's own rules. It is generated at build time from the exported
- * `tokens` object, because the token custom properties have generated names.
+ * `tokens` object, so a token change reaches the site without a second edit.
  * @param source - The theme contract. Defaults to the SDK's own.
  */
 export function buildThemeCss(source: Tokens): string {

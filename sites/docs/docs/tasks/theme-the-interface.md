@@ -77,7 +77,7 @@ For two maps with different looks, make one stylesheet for each, with its own sc
 | Spacing and density                              | No            | They stay the SDK's so the layout and the collision checks hold.                                                                                                                                                          |
 | Slot positions and icons                         | No            | The element lays out the controls in slots it owns, and the icons are the SDK's own set ([DESIGN.md](https://github.com/MapCairn/mapcairn/blob/main/DESIGN.md#layout-and-slots)).                                         |
 | The data palette and the map overlay colours     | No            | Layers and overlays keep a fixed overlay colour so they read over every basemap, so they do not follow your accent. The page background is fixed too.                                                                     |
-| Arbitrary CSS                                    | No            | The custom property names are generated and private, so a stylesheet of your own cannot name them.                                                                                                                        |
+| Arbitrary CSS                                    | No            | The custom property names are private, so a stylesheet of your own cannot name them.                                                                                                                                      |
 
 In high-contrast and forced-colours modes the SDK keeps its own values and skips your theme.
 

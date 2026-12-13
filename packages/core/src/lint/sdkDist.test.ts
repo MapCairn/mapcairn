@@ -252,9 +252,32 @@ describe("@mapcairn/theme dist", () => {
       expect(read("theme", file), file).not.toMatch(/@vanilla-extract\/css/);
     }
   });
+
+  it("declares exactly the committed token custom properties, with stable names that no build hash decides", () => {
+    expect([...definedProperties(read("theme", "tokens.css"))].sort()).toEqual(
+      [...committedTokenProperties()].sort(),
+    );
+  });
+
+  it("is declared again, under the same names, by the browser route's stylesheet, so one generated theme file serves both routes", () => {
+    const declared = definedProperties(read("sdk", "browser.css"));
+    for (const name of committedTokenProperties()) {
+      expect(declared.has(name), name).toBe(true);
+    }
+  });
 });
 
-/** The custom properties a stylesheet sets, such as `--rogqo0r`. */
+/** The token custom properties `@mapcairn/theme` commits to, in `src/fixtures/tokenProperties.json`. */
+function committedTokenProperties(): string[] {
+  return JSON.parse(
+    readFileSync(
+      path.join(REPO, "packages/theme/src/fixtures/tokenProperties.json"),
+      "utf8",
+    ),
+  ) as string[];
+}
+
+/** The custom properties a stylesheet sets, such as `--mapcairn-colour-text`. */
 function definedProperties(stylesheet: string): Set<string> {
   return new Set(
     [...stylesheet.matchAll(/(--[\w-]+)\s*:/g)].map((match) => match[1] ?? ""),
@@ -305,8 +328,9 @@ describe("@mapcairn/map dist", () => {
     // A property a component sets on an element, such as the sheet's offset, is
     // named as a string in its JavaScript and is defined in no sheet. Only a
     // readable name (two or more lower-case words) may be set that way; a
-    // generated name, like the tokens', must be defined in a stylesheet.
-    const readable = /^--[a-z]+(-[a-z]+)+$/;
+    // token's name, which starts with `mapcairn-`, must be defined in a
+    // stylesheet.
+    const readable = /^--(?!mapcairn-)[a-z]+(-[a-z]+)+$/;
     const unresolved = [...usedProperties(styles)].filter(
       (name) =>
         !(

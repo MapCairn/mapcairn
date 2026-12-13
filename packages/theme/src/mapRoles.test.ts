@@ -14,7 +14,6 @@ import type { ThemeName } from "./names";
 import {
   accent,
   type ColourRoles,
-  colourRoleNames,
   representativeBackdrops,
   themeValues,
 } from "./tokenValues";
@@ -69,10 +68,6 @@ const translucentFills: readonly (keyof ColourRoles)[] = [
 ];
 
 describe("the identity roles", () => {
-  it("come after every older role, so the older roles keep their generated names", () => {
-    expect(colourRoleNames.slice(-identityRoles.length)).toEqual(identityRoles);
-  });
-
   it.each(themeNames)("stay inside the sRGB gamut in the %s theme", (theme) => {
     for (const set of colourSets) {
       for (const role of identityRoles) {
