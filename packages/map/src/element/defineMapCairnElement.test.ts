@@ -188,20 +188,19 @@ describe("the whole of services", () => {
     });
   });
 
-  it("keeps what the settings hold when the theme attribute is removed", async () => {
+  it("returns the settings to the system theme when the theme attribute is removed, as the bundle's element does", async () => {
     const element = make({ theme: "dark" });
     const services = hostServices();
     element.services = services;
     document.body.append(element);
     await settle();
     await element.map?.ready;
-    services.settings.set({ theme: "light" });
-    const write = vi.spyOn(services.fakes.settings, "set");
+    expect(services.settings.get().theme).toBe("dark");
     element.removeAttribute("theme");
     await settle();
-    expect(services.settings.get().theme).toBe("light");
-    expect(write).not.toHaveBeenCalled();
-    // Nor does a map drawn again write one, with the attribute gone.
+    expect(services.settings.get().theme).toBe("system");
+    // A map drawn again, with the attribute gone, leaves the choice as it is.
+    services.settings.set({ theme: "light" });
     element.setAttribute("label", "Again");
     await settle();
     await element.map?.ready;

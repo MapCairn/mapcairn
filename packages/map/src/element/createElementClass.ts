@@ -79,6 +79,10 @@ const LIVE_ATTRIBUTES = ["basemap", "theme"];
  * What marks a class as this element's, so a second copy of the SDK on a page
  * can tell it from another element's. `0.2.0` knows this mark only, and takes
  * a class that has it for its own: it draws with defaults and no `services`.
+ *
+ * This mark, {@link SERVICES_ELEMENT_MARKER}, {@link DEFINITION_MARKER} and the
+ * bundle's definition id are internal and untyped: published bundles detect
+ * each other by their names and values, so a test freezes them.
  */
 export const ELEMENT_MARKER = "mapcairnMapElement";
 
@@ -473,12 +477,8 @@ export function createElementClass(
     }
 
     #updateTheme(value: string | null) {
-      const theme = (value ?? drawing.themeWhenRemoved) as
-        | ThemeChoice
-        | undefined;
-      if (theme !== undefined) {
-        this.#handle?.update({ theme });
-      }
+      const theme = (value ?? "system") as ThemeChoice;
+      this.#handle?.update({ theme });
     }
 
     /**

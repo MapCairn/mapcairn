@@ -44,7 +44,19 @@ Three more members are tagged `@beta`, on the handle and the element. `refreshLa
 
 ## Typed use in a framework
 
-`<mapcairn-map>` is a standard custom element, so it works wherever HTML and JavaScript run, with or without these types. They only make a framework's template checker accept the tag and check what you give it. The element's own types are `MapCairnMapElement` and `MapCairnMapEventMap`, and `MapCairnMapProps` is the attributes and properties a template can set, all from `@mapcairn/sdk`. A page on the browser route takes `MapCairnMapElement` and `MapCairnMapEventMap` from `@mapcairn/sdk/browser` in the declarations below instead, and writes `MapCairnMapProps<MapCairnMapElement>` wherever one says `MapCairnMapProps`; CI compiles the React declaration that way. Plain TypeScript, DOM and Lit code need nothing more: importing `@mapcairn/sdk/browser` (or its `element` entry) adds `mapcairn-map` to `HTMLElementTagNameMap`, so `document.querySelector("mapcairn-map")` is typed.
+`<mapcairn-map>` is a standard custom element, so it works wherever HTML and JavaScript run, with or without these types. They only make a framework's template checker accept the tag and check what you give it. The element's own types are `MapCairnMapElement` and `MapCairnMapEventMap`, and `MapCairnMapProps` is the attributes and properties a template can set, all from `@mapcairn/sdk`. A page on the browser route takes `MapCairnMapElement` and `MapCairnMapEventMap` from `@mapcairn/sdk/browser` in the declarations below instead, and writes `MapCairnMapProps<MapCairnMapElement>` wherever one says `MapCairnMapProps`; CI compiles the React declaration that way. Plain TypeScript, DOM and Lit code need one declaration, because neither `@mapcairn/sdk` nor `@mapcairn/sdk/browser` adds `mapcairn-map` to `HTMLElementTagNameMap` (two declarations of one tag with different types do not compile together, and a custom tag name needs its own anyway). Declare it for the element type and tag name your page uses, and `document.querySelector("mapcairn-map")` is typed:
+
+```ts
+import type { MapCairnMapElement } from "@mapcairn/sdk/browser";
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mapcairn-map": MapCairnMapElement;
+  }
+}
+```
+
+For a page that registers the element from `@mapcairn/sdk` or `@mapcairn/map`, import `MapCairnMapElement` from there instead.
 
 For a framework with a JSX or template type that can be extended, save the declaration for yours as a `.d.ts` file in your project. CI type-checks each one against React 19, Preact 11, Solid 2, Vue 3, Svelte 5, Astro 7 and Qwik 1, and checks that a misspelt property, a wrong value for `theme`, `zoom`, `services` and `about`, and a misspelt field of an event's `detail` are refused. TypeScript does not check a hyphenated JSX attribute that a declaration lacks, so in React, Preact, Solid and Qwik a misspelt event name or `region-id` is not refused; Vue and Svelte refuse a misspelt event name. It compiles TypeScript files that use the types, not the frameworks' own template compilers or language servers, so a `.vue`, `.svelte` or `.astro` file is checked by your editor's tooling against the same types. A `.d.ts` file that augments a framework's module needs that framework installed, which a project that uses it has.
 
@@ -199,7 +211,7 @@ declare global {
 }
 ```
 
-Astro. A `.astro` template renders to HTML, so only attributes reach the element. Set the properties from a client script, where `document.querySelector("mapcairn-map")` is typed as above.
+Astro. A `.astro` template renders to HTML, so only attributes reach the element. Set the properties from a client script, where `document.querySelector("mapcairn-map")` is typed once the declaration above is in your project.
 
 ```ts no-check whole source="examples/typings/astro/mapcairn-map.d.ts"
 import type { MapCairnMapElement, MapCairnMapProps } from "@mapcairn/sdk";

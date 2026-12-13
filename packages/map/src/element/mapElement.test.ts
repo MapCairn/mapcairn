@@ -26,7 +26,6 @@ const some = (providers: Partial<Services>) => providers as Services;
 const drawing = (mountFn: ElementMount) => ({
   definition: "a test",
   waitsForServices: false,
-  themeWhenRemoved: "system" as const,
   mount: mountFn,
 });
 
