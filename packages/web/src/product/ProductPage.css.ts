@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { focusRing, tokens, zLayer } from "@mapcairn/theme";
+import { focusRingStyle, tokens, zLayer } from "@mapcairn/theme";
 import { globalStyle, style } from "@vanilla-extract/css";
 import { captureSubject } from "./captureSubjects";
 
@@ -117,8 +117,8 @@ export const scroller = style({
   overflowX: "hidden",
   overscrollBehavior: "contain",
   scrollPaddingBlockStart: ANCHOR_OFFSET,
-  backgroundColor: tokens.color.pageBackground,
-  color: tokens.color.text,
+  backgroundColor: tokens.colour.pageBackground,
+  color: tokens.colour.text,
   fontSize: tokens.type.large.size,
   lineHeight: tokens.type.large.lineHeight,
   letterSpacing: tokens.type.large.tracking,
@@ -167,8 +167,8 @@ export const header = style({
   insetBlockStart: 0,
   zIndex: zLayer("chrome"),
   paddingBlockStart: SAFE_TOP,
-  backgroundColor: tokens.color.pageBackground,
-  borderBlockEnd: `1px solid ${tokens.color.hairline}`,
+  backgroundColor: tokens.colour.pageBackground,
+  borderBlockEnd: `1px solid ${tokens.colour.hairline}`,
   fontSize: tokens.type.body.size,
   lineHeight: tokens.type.body.lineHeight,
 });
@@ -198,13 +198,13 @@ export const brand = style({
   gap: tokens.space.xs,
   minHeight: tokens.size.minTarget,
   flexShrink: 0,
-  color: tokens.color.text,
+  color: tokens.colour.text,
   textDecoration: "none",
   textUnderlineOffset: "0.25em",
   borderRadius: tokens.radius.inner,
   transition: PRESS_TRANSITION,
   selectors: {
-    "&:focus-visible": focusRing,
+    "&:focus-visible": focusRingStyle,
     "&:active": { transform: PRESSED },
   },
   "@media": {
@@ -252,8 +252,8 @@ export const navBox = style({
           insetInlineEnd: tokens.space.sm,
           overflowX: "visible",
           padding: tokens.space.xs,
-          backgroundColor: tokens.color.pageBackground,
-          border: `1px solid ${tokens.color.hairline}`,
+          backgroundColor: tokens.colour.pageBackground,
+          border: `1px solid ${tokens.colour.hairline}`,
           borderRadius: tokens.radius.inner,
           boxShadow: tokens.shadow.floating,
           selectors: { "&:not(:popover-open)": { display: "none" } },
@@ -274,14 +274,14 @@ export const menuButton = style({
   border: 0,
   borderRadius: tokens.radius.inner,
   backgroundColor: "transparent",
-  color: tokens.color.accent,
+  color: tokens.colour.accent,
   cursor: "pointer",
   transition: PRESS_TRANSITION,
   selectors: {
-    "&:focus-visible": focusRing,
+    "&:focus-visible": focusRingStyle,
     "&:active": {
       transform: PRESSED,
-      backgroundColor: tokens.color.accentTint,
+      backgroundColor: tokens.colour.accentTint,
     },
   },
   "@supports": {
@@ -289,7 +289,7 @@ export const menuButton = style({
   },
   "@media": {
     [HOVER]: {
-      selectors: { "&:hover": { backgroundColor: tokens.color.accentTint } },
+      selectors: { "&:hover": { backgroundColor: tokens.colour.accentTint } },
     },
   },
 });
@@ -319,23 +319,23 @@ export const navLink = style({
   justifyContent: "center",
   paddingInline: 0,
   borderRadius: tokens.radius.inner,
-  color: tokens.color.accent,
+  color: tokens.colour.accent,
   fontWeight: tokens.type.weight.semibold,
   textDecoration: "none",
   textUnderlineOffset: "0.25em",
   transition: PRESS_TRANSITION,
   selectors: {
-    "&:focus-visible": focusRing,
+    "&:focus-visible": focusRingStyle,
     "&:active": {
       transform: PRESSED,
-      backgroundColor: tokens.color.accentTint,
+      backgroundColor: tokens.colour.accentTint,
     },
   },
   "@media": {
     [HOVER]: {
       selectors: {
         "&:hover": {
-          backgroundColor: tokens.color.accentTint,
+          backgroundColor: tokens.colour.accentTint,
           textDecoration: "underline",
           textDecorationThickness: HOVER_UNDERLINE,
         },
@@ -350,7 +350,7 @@ export const navLink = style({
 export const main = style({
   outline: "none",
   selectors: {
-    "&:focus-visible": focusRing,
+    "&:focus-visible": focusRingStyle,
   },
 });
 
@@ -392,7 +392,7 @@ export const heroMotif = style({
  */
 export const motifLine = style({
   fill: "none",
-  stroke: tokens.color.hairline,
+  stroke: tokens.colour.hairline,
   strokeWidth: 1,
   vectorEffect: "non-scaling-stroke",
   "@media": {
@@ -444,7 +444,7 @@ globalStyle(`${heroText} > *`, {
 /** The tagline above the h1: the brand's line, in the accent, a step above body text. */
 export const tagline = style({
   margin: 0,
-  color: tokens.color.accent,
+  color: tokens.colour.accent,
   fontSize: tokens.type.large.size,
   lineHeight: tokens.type.large.lineHeight,
   fontWeight: tokens.type.weight.semibold,
@@ -463,14 +463,14 @@ export const headline = style({
 /** The sentence under the h1. */
 export const lede = style({
   margin: 0,
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
   textWrap: "pretty",
 });
 
 /** The sentence about the name, quieter than the lede and in the same column. */
 export const cairnLine = style({
   margin: 0,
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
   textWrap: "pretty",
@@ -523,11 +523,11 @@ const actionHoverForced = {
 export const primaryAction = style({
   ...action,
   alignSelf: "stretch",
-  border: `1px solid ${tokens.color.accentFill}`,
-  backgroundColor: tokens.color.accentFill,
-  color: tokens.color.accentContrast,
+  border: `1px solid ${tokens.colour.accentFill}`,
+  backgroundColor: tokens.colour.accentFill,
+  color: tokens.colour.accentContrast,
   selectors: {
-    "&:focus-visible": focusRing,
+    "&:focus-visible": focusRingStyle,
     "&:active": actionPressed,
   },
   "@media": {
@@ -573,12 +573,12 @@ export const requirements = style({
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
   letterSpacing: tokens.type.small.tracking,
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
 });
 
 /** A link in running text or a list: under a pointer its underline doubles, and pressed it takes the accent tint. */
 export const link = style({
-  color: tokens.color.accent,
+  color: tokens.colour.accent,
   // Padding on an inline link grows the box it is hit in, not the line, so
   // even a link in a list is a 24 px target (WCAG 2.5.8).
   paddingBlock: tokens.space.xxs,
@@ -586,8 +586,8 @@ export const link = style({
   textUnderlineOffset: "0.2em",
   borderRadius: tokens.radius.inner,
   selectors: {
-    "&:focus-visible": focusRing,
-    "&:active": { backgroundColor: tokens.color.accentTint },
+    "&:focus-visible": focusRingStyle,
+    "&:active": { backgroundColor: tokens.colour.accentTint },
   },
   "@media": {
     [HOVER]: {
@@ -615,7 +615,7 @@ export const tertiaryLink = style([
     "@media": {
       [HOVER]: {
         selectors: {
-          "&:hover": { backgroundColor: tokens.color.accentTint },
+          "&:hover": { backgroundColor: tokens.colour.accentTint },
         },
       },
     },
@@ -654,13 +654,13 @@ export const badge = style({
   minHeight: `calc(${tokens.size.icon} + ${tokens.space.xxs})`,
   paddingBlock: 0,
   paddingInline: tokens.space.sm,
-  border: `1px solid ${tokens.color.controlBoundary}`,
+  border: `1px solid ${tokens.colour.controlBoundary}`,
   borderRadius: tokens.radius.pill,
-  backgroundColor: tokens.color.pageBackground,
+  backgroundColor: tokens.colour.pageBackground,
   fontFamily: tokens.type.familyMono,
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
-  color: tokens.color.text,
+  color: tokens.colour.text,
 });
 
 /** The licence badge's link to the licence section: the badge's words, underlined, the whole pill its target. */
@@ -671,7 +671,7 @@ export const badgeLink = style([
     alignItems: "center",
     // A 24 px target (WCAG 2.5.8) inside the pill.
     minHeight: tokens.size.icon,
-    color: tokens.color.text,
+    color: tokens.colour.text,
     paddingBlock: 0,
   },
 ]);
@@ -682,7 +682,7 @@ export const trustLine = style({
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
   letterSpacing: tokens.type.small.tracking,
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
 });
 
 /**
@@ -713,7 +713,7 @@ export const demo = style([
 /** A capture's frame: a fine rule round it in the control boundary colour, square on a phone where it runs edge to edge. */
 export const plateFrame = style({
   lineHeight: 0,
-  borderBlock: `1px solid ${tokens.color.controlBoundary}`,
+  borderBlock: `1px solid ${tokens.colour.controlBoundary}`,
   overflow: "hidden",
   marginInline: "auto",
   width: "100%",
@@ -734,7 +734,7 @@ export const plateWide = style({
     [TABLET]: {
       display: "block",
       maxWidth: `calc(${WIDE_CAPTURE} + 2px)`,
-      border: `1px solid ${tokens.color.controlBoundary}`,
+      border: `1px solid ${tokens.colour.controlBoundary}`,
       borderRadius: tokens.radius.control,
     },
   },
@@ -775,7 +775,7 @@ export const plateCaption = style({
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
   letterSpacing: tokens.type.small.tracking,
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
   "@media": {
     [TABLET]: { paddingInline: 0 },
   },
@@ -928,7 +928,7 @@ export const featureName = style([subheading]);
 /** What a benefit lets you do: quieter than its name. */
 export const featureText = style({
   margin: 0,
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
   textWrap: "pretty",
 });
 
@@ -937,9 +937,9 @@ export const codeExample = style({
   display: "flex",
   flexDirection: "column",
   minWidth: 0,
-  border: `1px solid ${tokens.color.hairline}`,
+  border: `1px solid ${tokens.colour.hairline}`,
   borderRadius: tokens.radius.control,
-  backgroundColor: tokens.color.surfaceRaised,
+  backgroundColor: tokens.colour.surfaceRaised,
   overflow: "hidden",
 });
 
@@ -950,7 +950,7 @@ export const codeHeader = style({
   justifyContent: "space-between",
   gap: tokens.space.sm,
   paddingInlineStart: tokens.space.md,
-  borderBlockEnd: `1px solid ${tokens.color.hairline}`,
+  borderBlockEnd: `1px solid ${tokens.colour.hairline}`,
 });
 
 /** The file's name over its code: a small monospaced label. */
@@ -959,7 +959,7 @@ export const codeFile = style({
   overflowWrap: "anywhere",
   fontFamily: tokens.type.familyMono,
   fontSize: tokens.type.small.size,
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
 });
 
 /**
@@ -977,24 +977,24 @@ export const copyButton = style({
   border: 0,
   borderRadius: tokens.radius.inner,
   backgroundColor: "transparent",
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
   cursor: "pointer",
   transition: PRESS_TRANSITION,
   selectors: {
     "&[hidden]": { display: "none" },
-    "&:focus-visible": focusRing,
+    "&:focus-visible": focusRingStyle,
     "&:active": {
       transform: PRESSED,
-      backgroundColor: tokens.color.accentTint,
-      color: tokens.color.text,
+      backgroundColor: tokens.colour.accentTint,
+      color: tokens.colour.text,
     },
   },
   "@media": {
     [HOVER]: {
       selectors: {
         "&:hover": {
-          backgroundColor: tokens.color.accentTint,
-          color: tokens.color.text,
+          backgroundColor: tokens.colour.accentTint,
+          color: tokens.colour.text,
         },
       },
     },
@@ -1029,7 +1029,7 @@ export const copyIconCopied = style([
     selectors: {
       [`${copyButton}[data-state="copied"] > &`]: {
         display: "block",
-        color: tokens.color.accent,
+        color: tokens.colour.accent,
       },
     },
   },
@@ -1042,7 +1042,7 @@ export const copyIconFailed = style([
     selectors: {
       [`${copyButton}[data-state="failed"] > &`]: {
         display: "block",
-        color: tokens.color.danger,
+        color: tokens.colour.danger,
       },
     },
   },
@@ -1060,7 +1060,7 @@ export const codeBlock = style({
   lineHeight: tokens.type.body.lineHeight,
   tabSize: 2,
   selectors: {
-    "&:focus-visible": focusRing,
+    "&:focus-visible": focusRingStyle,
   },
 });
 
@@ -1104,32 +1104,32 @@ export const installChoice = style({
   minHeight: tokens.size.minTarget,
   minWidth: tokens.size.minTarget,
   borderRadius: tokens.radius.inner,
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
   fontFamily: tokens.type.familyMono,
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
-  textDecorationColor: tokens.color.accent,
+  textDecorationColor: tokens.colour.accent,
   textUnderlineOffset: "0.4em",
   cursor: "pointer",
   transition: PRESS_TRANSITION,
   selectors: {
     "&:has(input:checked)": {
-      color: tokens.color.text,
+      color: tokens.colour.text,
       textDecoration: "underline",
       textDecorationThickness: "2px",
     },
-    "&:has(input:focus-visible)": focusRing,
+    "&:has(input:focus-visible)": focusRingStyle,
     "&:active": {
       transform: PRESSED,
-      backgroundColor: tokens.color.accentTint,
+      backgroundColor: tokens.colour.accentTint,
     },
   },
   "@media": {
     [HOVER]: {
       selectors: {
         "&:hover": {
-          color: tokens.color.text,
-          backgroundColor: tokens.color.accentTint,
+          color: tokens.colour.text,
+          backgroundColor: tokens.colour.accentTint,
         },
       },
     },
@@ -1172,9 +1172,9 @@ export const installCommand = style([
     flexBasis: "100%",
     marginBlockStart: tokens.space.xxs,
     paddingInlineEnd: `calc(${CORNER_BUTTON} + ${tokens.space.xs})`,
-    border: `1px solid ${tokens.color.hairline}`,
+    border: `1px solid ${tokens.colour.hairline}`,
     borderRadius: tokens.radius.control,
-    backgroundColor: tokens.color.surfaceRaised,
+    backgroundColor: tokens.colour.surfaceRaised,
     whiteSpace: "pre-wrap",
     // Without `:has()` every command shows, each in its named region, so none is lost.
     "@supports": {
@@ -1205,12 +1205,12 @@ export const installCopy = style({
 
 /** A keyword in the code example: the one accent. */
 export const codeKeyword = style({
-  color: tokens.color.accent,
+  color: tokens.colour.accent,
 });
 
 /** A string, number or comment in the code example: quieter than the code around it. */
 export const codeMuted = style({
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
 });
 
 /** A component or type name in the code example: the heavier weight, not a second colour. */
@@ -1226,7 +1226,7 @@ export const disclosures = style({
 
 /** One question. */
 export const disclosure = style({
-  borderBlockEnd: `1px solid ${tokens.color.hairline}`,
+  borderBlockEnd: `1px solid ${tokens.colour.hairline}`,
 });
 
 /**
@@ -1246,17 +1246,17 @@ export const summary = style({
   borderRadius: tokens.radius.inner,
   listStyle: "none",
   selectors: {
-    "&:focus-visible": focusRing,
+    "&:focus-visible": focusRingStyle,
     "&:active": {
-      color: tokens.color.accent,
-      backgroundColor: tokens.color.accentTint,
+      color: tokens.colour.accent,
+      backgroundColor: tokens.colour.accentTint,
     },
     "&::-webkit-details-marker": { display: "none" },
   },
   "@media": {
     [HOVER]: {
       selectors: {
-        "&:hover": { color: tokens.color.accent },
+        "&:hover": { color: tokens.colour.accent },
       },
     },
   },
@@ -1265,7 +1265,7 @@ export const summary = style({
 /** The chevron that says whether a question is open: down when closed, up when open, turning only as fast as the theme allows. */
 export const marker = style({
   flexShrink: 0,
-  color: tokens.color.text,
+  color: tokens.colour.text,
   transition: `transform ${tokens.motion.duration.base} ${tokens.motion.easing}`,
   selectors: {
     "details[open] > summary > &": { transform: "rotate(180deg)" },
@@ -1291,7 +1291,7 @@ export const detailBody = style({
 /** A paragraph of an answer. */
 export const detail = style({
   margin: 0,
-  color: tokens.color.text,
+  color: tokens.colour.text,
   textWrap: "pretty",
 });
 
@@ -1320,7 +1320,7 @@ export const footer = style([
     fontSize: tokens.type.small.size,
     lineHeight: tokens.type.small.lineHeight,
     letterSpacing: tokens.type.small.tracking,
-    color: tokens.color.textMuted,
+    color: tokens.colour.textMuted,
   },
 ]);
 
@@ -1366,13 +1366,13 @@ export const made = style({
   alignItems: "center",
   gap: tokens.space.xs,
   margin: 0,
-  color: tokens.color.text,
+  color: tokens.colour.text,
   fontSize: tokens.type.body.size,
   lineHeight: tokens.type.body.lineHeight,
 });
 
 /** The heart: drawn in the accent, filled, at the icon size. */
 export const heart = style({
-  color: tokens.color.accent,
+  color: tokens.colour.accent,
   flexShrink: 0,
 });

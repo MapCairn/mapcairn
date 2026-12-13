@@ -18,14 +18,17 @@ beforeEach(() => {
 
 describe("resolveAccent work", () => {
   it("measures one pass of the pairs the accent touches for an accent that holds as given", () => {
-    resolveAccent("#0b5c3a", {}, ["light"]);
+    resolveAccent("#0b5c3a", { themes: ["light"] });
 
     // One full pass over the pairs the accent touches is 30 measurements.
     expect(vi.mocked(measurePair).mock.calls.length).toBeLessThanOrEqual(40);
   });
 
   it("measures only the pairs the accent touches, in one theme, when no lightness passes", () => {
-    const result = resolveAccent("#0b5c3a", noPass, ["light"]);
+    const result = resolveAccent("#0b5c3a", {
+      explicit: noPass,
+      themes: ["light"],
+    });
 
     expect(result.ok).toBe(false);
     // At most 2,000 candidates (a thousand steps each way), each stopping at
@@ -35,7 +38,7 @@ describe("resolveAccent work", () => {
   });
 
   it("does not measure the other theme when asked for one", () => {
-    resolveAccent("#2e8b57", {}, ["dark"]);
+    resolveAccent("#2e8b57", { themes: ["dark"] });
     const dark = vi.mocked(measurePair).mock.calls.length;
     vi.mocked(measurePair).mockClear();
     resolveAccent("#2e8b57");

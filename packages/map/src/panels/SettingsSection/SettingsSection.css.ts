@@ -13,7 +13,7 @@ export const field = style({
 /** The visible label above a segmented control. */
 export const fieldLabel = style({
   margin: 0,
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
   fontWeight: tokens.type.weight.semibold,
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
@@ -44,5 +44,5 @@ export const languageStatusError = style({
   display: "inline-flex",
   alignItems: "center",
   gap: tokens.space.xxs,
-  color: tokens.color.danger,
+  color: tokens.colour.danger,
 });

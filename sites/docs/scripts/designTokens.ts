@@ -3,7 +3,7 @@
 import {
   compositeOver,
   contrastRatio,
-  focusRing,
+  focusRingStyle,
   type Rgba,
   tokens,
   type tokenValues,
@@ -194,9 +194,9 @@ export function verdict(ratio: number, limit: number): "Pass" | "Fail" {
 /** One declaration of a specimen: the CSS property, the token it reads and the reference the CSS carries. */
 export interface SpecimenUse {
   readonly property: string;
-  /** The token as a script writes it, such as `color.accent`. */
+  /** The token as a script writes it, such as `colour.accent`. */
   readonly token: string;
-  /** The custom property reference the stylesheet writes, such as `var(--color-accent__1x)`. */
+  /** The custom property reference the stylesheet writes, such as `var(--colour-accent__1x)`. */
   readonly value: string;
 }
 
@@ -210,7 +210,7 @@ export interface Specimen {
   readonly uses: readonly SpecimenUse[];
 }
 
-/** The reference a token path such as `color.accent` stands for in the stylesheet. */
+/** The reference a token path such as `colour.accent` stands for in the stylesheet. */
 function reference(path: string): string {
   const value = path
     .split(".")
@@ -241,9 +241,9 @@ export const SPECIMENS: readonly Specimen[] = [
     className: "dt-button",
     text: "Share",
     uses: [
-      use("background", "color.surfaceRaised"),
-      use("color", "color.text"),
-      use("border-color", "color.controlBoundary"),
+      use("background", "colour.surfaceRaised"),
+      use("color", "colour.text"),
+      use("border-color", "colour.controlBoundary"),
       use("border-radius", "radius.control"),
       use("min-height", "size.control"),
       use("padding-inline", "space.md"),
@@ -255,9 +255,9 @@ export const SPECIMENS: readonly Specimen[] = [
     className: "dt-button dt-button--primary",
     text: "Directions",
     uses: [
-      use("background", "color.accentFill"),
-      use("color", "color.accentContrast"),
-      use("border-color", "color.accentFill"),
+      use("background", "colour.accentFill"),
+      use("color", "colour.accentContrast"),
+      use("border-color", "colour.accentFill"),
       use("border-radius", "radius.control"),
       use("min-height", "size.control"),
       use("padding-inline", "space.md"),
@@ -269,9 +269,9 @@ export const SPECIMENS: readonly Specimen[] = [
     className: "dt-field",
     text: "Search for a place",
     uses: [
-      use("background", "color.surfaceRaised"),
-      use("color", "color.textMuted"),
-      use("border-color", "color.controlBoundary"),
+      use("background", "colour.surfaceRaised"),
+      use("color", "colour.textMuted"),
+      use("border-color", "colour.controlBoundary"),
       use("border-radius", "radius.control"),
       use("min-height", "size.control"),
       use("padding-inline", "space.md"),
@@ -282,9 +282,9 @@ export const SPECIMENS: readonly Specimen[] = [
     className: "dt-chip",
     text: "Selected",
     uses: [
-      use("background", "color.accentTint"),
-      use("color", "color.text"),
-      use("border-color", "color.accent"),
+      use("background", "colour.accentTint"),
+      use("color", "colour.text"),
+      use("border-color", "colour.accent"),
       use("border-radius", "radius.pill"),
       use("padding-inline", "space.sm"),
       use("padding-block", "space.xxs"),
@@ -295,8 +295,8 @@ export const SPECIMENS: readonly Specimen[] = [
     className: "dt-surface",
     text: "Surface",
     uses: [
-      use("background", "color.surface"),
-      use("color", "color.text"),
+      use("background", "colour.surface"),
+      use("color", "colour.text"),
       use("box-shadow", "shadow.floating"),
       use("border-radius", "radius.sheet"),
       use("padding", "space.md"),
@@ -307,8 +307,8 @@ export const SPECIMENS: readonly Specimen[] = [
     className: "dt-surface dt-surface--raised",
     text: "Raised surface",
     uses: [
-      use("background", "color.surfaceRaised"),
-      use("color", "color.text"),
+      use("background", "colour.surfaceRaised"),
+      use("color", "colour.text"),
       use("box-shadow", "shadow.floating"),
       use("border-radius", "radius.sheet"),
       use("padding", "space.md"),
@@ -317,7 +317,7 @@ export const SPECIMENS: readonly Specimen[] = [
 ];
 
 /**
- * The focus ring is a token group of its own (`focusRing`), a two-tone ring of
+ * The focus ring is a style object of its own (`focusRingStyle`), a two-tone ring of
  * an inner and an outer line, so its specimen takes the group's three declarations.
  */
 export const FOCUS_SPECIMEN: Specimen = {
@@ -327,18 +327,18 @@ export const FOCUS_SPECIMEN: Specimen = {
   uses: [
     {
       property: "outline",
-      token: "focusRing.outline",
-      value: focusRing.outline,
+      token: "focusRingStyle.outline",
+      value: focusRingStyle.outline,
     },
     {
       property: "outline-offset",
-      token: "focusRing.outlineOffset",
-      value: focusRing.outlineOffset,
+      token: "focusRingStyle.outlineOffset",
+      value: focusRingStyle.outlineOffset,
     },
     {
       property: "box-shadow",
-      token: "focusRing.boxShadow",
-      value: focusRing.boxShadow,
+      token: "focusRingStyle.boxShadow",
+      value: focusRingStyle.boxShadow,
     },
   ],
 };

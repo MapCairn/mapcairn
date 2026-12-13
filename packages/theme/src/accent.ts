@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
+
 import {
   type InvalidColour,
   invalidReason,
@@ -23,10 +24,10 @@ import {
   measurePair,
   type ThemeColourRole,
 } from "./contrastPairs";
+import type { ThemeName } from "./names";
 import {
   type ColourRoles,
   representativeBackdrops,
-  type ThemeName,
   themeValues,
 } from "./tokenValues";
 
@@ -548,6 +549,18 @@ function readAccent(
     : { invalid: [{ theme: null, role: "accent", value: accent, reason }] };
 }
 
+/** What {@link resolveAccent} takes besides the accent. Both members are optional. */
+export interface ResolveAccentOptions {
+  /** The roles the host set for each theme. Left out, none. */
+  explicit?: Partial<Record<ThemeName, Partial<ThemeColours>>>;
+  /**
+   * The themes to resolve; a name that is not `light` or `dark` is ignored.
+   * Left out, both; the runtime route passes the one that changed, so a theme
+   * change does not search the other.
+   */
+  themes?: readonly ThemeName[];
+}
+
 /**
  * Resolves one accent colour into the roles it drives, and checks each
  * against WCAG 2.2 AA with the same pairs and backdrops as
@@ -571,17 +584,15 @@ function readAccent(
  * whole theme.
  *
  * @param accent - The brand colour: hex, `rgb()` or `oklch()`, opaque and inside sRGB.
- * @param explicit - The roles the host set for each theme. Left out, none.
- * @param themes - The themes to resolve; a name that is not `light` or
- *   `dark` is ignored. Left out, both; the runtime route
- *   passes the one that changed, so a theme change does not search the other.
+ * @param options - See {@link ResolveAccentOptions}. Left out, no role is
+ *   set by the host and both themes are resolved.
  * @returns The roles to use and how each was reached, or why it was refused.
  */
 export function resolveAccent(
   accent: unknown,
-  explicit: Partial<Record<ThemeName, Partial<ThemeColours>>> = {},
-  themes: readonly ThemeName[] = themeNames,
+  options: ResolveAccentOptions = {},
 ): AccentResolution {
+  const { explicit = {}, themes = themeNames } = options ?? {};
   const searched = resolveSearched(accent, explicit, themes);
   if (!searched.ok) {
     return searched;

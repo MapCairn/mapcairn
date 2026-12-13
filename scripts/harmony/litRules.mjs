@@ -158,7 +158,7 @@ function checkPaintValue(attr, report) {
     report(
       "colour-literal",
       attr.line,
-      `Colour "${named}" in ${attr.prefix}${attr.name}. Use a tokens.color role, currentColor or a custom property.`,
+      `Colour "${named}" in ${attr.prefix}${attr.name}. Use a tokens.colour role, currentColor or a custom property.`,
     );
   }
 }

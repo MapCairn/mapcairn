@@ -103,7 +103,7 @@ describe("custom.css", () => {
 
   it("draws a highlighted line on the accent tint, whose contrast the palette test checks", () => {
     expect(RULES).toMatch(
-      /--docusaurus-highlighted-code-line-bg:\s*var\(--mc-color-accent-tint\)/,
+      /--docusaurus-highlighted-code-line-bg:\s*var\(--mc-colour-accent-tint\)/,
     );
   });
 

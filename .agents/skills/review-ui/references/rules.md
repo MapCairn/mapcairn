@@ -15,7 +15,7 @@ A rule marked "(lint)" is enforced by the harmony scanner (`pnpm run lint:harmon
 - **A7** Screen-reader-only text is `VisuallyHidden`, nothing else.
 - **A8** Headings are in order (h2, h3, h4 as the sheet nests them). A region has a name. The sheet or panel title is the dialog's name.
 - **A9** Every gesture has a keyboard or single-tap equivalent, and nothing needs hover or a mouse (`DESIGN.md`, principles 3 and 4). Escape closes the active surface.
-- **A10** Focus is visible through the `focusRing` token, which is two tones so it shows on any basemap, and uses `:focus-visible`. `outline: none` without `focusRing` is not allowed (lint). Focus moves into a panel, card or dialog when it opens and returns to the control that opened it when it closes, unless `DESIGN.md` says otherwise (the credits popover does not take focus). A sticky or floating element must not cover the focused control.
+- **A10** Focus is visible through the `focusRingStyle` token, which is two tones so it shows on any basemap, and uses `:focus-visible`. `outline: none` without `focusRingStyle` is not allowed (lint). Focus moves into a panel, card or dialog when it opens and returns to the control that opened it when it closes, unless `DESIGN.md` says otherwise (the credits popover does not take focus). A sticky or floating element must not cover the focused control.
 - **A11** A control that is not available is disabled with its reason in words, not hidden, unless `DESIGN.md` says otherwise.
 
 ## Forms
@@ -93,7 +93,7 @@ A rule marked "(lint)" is enforced by the harmony scanner (`pnpm run lint:harmon
 
 ## Anti-patterns to flag
 
-`user-scalable=no` or `maximum-scale=1` (lint); `onPaste` with `preventDefault`; `transition: all`; `outline: none` without `focusRing` (lint); a click handler on a `<div>` or `<span>`; an image without dimensions; an icon button without a name (lint); a hand-written date or number format; `autoFocus` with no reason; an action only a gesture can do; a second live region (lint); a raw colour, spacing, radius, font size or z-index (lint); an inline `style` (lint).
+`user-scalable=no` or `maximum-scale=1` (lint); `onPaste` with `preventDefault`; `transition: all`; `outline: none` without `focusRingStyle` (lint); a click handler on a `<div>` or `<span>`; an image without dimensions; an icon button without a name (lint); a hand-written date or number format; `autoFocus` with no reason; an action only a gesture can do; a second live region (lint); a raw colour, spacing, radius, font size or z-index (lint); an inline `style` (lint).
 
 ## Left out on purpose
 

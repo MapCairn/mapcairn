@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
+
 import { describe, expect, it } from "vitest";
 import { compositeOver, contrastRatio, parseColour } from "./contrast";
+import type { ZLayerName } from "./names";
 import {
   accent,
   dataMarker,
@@ -22,7 +24,6 @@ import {
   themeColor,
   themeValues,
   typeScale,
-  type ZLayerName,
   zIndex,
   zLayerOrder,
 } from "./tokenValues";

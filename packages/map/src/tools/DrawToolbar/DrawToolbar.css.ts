@@ -223,14 +223,14 @@ export const footer = style({
   display: "flex",
   flex: "none",
   padding: tokens.space.xs,
-  boxShadow: `inset 0 1px 0 ${tokens.color.hairline}`,
+  boxShadow: `inset 0 1px 0 ${tokens.colour.hairline}`,
   "@media": {
     [landscape]: {
       flex: "0 1 38%",
       minInlineSize: 0,
       alignItems: "center",
       boxShadow: "none",
-      borderInlineStart: `1px solid ${tokens.color.hairline}`,
+      borderInlineStart: `1px solid ${tokens.colour.hairline}`,
     },
   },
 });
@@ -270,7 +270,7 @@ export const readout = style({
 
 /** The shape's name. */
 export const status = style({
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
   letterSpacing: tokens.type.small.tracking,
@@ -334,14 +334,14 @@ export const group = style({
   padding: 0,
   paddingBlockStart: tokens.space.xs,
   border: 0,
-  borderBlockStart: `1px solid ${tokens.color.hairline}`,
+  borderBlockStart: `1px solid ${tokens.colour.hairline}`,
 });
 
 /** The line above a path's buttons: which point is selected, or why they do nothing yet. */
 export const caption = style({
   margin: 0,
   paddingInline: tokens.space.xs,
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
   letterSpacing: tokens.type.small.tracking,
@@ -354,7 +354,7 @@ export const issue = style({
   gap: tokens.space.xs,
   margin: 0,
   paddingInline: tokens.space.xs,
-  color: tokens.color.danger,
+  color: tokens.colour.danger,
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
   letterSpacing: tokens.type.small.tracking,
@@ -365,7 +365,7 @@ export const hint = style({
   margin: 0,
   paddingInline: tokens.space.xs,
   paddingBlockEnd: tokens.space.xxs,
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
   letterSpacing: tokens.type.small.tracking,

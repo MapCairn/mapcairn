@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { tokenValues, zLayer } from "@mapcairn/theme";
+import { tokenValues, type ZLayerName, zLayer } from "@mapcairn/theme";
 import * as styles from "./Foundations.css";
 import { dataTable, make, page, section } from "./page";
 
@@ -9,7 +9,7 @@ const BLOCK_STEP = "2.25rem";
 const INLINE_STEP = "1rem";
 
 /** A card drawn at its layer's z-index, offset by its place in the stack. */
-function stackCard(name: tokenValues.ZLayerName, place: number): HTMLElement {
+function stackCard(name: ZLayerName, place: number): HTMLElement {
   const card = make("li", styles.stackCard, name);
   card.style.zIndex = zLayer(name);
   card.style.marginBlockStart = `calc(${place} * ${BLOCK_STEP})`;

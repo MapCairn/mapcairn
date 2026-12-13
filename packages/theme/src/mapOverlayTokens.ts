@@ -17,51 +17,51 @@ import { tokens } from "./tokens.css";
  */
 export const mapOverlayTokens = {
   /** The map element's colour before tiles load. */
-  background: tokens.color.mapBackground,
+  background: tokens.colour.mapBackground,
   /** The space around the sphere when the map is drawn as a globe. */
-  globeSpace: tokens.color.mapGlobeSpace,
+  globeSpace: tokens.colour.mapGlobeSpace,
   /** Dropped pin. */
-  pin: tokens.color.mapPin,
+  pin: tokens.colour.mapPin,
   /** Outline that separates a pin or line from the map beneath. */
-  halo: tokens.color.mapHalo,
+  halo: tokens.colour.mapHalo,
   /**
    * A drawn shape's line, point and vertex edge: the magenta draw ink.
    *
    * @beta Added in 0.5.0.
    */
-  drawLine: tokens.color.mapDrawLine,
+  drawLine: tokens.colour.mapDrawLine,
   /**
    * A drawn area's fill.
    *
    * @beta Added in 0.5.0.
    */
-  drawFill: tokens.color.mapDrawFill,
+  drawFill: tokens.colour.mapDrawFill,
   /** The amber measure ink: the crosshair for the next point or stop. */
-  measureLine: tokens.color.mapMeasureLine,
+  measureLine: tokens.colour.mapMeasureLine,
   /** A measured area's fill, in the measure ink. */
-  measureFill: tokens.color.mapMeasureFill,
+  measureFill: tokens.colour.mapMeasureFill,
   /**
    * The ring, outline and check badge of a selected feature, in the SDK's blue.
    *
    * @beta Added in 0.5.0.
    */
-  selection: tokens.color.mapSelection,
+  selection: tokens.colour.mapSelection,
   /**
    * The tint inside a selected area.
    *
    * @beta Added in 0.5.0.
    */
-  selectionFill: tokens.color.mapSelectionFill,
+  selectionFill: tokens.colour.mapSelectionFill,
   /** Location accuracy circle outline. */
-  accuracyStroke: tokens.color.mapAccuracy,
+  accuracyStroke: tokens.colour.mapAccuracy,
   /** Location accuracy circle fill. */
-  accuracyFill: tokens.color.mapAccuracyFill,
+  accuracyFill: tokens.colour.mapAccuracyFill,
   /** The moving arc of the tile-loading indicator. */
-  loadingIndicator: tokens.color.mapPin,
+  loadingIndicator: tokens.colour.mapPin,
   /** The track behind the loading indicator. */
-  loadingTrack: tokens.color.mapHalo,
+  loadingTrack: tokens.colour.mapHalo,
   /** Tile-error banner background. */
-  tileErrorBackground: tokens.color.dangerTint,
+  tileErrorBackground: tokens.colour.dangerTint,
   /** Tile-error banner text and icon. */
-  tileErrorText: tokens.color.danger,
+  tileErrorText: tokens.colour.danger,
 } as const;

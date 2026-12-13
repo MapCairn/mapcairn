@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import { isInSrgbGamut, parseColour } from "./contrast";
 import { opaqueRoles, type ThemeColourRole } from "./contrastPairs";
-import type { ThemeName } from "./tokenValues";
+import type { ThemeName } from "./names";
 
 /**
  * The interface colour roles a host may override. Page and map roles, the

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { focusRing, tokens } from "@mapcairn/theme";
+import { focusRingStyle, tokens } from "@mapcairn/theme";
 import { style } from "@vanilla-extract/css";
 
 /** The disclosure: its summary row, then the picker while it is open. */
@@ -22,10 +22,10 @@ export const summary = style({
   boxSizing: "border-box",
   minHeight: tokens.size.minTarget,
   paddingInline: tokens.space.sm,
-  border: `1px solid ${tokens.color.controlBoundary}`,
+  border: `1px solid ${tokens.colour.controlBoundary}`,
   borderRadius: tokens.radius.inner,
   cursor: "pointer",
-  color: tokens.color.text,
+  color: tokens.colour.text,
   fontFamily: tokens.type.family,
   fontSize: tokens.type.body.size,
   lineHeight: tokens.type.body.lineHeight,
@@ -33,7 +33,7 @@ export const summary = style({
   listStyle: "none",
   selectors: {
     "&::-webkit-details-marker": { display: "none" },
-    "&:focus-visible": focusRing,
+    "&:focus-visible": focusRingStyle,
   },
 });
 
@@ -56,7 +56,7 @@ export const label = style({
 
 /** The basemap now shown. */
 export const value = style({
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
 });
 
 /** The caret, which turns over while the row is open. */

@@ -3,7 +3,7 @@
 import {
   compositeOver,
   contrastRatio,
-  focusRing,
+  focusRingStyle,
   tokens,
   tokenValues,
 } from "@mapcairn/theme";
@@ -253,8 +253,8 @@ describe("buildDesignTokensPage", () => {
 
   it("lists the declarations of each specimen as its text alternative", () => {
     expect(page).toContain("Focus ring");
-    expect(page).toContain("outline: focusRing.outline");
-    expect(page).toContain("background: color.accent");
+    expect(page).toContain("outline: focusRingStyle.outline");
+    expect(page).toContain("background: colour.accent");
   });
 
   it("lists every syntax role with its colour in both themes", () => {
@@ -305,8 +305,8 @@ describe("buildDesignTokensCss", () => {
   });
 
   it("scopes the theme variables to the wrapper, so both themes show whatever the reader chose", () => {
-    expect(css).toMatch(/\.dt-theme\s*\{[^}]*--mc-color-text: var\(--/);
-    expect(css).toContain(`--mc-color-text: ${tokens.color.text};`);
+    expect(css).toMatch(/\.dt-theme\s*\{[^}]*--mc-colour-text: var\(--/);
+    expect(css).toContain(`--mc-colour-text: ${tokens.colour.text};`);
   });
 
   it("colours the swatches from the token references, not from values of its own", () => {
@@ -332,9 +332,9 @@ describe("buildDesignTokensCss", () => {
   it("writes each specimen's declarations from the same data the page lists", () => {
     expect(css).toMatch(
       new RegExp(
-        `\\.dt-button--primary \\{[^}]*background: ${tokens.color.accentFill.replace(/[\\()]/g, "\\$&")};`,
+        `\\.dt-button--primary \\{[^}]*background: ${tokens.colour.accentFill.replace(/[\\()]/g, "\\$&")};`,
       ),
     );
-    expect(css).toContain(`outline: ${focusRing.outline};`);
+    expect(css).toContain(`outline: ${focusRingStyle.outline};`);
   });
 });

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
+
 import { describe, expect, it } from "vitest";
 import {
   compositeOver,
@@ -12,11 +13,11 @@ import {
   toOklch,
 } from "./contrast";
 import { AA_NON_TEXT, contrastPairs, measurePair } from "./contrastPairs";
+import type { ThemeName } from "./names";
 import {
   type ColourRoles,
   colourRoleNames,
   representativeBackdrops,
-  type ThemeName,
   themeValues,
 } from "./tokenValues";
 

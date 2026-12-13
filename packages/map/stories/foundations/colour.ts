@@ -10,7 +10,7 @@ import {
 import * as styles from "./Foundations.css";
 import { dataTable, make, page, sample, section } from "./page";
 
-/** A colour role's name, as `tokenValues` and `tokens.color` spell it. */
+/** A colour role's name, as `tokenValues` and `tokens.colour` spell it. */
 type Role = keyof tokenValues.ColourRoles;
 
 /** The themes in the order the page lists them. */
@@ -74,7 +74,7 @@ function backgroundRole(background: ContrastRow["background"]): Role {
 /** A role's colour as a swatch beside its value. */
 function swatchCell(theme: ThemeName, role: Role): HTMLElement {
   const swatch = sample(styles.swatch);
-  swatch.style.backgroundColor = tokens.color[role];
+  swatch.style.backgroundColor = tokens.colour[role];
   return make(
     "span",
     undefined,
@@ -86,14 +86,14 @@ function swatchCell(theme: ThemeName, role: Role): HTMLElement {
 /** A sample of one colour on another: "Aa" for text, a bar for a mark. */
 function pairCell({ foreground, background, kind }: ContrastRow): HTMLElement {
   const box = sample(styles.pairSample);
-  box.style.backgroundColor = tokens.color[backgroundRole(background)];
-  box.style.color = tokens.color[foreground];
+  box.style.backgroundColor = tokens.colour[backgroundRole(background)];
+  box.style.color = tokens.colour[foreground];
   if (kind === "text") {
     box.append("Aa");
     return box;
   }
   const bar = make("span", styles.pairBar);
-  bar.style.backgroundColor = tokens.color[foreground];
+  bar.style.backgroundColor = tokens.colour[foreground];
   box.append(bar);
   return box;
 }

@@ -32,7 +32,7 @@ const lit = (body: string): string =>
   `import { html, svg } from "lit";\nexport const view = (on: boolean, t: (key: string) => string) =>\n  html\`${body}\`;\n`;
 
 const css = (body: string): string =>
-  `import { style } from "@vanilla-extract/css";\nimport { focusRing, tokens } from "@mapcairn/theme";\nexport const a = style({\n${body}\n});\n`;
+  `import { style } from "@vanilla-extract/css";\nimport { focusRingStyle, tokens } from "@mapcairn/theme";\nexport const a = style({\n${body}\n});\n`;
 
 /**
  * A hit-area style `a` that removes its own outline, and a style `b` for the
@@ -67,8 +67,8 @@ const cases: readonly Case[] = [
     rule: "logical-property",
     name: "a physical border",
     file: CSS,
-    bad: css("  borderLeft: `1px solid ${tokens.color.hairline}`,"),
-    good: css("  borderInlineStart: `1px solid ${tokens.color.hairline}`,"),
+    bad: css("  borderLeft: `1px solid ${tokens.colour.hairline}`,"),
+    good: css("  borderInlineStart: `1px solid ${tokens.colour.hairline}`,"),
   },
   {
     rule: "logical-property",
@@ -132,14 +132,14 @@ const cases: readonly Case[] = [
     name: "hex colour",
     file: CSS,
     bad: css('  color: "#ff0000",'),
-    good: css("  color: tokens.color.text,"),
+    good: css("  color: tokens.colour.text,"),
   },
   {
     rule: "colour-literal",
     name: "rgb colour in a template",
     file: CSS,
     bad: css("  boxShadow: `0 0 0 1px rgb(0 0 0 / 0.2)`,"),
-    good: css("  boxShadow: `0 0 0 1px ${tokens.color.hairline}`,"),
+    good: css("  boxShadow: `0 0 0 1px ${tokens.colour.hairline}`,"),
   },
   {
     rule: "colour-literal",
@@ -216,7 +216,7 @@ const cases: readonly Case[] = [
     name: "3px border",
     file: CSS,
     bad: css('  border: "3px solid red",'),
-    good: css("  border: `2px solid ${tokens.color.hairline}`,"),
+    good: css("  border: `2px solid ${tokens.colour.hairline}`,"),
   },
   {
     rule: "font-size",
@@ -286,7 +286,7 @@ const cases: readonly Case[] = [
     name: "string z-index",
     file: CSS,
     bad: css('  zIndex: "999",'),
-    good: css("  zIndex: tokens.z.sheet,"),
+    good: css("  zIndex: tokens.layer.sheet,"),
   },
   {
     rule: "position",
@@ -308,29 +308,40 @@ const cases: readonly Case[] = [
     file: CSS,
     bad: css('  selectors: { "&:focus": { outline: "none" } },'),
     good: css(
-      '  selectors: { "&:focus": { outline: "none" }, "&:focus-visible": focusRing },',
+      '  selectors: { "&:focus": { outline: "none" }, "&:focus-visible": focusRingStyle },',
     ),
   },
   {
     rule: "outline",
     name: "outline none on a hit area whose visible part carries the ring",
     file: CSS,
-    bad: delegatedRing("{ backgroundColor: tokens.color.accent }"),
-    good: delegatedRing("focusRing"),
+    bad: delegatedRing("{ backgroundColor: tokens.colour.accent }"),
+    good: delegatedRing("focusRingStyle"),
+  },
+  {
+    rule: "outline",
+    name: "outline none with only the focus ring colour role",
+    file: CSS,
+    bad: css(
+      '  outline: "none",\n  selectors: { "&:focus-visible": { outline: `2px solid ${tokens.colour.focusRing}` } },',
+    ),
+    good: css(
+      '  outline: "none",\n  selectors: { "&:focus-visible": focusRingStyle },',
+    ),
   },
   {
     rule: "outline",
     name: "outline 0",
     file: CSS,
     bad: css("  outline: 0,"),
-    good: css("  outline: `2px solid ${tokens.color.accent}`,"),
+    good: css("  outline: `2px solid ${tokens.colour.accent}`,"),
   },
   {
     rule: "outline",
     name: "outline-style none",
     file: CSS,
     bad: css('  outlineStyle: "none",'),
-    good: css("  ...focusRing,\n  outlineStyle: 'none',"),
+    good: css("  ...focusRingStyle,\n  outlineStyle: 'none',"),
   },
   {
     rule: "motion",

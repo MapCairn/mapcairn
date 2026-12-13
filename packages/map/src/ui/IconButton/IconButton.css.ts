@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { focusRing, tokens } from "@mapcairn/theme";
+import { focusRingStyle, tokens } from "@mapcairn/theme";
 import { style } from "@vanilla-extract/css";
 import { primitiveRecipe } from "../primitiveRecipe";
 
@@ -21,11 +21,11 @@ export const iconButton = primitiveRecipe({
     border: "none",
     borderRadius: tokens.radius.inner,
     backgroundColor: "transparent",
-    color: tokens.color.text,
+    color: tokens.colour.text,
     cursor: "pointer",
     transition: `transform ${tokens.motion.duration.fast} ${tokens.motion.easing}, opacity ${tokens.motion.duration.fast} ${tokens.motion.easing}`,
     selectors: {
-      "&:focus-visible": focusRing,
+      "&:focus-visible": focusRingStyle,
       [`&:active${notDisabled}`]: { transform: "scale(0.96)" },
       '&[aria-disabled="true"]': { opacity: 0.5, cursor: "not-allowed" },
       '&[aria-busy="true"]': { cursor: "progress" },
@@ -34,7 +34,7 @@ export const iconButton = primitiveRecipe({
       "(hover: hover)": {
         selectors: {
           [`&:hover${notDisabled}`]: {
-            backgroundColor: tokens.color.hairline,
+            backgroundColor: tokens.colour.hairline,
           },
         },
       },
@@ -53,13 +53,13 @@ export const iconButton = primitiveRecipe({
     },
     pressed: {
       true: {
-        backgroundColor: tokens.color.accentTint,
-        color: tokens.color.accent,
+        backgroundColor: tokens.colour.accentTint,
+        color: tokens.colour.accent,
         "@media": {
           "(hover: hover)": {
             selectors: {
               [`&:hover${notDisabled}`]: {
-                backgroundColor: tokens.color.accentTint,
+                backgroundColor: tokens.colour.accentTint,
               },
             },
           },
@@ -86,6 +86,6 @@ export const pressedBar = style({
   height: tokens.space.xxs,
   marginBlockEnd: tokens.space.xxs,
   borderRadius: tokens.radius.inner,
-  backgroundColor: tokens.color.accent,
+  backgroundColor: tokens.colour.accent,
   forcedColorAdjust: "none",
 });

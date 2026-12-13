@@ -5,11 +5,11 @@
  * theme contract, so a page follows the toolbar's theme, and add no value of
  * their own beyond layout.
  */
-import { focusRing, tokens } from "@mapcairn/theme";
+import { focusRingStyle, tokens } from "@mapcairn/theme";
 import { globalStyle, style } from "@vanilla-extract/css";
 
 /** The border that outlines a sample, in the control-edge colour. */
-const sampleEdge = `1px solid ${tokens.color.controlBoundary}`;
+const sampleEdge = `1px solid ${tokens.colour.controlBoundary}`;
 
 /** A themed band: the page background and text colour of the theme it carries. */
 export const band = style({
@@ -19,8 +19,8 @@ export const band = style({
   padding: tokens.space.md,
   borderRadius: tokens.radius.control,
   border: sampleEdge,
-  backgroundColor: tokens.color.pageBackground,
-  color: tokens.color.text,
+  backgroundColor: tokens.colour.pageBackground,
+  color: tokens.colour.text,
   minWidth: 0,
 });
 
@@ -28,7 +28,7 @@ export const band = style({
 export const scroller = style({
   overflowX: "auto",
   maxWidth: "100%",
-  selectors: { "&:focus-visible": { ...focusRing } },
+  selectors: { "&:focus-visible": { ...focusRingStyle } },
 });
 
 /** A data table of tokens. */
@@ -41,7 +41,7 @@ export const table = style({
 globalStyle(`${table} caption`, {
   textAlign: "start",
   paddingBlockEnd: tokens.space.xs,
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
   fontSize: tokens.type.small.size,
 });
 
@@ -49,7 +49,7 @@ globalStyle(`${table} th, ${table} td`, {
   textAlign: "start",
   verticalAlign: "middle",
   padding: `${tokens.space.xs} ${tokens.space.sm}`,
-  borderBlockEnd: `1px solid ${tokens.color.hairline}`,
+  borderBlockEnd: `1px solid ${tokens.colour.hairline}`,
 });
 
 globalStyle(`${table} thead th`, {
@@ -98,8 +98,8 @@ export const card = style({
   minInlineSize: "8rem",
   minBlockSize: "5rem",
   padding: tokens.space.md,
-  backgroundColor: tokens.color.surfaceRaised,
-  color: tokens.color.text,
+  backgroundColor: tokens.colour.surfaceRaised,
+  color: tokens.colour.text,
 });
 
 /** A grid of samples that wraps. */
@@ -126,13 +126,13 @@ export const gridItem = style({
 
 /** The focus ring on a sample, as every interactive element draws it. */
 export const focusSample = style({
-  ...focusRing,
+  ...focusRingStyle,
   display: "inline-flex",
   alignItems: "center",
   padding: `${tokens.space.xs} ${tokens.space.md}`,
   borderRadius: tokens.radius.control,
-  backgroundColor: tokens.color.surfaceRaised,
-  color: tokens.color.text,
+  backgroundColor: tokens.colour.surfaceRaised,
+  color: tokens.colour.text,
 });
 
 /** A bar as wide as a spacing step. */
@@ -140,11 +140,11 @@ export const spaceBar = style({
   display: "block",
   blockSize: tokens.space.xs,
   borderRadius: tokens.radius.inner,
-  backgroundColor: tokens.color.accent,
+  backgroundColor: tokens.colour.accent,
 });
 
 /** The colour an icon is drawn in: the text colour. */
-export const iconColour = style({ color: tokens.color.text });
+export const iconColour = style({ color: tokens.colour.text });
 
 /** One line of type sample. */
 export const typeSample = style({ margin: 0, overflowWrap: "anywhere" });
@@ -171,7 +171,7 @@ export const stackCard = style({
   inlineSize: "10rem",
   borderRadius: tokens.radius.control,
   border: sampleEdge,
-  backgroundColor: tokens.color.surfaceRaised,
+  backgroundColor: tokens.colour.surfaceRaised,
   boxShadow: tokens.shadow.floating,
   fontSize: tokens.type.small.size,
 });
@@ -182,12 +182,12 @@ export const play = style({
   padding: `0 ${tokens.space.md}`,
   marginInlineEnd: tokens.space.xs,
   font: "inherit",
-  color: tokens.color.text,
-  backgroundColor: tokens.color.surfaceRaised,
+  color: tokens.colour.text,
+  backgroundColor: tokens.colour.surfaceRaised,
   border: sampleEdge,
   borderRadius: tokens.radius.control,
   cursor: "pointer",
-  selectors: { "&:focus-visible": { ...focusRing } },
+  selectors: { "&:focus-visible": { ...focusRingStyle } },
 });
 
 /** The box a motion sample plays in. */
@@ -207,7 +207,7 @@ export const dot = style({
   inlineSize: tokens.space.lg,
   blockSize: tokens.space.lg,
   borderRadius: tokens.radius.round,
-  backgroundColor: tokens.color.accent,
+  backgroundColor: tokens.colour.accent,
   opacity: 0.25,
   transform: "scale(0.5)",
   transitionProperty: "transform, opacity",
