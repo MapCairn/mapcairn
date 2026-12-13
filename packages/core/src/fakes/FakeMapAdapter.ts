@@ -128,8 +128,6 @@ export type DrawnLayer =
       readonly id: string;
       readonly kind: "tiles";
       readonly tiles: string;
-      /** The opacity `setLayerOpacity` gave the layer, 1 when it gave none. */
-      readonly opacity: number;
     }
   | {
       readonly id: string;
@@ -821,7 +819,6 @@ export class FakeMapAdapter implements MapAdapter {
         id,
         kind: "tiles",
         tiles: layer.overlay.tiles,
-        opacity: this.opacityOf(id),
       };
     });
   }

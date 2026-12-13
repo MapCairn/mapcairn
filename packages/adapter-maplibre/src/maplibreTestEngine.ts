@@ -820,7 +820,6 @@ export function describeDataLayers(map: FakeMapLibreMap): DrawnLayer[] {
         id,
         kind: "tiles",
         tiles: (source.tiles as string[])[0] as string,
-        opacity: describeOpacity(map, id),
       });
     } else if (part.startsWith("styled-")) {
       const isArea = ofSource.some(

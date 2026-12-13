@@ -965,7 +965,7 @@ export function runMapAdapterContract(
         adapter.setTileLayer("imagery", TILES);
         await controls.settle();
         expect(controls.drawnLayers()).toEqual([
-          { id: "imagery", kind: "tiles", tiles: TILES.tiles, opacity: 1 },
+          { id: "imagery", kind: "tiles", tiles: TILES.tiles },
         ]);
         adapter.setTileLayer("imagery", {
           ...TILES,
@@ -977,7 +977,6 @@ export function runMapAdapterContract(
             id: "imagery",
             kind: "tiles",
             tiles: "https://tiles.test/2026-11-07/{z}/{y}/{x}.jpg",
-            opacity: 1,
           },
         ]);
       });
@@ -1128,15 +1127,14 @@ export function runMapAdapterContract(
           expect(controls.layerOpacity("layer")).toBe(1);
         });
 
-        it("reports a tile layer's opacity beside its tiles", async () => {
+        it("changes a tile layer's opacity without drawing it again", async () => {
           const { adapter, controls } = await mounted();
           adapter.setTileLayer("layer", TILES);
           await controls.settle();
+          const before = controls.drawnLayers();
           fade(adapter, "layer", 0.5);
           await controls.settle();
-          expect(controls.drawnLayers()).toEqual([
-            { id: "layer", kind: "tiles", tiles: TILES.tiles, opacity: 0.5 },
-          ]);
+          expect(controls.drawnLayers()).toEqual(before);
           expect(controls.layerOpacity("layer")).toBe(0.5);
         });
 
@@ -1198,7 +1196,7 @@ export function runMapAdapterContract(
         await adapter.setBasemap(controls.basemap);
         await controls.settle();
         expect(controls.drawnLayers()).toEqual([
-          { id: "imagery", kind: "tiles", tiles: TILES.tiles, opacity: 1 },
+          { id: "imagery", kind: "tiles", tiles: TILES.tiles },
           { id: "quakes", kind: "features", count: 2 },
         ]);
       });
@@ -1253,7 +1251,7 @@ export function runMapAdapterContract(
           await adapter.setBasemap(controls.basemap);
           await controls.settle();
           expect(controls.drawnLayers()).toEqual([
-            { id: "imagery", kind: "tiles", tiles: TILES.tiles, opacity: 1 },
+            { id: "imagery", kind: "tiles", tiles: TILES.tiles },
           ]);
         });
 
@@ -1266,7 +1264,7 @@ export function runMapAdapterContract(
           await adapter.mount(controls.host, mountOptions(controls, 5));
           await controls.settle();
           expect(controls.drawnLayers()).toEqual([
-            { id: "imagery", kind: "tiles", tiles: TILES.tiles, opacity: 1 },
+            { id: "imagery", kind: "tiles", tiles: TILES.tiles },
           ]);
         });
       });
