@@ -85,7 +85,7 @@ In high-contrast and forced-colours modes the SDK keeps its own values and skips
 
 Under a strict Content Security Policy, link the stylesheet, because an inline `<style>` is blocked; a plain file passes `style-src 'self'`. A font file must be on your own origin or on one your `font-src` allows, and a font from another origin is blocked ([Content Security Policy](../guides/content-security-policy.md)).
 
-The SDK's primitives sit in a cascade layer named `mapcairn`, so an unlayered reset of yours beats them. Put your reset in a layer of your own and order it before `mapcairn` by name, for example `@layer reset, base, mapcairn;`, ahead of the import of the SDK's stylesheet ([Extending MapCairn](../guides/extending.md) says why). The layer also holds the rule that makes the map's element a block, which any rule of yours for `display` beats.
+The SDK's primitives sit in a cascade layer named `mapcairn`, so an unlayered reset of yours beats them. Put your reset in a layer of your own and order it before `mapcairn` by name, for example `@layer reset, base, mapcairn;`, ahead of the import of the SDK's stylesheet ([Extending MapCairn](../guides/extending.md) says why). The layer also holds the rule that makes the map's element a block, which a rule of yours for `display` beats when it is in no layer or in a layer ordered after `mapcairn`; a `display` rule in `reset` or `base` loses to it.
 
 ## Light and dark
 

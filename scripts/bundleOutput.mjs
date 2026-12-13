@@ -21,10 +21,14 @@ export function moduleIdsOf(bundle) {
 }
 
 /**
- * What the bundle's stylesheet starts with: for every element of a mounted map
- * (below the container the mount marks with `data-mapcairn`), four parts. The
- * container's own `display: block`, for any tag name, is the layer's rule in
- * `@mapcairn/map`, which {@link withoutLayers} keeps.
+ * What the bundle's stylesheet starts with. First, the default `mapcairn-map`
+ * is a block, which an element the browser does not know is not, from the
+ * first paint: the mount writes `data-mapcairn` only once it runs, so the
+ * layer's rule for the marker (in `@mapcairn/map`, which {@link withoutLayers}
+ * keeps) cannot act before then. The rule has no specificity and gives way to
+ * the page's own, and `hidden` still hides the element. Then, for every
+ * element of a mounted map (below the container the mount marks with
+ * `data-mapcairn`), four parts.
  *
  * 1. The browser's own defaults in place of any rule the page wrote for that
  *    element, such as `* { margin: 0 }`, `button { height: 2rem }` or a global
@@ -55,6 +59,7 @@ export function moduleIdsOf(bundle) {
  */
 export function pageReset({ tokens, focusRing }) {
   return [
+    ":where(mapcairn-map:not([hidden])){display:block}",
     "[data-mapcairn] *:where(:not(svg,svg *)){all:revert}",
     "[data-mapcairn],[data-mapcairn] *,[data-mapcairn] *::before,[data-mapcairn] *::after{box-sizing:border-box}",
     `[data-mapcairn] :where(:focus-visible){outline:${focusRing.outline};outline-offset:${focusRing.outlineOffset}}`,

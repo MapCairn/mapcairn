@@ -219,7 +219,7 @@ describe("the files of @mapcairn/sdk/browser", () => {
     expect(count(sheet)).toBe(count(engine) + count(adapter));
     const reset = sheet.slice(0, sheet.indexOf("\n"));
     expect(reset).toMatch(
-      /^\[data-mapcairn\] \*:where\(:not\(svg,svg \*\)\)\{all:revert\}/,
+      /^:where\(mapcairn-map:not\(\[hidden\]\)\)\{display:block\}\[data-mapcairn\] \*:where\(:not\(svg,svg \*\)\)\{all:revert\}/,
     );
     expect(sheet.startsWith(`${reset}\n${engine}`)).toBe(true);
     expect(sheet.indexOf("[data-map-host]")).toBeGreaterThan(engine.length);
@@ -236,12 +236,15 @@ describe("the files of @mapcairn/sdk/browser", () => {
     expect(sheet).toContain("min-height:var(");
   });
 
-  it("make a map's element a block, once, through the zero-specificity rule that takes the layer's place and gives way to the page", () => {
+  it("make a map's element a block through two zero-specificity rules: the marker's, once, and the default name's, which acts before the first paint", () => {
     const sheet = read("browser.css");
-    const rule =
+    const marker =
       /:where\(\[data-mapcairn\]:not\(\[hidden\]\)\)\s*\{\s*display:\s*block/g;
-    expect(sheet.match(rule)).toHaveLength(1);
-    expect(sheet).not.toMatch(/mapcairn-map\s*\{/);
+    expect(sheet.match(marker)).toHaveLength(1);
+    const byName =
+      /:where\(mapcairn-map:not\(\[hidden\]\)\)\s*\{\s*display:\s*block/g;
+    expect(sheet.match(byName)).toHaveLength(1);
+    expect(sheet).not.toMatch(/(^|[^(])mapcairn-map\s*\{/);
   });
 
   it(
