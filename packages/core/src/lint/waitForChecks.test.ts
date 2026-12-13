@@ -60,12 +60,14 @@ interface Poll {
   head?: string;
   headAfter?: string;
   checks: Check[];
+  /** The required checks; the same list as `checks` when left out. */
+  required?: Check[];
   status?: number;
 }
 
 /**
- * Answers each poll from a script. A poll is three gh calls in order: the head
- * before, the checks, the head after. The last poll repeats.
+ * Answers each poll from a script. A poll is four gh calls in order: the head
+ * before, every check, the required checks, the head after. The last poll repeats.
  */
 function runner(polls: Poll[]) {
   const calls: string[][] = [];
@@ -73,11 +75,14 @@ function runner(polls: Poll[]) {
     const index = calls.length;
     calls.push(args);
     const poll = polls[
-      Math.min(Math.floor(index / 3), polls.length - 1)
+      Math.min(Math.floor(index / 4), polls.length - 1)
     ] as Poll;
-    const step = index % 3;
+    const step = index % 4;
     if (step === 1) {
       return answer(poll.checks, poll.status ?? 0);
+    }
+    if (step === 2) {
+      return answer(poll.required ?? poll.checks, poll.status ?? 0);
     }
     const head = step === 0 ? poll.head : (poll.headAfter ?? poll.head);
     return { status: 0, stdout: JSON.stringify({ headRefOid: head ?? HEAD }) };
@@ -177,6 +182,17 @@ describe("readChecks", () => {
       "name,bucket",
     ]);
     expect(calls.flat()).not.toContain("--required");
+    readChecks(12, direct, true);
+    expect(calls.at(-1)).toEqual([
+      "pr",
+      "checks",
+      "12",
+      "--repo",
+      "MapCairn/mapcairn",
+      "--required",
+      "--json",
+      "name,bucket",
+    ]);
   });
 
   it("reads the list when gh exits 8 for a pending check or 1 for a failure", () => {
@@ -186,6 +202,15 @@ describe("readChecks", () => {
     expect(readChecks(1, () => answer(checks("fail"), 1))).toEqual(
       checks("fail"),
     );
+  });
+
+  it("reads gh's 'no required checks reported' answer as an empty list", () => {
+    const none = {
+      status: 1,
+      stdout: "",
+      stderr: "no required checks reported on the 'x' branch",
+    };
+    expect(readChecks(1, () => none, true)).toEqual([]);
   });
 
   it("reads gh's 'no checks reported' answer as an empty list", () => {
@@ -267,7 +292,11 @@ describe("wait", () => {
     const clock = start();
     const { run, calls } = runner([{ checks: checks("pass", "pass") }]);
     expect(await wait(12, 600, { run, log, ...clock })).toBe(0);
-    expect(calls.filter((call) => call[1] === "checks")).toHaveLength(2);
+    expect(
+      calls.filter(
+        (call) => call[1] === "checks" && !call.includes("--required"),
+      ),
+    ).toHaveLength(2);
     expect(clock.now()).toBe(seconds(1));
     expect(lines.at(-1)).toBe("pass");
   });
@@ -364,7 +393,11 @@ describe("wait", () => {
       },
     ]);
     expect(await wait(12, 600, { run, log, ...clock })).toBe(1);
-    expect(calls.filter((call) => call[1] === "checks")).toHaveLength(1);
+    expect(
+      calls.filter(
+        (call) => call[1] === "checks" && !call.includes("--required"),
+      ),
+    ).toHaveLength(1);
   });
 
   it("passes when every check is skipping", async () => {
@@ -396,11 +429,70 @@ describe("wait", () => {
     expect(clock.now()).toBe(seconds(3));
   });
 
+  it("does not pass while a required check has not registered", async () => {
+    const clock = start();
+    const { run } = runner([
+      { checks: named(["lint"]), required: named(["lint", "e2e"]) },
+    ]);
+    expect(await wait(12, 3 * INTERVAL_SECONDS, { run, log, ...clock })).toBe(
+      3,
+    );
+    expect(lines).not.toContain("pass");
+  });
+
+  it("passes once the missing required check has registered and passed", async () => {
+    const clock = start();
+    const required = named(["lint", "e2e"]);
+    const { run } = runner([
+      { checks: named(["lint"]), required },
+      { checks: required, required },
+      { checks: required, required },
+    ]);
+    expect(await wait(12, 600, { run, log, ...clock })).toBe(0);
+    expect(clock.now()).toBe(seconds(2));
+  });
+
+  it("never passes when there is no required check, as for a fork whose workflows await approval", async () => {
+    const clock = start();
+    const { run } = runner([
+      { checks: named(["CodeQL", "labeler"]), required: [] },
+    ]);
+    expect(await wait(12, 3 * INTERVAL_SECONDS, { run, log, ...clock })).toBe(
+      3,
+    );
+    expect(lines).not.toContain("pass");
+  });
+
+  it("does not pass while a required check is pending in the full list", async () => {
+    const clock = start();
+    const { run } = runner([
+      {
+        checks: [...named(["lint"]), { name: "e2e", bucket: "pending" }],
+        required: named(["lint", "e2e"]),
+      },
+    ]);
+    expect(await wait(12, 3 * INTERVAL_SECONDS, { run, log, ...clock })).toBe(
+      3,
+    );
+  });
+
+  it("counts a skipping required check as passing", async () => {
+    const clock = start();
+    const { run } = runner([
+      { checks: named(["lint"], "skipping"), required: named(["lint"]) },
+    ]);
+    expect(await wait(12, 600, { run, log, ...clock })).toBe(0);
+  });
+
   it("polls once when the timeout is shorter than the interval", async () => {
     const clock = start();
     const { run, calls } = runner([{ checks: checks("pending") }]);
     expect(await wait(12, 5, { run, log, ...clock })).toBe(3);
-    expect(calls.filter((call) => call[1] === "checks")).toHaveLength(1);
+    expect(
+      calls.filter(
+        (call) => call[1] === "checks" && !call.includes("--required"),
+      ),
+    ).toHaveLength(1);
   });
 
   it("never sleeps for real", async () => {

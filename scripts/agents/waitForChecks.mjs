@@ -7,17 +7,20 @@
  *   node scripts/agents/waitForChecks.mjs <pull request number> [--timeout <seconds>]
  *
  * Once a minute it reads the pull request's head sha (`gh pr view <n> --json
- * headRefOid`), all its checks (`gh pr checks <n> --json name,bucket`, required
- * or not) and the head again. It prints one line for each poll and ends with a
- * line that is `pass`, `fail` or `pending` (the timeout ran out). Only those
+ * headRefOid`), all its checks (`gh pr checks <n> --json name,bucket`), the
+ * required ones (the same with `--required`) and the head again. It prints one
+ * line for each poll and ends with a line that is `pass`, `fail` or `pending`
+ * (the timeout ran out). Only those
  * read-only calls are made, with fixed arguments, and no output of gh is
  * printed, so a token cannot reach the log.
  *
  * `pass` needs two polls in a row where at least one check exists, every check
  * is `pass` or `skipping`, the head did not change and the set of check names
- * is the same, so a check that registers late (the `e2e` shards) or one that
- * flaps cannot slip through. A failed or cancelled check on the current head
- * ends the wait at once; one seen while the head was changing is ignored,
+ * is the same, and the required checks (`gh pr checks <n> --required`) are a
+ * non-empty list in which every name is in the full list as passing, so a
+ * check that registers late (the `e2e` shards) or one that flaps cannot slip
+ * through. A pull request with no required check never passes. A failed or
+ * cancelled check on the current head ends the wait at once; one seen while the head was changing is ignored,
  * because it belongs to the older head, and the wait starts again.
  *
  * Run it in the background and read its output when it finishes.
@@ -142,9 +145,10 @@ function runGh(args) {
  *
  * @param {number} number
  * @param {(args: string[]) => Answer} [run]
+ * @param {boolean} [required] Read only the required checks.
  * @returns {Check[]}
  */
-export function readChecks(number, run = runGh) {
+export function readChecks(number, run = runGh, required = false) {
   const {
     status,
     stdout,
@@ -155,13 +159,14 @@ export function readChecks(number, run = runGh) {
     String(number),
     "--repo",
     REPO,
+    ...(required ? ["--required"] : []),
     "--json",
     "name,bucket",
   ]);
   if (status === null) {
     throw new Error("gh pr checks did not run");
   }
-  if (stdout.trim() === "" && /no checks reported/.test(stderr)) {
+  if (stdout.trim() === "" && /no (required )?checks reported/.test(stderr)) {
     return [];
   }
   if (stdout.trim() === "") {
@@ -177,6 +182,29 @@ export function readChecks(number, run = runGh) {
     throw new Error("gh pr checks gave output that is not a list");
   }
   return list;
+}
+
+/**
+ * Whether there is at least one required check and each one is in the list of
+ * all checks as passing or skipping. A required check that has not registered
+ * (a fork's workflows awaiting approval, or a gap between polls) is missing
+ * from the list, so it blocks the pass.
+ *
+ * @param {Check[]} required
+ * @param {Check[]} checks
+ * @returns {boolean}
+ */
+export function requiredPassed(required, checks) {
+  return (
+    required.length > 0 &&
+    required.every((wanted) =>
+      checks.some(
+        (check) =>
+          check.name === wanted.name &&
+          (check.bucket === "pass" || check.bucket === "skipping"),
+      ),
+    )
+  );
 }
 
 /**
@@ -236,12 +264,17 @@ export async function wait(number, timeoutSeconds, dependencies = {}) {
   for (;;) {
     const before = readHead(number, run);
     const checks = readChecks(number, run);
+    const required = readChecks(number, run, true);
     const after = readHead(number, run);
     const { result, passed, pending, failed } = summarise(checks);
-    const names = checks
-      .map((check) => check.name)
-      .sort()
-      .join("\n");
+    const names = [checks, required]
+      .map((list) =>
+        list
+          .map((check) => check.name)
+          .sort()
+          .join("\n"),
+      )
+      .join("\n--\n");
     const moved = before !== after || (previous && previous.head !== after);
     log(
       `#${number}: ${passed} passed, ${pending} pending, ${failed} failed (head ${after.slice(0, 7)}${moved ? ", head changed" : ""})`,
@@ -250,7 +283,8 @@ export async function wait(number, timeoutSeconds, dependencies = {}) {
       log("fail");
       return EXIT_FAIL;
     }
-    const settled = !moved && result === "pass";
+    const settled =
+      !moved && result === "pass" && requiredPassed(required, checks);
     if (settled && previous?.settled && previous.names === names) {
       log("pass");
       return EXIT_PASS;
