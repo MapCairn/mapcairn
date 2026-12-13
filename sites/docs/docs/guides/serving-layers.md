@@ -313,7 +313,7 @@ A query layer draws at most 5000 features, and `validateLayerDefinition` refuses
 
 ### Showing a recent edit
 
-A person sees a changed row when the layer asks again. The page keeps a response for at least the `max-age` you send, so a short `max-age` shows an edit sooner and costs more requests. After a write the host's page can call `refreshLayer(id)`, which asks the source again and revalidates the browser's own copy ([Showing a change to one layer](#showing-a-change-to-one-layer)). It is tagged `@beta` and is in releases after `0.4.0`.
+A person sees a changed row when the layer asks again. The page keeps a response for at least the `max-age` you send, so a short `max-age` shows an edit sooner and costs more requests. After a write the host's page can call `refreshLayer(id)`, which asks the source again and revalidates the browser's own copy ([Showing a change to one layer](#showing-a-change-to-one-layer)). It is tagged `@beta`.
 
 ### CORS and caching for the endpoint
 
@@ -356,7 +356,7 @@ An enabled layer that a refresh no longer lists is turned off, its request is ab
 
 ### Showing a change to one layer
 
-In releases after `0.4.0`, a page that changed what a layer shows, such as one that draws a layer on its server and has just saved an edit, calls `refreshLayer(id)` on the handle or the element instead of changing the layer's URL. It is tagged `@beta`.
+A page that changed what a layer shows, such as one that draws a layer on its server and has just saved an edit, calls `refreshLayer(id)` on the handle or the element instead of changing the layer's URL. It is tagged `@beta`.
 
 - A feed or query layer that is on asks its source again, with `fresh` set on the request, and keeps what it shows until the answer comes. `FetchLayerSource` skips its shared cache for that request and asks the browser to revalidate its own copy (`cache: "no-cache"`). A source of your own should read `fresh` the same way if it keeps a copy: answer from the provider, not from what it holds. A source that keeps none needs nothing.
 - A tile layer, a vector tile layer or a heatmap of vector tiles that is on has its tiles requested again, with the browser asked to revalidate each one. The tile URL does not change, so your server needs no version in it.
@@ -366,7 +366,7 @@ In releases after `0.4.0`, a page that changed what a layer shows, such as one t
 
 The Layers section says "Loading layers" while the first list loads. A failed load shows "Layers could not be loaded." with a Try again button. A list with no layers shows "No layers are available.", except for a host whose catalogue was ready and empty from the start, which has no Layers section. Layers the catalogue left out show as "1 layer could not be shown" or "3 layers could not be shown". A refresh that fails keeps the last list and shows "Layers could not be updated. Showing the last list." with Try again. Each change is announced once, as one message, in this order: the layers turned off, the layers in the address that are not available, the skipped count, then "Layers updated: 1 added, 1 removed." (a part that is zero is left out, and the first list is not an update). "Loading layers" is announced only while a layer named in the address is waiting. A failed load or a failed refresh is its own assertive message. The reference site shows none of this, because its static catalogue is ready on the first render.
 
-In `0.3.0`, `<mapcairn-map>` draws no line above the layers (`0.2.0`'s React interface drew one, and [the migration guide](migrate-to-the-element.md) covers the move), so nothing in the map says the data is open or public. A host behind a login says what its layers are in its own page.
+`<mapcairn-map>` draws no line above the layers, so nothing in the map says the data is open or public. A host behind a login says what its layers are in its own page.
 
 ## What the tests cover
 
