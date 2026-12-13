@@ -76,6 +76,14 @@ const GIT_WHY = new Map([
 
 const BRANCH_WHY = "git branch creates, moves or deletes a branch";
 const TAG_WHY = "git tag creates or deletes a tag";
+
+/**
+ * `git tag` options that create, replace, sign or delete a tag, or read a
+ * message from a file, in a short cluster (`-ld`) or long. They are refused
+ * even beside `-l`, because git then still acts on them.
+ */
+const TAG_WRITES =
+  /^(-[A-Za-z]*[dafmsueF]|--(delete|edit|annotate|force|message|file|sign|local-user))/;
 const REMOTE_WHY = "git remote changes the remotes";
 const CONFIG_WHY = "git config changes the configuration";
 
@@ -263,7 +271,10 @@ const GIT_CHECKS = new Map([
   [
     "tag",
     (rest) =>
-      rest.some((arg) => /^(-l|--list)$/.test(arg)) ? undefined : TAG_WHY,
+      rest.some((arg) => /^(-l|--list)$/.test(arg)) &&
+      !rest.some((arg) => TAG_WRITES.test(arg))
+        ? undefined
+        : TAG_WHY,
   ],
   [
     "remote",
