@@ -383,7 +383,7 @@ export interface LocateOptions {
 
 // @public
 export class LocationError extends Error {
-    constructor(kind: LocationErrorKind, message?: string);
+    constructor(kind: LocationErrorKind, message?: string, options?: PortErrorOptions);
     readonly kind: LocationErrorKind;
 }
 
@@ -400,8 +400,6 @@ export interface LocationFix {
 // @public
 export interface LocationProvider {
     locate(options?: LocateOptions): Promise<LocationFix>;
-    // @deprecated
-    readonly supportsWatch: boolean;
     watch?(handlers: LocationWatchHandlers, options: {
         readonly signal: AbortSignal;
     }): void;
@@ -541,10 +539,8 @@ export interface MapCairnProviders {
 
 // @public
 export class MapEngineError extends Error {
-    constructor(reason: MapEngineErrorReason, message?: string);
+    constructor(kind: MapEngineErrorReason, message?: string, options?: PortErrorOptions);
     readonly kind: MapEngineErrorKind;
-    // @deprecated
-    readonly reason: MapEngineErrorReason;
 }
 
 // @public
@@ -694,8 +690,13 @@ export interface PointStyle {
 
 // @public
 export class PortAbortError extends Error {
-    constructor();
+    constructor(options?: PortErrorOptions);
     readonly kind = "aborted";
+}
+
+// @public
+export interface PortErrorOptions {
+    readonly cause?: unknown;
 }
 
 // @public
@@ -818,7 +819,7 @@ export type RoutingErrorKind = RequestFailureKind | "no-route" | "unsupported" |
 // @public
 export interface RoutingProvider {
     readonly credits?: readonly RoutingCredit[];
-    reachableArea(request: ReachableAreaRequest): Promise<ReachableAreaResult>;
+    reachableArea?(request: ReachableAreaRequest): Promise<ReachableAreaResult>;
     route(request: RouteRequest): Promise<RouteResult>;
 }
 
@@ -873,8 +874,7 @@ export class ServiceError<K extends string = string> extends Error {
 }
 
 // @public
-export interface ServiceErrorOptions {
-    readonly cause?: unknown;
+export interface ServiceErrorOptions extends PortErrorOptions {
     readonly status?: number;
 }
 

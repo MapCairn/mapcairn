@@ -7,7 +7,7 @@ import type { FileSaveResult, FileSaver, SavedFile } from "../ports/files";
 export type FileSaverContractFailure = Extract<
   FileSaveResult,
   { ok: false }
->["reason"];
+>["kind"];
 
 /**
  * How the file saver contract scripts a port. A real adapter implements these
@@ -69,11 +69,11 @@ export function runFileSaverContract(
       expect(controls.saved().at(-1)?.content).toBe(content);
     });
 
-    for (const reason of FAILURES) {
-      it(`resolves a ${reason} failure with its reason instead of rejecting`, async () => {
+    for (const kind of FAILURES) {
+      it(`resolves a ${kind} failure with its kind instead of rejecting`, async () => {
         const { files, controls } = create();
-        controls.willFail(reason);
-        expect(await files.save(FILE)).toEqual({ ok: false, reason });
+        controls.willFail(kind);
+        expect(await files.save(FILE)).toEqual({ ok: false, kind });
         expect(controls.saved()).toEqual([]);
       });
     }

@@ -28,7 +28,7 @@ export class BrowserFileSaver implements FileSaver {
       typeof URL.createObjectURL !== "function" ||
       typeof URL.revokeObjectURL !== "function"
     ) {
-      return Promise.resolve({ ok: false, reason: "unsupported" });
+      return Promise.resolve({ ok: false, kind: "unsupported" });
     }
     const href = URL.createObjectURL(
       new Blob([file.content], { type: file.mimeType }),
@@ -37,7 +37,7 @@ export class BrowserFileSaver implements FileSaver {
       this.#click(href, file.filename);
     } catch {
       URL.revokeObjectURL(href);
-      return Promise.resolve({ ok: false, reason: "failed" });
+      return Promise.resolve({ ok: false, kind: "failed" });
     }
     this.#held.set(
       href,

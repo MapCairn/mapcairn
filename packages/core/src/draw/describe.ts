@@ -427,7 +427,7 @@ function describeSkips(
  */
 export function describeShapeImport(result: ShapeImport): Message {
   if (!result.ok) {
-    const refusal = describeRefusal(result.refusal);
+    const refusal = describeRefusal(result.kind);
     return result.detail === undefined
       ? refusal
       : message("draw.import.refusalWithDetail", {

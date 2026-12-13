@@ -24,7 +24,6 @@ window.sampleServices = {
     reverse: async () => null,
   },
   location: {
-    supportsWatch: false,
     locate: async () => ({
       position: { lat: -33.92, lng: 18.42 },
       accuracyMetres: 20,

@@ -302,7 +302,7 @@ describe("createMapEngineSession", () => {
       adapter: null,
       loading: false,
     });
-    expect(session.getSnapshot().error?.reason).toBe("webgl-unavailable");
+    expect(session.getSnapshot().error?.kind).toBe("webgl-unavailable");
     expect(calls.engineErrors).toHaveLength(1);
   });
 

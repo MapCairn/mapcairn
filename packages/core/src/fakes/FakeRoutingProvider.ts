@@ -47,10 +47,19 @@ function isOnGlobe(position: LatLng): boolean {
   );
 }
 
+/** Options for {@link FakeRoutingProvider}. */
+export interface FakeRoutingProviderOptions {
+  /** Whether the fake has a `reachableArea`. Defaults to true. */
+  readonly reachableArea?: boolean;
+}
+
 /**
  * A scripted {@link RoutingProvider} with no network and no timers.
  *
  * How to script it:
+ * - With `{ reachableArea: false }` the fake has no `reachableArea`, as a
+ *   provider that finds routes only has none; the rest of this list is then
+ *   about `route`.
  * - With no script, `route` joins the stops with a straight line for each leg,
  *   measured in metres, and works out the time from a speed for the mode (50,
  *   15 and 5 kilometres an hour). `reachableArea` draws a ring around the
@@ -78,6 +87,8 @@ export class FakeRoutingProvider implements RoutingProvider {
   readonly routeCalls: RouteRequest[] = [];
   /** Every `reachableArea` request, in order, including ones that were refused. */
   readonly reachableAreaCalls: ReachableAreaRequest[] = [];
+  /** Finds the area, as scripted. It is `undefined` when the `reachableArea` option is false. */
+  readonly reachableArea?: RoutingProvider["reachableArea"];
 
   #route: RouteResult | null = null;
   #area: ReachableAreaResult | null = null;
@@ -85,6 +96,12 @@ export class FakeRoutingProvider implements RoutingProvider {
   #failure: FakeRoutingFailure | null = null;
   readonly #routeHolds: Deferred<RouteResult>[] = [];
   readonly #areaHolds: Deferred<ReachableAreaResult>[] = [];
+
+  constructor(options: FakeRoutingProviderOptions = {}) {
+    if (options.reachableArea ?? true) {
+      this.reachableArea = (request) => this.#findArea(request);
+    }
+  }
 
   /** Answers every later `route` with `result`. `null` restores the default. */
   setRoute(result: RouteResult | null): void {
@@ -149,7 +166,7 @@ export class FakeRoutingProvider implements RoutingProvider {
   }
 
   /** Checks the request, then answers with the scripted result, a ring around the origin, a held or failed request, or an `aborted` error. */
-  reachableArea(request: ReachableAreaRequest): Promise<ReachableAreaResult> {
+  #findArea(request: ReachableAreaRequest): Promise<ReachableAreaResult> {
     this.reachableAreaCalls.push(request);
     return abortable(
       async () => {

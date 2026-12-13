@@ -55,7 +55,7 @@ function collection(...features: unknown[]): string {
 
 function shapesOf(result: ShapeImport): readonly DrawShapeInput[] {
   if (!result.ok) {
-    throw new Error(`Refused: ${result.refusal}`);
+    throw new Error(`Refused: ${result.kind}`);
   }
   return result.shapes;
 }
@@ -400,10 +400,10 @@ describe("parseShapeFile with GeoJSON", () => {
     expect(({} as Record<string, unknown>).type).toBeUndefined();
     expect(
       parseShapeFile('{"type":"constructor","coordinates":[1,1]}'),
-    ).toEqual({ ok: false, refusal: "not-recognised" });
+    ).toEqual({ ok: false, kind: "not-recognised" });
     expect(parseShapeFile('{"type":"FeatureCollection"}')).toEqual({
       ok: false,
-      refusal: "not-recognised",
+      kind: "not-recognised",
     });
   });
 
@@ -419,7 +419,7 @@ describe("parseShapeFile with GeoJSON", () => {
     ]) {
       expect(parseShapeFile(text)).toEqual({
         ok: false,
-        refusal: "not-recognised",
+        kind: "not-recognised",
       });
     }
   });
@@ -444,26 +444,26 @@ describe("parseShapeFile with GeoJSON", () => {
 
 describe("parseShapeFile refusals", () => {
   it("refuses an empty file", () => {
-    expect(parseShapeFile("")).toEqual({ ok: false, refusal: "empty" });
+    expect(parseShapeFile("")).toEqual({ ok: false, kind: "empty" });
     expect(parseShapeFile(" \r\n﻿")).toEqual({
       ok: false,
-      refusal: "empty",
+      kind: "empty",
     });
   });
 
   it("refuses text longer than the size cap before reading it", () => {
     const text = `{"type":"Point","coordinates":[1,1]}${" ".repeat(MAX_IMPORT_BYTES)}`;
-    expect(parseShapeFile(text)).toEqual({ ok: false, refusal: "too-large" });
+    expect(parseShapeFile(text)).toEqual({ ok: false, kind: "too-large" });
   });
 
   it("refuses nesting deeper than the cap, without recursion", () => {
     const deep = `${"[".repeat(MAX_IMPORT_DEPTH + 1)}${"]".repeat(MAX_IMPORT_DEPTH + 1)}`;
     expect(parseShapeFile(`{"type":"Point","coordinates":${deep}}`)).toEqual({
       ok: false,
-      refusal: "too-deep",
+      kind: "too-deep",
     });
     const huge = `{"a":${"[".repeat(400_000)}`;
-    expect(parseShapeFile(huge)).toEqual({ ok: false, refusal: "too-deep" });
+    expect(parseShapeFile(huge)).toEqual({ ok: false, kind: "too-deep" });
   });
 
   it("does not count brackets inside strings as nesting", () => {
@@ -480,12 +480,12 @@ describe("parseShapeFile refusals", () => {
     );
     expect(parseShapeFile(collection(...many))).toEqual({
       ok: false,
-      refusal: "too-many-shapes",
+      kind: "too-many-shapes",
     });
     const parts = Array.from({ length: MAX_IMPORT_SHAPES + 1 }, () => [0, 0]);
     expect(
       parseShapeFile(json({ type: "MultiPoint", coordinates: parts })),
-    ).toEqual({ ok: false, refusal: "too-many-shapes" });
+    ).toEqual({ ok: false, kind: "too-many-shapes" });
   });
 
   it("refuses a file with more points than the cap", () => {
@@ -499,7 +499,7 @@ describe("parseShapeFile refusals", () => {
     );
     expect(
       parseShapeFile(json({ type: "MultiLineString", coordinates: lines })),
-    ).toEqual({ ok: false, refusal: "too-many-points" });
+    ).toEqual({ ok: false, kind: "too-many-points" });
   });
 
   it("refuses a file whose points pass the cap on a point read last", () => {
@@ -519,14 +519,14 @@ describe("parseShapeFile refusals", () => {
         parseShapeFile(
           json({ type: "GeometryCollection", geometries: [...lines, last] }),
         ),
-      ).toEqual({ ok: false, refusal: "too-many-points" });
+      ).toEqual({ ok: false, kind: "too-many-points" });
     }
   });
 
   it("refuses text that is neither GeoJSON nor the draw tool's CSV", () => {
     expect(parseShapeFile("name,lat,lng\r\nA,1,2")).toEqual({
       ok: false,
-      refusal: "not-recognised",
+      kind: "not-recognised",
     });
   });
 });
@@ -666,7 +666,7 @@ describe("parseShapeFile with CSV", () => {
     const text = [header, ...Array(MAX_IMPORT_SHAPES + 1).fill(row)].join("\n");
     expect(parseShapeFile(text)).toEqual({
       ok: false,
-      refusal: "too-many-shapes",
+      kind: "too-many-shapes",
     });
   });
 });
@@ -755,7 +755,7 @@ describe("parseShapeFile with WKT text", () => {
       readable(parseShapeFile("SRID=3857;POINT (261845.8 6250056)")),
     ).toEqual({
       ok: false,
-      refusal: "wkt-unreadable",
+      kind: "wkt-unreadable",
       detail: "Only SRID 4326 (WGS 84) is supported, not SRID 3857.",
     });
   });
@@ -779,7 +779,7 @@ describe("parseShapeFile with WKT text", () => {
   it("refuses SRID 0, which says no system at all", () => {
     expect(readable(parseShapeFile("SRID=0;POINT (1 2)"))).toEqual({
       ok: false,
-      refusal: "wkt-unreadable",
+      kind: "wkt-unreadable",
       detail: "Only SRID 4326 (WGS 84) is supported, not SRID 0.",
     });
   });
@@ -793,7 +793,7 @@ describe("parseShapeFile with WKT text", () => {
   it("takes a damaged EWKT prefix for WKT, with the reader's position", () => {
     expect(readable(parseShapeFile("SRID=;POINT (1 2)"))).toMatchObject({
       ok: false,
-      refusal: "wkt-unreadable",
+      kind: "wkt-unreadable",
       detail: expect.stringMatching(/ at position \d+\.$/),
     });
   });
@@ -893,11 +893,11 @@ describe("parseShapeFile with WKT text", () => {
     const lines = (count: number) => "POINT M (1 2 3)\n".repeat(count);
     expect(parseShapeFile(lines(500))).toMatchObject({
       ok: false,
-      refusal: "wkt-unreadable",
+      kind: "wkt-unreadable",
     });
     expect(parseShapeFile(lines(501))).toEqual({
       ok: false,
-      refusal: "too-many-shapes",
+      kind: "too-many-shapes",
     });
   });
 
@@ -912,7 +912,7 @@ describe("parseShapeFile with WKT text", () => {
     ] as const) {
       expect(readable(parseShapeFile(text))).toEqual({
         ok: false,
-        refusal: "wkt-unreadable",
+        kind: "wkt-unreadable",
         detail,
       });
     }
@@ -931,7 +931,7 @@ describe("parseShapeFile with WKT text", () => {
       `${"GEOMETRYCOLLECTION (".repeat(40)}POINT (1 1)${")".repeat(40)}`,
     ]) {
       const result = readable(parseShapeFile(text));
-      expect(result).toMatchObject({ ok: false, refusal: "wkt-unreadable" });
+      expect(result).toMatchObject({ ok: false, kind: "wkt-unreadable" });
       expect(result).toMatchObject({
         detail: expect.stringMatching(/ at position \d+\.$/),
       });
@@ -943,7 +943,7 @@ describe("parseShapeFile with WKT text", () => {
       readable(parseShapeFile("POINT (a b)\nLINESTRING (0 0, 1 1")),
     ).toEqual({
       ok: false,
-      refusal: "wkt-unreadable",
+      kind: "wkt-unreadable",
       detail: "Expected a number at position 8.",
     });
   });
@@ -952,7 +952,7 @@ describe("parseShapeFile with WKT text", () => {
     for (const text of ["name,lat,lng\nA,1,2", "(1 2)"]) {
       expect(parseShapeFile(text)).toEqual({
         ok: false,
-        refusal: "not-recognised",
+        kind: "not-recognised",
       });
     }
   });
@@ -961,7 +961,7 @@ describe("parseShapeFile with WKT text", () => {
     const points = Array(MAX_IMPORT_SHAPES + 1).fill("POINT (1 1)");
     expect(parseShapeFile(points.join("\n"))).toEqual({
       ok: false,
-      refusal: "too-many-shapes",
+      kind: "too-many-shapes",
     });
   });
 
@@ -972,7 +972,7 @@ describe("parseShapeFile with WKT text", () => {
     );
     expect(parseShapeFile(lines.join("\n"))).toEqual({
       ok: false,
-      refusal: "too-many-points",
+      kind: "too-many-points",
     });
   });
 
@@ -990,7 +990,7 @@ describe("parseShapeFile with WKT text", () => {
   it("refuses text longer than the size cap before reading it", () => {
     expect(
       parseShapeFile(`POINT (1 1)${" ".repeat(MAX_IMPORT_BYTES)}`),
-    ).toEqual({ ok: false, refusal: "too-large" });
+    ).toEqual({ ok: false, kind: "too-large" });
   });
 });
 
@@ -1100,7 +1100,7 @@ describe("parseShapeFile with a WKT column", () => {
     );
     expect(parseShapeFile(text)).toEqual({
       ok: false,
-      refusal: "too-many-shapes",
+      kind: "too-many-shapes",
     });
   });
 
@@ -1111,7 +1111,7 @@ describe("parseShapeFile with a WKT column", () => {
     ]) {
       expect(parseShapeFile(text)).toEqual({
         ok: false,
-        refusal: "not-recognised",
+        kind: "not-recognised",
       });
     }
   });
@@ -1380,7 +1380,7 @@ describe("parseShapeFile with GPX", () => {
     const waypoints = '<wpt lat="1" lon="2"/>'.repeat(MAX_IMPORT_SHAPES + 1);
     expect(parseShapeFile(gpx(waypoints))).toEqual({
       ok: false,
-      refusal: "too-many-shapes",
+      kind: "too-many-shapes",
     });
     const segment = `<trkseg>${'<trkpt lat="0" lon="0"/>'.repeat(MAX_IMPORT_SHAPE_POINTS)}</trkseg>`;
     expect(
@@ -1389,14 +1389,14 @@ describe("parseShapeFile with GPX", () => {
           `<trk>${segment.repeat(MAX_IMPORT_POINTS / MAX_IMPORT_SHAPE_POINTS + 1)}</trk>`,
         ),
       ),
-    ).toEqual({ ok: false, refusal: "too-many-points" });
+    ).toEqual({ ok: false, kind: "too-many-points" });
   });
 
   it("refuses a file of too many shapes before it reads on to damaged text", () => {
     const text = `<gpx>${'<wpt lat="1" lon="2"/>'.repeat(MAX_IMPORT_SHAPES + 1)}<wpt>`;
     expect(parseShapeFile(text)).toEqual({
       ok: false,
-      refusal: "too-many-shapes",
+      kind: "too-many-shapes",
     });
   });
 
@@ -1430,29 +1430,29 @@ describe("parseShapeFile with GPX", () => {
   it("refuses text that nests elements too deeply", () => {
     expect(parseShapeFile(gpx("<a>".repeat(MAX_IMPORT_DEPTH + 1)))).toEqual({
       ok: false,
-      refusal: "too-deep",
+      kind: "too-deep",
     });
   });
 
   it("refuses a file longer than an import accepts before reading it", () => {
     expect(parseShapeFile(gpx(" ".repeat(MAX_IMPORT_BYTES)))).toEqual({
       ok: false,
-      refusal: "too-large",
+      kind: "too-large",
     });
   });
 
   it("refuses damaged GPX whole, and leaves other XML to be not recognised", () => {
     expect(parseShapeFile(gpx('<wpt lat="1" lon="2">'))).toEqual({
       ok: false,
-      refusal: "gpx-unreadable",
+      kind: "gpx-unreadable",
     });
     expect(parseShapeFile("<svg><path/></svg>")).toEqual({
       ok: false,
-      refusal: "not-recognised",
+      kind: "not-recognised",
     });
     expect(parseShapeFile("<")).toEqual({
       ok: false,
-      refusal: "not-recognised",
+      kind: "not-recognised",
     });
   });
 
@@ -1466,7 +1466,7 @@ describe("parseShapeFile with GPX", () => {
         parseShapeFile(
           `<!DOCTYPE gpx [<!ENTITY lol "lol">${laughs}]>${gpx('<wpt lat="1" lon="2"><name>&lol9;</name></wpt>')}`,
         ),
-      ).toEqual({ ok: false, refusal: "not-recognised" });
+      ).toEqual({ ok: false, kind: "not-recognised" });
       expect(
         parseShapeFile(gpx('<wpt lat="1" lon="2"><name>&lol9;</name></wpt>')),
       ).toMatchObject({ ok: true, shapes: [{ kind: "point" }] });
@@ -1592,7 +1592,7 @@ describe("parseShapeFile with KML", () => {
     ).repeat(MAX_IMPORT_SHAPES + 1);
     expect(parseShapeFile(kml(placemarks))).toEqual({
       ok: false,
-      refusal: "too-many-shapes",
+      kind: "too-many-shapes",
     });
     const tuples = "1,2 ".repeat(MAX_IMPORT_SHAPE_POINTS);
     const lines = mark(
@@ -1600,14 +1600,14 @@ describe("parseShapeFile with KML", () => {
     ).repeat(11);
     expect(parseShapeFile(kml(lines))).toEqual({
       ok: false,
-      refusal: "too-many-points",
+      kind: "too-many-points",
     });
     expect(
       parseShapeFile(kml("<Folder>".repeat(MAX_IMPORT_DEPTH + 1))),
-    ).toEqual({ ok: false, refusal: "too-deep" });
+    ).toEqual({ ok: false, kind: "too-deep" });
     expect(parseShapeFile(kml(" ".repeat(MAX_IMPORT_BYTES)))).toEqual({
       ok: false,
-      refusal: "too-large",
+      kind: "too-large",
     });
   });
 
@@ -1629,11 +1629,11 @@ describe("parseShapeFile with KML", () => {
   it("tells the damaged root of KML from that of GPX", () => {
     expect(parseShapeFile("<kml xmlns=x><Placemark/></kml>")).toEqual({
       ok: false,
-      refusal: "kml-unreadable",
+      kind: "kml-unreadable",
     });
     expect(parseShapeFile("<gpx version=1><wpt/></gpx>")).toEqual({
       ok: false,
-      refusal: "gpx-unreadable",
+      kind: "gpx-unreadable",
     });
   });
 
@@ -1646,7 +1646,7 @@ describe("parseShapeFile with KML", () => {
     });
     expect(parseShapeFile(folders(MAX_IMPORT_DEPTH))).toEqual({
       ok: false,
-      refusal: "too-deep",
+      kind: "too-deep",
     });
   });
 
@@ -1665,11 +1665,11 @@ describe("parseShapeFile with KML", () => {
   it("refuses damaged KML whole, and anything that is not KML or GPX is not recognised", () => {
     expect(parseShapeFile(kml("<Placemark><Point><coordinates>1,2"))).toEqual({
       ok: false,
-      refusal: "kml-unreadable",
+      kind: "kml-unreadable",
     });
     expect(parseShapeFile("<kml><Placemark></kml>")).toEqual({
       ok: false,
-      refusal: "kml-unreadable",
+      kind: "kml-unreadable",
     });
     for (const text of [
       "<svg/>",
@@ -1678,7 +1678,7 @@ describe("parseShapeFile with KML", () => {
     ]) {
       expect(parseShapeFile(text), text).toEqual({
         ok: false,
-        refusal: "not-recognised",
+        kind: "not-recognised",
       });
     }
   });
@@ -1692,7 +1692,7 @@ describe("parseShapeFile with KML", () => {
       parseShapeFile(
         `<!DOCTYPE kml [<!ENTITY lol "lol">${laughs}<!ENTITY ext SYSTEM "file:///etc/passwd">]>${kml(mark("<Point><coordinates>&ext;</coordinates></Point>"))}`,
       ),
-    ).toEqual({ ok: false, refusal: "not-recognised" });
+    ).toEqual({ ok: false, kind: "not-recognised" });
     expect(
       parseShapeFile(
         kml(mark("<Point><coordinates>&lol9;,&ext;</coordinates></Point>")),

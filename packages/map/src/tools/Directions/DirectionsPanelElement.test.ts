@@ -77,6 +77,7 @@ interface Setup {
   readonly search?: boolean;
   readonly full?: boolean;
   readonly reducedMotion?: boolean;
+  readonly canFindAreas?: boolean;
 }
 
 /** Hands the element what its React part would for these directions. */
@@ -88,6 +89,7 @@ function hand(
     search = true,
     full = false,
     reducedMotion = false,
+    canFindAreas = true,
   }: Setup,
 ): void {
   element.content = panelContent(messages, format, undefined);
@@ -97,6 +99,7 @@ function hand(
   element.status = panelStatus(messages, format, state, "metric");
   element.mode = "walk";
   element.reducedMotion = reducedMotion;
+  element.canFindAreas = canFindAreas;
 }
 
 async function mountPanel(setup: Setup = {}) {
@@ -159,6 +162,26 @@ describe("the private directions panel element", () => {
       ),
     );
     expect(blank.filter((child) => child.textContent !== "")).toEqual([]);
+  });
+
+  it("leaves out the travel time areas, and keeps the rest, when the provider cannot find them", async () => {
+    await mountPanel({
+      stops: [STOP],
+      search: false,
+      canFindAreas: false,
+    });
+
+    expect(queried("directions-area-actions")).toBeNull();
+    expect(queried("directions-note")).toBeNull();
+    expect(
+      screen.queryByRole("region", {
+        name: messages.t("tools.directions.areaHeading", {}),
+      }),
+    ).toBeNull();
+    expect(byId("directions-get-route")).toBeInTheDocument();
+    expect(
+      [...byId("directions-panel").children].map((part) => part.localName),
+    ).toEqual([tags.directionsStops, "section", "div", "div"]);
   });
 
   it("writes each of its own blocks as text with nothing between the parts", async () => {

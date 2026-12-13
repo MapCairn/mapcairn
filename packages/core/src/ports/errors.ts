@@ -1,6 +1,28 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 /**
+ * What every port error class takes as its last argument: the cause, as for
+ * any `Error`. The classes for a request add the HTTP status
+ * ({@link ServiceErrorOptions}).
+ */
+export interface PortErrorOptions {
+  /** What caused the error, as for any `Error`. */
+  readonly cause?: unknown;
+}
+
+/**
+ * The options `Error` takes for these, with no `cause` property at all when
+ * none was given, so `"cause" in error` stays false.
+ *
+ * @internal
+ */
+export function errorOptions(
+  options: PortErrorOptions | undefined,
+): ErrorOptions | undefined {
+  return options?.cause === undefined ? undefined : { cause: options.cause };
+}
+
+/**
  * Thrown by an async port when the caller's `AbortSignal` fires before the
  * work finishes. Callers treat it as "ignore this result", never as a failure
  * to show the user.
@@ -9,8 +31,8 @@ export class PortAbortError extends Error {
   /** Always `aborted`, so a `catch` can read `kind` on every port error. */
   readonly kind = "aborted";
 
-  constructor() {
-    super("The operation was cancelled.");
+  constructor(options?: PortErrorOptions) {
+    super("The operation was cancelled.", errorOptions(options));
     this.name = "PortAbortError";
   }
 }
@@ -34,17 +56,16 @@ export type RequestFailureKind =
   | "invalid";
 
 /** What a {@link ServiceError} may carry besides its kind and message. */
-export interface ServiceErrorOptions {
+export interface ServiceErrorOptions extends PortErrorOptions {
   /** The HTTP status, when an answer came. Never a URL or a header. */
   readonly status?: number;
-  /** What caused the error, as for any `Error`. */
-  readonly cause?: unknown;
 }
 
 /**
  * The base of every port error that a request can cause: a
- * `SearchError`, `LayerError`, `RoutingError` or `FeatureQueryError`. A reader that handles a `ServiceError` handles
- * them all.
+ * `SearchError`, `LayerError`, `RoutingError` or `FeatureQueryError`. A reader
+ * that handles a `ServiceError` handles them all. Its subclasses are public,
+ * and a provider may throw a `ServiceError` itself.
  */
 export class ServiceError<K extends string = string> extends Error {
   /** What went wrong. Each port names its own kinds. */
@@ -53,10 +74,7 @@ export class ServiceError<K extends string = string> extends Error {
   readonly status?: number;
 
   constructor(kind: K, message: string, options: ServiceErrorOptions = {}) {
-    super(
-      message,
-      options.cause === undefined ? undefined : { cause: options.cause },
-    );
+    super(message, errorOptions(options));
     this.name = "ServiceError";
     this.kind = kind;
     if (options.status !== undefined) {
@@ -167,8 +185,12 @@ export class LocationError extends Error {
   /** Why no fix was found: `denied`, `unavailable` or `timeout`. */
   readonly kind: LocationErrorKind;
 
-  constructor(kind: LocationErrorKind, message?: string) {
-    super(message ?? `Location failed: ${kind}.`);
+  constructor(
+    kind: LocationErrorKind,
+    message?: string,
+    options?: PortErrorOptions,
+  ) {
+    super(message ?? `Location failed: ${kind}.`, errorOptions(options));
     this.name = "LocationError";
     this.kind = kind;
   }
@@ -268,8 +290,8 @@ export class FeatureQueryError extends ServiceError<FeatureQueryErrorKind> {
  * basemap's failure: part of the interface that is fetched apart did not
  * load, so no map is shown. It is not in `0.2.0` or any earlier release.
  *
- * More reasons may be added in a minor release, so a reader treats a reason
- * it does not know as `load-failed`.
+ * More reasons may be added in a minor release, so a reader treats one it
+ * does not know as `load-failed`.
  */
 export type MapEngineErrorReason =
   | "webgl-unavailable"
@@ -292,23 +314,23 @@ export type MapEngineErrorKind = MapEngineErrorReason | MapImageExportErrorKind;
  */
 export class MapEngineError extends Error {
   /**
-   * What went wrong, as every other port error says it. It equals `reason`,
-   * except on a `MapImageExportError`, where it is the image kind.
+   * What went wrong, as every other port error says it: a
+   * {@link MapEngineErrorReason}, or on a `MapImageExportError` the image
+   * kind.
    */
   readonly kind: MapEngineErrorKind;
 
-  /**
-   * Why the map failed. See {@link MapEngineErrorReason}.
-   *
-   * @deprecated Use `kind`, which equals it. It stays as the deprecation rules in the public API guide say.
-   */
-  readonly reason: MapEngineErrorReason;
-
-  constructor(reason: MapEngineErrorReason, message?: string) {
-    super(message ?? `The map engine could not start: ${reason}.`);
+  constructor(
+    kind: MapEngineErrorReason,
+    message?: string,
+    options?: PortErrorOptions,
+  ) {
+    super(
+      message ?? `The map engine could not start: ${kind}.`,
+      errorOptions(options),
+    );
     this.name = "MapEngineError";
-    this.kind = reason;
-    this.reason = reason;
+    this.kind = kind;
   }
 }
 
@@ -325,16 +347,19 @@ export type MapImageExportErrorKind = "invalid" | "too-large" | "timed-out";
 
 /**
  * What `toImage` rejects with when a requested size or view cannot be
- * honoured. It is a {@link MapEngineError} with reason `export-failed`, so a
- * caller that only handles that still works, and `kind` says which of the
- * three it was.
+ * honoured. It is a {@link MapEngineError}, so a caller that only handles
+ * that still works, and `kind` says which of the three it was.
  */
 export class MapImageExportError extends MapEngineError {
   /** Why the image was refused or not drawn: `invalid`, `too-large` or `timed-out`. */
   override readonly kind: MapImageExportErrorKind;
 
-  constructor(kind: MapImageExportErrorKind, message: string) {
-    super("export-failed", message);
+  constructor(
+    kind: MapImageExportErrorKind,
+    message: string,
+    options?: PortErrorOptions,
+  ) {
+    super("export-failed", message, options);
     this.name = "MapImageExportError";
     this.kind = kind;
   }
@@ -360,8 +385,15 @@ export class FileOpenError extends Error {
   /** Why no file was read: `cancelled`, `too-large`, `unreadable` or `unsupported`. */
   readonly kind: FileOpenErrorKind;
 
-  constructor(kind: FileOpenErrorKind, message?: string) {
-    super(message ?? `The file could not be opened: ${kind}.`);
+  constructor(
+    kind: FileOpenErrorKind,
+    message?: string,
+    options?: PortErrorOptions,
+  ) {
+    super(
+      message ?? `The file could not be opened: ${kind}.`,
+      errorOptions(options),
+    );
     this.name = "FileOpenError";
     this.kind = kind;
   }

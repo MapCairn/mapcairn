@@ -78,6 +78,7 @@ export type {
   PaletteSlot,
   PaletteSource,
   PointStyle,
+  PortErrorOptions,
   Position,
   QuerySource,
   RangeControlDefinition,

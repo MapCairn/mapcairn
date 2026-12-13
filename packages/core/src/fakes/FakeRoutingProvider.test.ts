@@ -15,6 +15,16 @@ import type {
 import { measureLineDistance } from "../spatial/measurement";
 import { FakeRoutingProvider } from "./FakeRoutingProvider";
 
+/** The fake's `reachableArea`, which these tests expect it to have. */
+function findArea(
+  provider: FakeRoutingProvider,
+): NonNullable<FakeRoutingProvider["reachableArea"]> {
+  if (provider.reachableArea === undefined) {
+    throw new Error("The fake has no reachableArea.");
+  }
+  return provider.reachableArea;
+}
+
 runRoutingProviderContract(
   "FakeRoutingProvider",
   (): RoutingProviderSubject => {
@@ -34,6 +44,41 @@ runRoutingProviderContract(
     };
   },
 );
+
+runRoutingProviderContract(
+  "FakeRoutingProvider (routes only)",
+  (): RoutingProviderSubject => {
+    const provider = new FakeRoutingProvider({ reachableArea: false });
+    return {
+      provider,
+      controls: {
+        willReturnRoute: (result) => provider.setRoute(result),
+        willReturnArea: (result) => provider.setReachableArea(result),
+        willFail: (kind) => provider.failWith(kind),
+        respondWithOversizeAnswer: () => provider.failWith("invalid"),
+        hold: () => {
+          provider.holdNextRoute();
+        },
+      },
+    };
+  },
+);
+
+describe("FakeRoutingProvider without reachableArea", () => {
+  it("has no reachableArea, and still finds routes", async () => {
+    const provider = new FakeRoutingProvider({ reachableArea: false });
+    expect(provider.reachableArea).toBeUndefined();
+    expect(typeof new FakeRoutingProvider().reachableArea).toBe("function");
+    const route = await provider.route({
+      stops: [
+        { lat: -1.2921, lng: 36.8219 },
+        { lat: -4.0435, lng: 39.6682 },
+      ],
+      mode: "drive",
+    });
+    expect(route.features).toHaveLength(1);
+  });
+});
 
 const NAIROBI = { lat: -1.2921, lng: 36.8219 };
 const MOMBASA = { lat: -4.0435, lng: 39.6682 };
@@ -275,7 +320,7 @@ describe("FakeRoutingProvider route", () => {
 describe("FakeRoutingProvider reachableArea", () => {
   it("draws a ring around the origin that holds the origin", async () => {
     const provider = new FakeRoutingProvider();
-    const result = await provider.reachableArea({
+    const result = await findArea(provider)({
       origin: NAIROBI,
       minutes: 15,
       mode: "walk",
@@ -291,7 +336,7 @@ describe("FakeRoutingProvider reachableArea", () => {
   it("covers more ground for more minutes and for a faster mode", async () => {
     const provider = new FakeRoutingProvider();
     const areaOf = async (minutes: number, mode: TravelMode) => {
-      const result = await provider.reachableArea({
+      const result = await findArea(provider)({
         origin: NAIROBI,
         minutes,
         mode,
@@ -312,16 +357,16 @@ describe("FakeRoutingProvider reachableArea", () => {
     const provider = new FakeRoutingProvider();
     provider.setReachableArea(SCRIPTED_AREA);
     const request = { origin: NAIROBI, minutes: 5, mode: "walk" } as const;
-    expect(await provider.reachableArea(request)).toBe(SCRIPTED_AREA);
+    expect(await findArea(provider)(request)).toBe(SCRIPTED_AREA);
     provider.setReachableArea(null);
-    expect(await provider.reachableArea(request)).not.toBe(SCRIPTED_AREA);
+    expect(await findArea(provider)(request)).not.toBe(SCRIPTED_AREA);
   });
 
   it("rejects a mode it was told not to offer", async () => {
     const provider = new FakeRoutingProvider();
     provider.setSupportedModes(["drive"]);
     await expect(
-      provider.reachableArea({ origin: NAIROBI, minutes: 5, mode: "walk" }),
+      findArea(provider)({ origin: NAIROBI, minutes: 5, mode: "walk" }),
     ).rejects.toMatchObject({ kind: "unsupported" });
   });
 
@@ -329,12 +374,12 @@ describe("FakeRoutingProvider reachableArea", () => {
     const provider = new FakeRoutingProvider();
     provider.failWith("no-route");
     await expect(
-      provider.reachableArea({ origin: NAIROBI, minutes: 5, mode: "walk" }),
+      findArea(provider)({ origin: NAIROBI, minutes: 5, mode: "walk" }),
     ).rejects.toMatchObject({ kind: "no-route" });
     provider.clearFailure();
     expect(
       (
-        await provider.reachableArea({
+        await findArea(provider)({
           origin: NAIROBI,
           minutes: 5,
           mode: "walk",
@@ -346,7 +391,7 @@ describe("FakeRoutingProvider reachableArea", () => {
   it("holds a request until the handle settles it", async () => {
     const provider = new FakeRoutingProvider();
     const held = provider.holdNextReachableArea();
-    const pending = provider.reachableArea({
+    const pending = findArea(provider)({
       origin: NAIROBI,
       minutes: 5,
       mode: "walk",
@@ -360,7 +405,7 @@ describe("FakeRoutingProvider reachableArea", () => {
     provider.holdNextRoute();
     expect(
       (
-        await provider.reachableArea({
+        await findArea(provider)({
           origin: NAIROBI,
           minutes: 5,
           mode: "walk",
@@ -372,7 +417,7 @@ describe("FakeRoutingProvider reachableArea", () => {
   it("refuses an origin whose ring would cross the antimeridian", async () => {
     const provider = new FakeRoutingProvider();
     await expect(
-      provider.reachableArea({
+      findArea(provider)({
         origin: { lat: 0, lng: 179.9999 },
         minutes: 5,
         mode: "walk",
@@ -383,7 +428,7 @@ describe("FakeRoutingProvider reachableArea", () => {
   it("says nothing is reachable when the ring collapses to nothing", async () => {
     const provider = new FakeRoutingProvider();
     await expect(
-      provider.reachableArea({
+      findArea(provider)({
         origin: NAIROBI,
         minutes: Number.MIN_VALUE,
         mode: "walk",
@@ -394,7 +439,7 @@ describe("FakeRoutingProvider reachableArea", () => {
   it("records every request", async () => {
     const provider = new FakeRoutingProvider();
     const request = { origin: NAIROBI, minutes: 5, mode: "walk" } as const;
-    await provider.reachableArea(request);
+    await findArea(provider)(request);
     expect(provider.reachableAreaCalls).toEqual([request]);
     expect(provider.routeCalls).toEqual([]);
   });

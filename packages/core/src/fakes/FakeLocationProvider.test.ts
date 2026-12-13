@@ -35,11 +35,11 @@ function subjectFor(
 
 runLocationProviderContract(
   "FakeLocationProvider (watch)",
-  subjectFor({ supportsWatch: true }),
+  subjectFor({ watch: true }),
 );
 runLocationProviderContract(
   "FakeLocationProvider (no watch)",
-  subjectFor({ supportsWatch: false }),
+  subjectFor({ watch: false }),
 );
 
 const NEXT: LocationFix = {
@@ -50,9 +50,10 @@ const NEXT: LocationFix = {
 
 describe("FakeLocationProvider", () => {
   it("supports watch by default and omits watch when it does not", () => {
-    expect(new FakeLocationProvider().supportsWatch).toBe(true);
-    const without = new FakeLocationProvider({ supportsWatch: false });
-    expect(without.supportsWatch).toBe(false);
+    const with_ = new FakeLocationProvider();
+    expect(typeof with_.watch).toBe("function");
+    expect("supportsWatch" in with_).toBe(false);
+    const without = new FakeLocationProvider({ watch: false });
     expect(without.watch).toBeUndefined();
   });
 

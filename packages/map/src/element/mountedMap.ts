@@ -353,7 +353,7 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
     const directions = readDirections(
       sessions.directions,
       sessions.directions.getSnapshot(),
-      services.routing !== undefined,
+      services.routing,
     );
     const locate = readLocate(sessions.locate, sessions.locate.getSnapshot());
     const chromeState = chromeSession.getState();

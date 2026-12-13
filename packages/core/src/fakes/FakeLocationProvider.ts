@@ -23,8 +23,8 @@ export const DEFAULT_FAKE_FIX: LocationFix = {
 
 /** Options for {@link FakeLocationProvider}. */
 export interface FakeLocationProviderOptions {
-  /** Whether the fake has a `watch`. Defaults to true. It also sets the deprecated `supportsWatch`. */
-  readonly supportsWatch?: boolean;
+  /** Whether the fake has a `watch`. Defaults to true. */
+  readonly watch?: boolean;
   /** The fix `locate` resolves with. Defaults to {@link DEFAULT_FAKE_FIX}. */
   readonly fix?: LocationFix;
 }
@@ -37,21 +37,14 @@ export interface FakeLocationProviderOptions {
  * - `failWith(kind)` makes `locate` reject with a `LocationError` until
  *   `clearFailure()`.
  * - `holdNext()` keeps the next `locate` pending until the handle settles it.
- * - With a `watch` (the `supportsWatch` option, true by default), `watch` registers handlers, and `emitFix` and
+ * - With a `watch` (the `watch` option, true by default), `watch` registers handlers, and `emitFix` and
  *   `emitError` push to every active watcher. A watcher stops when its signal
  *   aborts. Without it, `watch` is `undefined`.
  * - Every `locate` honours its signal by rejecting with `PortAbortError`.
  * - `locateCalls` records the options and `watcherCount` the live watchers.
  */
 export class FakeLocationProvider implements LocationProvider {
-  /** Whether `watch` exists, as the constructor option set it. */
-  /**
-   * Whether `watch` exists.
-   *
-   * @deprecated Test `watch !== undefined`.
-   */
-  readonly supportsWatch: boolean;
-  /** Registers handlers that `emitFix` and `emitError` push to, until the signal aborts. It is `undefined` when the `supportsWatch` option is false. */
+  /** Registers handlers that `emitFix` and `emitError` push to, until the signal aborts. It is `undefined` when the `watch` option is false. */
   readonly watch?: LocationProvider["watch"];
   /** The options of every `locate` call, in order. */
   readonly locateCalls: (LocateOptions | undefined)[] = [];
@@ -62,9 +55,8 @@ export class FakeLocationProvider implements LocationProvider {
   readonly #watchers = new Set<LocationWatchHandlers>();
 
   constructor(options: FakeLocationProviderOptions = {}) {
-    this.supportsWatch = options.supportsWatch ?? true;
     this.#fix = options.fix ?? DEFAULT_FAKE_FIX;
-    if (this.supportsWatch) {
+    if (options.watch ?? true) {
       this.watch = (handlers, { signal }) => {
         this.#watch(handlers, signal);
       };

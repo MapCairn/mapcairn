@@ -165,6 +165,9 @@ export class DirectionsPanelElement extends PrivateElement {
   requestRoute: (() => void) | undefined = undefined;
   /** Called with the travel time of the area button pressed. */
   requestArea: ((minutes: number) => void) | undefined = undefined;
+
+  /** Whether the provider can find travel time areas. Without it the panel offers none. */
+  canFindAreas = true;
   /** Called by Try again. */
   retry: (() => void) | undefined = undefined;
   /** Called by Cancel. */
@@ -347,7 +350,10 @@ export class DirectionsPanelElement extends PrivateElement {
     return search;
   }
 
-  #areas(): TemplateResult {
+  #areas(): TemplateResult | typeof nothing {
+    if (!this.canFindAreas) {
+      return nothing;
+    }
     const { content } = this;
     const headingId = `${this.idPrefix}-area`;
     const tag = headingTag(this.headingLevel);
