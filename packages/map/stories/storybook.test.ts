@@ -20,7 +20,7 @@ import * as elements from "./Map.stories";
 import { globalsWithArgs, MAP_ARG_TYPES, mapFromArgs } from "./mapControls";
 import * as components from "./Primitives.stories";
 import { declarePlexFace, PLEX_FACE_ID } from "./plexFace";
-import { scenarioStory } from "./scenario";
+import { type Scenario, scenarioStory } from "./scenario";
 import { KEYBOARD_SCENARIOS } from "./scenarios/keyboard";
 import {
   applyPageGlobals,
@@ -32,7 +32,14 @@ import {
   THEMES,
   VIEWPORT_OPTIONS,
 } from "./support";
-import { PANEL_SURFACES, SURFACES, TOOL_SURFACES } from "./workbench";
+import {
+  PANEL_SURFACES,
+  STATE_LISTS,
+  type StateList,
+  SURFACES,
+  TOOL_SURFACES,
+  unaccountedStates,
+} from "./workbench";
 
 /** The most a guide page may hold, in characters: the pages stay short and link to DESIGN.md for the rules. */
 const MAX_GUIDE_PAGE_CHARACTERS = 3500;
@@ -265,6 +272,42 @@ describe("the workbench's coverage of every tool and panel", () => {
         Object.keys(surface.scenarios).sort(),
       );
     }
+  });
+
+  it("has a story for every state in the lists of failures, or a reason it has none", () => {
+    for (const list of STATE_LISTS) {
+      expect(unaccountedStates(list), list.name).toEqual([]);
+    }
+  });
+
+  it("names a state that is not drawn, and a reason that no longer holds", () => {
+    const drawn: Scenario = { tools: "search" };
+    const missing: Scenario = { tools: "locate" };
+    const surfaces = [{ title: "Tools/Search", scenarios: { Drawn: drawn } }];
+    const list = (
+      states: StateList["states"],
+      notShown: StateList["notShown"] = {},
+    ): StateList => ({ name: "list", states, notShown });
+
+    expect(unaccountedStates(list({ a: drawn }), surfaces)).toEqual([]);
+    expect(unaccountedStates(list({ a: drawn, b: missing }), surfaces)).toEqual(
+      [expect.stringContaining("b has no story")],
+    );
+    expect(
+      unaccountedStates(
+        list({ b: missing }, { b: "Same words as a." }),
+        surfaces,
+      ),
+    ).toEqual([]);
+    expect(
+      unaccountedStates(list({ a: drawn }, { a: "Same words." }), surfaces),
+    ).toEqual([expect.stringContaining("a has a story and a reason")]);
+    expect(unaccountedStates(list({ c: undefined }), surfaces)).toEqual([
+      expect.stringContaining("c has no story"),
+    ]);
+    expect(
+      unaccountedStates(list({}, { d: "Gone from the list." }), surfaces),
+    ).toEqual([expect.stringContaining("d is not in the list")]);
   });
 
   it("makes a story from a scenario, and marks a finding the panel cannot decide as a to-do", () => {
