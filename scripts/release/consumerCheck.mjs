@@ -411,6 +411,7 @@ export const SCRIPT_SET_PROPERTIES = [
   "--chrome-bottom-start-x",
   "--chrome-end-stack-max-height",
   "--chrome-end-stack-width",
+  "--chrome-height",
   "--chrome-map-key-lift",
   "--chrome-map-key-raise",
   "--chrome-map-key-room",

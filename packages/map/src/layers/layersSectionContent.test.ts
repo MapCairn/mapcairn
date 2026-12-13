@@ -129,4 +129,44 @@ describe("layersSectionContent", () => {
       `Only the first ${MAX_IDENTIFY_LAYERS} layers are asked on one tap.`,
     );
   });
+
+  describe("a disclaimer that several layers of a group share", () => {
+    const withNote = (id: string, group: string, note: string, on = true) => {
+      const layer = state(id, group, on);
+      return {
+        ...layer,
+        definition: { ...layer.definition, disclaimer: note },
+      } as DataLayerState;
+    };
+
+    it("is shown by the first layer of the group that is on and left out of the later ones", () => {
+      const { groups } = content([
+        withNote("a", "Hazards", "Same note."),
+        withNote("b", "Hazards", "Same note."),
+        withNote("c", "Hazards", "Another note."),
+        withNote("d", "Water", "Same note."),
+      ]);
+      expect(groups.map((group) => group.repeatedDisclaimerIds)).toEqual([
+        ["b"],
+        [],
+      ]);
+    });
+
+    it("moves to the next layer that is on when the first is turned off", () => {
+      const { groups } = content([
+        withNote("a", "Hazards", "Same note.", false),
+        withNote("b", "Hazards", "Same note."),
+        withNote("c", "Hazards", "Same note."),
+      ]);
+      expect(groups[0]?.repeatedDisclaimerIds).toEqual(["c"]);
+    });
+
+    it("leaves a layer with no note out of it", () => {
+      const { groups } = content([
+        state("a", "Hazards", true),
+        state("b", "Hazards", true),
+      ]);
+      expect(groups[0]?.repeatedDisclaimerIds).toEqual([]);
+    });
+  });
 });

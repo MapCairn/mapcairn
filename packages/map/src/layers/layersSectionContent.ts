@@ -19,6 +19,12 @@ export interface LayerGroup {
   readonly enabledIds: readonly string[];
   /** Whether the Undo on offer belongs to this group. */
   readonly holdsUndo: boolean;
+  /**
+   * The ids of the layers that are on and carry a disclaimer an earlier layer
+   * that is on in the group already shows, so a note the layers share is said
+   * once for the group.
+   */
+  readonly repeatedDisclaimerIds: readonly string[];
 }
 
 /** What the Layers section says and lists around the parts that draw themselves. */
@@ -80,6 +86,29 @@ function byGroup(
 }
 
 /**
+ * The layers of a group whose disclaimer reads the same as that of an earlier
+ * layer that is on, in the active language.
+ */
+function repeatedDisclaimers(
+  items: readonly DataLayerState[],
+  resolve: (text: DefinitionText) => string,
+): string[] {
+  const seen = new Set<string>();
+  const repeated: string[] = [];
+  for (const { definition, enabled } of items) {
+    if (!enabled || !definition.disclaimer) {
+      continue;
+    }
+    const note = resolve(definition.disclaimer);
+    if (seen.has(note)) {
+      repeated.push(definition.id);
+    }
+    seen.add(note);
+  }
+  return repeated;
+}
+
+/**
  * The key of the group whose layers the turn-off Undo would bring back, or
  * undefined for none (or for the action that covered every layer). The
  * first group, in order, that holds any of the offer's layers, so the row
@@ -107,7 +136,8 @@ export function layersSectionContent({
   intro,
   messages,
 }: LayersSectionContentInput): LayersSectionContent {
-  const groups = byGroup(layers, (text) => resolveText(messages, text));
+  const resolve = (text: DefinitionText) => resolveText(messages, text);
+  const groups = byGroup(layers, resolve);
   const undoKey = groupHoldingUndo(groups, turnedOff);
   const shownIntro = intro ?? messages.t("layers.intro", {});
   return {
@@ -122,6 +152,7 @@ export function layersSectionContent({
       ...group,
       enabledIds: enabledOf(group.items),
       holdsUndo: group.key === undoKey,
+      repeatedDisclaimerIds: repeatedDisclaimers(group.items, resolve),
     })),
   };
 }

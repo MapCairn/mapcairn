@@ -80,7 +80,8 @@ export interface WordsInputs {
   readonly basemap: ReturnType<BasemapCatalogue["resolve"]>;
   readonly credits: DataLayers["credits"];
   readonly creditsLink: HostText["creditsLink"];
-  readonly layers: DataLayers["layers"];
+  /** The layers that are on, top of the map first, which the map key lists in that order. */
+  readonly layers: DataLayers["order"];
 }
 
 /** Makes the memos for one map's words, which the owner keeps for as long as the map lasts. */

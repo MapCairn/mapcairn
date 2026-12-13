@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import { focusRingStyle, tokens, zLayer } from "@mapcairn/theme";
 import { globalStyle, style } from "@vanilla-extract/css";
+import { CHROME_HEIGHT_CSS } from "../../chrome/bottomRowCap";
 import {
   CHROME_CONTAINER,
   PILL_COMMANDS_MIN_WIDTH,
@@ -97,6 +98,9 @@ export const input = style({
   },
 });
 
+/** The most of the map's box the results list may take, as a fraction of its height. */
+const RESULTS_MAX_BOX_SHARE = 0.5;
+
 /**
  * The results panel, on the raised chrome layer so it sits over the other
  * chrome. In the sheet layout it hangs from the pill and takes no room, and
@@ -110,7 +114,7 @@ export const panel = style({
   zIndex: zLayer("chromeRaised"),
   display: "flex",
   flexDirection: "column",
-  maxHeight: "50dvh",
+  maxHeight: `calc(${CHROME_HEIGHT_CSS} * ${RESULTS_MAX_BOX_SHARE})`,
   overflowY: "auto",
   overscrollBehavior: "contain",
   selectors: {

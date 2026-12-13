@@ -98,6 +98,7 @@ test.describe("half-hourly rainfall layer", () => {
     await expect
       .poll(() => [...new Set(requestedTimes(requests.urls))])
       .toEqual([NEWEST]);
+    await mapPage.openLayerDetails(LAYER);
 
     const group = item.getByRole("group", { name: "Half hour shown" });
     await expect(group).toContainText(
@@ -126,6 +127,7 @@ test.describe("half-hourly rainfall layer", () => {
     await mockLayerProviders(page);
     await mapPage.goto(`#layers=${LAYER}`);
     await mapPage.openMapOptions();
+    await mapPage.openLayerDetails(LAYER);
 
     const host = page
       .getByRole("group", { name: "Half hour shown" })
@@ -149,6 +151,7 @@ test.describe("half-hourly rainfall layer", () => {
     await mockLayerProviders(page);
     await mapPage.goto(`#layers=${LAYER}`);
     await mapPage.openMapOptions();
+    await mapPage.openLayerDetails(LAYER);
     const time = page.getByTestId(`layer-control-${LAYER}-time-time`);
     const date = page.getByTestId(`layer-control-${LAYER}-time-date`);
     await expect(date).toHaveAttribute("min", "1998-01-01");
@@ -167,6 +170,7 @@ test.describe("half-hourly rainfall layer", () => {
     const requests = await mockLayerProviders(page);
     await mapPage.goto(`#layers=${LAYER}&${LAYER}.time=2026-11-05t2130`);
     await mapPage.openMapOptions();
+    await mapPage.openLayerDetails(LAYER);
     const date = page.getByTestId(`layer-control-${LAYER}-time-date`);
     const time = page.getByTestId(`layer-control-${LAYER}-time-time`);
     await expect(time).toHaveValue("2026-11-05t2130");
@@ -194,6 +198,7 @@ test.describe("half-hourly rainfall layer", () => {
       .toContain("2026-06-15T09:30:00Z");
     expect(requestedTimes(requests.urls)).not.toContain("2026-06-15T09:45:00Z");
     await mapPage.openMapOptions();
+    await mapPage.openLayerDetails(LAYER);
     await expect(
       page.getByTestId(`layer-control-${LAYER}-time-time`),
     ).toHaveValue("2026-06-15t0930");
@@ -217,6 +222,7 @@ test.describe("half-hourly rainfall layer", () => {
     await mockLayerProviders(page);
     await mapPage.goto(`#layers=${LAYER}`);
     await mapPage.openMapOptions();
+    await mapPage.openLayerDetails(LAYER);
     await expect(
       page.getByRole("group", { name: "Half hour shown" }),
     ).toBeVisible();
@@ -247,6 +253,7 @@ test.describe("half-hourly rainfall with no imagery for the time shown", () => {
 
     const status = page.getByTestId(`layer-status-${LAYER}`);
     await expect(status).toHaveText(NO_IMAGERY);
+    await mapPage.openLayerDetails(LAYER);
     await expect(page.getByTestId("live-region-polite")).toHaveText(
       `Rainfall, half-hourly: ${NO_IMAGERY}`,
     );
@@ -267,6 +274,7 @@ test.describe("half-hourly rainfall with no imagery for the time shown", () => {
     await mapPage.openMapOptions();
     const status = page.getByTestId(`layer-status-${LAYER}`);
     await expect(status).toHaveText(NO_IMAGERY);
+    await mapPage.openLayerDetails(LAYER);
 
     const time = page
       .getByRole("group", { name: "Half hour shown" })
@@ -295,6 +303,7 @@ test.describe("half-hourly rainfall with no imagery for the time shown", () => {
     await mapPage.openMapOptions();
     const status = page.getByTestId(`layer-status-${LAYER}`);
     await expect(status).toHaveText(NO_IMAGERY);
+    await mapPage.openLayerDetails(LAYER);
 
     offline = false;
     await mapPage.focusMap();

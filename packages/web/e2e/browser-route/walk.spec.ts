@@ -31,7 +31,7 @@ const VIEWPORTS = [ROUTE_VIEWPORTS[0], ROUTE_VIEWPORTS[2]] as const;
 /**
  * The controls Tab visits, from the first, as locators on the page. DOM order
  * follows the layout: in the panel layout the bar comes right after the search
- * pill, and in the sheet layout after the end stack and the map.
+ * pill, and in the sheet layout, where the bar is the bottom edge, last.
  */
 function tabOrder(mapPage: MapPage, viewport: { width: number }): Locator[] {
   const bar = [
@@ -53,7 +53,7 @@ function tabOrder(mapPage: MapPage, viewport: { width: number }): Locator[] {
   if (viewport.width >= PANEL_MIN_WIDTH) {
     return [...search, ...bar, ...stack, mapPage.region, mapPage.creditsButton];
   }
-  return [...search, ...stack, mapPage.region, ...bar, mapPage.creditsButton];
+  return [...search, ...stack, mapPage.region, mapPage.creditsButton, ...bar];
 }
 
 /** The key that moves a segmented control on in the page's reading direction. */
@@ -128,6 +128,7 @@ test.describe("the browser route, keyboard walk @a11y", () => {
               await page.keyboard.press(tabKey(browserName));
               await expect(control).toBeFocused();
             }
+            await mapPage.creditsButton.focus();
             await page.keyboard.press("Enter");
             await expect(mapPage.creditsRegion).toBeVisible();
             await expect(

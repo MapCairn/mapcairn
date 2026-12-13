@@ -35,8 +35,10 @@ import { catalogueWords } from "./catalogueStatusView";
 import { hidesSection } from "./catalogueView";
 import type { DataLayers } from "./dataLayers";
 import { defineLayerItem, type LayerItemElement } from "./LayerItemElement";
+import { defineLayerOrder, type LayerOrderElement } from "./LayerOrderElement";
 import * as styles from "./Layers.css";
 import { changeLayerDay, saveLayerFeatures, showFeature } from "./layerActions";
+import { layerOrderView } from "./layerOrderView";
 import { LayerRow } from "./layerRow";
 import {
   type LayerGroup,
@@ -76,9 +78,10 @@ interface Drawing {
  * heading when Try again has recovered. It draws nothing for a host whose
  * layers were there from the start and are none.
  *
- * It composes the catalogue status, the turn-off rows and one layer item in
- * each `li`, each made once and kept while it is drawn, so each keeps its focus
- * and its state. It looks nothing up on the page: its
+ * It composes the catalogue status, the turn-off rows, one layer item in
+ * each `li` and, once two layers are on, the Order on the map list after the
+ * groups (`LayerOrderElement`), each made once and kept while it is drawn, so
+ * each keeps its focus and its state. It looks nothing up on the page: its
  * parent hands it the layers state, the words, the map to move, where the
  * chrome is and how to announce. It keeps, for each item, whether its list
  * shows every row and what its last save said (`LayerRow`).
@@ -209,7 +212,21 @@ export class LayersSectionElement extends SectionElement {
       groups,
       ({ key }) => key,
       ({ template }) => template,
-    )}</div>`;
+    )}</div>${this.#order(drawing)}`;
+  }
+
+  /** The Order on the map list, drawn while two or more layers are on, after the groups so focus still lands on the first heading. */
+  #order({ layers, messages }: Drawing): LayerOrderElement | typeof nothing {
+    const { order } = layers;
+    const view = layerOrderView(order, messages);
+    if (view === null) {
+      return nothing;
+    }
+    const element = this.#take<LayerOrderElement>("order", defineLayerOrder);
+    element.view = this.#view(element, [order, messages], () => view);
+    element.level = this.headingLevel;
+    element.move = (id, direction) => layers.moveLayer(id, direction);
+    return element;
   }
 
   /** The element for `key`, laid out as if it added no box of its own. */
@@ -319,7 +336,12 @@ export class LayersSectionElement extends SectionElement {
       : nothing;
     const items = group.items.map((layer) => ({
       id: layer.definition.id,
-      template: this.#item(drawing, group.key, layer),
+      template: this.#item(
+        drawing,
+        group.key,
+        layer,
+        group.repeatedDisclaimerIds.includes(layer.definition.id),
+      ),
     }));
     return html`<div class=${styles.group}>
       <div class=${styles.groupHeader}>${subheadingTemplate(level, group.heading, focusId)}${action}</div>
@@ -339,13 +361,20 @@ export class LayersSectionElement extends SectionElement {
     drawing: Drawing,
     groupKey: string,
     layer: DataLayerState,
+    repeatsDisclaimer: boolean,
   ): TemplateResult {
     const { id } = layer.definition;
     const item = this.#take<LayerItemElement>(
       `item ${JSON.stringify([groupKey, id])}`,
       defineLayerItem,
     );
-    this.#configureItem(item, this.#itemState(item), drawing, layer);
+    this.#configureItem(
+      item,
+      this.#itemState(item),
+      drawing,
+      layer,
+      repeatsDisclaimer,
+    );
     return html`<li class=${styles.layerItem} data-testid=${`layer-${id}`}>${item}</li>`;
   }
 
@@ -367,9 +396,11 @@ export class LayersSectionElement extends SectionElement {
     { row, idPrefix }: ItemState,
     { layers, messages }: Drawing,
     layer: DataLayerState,
+    repeatsDisclaimer: boolean,
   ): void {
     const { id } = layer.definition;
     item.view = row.view({
+      repeatsDisclaimer,
       layer,
       messages,
       online: this.online,

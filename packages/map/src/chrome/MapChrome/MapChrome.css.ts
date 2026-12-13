@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { PANEL_MAX_HEIGHT_EXCLUSIVE, PANEL_MIN_WIDTH } from "@mapcairn/core";
+import {
+  PANEL_MAX_HEIGHT_EXCLUSIVE,
+  PANEL_MIN_WIDTH,
+  SHORT_PANEL_MIN_WIDTH,
+} from "@mapcairn/core";
 import { tokens, zLayer } from "@mapcairn/theme";
 import { style } from "@vanilla-extract/css";
 import { CHROME_CONTAINER } from "../commandsRoom";
@@ -42,7 +46,7 @@ const barGrid = {
  * from the same constants. The server-rendered skeleton uses it because the
  * server cannot measure the container; the live chrome chooses in script.
  */
-export const panelLayoutQuery = `(min-width: ${PANEL_MIN_WIDTH}px), (height < ${PANEL_MAX_HEIGHT_EXCLUSIVE}px)`;
+export const panelLayoutQuery = `(min-width: ${PANEL_MIN_WIDTH}px), (min-width: ${SHORT_PANEL_MIN_WIDTH}px) and (height < ${PANEL_MAX_HEIGHT_EXCLUSIVE}px)`;
 
 /**
  * The chrome container. It fills its parent, is its own stacking context, and

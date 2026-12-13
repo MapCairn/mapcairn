@@ -17,6 +17,7 @@ import {
   bandRank,
   inStackOrder,
   insertAtTopOfBand,
+  moveInStack,
   topOfBand,
 } from "./layerStack";
 import type { DataLayerState } from "./layerTypes";
@@ -150,5 +151,30 @@ describe("inStackOrder", () => {
         SAMPLE_TILE_LAYER.id,
       ]).map(({ definition }) => definition.id),
     ).toEqual([SAMPLE_HEATMAP_LAYER.id, SAMPLE_TILE_LAYER.id]);
+  });
+});
+
+describe("moveInStack", () => {
+  const stack = ["a", "b", "c"];
+
+  it("moves a layer one place towards the top, which is later in the stack", () => {
+    expect(moveInStack(stack, "a", "up")).toEqual(["b", "a", "c"]);
+    expect(moveInStack(stack, "b", "up")).toEqual(["a", "c", "b"]);
+  });
+
+  it("moves a layer one place towards the bottom, which is earlier in the stack", () => {
+    expect(moveInStack(stack, "c", "down")).toEqual(["a", "c", "b"]);
+    expect(moveInStack(stack, "b", "down")).toEqual(["b", "a", "c"]);
+  });
+
+  it("returns null at either end and for a layer that is not in the stack", () => {
+    expect(moveInStack(stack, "c", "up")).toBeNull();
+    expect(moveInStack(stack, "a", "down")).toBeNull();
+    expect(moveInStack(stack, "x", "up")).toBeNull();
+  });
+
+  it("leaves the stack it was given as it was", () => {
+    moveInStack(stack, "a", "up");
+    expect(stack).toEqual(["a", "b", "c"]);
   });
 });
