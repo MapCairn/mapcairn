@@ -422,6 +422,6 @@ None of this is done for you when you leave the SDK's interface out.
 
 ## Next
 
-- [A map on a server-rendered page](browser-route.md) is the route with the SDK's interface and no build step, through `@mapcairn/sdk/browser`. It was added in `0.3.0`.
+- [A map on a server-rendered page](browser-route.md) is the route with the SDK's interface and no build step, through `@mapcairn/sdk/browser`.
 - [Embed a map](embed-a-map.md) is the route with the SDK's interface, in an app that builds its own bundle.
 - [Extending MapCairn](extending.md) lists what an app provides around the SDK, and how to add a basemap, a data layer or an adapter of your own.
