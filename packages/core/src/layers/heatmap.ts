@@ -3,7 +3,11 @@
 import type { ControlValues } from "../ports/layers";
 import type { HeatmapSpec, HeatmapValue, LayerDefinition } from "./definition";
 
-/** How opaque a heatmap is when its layer has no opacity control. */
+/**
+ * How opaque a heatmap is when its layer has no opacity control.
+ *
+ * @internal
+ */
 export const DEFAULT_HEATMAP_OPACITY = 0.8;
 
 /** The radius in pixels used when a control has no usable value. */
@@ -24,7 +28,11 @@ function resolve(
   return Number.isFinite(number) ? number : fallback;
 }
 
-/** A heatmap's radius in pixels and intensity, from fixed numbers or the layer's controls. */
+/**
+ * A heatmap's radius in pixels and intensity, from fixed numbers or the layer's controls.
+ *
+ * @internal
+ */
 export function heatmapSettings(
   spec: HeatmapSpec,
   controls: ControlValues,
@@ -35,7 +43,11 @@ export function heatmapSettings(
   };
 }
 
-/** A layer's opacity from its `opacity` control, or {@link DEFAULT_HEATMAP_OPACITY}. */
+/**
+ * A layer's opacity from its `opacity` control, or {@link DEFAULT_HEATMAP_OPACITY}.
+ *
+ * @internal
+ */
 export function heatmapOpacity(
   definition: LayerDefinition,
   controls: ControlValues,

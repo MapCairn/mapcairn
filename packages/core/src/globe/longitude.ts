@@ -2,7 +2,11 @@
 // Copyright MapCairn contributors
 import type { LatLng } from "../ports/geometry";
 
-/** Brings a longitude into [-180, 180), the range stored, exported and shared. */
+/**
+ * Brings a longitude into [-180, 180), the range stored, exported and shared.
+ *
+ * @internal
+ */
 export function wrapLongitude(lng: number): number {
   if (lng >= -180 && lng < 180) {
     return lng;
@@ -16,6 +20,8 @@ export function wrapLongitude(lng: number): number {
  *   engine's `project` places a longitude on the copy it names: 190 is one
  *   world east of -170. Choosing the copy nearest the view centre keeps a
  *   mark near the antimeridian on screen.
+ *
+ * @internal
  */
 export function nearestLongitude(lng: number, reference: number): number {
   return lng + 360 * Math.round((reference - lng) / 360);
@@ -26,6 +32,8 @@ export function nearestLongitude(lng: number, reference: number): number {
  * one before it, and the first to the copy nearest `referenceLng`, so every
  * step goes the short way (170 to -170 becomes 170 to 190). Only for drawing:
  * stored, exported and shared positions keep their own longitudes.
+ *
+ * @internal
  */
 export function unwrapLongitudes(
   positions: readonly LatLng[],
@@ -47,6 +55,8 @@ export function unwrapLongitudes(
  * gap. Across the antimeridian `east` goes past 180 (179 and -179 give 179
  * to 181), so a fit takes the short way rather than the width of the world.
  * @returns `undefined` when there are no longitudes.
+ *
+ * @internal
  */
 export function shortestLongitudeSpan(
   lngs: readonly number[],

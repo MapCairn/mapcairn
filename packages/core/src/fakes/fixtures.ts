@@ -2,7 +2,11 @@
 // Copyright MapCairn contributors
 import type { BasemapDefinition } from "../ports/basemap";
 
-/** A vector basemap, with zoom limits 0 to 18. */
+/**
+ * A vector basemap, with zoom limits 0 to 18.
+ *
+ * @internal
+ */
 export const FAKE_VECTOR_BASEMAP: BasemapDefinition =
   Object.freeze<BasemapDefinition>({
     id: "fake-vector",
@@ -15,7 +19,11 @@ export const FAKE_VECTOR_BASEMAP: BasemapDefinition =
     appearance: "light",
   });
 
-/** A raster basemap, with zoom limits 2 to 12. */
+/**
+ * A raster basemap, with zoom limits 2 to 12.
+ *
+ * @internal
+ */
 export const FAKE_RASTER_BASEMAP: BasemapDefinition =
   Object.freeze<BasemapDefinition>({
     id: "fake-raster",
@@ -37,6 +45,8 @@ export const FAKE_RASTER_BASEMAP: BasemapDefinition =
  * real detail to tile level 14 and zoom limits 0 to 17. Its licence is
  * non-commercial, as a host's satellite imagery may be, and its swatch is
  * dark.
+ *
+ * @internal
  */
 export const FAKE_HYBRID_BASEMAP: BasemapDefinition =
   Object.freeze<BasemapDefinition>({

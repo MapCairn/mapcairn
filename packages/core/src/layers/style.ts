@@ -20,10 +20,18 @@ import {
 import { stepFor, toNumber } from "./numbers";
 import { shapeClasses } from "./shapeStyle";
 
-/** The radius in pixels of a marker whose style has no size rule. */
+/**
+ * The radius in pixels of a marker whose style has no size rule.
+ *
+ * @internal
+ */
 export const DEFAULT_MARKER_RADIUS = 6;
 
-/** How one feature is drawn, worked out from its definition's style. */
+/**
+ * How one feature is drawn, worked out from its definition's style.
+ *
+ * @internal
+ */
 export interface MarkerStyle {
   /** The palette slot the marker is filled with. */
   readonly colour: PaletteSlot;
@@ -39,7 +47,9 @@ export interface MarkerStyle {
   readonly label: DefinitionText;
 }
 
-/** One line of a legend. */
+/**
+ * One line of a legend.
+ */
 export interface LegendEntry {
   /** The row's words. */
   readonly label: string;
@@ -77,7 +87,11 @@ function radiusFor(style: PointStyle, value: number | null): number {
   return stepFor(style.size.stops, ([min]) => min, value)[1];
 }
 
-/** Works out a feature's colour, size, shape and label from a point style. */
+/**
+ * Works out a feature's colour, size, shape and label from a point style.
+ *
+ * @internal
+ */
 export function evaluatePointStyle(
   style: PointStyle,
   fields: Readonly<Record<string, FieldValue>>,

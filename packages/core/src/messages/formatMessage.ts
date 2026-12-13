@@ -10,7 +10,11 @@ import type {
 import { isHostText } from "./hostText";
 import { resolveText } from "./resolveText";
 
-/** Builds a {@link Message}: a key and the parameters its placeholders need. */
+/**
+ * Builds a {@link Message}: a key and the parameters its placeholders need.
+ *
+ * @internal
+ */
 export function message<K extends MessageKey>(
   key: K,
   params: MessageArgs<MessageParams[K]>,
@@ -61,7 +65,9 @@ export function formatMessage(
   return catalogue.t(key, resolved);
 }
 
-/** The keys that place two messages one after the other, each with `{first}` and `{second}`. */
+/**
+ * The keys that place two messages one after the other, each with `{first}` and `{second}`.
+ */
 export type MessageJoiner =
   | "common.followedBy"
   | "common.commaJoined"
@@ -71,6 +77,8 @@ export type MessageJoiner =
  * `lead` followed by each of `rest` that is not null, nested in `joiner`
  * (such as `common.followedBy`, which puts a space between them). The message
  * is `lead` itself when there is nothing to add.
+ *
+ * @internal
  */
 export function appendMessages(
   lead: Message,
@@ -87,6 +95,8 @@ export function appendMessages(
 /**
  * Joins messages into one, in order, by nesting them in `joiner`. Null for no
  * parts, and the part itself for one.
+ *
+ * @internal
  */
 export function joinMessages(
   parts: readonly Message[],

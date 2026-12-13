@@ -7,6 +7,8 @@ import type { FormatContext, FormatterRegistry } from "./formatters";
 /**
  * Placeholders the map engine fills itself in a tile URL. Templates leave
  * them in place, and validation does not ask for a control for them.
+ *
+ * @internal
  */
 export const ENGINE_PLACEHOLDERS: readonly string[] = [
   "z",
@@ -15,16 +17,26 @@ export const ENGINE_PLACEHOLDERS: readonly string[] = [
   "bbox-epsg-3857",
 ];
 
-/** The four edges of the box a query layer's URL asks for. */
+/**
+ * The four edges of the box a query layer's URL asks for.
+ *
+ * @internal
+ */
 export const QUERY_BOX: readonly string[] = ["west", "south", "east", "north"];
 
 /**
  * Placeholders only a query layer's URL may use: the box and `limit`. They
  * are filled from the view, so no control stands behind them.
+ *
+ * @internal
  */
 export const QUERY_PLACEHOLDERS: readonly string[] = [...QUERY_BOX, "limit"];
 
-/** One `{name}` or `{name|formatter}` in a template. */
+/**
+ * One `{name}` or `{name|formatter}` in a template.
+ *
+ * @internal
+ */
 export interface TemplatePlaceholder {
   /** The decoded field to read. */
   readonly name: string;
@@ -32,7 +44,9 @@ export interface TemplatePlaceholder {
   readonly formatter?: string;
 }
 
-/** A host-defined translation key and its source text for a layer template. */
+/**
+ * A host-defined translation key and its source text for a layer template.
+ */
 export interface KeyedLayerText {
   /** The key the text is looked up by. */
   readonly key: string;
@@ -49,7 +63,11 @@ const warnedInvalidLayerTemplates = new WeakMap<
   Set<string>
 >();
 
-/** Lists a template's placeholders, in order. */
+/**
+ * Lists a template's placeholders, in order.
+ *
+ * @internal
+ */
 export function parseTemplate(template: string): TemplatePlaceholder[] {
   return [...template.matchAll(PLACEHOLDER)].map(([, name, formatter]) =>
     formatter ? { name: name as string, formatter } : { name: name as string },
@@ -126,6 +144,8 @@ export function resolveLayerTemplate(
  *
  * @throws When a variable has no value: a definition that passed validation
  *   never does this, so it is a programming error, not a runtime condition.
+ *
+ * @internal
  */
 export function fillUrlTemplate(
   template: string,
@@ -150,6 +170,8 @@ export function fillUrlTemplate(
  * becomes an empty string; when every field the template names is like that,
  * the result is null, so the caller can leave the line out. An unknown
  * formatter writes the value as plain text.
+ *
+ * @internal
  */
 export function formatTemplate(
   template: LayerTemplate,

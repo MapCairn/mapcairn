@@ -13,7 +13,11 @@ export interface HeldCall<T> {
   reject(error: Error): void;
 }
 
-/** A {@link HeldCall} plus the promise a fake awaits. */
+/**
+ * A {@link HeldCall} plus the promise a fake awaits.
+ *
+ * @internal
+ */
 export interface Deferred<T> extends HeldCall<T> {
   /** The promise that settles when `resolve` or `reject` is called. */
   readonly promise: Promise<T>;

@@ -5,13 +5,17 @@ import type { Services } from "../ports/services";
 import type { LanguageCatalogue } from "./languageCatalogue";
 import { resolveLanguage } from "./resolveLanguage";
 
-/** The services a {@link MessageStore} reads. A whole `Services` will do. */
+/**
+ * The services a {@link MessageStore} reads. A whole `Services` will do.
+ */
 export type MessageStoreServices = Pick<
   Services,
   "messages" | "languages" | "settings" | "preferences"
 >;
 
-/** What a {@link MessageStore} holds. */
+/**
+ * What a {@link MessageStore} holds.
+ */
 export interface MessageStoreState {
   /** The catalogue the interface speaks. */
   readonly messages: MessageCatalogue;

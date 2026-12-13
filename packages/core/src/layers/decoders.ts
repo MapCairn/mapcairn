@@ -21,7 +21,9 @@ import { createNamedRegistry, type NamedRegistry } from "./registry";
  */
 export type Decoder = (raw: unknown, fields: FieldMap) => LayerFeature[];
 
-/** Decoders by name, as a definition's `decoder` names them. */
+/**
+ * Decoders by name, as a definition's `decoder` names them.
+ */
 export type DecoderRegistry = NamedRegistry<Decoder>;
 
 function toFieldValue(value: unknown): FieldValue {
@@ -115,6 +117,8 @@ function featureId(value: FieldValue | undefined, position: number): string {
  * `LayerFeature`). Features without a drawable geometry are skipped.
  *
  * @throws When the document has no `features` list.
+ *
+ * @internal
  */
 export const geojsonDecoder: Decoder = (raw, fields) => {
   const features = readPath(raw, "features");

@@ -38,6 +38,16 @@ import {
  *   `data-fixed-language` on `<html>` tells it to leave `lang` and `dir` alone.
  *   The output is deterministic: the host hashes
  *   it for its content security policy. Whitespace is collapsed, nothing else.
+ *
+ *   It reads three `localStorage` keys, which the reference host's settings
+ *   store writes: `THEME_STORAGE_KEY` (`mapcairn:theme`, a plain string:
+ *   `system`, `light` or `dark`), `PROJECTION_STORAGE_KEY`
+ *   (`mapcairn:projection`, JSON: `"globe"` or `"flat"`) and
+ *   `LANGUAGE_STORAGE_KEY` (`mapcairn:language`, JSON: a BCP 47 tag or
+ *   `null`). The key names and these value formats are frozen for `1.x`. The
+ *   text of the script is not: it may change in any release, so a host that
+ *   writes it to a file or puts its hash in a policy builds both again when it
+ *   upgrades.
  */
 export function buildThemeBootstrapScript(
   offeredLanguages: readonly (string | LanguageOption)[] = [],

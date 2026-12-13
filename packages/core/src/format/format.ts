@@ -10,6 +10,8 @@ const DECIMAL_PLACES = 5;
  * separator, and never as a negative zero.
  * @remarks Built on `toFixed`, which ignores the process locale, so coordinates
  *   read the same everywhere. A value that rounds to zero loses its sign.
+ *
+ * @internal
  */
 export function formatFixed(value: number, decimals: number): string {
   const text = value.toFixed(decimals);
@@ -25,7 +27,9 @@ export function formatLatLng(position: LatLng): string {
   return `${formatFixed(position.lat, DECIMAL_PLACES)}, ${formatFixed(position.lng, DECIMAL_PLACES)}`;
 }
 
-/** The letters that name the four hemispheres, as a language writes them. */
+/**
+ * The letters that name the four hemispheres, as a language writes them.
+ */
 export interface Hemispheres {
   /** The letter for north. */
   readonly north: string;
@@ -40,6 +44,8 @@ export interface Hemispheres {
 /**
  * The hemisphere letters of `catalogue`'s language, from its
  * `format.hemisphere*` keys, so no code here branches on a language.
+ *
+ * @internal
  */
 export function hemispheresFor(catalogue: MessageCatalogue): Hemispheres {
   return {
@@ -75,6 +81,8 @@ export interface CoordinateWords {
 /**
  * The coordinate words of `catalogue`'s language, from its `format.word*`
  * keys, for `parseCoordinates` to read in addition to its English ones.
+ *
+ * @internal
  */
 export function coordinateWordsFor(
   catalogue: MessageCatalogue,
@@ -155,7 +163,11 @@ export function formatNumber(
   return new Intl.NumberFormat(locale, options).format(value);
 }
 
-/** Formats a zoom level with at most one decimal, for example "12" or "12.5". */
+/**
+ * Formats a zoom level with at most one decimal, for example "12" or "12.5".
+ *
+ * @internal
+ */
 export function formatZoom(zoom: number, locale: string): string {
   return formatNumber(zoom, locale, { maximumFractionDigits: 1 });
 }
@@ -163,6 +175,8 @@ export function formatZoom(zoom: number, locale: string): string {
 /**
  * Words for the UTC day of `date` in `locale` (`formatLocale(catalogue)`),
  * for example "11 November 2026".
+ *
+ * @internal
  */
 export function formatDay(date: Date, locale: string): string {
   return new Intl.DateTimeFormat(locale, {

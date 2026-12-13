@@ -42,7 +42,9 @@ export type MessageCatalogueProblemKind =
   | "unusedAllowance"
   | "conflictingOptions";
 
-/** One problem {@link checkMessageCatalogue} found, and the key it is in. */
+/**
+ * One problem {@link checkMessageCatalogue} found, and the key it is in.
+ */
 export interface MessageCatalogueProblem {
   /** The key that has the problem. */
   readonly key: string;
@@ -50,7 +52,9 @@ export interface MessageCatalogueProblem {
   readonly problem: MessageCatalogueProblemKind;
 }
 
-/** What {@link checkMessageCatalogue} allows beyond its rules. */
+/**
+ * What {@link checkMessageCatalogue} allows beyond its rules.
+ */
 export interface MessageCatalogueCheckOptions {
   /**
    * Keys whose value may match English (a symbol, a name kept as
