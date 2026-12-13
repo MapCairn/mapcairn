@@ -24,7 +24,10 @@ const runIt = EXECUTABLE === undefined && !REQUIRE_BROWSER ? it.skip : it;
  * each story from its id and answers the preview's render state, as the real
  * preview does. The three stories exist only in this test and ship nowhere.
  */
-const STORIES: Record<string, { markup: string; test: string }> = {
+const STORIES: Record<
+  string,
+  { markup: string; test: string; report?: string }
+> = {
   "fine--page": {
     markup: `<main><h1>Fine</h1><button>Save</button></main>`,
     test: "error",
@@ -33,17 +36,23 @@ const STORIES: Record<string, { markup: string; test: string }> = {
     markup: `<main><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw="><button></button></main>`,
     test: "error",
   },
+  "noisy--page": {
+    markup: `<main><h1>Noisy</h1></main>`,
+    test: "error",
+    report: "A story reported a fault.",
+  },
   "known--page": {
     markup: `<main><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></main>`,
     test: "todo",
   },
 };
 
-const FRAME = `<!doctype html><html lang="en"><head><title>Story</title></head>
+const FRAME = `<!doctype html><html lang="en"><head><title>Story</title><link rel="icon" href="data:,"></head>
 <body><div id="storybook-root"></div><script>
   const stories = ${JSON.stringify(STORIES)};
   const story = stories[new URLSearchParams(location.search).get("id")];
   document.getElementById("storybook-root").innerHTML = story.markup;
+  if (story.report) console.error(story.report);
   window.__STORYBOOK_PREVIEW__ = {
     currentRender: { phase: "finished", story: { parameters: { a11y: { test: story.test } } } },
   };
@@ -87,6 +96,27 @@ describe("checkStorybook", () => {
       expect(lines.join("\n")).toMatch(
         /bad--page \[light\] button-name .*button/,
       );
+    },
+    120_000,
+  );
+
+  runIt(
+    "fails a story that writes to console.error, in every variant, and names the message",
+    async () => {
+      const lines: string[] = await checkStorybook(folder, {
+        executablePath: EXECUTABLE,
+      });
+      for (const variant of ["light", "dark", "dark 200%"]) {
+        expect(
+          lines.some(
+            (line) =>
+              line.startsWith(
+                `noisy--page [${variant}] did not render cleanly`,
+              ) && line.includes("A story reported a fault."),
+          ),
+          variant,
+        ).toBe(true);
+      }
     },
     120_000,
   );

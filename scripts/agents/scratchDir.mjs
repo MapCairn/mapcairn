@@ -10,15 +10,17 @@
  *
  * `<name>` is lower-case words and digits joined by single hyphens, at most 40
  * characters, and says whose work it is: `issue-1612` or `pr-1689`. The folder
- * is `<name>-<8 random hex digits>` and the path is printed. It is created new,
- * private to the person (mode 0700), and never an existing folder.
+ * is `<name>-<8 random hex digits>` and the path is printed. It is created with
+ * one `mkdir` (mode 0700), which fails when anything is already at that path, a
+ * link included, so an existing path is never followed or reused.
  *
  * With no second argument it is made in `mapcairn-agents` inside the system's
  * temporary folder. A tool that gives the session a scratchpad passes its path
  * as the second argument: it must be an absolute path to an existing folder
- * named `scratchpad` that is inside a temporary folder (the system's own or
- * Unix `tmp` folder), after links are resolved, and the new folder is made inside it. The
- * script writes nothing else and nothing outside the folder it creates.
+ * named `scratchpad`, written as its real path (a link in any part of it is
+ * refused), inside a temporary folder (the system's own or the Unix `tmp`
+ * folder), and the new folder is made inside it. The script writes nothing
+ * else and nothing outside the folder it creates.
  *
  * Exit 0 and the path on success, 2 for bad arguments or a folder it will not
  * use.
@@ -37,6 +39,7 @@ const MAX_NAME_LENGTH = 40;
 const SUFFIX_BYTES = 4;
 const DEFAULT_ATTEMPTS = 5;
 const PRIVATE_MODE = 0o700;
+const GROUP_OTHER_WRITE = 0o022;
 const EXIT_USAGE = 2;
 
 const USAGE =
@@ -76,17 +79,27 @@ export function isScratchName(name) {
  */
 function sharedParent(tempFolder, uid) {
   const parent = path.join(realpathSync(tempFolder), PARENT_NAME);
-  mkdirSync(parent, { recursive: true, mode: PRIVATE_MODE });
+  try {
+    mkdirSync(parent, { mode: PRIVATE_MODE });
+  } catch (cause) {
+    if (/** @type {NodeJS.ErrnoException} */ (cause).code !== "EEXIST") {
+      throw cause;
+    }
+  }
   const found = lstatSync(parent);
-  if (!found.isDirectory() || (uid !== undefined && found.uid !== uid)) {
-    throw new Error(`${parent} is not your own folder, so it is not used`);
+  const own = uid === undefined || found.uid === uid;
+  if (!found.isDirectory() || !own || (found.mode & GROUP_OTHER_WRITE) !== 0) {
+    throw new Error(
+      `${parent} is not your own folder that only you can write, so it is not used`,
+    );
   }
   return parent;
 }
 
 /**
- * The real path of a session scratchpad, when it is an absolute path to an
- * existing folder named `scratchpad` inside one of the temporary folders.
+ * The session scratchpad, when it is an absolute path to an existing folder
+ * named `scratchpad` inside one of the temporary folders, written as its real
+ * path: a link in any part of it is refused.
  *
  * @param {string} scratchpad
  * @param {string[]} tempRoots
@@ -107,6 +120,11 @@ function checkedScratchpad(scratchpad, tempRoots) {
     }
   } catch {
     throw refusal;
+  }
+  if (real !== path.normalize(scratchpad).replace(/[\\/]+$/, "")) {
+    throw new Error(
+      "the scratchpad path must not pass through a link: give its real path",
+    );
   }
   if (path.basename(real) !== SCRATCHPAD_NAME) {
     throw refusal;
@@ -135,6 +153,19 @@ function checkedScratchpad(scratchpad, tempRoots) {
 function defaultTempRoots(tmpdir) {
   const unix = ["/", "/private/"].map((prefix) => `${prefix}tmp`);
   return process.platform === "win32" ? [tmpdir()] : [tmpdir(), ...unix];
+}
+
+/**
+ * Throws unless the path is a real folder (not a link) that the person owns.
+ *
+ * @param {string} folder
+ * @param {number | undefined} uid
+ */
+function assertOwnFolder(folder, uid) {
+  const found = lstatSync(folder);
+  if (!found.isDirectory() || (uid !== undefined && found.uid !== uid)) {
+    throw new Error(`${folder} is not a folder of your own`);
+  }
 }
 
 /**
@@ -167,6 +198,7 @@ export function createScratchDir(name, scratchpad, dependencies = {}) {
     const folder = path.join(parent, `${name}-${random()}`);
     try {
       mkdirSync(folder, { mode: PRIVATE_MODE });
+      assertOwnFolder(folder, uid);
       return folder;
     } catch (cause) {
       if (/** @type {NodeJS.ErrnoException} */ (cause).code !== "EEXIST") {

@@ -1,24 +1,29 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 /**
- * Waits for the required checks of one pull request, so an agent whose tool
- * refuses a foreground `sleep` has an allowed way to wait for CI.
+ * Waits for the checks of one pull request, so an agent whose tool refuses a
+ * foreground `sleep` has an allowed way to wait for CI.
  *
  *   node scripts/agents/waitForChecks.mjs <pull request number> [--timeout <seconds>]
  *
- * It polls `gh pr checks <number> --repo MapCairn/mapcairn --required --json
- * name,bucket` once a minute, prints one line for each poll, and ends with a
- * line that is `pass`, `fail` or `pending` (the checks had not finished when the
- * timeout ran out). Only that one read-only call is made: nothing is written,
- * re-run or approved, and no output of gh is printed, so a token cannot reach
- * the log. A failed or cancelled check ends the wait at once.
+ * Once a minute it reads the pull request's head sha (`gh pr view <n> --json
+ * headRefOid`), all its checks (`gh pr checks <n> --json name,bucket`, required
+ * or not) and the head again. It prints one line for each poll and ends with a
+ * line that is `pass`, `fail` or `pending` (the timeout ran out). Only those
+ * read-only calls are made, with fixed arguments, and no output of gh is
+ * printed, so a token cannot reach the log.
  *
- * Run it in the background and read its output when it finishes. A required
- * check that has not started yet counts as pending, so run it once the first
- * checks are listed or accept that it waits for them.
+ * `pass` needs two polls in a row where at least one check exists, every check
+ * is `pass` or `skipping`, the head did not change and the set of check names
+ * is the same, so a check that registers late (the `e2e` shards) or one that
+ * flaps cannot slip through. A failed or cancelled check on the current head
+ * ends the wait at once; one seen while the head was changing is ignored,
+ * because it belongs to the older head, and the wait starts again.
  *
- * Exit 0 when every required check passed, 1 when one failed, 2 for bad
- * arguments or when gh cannot be read, 3 when the timeout ran out first.
+ * Run it in the background and read its output when it finishes.
+ *
+ * Exit 0 when every check passed, 1 when one failed, 2 for bad arguments or
+ * when gh cannot be read, 3 when the timeout ran out first.
  */
 import { spawnSync } from "node:child_process";
 import { isEntryPoint } from "../entryPoint.mjs";
@@ -104,12 +109,12 @@ export function summarise(checks) {
   const count = (/** @type {string[]} */ buckets) =>
     checks.filter((check) => buckets.includes(check.bucket)).length;
   const passed = count(["pass", "skipping"]);
-  const pending = count(["pending"]);
+  const pending = checks.length - count(["pass", "skipping", "fail", "cancel"]);
   const failed = count(["fail", "cancel"]);
   if (failed > 0) {
     return { result: "fail", passed, pending, failed };
   }
-  const done = checks.length > 0 && pending === 0;
+  const done = checks.length > 0 && passed === checks.length;
   return { result: done ? "pass" : "pending", passed, pending, failed };
 }
 
@@ -129,10 +134,10 @@ function runGh(args) {
 }
 
 /**
- * Reads the required checks of a pull request: one `gh pr checks` call with
- * fixed arguments. gh exits 8 while a check is pending and 1 after a failure
- * but still prints the list, so the list decides; a pull request with no
- * required check reported yet is an empty list. Any other failure throws with
+ * Reads every check of a pull request: one `gh pr checks` call with fixed
+ * arguments. gh exits 8 while a check is pending and 1 after a failure but
+ * still prints the list, so the list decides; a pull request with no check
+ * reported yet is an empty list. Any other failure throws with
  * the exit code only, never gh's output.
  *
  * @param {number} number
@@ -150,14 +155,13 @@ export function readChecks(number, run = runGh) {
     String(number),
     "--repo",
     REPO,
-    "--required",
     "--json",
     "name,bucket",
   ]);
   if (status === null) {
     throw new Error("gh pr checks did not run");
   }
-  if (stdout.trim() === "" && /no (required )?checks reported/.test(stderr)) {
+  if (stdout.trim() === "" && /no checks reported/.test(stderr)) {
     return [];
   }
   if (stdout.trim() === "") {
@@ -176,8 +180,43 @@ export function readChecks(number, run = runGh) {
 }
 
 /**
- * Polls until the checks pass or fail, or the timeout would pass before the
- * next poll.
+ * Reads the full head sha of a pull request with one `gh pr view` call.
+ *
+ * @param {number} number
+ * @param {(args: string[]) => Answer} [run]
+ * @returns {string}
+ */
+export function readHead(number, run = runGh) {
+  const { status, stdout } = run([
+    "pr",
+    "view",
+    String(number),
+    "--repo",
+    REPO,
+    "--json",
+    "headRefOid",
+  ]);
+  if (status === null) {
+    throw new Error("gh pr view did not run");
+  }
+  if (stdout.trim() === "") {
+    throw new Error(`gh pr view failed with exit code ${status}`);
+  }
+  let head;
+  try {
+    head = JSON.parse(stdout).headRefOid;
+  } catch {
+    head = undefined;
+  }
+  if (typeof head !== "string" || !/^[0-9a-f]{40}$/.test(head)) {
+    throw new Error("gh pr view gave no head sha");
+  }
+  return head;
+}
+
+/**
+ * Polls until the checks pass on two polls in a row, one fails on the current
+ * head, or the timeout would pass before the next poll.
  *
  * @param {number} number
  * @param {number} timeoutSeconds
@@ -192,19 +231,31 @@ export async function wait(number, timeoutSeconds, dependencies = {}) {
     log = console.log,
   } = dependencies;
   const started = now();
+  /** @type {{ head: string, names: string, settled: boolean } | undefined} */
+  let previous;
   for (;;) {
-    const { result, passed, pending, failed } = summarise(
-      readChecks(number, run),
+    const before = readHead(number, run);
+    const checks = readChecks(number, run);
+    const after = readHead(number, run);
+    const { result, passed, pending, failed } = summarise(checks);
+    const names = checks
+      .map((check) => check.name)
+      .sort()
+      .join("\n");
+    const moved = before !== after || (previous && previous.head !== after);
+    log(
+      `#${number}: ${passed} passed, ${pending} pending, ${failed} failed (head ${after.slice(0, 7)}${moved ? ", head changed" : ""})`,
     );
-    log(`#${number}: ${passed} passed, ${pending} pending, ${failed} failed`);
-    if (result === "pass") {
-      log("pass");
-      return EXIT_PASS;
-    }
-    if (result === "fail") {
+    if (!moved && result === "fail") {
       log("fail");
       return EXIT_FAIL;
     }
+    const settled = !moved && result === "pass";
+    if (settled && previous?.settled && previous.names === names) {
+      log("pass");
+      return EXIT_PASS;
+    }
+    previous = { head: after, names, settled };
     const elapsed = (now() - started) / MS_PER_SECOND;
     if (elapsed + INTERVAL_SECONDS > timeoutSeconds) {
       log(`pending: timed out after ${Math.round(elapsed)} seconds`);

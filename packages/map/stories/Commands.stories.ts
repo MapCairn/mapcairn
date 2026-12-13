@@ -12,4 +12,6 @@ const meta = {
 export default meta;
 
 export const Palette = scenarioStory(scenarios.Palette);
+export const LocationUnavailable = scenarioStory(scenarios.LocationUnavailable);
+export const LayerUnavailable = scenarioStory(scenarios.LayerUnavailable);
 export const NoMatches = scenarioStory(scenarios.NoMatches);

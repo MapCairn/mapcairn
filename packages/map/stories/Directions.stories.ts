@@ -20,4 +20,6 @@ export const NetworkError = scenarioStory(scenarios.NetworkError);
 export const InvalidRequest = scenarioStory(scenarios.InvalidRequest);
 export const NoRoute = scenarioStory(scenarios.NoRoute);
 export const RateLimited = scenarioStory(scenarios.RateLimited);
+export const AccessRefused = scenarioStory(scenarios.AccessRefused);
+export const ServerError = scenarioStory(scenarios.ServerError);
 export const UnsupportedMode = scenarioStory(scenarios.UnsupportedMode);

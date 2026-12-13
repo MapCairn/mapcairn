@@ -8,19 +8,27 @@
  */
 import type { MapTool } from "../src/element/tools";
 import type { Scenario } from "./scenario";
-import { DIRECTIONS_SCENARIOS } from "./scenarios/directions";
-import { DRAW_SCENARIOS } from "./scenarios/draw";
+import {
+  DIRECTIONS_ERRORS,
+  DIRECTIONS_SCENARIOS,
+} from "./scenarios/directions";
+import { DRAW_KINDS, DRAW_SCENARIOS } from "./scenarios/draw";
 import { KEY_SCENARIOS } from "./scenarios/key";
-import { LAYERS_SCENARIOS } from "./scenarios/layers";
-import { COMMANDS_SCENARIOS, LOCATE_SCENARIOS } from "./scenarios/locate";
-import { NOTICE_SCENARIOS } from "./scenarios/notices";
+import { CATALOGUE_STATES, LAYERS_SCENARIOS } from "./scenarios/layers";
+import {
+  COMMANDS_SCENARIOS,
+  LOCATE_FAILURES,
+  LOCATE_SCENARIOS,
+} from "./scenarios/locate";
+import { ENGINE_FAILURES, NOTICE_SCENARIOS } from "./scenarios/notices";
 import {
   CREDITS_SCENARIOS,
+  PIN_COPY_FAILURES,
   PIN_SCENARIOS,
   SETTINGS_SCENARIOS,
   SHEET_SCENARIOS,
 } from "./scenarios/panels";
-import { SEARCH_SCENARIOS } from "./scenarios/search";
+import { SEARCH_ERRORS, SEARCH_SCENARIOS } from "./scenarios/search";
 
 /** The scenarios one stories file draws, under the title the file gives them. */
 export interface Surface {
@@ -65,3 +73,87 @@ export const SURFACES: readonly Surface[] = [
   ...Object.values(TOOL_SURFACES).flat(),
   ...Object.values(PANEL_SURFACES).flat(),
 ];
+
+/**
+ * A list of states the scenario files keep apart from the stories, such as one
+ * failure for each reason a provider gives. A state in it has a story, or a
+ * reason it has none.
+ */
+export interface StateList {
+  /** What the list holds, for a failure message. */
+  readonly name: string;
+  /** The states by key. A key with no scenario is one the fakes cannot drive. */
+  readonly states: Readonly<Record<string, Scenario | undefined>>;
+  /** Why a state has no story of its own, by key: it draws what another state draws, or the fakes cannot drive it. */
+  readonly notShown: Readonly<Record<string, string>>;
+}
+
+/** The catalogue draws one view for every way it fails. */
+const CATALOGUE_VIEW =
+  "The catalogue's view does not read the reason, so it draws what Catalogue network error draws.";
+
+/** Every list of states that the stories must cover. */
+export const STATE_LISTS: readonly StateList[] = [
+  { name: "SEARCH_ERRORS", states: SEARCH_ERRORS, notShown: {} },
+  { name: "DIRECTIONS_ERRORS", states: DIRECTIONS_ERRORS, notShown: {} },
+  { name: "LOCATE_FAILURES", states: LOCATE_FAILURES, notShown: {} },
+  { name: "DRAW_KINDS", states: DRAW_KINDS, notShown: {} },
+  { name: "PIN_COPY_FAILURES", states: PIN_COPY_FAILURES, notShown: {} },
+  {
+    name: "ENGINE_FAILURES",
+    states: ENGINE_FAILURES,
+    notShown: {
+      "export-failed":
+        "Drawn by Export failed in Panels/Basemaps, export and shapes.",
+      "interface-load-failed":
+        "Needs the module loader to fail, which the fakes do not drive.",
+    },
+  },
+  {
+    name: "CATALOGUE_STATES.failures",
+    states: CATALOGUE_STATES.failures,
+    notShown: {
+      unauthorised: CATALOGUE_VIEW,
+      "rate-limited": CATALOGUE_VIEW,
+      server: CATALOGUE_VIEW,
+    },
+  },
+  {
+    name: "CATALOGUE_STATES.refreshes",
+    states: CATALOGUE_STATES.refreshes,
+    notShown: {
+      idle: "A refresh that is not running draws what Offered draws.",
+    },
+  },
+];
+
+/**
+ * What is wrong with a list, one line each: a state that no story draws and
+ * that has no reason, a reason for a state that has a story or is not in the
+ * list at all.
+ */
+export function unaccountedStates(
+  list: StateList,
+  surfaces: readonly Surface[] = SURFACES,
+): string[] {
+  const drawn = new Set<Scenario | undefined>(
+    surfaces.flatMap((surface) => Object.values(surface.scenarios)),
+  );
+  const problems: string[] = [];
+  for (const [key, scenario] of Object.entries(list.states)) {
+    const hasStory = scenario !== undefined && drawn.has(scenario);
+    const hasReason = key in list.notShown;
+    if (!hasStory && !hasReason) {
+      problems.push(`${list.name}: ${key} has no story and no reason.`);
+    }
+    if (hasStory && hasReason) {
+      problems.push(`${list.name}: ${key} has a story and a reason.`);
+    }
+  }
+  for (const key of Object.keys(list.notShown)) {
+    if (!(key in list.states)) {
+      problems.push(`${list.name}: ${key} is not in the list.`);
+    }
+  }
+  return problems;
+}
