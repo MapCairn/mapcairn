@@ -572,14 +572,6 @@ const SCRIPTS = {
     args.length === 1 && isNumber(args[0] ?? "")
       ? undefined
       : "port.mjs takes a port number",
-  "scripts/agents/waitForChecks.mjs": (args) =>
-    (args.length === 1 && isNumber(args[0] ?? "")) ||
-    (args.length === 3 &&
-      isNumber(args[0] ?? "") &&
-      args[1] === "--timeout" &&
-      isNumber(args[2] ?? ""))
-      ? undefined
-      : "waitForChecks.mjs takes a pull request number, then optionally --timeout and a number of seconds",
   "scripts/agents/docs-refs.mjs": withOptions(
     "docs-refs.mjs",
     { values: { "--ref": isRevision } },

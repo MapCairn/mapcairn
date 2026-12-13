@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import {
   chmodSync,
   existsSync,
+  lstatSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -80,7 +81,7 @@ describe("isScratchName", () => {
 describe("createScratchDir", () => {
   it("creates <temp>/mapcairn-agents/<name>-<random> and returns its path", () => {
     const root = temp();
-    const made = createScratchDir("issue-1612", undefined, {
+    const made = createScratchDir("issue-1612", {
       tmpdir: () => root,
     });
     const parent = path.join(realpath(root), "mapcairn-agents");
@@ -92,16 +93,16 @@ describe("createScratchDir", () => {
 
   it("makes the folder private to the person", () => {
     const root = temp();
-    const made = createScratchDir("pr-1", undefined, { tmpdir: () => root });
+    const made = createScratchDir("pr-1", { tmpdir: () => root });
     expect(statSync(made).mode & 0o077).toBe(0);
   });
 
   it("gives two agents with the same name two different folders", () => {
     const root = temp();
-    const first = createScratchDir("issue-1", undefined, {
+    const first = createScratchDir("issue-1", {
       tmpdir: () => root,
     });
-    const second = createScratchDir("issue-1", undefined, {
+    const second = createScratchDir("issue-1", {
       tmpdir: () => root,
     });
     expect(first).not.toBe(second);
@@ -111,11 +112,11 @@ describe("createScratchDir", () => {
     const root = temp();
     const suffixes = ["aaaaaaaa", "aaaaaaaa", "bbbbbbbb"];
     const random = () => suffixes.shift() as string;
-    const first = createScratchDir("issue-1", undefined, {
+    const first = createScratchDir("issue-1", {
       tmpdir: () => root,
       random,
     });
-    const second = createScratchDir("issue-1", undefined, {
+    const second = createScratchDir("issue-1", {
       tmpdir: () => root,
       random,
     });
@@ -130,8 +131,8 @@ describe("createScratchDir", () => {
       random: () => "aaaaaaaa",
       attempts: 3,
     };
-    createScratchDir("issue-1", undefined, deps);
-    expect(() => createScratchDir("issue-1", undefined, deps)).toThrow(
+    createScratchDir("issue-1", deps);
+    expect(() => createScratchDir("issue-1", deps)).toThrow(
       "could not make a new folder",
     );
   });
@@ -139,32 +140,60 @@ describe("createScratchDir", () => {
   it("refuses a mapcairn-agents folder that belongs to someone else", () => {
     const root = temp();
     const deps = { tmpdir: () => root, uid: -1 };
-    createScratchDir("a", undefined, { tmpdir: () => root });
-    expect(() => createScratchDir("a", undefined, deps)).toThrow(
-      "not your own folder",
-    );
+    createScratchDir("a", { tmpdir: () => root });
+    expect(() => createScratchDir("a", deps)).toThrow("not your own folder");
   });
 
   it("refuses a mapcairn-agents that is a link", () => {
     const root = temp();
     const elsewhere = temp();
     symlinkSync(elsewhere, path.join(realpath(root), "mapcairn-agents"));
-    expect(() =>
-      createScratchDir("a", undefined, { tmpdir: () => root }),
-    ).toThrow("not your own folder");
+    expect(() => createScratchDir("a", { tmpdir: () => root })).toThrow(
+      "not your own folder",
+    );
     expect(readdirSync(elsewhere)).toEqual([]);
+  });
+
+  it("removes the folder it made when the check afterwards refuses it", () => {
+    const root = temp();
+    const real = realpath(root);
+    const lstat = (file: string) => {
+      const found = lstatSync(file);
+      return path.dirname(file) === path.join(real, "mapcairn-agents")
+        ? { isDirectory: () => false, uid: found.uid, mode: found.mode }
+        : found;
+    };
+    expect(() =>
+      createScratchDir("issue-1", { tmpdir: () => root, lstat }),
+    ).toThrow("not a folder of your own");
+    expect(readdirSync(path.join(real, "mapcairn-agents"))).toEqual([]);
+  });
+
+  it("refuses a folder made for another user", () => {
+    const root = temp();
+    const real = realpath(root);
+    const lstat = (file: string) => {
+      const found = lstatSync(file);
+      return path.dirname(file) === path.join(real, "mapcairn-agents")
+        ? { isDirectory: () => true, uid: found.uid + 1, mode: found.mode }
+        : found;
+    };
+    expect(() =>
+      createScratchDir("issue-1", { tmpdir: () => root, lstat }),
+    ).toThrow("not a folder of your own");
+    expect(readdirSync(path.join(real, "mapcairn-agents"))).toEqual([]);
   });
 
   it("never follows a link planted at the folder's own name", () => {
     const root = temp();
     const elsewhere = temp();
     const deps = { tmpdir: () => root, random: () => "aaaaaaaa", attempts: 1 };
-    createScratchDir("seed", undefined, deps);
+    createScratchDir("seed", deps);
     symlinkSync(
       elsewhere,
       path.join(root, "mapcairn-agents", "issue-1-aaaaaaaa"),
     );
-    expect(() => createScratchDir("issue-1", undefined, deps)).toThrow(
+    expect(() => createScratchDir("issue-1", deps)).toThrow(
       "could not make a new folder",
     );
     expect(readdirSync(elsewhere)).toEqual([]);
@@ -176,7 +205,7 @@ describe("createScratchDir", () => {
     mkdirSync(parent);
     mkdirSync(path.join(parent, "issue-1-aaaaaaaa"));
     const suffixes = ["aaaaaaaa", "cccccccc"];
-    const made = createScratchDir("issue-1", undefined, {
+    const made = createScratchDir("issue-1", {
       tmpdir: () => root,
       random: () => suffixes.shift() as string,
     });
@@ -186,90 +215,18 @@ describe("createScratchDir", () => {
 
   it("refuses a mapcairn-agents that others can write", () => {
     const root = temp();
-    createScratchDir("a", undefined, { tmpdir: () => root });
+    createScratchDir("a", { tmpdir: () => root });
     chmodSync(path.join(root, "mapcairn-agents"), 0o777);
-    expect(() =>
-      createScratchDir("a", undefined, { tmpdir: () => root }),
-    ).toThrow("not your own folder");
+    expect(() => createScratchDir("a", { tmpdir: () => root })).toThrow(
+      "not your own folder",
+    );
   });
 
   it("refuses a name that is not a plain lower-case word list", () => {
     const root = temp();
-    expect(() =>
-      createScratchDir("../x", undefined, { tmpdir: () => root }),
-    ).toThrow("name must be");
-  });
-
-  describe("with a session scratchpad", () => {
-    /** `<temp>/claude-501/s/session/scratchpad`, which the tool made. */
-    function pad(root: string): string {
-      const folder = path.join(root, "claude-501", "s", "x", "scratchpad");
-      mkdirSync(folder, { recursive: true });
-      return folder;
-    }
-
-    it("creates the folder inside it", () => {
-      const root = temp();
-      const scratchpad = pad(root);
-      const made = createScratchDir("issue-2", scratchpad, {
-        tmpdir: () => root,
-        tempRoots: [root],
-      });
-      expect(path.dirname(made)).toBe(realpath(scratchpad));
-    });
-
-    it("refuses a path that does not exist, is not absolute or is not named scratchpad", () => {
-      const root = temp();
-      const deps = { tmpdir: () => root, tempRoots: [root] };
-      expect(() =>
-        createScratchDir("a", path.join(root, "missing", "scratchpad"), deps),
-      ).toThrow("scratchpad");
-      expect(() => createScratchDir("a", "scratchpad", deps)).toThrow(
-        "scratchpad",
-      );
-      const other = path.join(root, "other");
-      mkdirSync(other);
-      expect(() => createScratchDir("a", other, deps)).toThrow("scratchpad");
-    });
-
-    it("refuses a scratchpad outside the temp folders", () => {
-      const root = temp();
-      const elsewhere = temp();
-      const scratchpad = path.join(elsewhere, "scratchpad");
-      mkdirSync(scratchpad);
-      expect(() =>
-        createScratchDir("a", scratchpad, {
-          tmpdir: () => root,
-          tempRoots: [root],
-        }),
-      ).toThrow("temp");
-    });
-
-    it("refuses a scratchpad path that passes through a link, even inside temp", () => {
-      const root = temp();
-      const real = pad(root);
-      const alias = path.join(root, "alias");
-      symlinkSync(path.join(root, "claude-501"), alias);
-      const viaLink = path.join(alias, "s", "x", "scratchpad");
-      expect(() =>
-        createScratchDir("a", viaLink, {
-          tmpdir: () => root,
-          tempRoots: [root],
-        }),
-      ).toThrow("must not pass through a link");
-      expect(readdirSync(real)).toEqual([]);
-    });
-
-    it("refuses a link that leads out of the temp folders", () => {
-      const root = temp();
-      const elsewhere = temp();
-      const link = path.join(root, "scratchpad");
-      symlinkSync(elsewhere, link);
-      expect(() =>
-        createScratchDir("a", link, { tmpdir: () => root, tempRoots: [root] }),
-      ).toThrow("scratchpad");
-      expect(readdirSync(elsewhere)).toEqual([]);
-    });
+    expect(() => createScratchDir("../x", { tmpdir: () => root })).toThrow(
+      "name must be",
+    );
   });
 });
 
@@ -286,7 +243,7 @@ describe("main", () => {
     expect(existsSync(lines[0] as string)).toBe(true);
   });
 
-  it.each([[[]], [["a", "b", "c"]], [["BAD"]]])(
+  it.each([[[]], [["a", "b"]], [["BAD"]]])(
     "prints usage and exits 2 for %j",
     (args) => {
       const errors: string[] = [];
@@ -300,18 +257,6 @@ describe("main", () => {
       );
     },
   );
-});
-
-describe("main with a scratchpad it cannot use", () => {
-  it("exits 2 and says why", () => {
-    const errors: string[] = [];
-    const code = main(["a", "relative"], {
-      tmpdir: () => temp(),
-      error: (line: string) => errors.push(line),
-    });
-    expect(code).toBe(2);
-    expect(errors[0]).toContain("scratchpad");
-  });
 });
 
 describe("the command line", () => {
