@@ -226,6 +226,18 @@ const isObject = (v) => {
 };
 /** @param {string} v */
 const isOperand = (v) => v !== "" && !v.startsWith("-");
+/**
+ * A `git tag --sort` key: one of a few fixed names, optionally reversed with a
+ * leading `-`. Any other key (`%(...)` field names, several keys) is refused.
+ *
+ * @param {string} v
+ */
+const isTagSortKey = (v) =>
+  /^-?(?:refname|version:refname|creatordate|taggerdate|committerdate)$/.test(
+    v,
+  );
+/** @param {string} v */
+const isWordDiff = (v) => ["color", "plain", "porcelain", "none"].includes(v);
 
 /**
  * @typedef {object} OptionSpec
@@ -458,7 +470,13 @@ const isGrepOperand = (v) =>
   isOperand(v) && v !== "(" && v !== ")" && !v.includes("@{");
 
 /** Git options whose value git treats as optional, so it must be inline. */
-const GIT_INLINE_ONLY = ["--format", "--pretty", "--unified", "-U"];
+const GIT_INLINE_ONLY = [
+  "--format",
+  "--pretty",
+  "--unified",
+  "-U",
+  "--word-diff",
+];
 
 /** Options that change only how `git log`, `show` and `diff` print. */
 const GIT_PRINT_FLAGS = [
@@ -474,6 +492,7 @@ const GIT_PRINT_FLAGS = [
   "--no-patch",
   "-s",
   "-w",
+  "--word-diff",
 ];
 
 /** Options with a value that change only how `git log`, `show` and `diff` print. */
@@ -483,6 +502,7 @@ const GIT_PRINT_VALUES = {
   "-U": isCount,
   "--unified": isCount,
   "--diff-filter": isLetters,
+  "--word-diff": isWordDiff,
 };
 
 /**
@@ -636,6 +656,7 @@ const ENTRIES = [
     where: "anywhere",
     check: ghByNumber("gh pr diff", ["--name-only", "--patch"], {
       "--color": (v) => ["never", "always", "auto"].includes(v),
+      "--exclude": isText,
     }),
   },
   {
@@ -647,6 +668,27 @@ const ENTRIES = [
     words: ["gh", "issue", "view"],
     where: "anywhere",
     check: ghByNumber("gh issue view", ["--comments"], { "--json": isFields }),
+  },
+  {
+    words: ["git", "tag"],
+    where: "anywhere",
+    check: withOptions(
+      "git tag",
+      {
+        flags: ["-l", "--list", "-n"],
+        values: {
+          "--contains": isRevision,
+          "--points-at": isRevision,
+          "--merged": isRevision,
+          "--sort": isTagSortKey,
+        },
+        inlineOnly: ["--sort"],
+      },
+      ({ options }) =>
+        options.has("-l") || options.has("--list")
+          ? undefined
+          : "git tag lists only: add -l or --list, because a bare name would create a tag",
+    ),
   },
   { words: ["gh", "api"], where: "anywhere", check: checkGhApi },
   {
@@ -772,7 +814,7 @@ const ENTRIES = [
     check: withOptions(
       "git grep",
       {
-        bundle: "nilcwFIh",
+        bundle: "nilcwFIhE",
         flags: ["--no-color", "--count", "--line-number"],
         values: {
           "-e": isText,
