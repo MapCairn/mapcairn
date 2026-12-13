@@ -10,7 +10,11 @@ import {
   type HeldCall,
 } from "./internal";
 
-/** A recorded call to {@link FakeSuggestionProvider.suggest}. */
+/**
+ * A recorded call to {@link FakeSuggestionProvider.suggest}.
+ *
+ * @beta
+ */
 export interface RecordedSuggestCall {
   /** The query as it was passed, before trimming. */
   readonly query: string;
@@ -18,7 +22,11 @@ export interface RecordedSuggestCall {
   readonly options: SuggestOptions | undefined;
 }
 
-/** Handle for a request held with {@link FakeSuggestionProvider.holdNext}. */
+/**
+ * Handle for a request held with {@link FakeSuggestionProvider.holdNext}.
+ *
+ * @beta
+ */
 export type HeldSuggestCall = HeldCall<readonly SearchResult[]>;
 
 /**
@@ -37,7 +45,11 @@ export type HeldSuggestCall = HeldCall<readonly SearchResult[]>;
  * - `suggestCalls` records what the ui asked.
  */
 export class FakeSuggestionProvider implements SuggestionProvider {
-  /** Every `suggest` call, in order, with its query and options. */
+  /**
+   * Every `suggest` call, in order, with its query and options.
+   *
+   * @beta
+   */
   readonly suggestCalls: RecordedSuggestCall[] = [];
 
   readonly #byQuery = new Map<string, readonly SearchResult[]>();
@@ -45,27 +57,47 @@ export class FakeSuggestionProvider implements SuggestionProvider {
   #failure: SearchErrorKind | null = null;
   readonly #holds: Deferred<readonly SearchResult[]>[] = [];
 
-  /** Answers suggestions for `query` (trimmed) with `results`. */
+  /**
+   * Answers suggestions for `query` (trimmed) with `results`.
+   *
+   * @beta
+   */
   setResults(query: string, results: readonly SearchResult[]): void {
     this.#byQuery.set(query.trim(), results);
   }
 
-  /** Answers every query that has no specific script. */
+  /**
+   * Answers every query that has no specific script.
+   *
+   * @beta
+   */
   setDefaultResults(results: readonly SearchResult[]): void {
     this.#defaultResults = results;
   }
 
-  /** Makes every later call reject with a `SearchError` of this kind. */
+  /**
+   * Makes every later call reject with a `SearchError` of this kind.
+   *
+   * @beta
+   */
   failWith(kind: SearchErrorKind): void {
     this.#failure = kind;
   }
 
-  /** Stops {@link FakeSuggestionProvider.failWith} failing calls. */
+  /**
+   * Stops {@link FakeSuggestionProvider.failWith} failing calls.
+   *
+   * @beta
+   */
   clearFailure(): void {
     this.#failure = null;
   }
 
-  /** Holds the next call until the handle settles it. */
+  /**
+   * Holds the next call until the handle settles it.
+   *
+   * @beta
+   */
   holdNext(): HeldSuggestCall {
     const deferred = createDeferred<readonly SearchResult[]>();
     this.#holds.push(deferred);

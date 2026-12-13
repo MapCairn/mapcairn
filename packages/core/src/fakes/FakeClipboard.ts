@@ -15,19 +15,35 @@ import type {
  * the text of every call. It never rejects.
  */
 export class FakeClipboard implements ClipboardPort {
-  /** The text of every copy that succeeded, in order. */
+  /**
+   * The text of every copy that succeeded, in order.
+   *
+   * @beta
+   */
   readonly written: string[] = [];
-  /** The text of every call, whether it succeeded or not, in order. */
+  /**
+   * The text of every call, whether it succeeded or not, in order.
+   *
+   * @beta
+   */
   readonly attempts: string[] = [];
 
   #failure: ClipboardFailureKind | null = null;
 
-  /** Makes every later copy fail for this reason. */
+  /**
+   * Makes every later copy fail for this reason.
+   *
+   * @beta
+   */
   failWith(reason: ClipboardFailureKind): void {
     this.#failure = reason;
   }
 
-  /** Makes every later copy succeed. */
+  /**
+   * Makes every later copy succeed.
+   *
+   * @beta
+   */
   succeed(): void {
     this.#failure = null;
   }

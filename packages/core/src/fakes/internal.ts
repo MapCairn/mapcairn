@@ -5,6 +5,8 @@ import { PortAbortError } from "../ports/errors";
 /**
  * A promise that settles when a test says so. Used by the fakes' deferred
  * mode so latency is driven by the test, never by a timer.
+ *
+ * @beta
  */
 export interface HeldCall<T> {
   /** Completes the held call successfully. */

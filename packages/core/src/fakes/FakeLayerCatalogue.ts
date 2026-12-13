@@ -20,7 +20,11 @@ import type { CatalogueState, LayerCatalogue } from "../ports/layers";
  */
 export class FakeLayerCatalogue implements LayerCatalogue {
   readonly #store: CatalogueStore;
-  /** How many times `refresh` has been called. */
+  /**
+   * How many times `refresh` has been called.
+   *
+   * @beta
+   */
   refreshes = 0;
 
   constructor(layers: readonly LayerDefinition[] = []) {
@@ -40,12 +44,20 @@ export class FakeLayerCatalogue implements LayerCatalogue {
     return Promise.resolve();
   };
 
-  /** Replaces the layers, ready with none skipped, and tells the subscribers. */
+  /**
+   * Replaces the layers, ready with none skipped, and tells the subscribers.
+   *
+   * @beta
+   */
   setLayers(layers: readonly LayerDefinition[]): void {
     this.#store.setState(readyState(Object.freeze([...layers])));
   }
 
-  /** Puts the catalogue in `state` as it is, and tells the subscribers. */
+  /**
+   * Puts the catalogue in `state` as it is, and tells the subscribers.
+   *
+   * @beta
+   */
   setState(state: CatalogueState): void {
     this.#store.setState(state);
   }
