@@ -205,6 +205,9 @@ export const close = style({ gridArea: "close" });
  * `--sheet-offset`, so at peek and half its lower part is off screen. The
  * bottom padding grows by that offset, so every section can still scroll up
  * into the visible part (for example the pin card a long-press opens).
+ *
+ * The element also carries `scrollFade`, which fades out the edge that has more behind it, so content
+ * scrolled under the title row has no hard edge there.
  */
 export const content = style({
   flex: "1 1 auto",

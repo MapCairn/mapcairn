@@ -761,6 +761,15 @@ describe("the private layer item element", () => {
       expect(disclosure(element).open).toBe(false);
     });
 
+    it("stays open when a person has opened it and a draw comes before the browser's toggle event", async () => {
+      const { element } = await mountItem(full());
+
+      disclosure(element).open = true;
+      await show(element, full(), { online: false });
+
+      expect(disclosure(element).open).toBe(true);
+    });
+
     it("names its summary with the visible word first, then the layer", async () => {
       const { element } = await mountItem(full());
 
@@ -771,15 +780,16 @@ describe("the private layer item element", () => {
       );
     });
 
-    it("is a plain open block for a disclaimer: the summary is hidden, so there is no button to close it", async () => {
+    it("stays closed for a disclaimer, which is drawn outside it and so is never hidden", async () => {
       const { element } = await mountItem(layerOf(SAMPLE_ALERT_LAYER));
 
       const details = element.querySelector("details") as HTMLDetailsElement;
-      expect(details.open).toBe(true);
-      expect(details).toHaveTextContent(
+      expect(details.open).toBe(false);
+      expect(details.querySelector("summary")?.hidden).toBe(false);
+      const note = within(element).getByText(
         "Automatic estimates. Check official sources before acting.",
       );
-      expect(details.querySelector("summary")?.hidden).toBe(true);
+      expect(details.contains(note)).toBe(false);
     });
 
     it("opens for a failed load with no summary button", async () => {
