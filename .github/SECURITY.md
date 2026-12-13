@@ -4,13 +4,7 @@ _Last updated: 2026-12-13_
 
 ## Scope
 
-MapCairn is two things: the SDK packages published to npm (`@mapcairn/core`, `@mapcairn/theme`, `@mapcairn/map`, `@mapcairn/adapter-maplibre` and `@mapcairn/sdk`), and a reference site built on them. The site is server-rendered on Cloudflare Workers. There is no database, no
-accounts and no authentication. The only data accepted from users is the
-automatic error report described in [`PRIVACY.md`](../PRIVACY.md), which is
-written to Cloudflare's logs and not stored anywhere else. Everything else
-the Worker serves is either rendered HTML or a static asset (JS, CSS, fonts
-and images). The documentation site also answers read-only requests at its MCP
-endpoint, which are logged as [`PRIVACY.md`](../PRIVACY.md) describes.
+MapCairn is two things: the SDK packages published to npm (`@mapcairn/core`, `@mapcairn/theme`, `@mapcairn/map`, `@mapcairn/adapter-maplibre` and `@mapcairn/sdk`), and a reference site built on them. The site is server-rendered on Cloudflare Workers. There is no database, no accounts and no authentication. The only data accepted from users is the automatic error report described in [`PRIVACY.md`](../PRIVACY.md), which is written to Cloudflare's logs and not stored anywhere else. Everything else the Worker serves is either rendered HTML or a static asset (JS, CSS, fonts and images). The documentation site also answers read-only requests at its MCP endpoint, which are logged as [`PRIVACY.md`](../PRIVACY.md) describes.
 
 The security surface is small. [`docs/assurance-case.md`](../docs/assurance-case.md) sets out the trust boundaries, the threats considered at each, and why the project believes its security requirements are met. Reports are most useful when they concern:
 
@@ -39,7 +33,7 @@ The full list, with the evidence for each point and the known residual risks, is
 **The SDK packages.** From `1.0.0`:
 
 - The latest `1.x` minor release receives security fixes, each as a patch release.
-- After `2.0.0` is released, the last `1.x` minor release keeps receiving security fixes for six months. An older `1.x` minor release receives none, so the fix for an app on one is to upgrade to the latest minor release, which only adds to the API ([The public API](https://docs.mapcairn.org/guides/public-api/)).
+- After `2.0.0` is released, the maintainer aims to keep fixing the last `1.x` minor release for six months. This is a target, like the times below, and not a guarantee. The release branch and the workflow path for it are prepared before `2.0.0` is released. An older `1.x` minor release receives no fixes, so the fix for an app on one is to upgrade to the latest minor release, which adds to the API and may raise a stated minimum version, announced in the previous minor's release notes ([The public API](https://docs.mapcairn.org/guides/public-api/)).
 - A patch release is published for all five packages together, under one version. Each package requires the exact version of the others it was built with, so a fix in one package is a new version of all five. There are no independent patch releases for a single package.
 - Before `1.0.0` a release makes none of these promises, and the current `0.x` minor release is the one to run.
 - Frameworks, Blazor on .NET and Firefox are best effort. What is promised is limited to what a required check runs, as [Supported versions](https://docs.mapcairn.org/guides/supported-versions/) says.
