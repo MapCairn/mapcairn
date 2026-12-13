@@ -38,6 +38,8 @@ export const DEFAULT_FILL_OPACITY = 0.55;
 
 /**
  * How one polygon or line is drawn, worked out from its definition's style, without its words.
+ *
+ * @internal
  */
 export interface ShapeAppearance {
   /** The palette slot the shape is drawn in. */
@@ -54,6 +56,8 @@ export interface ShapeAppearance {
 
 /**
  * How one polygon or line is drawn, and the words for its class.
+ *
+ * @internal
  */
 export interface ShapeLook extends ShapeAppearance {
   /** The words for the class, such as `10 to 99`, for the legend, list and card. */
@@ -194,6 +198,8 @@ export function shapeClasses(
 
 /**
  * Picks a feature's {@link ShapeLook} from its fields.
+ *
+ * @internal
  */
 export type ShapeEvaluator = (
   fields: Readonly<Record<string, FieldValue>>,

@@ -5,6 +5,7 @@ import { EN_GB_CATALOGUE } from "../messages/en-GB";
 import type {
   MessageCatalogue,
   MessageKey,
+  MessageListType,
   MessageParams,
 } from "../ports/messages";
 
@@ -132,10 +133,7 @@ export class FakeMessageCatalogue implements MessageCatalogue {
   };
 
   /** Joins the items with `Intl.ListFormat`. It is not recorded or scripted. */
-  list = (
-    items: readonly string[],
-    type?: "conjunction" | "disjunction",
-  ): string => {
+  list = (items: readonly string[], type?: MessageListType): string => {
     return this.#inner.list(items, type);
   };
 }

@@ -121,6 +121,9 @@ type DataLayer =
 /**
  * A data layer as an engine draws it, lowest first, for tests and the map
  * adapter contract to compare adapters by.
+ *
+ * @beta It is a member of the map adapter port's fake, and that port is not
+ * settled.
  */
 export type DrawnLayer =
   | {

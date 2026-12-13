@@ -41,6 +41,8 @@ export type FeatureFileFormat = "geojson" | "csv";
 
 /**
  * What a saved file says about where it came from.
+ *
+ * @internal
  */
 export interface FeatureFileInfo {
   /** The layer's name, as the person reads it. */
@@ -138,6 +140,8 @@ function geometryCell(feature: LayerFeature): string {
  * name, its credits and the day it was saved are members of the collection
  * (GeoJSON allows extra members), and each feature's properties are its
  * decoded fields. Every number is plain decimal text with no exponent.
+ *
+ * @internal
  */
 export function featuresToGeoJsonText(
   features: readonly LayerFeature[],
@@ -226,6 +230,8 @@ function fieldNamesOf(features: readonly LayerFeature[]): string[] {
  * a tab or a carriage return gets a leading apostrophe so a spreadsheet
  * does not run it as a formula. A field that would repeat a column name is
  * renamed with a number (`credit_2`).
+ *
+ * @internal
  */
 export function featuresToCsv(
   features: readonly LayerFeature[],

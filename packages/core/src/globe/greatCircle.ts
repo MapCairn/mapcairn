@@ -179,6 +179,8 @@ export function greatCircleMidpoint(from: LatLng, to: LatLng): LatLng {
 
 /**
  * A path cut into short pieces, and where each given position ended up in it.
+ *
+ * @internal
  */
 export interface DensifiedPath {
   /** The path's positions, including the ones added to follow the great circle. */

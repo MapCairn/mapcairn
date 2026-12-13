@@ -96,6 +96,22 @@ describe("the public surface the API reports freeze", () => {
       "readLoadResult",
       // The paired query of the public encodeShapes: which shapes it leaves out.
       "unsharableShapes",
+      // What a host copies from the reference host's adapters, or reads
+      // beside buildThemeBootstrapScript: the layer source kit and the keys.
+      "loadsFeatures",
+      "detailUrl",
+      "decodeDetail",
+      "maxAgeFromCacheControl",
+      "parseThemeChoice",
+      "THEME_STORAGE_KEY",
+      "LANGUAGE_STORAGE_KEY",
+      "PROJECTION_STORAGE_KEY",
+      "MAP_SHAPE_ATTRIBUTE",
+      "THEME_COLOR_META",
+      "THEME_COLOR_META_NAME",
+      "MAX_SAVED_FEATURES",
+      // Named by the public MessageParams, so it is exported, not forgotten.
+      "MessageParamOverrides",
     ]) {
       expect(tagOf(core, name), name).toBe("public");
     }
@@ -113,15 +129,18 @@ describe("the public surface the API reports freeze", () => {
       // Helpers of the interface's flows.
       "addStop",
       "readyLayers",
-      "loadsFeatures",
       "canSaveFeatures",
       "routingErrorMessage",
-      // Storage keys and the theme meta the reference host writes.
-      "THEME_STORAGE_KEY",
-      "LANGUAGE_STORAGE_KEY",
-      "PROJECTION_STORAGE_KEY",
-      "THEME_COLOR_META",
-      "THEME_COLOR_META_NAME",
+      // Placement, shape evaluation and feature files.
+      "MapPlacement",
+      "PlacedPath",
+      "DensifiedPath",
+      "ShapeEvaluator",
+      "ShapeLook",
+      "ShapeAppearance",
+      "featuresToCsv",
+      "featuresToGeoJsonText",
+      "FeatureFileInfo",
       // PNG helper and the defaults of the fakes.
       "pngHeader",
       "DEFAULT_FAKE_FIX",
@@ -193,6 +212,11 @@ describe("the public surface the API reports freeze", () => {
 
   it("tags the map adapter port @beta, so it can still change in 1.x", () => {
     const core = report("packages/core/api/index.api.md");
+    expect(tagOf(core, "DrawnLayer")).toBe("beta");
+    expect(tagOf(core, "HandlePointer")).toBe("beta");
+    expect(core).not.toMatch(
+      /ae-forgotten-export\) The symbol "MessageParamOverrides"/,
+    );
     expect(tagOf(core, "MapAdapter")).toBe("beta");
     expect(tagOf(core, "MapAdapterFactory")).toBe("beta");
   });

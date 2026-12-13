@@ -36,8 +36,6 @@ interface InFlight<T> {
 /**
  * Reads the `max-age` of a `Cache-Control` header in seconds. `no-store`,
  * `no-cache`, a missing header and anything unreadable give 0.
- *
- * @internal
  */
 export function maxAgeFromCacheControl(header: string | null): number {
   if (!header) {

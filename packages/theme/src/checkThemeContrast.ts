@@ -23,8 +23,7 @@ import { type ColourRoles, themeValues } from "./tokenValues";
 
 /**
  * The corner styles `ThemeOverride.shape` takes: `square`, `default` (the
- * SDK's own) or `round`. The union is closed: the SDK offers these presets
- * and no others.
+ * SDK's own) or `round`.
  *
  * @beta Which corner styles the SDK offers is not settled.
  */

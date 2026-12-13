@@ -14,6 +14,8 @@ import { nearestLongitude, unwrapLongitudes } from "./longitude";
  * What it takes to place marks drawn over the map (the pin, the measure line,
  * drawn shapes) on the screen: the map's shape, its view, and the adapter's
  * `project` and `isVisible`.
+ *
+ * @internal
  */
 export interface MapPlacement {
   /** Whether the map is flat or a globe. */
@@ -28,6 +30,8 @@ export interface MapPlacement {
 
 /**
  * A path placed on the screen by {@link placePath}.
+ *
+ * @internal
  */
 export interface PlacedPath {
   /** The path on the screen, with the extra points of any curve. */

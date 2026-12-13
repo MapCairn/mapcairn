@@ -20,8 +20,6 @@ export function resolveTheme(
  * "system", "light" or "dark" becomes "system".
  * @remarks Must stay free of outside references: the inline bootstrap script
  *   is built from this function's source text.
- *
- * @internal
  */
 export function parseThemeChoice(raw: unknown): ThemeChoice {
   return raw === "light" || raw === "dark" ? raw : "system";

@@ -886,8 +886,6 @@ export function isFeedLayer(
 
 /**
  * Whether a definition loads features from a feed or a query (points, shapes or a heatmap).
- *
- * @internal
  */
 export function loadsFeatures(
   definition: LayerDefinition,
