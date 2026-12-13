@@ -148,6 +148,17 @@ With the link slowed, the first paint and the interface wait on downloading the 
 
 On this machine the gaps are one 60 Hz frame in every run and long animation frames are 0, so they cannot rank changes; the counters can. A hover of 80 moves costs about one layout each (the readout's text) and under 1.5 ms of script each.
 
+### The load waterfall in CI
+
+The `Lighthouse CI` job runs `/map` with the mobile preset against real basemap tiles, and its job summary ends with a "Load waterfall: /map" section for the run with the median LCP of the three. It is read from the Lighthouse report the job already makes: no extra request, and no change to what the page sends. Read it in this order:
+
+- The LCP line names the element, its time and Lighthouse's phases (time to first byte, load delay, load time, render delay).
+- The engine line says how long after the interface chunk ends the engine chunk starts. A gap near zero or a positive one means the engine waits for the interface before it is fetched.
+- The request table is every request by start in milliseconds from navigation start, with end, transfer and size, type, a role for the engine, its worker and the interface chunk, and the initiator where Lighthouse recorded one. Lighthouse records an initiator only for part of the requests (the page's own files and what the engine chunk then fetches), so some rows have none: read the start order and the role column instead. Request times are observed on the runner without throttling, while the LCP and the task times are Lighthouse's simulated mobile values, so the two are on different time scales: read the order of the requests and the gaps between them, not their times against the LCP. The table stops at 80 rows and says how many it left out.
+- The main-thread part lists the longest tasks (Lighthouse reports those over 50 ms) and the scripts with the most processor time, by file or page. `Unattributable` is work no script owns, such as style, layout and paint.
+
+The full reports are in the job's uploaded artifact. The job runs on pull requests and on pushes to `main`. Both run on shared runners over the real network, and the section shows one run, the median of three, so a difference between two sections smaller than the run-to-run spread ("Ground rules") is noise.
+
 ## What was tried
 
 The change below was not kept, and was measured on the host's earlier React build.
