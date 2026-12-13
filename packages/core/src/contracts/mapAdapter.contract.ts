@@ -185,6 +185,12 @@ export function runMapAdapterContract(
       };
     }
 
+    /** Sets the stacking order, which an adapter under test must offer. */
+    function stackLayers(adapter: MapAdapter, ids: readonly string[]): void {
+      expect(adapter.setLayerOrder).toBeTypeOf("function");
+      adapter.setLayerOrder?.(ids);
+    }
+
     async function mounted(): Promise<
       MapAdapterSubject & { readonly zoom: number }
     > {
@@ -979,17 +985,101 @@ export function runMapAdapterContract(
         expect(controls.drawnLayers()).toEqual([]);
       });
 
-      it("keeps tile overlays lowest, then shapes, then points, whatever the order of calls", async () => {
-        const { adapter, controls } = await mounted();
-        adapter.setFeatureLayer("quakes", [POINT_A]);
-        adapter.setShapeLayer("area", SHAPES);
-        adapter.setTileLayer("imagery", TILES);
-        await controls.settle();
-        expect(controls.drawnLayers().map((layer) => layer.id)).toEqual([
-          "imagery",
-          "area",
-          "quakes",
-        ]);
+      describe("setLayerOrder", () => {
+        const order = stackLayers;
+        const stack = (controls: MapAdapterControls) =>
+          controls.drawnLayers().map((layer) => layer.id);
+
+        it("draws layers in the order they were first set, whatever their kind", async () => {
+          const { adapter, controls } = await mounted();
+          adapter.setFeatureLayer("quakes", [POINT_A]);
+          adapter.setShapeLayer("area", SHAPES);
+          adapter.setTileLayer("imagery", TILES);
+          await controls.settle();
+          expect(stack(controls)).toEqual(["quakes", "area", "imagery"]);
+        });
+
+        it("draws the named layers bottom first, whatever their kind", async () => {
+          const { adapter, controls } = await mounted();
+          adapter.setTileLayer("imagery", TILES);
+          adapter.setShapeLayer("area", SHAPES);
+          adapter.setFeatureLayer("quakes", [POINT_A]);
+          order(adapter, ["quakes", "imagery", "area"]);
+          await controls.settle();
+          expect(stack(controls)).toEqual(["quakes", "imagery", "area"]);
+          order(adapter, ["area", "quakes", "imagery"]);
+          await controls.settle();
+          expect(stack(controls)).toEqual(["area", "quakes", "imagery"]);
+        });
+
+        it("ignores an id that is not drawn", async () => {
+          const { adapter, controls } = await mounted();
+          adapter.setTileLayer("imagery", TILES);
+          adapter.setFeatureLayer("quakes", [POINT_A]);
+          order(adapter, ["quakes", "never-drawn", "imagery"]);
+          await controls.settle();
+          expect(stack(controls)).toEqual(["quakes", "imagery"]);
+        });
+
+        it("draws a layer the order does not name below the named ones, in the order it was first set", async () => {
+          const { adapter, controls } = await mounted();
+          adapter.setFeatureLayer("quakes", [POINT_A]);
+          adapter.setShapeLayer("area", SHAPES);
+          adapter.setTileLayer("imagery", TILES);
+          order(adapter, ["imagery"]);
+          await controls.settle();
+          expect(stack(controls)).toEqual(["quakes", "area", "imagery"]);
+          order(adapter, ["quakes"]);
+          await controls.settle();
+          expect(stack(controls)).toEqual(["area", "imagery", "quakes"]);
+        });
+
+        it("keeps a layer's place when it is set again", async () => {
+          const { adapter, controls } = await mounted();
+          adapter.setTileLayer("imagery", TILES);
+          adapter.setFeatureLayer("quakes", [POINT_A]);
+          adapter.setTileLayer("imagery", { ...TILES, opacity: 0.4 });
+          await controls.settle();
+          expect(stack(controls)).toEqual(["imagery", "quakes"]);
+          order(adapter, ["quakes", "imagery"]);
+          adapter.setTileLayer("imagery", {
+            ...TILES,
+            tiles: "https://tiles.test/2026-11-07/{z}/{y}/{x}.jpg",
+          });
+          adapter.setFeatureLayer("quakes", [POINT_A, POINT_B]);
+          await controls.settle();
+          expect(stack(controls)).toEqual(["quakes", "imagery"]);
+        });
+
+        it("keeps the order through a basemap swap", async () => {
+          const { adapter, controls } = await mounted();
+          adapter.setTileLayer("imagery", TILES);
+          adapter.setFeatureLayer("quakes", [POINT_A]);
+          order(adapter, ["quakes", "imagery"]);
+          await adapter.setBasemap(controls.basemap);
+          await controls.settle();
+          expect(stack(controls)).toEqual(["quakes", "imagery"]);
+        });
+
+        it("changes nothing when the same order is set again", async () => {
+          const { adapter, controls } = await mounted();
+          adapter.setTileLayer("imagery", TILES);
+          adapter.setFeatureLayer("quakes", [POINT_A]);
+          order(adapter, ["quakes", "imagery"]);
+          order(adapter, ["quakes", "imagery"]);
+          await controls.settle();
+          expect(stack(controls)).toEqual(["quakes", "imagery"]);
+        });
+
+        it("removes a layer from the stack with the layer", async () => {
+          const { adapter, controls } = await mounted();
+          adapter.setTileLayer("imagery", TILES);
+          adapter.setFeatureLayer("quakes", [POINT_A]);
+          order(adapter, ["quakes", "imagery"]);
+          adapter.removeLayer("quakes");
+          await controls.settle();
+          expect(stack(controls)).toEqual(["imagery"]);
+        });
       });
 
       it("keeps every data layer through a basemap swap", async () => {
@@ -1239,7 +1329,7 @@ export function runMapAdapterContract(
         expect(controls.drawnLayers()).toHaveLength(2);
       });
 
-      it("stacks imagery, vector tiles, styled shapes, shapes, heatmaps and points in that order", async () => {
+      it("stacks imagery, vector tiles, styled shapes, shapes, heatmaps and points in the order it is given", async () => {
         const { adapter, controls } = await mounted();
         adapter.setFeatureLayer("quakes", [POINT_A]);
         adapter.setHeatmapLayer("density", HEATMAP_POINTS);
@@ -1247,6 +1337,14 @@ export function runMapAdapterContract(
         adapter.setStyledShapes("regions", STYLED_AREAS);
         adapter.setVectorLayer("districts", VECTOR);
         adapter.setTileLayer("imagery", TILES);
+        stackLayers(adapter, [
+          "imagery",
+          "districts",
+          "regions",
+          "area",
+          "density",
+          "quakes",
+        ]);
         await controls.settle();
         expect(controls.drawnLayers().map((layer) => layer.id)).toEqual([
           "imagery",
@@ -1288,6 +1386,7 @@ export function runMapAdapterContract(
         adapter.on("featureTap", (tap) => taps.push(tap));
         adapter.setFeatureLayer("quakes", [POINT_A, POINT_B]);
         adapter.setStyledShapes("regions", STYLED_AREAS);
+        stackLayers(adapter, ["regions", "quakes"]);
         await controls.settle();
         controls.simulateFeatureHits([
           { layerId: "quakes", featureId: "a" },
@@ -1313,6 +1412,7 @@ export function runMapAdapterContract(
         expect(adapter.featuresAt(centre)).toEqual([]);
         adapter.setFeatureLayer("quakes", [POINT_A]);
         adapter.setStyledShapes("regions", STYLED_AREAS);
+        stackLayers(adapter, ["regions", "quakes"]);
         await controls.settle();
         controls.simulateFeatureHits([
           { layerId: "quakes", featureId: "a" },
@@ -1326,6 +1426,25 @@ export function runMapAdapterContract(
         await controls.settle();
         expect(adapter.featuresAt(centre)).toEqual([
           { layerId: "regions", featureId: "south" },
+        ]);
+      });
+    });
+
+    describe("hits after a reorder", () => {
+      it("finds the features under a pixel topmost first, whichever layer is on top", async () => {
+        const { adapter, controls } = await mounted();
+        const centre = adapter.project(CENTRE);
+        adapter.setFeatureLayer("quakes", [POINT_A]);
+        adapter.setStyledShapes("regions", STYLED_AREAS);
+        stackLayers(adapter, ["quakes", "regions"]);
+        await controls.settle();
+        controls.simulateFeatureHits([
+          { layerId: "regions", featureId: "south" },
+          { layerId: "quakes", featureId: "a" },
+        ]);
+        expect(adapter.featuresAt(centre)).toEqual([
+          { layerId: "regions", featureId: "south" },
+          { layerId: "quakes", featureId: "a" },
         ]);
       });
     });

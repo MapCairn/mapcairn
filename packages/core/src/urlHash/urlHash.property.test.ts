@@ -72,6 +72,23 @@ describe("parseUrlHash", () => {
 });
 
 describe("serialiseUrlHash and parseUrlHash", () => {
+  it("keep the layers in the order they are written, which is the order they are drawn in, bottom first", () => {
+    fc.assert(
+      fc.property(
+        fc.shuffledSubarray(["tiles", "areas", "heat", "points", "routes"], {
+          minLength: 1,
+        }),
+        (enabled) => {
+          const written = serialiseUrlHash({
+            layers: { enabled, controls: {} },
+          });
+          expect(parseUrlHash(written).layers?.enabled).toEqual(enabled);
+        },
+      ),
+      PROPERTY_PARAMETERS,
+    );
+  });
+
   it("read back the state that was written", () => {
     fc.assert(
       fc.property(urlStateValue, (state) => {

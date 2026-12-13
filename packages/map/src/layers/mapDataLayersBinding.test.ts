@@ -6,6 +6,7 @@ import {
   FakeMessageCatalogue,
   type FeedLayerDefinition,
   type LayerDefinition,
+  type LayersUrlState,
   SAMPLE_AREA_LAYER,
   SAMPLE_FEED_LAYER,
   SAMPLE_IDENTIFY_LAYER,
@@ -29,12 +30,16 @@ const IMAGERY = SAMPLE_TILE_LAYER.id;
 const QUERY = SAMPLE_QUERY_LAYER.id;
 const AREAS = SAMPLE_AREA_LAYER.id;
 
-function setup(definitions: readonly LayerDefinition[] = [SAMPLE_TILE_LAYER]) {
+function setup(
+  definitions: readonly LayerDefinition[] = [SAMPLE_TILE_LAYER],
+  initial?: LayersUrlState,
+) {
   const harness = createDataLayersHarness(definitions);
   const { services } = harness;
   const session = createDataLayersSession({
     catalogue: services.layers,
     layerSource: services.fakes.layerSource,
+    initial,
     now: () => NOW,
     announce: () => harness.announce,
     isOffline: () => false,
@@ -81,6 +86,47 @@ describe("createMapDataLayersBinding", () => {
     expect(drawnIds(adapter)).toEqual([]);
     bind();
     expect(drawnIds(adapter)).toEqual([IMAGERY]);
+  });
+
+  describe("the order of the layers", () => {
+    const FLOOD = SAMPLE_IDENTIFY_LAYER.id;
+    const both = [SAMPLE_TILE_LAYER, SAMPLE_IDENTIFY_LAYER];
+
+    it("draws the layers in the order of the link, bottom first, whichever it is", () => {
+      for (const enabled of [
+        [IMAGERY, FLOOD],
+        [FLOOD, IMAGERY],
+      ]) {
+        const { adapter, bind, stopSession } = setup(both, {
+          enabled,
+          controls: {},
+        });
+        bind();
+        expect(drawnIds(adapter)).toEqual(enabled);
+        stopSession();
+      }
+    });
+
+    it("draws a layer that is turned on above the layers of its kind that are on", () => {
+      const { adapter, session, bind } = setup(both);
+      bind();
+      session.setEnabled(FLOOD, true);
+      session.setEnabled(IMAGERY, true);
+      expect(drawnIds(adapter)).toEqual([FLOOD, IMAGERY]);
+    });
+
+    it("sets the order once for a change, and not again when the view moves", () => {
+      const { adapter, session, bind } = setup(both);
+      const order = vi.spyOn(adapter, "setLayerOrder");
+      bind();
+      session.setEnabled(IMAGERY, true);
+      expect(order).toHaveBeenCalledTimes(1);
+      session.setView({ west: 1, south: 1, east: 2, north: 2 }, 5);
+      session.setView({ west: 3, south: 3, east: 4, north: 4 }, 6);
+      expect(order).toHaveBeenCalledTimes(1);
+      session.setEnabled(FLOOD, true);
+      expect(order).toHaveBeenCalledTimes(2);
+    });
   });
 
   describe("telling layers the view", () => {

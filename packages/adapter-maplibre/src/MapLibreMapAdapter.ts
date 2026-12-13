@@ -522,6 +522,10 @@ export class MapLibreMapAdapter implements MapAdapter {
     this.dataLayers.refresh(id);
   }
 
+  setLayerOrder(ids: readonly string[]): void {
+    this.dataLayers.setOrder(ids);
+  }
+
   setEditHandles(handles: readonly MapEditHandle[]): void {
     this.editHandles.setHandles(handles);
   }

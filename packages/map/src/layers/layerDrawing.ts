@@ -12,6 +12,7 @@ import {
   type MessageCatalogue,
   tileUrl,
 } from "@mapcairn/core";
+import { bandRank, DETAIL_BAND_RANK, topOfBand } from "./layerStack";
 import type { DataLayerState, DetailState } from "./layerTypes";
 import {
   paletteColour,
@@ -227,9 +228,11 @@ function draw(
 
 /**
  * Brings the adapter in step with the layers: draws each enabled layer that
- * changed since `previous`, removes what is no longer drawn, and draws or
- * removes the affected area. Returns what is drawn now, which the next pass
- * takes as `previous`. Nothing here names a layer: each is drawn from its
+ * changed since `previous`, removes what is no longer drawn, draws or removes
+ * the affected area, and sets the stacking order when it is not the one the
+ * adapter has. `states` come in the order they are stacked, bottom first
+ * (`inStackOrder`). Returns what is drawn now, in that order, which the next
+ * pass takes as `previous`. Nothing here names a layer: each is drawn from its
  * definition.
  */
 export function drawLayers(
@@ -239,36 +242,49 @@ export function drawLayers(
   previous: DrawnLayers,
   context: DrawContext,
 ): Map<string, Drawn> {
-  const next = new Map<string, Drawn>();
+  const entries: [string, Drawn][] = [];
+  const ranks: number[] = [];
   for (const layer of states) {
     if (!layer.enabled) {
       continue;
     }
-    for (const [id, result] of draw(adapter, layer, previous, context)) {
-      next.set(id, result);
+    for (const entry of draw(adapter, layer, previous, context)) {
+      entries.push(entry);
+      ranks.push(bandRank(layer.definition));
     }
   }
+  const next = new Map(entries);
   for (const id of previous.keys()) {
     if (!next.has(id) && id !== DETAIL_LAYER_ID) {
       adapter.removeLayer(id);
     }
   }
-  drawDetail(adapter, states, detail, previous, next);
-  return next;
+  const area = drawDetail(adapter, states, detail, previous);
+  if (area) {
+    entries.splice(topOfBand(ranks, DETAIL_BAND_RANK), 0, area);
+  }
+  const stacked = new Map(entries);
+  if (!sameOrder([...previous.keys()], [...stacked.keys()])) {
+    adapter.setLayerOrder?.([...stacked.keys()]);
+  }
+  return stacked;
+}
+
+function sameOrder(a: readonly string[], b: readonly string[]): boolean {
+  return a.length === b.length && a.every((id, index) => id === b[index]);
 }
 
 /**
  * Draws the affected area when it is shown for a layer that has a detail
- * source, unless it is unchanged, and records it in `next`; removes it
- * otherwise, if it was drawn.
+ * source, unless it is unchanged, and returns it for the caller to place in
+ * the stack; removes it otherwise, if it was drawn, and returns nothing.
  */
 function drawDetail(
   adapter: MapAdapter,
   states: readonly DataLayerState[],
   detail: DetailState | null,
   previous: DrawnLayers,
-  next: Map<string, Drawn>,
-): void {
+): [string, Drawn] | undefined {
   const detailLayer = states.find(
     (layer) => layer.definition.id === detail?.layerId,
   )?.definition;
@@ -281,7 +297,7 @@ function drawDetail(
     if (previous.has(DETAIL_LAYER_ID)) {
       adapter.removeLayer(DETAIL_LAYER_ID);
     }
-    return;
+    return undefined;
   }
   const own = previous.get(DETAIL_LAYER_ID);
   if (own?.features !== detail.shapes || own.definition !== detailLayer) {
@@ -290,10 +306,10 @@ function drawDetail(
       colour: paletteColour(detailLayer.detail.colour),
     });
   }
-  next.set(DETAIL_LAYER_ID, {
-    definition: detailLayer,
-    features: detail.shapes,
-  });
+  return [
+    DETAIL_LAYER_ID,
+    { definition: detailLayer, features: detail.shapes },
+  ];
 }
 
 /** Removes everything a draw pass left on the map, for when the layers go away. */

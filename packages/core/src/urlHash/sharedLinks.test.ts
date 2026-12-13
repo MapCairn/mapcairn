@@ -39,6 +39,15 @@ const SHARED_LINKS: ReadonlyArray<readonly [string, UrlStateValue]> = [
     },
   ],
   [
+    "#layers=b,a&b.mode=dots",
+    {
+      layers: {
+        enabled: ["b", "a"],
+        controls: { b: { mode: "dots" } },
+      },
+    },
+  ],
+  [
     "#map=5/0/0&shapes=pg3v4Hvp2jO",
     {
       view: { center: { lat: 0, lng: 0 }, zoom: 5, bearing: 0 },

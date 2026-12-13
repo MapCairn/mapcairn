@@ -82,16 +82,6 @@ export interface DataLayerStoreHost {
   readonly tileRequests: DataLayerTileRequests;
 }
 
-/** Lowest first: imagery, vector tiles, styled shapes, detail shapes, heatmaps, then points. */
-const DATA_KIND_ORDER: readonly DataLayer["kind"][] = [
-  "tiles",
-  "vector",
-  "styled",
-  "shapes",
-  "heatmap",
-  "features",
-];
-
 /** How far from a tap, in CSS pixels, a point still counts as tapped (a fingertip). */
 const TAP_TOLERANCE_PX = 16;
 
@@ -167,6 +157,8 @@ export class DataLayerStore {
   private readonly drawn = new Map<string, DrawnEngineLayers>();
   /** The tile and vector tile layers whose tiles the browser is asked to revalidate, because the page refreshed them. */
   private readonly revalidating = new Set<string>();
+  /** The ids `setOrder` last named, bottom first; the layers it does not name sit below them. */
+  private stack: readonly string[] = [];
   private labelFontCache: readonly string[] | null | undefined;
 
   constructor(private readonly host: DataLayerStoreHost) {}
@@ -232,6 +224,28 @@ export class DataLayerStore {
     }
   }
 
+  /**
+   * Keeps the order the layers are drawn in, bottom first, and stacks the
+   * engine layers that way when the style is ready; the same list again does
+   * nothing. An id the store does not hold is kept and ignored until a layer
+   * is set under it, and a layer the list does not name sits below the named
+   * ones, in the order it was first set.
+   */
+  setOrder(ids: readonly string[]): void {
+    if (
+      ids.length === this.stack.length &&
+      ids.every((id, index) => id === this.stack[index])
+    ) {
+      return;
+    }
+    this.stack = [...ids];
+    this.host.changed();
+    const map = this.host.readyMap();
+    if (map) {
+      this.order(map);
+    }
+  }
+
   /** Forgets a layer and erases what the engine holds for it; an id that is not held is ignored. */
   remove(id: string): void {
     this.revalidating.delete(id);
@@ -279,9 +293,11 @@ export class DataLayerStore {
 
   /**
    * Every tappable feature under a pixel, topmost first and once each: points
-   * and lines within a fingertip, then polygons exactly. A vector tile
-   * repeats a feature in each tile it crosses, so the same feature can come
-   * back more than once. Empty when the map is not ready to be queried.
+   * and lines within a fingertip, polygons exactly, ordered by the stack of
+   * the layers they belong to and, within one layer, points, then lines, then
+   * polygons. A vector tile repeats a feature in each tile it crosses, so the
+   * same feature can come back more than once. Empty when the map is not
+   * ready to be queried.
    */
   hitsAt(x: number, y: number): MapFeatureHit[] {
     const map = this.host.readyMap();
@@ -324,7 +340,10 @@ export class DataLayerStore {
       // Querying can throw while a style is still loading; nothing is tapped then.
       return [];
     }
-    return hits;
+    const place = new Map(this.stacked().map((id, index) => [id, index]));
+    return hits.sort(
+      (a, b) => (place.get(b.layerId) ?? -1) - (place.get(a.layerId) ?? -1),
+    );
   }
 
   /** The tap at a pixel, made by the topmost feature under it, or null when there are none. */
@@ -452,17 +471,21 @@ export class DataLayerStore {
     }
   }
 
-  /** Moves every data layer to the top, lowest kind first, keeping the order they were set in. */
+  /** The ids of the layers the store holds, bottom first: those the order does not name in the order they were first set, then the named ones. */
+  private stacked(): string[] {
+    const named = new Set(this.stack);
+    return [
+      ...[...this.layers.keys()].filter((id) => !named.has(id)),
+      ...this.stack.filter((id) => this.layers.has(id)),
+    ];
+  }
+
+  /** Moves every data layer to the top in the order of the stack, so each layer's engine layers stay together. */
   private order(map: MapLibreMap): void {
-    for (const kind of DATA_KIND_ORDER) {
-      for (const [id, layer] of this.layers) {
-        if (layer.kind !== kind) {
-          continue;
-        }
-        for (const layerId of this.drawn.get(id)?.layers ?? []) {
-          if (map.getLayer(layerId)) {
-            map.moveLayer(layerId);
-          }
+    for (const id of this.stacked()) {
+      for (const layerId of this.drawn.get(id)?.layers ?? []) {
+        if (map.getLayer(layerId)) {
+          map.moveLayer(layerId);
         }
       }
     }

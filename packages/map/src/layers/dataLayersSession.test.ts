@@ -362,6 +362,50 @@ describe("createDataLayersSession", () => {
     });
   });
 
+  describe("the order of the layers that are on", () => {
+    it("puts a layer that is turned on at the top of its kind, so the layers already on look as they did", () => {
+      const { session, state } = setup([
+        SAMPLE_FEED_LAYER,
+        SAMPLE_ALERT_LAYER,
+        SAMPLE_TILE_LAYER,
+      ]);
+      session.setEnabled(FEED, true);
+      session.setEnabled(IMAGERY, true);
+      session.setEnabled(ALERTS, true);
+      expect(state().enabled).toEqual([IMAGERY, FEED, ALERTS]);
+    });
+
+    it("keeps the order a link names, whatever the kinds", async () => {
+      const { state } = setup([SAMPLE_FEED_LAYER, SAMPLE_TILE_LAYER], {
+        enabled: [FEED, IMAGERY],
+        controls: {},
+      });
+      await settled();
+      expect(state().enabled).toEqual([FEED, IMAGERY]);
+    });
+
+    it("puts a layer turned on after a link's own order above the link's layers of its kind", async () => {
+      const { session, state } = setup(
+        [SAMPLE_FEED_LAYER, SAMPLE_ALERT_LAYER, SAMPLE_TILE_LAYER],
+        { enabled: [FEED, IMAGERY], controls: {} },
+      );
+      await settled();
+      session.setEnabled(ALERTS, true);
+      expect(state().enabled).toEqual([FEED, IMAGERY, ALERTS]);
+    });
+
+    it("restores the order Undo found after Turn off all", async () => {
+      const { session, state } = setup([SAMPLE_FEED_LAYER, SAMPLE_TILE_LAYER], {
+        enabled: [FEED, IMAGERY],
+        controls: {},
+      });
+      await settled();
+      session.turnOff([IMAGERY, FEED]);
+      session.undoTurnOff();
+      expect(state().enabled).toEqual([FEED, IMAGERY]);
+    });
+  });
+
   describe("the Undo offer", () => {
     function withTwoOn() {
       vi.useFakeTimers();
@@ -393,7 +437,7 @@ describe("createDataLayersSession", () => {
       const { session, state } = withTwoOn();
       vi.advanceTimersByTime(24 * 60 * 60 * 1000);
       session.undoTurnOff();
-      expect(state().enabled).toEqual([FEED, IMAGERY]);
+      expect(state().enabled).toEqual([IMAGERY, FEED]);
       expect(state().undo).toBeNull();
     });
 
@@ -413,7 +457,7 @@ describe("createDataLayersSession", () => {
     it("turns the layers back on in one change and says so", () => {
       const { session, said, state } = withTwoOn();
       session.undoTurnOff();
-      expect(state().enabled).toEqual([FEED, IMAGERY]);
+      expect(state().enabled).toEqual([IMAGERY, FEED]);
       expect(state().undo).toBeNull();
       expect(said().at(-1)?.options).toEqual({
         priority: "polite",
