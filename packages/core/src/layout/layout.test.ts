@@ -8,6 +8,7 @@ import {
   computeEndStackMaxHeight,
   inlineDistanceToFarEdge,
   isCompactViewport,
+  SHORT_PANEL_MIN_WIDTH,
   shouldShowZoomButtons,
 } from "./layout";
 
@@ -311,9 +312,21 @@ describe("chooseLayout", () => {
     expect(chooseLayout({ width: 768, height: 800 })).toBe("panel");
   });
 
-  it("uses the panel on screens shorter than 500px", () => {
-    expect(chooseLayout({ width: 390, height: 499 })).toBe("panel");
+  it("uses the panel on screens shorter than 500px that are wide enough to hold it", () => {
+    expect(chooseLayout({ width: 600, height: 300 })).toBe("panel");
     expect(chooseLayout({ width: 844, height: 390 })).toBe("panel");
+    expect(chooseLayout({ width: SHORT_PANEL_MIN_WIDTH, height: 499 })).toBe(
+      "panel",
+    );
+  });
+
+  it("uses the sheet in a short box too narrow to hold the panel and the end stack beside it", () => {
+    expect(chooseLayout({ width: 320, height: 400 })).toBe("sheet");
+    expect(chooseLayout({ width: 360, height: 320 })).toBe("sheet");
+    expect(chooseLayout({ width: 400, height: 300 })).toBe("sheet");
+    expect(
+      chooseLayout({ width: SHORT_PANEL_MIN_WIDTH - 1, height: 499 }),
+    ).toBe("sheet");
   });
 });
 

@@ -61,7 +61,7 @@ export interface SheetProps {
    * content and reopening the same section moves focus to it again.
    */
   readonly body?: SheetBody | null;
-  /** Bottom sheet on narrow, tall screens, a side panel from 768px wide or under 500px tall. */
+  /** Bottom sheet on narrow, tall screens, a side panel from 768px wide, or under 500px tall and at least 480px wide. */
   readonly layout: ChromeLayout;
   /** The height of the chrome container, in CSS pixels, from which the detents are taken. */
   readonly viewportHeight: number;

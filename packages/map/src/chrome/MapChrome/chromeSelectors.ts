@@ -10,7 +10,7 @@ import type { ChromeSession, ChromeState } from "./chromeSession";
  * panel take, as a property.
  */
 export interface ChromeGeometry {
-  /** Bottom sheet on narrow, tall screens; side panel from 768px wide or under 500px tall. */
+  /** Bottom sheet on narrow, tall screens; side panel from 768px wide, or under 500px tall and at least 480px wide. */
   readonly layout: ChromeLayout;
   /** The size of the chrome container, in CSS pixels. */
   readonly viewport: { readonly width: number; readonly height: number };

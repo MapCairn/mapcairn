@@ -74,6 +74,31 @@ describe("the chrome element's box and root", () => {
     expect(chrome?.hasAttribute("style")).toBe(false);
   });
 
+  it("says whether the box is short or landscape from its own size, not the page's", () => {
+    const attributes = (state: Partial<ChromePartProps["state"]>) => {
+      const { element } = mount(props({ state: { ...START, ...state } }));
+      const chrome = root(element);
+      return [
+        chrome?.getAttribute("data-short"),
+        chrome?.getAttribute("data-landscape"),
+      ];
+    };
+
+    expect(attributes({ measured: true, width: 600, height: 300 })).toEqual([
+      "true",
+      "false",
+    ]);
+    expect(attributes({ measured: true, width: 844, height: 390 })).toEqual([
+      "true",
+      "true",
+    ]);
+    expect(attributes({ measured: true, width: 1280, height: 900 })).toEqual([
+      "false",
+      "false",
+    ]);
+    expect(attributes({})).toEqual(["false", "false"]);
+  });
+
   it("draws the map's box as a main landmark, or as a plain element, as the mount chose", () => {
     const landmark = mount(props({ mainLandmark: true }));
     const plain = mount(props({ mainLandmark: false }));
@@ -125,12 +150,22 @@ describe("the slots", () => {
     ]);
   });
 
-  it("draws the bar's slot after the end stack in the sheet layout, so Tab reaches the end stack first", () => {
+  it("draws the bar's slot last in the sheet layout, where it is the bottom edge, so Tab reaches the end stack and the bottom row first", () => {
     const { element } = mount(
-      props({ bar, endStack, state: { ...START, layout: "sheet" } }),
+      props({
+        bar,
+        endStack,
+        bottomStart: readout,
+        state: { ...START, layout: "sheet" },
+      }),
     );
 
-    expect(slotNames(element)).toEqual(["end-stack", "main", "bar"]);
+    expect(slotNames(element)).toEqual([
+      "end-stack",
+      "main",
+      "bottom-start",
+      "bar",
+    ]);
     expect(slot(element, "bar")?.querySelector(tags.toolBar)).not.toBeNull();
     expect(element.querySelector(`${tags.toolBar} button`)).not.toBeNull();
   });
@@ -141,6 +176,50 @@ describe("the slots", () => {
     );
 
     expect(slotNames(element)).toEqual(["bar", "end-stack", "main"]);
+  });
+
+  it("draws the sheet before the end stack in the panel layout, so Tab goes down the left column and then to the right", () => {
+    const { element } = mount(
+      everyPart({ state: { ...START, layout: "panel" } }),
+    );
+
+    expect(slotNames(element)).toEqual([
+      "top-start",
+      "bar",
+      tags.sheet,
+      "end-stack",
+      "main",
+      "map-key",
+      "bottom-start",
+      "bottom-centre",
+      "bottom-end",
+    ]);
+  });
+
+  it("keeps the same end stack and sheet nodes when the layout changes, only moving them", () => {
+    const leaf = mount(everyPart({ state: { ...START, layout: "panel" } }));
+    const stack = slot(leaf.element, "end-stack");
+    const sheetNode = root(leaf.element)?.querySelector(tags.sheet);
+    expect(stack).not.toBeNull();
+    expect(sheetNode).not.toBeNull();
+
+    leaf.update(everyPart({ state: { ...START, layout: "sheet" } }));
+
+    expect(slot(leaf.element, "end-stack")).toBe(stack);
+    expect(root(leaf.element)?.querySelector(tags.sheet)).toBe(sheetNode);
+  });
+
+  it("keeps focus inside the sheet when the layout changes: moving the sheet reconnects it, and it puts focus on its heading", () => {
+    const leaf = mount(everyPart({ state: { ...START, layout: "panel" } }));
+    const sheetNode = root(leaf.element)?.querySelector<HTMLElement>(
+      tags.sheet,
+    );
+    sheetNode?.querySelector<HTMLElement>("button")?.focus();
+    expect(sheetNode?.contains(document.activeElement)).toBe(true);
+
+    leaf.update(everyPart({ state: { ...START, layout: "sheet" } }));
+
+    expect(sheetNode?.contains(document.activeElement)).toBe(true);
   });
 
   it("registers the bar's buttons as focus targets once it has drawn, and lets them go when it goes", () => {
@@ -444,10 +523,10 @@ describe("every part together", () => {
       tags.sheet,
       "main",
       "map-key",
-      "bar",
       "bottom-start",
       "bottom-centre",
       "bottom-end",
+      "bar",
     ]);
   });
 
