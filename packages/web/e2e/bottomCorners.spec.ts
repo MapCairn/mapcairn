@@ -603,11 +603,12 @@ async function overFramesDuring(
 /*
  * A long credits list (six layers on) with the draw toolbar open on a short
  * tablet: the room above the button is too small once the popover rises over
- * the toolbar, so the popover moves beside the end stack and shows every link,
- * and does not stay above the button in a smaller box that scrolls.
+ * the toolbar, so the popover moves beside the end stack, clear of the toolbar.
+ * Its 44px link rows are taller than the room there, so it scrolls, and every
+ * link must be reachable.
  */
 for (const height of [600, 680]) {
-  test(`the credits popover shows every link and clears the draw toolbar at 820x${height}`, async ({
+  test(`the credits popover reaches every link and clears the draw toolbar at 820x${height}`, async ({
     page,
     mapPage,
   }) => {
@@ -621,10 +622,20 @@ for (const height of [600, 680]) {
     await expect(mapPage.creditsRegion).toBeVisible();
     await waitForStableLayout(page);
 
-    const scrolls = await mapPage.creditsRegion.evaluate(
-      (element) => element.scrollHeight > element.clientHeight + 1,
-    );
-    expect(scrolls, "the popover scrolls").toBe(false);
+    // Every link is a 44px target, so seven of them are taller than the room
+    // beside the end stack on a screen this short: the list scrolls, and each
+    // link must come into view inside the popover when it does.
+    const unreachable = await mapPage.creditsRegion.evaluate((region) => {
+      return [...region.querySelectorAll("a[href]")]
+        .filter((link) => {
+          link.scrollIntoView({ block: "nearest" });
+          const box = region.getBoundingClientRect();
+          const own = link.getBoundingClientRect();
+          return own.top < box.top - 0.5 || own.bottom > box.bottom + 0.5;
+        })
+        .map((link) => link.textContent);
+    });
+    expect(unreachable).toEqual([]);
     const popover = await boxOf(page, '[data-chrome="attribution-popover"]');
     const toolbar = await boxOf(page, '[data-chrome="bottom-centre"]');
     expect(popover && toolbar && intersects(popover, toolbar)).toBe(false);

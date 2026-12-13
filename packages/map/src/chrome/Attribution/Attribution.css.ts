@@ -164,7 +164,6 @@ export const popover = style({
 export const list = style({
   display: "flex",
   flexDirection: "column",
-  gap: tokens.space.xxs,
   margin: 0,
   padding: 0,
   listStyle: "none",
@@ -175,8 +174,6 @@ export const list = style({
  * not read as one of them.
  */
 export const about = style({
-  marginBlockStart: tokens.space.xxs,
-  paddingBlockStart: tokens.space.xxs,
   borderBlockStart: `1px solid ${tokens.colour.hairline}`,
 });
 
