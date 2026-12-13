@@ -34,7 +34,8 @@ export interface RequestHookInit {
  *
  * @remarks Nothing the hook returns reaches a URL, a shared link, storage or
  *   an error report. A hook that throws or rejects, or returns anything
- *   malformed, fails the request as `network`, with a fixed message.
+ *   malformed, fails the request as `network`, with a fixed message. An adapter
+ *   a host writes applies the hook with `resolveRequestHook`.
  */
 export type RequestHook = (
   request: RequestHookRequest,
