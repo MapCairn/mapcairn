@@ -58,7 +58,7 @@ element.addEventListener("mapcairn-view-change", (event) => console.log(event.de
 element.services = { search: mySearchProvider };
 ```
 
-`defineMapCairnElement("my-map")` from `browser.js` registers the element under another name; give that name `display: block` in your CSS, because the stylesheet does it for `mapcairn-map` only.
+`defineMapCairnElement("my-map")` from `browser.js` registers the element under another name. The stylesheet makes any name a block once a map is drawn in it, from a rule that gives way to a rule of your own for `display`, so the name needs only a height in your CSS.
 
 The names match `@mapcairn/map` where the concept is the same: `MapCairnOptions` (what `mountMap` takes), `MapHandleEvents` and `defineMapCairnElement`. `MapCairnProviders` is the providers a page writes as `services`, a part of `Services`.
 

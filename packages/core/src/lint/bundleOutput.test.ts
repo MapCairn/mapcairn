@@ -70,8 +70,14 @@ describe("pageReset", () => {
   };
   const reset = pageReset(theme);
 
-  it("makes the map element a block, which an unknown element is not, with the specificity of an element", () => {
-    expect(reset.startsWith("mapcairn-map{display:block}")).toBe(true);
+  it("makes the default element a block from the start, before the mount writes its marker, with no specificity and never while hidden", () => {
+    expect(
+      reset.startsWith(":where(mapcairn-map:not([hidden])){display:block}"),
+    ).toBe(true);
+  });
+
+  it("leaves any other tag name's display to the layer's rule, which needs the marker", () => {
+    expect(reset.match(/display:/g)).toHaveLength(1);
   });
 
   it("gives every element under a mounted map, drawings apart, the browser's own defaults, with the specificity of one class", () => {

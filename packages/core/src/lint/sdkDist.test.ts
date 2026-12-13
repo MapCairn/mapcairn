@@ -331,16 +331,22 @@ describe("@mapcairn/map dist", () => {
     expect(repeated).toEqual([]);
   });
 
-  it("uses one cascade layer, whose name is declared before any block uses it (primitiveLayer.test.ts checks which classes sit in it)", () => {
+  it("uses one cascade layer, named mapcairn and declared before any block uses it (primitiveLayer.test.ts checks which classes sit in it)", () => {
     const names = new Set(
       [...styles.matchAll(/@layer\s+([\w-]+)/g)].map((match) => match[1]),
     );
-    expect([...names]).toHaveLength(1);
-    const [layer] = [...names];
-    const declaration = styles.indexOf(`@layer ${layer};`);
-    const firstBlock = styles.indexOf(`@layer ${layer} {`);
+    expect([...names]).toEqual(["mapcairn"]);
+    const declaration = styles.indexOf("@layer mapcairn;");
+    const firstBlock = styles.indexOf("@layer mapcairn {");
     expect(declaration).toBeGreaterThanOrEqual(0);
     expect(firstBlock).toBeGreaterThan(declaration);
+  });
+
+  it("makes a map's element a block through a zero-specificity rule in that layer, for any tag name, and never for one that is hidden", () => {
+    expect(styles).toMatch(
+      /@layer mapcairn \{\s*:where\(\[data-mapcairn\]:not\(\[hidden\]\)\) \{\s*display: block;/,
+    );
+    expect(styles).not.toMatch(/mapcairn-map\s*\{/);
   });
 
   it("imports no vanilla-extract package, in code or declarations, so an adopter installs none", () => {

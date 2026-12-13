@@ -15,8 +15,10 @@ import type { MapCairnMapElementClass } from "./types";
  * `services`; a page uses one of the two.
  *
  * @param name - The tag name, with a hyphen in it. `"mapcairn-map"` when left
- *   out. Another name needs `display: block` in the page's CSS: the stylesheet
- *   gives that to `mapcairn-map` only.
+ *   out. Any name is a block once a map is drawn in it, from a rule the
+ *   stylesheet gives no specificity (the default name from the first paint), so
+ *   a rule of the page's own for `display` wins and `hidden` still hides the
+ *   element. `browser.css` has no layer to rank below the page's rules.
  * @returns The element's class, or `undefined` where there is no browser.
  * @throws MapCairnError when `name` cannot name an element.
  * @example
