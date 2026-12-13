@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { LocationErrorKind } from "@mapcairn/core";
+import { type LocationErrorKind, SAMPLE_FEED_LAYER } from "@mapcairn/core";
 import { userEvent, within } from "storybook/test";
 import { buttonNamed, byTestId, named, pressButton } from "../drive";
 import type { Scenario, Steps } from "../scenario";
+import { LAYERS, openLayers, turnOn } from "./layers";
 
 /** Presses Locate me. */
 async function locate({ element }: Steps): Promise<void> {
@@ -51,6 +52,15 @@ export const LOCATE_SCENARIOS = {
   TimedOut: LOCATE_FAILURES.timeout,
 } as const satisfies Record<string, Scenario>;
 
+/** Every tool the palette lists commands for. */
+const PALETTE_TOOLS = "search layers directions draw locate settings commands";
+
+/** Opens the command palette and waits for its dialog. */
+async function openPalette({ element }: Steps): Promise<HTMLElement> {
+  await pressButton(element, "chrome.bar.commands");
+  return within(element).findByRole("dialog");
+}
+
 /** The command palette, over the commands the map offers by itself. */
 export const COMMANDS_SCENARIOS = {
   Palette: {
@@ -58,6 +68,30 @@ export const COMMANDS_SCENARIOS = {
     play: async (steps) => {
       await pressButton(steps.element, "chrome.bar.commands");
       await within(steps.element).findByRole("dialog");
+    },
+  },
+  LocationUnavailable: {
+    tools: PALETTE_TOOLS,
+    script: ({ fakes }) => fakes.location.failWith("denied"),
+    play: async (steps) => {
+      await locate(steps);
+      await byTestId(steps.element, "locate-error");
+      const dialog = await openPalette(steps);
+      await within(dialog).findByText(named("palette.unavailable.location"));
+    },
+  },
+  LayerUnavailable: {
+    tools: PALETTE_TOOLS,
+    script: ({ fakes }) => {
+      fakes.layers.setLayers(LAYERS);
+      fakes.layerSource.fail(SAMPLE_FEED_LAYER.id, "network");
+    },
+    play: async (steps) => {
+      await openLayers(steps);
+      await turnOn(steps, SAMPLE_FEED_LAYER.id);
+      await byTestId(steps.element, "layer-retry-sample-points");
+      const dialog = await openPalette(steps);
+      await within(dialog).findByText(named("palette.unavailable.layer"));
     },
   },
   NoMatches: {

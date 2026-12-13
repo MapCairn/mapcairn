@@ -96,6 +96,9 @@ export const SEARCH_SCENARIOS = {
     play: ({ element }) => search(element),
   },
   Offline: OFFLINE,
+  NetworkError: SEARCH_ERRORS.network,
+  AccessRefused: SEARCH_ERRORS.unauthorised,
   RateLimited: SEARCH_ERRORS["rate-limited"],
+  ServerError: SEARCH_ERRORS.server,
   Failed: SEARCH_ERRORS.invalid,
 } as const satisfies Record<string, Scenario>;
