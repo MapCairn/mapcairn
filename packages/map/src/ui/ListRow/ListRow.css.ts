@@ -4,6 +4,22 @@ import { focusRingStyle, tokens } from "@mapcairn/theme";
 import { style } from "@vanilla-extract/css";
 import { primitiveRecipe } from "../primitiveRecipe";
 
+/**
+ * The box every list-style row shares: its gap, the 48 px floor, the padding
+ * and the clear start edge a selection fills. The search results spread it too,
+ * so a result row and a choice row measure the same.
+ */
+export const rowBox = {
+  display: "flex",
+  alignItems: "center",
+  gap: tokens.space.sm,
+  boxSizing: "border-box",
+  minHeight: tokens.size.control,
+  paddingBlock: tokens.space.xs,
+  paddingInline: tokens.space.md,
+  borderInlineStart: `${tokens.space.xxs} solid transparent`,
+} as const;
+
 /** The list item. Rows are separated by a hairline, never a border box. */
 export const listRow = style({
   margin: 0,
@@ -22,17 +38,11 @@ export const listRow = style({
  */
 export const row = primitiveRecipe({
   base: {
-    display: "flex",
-    alignItems: "center",
-    gap: tokens.space.sm,
-    boxSizing: "border-box",
+    ...rowBox,
     width: "100%",
-    minHeight: tokens.size.control,
     margin: 0,
-    paddingBlock: tokens.space.xs,
-    paddingInline: tokens.space.md,
     border: "none",
-    borderInlineStart: `${tokens.space.xxs} solid transparent`,
+    borderInlineStart: rowBox.borderInlineStart,
     backgroundColor: "transparent",
     color: tokens.colour.text,
     fontFamily: tokens.type.family,

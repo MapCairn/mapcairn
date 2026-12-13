@@ -9,10 +9,8 @@ import {
 import { style } from "@vanilla-extract/css";
 import { chromeVar, chromeVars } from "../MapChrome/chromeVars";
 import { cueClearanceSelectors, moreCue as moreCueBase } from "../moreCue.css";
+import { panelWidth } from "../panelWidth";
 import { safeArea } from "../safeArea";
-
-/** Width of the side panel: 360 px, written on the spacing scale (32 × 11.25). */
-const panelWidth = `calc(${tokens.space.xl} * 11.25)`;
 
 /** Hidden after the exit transition, so a closed surface is not painted or hit. */
 const closedVisibility = {
