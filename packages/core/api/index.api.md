@@ -1350,6 +1350,7 @@ export class FakeMapAdapter implements MapAdapter {
     setFeatureLayer(id: string, features: readonly MapFeature[]): void;
     setHeatmapLayer(id: string, heatmap: MapHeatmap): void;
     setKeyboardEnabled(enabled: boolean): void;
+    setLayerOrder(ids: readonly string[]): void;
     setProjection(projection: MapProjection): void;
     setShapeLayer(id: string, shapes: MapShapes): void;
     setStyledShapes(id: string, layer: MapStyledShapes): void;
@@ -2293,6 +2294,7 @@ export interface MapAdapter {
     setFeatureLayer(id: string, features: readonly MapFeature[]): void;
     setHeatmapLayer(id: string, heatmap: MapHeatmap): void;
     setKeyboardEnabled(enabled: boolean): void;
+    setLayerOrder?(ids: readonly string[]): void;
     setProjection(projection: MapProjection): void;
     setShapeLayer(id: string, shapes: MapShapes): void;
     setStyledShapes(id: string, layer: MapStyledShapes): void;

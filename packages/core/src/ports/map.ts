@@ -812,7 +812,7 @@ export interface MapAdapter {
   /**
    * Draws a feed layer's points under `id`, replacing what was drawn under
    * that id. Data layers are drawn above the basemap, in the order they were
-   * first set, until {@link MapAdapter.setLayerOrder} says otherwise; setting a
+   * first set, until `setLayerOrder` says otherwise; setting a
    * layer again keeps its place. They survive `setBasemap`, and may be set
    * before `mount`, which draws them once the map has loaded.
    */
