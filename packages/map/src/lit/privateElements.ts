@@ -20,6 +20,7 @@ export interface PrivateElementTags {
   readonly found: string;
   readonly help: string;
   readonly layerItem: string;
+  readonly layerOrder: string;
   readonly layersSection: string;
   readonly mapKey: string;
   readonly overlays: string;

@@ -32,7 +32,7 @@ function state(definition: LayerDefinition, enabled: boolean): DataLayerState {
 }
 
 describe("mapKeyBlocks", () => {
-  it("has one block for each layer that is on and has a key, in catalogue order", () => {
+  it("has one block for each layer that is on and has a key, in the order it is given", () => {
     const blocks = mapKeyBlocks(
       [
         state(SAMPLE_FEED_LAYER, true),
@@ -50,6 +50,17 @@ describe("mapKeyBlocks", () => {
       definition: SAMPLE_FEED_LAYER,
       entries: legendFor(SAMPLE_FEED_LAYER, catalogue).entries,
     });
+  });
+
+  it("keeps the order of the layers it is given, so a key follows the stack", () => {
+    const blocks = mapKeyBlocks(
+      [state(SAMPLE_HEATMAP_LAYER, true), state(SAMPLE_FEED_LAYER, true)],
+      catalogue,
+    );
+    expect(blocks.map((block) => block.id)).toEqual([
+      SAMPLE_HEATMAP_LAYER.id,
+      SAMPLE_FEED_LAYER.id,
+    ]);
   });
 
   it("leaves out a layer that is on but has no key", () => {

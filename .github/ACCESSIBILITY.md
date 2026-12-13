@@ -45,6 +45,7 @@ The announcer is checked in code (`packages/map/src/ui/LiveRegion/announcer.test
 | Layers     | Open Layers, turn a layer on.                                                   | "... is on." then, when it has loaded, "...: N shown on the map." (both are read; the second waits).           |
 | Layers     | Turn on two layers, choose Turn off all layers.                                 | "2 layers turned off. Undo available".                                                                         |
 | Layers     | Choose Undo straight away.                                                      | "2 layers turned back on", then each layer's own load message.                                                 |
+| Layers     | Turn on three layers, choose Move up on the lowest.                             | "... moved to 2 of 3." once; focus stays on the button.                                                        |
 | Layers     | Open a link to a page whose `layers` value names a layer that no longer exists. | "1 layer in the link is not available."                                                                        |
 | Layers     | Turn a layer on, then go offline.                                               | A load failure that says you are offline, once.                                                                |
 | Settings   | Choose Globe in Layers, then Flat.                                              | "Map shape: globe", then "Map shape: flat".                                                                    |

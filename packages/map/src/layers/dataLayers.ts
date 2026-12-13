@@ -8,6 +8,7 @@ import type {
 } from "@mapcairn/core";
 import type { CatalogueView } from "./catalogueView";
 import type { IdentifyResult } from "./identifyTap";
+import type { MoveDirection } from "./layerStack";
 import type { LayerStatus } from "./layerStatus";
 import type {
   DataLayerState,
@@ -23,6 +24,7 @@ export type {
   DetailState,
   IdentifyResult,
   LayerStatus,
+  MoveDirection,
   SelectedFeature,
   TurnedOff,
 };
@@ -100,6 +102,22 @@ export interface DataLayers {
    * meanwhile is left as it is. Does nothing when no offer is open.
    */
   undoTurnOff(): void;
+  /**
+   * The layers that are on, from the top of the map down: the order the
+   * "Order on the map" list shows and the key follows. It is the stack of the
+   * link read the other way round, so it lists no layer that is off or still
+   * waiting for the catalogue.
+   */
+  readonly order: readonly DataLayerState[];
+  /**
+   * Moves a layer that is on one place towards the top of the map (`up`) or
+   * the bottom (`down`), in one state update, so one redraw and one address
+   * update, and says where it went, politely and kept: "Imagery moved to 2 of
+   * 3." A layer that is off, one the catalogue does not hold and one already at
+   * that end are ignored, and say nothing. Any move lets go of the Undo offer,
+   * as turning a layer on or off by hand does.
+   */
+  moveLayer(id: string, direction: MoveDirection): void;
   /** Sets one of a layer's controls (a date, a range, a choice) to a value, resolved against the definition. The value is kept while the layer is off. */
   setControl(id: string, controlId: string, value: string): void;
   /** Chooses how a layer's list is ordered, by the id of one of the sort options in its definition. */

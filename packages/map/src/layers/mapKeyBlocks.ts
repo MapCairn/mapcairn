@@ -30,9 +30,11 @@ export interface MapKeyBlock {
 
 /**
  * The blocks of the map key: one for each layer that is on and has a key, in
- * catalogue order. Pure, so the image export can draw the same key the map
- * shows. The words for an interval are written in `catalogue`'s language.
- * An empty result means there is no key to show at all.
+ * the order of `layers`. The map hands it the layers top of the map first
+ * (`DataLayers.order`), so the key reads in the order the layers are stacked.
+ * Pure, so the image export can draw the same key the map shows. The words
+ * for an interval are written in `catalogue`'s language. An empty result
+ * means there is no key to show at all.
  */
 export function mapKeyBlocks(
   layers: readonly DataLayerState[],

@@ -68,9 +68,9 @@ interface Choice {
 /**
  * One layer in the Layers section, drawn as a private element inside the
  * item's own `li`: its switch, and while the layer is on, its status line and
- * one disclosure holding its controls, key, hint, disclaimer, list of features
- * and save buttons (open for a person who opened it, and always for a layer
- * with a disclaimer or a failed load). The
+ * its disclaimer, if it says one, and one disclosure holding its controls, key,
+ * hint, list of features and save buttons (open for a person who opened it, and
+ * always for a layer with a failed load). The
  * controls are private elements of this copy of the package, made once for
  * each control by the names their `define` functions gave it, and drawn by
  * this element's template, so a control keeps its focus and its state while
@@ -168,13 +168,20 @@ export class LayerItemElement extends PrivateElement {
 
   #details(id: string, details: LayerDetailsView): TemplateResult {
     return html`<div class=${styles.details}>
-      ${this.#status(id, details.status)}${this.#disclosure(id, details)}
+      ${this.#status(id, details.status)}${this.#disclaimer(details.disclaimer)}${this.#disclosure(id, details)}
     </div>`;
   }
 
+  /** The hazard note beside a warning, outside the disclosure so a closed one never hides it. */
+  #disclaimer(note: string | null): unknown {
+    return note === null
+      ? nothing
+      : html`<p class=${styles.disclaimer}>${drawIcon(WARNING_ICON, iconClass)}${note}</p>`;
+  }
+
   /**
-   * The one disclosure around the controls, key, hint, disclaimer, list and
-   * downloads. While it is locked (a disclaimer or a failed load) it is a plain
+   * The one disclosure around the controls, key, hint, list and
+   * downloads. While it is locked (a failed load) it is a plain
    * block: its summary is hidden, so there is no button, and it is open. It is
    * the same element either way, so focus inside it survives a lock lifting,
    * and it then stays open until the person closes it.
@@ -188,7 +195,7 @@ export class LayerItemElement extends PrivateElement {
     return html`<details
       class=${styles.disclosure}
       data-testid=${`layer-details-${id}`}
-      .open=${live(open)}
+      ?open=${open}
       @toggle=${(event: Event) => {
         if (!disclosure.locked) {
           this.setExpanded?.((event.target as HTMLDetailsElement).open);
@@ -207,10 +214,6 @@ export class LayerItemElement extends PrivateElement {
               class=${styles.muted}
               data-testid=${`layer-identify-hint-${id}`}
             >${details.hint}</p>`
-      }${
-        details.disclaimer === null
-          ? nothing
-          : html`<p class=${styles.disclaimer}>${drawIcon(WARNING_ICON, iconClass)}${details.disclaimer}</p>`
       }${details.list === null ? nothing : this.#list(id, details.list)}${this.#saveButtons(id, details)}</div>
     </details>`;
   }

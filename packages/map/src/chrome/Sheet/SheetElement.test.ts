@@ -19,6 +19,7 @@ import { definePrivateElements } from "../../lit/elements";
 import type { SheetParts } from "../../panels/SheetContent/sheetParts";
 import type { DirectionsPanelInputs } from "../../tools/Directions/directionsPanelBinding";
 import { mockRect, stubResizeObserver } from "../MapChrome/chromeTestHarness";
+import { scrollFade } from "../scrollFade.css";
 import {
   container as brandContainer,
   slot as brandSlot,
@@ -511,6 +512,30 @@ describe("the private sheet element", () => {
       expect(half).not.toBe("0px");
     });
 
+    describe("the fade at the edge that has more behind it", () => {
+      it("is on the content, so the title row has no hard edge over scrolled content", async () => {
+        await mountSheet({ detent: "full" });
+
+        expect(screen.getByTestId("sheet-scroll")).toHaveClass(scrollFade);
+      });
+
+      it("keeps data-scroll-more in the side panel too, so its content fades under the title", async () => {
+        await mountSheet({ layout: "panel" });
+        const content = screen.getByTestId("sheet-scroll");
+        for (const [name, value] of Object.entries({
+          scrollTop: 40,
+          clientHeight: 400,
+          scrollHeight: 1000,
+        })) {
+          Object.defineProperty(content, name, { value, configurable: true });
+        }
+
+        content.dispatchEvent(new Event("scroll"));
+
+        expect(content.dataset.scrollMore).toBe("both");
+      });
+    });
+
     describe("the cue that there is more below", () => {
       /** The content, laid out as a half-height sheet lays it out: 420 px of end padding, 388 px of it the part below the screen. */
       async function withContent(scrollTop: number) {
@@ -653,6 +678,9 @@ describe("the private sheet element", () => {
   });
 
   describe("the panel's edge", () => {
+    /** What the panel watches: its surface for the edge, and its content for the fade. */
+    const PANEL_OBSERVERS = 2;
+
     it("publishes the far edge and again on a resize, and clears it when the sheet closes", async () => {
       const observers = stubResizeObserver();
       const { element, calls } = await mountSheet({ layout: "panel" });
@@ -669,14 +697,14 @@ describe("the private sheet element", () => {
     it("watches one node at a time, as it opens and closes again", async () => {
       const observers = stubResizeObserver();
       const { element } = await mountSheet({ layout: "panel" });
-      expect(observers.active).toBe(1);
+      expect(observers.active).toBe(PANEL_OBSERVERS);
       expect(observers.isObserved(surface())).toBe(true);
       await set(element, { open: false });
       expect(observers.active).toBe(0);
       await set(element, { open: true });
-      expect(observers.active).toBe(1);
+      expect(observers.active).toBe(PANEL_OBSERVERS);
       await set(element, { heading: "Updated" });
-      expect(observers.active).toBe(1);
+      expect(observers.active).toBe(PANEL_OBSERVERS);
       await set(element, { layout: "sheet" });
       // The sheet layout watches its content for the cue, not the surface's edge.
       expect(observers.isObserved(surface())).toBe(false);
@@ -692,7 +720,7 @@ describe("the private sheet element", () => {
       Object.defineProperty(replacement, "offsetWidth", { value: 300 });
       old.replaceWith(replacement);
       await set(element, { heading: "Another title" });
-      expect(observers.active).toBe(1);
+      expect(observers.active).toBe(PANEL_OBSERVERS);
       expect(observers.isObserved(old)).toBe(false);
       expect(observers.isObserved(replacement)).toBe(true);
       expect(calls.publishPanelEdge).toHaveBeenLastCalledWith(320);
@@ -706,7 +734,7 @@ describe("the private sheet element", () => {
       expect(calls.publishPanelEdge).toHaveBeenLastCalledWith(null);
       document.body.append(element);
       await element.updateComplete;
-      expect(observers.active).toBe(1);
+      expect(observers.active).toBe(PANEL_OBSERVERS);
     });
 
     it("publishes once and watches nothing where there is no ResizeObserver", async () => {
