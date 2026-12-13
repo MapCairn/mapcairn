@@ -9,6 +9,7 @@ import {
 } from "../../chrome/commandsRoom";
 import { chromeVar, chromeVars } from "../../chrome/MapChrome/chromeVars";
 import { fixedCompactTarget } from "../../ui/fixedTarget";
+import { rowBox } from "../../ui/ListRow/ListRow.css";
 
 /**
  * The wrapper: the pill and, below it, the results panel. The slot that holds
@@ -142,14 +143,7 @@ export const listbox = style({
  * colours still draws it) and a chevron, so it never relies on colour alone.
  */
 export const option = style({
-  display: "flex",
-  alignItems: "center",
-  gap: tokens.space.sm,
-  boxSizing: "border-box",
-  minHeight: tokens.size.control,
-  paddingBlock: tokens.space.xs,
-  paddingInline: tokens.space.md,
-  borderInlineStart: `${tokens.space.xxs} solid transparent`,
+  ...rowBox,
   color: tokens.colour.text,
   cursor: "pointer",
   selectors: {
@@ -201,14 +195,8 @@ export const chevron = style({
 
 /** A line of text in the panel (searching, nothing found, unavailable). */
 export const message = style({
-  display: "flex",
-  alignItems: "center",
+  ...rowBox,
   justifyContent: "space-between",
-  gap: tokens.space.sm,
-  boxSizing: "border-box",
-  minHeight: tokens.size.control,
-  paddingBlock: tokens.space.xs,
-  paddingInline: tokens.space.md,
   fontFamily: tokens.type.family,
   fontSize: tokens.type.body.size,
   lineHeight: tokens.type.body.lineHeight,

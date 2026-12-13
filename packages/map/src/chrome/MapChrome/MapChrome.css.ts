@@ -8,11 +8,9 @@ import {
 import { tokens, zLayer } from "@mapcairn/theme";
 import { style } from "@vanilla-extract/css";
 import { CHROME_CONTAINER } from "../commandsRoom";
+import { panelWidth } from "../panelWidth";
 import { safeArea } from "../safeArea";
 import { chromeVar, chromeVars } from "./chromeVars";
-
-/** Width of the side panel column: 360 px on the spacing scale (32 × 11.25). */
-const panelWidth = `calc(${tokens.space.xl} * 11.25)`;
 
 /** The screen inset plus the safe area on one side. */
 const edge = (inset: string) => `calc(${tokens.space.inset} + ${inset})`;

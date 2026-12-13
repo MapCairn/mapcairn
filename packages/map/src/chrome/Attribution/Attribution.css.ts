@@ -7,6 +7,7 @@ import {
   zLayer,
 } from "@mapcairn/theme";
 import { style } from "@vanilla-extract/css";
+import { fixedCompactTarget } from "../../ui/fixedTarget";
 import { chromeVar, chromeVars } from "../MapChrome/chromeVars";
 
 /**
@@ -17,10 +18,6 @@ export const root = style({
   position: "relative",
   display: "flex",
   justifyContent: "flex-end",
-  // The button is a 48 px target with a bare icon in its middle, so the icon
-  // looks well above the screen inset. Sinking the box by one step puts the
-  // icon near the corner while the target stays fully on screen.
-  marginBlockEnd: `calc(-1 * ${tokens.space.xs})`,
 });
 
 /**
@@ -36,7 +33,7 @@ export const root = style({
  */
 export const onMapIcon = style({
   ...surfaceBlurStyle,
-  borderRadius: "50%",
+  borderRadius: tokens.radius.round,
   boxShadow: tokens.shadow.floating,
   selectors: {
     "&:focus-visible": focusRingStyle,
@@ -167,7 +164,6 @@ export const popover = style({
 export const list = style({
   display: "flex",
   flexDirection: "column",
-  gap: tokens.space.xxs,
   margin: 0,
   padding: 0,
   listStyle: "none",
@@ -178,18 +174,18 @@ export const list = style({
  * not read as one of them.
  */
 export const about = style({
-  marginBlockStart: tokens.space.xxs,
-  paddingBlockStart: tokens.space.xxs,
   borderBlockStart: `1px solid ${tokens.colour.hairline}`,
 });
 
 /**
- * A credit link: underlined so it is not identified by colour alone, with a
- * tall enough line box to stay easy to hit inside the popover.
+ * A credit link: underlined so it is not identified by colour alone, and at
+ * least the compact target tall, with its text centred, so it is easy to hit
+ * inside the popover.
  */
 export const link = style({
-  display: "inline-block",
-  paddingBlock: tokens.space.xxs,
+  display: "inline-flex",
+  alignItems: "center",
+  minBlockSize: fixedCompactTarget,
   color: tokens.colour.accent,
   textDecorationLine: "underline",
   borderRadius: tokens.radius.inner,

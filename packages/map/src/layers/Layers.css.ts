@@ -431,7 +431,7 @@ export const row = style({
   minHeight: tokens.size.control,
   margin: 0,
   paddingBlock: tokens.space.xs,
-  paddingInline: tokens.space.xs,
+  paddingInline: tokens.space.md,
   border: "none",
   backgroundColor: "transparent",
   color: tokens.colour.text,
