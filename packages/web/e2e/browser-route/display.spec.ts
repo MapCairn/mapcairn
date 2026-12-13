@@ -44,11 +44,11 @@ test.describe("the map's element under a tag name of the page's own", () => {
   }) => {
     const element = await drawnMap(page);
     await element.evaluate((node) => {
-      node.hidden = true;
+      node.toggleAttribute("hidden", true);
     });
     expect(await displayOf(element)).toBe("none");
     await element.evaluate((node) => {
-      node.hidden = false;
+      node.toggleAttribute("hidden", false);
     });
     expect(await displayOf(element)).toBe("block");
   });
