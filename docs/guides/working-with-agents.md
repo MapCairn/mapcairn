@@ -86,7 +86,7 @@ When the project's `main` moves under an open pull request, merge it into the br
 
 ## Briefing a free or smaller model
 
-Add this block to the `pick-up-issue` brief ("Briefing an agent"), whose `Accepted:`, `Wording:`, `Claims:`, `Before you open:`, blocked-command, no-attribution, clean-up and report lines it does not repeat. A free or smaller model follows a brief literally and fills a gap with plausible text, so each line is one checkable instruction. The first run of one, and a documents-only task for a small, fast one, showed these misses ([#108](https://github.com/MapCairn/mapcairn/issues/108)).
+The `pick-up-issue` brief ("Briefing an agent") already has the accepted, wording, claims, self-review, blocked-command, no-attribution, clean-up and report lines; add only these: A free or smaller model follows a brief literally and fills a gap with plausible text, so each line is one checkable instruction. The first run of one, and a documents-only task for a small, fast one, showed these misses ([#108](https://github.com/MapCairn/mapcairn/issues/108)).
 
 ```
 Write the failing test first and see it fail. Never weaken an assertion or exclude code from coverage to pass a check.
