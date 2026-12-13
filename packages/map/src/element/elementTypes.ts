@@ -347,7 +347,5 @@ export interface ElementDrawing {
   readonly definition: string;
   /** Whether the element draws nothing until its `services` is set. */
   readonly waitsForServices: boolean;
-  /** See `MapDefaults.themeWhenRemoved`. */
-  readonly themeWhenRemoved?: ThemeChoice | undefined;
   readonly mount: ElementMount;
 }

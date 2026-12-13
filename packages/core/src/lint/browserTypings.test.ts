@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -12,10 +18,11 @@ import {
 
 /**
  * What a TypeScript project sees of `<mapcairn-map>`, from the built
- * declarations: the tag name map is in the main declarations. API Extractor
- * drops a `declare global` block, so `scripts/declarationBlocks.mjs` adds it
- * back; these tests are what says it worked. Each case is compiled by `tsc` in
- * a folder under the package, so the package resolves as it does for a project.
+ * declarations. Neither package adds `mapcairn-map` to `HTMLElementTagNameMap`:
+ * a page declares it for the element type it uses (`embed-a-map.md`), so the
+ * types of `@mapcairn/sdk` and `@mapcairn/sdk/browser` never conflict. Each
+ * case is compiled by `tsc` in a folder under the package, so the package
+ * resolves as it does for a project.
  */
 
 const REPO = path.resolve(
@@ -27,6 +34,15 @@ const DIST = path.join(SDK, "dist");
 const TSC = path.join(REPO, "node_modules", "typescript", "lib", "tsc.js");
 const WORK = path.join(SDK, ".typings-check");
 let cases = 0;
+
+/** What a page declares for the browser route's element, as `embed-a-map.md` shows. */
+const DECLARE_TAG = `import type { MapCairnMapElement } from "@mapcairn/sdk/browser";
+declare global {
+  interface HTMLElementTagNameMap {
+    "mapcairn-map": MapCairnMapElement;
+  }
+}
+`;
 
 /** Each case starts `tsc` over declarations that are checked in full, which is slow on a loaded machine. */
 const TSC_TIMEOUT_MS = 60_000;
@@ -89,7 +105,7 @@ function diagnosticsOf(
 describe("the main declarations", { timeout: TSC_TIMEOUT_MS }, () => {
   it("know the tag, its properties and its events", () => {
     expect(
-      diagnosticsOf(`import "@mapcairn/sdk/browser";
+      diagnosticsOf(`${DECLARE_TAG}import "@mapcairn/sdk/browser";
 const element = document.createElement("mapcairn-map");
 element.services = {};
 element.view = { center: { lat: 1, lng: 2 }, zoom: 3, bearing: 0 };
@@ -120,7 +136,8 @@ export const browser: MapCairnMapProps<MapCairnMapElement> = { messageStore: und
   });
 
   it("refuse what the element does not have", () => {
-    const problems = diagnosticsOf(`import "@mapcairn/sdk/browser";
+    const problems =
+      diagnosticsOf(`${DECLARE_TAG}import "@mapcairn/sdk/browser";
 const element = document.createElement("mapcairn-map");
 element.zoom = 3;
 element.addEventListener("mapcairn-click", (event) => event.detail.nope);
@@ -131,57 +148,74 @@ element.addEventListener("mapcairn-click", (event) => event.detail.nope);
 });
 
 describe("the element entry on its own", { timeout: TSC_TIMEOUT_MS }, () => {
-  const usage = `import "@mapcairn/sdk/browser/element";
+  const usage = `${DECLARE_TAG}import "@mapcairn/sdk/browser/element";
 const found = document.querySelector("mapcairn-map");
 found?.addEventListener("mapcairn-click", (event) => event.detail.lat.toFixed());
 export const zoom = found?.view?.zoom;
 `;
 
   it.each(["bundler", "node16"] as const)(
-    "types the tag through exports, resolved the %s way, with no other import",
+    "resolves through exports, the %s way, and the page's declaration types the tag",
     (resolution) => {
       expect(diagnosticsOf(usage, resolution)).toEqual([]);
     },
   );
+});
 
-  it.each(["bundler", "node16"] as const)(
-    "gives the main entry the same types, resolved the %s way",
-    (resolution) => {
-      expect(diagnosticsOf(usage.replace("/element", ""), resolution)).toEqual(
-        [],
+describe("the tag name map", { timeout: TSC_TIMEOUT_MS }, () => {
+  const read = (file: string) => readFileSync(path.join(DIST, file), "utf8");
+
+  it.each(["browser.d.ts", "browser-element.d.ts", "index.d.ts", "map.d.ts"])(
+    "is not augmented by %s",
+    (file) => {
+      expect(read(file)).not.toMatch(
+        /^\s*(declare global|interface HTMLElementTagNameMap)/m,
       );
     },
   );
-});
 
-describe("what the build appends to the declarations", () => {
-  const read = (file: string) => readFileSync(path.join(DIST, file), "utf8");
-  const fromBlock = (text: string) =>
-    text.slice(text.lastIndexOf("export { }"));
+  it("is not augmented by any declaration file of @mapcairn/map", () => {
+    const folder = path.join(REPO, "packages", "map", "dist");
+    const declarations = readdirSync(folder, { recursive: true })
+      .map(String)
+      .filter((file) => file.endsWith(".d.ts"));
+    expect(declarations.length).toBeGreaterThan(0);
+    for (const file of declarations) {
+      expect(readFileSync(path.join(folder, file), "utf8")).not.toMatch(
+        /^\s*(declare global|interface HTMLElementTagNameMap)/m,
+      );
+    }
+  });
 
-  it("is the tag name map, in the main entry and in the element's", () => {
-    expect(fromBlock(read("browser.d.ts"))).toMatchInlineSnapshot(`
-      "export { }
+  it("takes a declaration with the root's element type while the browser route's types are imported", () => {
+    expect(
+      diagnosticsOf(`import "@mapcairn/sdk/browser";
+import type { MapCairnMapElement } from "@mapcairn/sdk";
+declare global {
+  interface HTMLElementTagNameMap {
+    "mapcairn-map": MapCairnMapElement;
+  }
+}
+export const found = document.querySelector("mapcairn-map")?.services;
+`),
+    ).toEqual([]);
+  });
 
-      declare global {
-          interface HTMLElementTagNameMap {
-              /** The map element: see {@link MapCairnMapElement}. */
-              "mapcairn-map": MapCairnMapElement;
-          }
-      }
-      "
-    `);
-    expect(read("browser-element.d.ts")).toMatchInlineSnapshot(`
-      "export { }
+  it("leaves a tag that the page has not declared as a plain element", () => {
+    const problems = diagnosticsOf(`import "@mapcairn/sdk/browser";
+export const view = document.querySelector("mapcairn-map")?.view;
+`);
+    expect(problems.join("\n")).toContain("'view' does not exist");
+  });
 
-      import type { MapCairnMapElement } from "./browser.js";
-      declare global {
-          interface HTMLElementTagNameMap {
-              /** The map element: see {@link MapCairnMapElement}. */
-              "mapcairn-map": MapCairnMapElement;
-          }
-      }
-      "
-    `);
+  it("compiles the types of the umbrella and of the browser route together, with the page's declaration", () => {
+    expect(
+      diagnosticsOf(`import type { MapCairnMapProps } from "@mapcairn/sdk";
+import type { MapCairnMapElement as MapElement } from "@mapcairn/sdk";
+${DECLARE_TAG}export const props: MapCairnMapProps<MapCairnMapElement> = { zoom: 3 };
+export const standard: MapElement | null = null;
+export const found = document.querySelector("mapcairn-map")?.view;
+`),
+    ).toEqual([]);
   });
 });

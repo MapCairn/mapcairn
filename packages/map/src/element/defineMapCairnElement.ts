@@ -12,7 +12,14 @@ import { HOST_DEFAULTS } from "./hostDefaults";
  * there is no browser this does nothing.
  *
  * `defineMapCairnElement` of `@mapcairn/sdk/browser` is the other definition of the
- * element, which brings defaults of its own. A page uses one of the two.
+ * element, which brings defaults of its own. A page uses one of the two. They
+ * differ on purpose in three things only: `services` is the whole of
+ * `Services` here and the page's providers there, the element waits for
+ * `services` here and draws at once there, and `data-theme` is written by
+ * whatever theme source `services` holds here, and by the element itself there.
+ * Every property and attribute otherwise behaves alike, removing `theme`
+ * included, which returns the map to `system`. This definition adds nothing to
+ * `HTMLElementTagNameMap`: declare the tag for your element type.
  *
  * @param name - The tag name, with a hyphen in it. `"mapcairn-map"` when left
  *   out. The element needs a height in the page's CSS. `styles.css` makes it a
