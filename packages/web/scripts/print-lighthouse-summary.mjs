@@ -3,6 +3,10 @@
 // Copyright MapCairn contributors
 import { appendFileSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import {
+  medianRun,
+  waterfallMarkdown,
+} from "../../../scripts/lighthouseWaterfall.mjs";
 
 /**
  * Prints every category score and a handful of key performance audits from
@@ -75,7 +79,12 @@ if (reports.length === 0) {
   process.exit(0);
 }
 
-const summary = buildSummary(reports);
+const WATERFALL_PAGE = "/map";
+const mapRun = medianRun(reports, WATERFALL_PAGE);
+const summary = [
+  buildSummary(reports),
+  ...(mapRun === undefined ? [] : ["", waterfallMarkdown(mapRun)]),
+].join("\n");
 console.log(summary);
 
 if (process.env.GITHUB_STEP_SUMMARY) {
