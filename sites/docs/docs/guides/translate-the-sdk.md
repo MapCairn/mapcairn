@@ -2,12 +2,12 @@
 
 title: Translate the SDK
 sidebar_label: Translate the SDK
-description: Add a language to the interface, wire your own messages, and handle direction, plurals and fonts.
+description: Add a language to the interface, check it, wire your own messages, and handle direction, plurals and fonts.
 ---
 
 # Translate the SDK
 
-How the interface's text is organised, how to check a translation, and how to handle plurals, direction and fonts in a language other than British English, or in more than one, without forking a component. For a first translation, start with [Translate the interface](../tasks/translate-the-interface.md), which changes the search box's words and offers two languages step by step. British English (`en-GB`) is the source language and the SDK's default. The ports are described in [ARCHITECTURE.md](https://github.com/MapCairn/mapcairn/blob/main/ARCHITECTURE.md) ("The message catalogue" and "The language setting"). To add a language to the reference site in this repository, follow [Add to the reference site](add-to-the-reference-site.md#add-a-language).
+How the interface's text is organised, how to check a translation, and how to handle plurals, direction and fonts in a language other than British English, or in more than one. British English (`en-GB`) is the source language and the SDK's default, and the only language the SDK and the reference site support: the mechanism stays, so a team can add its own language, or a community can publish one, without forking a component. The ports are described in [ARCHITECTURE.md](https://github.com/MapCairn/mapcairn/blob/main/ARCHITECTURE.md) ("The message catalogue" and "The language setting"). To add a language to the reference site in this repository, follow [Add to the reference site](add-to-the-reference-site.md#add-a-language).
 
 ## What is supported
 
@@ -23,11 +23,12 @@ The SDK supplies:
 
 The host supplies:
 
-- its catalogue, and the `layerTemplates` and `definitionTexts` for its own layers and basemaps, in each language it offers;
+- its catalogue: a BCP 47 tag (`fr`), the language's name in that language (`Français`), which the Language field shows, the text for every key the interface uses with every `{placeholder}` the English text has spelled the same and the plural forms the language needs, and the reading direction when the tag does not imply it;
+- the `layerTemplates` and `definitionTexts` for its own layers and basemaps, in each language it offers, and text for its own words (a site's layer names, its privacy page). A pack holds the SDK's text only: `MessageKey` has no key that no SDK package looks up;
 - `<html lang>` and `<html dir>`, kept in step with the language in use;
-- a font for any script that IBM Plex Sans does not cover.
+- a font for any script that IBM Plex Sans does not cover, and a person who speaks the language to review the words.
 
-English (British) is the only language the SDK ships and supports; a team that wants another follows [Add a language](add-a-language.md). The SDK has no machine translation and falls back to English for a missing key, it ships no non-Latin font, and a catalogue is a plain object, not a translator-friendly file format. It sends the visitor's language to a search or routing provider only if that provider's adapter does (see "What a language does not change").
+The SDK ships no other language, and a language pack from a community is outside the supported set, so the project does not review its words. The SDK has no machine translation and falls back to English for a missing key, it ships no non-Latin font, and a catalogue is a plain object, not a translator-friendly file format. It sends the visitor's language to a search or routing provider only if that provider's adapter does (see "What a language does not change").
 
 ## How the text is organised
 
@@ -73,39 +74,173 @@ The catalogue formats the numbers, days and lists that go into a string, so a tr
 | `units.reading` (`{number} {symbol}`)                                                                                                                                                                                                                   | The order and the spacing of a figure and its symbol, so a language can write "myl" for a mile or put the symbol first.                                                                                                                                 |
 | The `units.*` plural keys                                                                                                                                                                                                                               | The spoken forms.                                                                                                                                                                                                                                       |
 
-## Use one language of your own
+## A checked starting template
 
-A host that speaks one language, other than English, gives the element its own `messages`, as a member of the `services` it sets. The element is in `0.3.0`; `0.2.0`'s `ServicesProvider` instructions are replaced in [Migrate from 0.2.0 to the map element](migrate-to-the-element.md). [Translate the interface](../tasks/translate-the-interface.md) builds a whole app around this:
+`EN_GB_CATALOGUE` is the English text for every key, and `LanguagePack` is the shape of a language. This starts a pack with English in every value, so it already works and type-checks; replace the values one at a time:
 
 ```ts check
-import { createMessageCatalogue, type MessageKey } from "@mapcairn/sdk";
+import {
+  EN_GB_CATALOGUE,
+  type LanguagePack,
+  type SdkMessageKey,
+} from "@mapcairn/sdk";
+
+const messages: Record<SdkMessageKey, string> = { ...EN_GB_CATALOGUE };
+
+export const FRENCH: LanguagePack = {
+  tag: "fr",
+  label: "Français",
+  messages,
+};
+```
+
+Give the pack to `mountMap` or `<mapcairn-map>`, which take it as it is:
+
+```ts no-check
+import { mountMap } from "@mapcairn/sdk/browser";
+
+mountMap(element, { languages: [FRENCH], language: "fr" });
+```
+
+A page with no build step can load the pack as a module. A host that builds its own `LanguageCatalogue` imports the pack inside the `load` it gives to `createLanguageCatalogue`, so the language downloads only when it is chosen (see [Offer more than one language](#offer-more-than-one-language)). A key added to the SDK in a later release needs a value in every pack, so run the check below again after you upgrade.
+
+### Find the missing keys
+
+`checkMessageCatalogue` (see [Check a catalogue](#check-a-catalogue)) reports `missing`, a key you have not written yet, and `copiedEnglish`, a value that is still the English text. Both are expected while a translation is in progress; the other problems are mistakes. This lists what is left:
+
+```ts check
+import { checkMessageCatalogue, EN_GB_CATALOGUE } from "@mapcairn/sdk";
+
+/** The keys of a pack that are not written yet, or still read as English. */
+export function unfinished(messages: Record<string, string>): string[] {
+  return checkMessageCatalogue("fr", messages, EN_GB_CATALOGUE)
+    .filter(
+      ({ problem }) => problem === "missing" || problem === "copiedEnglish",
+    )
+    .map(({ key }) => key);
+}
+```
+
+Once the language is done, run the check in your own tests with an empty list as the target.
+
+### Try it at the sizes that break
+
+A translation is often longer than English. Before you ship, look at the map at 320 pixels wide and at 200 percent text, and, for a right-to-left language, with `dir="rtl"`. The repository's browser tests do this with sample languages (accented, expanded English and a small Arabic sample); see [Check the layout in sample languages](add-to-the-reference-site.md#check-the-layout-in-sample-languages).
+
+## Use one language of your own
+
+A host that speaks one language, other than English, gives the element its own `messages`, as a member of the `services` it sets. This changes the search box's placeholder to French and leaves every other word English:
+
+```ts check
+/// <reference types="vite/client" />
+import {
+  createFakeServices,
+  createMessageCatalogue,
+  defineMapCairnElement,
+  type MapCairnMapElement,
+  type MessageKey,
+} from "@mapcairn/sdk";
+import { createMapLibreMapAdapter } from "@mapcairn/sdk/adapter-maplibre";
 
 const FR_CATALOGUE: Partial<Record<MessageKey, string>> = {
   "tools.search.places": "Rechercher un lieu",
 };
 
 export const messages = createMessageCatalogue("fr", FR_CATALOGUE);
+
+const createMapAdapter = () =>
+  createMapLibreMapAdapter({
+    loadWorkerUrl: async () => {
+      const worker = await import(
+        "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"
+      );
+      return worker.default;
+    },
+  });
+
+export function createMap(): MapCairnMapElement {
+  defineMapCairnElement();
+  const map = document.createElement("mapcairn-map") as MapCairnMapElement;
+  map.setAttribute("latitude", "-33.92");
+  map.setAttribute("longitude", "18.42");
+  map.setAttribute("zoom", "11");
+  map.setAttribute("tools", "search");
+  map.services = createFakeServices({ messages, createMapAdapter });
+  return map;
+}
 ```
+
+The first argument of `createMessageCatalogue` is the catalogue's language, a BCP 47 tag. It sets how numbers, lists and plurals are formatted, and the reading direction when it is a right-to-left language. The element puts the tag in the `lang` attribute of its own element, and the direction in `dir`.
 
 A key the catalogue leaves out falls back to the English value, with one `console.warn` for each missing key, so a half-finished translation still works. To change one word and keep the rest English, pass only that key: `{ "layers.title": "Data" }`. A fallback record in another language is supported with `fallback` and `fallbackLanguage` in the options, for example `{ fallback: FR_CATALOGUE, fallbackLanguage: "fr" }`. The record may hold only some keys: a key it leaves out resolves to the SDK's English text, so a key the SDK adds in a later release needs no change in your code. Plural selection uses the language of the text that was found, while number and day formatting uses the active language with its numbering system. Older code passes the fallback as a third argument, `createMessageCatalogue("fr", FR_CATALOGUE, EN_GB_CATALOGUE, options)`; that form still works.
 
 ## Use a language pack
 
-A language other than English is data: a `LanguagePack` (`{ tag, label, direction?, messages }`) with the language's tag, its name in that language and its text for every key the SDK's interface uses. It is the shape of the `languages` entries of `mountMap` and `<mapcairn-map>` (`MapCairnLanguage`), so a pack goes there as it is. The SDK ships none, so a pack comes from your own code or a package a community publishes; [Add a language](add-a-language.md) says how to write one and how to check it.
+A language other than English is data: a `LanguagePack` (`{ tag, label, direction?, messages }`) with the language's tag, its name in that language and its text for every key the SDK's interface uses. It is the shape of the `languages` entries of `mountMap` and `<mapcairn-map>` (`MapCairnLanguage`), so a pack goes there as it is. The SDK ships none, so a pack comes from your own code or a package a community publishes; [A checked starting template](#a-checked-starting-template) says how to write one and how to check it.
 
 A pack holds the SDK's own text only: `SdkMessageKey` is every `MessageKey`, and each is looked up by an SDK package. Text that belongs to a host, such as the reference site's layer descriptions and privacy page, is not in `MessageKey`: the host keeps it in its own English record (the reference site's is `packages/web/src/i18n/hostMessages.ts`) and translates it itself. A definition's text reaches the SDK as a `HostText`, which the catalogue translates from `definitionTexts` (see [Translate definitions](#translate-definitions)); text a host gives the map element is plain text, which the host sets again for each language. A key added to the SDK in a later release needs a value in every pack, so check a pack again after you upgrade.
 
 ## Offer more than one language
 
-A host that offers a choice builds a `LanguageCatalogue` and passes it as `Services.languages`. [Translate the interface](../tasks/translate-the-interface.md) has a whole example with a switcher. The parts to know:
+A page that draws the element gives it `languages`, a list of the languages besides English. Each has a `tag`, a `label`, the `messages` by key and, if it needs one, a `direction`. English is always offered and is the fallback, so leave it out of the list. The `settings` tool is where people switch language, and the `language` attribute sets the language the map starts in:
+
+```ts check
+/// <reference types="vite/client" />
+import {
+  createFakeServices,
+  defineMapCairnElement,
+  type MapCairnMapElement,
+} from "@mapcairn/sdk";
+import { createMapLibreMapAdapter } from "@mapcairn/sdk/adapter-maplibre";
+
+const createMapAdapter = () =>
+  createMapLibreMapAdapter({
+    loadWorkerUrl: async () => {
+      const worker = await import(
+        "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"
+      );
+      return worker.default;
+    },
+  });
+
+export function createMap(): MapCairnMapElement {
+  defineMapCairnElement();
+  const map = document.createElement("mapcairn-map") as MapCairnMapElement;
+  map.setAttribute("latitude", "-33.92");
+  map.setAttribute("longitude", "18.42");
+  map.setAttribute("zoom", "11");
+  map.setAttribute("tools", "search settings");
+  map.services = createFakeServices({ createMapAdapter });
+  map.languages = [
+    {
+      tag: "fr",
+      label: "Français",
+      messages: { "tools.search.places": "Rechercher un lieu" },
+    },
+  ];
+  return map;
+}
+```
+
+A `language` attribute is written to the settings every time the map is drawn or drawn again, and when it changes, so it replaces what a person chose; leave it out to let the settings decide. Give the list once: with `languages` and a catalogue in `services.languages` the element draws no map and sends a `mapcairn-error` that says which to remove. A `languages` entry with no tag, a tag used twice, or `en-GB`, and a `language` attribute that nobody offers, are also a `mapcairn-error` that names the fix. A `languages` list is plain data and loads at once.
+
+A host that builds its own `LanguageCatalogue` passes it as `Services.languages`, to load languages on demand. The parts to know:
 
 - `label` is the language's name in that language, so a visitor can find their own.
 - `load` returns the messages directly or as a promise. Return the default language's messages directly, and put every other language in its own module that you import on demand (`import("./fr")`), so a visitor who never asks for it does not download it. While a language loads, the previous one stays on screen.
 - If a load fails (a chunk missing after a deploy, say), the previous language stays and `load` is called again the next time the setting or the browser's languages change, even to the same language. The Language field says so, in the language still on screen ("Français could not be loaded.", naming the language by its own `label`), with a Try again button, and it shows the language the interface is in as selected until a load succeeds. The failure is announced while the Language field is on screen, so one that happens while Settings is closed is announced when it opens.
-- The Language field is a native select, shown first in Settings when `Services.languages` offers more than one language, with the options in the order you gave. Automatic names the language it resolves to, and a change of language is announced once. The text of the field and its notices is the keys `settings.language.label`, `settings.language.autoNamed` (with `{language}`), `settings.language.changed` (with `{language}`), `settings.language.loadFailed` and `app.tryAgain`, so a catalogue you write needs them. `0.2.0` also exported `useLanguageLoad()` for a component of your own to read the same state; the release after it does not, and [the migration guide](migrate-to-the-element.md#hooks) says what to read instead.
+- The Language field is a native select, shown first in Settings when `Services.languages` offers more than one language, with the options in the order you gave. Automatic names the language it resolves to, and a change of language is announced once. The text of the field and its notices is the keys `settings.language.label`, `settings.language.autoNamed` (with `{language}`), `settings.language.changed` (with `{language}`), `settings.language.loadFailed` and `app.tryAgain`, so a catalogue you write needs them.
 - The choice is `Settings.language`, kept on the device with the other settings and never in a shared link. `null` follows the browser: `resolveLanguage` takes the chosen tag if it is offered, else the first of the browser's languages that is offered (by exact tag, then by language subtag, so `fr-CA` gets `fr`), else the default.
 - Set `<html lang>` and `<html dir>` yourself on the server and keep them in step with the language in use on the client. Mark text in another language than the page's, such as a provider's own name, with `lang` on its element.
 - An error boundary that replaces the route supplying the services cannot read `Settings.language` from them. Read the stored choice and the browser's languages yourself, resolve them with `resolveLanguage`, load the matching messages with the same loader, and render the default language first, so the first client render matches a server-rendered one.
+
+## One language for the page and the map
+
+A page that makes a message store with [`createMessageStore`](../api/core/createMessageStore.md), for its own text, tab title and page language, can give it to the element as the `messageStore` property. The map then reads the language from that store and makes none of its own, so the page and the map are in one language. The page keeps the store given its services; the map never does. Without `messageStore` the map makes its own. The element puts the catalogue's tag in the `lang` attribute of its own element, and the direction in `dir` unless you set `dir` on the element yourself.
+
+## Your own words in the map
+
+The words the map cannot know, such as your privacy note, an About block in Help, a link after the credits, and the notice for a map that cannot start, are plain data on the element: the properties `notes`, `privacyHref`, `about`, `creditsLink` and `engineNotice`. Each text is a message key, which reads in the map's language, or text as written. A text as written has no `lang` of its own, so give it in the language the map speaks.
 
 ## Check a catalogue
 
@@ -123,7 +258,7 @@ expect(
 ).toEqual([]);
 ```
 
-Both catalogues are plain objects, so one loaded from JSON works as well as a module. Pass as `english` the English your host shows: `EN_GB_CATALOGUE`, or your own English for the same keys if you replaced its wording.
+Both catalogues are plain objects, so one loaded from JSON works as well as a module. Pass as `english` the English your host shows: `EN_GB_CATALOGUE`, or your own English for the same keys if you replaced its wording. [Troubleshooting](../troubleshooting.md) explains the catalogue errors and warnings.
 
 | Problem              | Meaning                                                                                                                                                                                                                                                                                                                        |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

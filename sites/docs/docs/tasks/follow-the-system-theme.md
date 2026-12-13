@@ -90,4 +90,4 @@ The `theme` attribute takes `light`, `dark` or `system`, and changes a map that 
 ## Related
 
 - [Theme the interface](theme-the-interface.md) gives the interface your own colours, font and corners.
-- [Translate the interface](translate-the-interface.md) is the other setting people choose.
+- [Translate the SDK](../guides/translate-the-sdk.md) is the other setting people choose.

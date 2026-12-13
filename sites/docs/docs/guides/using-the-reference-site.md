@@ -37,7 +37,7 @@ The playground's search and directions use public community services (Nominatim 
 
 ## Language
 
-The site is in English (British), the only language the SDK and the site support. Settings has no Language field, because there is no choice to make. A host that builds on the SDK can add a language: see [Add a language](./add-a-language.md). The privacy page, the error pages, the notes in Settings, Directions and the pin card that say what each service receives, and the title in the browser tab are all English. `PRIVACY.md` and the other documents in the repository are English too.
+The site is in English (British), the only language the SDK and the site support. Settings has no Language field, because there is no choice to make. A host that builds on the SDK can add a language: see [Translate the SDK](./translate-the-sdk.md). The privacy page, the error pages, the notes in Settings, Directions and the pin card that say what each service receives, and the title in the browser tab are all English. `PRIVACY.md` and the other documents in the repository are English too.
 
 ## Find the source code and licence
 
