@@ -36,7 +36,7 @@ import "@mapcairn/map/styles.css";
 
 The JavaScript imports no CSS, so the package imports on a server as a plain module. A few things are yours to provide:
 
-- The element needs `display: block` and a height in CSS.
+- The element needs a height in CSS. `styles.css` makes it a block once a map is drawn, whatever its tag name; a rule of your own for `display` wins, and `hidden` hides it.
 - The tokens name the IBM Plex Sans Variable font, which your app loads (for example from `@fontsource-variable/ibm-plex-sans`; [Get started](https://docs.mapcairn.org/#add-the-font-optional) shows how). Without it the type uses the system font through the fallback stack, whose metric-matched face `tokens.css` already declares.
 - The map engine and its styles. The package never imports one; your app supplies a `MapAdapter` over MapLibre GL JS in the `Services` bundle. The MapLibre adapter is [`@mapcairn/adapter-maplibre`](https://github.com/MapCairn/mapcairn/tree/main/packages/adapter-maplibre), which `@mapcairn/sdk` re-exports at `@mapcairn/sdk/adapter-maplibre`.
 

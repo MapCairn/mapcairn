@@ -340,27 +340,33 @@ describe("stylesheetProblems", () => {
 
 describe("layerProblems", () => {
   const reset =
-    "@layer reset;@layer reset{button{padding:0;border:0;background:transparent}}";
+    "@layer reset, mapcairn;@layer reset{button{padding:0;border:0;background:transparent}}";
   const sdk =
-    "@layer abc;@layer abc{._a{padding:4px;border:1px solid red;background-color:blue}}";
+    "@layer mapcairn;@layer mapcairn{._a{padding:4px;border:1px solid red;background-color:blue}}";
 
-  it("passes a reset layer declared before the primitives' layer", () => {
+  it("passes a reset layer declared before the layer named mapcairn", () => {
     expect(layerProblems(reset + sdk)).toEqual([]);
   });
 
-  it("fails when the app's reset layer comes after the SDK's", () => {
+  it("fails when the app's reset layer is first used after the SDK's", () => {
     expect(layerProblems(sdk + reset)).toEqual([
-      "the app's reset layer is declared after the primitives' layer",
+      "the app's reset layer is declared after the mapcairn layer",
     ]);
   });
 
-  it("fails when the SDK adds no layer, or more than one", () => {
+  it("fails when the SDK adds no layer named mapcairn, or one under another name", () => {
     expect(layerProblems(reset)).toEqual([
-      "the SDK's stylesheet should add one cascade layer, found 0",
+      "the SDK's stylesheet should add the cascade layer named mapcairn",
     ]);
-    expect(layerProblems(reset + sdk + sdk.replaceAll("abc", "def"))).toEqual([
-      "the SDK's stylesheet should add one cascade layer, found 2",
+    expect(layerProblems(reset + sdk.replaceAll("mapcairn", "abc"))).toEqual([
+      "the SDK's stylesheet should add the cascade layer named mapcairn",
     ]);
+  });
+
+  it("fails when the SDK adds a layer beside mapcairn", () => {
+    expect(layerProblems(`${reset}${sdk}@layer other{._b{padding:0}}`)).toEqual(
+      ["the SDK's stylesheet should add one cascade layer, found 2"],
+    );
   });
 
   it("fails without the app's reset layer in the build", () => {
@@ -369,9 +375,9 @@ describe("layerProblems", () => {
     ]);
   });
 
-  it("fails when the primitives' layer lacks the rules a reset would clobber", () => {
+  it("fails when the mapcairn layer lacks the rules a reset would clobber", () => {
     expect(
-      layerProblems(`${reset}@layer abc{._a{color:red}}`).join("\n"),
+      layerProblems(`${reset}@layer mapcairn{._a{color:red}}`).join("\n"),
     ).toMatch(/holds no padding rule/);
   });
 });

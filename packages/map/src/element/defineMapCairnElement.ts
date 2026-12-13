@@ -15,7 +15,10 @@ import { HOST_DEFAULTS } from "./hostDefaults";
  * element, which brings defaults of its own. A page uses one of the two.
  *
  * @param name - The tag name, with a hyphen in it. `"mapcairn-map"` when left
- *   out. The element needs `display: block` and a height in the page's CSS.
+ *   out. The element needs a height in the page's CSS. `styles.css` makes it a
+ *   block once a map is drawn, under any name, from a rule with no
+ *   specificity, so a rule of the page's own for `display` wins and `hidden`
+ *   still hides it.
  * @returns The element's class, or `undefined` where there is no browser.
  * @throws MapCairnError when `name` cannot name an element, or another element
  *   or another definition has it.

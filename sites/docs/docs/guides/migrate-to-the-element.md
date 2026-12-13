@@ -159,7 +159,7 @@ export function MapScreen() {
 }
 ```
 
-[Get started](../get-started.md) builds the whole app, and [Embed a map](embed-a-map.md) says what each part does. Give `mapcairn-map` `display: block` and a height in your stylesheet, or the map is zero pixels high.
+[Get started](../get-started.md) builds the whole app, and [Embed a map](embed-a-map.md) says what each part does. Give `mapcairn-map` a height in your stylesheet, or the map is zero pixels high; `styles.css` already makes it a block once the map is drawn.
 
 Where each part of the composed interface went:
 

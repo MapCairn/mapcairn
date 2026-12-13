@@ -88,7 +88,7 @@ Your server renders only the empty element (or the tag), and the browser draws t
 
 ### Give it a height
 
-The element needs a height in CSS, or nothing shows. `mountMap` logs a warning when the element has none. The stylesheet makes `<mapcairn-map>` a block, and the height is still yours to set:
+The element needs a height in CSS, or nothing shows. `mountMap` logs a warning when the element has none. The stylesheet makes the element a block once a map is drawn in it, under any tag name (`defineMapCairnElement("site-map")` needs no `display` rule), and the height is still yours to set:
 
 ```css
 #map,
@@ -163,6 +163,8 @@ The map's elements are part of your page, so your stylesheet can reach them. `br
 - any rule of equal or higher specificity that loads later, such as `.page button`;
 - a rule on the map's element by its id;
 - inherited properties on the map's element that the interface does not set itself, such as `text-transform`, `letter-spacing` and `text-align`.
+
+The element's `display: block` comes from a rule with no specificity, so a rule of yours for `display` on it wins, and the `hidden` attribute still hides it. `browser.css` has no cascade layer, so the layer name `mapcairn` that `@mapcairn/map/styles.css` promises does not apply to it.
 
 Check the buttons and the focus outline in a browser after you add the map to an existing page.
 

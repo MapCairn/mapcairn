@@ -219,7 +219,7 @@ describe("the files of @mapcairn/sdk/browser", () => {
     expect(count(sheet)).toBe(count(engine) + count(adapter));
     const reset = sheet.slice(0, sheet.indexOf("\n"));
     expect(reset).toMatch(
-      /^mapcairn-map\{display:block\}\[data-mapcairn\] \*:where\(:not\(svg,svg \*\)\)\{all:revert\}/,
+      /^\[data-mapcairn\] \*:where\(:not\(svg,svg \*\)\)\{all:revert\}/,
     );
     expect(sheet.startsWith(`${reset}\n${engine}`)).toBe(true);
     expect(sheet.indexOf("[data-map-host]")).toBeGreaterThan(engine.length);
@@ -234,6 +234,14 @@ describe("the files of @mapcairn/sdk/browser", () => {
     expect(sheet).not.toMatch(/@layer/);
     // The primitives' rules are still there, now outside any layer.
     expect(sheet).toContain("min-height:var(");
+  });
+
+  it("make a map's element a block, once, through the zero-specificity rule that takes the layer's place and gives way to the page", () => {
+    const sheet = read("browser.css");
+    const rule =
+      /:where\(\[data-mapcairn\]:not\(\[hidden\]\)\)\s*\{\s*display:\s*block/g;
+    expect(sheet.match(rule)).toHaveLength(1);
+    expect(sheet).not.toMatch(/mapcairn-map\s*\{/);
   });
 
   it(

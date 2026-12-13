@@ -70,8 +70,9 @@ describe("pageReset", () => {
   };
   const reset = pageReset(theme);
 
-  it("makes the map element a block, which an unknown element is not, with the specificity of an element", () => {
-    expect(reset.startsWith("mapcairn-map{display:block}")).toBe(true);
+  it("leaves the element's own display to the layer's rule, which any tag name gets", () => {
+    expect(reset).not.toContain("display:");
+    expect(reset.startsWith("[data-mapcairn] *:where(")).toBe(true);
   });
 
   it("gives every element under a mounted map, drawings apart, the browser's own defaults, with the specificity of one class", () => {

@@ -1,6 +1,7 @@
-/* An app's base styles in a cascade layer of its own, declared before the SDK's
-   stylesheet is imported, so the SDK's primitives rank above them. */
-@layer reset;
+/* An app's base styles in a cascade layer of its own, ordered below the SDK's
+   documented layer by name before the SDK's stylesheet is imported, so the
+   SDK's primitives rank above them. */
+@layer reset, mapcairn;
 
 @layer reset {
   button {
