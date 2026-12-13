@@ -25,7 +25,9 @@ export type Formatter = (
   context: FormatContext,
 ) => string | null;
 
-/** Formatters by name, as card and list templates use them (`{time|relative}`). */
+/**
+ * Formatters by name, as card and list templates use them (`{time|relative}`).
+ */
 export type FormatterRegistry = NamedRegistry<Formatter>;
 
 /** The latest instant, either side of 1970, that a JavaScript date can hold. */
@@ -38,6 +40,8 @@ const ISO_WITHOUT_ZONE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/;
  * an ISO string is parsed, reading one with a time but no zone as UTC (GDACS
  * writes its dates that way). Returns null for anything else, including a
  * number past the range a date can hold, which no formatter could show.
+ *
+ * @internal
  */
 export function parseTime(value: FieldValue): number | null {
   if (typeof value === "number") {
@@ -124,6 +128,8 @@ function formatFigure(value: number, { catalogue }: FormatContext): string {
  * The formatters every registry has: `relative` ("3 hours ago"), `number`
  * (grouped, at most one decimal), `km` ("10 km") and `date`
  * ("8 Nov 2026, 14:05 UTC").
+ *
+ * @internal
  */
 export const BUILT_IN_FORMATTERS: Readonly<Record<string, Formatter>> = {
   relative,

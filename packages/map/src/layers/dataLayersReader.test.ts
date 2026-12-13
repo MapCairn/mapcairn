@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { SAMPLE_TILE_LAYER } from "@mapcairn/core";
+import { SAMPLE_FEED_LAYER, SAMPLE_TILE_LAYER } from "@mapcairn/core";
 import { describe, expect, it, vi } from "vitest";
 import { createDataLayersHarness, NOW, settled } from "./dataLayersHarness";
 import { createDataLayersReader } from "./dataLayersReader";
@@ -48,6 +48,34 @@ describe("createDataLayersReader", () => {
     ).toMatchObject({ enabled: true });
   });
 
+  it("reads the layers that are on as the order on the map, top first, and keeps the list while it does not change", async () => {
+    const { session, reader } = setup();
+    session.connect();
+    await settled();
+    session.setEnabled(SAMPLE_TILE_LAYER.id, true);
+    session.setEnabled(SAMPLE_FEED_LAYER.id, true);
+    const ids = (view: ReturnType<typeof reader.read>) =>
+      view.order.map(({ definition }) => definition.id);
+
+    const first = reader.read("en-GB");
+    expect(ids(first)).toEqual([SAMPLE_FEED_LAYER.id, SAMPLE_TILE_LAYER.id]);
+    expect(first.urlValue.enabled).toEqual([
+      SAMPLE_TILE_LAYER.id,
+      SAMPLE_FEED_LAYER.id,
+    ]);
+
+    session.setControl(SAMPLE_TILE_LAYER.id, "date", "2026-11-08");
+    expect(reader.read("en-GB").order).not.toBe(first.order);
+
+    session.moveLayer(SAMPLE_FEED_LAYER.id, "down");
+    const moved = reader.read("en-GB");
+    expect(ids(moved)).toEqual([SAMPLE_TILE_LAYER.id, SAMPLE_FEED_LAYER.id]);
+    expect(moved.urlValue.enabled).toEqual([
+      SAMPLE_FEED_LAYER.id,
+      SAMPLE_TILE_LAYER.id,
+    ]);
+  });
+
   it("gives a new view for another language, with the same actions", () => {
     const { session, reader } = setup();
     session.connect();
@@ -77,6 +105,7 @@ describe("createDataLayersReader", () => {
         "setEnabled",
         "turnOff",
         "undoTurnOff",
+        "moveLayer",
         "select",
         "choose",
         "consumeFocus",

@@ -21,7 +21,11 @@ const DAY_MS = 86_400_000;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const MIN_OPACITY = 0.1;
 
-/** Whether a string is a real `YYYY-MM-DD` calendar day. */
+/**
+ * Whether a string is a real `YYYY-MM-DD` calendar day.
+ *
+ * @internal
+ */
 export function isIsoDate(value: unknown): value is string {
   if (typeof value !== "string" || !ISO_DATE.test(value)) {
     return false;
@@ -32,7 +36,11 @@ export function isIsoDate(value: unknown): value is string {
   );
 }
 
-/** Turns a date bound into `YYYY-MM-DD`, counting relative days back from `now` in UTC. */
+/**
+ * Turns a date bound into `YYYY-MM-DD`, counting relative days back from `now` in UTC.
+ *
+ * @internal
+ */
 export function resolveDateBound(bound: DateBound, now: number): string {
   if (typeof bound === "string") {
     return bound;
@@ -108,6 +116,8 @@ function resolveValue(
  * first date and time control's UTC slot ("13:00 UTC on 11 November 2026").
  * Null when the layer has neither, or its value is not a real day or slot.
  * It is a message, to format with the active catalogue.
+ *
+ * @internal
  */
 export function describeChosenTime(
   definition: LayerDefinition,
@@ -144,6 +154,8 @@ export function defaultControlValues(
  * bounds is moved to the nearest bound (a date and time also
  * rounded down to its step), anything else becomes the default,
  * and values for controls the layer lacks are dropped.
+ *
+ * @internal
  */
 export function resolveControlValues(
   definition: LayerDefinition,
@@ -160,7 +172,11 @@ export function resolveControlValues(
   );
 }
 
-/** Whether a control can be used with the other controls' current values. */
+/**
+ * Whether a control can be used with the other controls' current values.
+ *
+ * @internal
+ */
 export function isControlEnabled(
   control: LayerControlDefinition,
   values: ControlValues,
@@ -180,6 +196,8 @@ export function isControlEnabled(
  * variable, looked up in its table. A disabled control counts as its default
  * in a lookup, so a hidden choice never changes the request. A combination
  * missing from a table leaves its variable out, which validation prevents.
+ *
+ * @internal
  */
 export function templateValues(
   definition: LayerDefinition,

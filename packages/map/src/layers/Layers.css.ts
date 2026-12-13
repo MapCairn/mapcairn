@@ -168,6 +168,40 @@ export const layerItem = style({
   },
 });
 
+/** The Order on the map list. */
+export const orderList = style({
+  display: "flex",
+  flexDirection: "column",
+  margin: 0,
+  padding: 0,
+  listStyle: "none",
+});
+
+/** One layer in the order: its name and its two buttons, separated from the next by a hairline. */
+export const orderRow = style({
+  display: "flex",
+  alignItems: "center",
+  gap: tokens.space.sm,
+  minHeight: tokens.size.minTarget,
+  selectors: {
+    "& + &": { borderBlockStart: `1px solid ${tokens.colour.hairline}` },
+  },
+});
+
+/** A layer's name in the order. It wraps rather than overflow. */
+export const orderName = style({
+  flex: 1,
+  minWidth: 0,
+  overflowWrap: "anywhere",
+});
+
+/** A row's Move up and Move down buttons. */
+export const orderActions = style({
+  display: "flex",
+  flexShrink: 0,
+  gap: tokens.space.xs,
+});
+
 /** Muted supporting text: data cost, status, notes. */
 export const muted = style({
   margin: 0,

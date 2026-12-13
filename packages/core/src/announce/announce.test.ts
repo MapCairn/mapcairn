@@ -30,6 +30,7 @@ import {
   announceLayerEmpty,
   announceLayerError,
   announceLayerLoaded,
+  announceLayerMoved,
   announceLayerOffline,
   announceLayerOn,
   announceLayersTurnedBackOn,
@@ -258,6 +259,12 @@ describe("layer announcements", () => {
   it("says a tile layer is on", () => {
     expect(english(announceLayerOn("Satellite imagery"))).toBe(
       "Satellite imagery is on.",
+    );
+  });
+
+  it("says where a layer moved to, counted from the top", () => {
+    expect(english(announceLayerMoved("Imagery", 2, 3))).toBe(
+      "Imagery moved to 2 of 3.",
     );
   });
 

@@ -85,3 +85,27 @@ export function inStackOrder(
     return state?.enabled ? [state] : [];
   });
 }
+
+/** Which way a layer moves on the map: `up` is towards the top, which is later in the stack. */
+export type MoveDirection = "up" | "down";
+
+/**
+ * The stack with `id` one place nearer the top (`up`) or the bottom (`down`),
+ * or null when it is already at that end or is not in the stack, so nothing
+ * changes and nothing is said.
+ */
+export function moveInStack(
+  stack: readonly string[],
+  id: string,
+  direction: MoveDirection,
+): string[] | null {
+  const from = stack.indexOf(id);
+  const to = direction === "up" ? from + 1 : from - 1;
+  if (from < 0 || to < 0 || to >= stack.length) {
+    return null;
+  }
+  const next = [...stack];
+  next.splice(from, 1);
+  next.splice(to, 0, id);
+  return next;
+}

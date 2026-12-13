@@ -295,6 +295,20 @@ export function announceLayersTurnedBackOn(count: number): Message {
 }
 
 /**
+ * A layer was moved in the stack of layers on the map. `position` counts from
+ * the top of the map, as the Order on the map list does.
+ *
+ * @internal
+ */
+export function announceLayerMoved(
+  name: MessagePart,
+  position: number,
+  count: number,
+): Message {
+  return message("layers.order.moved", { name, position, count });
+}
+
+/**
  * What a change to the layer catalogue did, for {@link announceCatalogueChange}.
  *
  * @internal

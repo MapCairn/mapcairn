@@ -10,10 +10,14 @@ import type { Feature, Geometry, MultiPolygon, Polygon } from "geojson";
  */
 export type GeometryInput = Geometry | Feature<Geometry | null>;
 
-/** A geometry that covers an area. */
+/**
+ * A geometry that covers an area.
+ */
 export type PolygonalGeometry = Polygon | MultiPolygon;
 
-/** A bounding box as `[west, south, east, north]`, in degrees. */
+/**
+ * A bounding box as `[west, south, east, north]`, in degrees.
+ */
 export type BoundingBox = readonly [
   west: number,
   south: number,

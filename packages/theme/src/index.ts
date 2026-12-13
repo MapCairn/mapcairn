@@ -16,6 +16,7 @@ export {
   checkThemeContrast,
   type ThemeContrastCheck,
   type ThemeOverride,
+  type ThemeShape,
 } from "./checkThemeContrast";
 export type {
   InvalidColour,

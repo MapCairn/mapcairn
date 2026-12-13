@@ -34,6 +34,8 @@ const GEOMETRIES: Readonly<
  *
  * @throws `LayerError` `invalid` when it cannot be decoded (or the layer has
  *   no feed), and `empty` when no feature is left.
+ *
+ * @internal
  */
 export function decodeFeed(
   definition: LayerDefinition,

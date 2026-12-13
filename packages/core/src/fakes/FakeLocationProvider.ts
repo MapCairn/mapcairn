@@ -14,7 +14,11 @@ import {
   type HeldCall,
 } from "./internal";
 
-/** The fix a {@link FakeLocationProvider} returns until scripted otherwise. */
+/**
+ * The fix a {@link FakeLocationProvider} returns until scripted otherwise.
+ *
+ * @internal
+ */
 export const DEFAULT_FAKE_FIX: LocationFix = {
   position: { lat: -33.9249, lng: 18.4241 },
   accuracyMetres: 25,

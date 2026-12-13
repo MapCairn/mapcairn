@@ -6,7 +6,11 @@ import {
   type LayerDefinition,
 } from "./definition";
 
-/** Whether a layer's definition has a zoom window, so the map's zoom is worth reporting to it. */
+/**
+ * Whether a layer's definition has a zoom window, so the map's zoom is worth reporting to it.
+ *
+ * @internal
+ */
 export function hasZoomWindow(definition: LayerDefinition): boolean {
   const { minzoom, maxzoom } = zoomWindow(definition);
   return minzoom !== undefined || maxzoom !== undefined;
@@ -45,6 +49,8 @@ function zoomWindow(definition: LayerDefinition): {
  * Which way to zoom for a layer to show at a normalised `zoom`, or null when
  * the zoom is inside its window or it has none. Built from the definition
  * alone, so it names no layer.
+ *
+ * @internal
  */
 export function layerZoomLimit(
   definition: LayerDefinition,

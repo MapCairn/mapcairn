@@ -17,7 +17,9 @@ import {
 } from "../units/measurement";
 import { writeDistanceReading } from "../units/reading";
 
-/** What the scale bar needs to know. */
+/**
+ * What the scale bar needs to know.
+ */
 export interface ScaleBarInput {
   /** Ground resolution at the map centre, in metres per pixel. */
   readonly metresPerPixel: number;

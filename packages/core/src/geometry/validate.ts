@@ -11,7 +11,9 @@ import { GeometryError } from "./errors";
  */
 export const MAX_COLLECTION_DEPTH = 16;
 
-/** Options for {@link validateGeometry}. */
+/**
+ * Options for {@link validateGeometry}.
+ */
 export interface ValidateOptions {
   /**
    * Whether coordinates are WGS 84 degrees, so longitude must lie in
@@ -228,6 +230,8 @@ export function validateGeometry(
 /**
  * Whether a validated geometry holds no positions: empty coordinates, or a
  * collection whose members are all empty.
+ *
+ * @internal
  */
 export function isEmptyGeometry(geometry: Geometry): boolean {
   if (geometry.type === "GeometryCollection") {

@@ -55,7 +55,9 @@ export type RequestFailureKind =
   | "server"
   | "invalid";
 
-/** What a {@link ServiceError} may carry besides its kind and message. */
+/**
+ * What a {@link ServiceError} may carry besides its kind and message.
+ */
 export interface ServiceErrorOptions extends PortErrorOptions {
   /** The HTTP status, when an answer came. Never a URL or a header. */
   readonly status?: number;
