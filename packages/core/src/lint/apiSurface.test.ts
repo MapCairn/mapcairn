@@ -102,6 +102,9 @@ describe("the public surface the API reports freeze", () => {
       "detailUrl",
       "decodeDetail",
       "maxAgeFromCacheControl",
+      // FetchLayerSource applies the request hook with these two.
+      "resolveRequestHook",
+      "RequestHookError",
       "parseThemeChoice",
       "THEME_STORAGE_KEY",
       "LANGUAGE_STORAGE_KEY",

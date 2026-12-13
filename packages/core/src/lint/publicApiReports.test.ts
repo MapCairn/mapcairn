@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   declaredProps,
+  isInternalExport,
   isPublicExport,
   type ReadReport,
 } from "./publicApiReports";
@@ -122,6 +123,63 @@ describe("isPublicExport", () => {
         isPublicExport(reading(report), "@mapcairn/map", name),
       ),
     ).toEqual(["A", "B", "C", "D", "F", "G"]);
+  });
+});
+
+describe("isInternalExport", () => {
+  it("is true for a name a report tags @internal, in any declaration form", () => {
+    const report = [
+      "// @internal",
+      "export class A {}",
+      "",
+      "// @internal (undocumented)",
+      "export declare function B(): void;",
+      "",
+      "// Warning: (ae-forgotten-export) something",
+      "//",
+      "// @internal",
+      "export const C = 1;",
+    ].join("\n");
+    for (const name of ["A", "B", "C"]) {
+      expect(
+        isInternalExport(reading(report), "@mapcairn/core", name),
+        name,
+      ).toBe(true);
+    }
+  });
+
+  it("is false for a public or @beta name, a name the report lacks and one whose name only starts the same", () => {
+    const report = [
+      "// @public",
+      "export class A {}",
+      "",
+      "// @beta",
+      "export class B {}",
+      "",
+      "// @internal",
+      "export class AB {}",
+    ].join("\n");
+    for (const name of ["A", "B", "Missing"]) {
+      expect(
+        isInternalExport(reading(report), "@mapcairn/core", name),
+        name,
+      ).toBe(false);
+    }
+  });
+
+  it("reads the committed reports, by entry point", () => {
+    expect(isInternalExport(read, "@mapcairn/core", "surfaceReducer")).toBe(
+      true,
+    );
+    expect(isInternalExport(read, "@mapcairn/sdk", "surfaceReducer")).toBe(
+      true,
+    );
+    expect(isInternalExport(read, "@mapcairn/core", "createFakeServices")).toBe(
+      false,
+    );
+    expect(isInternalExport(read, "@mapcairn/map", "surfaceReducer")).toBe(
+      false,
+    );
   });
 });
 

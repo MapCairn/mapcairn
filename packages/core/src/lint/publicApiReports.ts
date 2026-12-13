@@ -80,6 +80,24 @@ export function isPublicExport(
 }
 
 /**
+ * Whether the entry point's API report tags `name` `@internal`: exported only
+ * because a barrel or another package reaches it, and not supported, so an
+ * outside app that imports it has no promise to rely on. A name the report
+ * does not export is not internal.
+ */
+export function isInternalExport(
+  read: ReadReport,
+  specifier: string,
+  name: string,
+): boolean {
+  const declaration = new RegExp(
+    `((?:^//[^\\n]*\\n)+)export (?:declare )?(?:abstract )?(?:function|const|let|class|interface|type|enum|namespace) ${name}\\b`,
+    "m",
+  ).exec(reportText(read, specifier));
+  return /^\/\/ @internal\b/m.test(declaration?.[1] ?? "");
+}
+
+/**
  * The props a component's `<Name>Props` interface declares in the entry
  * point's report, or undefined when the report has no such interface. It reads
  * the members the interface itself declares: a prop it inherits from another

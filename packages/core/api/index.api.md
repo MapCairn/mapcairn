@@ -4049,7 +4049,7 @@ export type RequestFailureKind = "network" | "unauthorised" | "rate-limited" | "
 // @public
 export type RequestHook = (request: RequestHookRequest) => RequestHookInit | undefined | Promise<RequestHookInit | undefined>;
 
-// @internal
+// @public
 export class RequestHookError extends Error {
     constructor();
 }
@@ -4083,7 +4083,7 @@ export function resolveLanguage(choice: string | null, offered: readonly string[
 // @public
 export function resolveLayerTemplate(template: LayerTemplate, catalogue: MessageCatalogue): string;
 
-// @internal
+// @public
 export function resolveRequestHook(hook: RequestHook | undefined, url: string): Promise<RequestHookInit>;
 
 // @internal

@@ -43,9 +43,9 @@ export type RequestHook = (
 /**
  * Thrown in place of whatever a {@link RequestHook} threw. It has a fixed
  * message and no cause, so a token in the hook's own error never reaches an
- * error report.
- *
- * @internal
+ * error report. An adapter a host writes or copies from the reference host's
+ * adapters catches it where it catches a `fetch` that fails, and answers as
+ * `network`.
  */
 export class RequestHookError extends Error {
   constructor() {
@@ -136,7 +136,11 @@ function copyResult(result: unknown): RequestHookInit {
  *   cause: the hook throws or rejects, its result is odd (a throwing getter or
  *   a hostile proxy), or its headers are not a plain record of valid names
  *   and values.
- * @internal
+ *
+ * @remarks An adapter that makes its own requests, such as a copy of the
+ *   reference host's layer source, calls this for each request and puts the
+ *   result in the `fetch` init, so it applies the hook as the SDK's adapters
+ *   do.
  */
 export async function resolveRequestHook(
   hook: RequestHook | undefined,
