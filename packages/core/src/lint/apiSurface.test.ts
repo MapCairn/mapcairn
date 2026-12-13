@@ -94,6 +94,8 @@ describe("the public surface the API reports freeze", () => {
       "resolveLayerTemplate",
       "coordinateSearchResult",
       "readLoadResult",
+      // The paired query of the public encodeShapes: which shapes it leaves out.
+      "unsharableShapes",
     ]) {
       expect(tagOf(core, name), name).toBe("public");
     }
@@ -114,7 +116,6 @@ describe("the public surface the API reports freeze", () => {
       "loadsFeatures",
       "canSaveFeatures",
       "routingErrorMessage",
-      "unsharableShapes",
       // Storage keys and the theme meta the reference host writes.
       "THEME_STORAGE_KEY",
       "LANGUAGE_STORAGE_KEY",
@@ -125,6 +126,7 @@ describe("the public surface the API reports freeze", () => {
       "pngHeader",
       "DEFAULT_FAKE_FIX",
       "FAKE_RASTER_BASEMAP",
+      "SAMPLE_FEED_LAYER",
       // Names too generic for an app's namespace.
       "isolate",
       "message",

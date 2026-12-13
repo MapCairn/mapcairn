@@ -4141,7 +4141,7 @@ export function travelModeParticiple(mode: TravelMode): Message;
 // @public
 export type UnitSystem = "metric" | "imperial";
 
-// @internal
+// @public
 export function unsharableShapes(shapes: readonly DrawShape[]): readonly DrawShape[];
 
 // @public
