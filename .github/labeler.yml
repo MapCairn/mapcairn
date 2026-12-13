@@ -37,6 +37,7 @@ performance:
       - any-glob-to-any-file:
           - packages/web/lighthouserc.json
           - packages/web/scripts/print-lighthouse-summary.mjs
+          - scripts/lighthouseWaterfall.mjs
           - sites/docs/lighthouserc.json
           - .github/workflows/lighthouse.yml
 

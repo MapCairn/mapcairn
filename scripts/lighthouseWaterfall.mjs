@@ -29,6 +29,14 @@ const ROLES = [
   { role: "interface", pattern: /\/elements-[^/]*\.js(?:$|\?)/ },
 ];
 
+/**
+ * Request times are as the runner observed them, while the LCP and the task
+ * times are Lighthouse's simulated mobile values (its CPU and network
+ * throttling model), so the two do not share a clock.
+ */
+const SCALE_NOTE =
+  "Request start and end times are observed on the runner without throttling; the LCP and the task times are Lighthouse's simulated mobile values. They are on different time scales: read the order of the requests and the gaps between them, not their times against the LCP.";
+
 /** @param {string} url */
 function roleOf(url) {
   return ROLES.find(({ pattern }) => pattern.test(url))?.role ?? "";
@@ -193,13 +201,19 @@ export function longestScripts(report, limit) {
 
 /**
  * The run of a page with the median largest contentful paint (the lower of two
- * middle runs), so one summary stands for the page.
+ * middle runs), so one summary stands for the page. A run with no LCP (one that
+ * painted nothing) is left out.
  * @param {readonly any[]} reports
  * @param {string} path
  */
 export function medianRun(reports, path) {
   const runs = reports
-    .filter((report) => new URL(report.requestedUrl).pathname === path)
+    .filter(
+      (report) =>
+        new URL(report.requestedUrl).pathname === path &&
+        typeof report.audits["largest-contentful-paint"]?.numericValue ===
+          "number",
+    )
     .sort(
       (a, b) =>
         a.audits["largest-contentful-paint"].numericValue -
@@ -322,6 +336,8 @@ export function waterfallMarkdown(report, options = {}) {
     ...lcpLines(lcpElement(report)),
     "",
     engineLine(engineTiming(rows)),
+    "",
+    SCALE_NOTE,
     "",
     ...requestTable(rows, options.maxRows ?? DEFAULT_MAX_ROWS),
     ...mainThreadLines(

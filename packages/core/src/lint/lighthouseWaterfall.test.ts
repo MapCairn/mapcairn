@@ -327,6 +327,17 @@ describe("medianRun", () => {
     expect(medianRun(runs, "/map")).toBe(runs[3]);
     expect(medianRun(runs, "/missing")).toBeUndefined();
   });
+
+  it("skips a run that has no LCP, such as one that painted nothing", () => {
+    const failed = { requestedUrl: `${ORIGIN}/map`, audits: {} };
+    const ok = {
+      requestedUrl: `${ORIGIN}/map`,
+      audits: { "largest-contentful-paint": { numericValue: 3000 } },
+    };
+
+    expect(medianRun([failed, ok], "/map")).toBe(ok);
+    expect(medianRun([failed], "/map")).toBeUndefined();
+  });
 });
 
 describe("waterfallMarkdown", () => {
@@ -364,6 +375,10 @@ describe("waterfallMarkdown", () => {
     expect(markdown).toContain("engine chunk starts 200 ms after");
     expect(markdown).toContain("| 300 | 700 |");
     expect(markdown).toContain("/b.js");
+  });
+
+  it("says that the request times and the simulated LCP are on different scales", () => {
+    expect(waterfallMarkdown(report())).toContain("different time scales");
   });
 
   it("escapes a pipe in a URL so the table keeps its columns", () => {
