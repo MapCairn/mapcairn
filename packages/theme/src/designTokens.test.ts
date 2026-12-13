@@ -261,8 +261,8 @@ describe("the Design Tokens Community Group shape", () => {
       components: [0.22, 0.01, 250],
       hex: toHex({ ...parseColour("oklch(0.22 0.01 250)"), a: 1 }),
     });
-    expect(light.get("color.surface")?.$value).toMatchObject({ alpha: 0.92 });
-    expect(light.get("color.chromeBorder")?.$value).toMatchObject({
+    expect(light.get("colour.surface")?.$value).toMatchObject({ alpha: 0.92 });
+    expect(light.get("colour.chromeBorder")?.$value).toMatchObject({
       colorSpace: "srgb",
       alpha: 0,
     });
@@ -294,7 +294,7 @@ describe("the contrast carried by the colour roles", () => {
       ["dark", dark],
     ] as const) {
       for (const [at, entry] of set) {
-        const role = at.replace("color.", "");
+        const role = at.replace("colour.", "");
         const measured = inputs.findings.filter(
           (finding) => finding.theme === theme && finding.foreground === role,
         );
@@ -324,7 +324,7 @@ describe("the contrast carried by the colour roles", () => {
     expect(light.get("colour.text")?.$description).toMatch(
       /^Lowest measured contrast: \d+\.\d\d?:1 on surface \(needs 4\.5:1\)/,
     );
-    expect(light.get("color.mapBackground")?.$description).toBeUndefined();
+    expect(light.get("colour.mapBackground")?.$description).toBeUndefined();
   });
 });
 

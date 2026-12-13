@@ -316,7 +316,7 @@ const cases: readonly Case[] = [
     name: "outline none on a hit area whose visible part carries the ring",
     file: CSS,
     bad: delegatedRing("{ backgroundColor: tokens.colour.accent }"),
-    good: delegatedRing("focusRing"),
+    good: delegatedRing("focusRingStyle"),
   },
   {
     rule: "outline",
