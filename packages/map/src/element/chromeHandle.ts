@@ -321,7 +321,7 @@ export function createMountedChrome(
         basemap,
         credits,
         creditsLink: text.creditsLink,
-        layers: layers.layers,
+        layers: layers.order,
       }),
     };
     const slots = chromeSlots(slotInputs);

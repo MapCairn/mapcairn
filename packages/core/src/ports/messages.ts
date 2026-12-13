@@ -529,6 +529,10 @@ export type MessageKey =
   | "layers.turnOff.undoAll"
   | "layers.turnOff.doneGroup"
   | "layers.turnOff.undoGroup"
+  | "layers.order.title"
+  | "layers.order.up"
+  | "layers.order.down"
+  | "layers.order.moved"
   | "layers.key.title"
   | "layers.key.toggle"
   | "layers.key.chip"
@@ -1032,6 +1036,13 @@ interface MessageParamOverrides {
   readonly "layers.turnOff.undoGroup": {
     readonly count: number;
     readonly group: string;
+  };
+  readonly "layers.order.up": { readonly name: string };
+  readonly "layers.order.down": { readonly name: string };
+  readonly "layers.order.moved": {
+    readonly name: string;
+    readonly position: number;
+    readonly count: number;
   };
   readonly "layers.key.toggle": { readonly count: number };
   readonly "layers.key.chip": { readonly count: number };
