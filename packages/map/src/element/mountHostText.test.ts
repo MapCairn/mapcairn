@@ -250,9 +250,7 @@ describe("an address a page gives that is not a path on its site or a web addres
     expect(() => mountOn(container(), harness(), options)).toThrow(
       MapCairnError,
     );
-    expect(() => mountOn(container(), harness(), options)).toThrow(
-      new RegExp(property.replace(/[.[\]]/g, "\\$&")),
-    );
+    expect(() => mountOn(container(), harness(), options)).toThrow(property);
   };
 
   it.each(hostile)("refuses %s as the privacy address", (href) => {
