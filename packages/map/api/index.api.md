@@ -220,7 +220,6 @@ export interface MapDefaults {
     readonly definition: string;
     offeredBy(provided: Partial<Services>): Partial<Pick<Services, "basemaps" | "layers" | "languages">>;
     readonly standIns?: (provided: Partial<Services>) => ReadonlySet<keyof Services>;
-    readonly themeWhenRemoved?: ThemeChoice;
     readonly waitsForServices: boolean;
 }
 
