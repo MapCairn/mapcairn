@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import type {
   BasemapDefinition,
+  FeatureSelection,
   LayerDefinition,
   LayerSource,
   LayersLoader,
@@ -60,6 +61,14 @@ export interface MapCairnProviders {
    * answers a tap on a layer that identifies. Needed by such layers only.
    */
   readonly layerSource?: LayerSource;
+  /**
+   * The set of selected features, kept wherever the page likes: make one with
+   * `createMemoryFeatureSelection`, or write your own store. Given, the open
+   * feature's card has a Select toggle, the selected features are marked on the
+   * map and a change a person makes is announced. Without it the map offers no
+   * selection. A change the page makes in the store is drawn, not announced.
+   */
+  readonly selection?: FeatureSelection;
 }
 
 /** Everything `mountMap` takes. Every option is optional. */

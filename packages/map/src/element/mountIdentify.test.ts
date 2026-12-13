@@ -776,4 +776,138 @@ describe("the selected set", () => {
     mounted.adapter().simulateFeatureTap(POINTS, "a");
     await testId(mounted.element, "selection-marker");
   });
+
+  describe("the Select toggle on the card", () => {
+    /** Opens the card of the feature `a` and returns its Select toggle. */
+    async function openToggle(mounted: Mounted): Promise<HTMLElement> {
+      await vi.waitFor(() =>
+        expect(mounted.adapter().featuresOf(POINTS)).toHaveLength(1),
+      );
+      mounted.adapter().simulateFeatureTap(POINTS, "a");
+      return testId(mounted.element, "feature-card-select");
+    }
+
+    it("is a button named Select that says it is not pressed until the feature is selected", async () => {
+      const mounted = await identifyMap([SAMPLE_FEED_LAYER], feature, {
+        selection: new MemoryFeatureSelection(),
+      });
+      const toggle = await openToggle(mounted);
+      expect(toggle.tagName).toBe("BUTTON");
+      expect(toggle.textContent).toContain("Select");
+      expect(toggle.getAttribute("aria-pressed")).toBe("false");
+      expect(toggle.hasAttribute("tabindex")).toBe(false);
+    });
+
+    it("selects the feature and says so, then deselects it and says that", async () => {
+      const selection = new MemoryFeatureSelection();
+      const mounted = await identifyMap([SAMPLE_FEED_LAYER], feature, {
+        selection,
+      });
+      const toggle = await openToggle(mounted);
+
+      toggle.click();
+      expect(selection.getState()).toEqual([REFERENCE]);
+      await vi.waitFor(() =>
+        expect(toggle.getAttribute("aria-pressed")).toBe("true"),
+      );
+      await hears(mounted.element, "Added Alpha. 1 selected.");
+
+      toggle.click();
+      expect(selection.getState()).toEqual([]);
+      await vi.waitFor(() =>
+        expect(toggle.getAttribute("aria-pressed")).toBe("false"),
+      );
+      await hears(mounted.element, "Removed Alpha. 0 selected.");
+    });
+
+    it("keeps focus on the toggle after a press", async () => {
+      const mounted = await identifyMap([SAMPLE_FEED_LAYER], feature, {
+        selection: new MemoryFeatureSelection(),
+      });
+      const toggle = await openToggle(mounted);
+      toggle.focus();
+      toggle.click();
+      await vi.waitFor(() =>
+        expect(toggle.getAttribute("aria-pressed")).toBe("true"),
+      );
+      expect(document.activeElement).toBe(toggle);
+    });
+
+    it("follows the store when the page changes it, without a word", async () => {
+      const selection = new MemoryFeatureSelection();
+      const mounted = await identifyMap([SAMPLE_FEED_LAYER], feature, {
+        selection,
+      });
+      const toggle = await openToggle(mounted);
+      selection.replace([REFERENCE]);
+      await vi.waitFor(() =>
+        expect(toggle.getAttribute("aria-pressed")).toBe("true"),
+      );
+      expect(spoken(mounted.element)).not.toContain("selected.");
+    });
+
+    it("refuses a feature past the limit with the limit message, and stays not pressed", async () => {
+      const selection = new MemoryFeatureSelection({ limit: 1 });
+      selection.replace([{ layerId: POINTS, featureId: "other" }]);
+      const mounted = await identifyMap([SAMPLE_FEED_LAYER], feature, {
+        selection,
+      });
+      const toggle = await openToggle(mounted);
+
+      toggle.click();
+
+      await hears(
+        mounted.element,
+        "The selection holds 1 at most. Nothing was added.",
+      );
+      expect(selection.getState()).toHaveLength(1);
+      expect(toggle.getAttribute("aria-pressed")).toBe("false");
+    });
+
+    it("is not offered when the page gives no store", async () => {
+      const mounted = await identifyMap([SAMPLE_FEED_LAYER], feature);
+      await vi.waitFor(() =>
+        expect(mounted.adapter().featuresOf(POINTS)).toHaveLength(1),
+      );
+      mounted.adapter().simulateFeatureTap(POINTS, "a");
+      await sheetSays(mounted.element, "Alpha");
+      expect(
+        mounted.element.querySelector('[data-testid="feature-card-select"]'),
+      ).toBeNull();
+    });
+
+    it("is not offered on the card of what a tile layer found", async () => {
+      const mounted = await identifyMap(
+        [SAMPLE_IDENTIFY_LAYER],
+        (source) =>
+          source.setIdentified(FLOOD, [samplePoint("a", { title: "Gauge 4" })]),
+        { selection: new MemoryFeatureSelection() },
+      );
+      mounted.adapter().simulateClick(PLACE);
+      await sheetSays(mounted.element, "Gauge 4");
+      expect(
+        mounted.element.querySelector('[data-testid="feature-card-select"]'),
+      ).toBeNull();
+    });
+
+    it("is reached by the I key as by a tap", async () => {
+      const selection = new MemoryFeatureSelection();
+      const mounted = await identifyMap([SAMPLE_FEED_LAYER], feature, {
+        selection,
+      });
+      await vi.waitFor(() =>
+        expect(mounted.adapter().featuresOf(POINTS)).toHaveLength(1),
+      );
+      mounted.adapter().simulateFeatureHits([REFERENCE]);
+      await sheetSays(mounted.element, "Alpha");
+      (await button(mounted.element, "Close")).click();
+      await vi.waitFor(() =>
+        expect(sheetState(mounted.element)).toBe("closed"),
+      );
+      press(await region(mounted.element), "i");
+      const toggle = await testId(mounted.element, "feature-card-select");
+      toggle.click();
+      expect(selection.getState()).toEqual([REFERENCE]);
+    });
+  });
 });

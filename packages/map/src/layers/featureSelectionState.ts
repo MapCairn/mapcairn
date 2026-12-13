@@ -9,10 +9,6 @@ export interface FeatureSelectionState {
   readonly entries: readonly SelectedEntry[];
   /** The most references the store holds. */
   readonly limit: number;
-  /** Whether select mode is on. It is only a flag: nothing here reads it. */
-  readonly selecting: boolean;
-  /** Turns select mode on or off. */
-  setSelecting(selecting: boolean): void;
   /** Selects the feature, or deselects it when it is selected. */
   toggle(ref: FeatureRef): void;
   /**

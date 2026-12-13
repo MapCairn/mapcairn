@@ -515,6 +515,7 @@ export type MessageKey =
   | "layers.card.opensInNewTab"
   | "layers.card.back"
   | "layers.card.showOnMap"
+  | "layers.card.select"
   | "layers.card.hideArea"
   | "layers.card.areaFailed"
   | "layers.choices.heading"

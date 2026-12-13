@@ -514,6 +514,7 @@ const EXPECTED_PLACEHOLDERS: Record<MessageKey, readonly string[]> = {
   "layers.card.opensInNewTab": [],
   "layers.card.back": [],
   "layers.card.showOnMap": [],
+  "layers.card.select": [],
   "layers.card.hideArea": [],
   "layers.card.areaFailed": [],
   "layers.choices.heading": ["count"],

@@ -15,6 +15,7 @@ import type { DataLayers } from "./dataLayers";
 import { FeatureCardElement } from "./FeatureCardElement";
 import { FeatureChoicesElement } from "./FeatureChoicesElement";
 import { defineFound, FoundElement } from "./FoundElement";
+import type { FeatureSelectionState } from "./featureSelectionState";
 import { alert, gauge, layerOf, layersStates } from "./layersTestUtils";
 import type { DetailState, SelectedFeature } from "./layerTypes";
 import type { RevealGeometry } from "./reveal";
@@ -40,6 +41,7 @@ type Properties = Partial<
     | "map"
     | "announce"
     | "onShowOnMap"
+    | "selection"
   >
 >;
 
@@ -199,6 +201,63 @@ describe("FoundElement", () => {
       });
 
       expect(get("feature-card-detail").hasAttribute("aria-busy")).toBe(false);
+    });
+
+    describe("the Select toggle", () => {
+      const REF = { layerId: SAMPLE_ALERT_LAYER.id, featureId: "a" };
+      const selectionOf = (
+        refs: readonly (typeof REF)[],
+      ): FeatureSelectionState => ({
+        entries: refs.map((ref) => ({ status: "not-shown", ref })),
+        limit: 5,
+        toggle: vi.fn(),
+        add: vi.fn(),
+        remove: vi.fn(),
+        clear: vi.fn(),
+      });
+
+      it("is left out without a selection", async () => {
+        const element = await mount({ layers: open() });
+        expect(byTestId("feature-card-select")).toBeNull();
+        await update(element, { selection: null });
+        expect(byTestId("feature-card-select")).toBeNull();
+      });
+
+      it("toggles this feature in the selection, and says whether it is in it", async () => {
+        const selection = selectionOf([]);
+        const element = await mount({ layers: open(), selection });
+        expect(get("feature-card-select").getAttribute("aria-pressed")).toBe(
+          "false",
+        );
+
+        get("feature-card-select").click();
+        expect(selection.toggle).toHaveBeenCalledExactlyOnceWith(REF);
+
+        await update(element, { selection: selectionOf([REF]) });
+        expect(get("feature-card-select").getAttribute("aria-pressed")).toBe(
+          "true",
+        );
+        await update(element, {
+          selection: selectionOf([{ ...REF, featureId: "other" }]),
+        });
+        expect(get("feature-card-select").getAttribute("aria-pressed")).toBe(
+          "false",
+        );
+      });
+
+      it("is left out of a card of what a tile layer found, which is not a feed layer's feature", async () => {
+        await mount({
+          layers: open({
+            selected: {
+              layer: layerOf(SAMPLE_IDENTIFY_LAYER),
+              feature: samplePoint("a", { title: "Gauge" }),
+            },
+          }),
+          selection: selectionOf([]),
+        });
+        expect(byTestId("feature-card")).not.toBeNull();
+        expect(byTestId("feature-card-select")).toBeNull();
+      });
     });
 
     it("is not drawn for a layer whose features have no card", async () => {
