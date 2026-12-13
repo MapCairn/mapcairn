@@ -4,6 +4,7 @@ import {
   type CatalogueFailure,
   type CatalogueRefresh,
   type FakeMapAdapter,
+  type LayerDefinition,
   SAMPLE_ALERT_LAYER,
   SAMPLE_FEED_LAYER,
   SAMPLE_TILE_LAYER,
@@ -37,6 +38,21 @@ export const LAYERS = [
   SAMPLE_ALERT_LAYER,
   SAMPLE_TILE_LAYER,
   RAINFALL_LAYER,
+] as const;
+
+/** A second alert layer with the same disclaimer as the first, so a group says it once. */
+const SECOND_ALERT_LAYER: LayerDefinition = {
+  ...SAMPLE_ALERT_LAYER,
+  id: "sample-alerts-two",
+  name: "Sample alerts, second feed",
+};
+
+/** The layers in two groups, with the two alert layers sharing a disclaimer in the first. */
+const GROUPED_LAYERS = [
+  SAMPLE_FEED_LAYER,
+  SAMPLE_ALERT_LAYER,
+  SECOND_ALERT_LAYER,
+  { ...RAINFALL_LAYER, group: "Weather" },
 ] as const;
 
 /** Where the sample points sit, near Cape Town. */
@@ -186,6 +202,17 @@ export const LAYERS_SCENARIOS = {
     play: async (steps) => {
       await pointsOn(steps);
       await byTestId(steps.element, "layer-list-sample-points");
+    },
+  },
+  GroupsOn: {
+    tools: "layers",
+    script: ({ fakes }) => fakes.layers.setLayers(GROUPED_LAYERS),
+    play: async (steps) => {
+      await openLayers(steps);
+      for (const { id } of GROUPED_LAYERS) {
+        await turnOn(steps, id);
+      }
+      await byTestId(steps.element, `layer-details-${GROUPED_LAYERS[3].id}`);
     },
   },
   FeatureCardSelect: {

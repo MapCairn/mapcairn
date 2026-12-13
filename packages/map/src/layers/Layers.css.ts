@@ -66,18 +66,28 @@ export const glyph = style({
   flexShrink: 0,
 });
 
-/** Groups of layers, stacked. */
+/** Groups of layers, stacked. Each group draws its own space and hairline above its heading, so nothing here adds a gap. */
 export const groups = style({
   display: "flex",
   flexDirection: "column",
-  gap: tokens.space.md,
 });
 
-/** One group: its heading, then its layers. */
+/**
+ * One group: its heading, then its layers. A group after the first sits a
+ * large step below the one before it, under a hairline, and its heading sits a
+ * small step above its own first row, so a heading labels the group under it
+ * and not the one above.
+ */
 export const group = style({
   display: "flex",
   flexDirection: "column",
   gap: tokens.space.xs,
+  selectors: {
+    "& + &": {
+      paddingBlockStart: tokens.space.lg,
+      borderBlockStart: `1px solid ${tokens.colour.hairline}`,
+    },
+  },
 });
 
 /** A group's heading, with its Turn off action at the end. It wraps on a narrow sheet. */
@@ -153,6 +163,8 @@ export const layerItem = style({
   paddingBlock: tokens.space.sm,
   selectors: {
     "& + &": { borderBlockStart: `1px solid ${tokens.colour.hairline}` },
+    // The group's own gap sets the room under its heading.
+    "&:first-child": { paddingBlockStart: 0 },
   },
 });
 

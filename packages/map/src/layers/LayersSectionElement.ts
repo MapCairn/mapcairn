@@ -336,7 +336,12 @@ export class LayersSectionElement extends SectionElement {
       : nothing;
     const items = group.items.map((layer) => ({
       id: layer.definition.id,
-      template: this.#item(drawing, group.key, layer),
+      template: this.#item(
+        drawing,
+        group.key,
+        layer,
+        group.repeatedDisclaimerIds.includes(layer.definition.id),
+      ),
     }));
     return html`<div class=${styles.group}>
       <div class=${styles.groupHeader}>${subheadingTemplate(level, group.heading, focusId)}${action}</div>
@@ -356,13 +361,20 @@ export class LayersSectionElement extends SectionElement {
     drawing: Drawing,
     groupKey: string,
     layer: DataLayerState,
+    repeatsDisclaimer: boolean,
   ): TemplateResult {
     const { id } = layer.definition;
     const item = this.#take<LayerItemElement>(
       `item ${JSON.stringify([groupKey, id])}`,
       defineLayerItem,
     );
-    this.#configureItem(item, this.#itemState(item), drawing, layer);
+    this.#configureItem(
+      item,
+      this.#itemState(item),
+      drawing,
+      layer,
+      repeatsDisclaimer,
+    );
     return html`<li class=${styles.layerItem} data-testid=${`layer-${id}`}>${item}</li>`;
   }
 
@@ -384,9 +396,11 @@ export class LayersSectionElement extends SectionElement {
     { row, idPrefix }: ItemState,
     { layers, messages }: Drawing,
     layer: DataLayerState,
+    repeatsDisclaimer: boolean,
   ): void {
     const { id } = layer.definition;
     item.view = row.view({
+      repeatsDisclaimer,
       layer,
       messages,
       online: this.online,

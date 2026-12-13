@@ -117,6 +117,47 @@ afterEach(() => {
 
 describe("LayersSectionElement", () => {
   describe("what it draws", () => {
+    it("says a disclaimer once for the layers of a group that share it", async () => {
+      const second = {
+        ...SAMPLE_ALERT_LAYER,
+        id: "sample-alerts-two",
+      } as LayerDefinition;
+      await mount({
+        layers: layersState([layerOf(SAMPLE_ALERT_LAYER), layerOf(second)]),
+      });
+
+      expect(document.querySelectorAll(`.${styles.disclaimer}`)).toHaveLength(
+        1,
+      );
+      expect(
+        get("layer-sample-alerts").querySelector(`.${styles.disclaimer}`),
+      ).not.toBeNull();
+    });
+
+    it("hands the note to the next layer that is on when the first is turned off", async () => {
+      const second = {
+        ...SAMPLE_ALERT_LAYER,
+        id: "sample-alerts-two",
+      } as LayerDefinition;
+      const element = await mount({
+        layers: layersState([layerOf(SAMPLE_ALERT_LAYER), layerOf(second)]),
+      });
+      const note = (id: string) =>
+        get(`layer-${id}`).querySelector(`.${styles.disclaimer}`);
+      expect(note("sample-alerts")).not.toBeNull();
+      expect(note("sample-alerts-two")).toBeNull();
+
+      await update(element, {
+        layers: layersState([
+          layerOf(SAMPLE_ALERT_LAYER, { enabled: false }),
+          layerOf(second),
+        ]),
+      });
+
+      expect(note("sample-alerts")).toBeNull();
+      expect(note("sample-alerts-two")).not.toBeNull();
+    });
+
     it("draws nothing until it has both the layers and the words", async () => {
       const element = await mount();
       expect(element.querySelector("*")).toBeNull();

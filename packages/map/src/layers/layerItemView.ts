@@ -164,8 +164,8 @@ export interface KeyView {
 
 /**
  * The one disclosure that holds a layer's controls, key, hint, list of
- * features, downloads and disclaimer, so a layer that is on shows its switch
- * and status line and little else until a person asks.
+ * features and downloads, so a layer that is on shows its switch, status line
+ * and disclaimer and little else until a person asks.
  */
 export interface DisclosureView {
   /** The summary's words. */
@@ -174,10 +174,7 @@ export interface DisclosureView {
   readonly label: string;
   /** Whether it is open: the person's choice, or always while it is locked. */
   readonly open: boolean;
-  /**
-   * Whether it stays open: a disclaimer or a failed load is never only inside
-   * a closed disclosure.
-   */
+  /** Whether it stays open: a failed load is never only inside a closed disclosure. */
   readonly locked: boolean;
 }
 
@@ -189,12 +186,13 @@ export interface LayerDetailsView {
   readonly key: KeyView | null;
   /** The line that says a tap on the map gives details, or null. */
   readonly hint: string | null;
+  /** The hazard note, drawn beside the status line and never inside the disclosure, or null when the layer has none or an earlier layer of its group says it. */
   readonly disclaimer: string | null;
   /** The list of features, or null when the layer has none to list. */
   readonly list: FeatureListView | null;
   /** The save buttons' words, or null when the layer offers none. */
   readonly save: SaveFeaturesContent | null;
-  /** The disclosure around everything but the status line, or null when the layer has nothing to put in it. */
+  /** The disclosure around everything but the status line and the disclaimer, or null when the layer has nothing to put in it. */
   readonly disclosure: DisclosureView | null;
 }
 
@@ -225,6 +223,8 @@ export interface LayerItemViewInput {
   readonly showAll: boolean;
   /** Whether the person has opened the layer's disclosure. */
   readonly expanded: boolean;
+  /** Whether an earlier layer of its group already shows the same disclaimer, so this one leaves it out. */
+  readonly repeatsDisclaimer?: boolean;
 }
 
 /** The time of day a layer last updated, written for `locale`. */
@@ -522,14 +522,12 @@ function disclosureView(
     details.controls.length > 0 ||
     details.key !== null ||
     details.hint !== null ||
-    details.disclaimer !== null ||
     details.list !== null ||
     details.save !== null;
   if (!holdsSomething) {
     return null;
   }
-  const locked =
-    details.disclaimer !== null || details.status?.kind === "error";
+  const locked = details.status?.kind === "error";
   return {
     summary: messages.t("layers.details.summary", {}),
     label: messages.t("layers.details.label", { name }),
@@ -554,9 +552,10 @@ function detailsView(input: LayerItemViewInput): LayerDetailsView {
         ? null
         : { label: messages.t("layers.keyFor", { name }), entries },
     hint: answersTap(layer) ? messages.t("layers.identify.hint", {}) : null,
-    disclaimer: definition.disclaimer
-      ? resolveText(messages, definition.disclaimer)
-      : null,
+    disclaimer:
+      definition.disclaimer && !input.repeatsDisclaimer
+        ? resolveText(messages, definition.disclaimer)
+        : null,
     list: listView(input),
     save:
       canSaveFeatures(definition) && layer.features.length > 0
@@ -591,7 +590,7 @@ export function clockKey(definition: LayerDefinition, now: number): string {
  * Everything one layer in the Layers section says, looked up in the catalogue
  * by key: the switch's words, and while the layer is on, its status line, its
  * controls, key, hint, disclaimer, list of features and save buttons, and the
- * disclosure that holds all but the status. The element that draws it holds no
+ * disclosure that holds all but the status and the disclaimer. The element that draws it holds no
  * copy and calls no catalogue.
  */
 export function layerItemView(input: LayerItemViewInput): LayerItemView {
