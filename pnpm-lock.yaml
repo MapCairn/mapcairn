@@ -244,9 +244,6 @@ importers:
       miniflare:
         specifier: 5.20261117.0-beta
         version: 5.20261117.0-beta(@types/node@26.6.11)
-      modern-web-guidance:
-        specifier: ^1.0.3
-        version: 1.0.3
       playwright-core:
         specifier: ^1.66.0
         version: 1.66.0
@@ -7458,11 +7455,6 @@ packages:
 
   modern-ahocorasick@3.3.0:
     resolution: {integrity: sha512-OEuPxzKD4fG8Zx2dUX8jDP7ArNhRdlHhjLA00k+ZmtXe49Qb6+E/M/ViDYnXOZ9A3uRbRIb1eTKPesQGKd0USA==}
-
-  modern-web-guidance@1.0.3:
-    resolution: {integrity: sha512-X9X/4ML15R05w8kYqc29x8h2ctlKqczLQOeTULnPIM5gTpvuYi0shE4jq1NAsMgJmQaZNX/2HAgXpjcjafIOrg==}
-    engines: {node: '>=22.0.0', vscode: ^1.90.0}
-    hasBin: true
 
   mri@1.2.0:
     resolution: {integrity: sha512-tzzskb3bG8LvYGFF/mDTpq3jpI6Q9wc3LEmBaghu+DdCssd1FakN7Bc0hVNmEyGq1bq3RgfkCb3cmQLpNPOroA==}
@@ -17987,8 +17979,6 @@ snapshots:
       ufo: 1.6.4
 
   modern-ahocorasick@3.3.0: {}
-
-  modern-web-guidance@1.0.3: {}
 
   mri@1.2.0: {}
 

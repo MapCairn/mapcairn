@@ -199,7 +199,6 @@ describe("the coverage floors", () => {
         "agents/scratchDir",
         "agents/thread",
         "agents/waitForChecks",
-        "agents/web-guidance",
         "apiBreakingCheck",
         "apiReports",
         "buildSdk",

@@ -32,6 +32,5 @@ allowBuilds:
   workerd: true
   "@swc/core": false
   "@solidjs/web": false
-  modern-web-guidance: false
   solid-js: false
   core-js: false

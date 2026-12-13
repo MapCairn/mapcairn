@@ -2,7 +2,7 @@
 
 title: Supported versions
 sidebar_label: Supported versions
-description: The browsers, Node, MapLibre and package managers the SDK supports, what is promised for every 1.x release, and which of them a test covers.
+description: The browsers, Node, MapLibre and package managers the SDK supports, what is promised for every 1.x release, which of them a test covers, and which releases get security fixes.
 ---
 
 # Supported versions
@@ -53,6 +53,10 @@ This is what an app can rely on across every 1.x release. It promises only what 
 - Best effort: an earlier major version of those browsers, and Firefox. Firefox is expected to work. Its project runs a subset of the specs locally and not in CI, and the promise does not include it.
 - A browser needs WebGL, which the map engine requires; one without it is not supported.
 - What the browser route's `blob:` worker needs from an older Safari is in [Content Security Policy](content-security-policy.md), and is best effort.
+
+**Frameworks, Blazor and .NET.** The element is a standard custom element, so it is expected to work in any framework and in Blazor. Promised: the template declarations type-check against React 19, Preact 11, Solid 2, Vue 3, Svelte 5, Astro 7 and Qwik 1 (`examples/typings`), in the `typecheck` step of the required `build` check. Best effort: rendering the element in a framework's own build, which no check runs apart from the React example's build, and Blazor on .NET, whose example no workflow builds (see [Use the map from Blazor](blazor.md)).
+
+**Fixes.** The latest 1.x minor release gets security fixes as a patch release. After 2.0.0 the maintainer aims to keep fixing the last 1.x minor release for six months, a target and not a guarantee, and an older 1.x minor release gets no fixes. A patch is published for all five packages together under one version, because each requires the exact version of the others, so no package has a patch release of its own. A fix is announced as a GitHub security advisory and a deprecation of the affected versions on npm, which is the maintainer's step. [SECURITY.md](https://github.com/MapCairn/mapcairn/blob/main/.github/SECURITY.md) is the policy.
 
 **Module format.** Every 1.x release is ESM only, with no CommonJS build and no `main` field. Adding a CommonJS build would not break an app, but removing the ES modules would, so the format does not change before 2.0.0.
 
