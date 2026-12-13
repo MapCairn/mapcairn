@@ -4,7 +4,7 @@
  * Styles for the landing page. Calm by design: one mark, one accent, and the
  * design tokens for everything else, so the page follows the toolbar's theme.
  */
-import { focusRing, tokens } from "@mapcairn/theme";
+import { focusRingStyle, tokens } from "@mapcairn/theme";
 import { globalStyle, style } from "@vanilla-extract/css";
 
 /** The mark beside the name, sized from the name's own type size. */
@@ -28,14 +28,14 @@ export const mark = style({
 
 /** A stone of the master file, in the accent. */
 globalStyle(`${mark} .stone`, {
-  fill: tokens.color.accent,
-  stroke: tokens.color.accent,
+  fill: tokens.colour.accent,
+  stroke: tokens.colour.accent,
 });
 
 /** The halo that draws the line between stones: the page colour, so it must sit on the page. */
 globalStyle(`${mark} .halo`, {
-  fill: tokens.color.pageBackground,
-  stroke: tokens.color.pageBackground,
+  fill: tokens.colour.pageBackground,
+  stroke: tokens.colour.pageBackground,
 });
 
 /** The name and the tagline, one under the other. */
@@ -62,7 +62,7 @@ export const tagline = style({
   fontSize: tokens.type.title.size,
   lineHeight: tokens.type.title.lineHeight,
   fontWeight: tokens.type.weight.semibold,
-  color: tokens.color.accent,
+  color: tokens.colour.accent,
 });
 
 /** The one sentence on what the workbench is. */
@@ -91,14 +91,14 @@ export const card = style({
   minWidth: 0,
   padding: tokens.space.md,
   borderRadius: tokens.radius.sheet,
-  backgroundColor: tokens.color.surfaceRaised,
-  border: `1px solid ${tokens.color.hairline}`,
+  backgroundColor: tokens.colour.surfaceRaised,
+  border: `1px solid ${tokens.colour.hairline}`,
 });
 
 /** A card's note, under its link. */
 export const note = style({
   margin: 0,
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
 });
@@ -115,10 +115,10 @@ export const list = style({
 
 /** A link in the page: the accent, underlined, with the focus ring. */
 export const link = style({
-  color: tokens.color.accent,
+  color: tokens.colour.accent,
   fontWeight: tokens.type.weight.semibold,
   textDecorationThickness: "from-font",
   textUnderlineOffset: "0.2em",
   overflowWrap: "anywhere",
-  selectors: { "&:focus-visible": { ...focusRing } },
+  selectors: { "&:focus-visible": { ...focusRingStyle } },
 });

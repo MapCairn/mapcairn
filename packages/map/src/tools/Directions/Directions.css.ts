@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { focusRing, tokens } from "@mapcairn/theme";
+import { focusRingStyle, tokens } from "@mapcairn/theme";
 import { globalStyle, style } from "@vanilla-extract/css";
 
 /**
@@ -8,14 +8,14 @@ import { globalStyle, style } from "@vanilla-extract/css";
  * match the line the engine draws. A host's accent does not reach it.
  */
 export const stopDisc = style({
-  fill: tokens.color.mapRoute,
-  stroke: tokens.color.mapRouteCasing,
+  fill: tokens.colour.mapRoute,
+  stroke: tokens.colour.mapRouteCasing,
   strokeWidth: tokens.focus.outerWidth,
 });
 
 /** The letter inside a stop's disc, in the casing colour, so the stops are told apart without colour. */
 export const stopLetter = style({
-  fill: tokens.color.mapRouteCasing,
+  fill: tokens.colour.mapRouteCasing,
   fontFamily: tokens.type.family,
   fontSize: tokens.type.small.size,
   fontWeight: tokens.type.weight.semibold,
@@ -31,7 +31,7 @@ export const panel = style({
   boxSizing: "border-box",
   width: "100%",
   minWidth: 0,
-  color: tokens.color.text,
+  color: tokens.colour.text,
   fontFamily: tokens.type.family,
   fontSize: tokens.type.body.size,
   lineHeight: tokens.type.body.lineHeight,
@@ -54,13 +54,13 @@ export const groupHeading = style({
   fontWeight: tokens.type.weight.semibold,
   lineHeight: tokens.type.body.lineHeight,
   letterSpacing: tokens.type.body.tracking,
-  selectors: { "&:focus-visible": focusRing },
+  selectors: { "&:focus-visible": focusRingStyle },
 });
 
 /** Quiet explanatory text. */
 export const hint = style({
   margin: 0,
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
   letterSpacing: tokens.type.small.tracking,
@@ -81,7 +81,7 @@ export const stopRow = style({
   alignItems: "center",
   gap: tokens.space.sm,
   minHeight: tokens.size.minTarget,
-  borderBottom: `1px solid ${tokens.color.hairline}`,
+  borderBottom: `1px solid ${tokens.colour.hairline}`,
   selectors: { "&:last-child": { borderBottom: "none" } },
 });
 
@@ -94,8 +94,8 @@ export const badge = style({
   width: tokens.space.lg,
   height: tokens.space.lg,
   borderRadius: tokens.radius.round,
-  background: tokens.color.accentFill,
-  color: tokens.color.accentContrast,
+  background: tokens.colour.accentFill,
+  color: tokens.colour.accentContrast,
   fontWeight: tokens.type.weight.semibold,
   fontVariantNumeric: "tabular-nums",
 });
@@ -141,14 +141,14 @@ export const searchInput = style({
   minHeight: tokens.size.control,
   boxSizing: "border-box",
   padding: `0 ${tokens.space.md}`,
-  border: `1px solid ${tokens.color.controlBoundary}`,
+  border: `1px solid ${tokens.colour.controlBoundary}`,
   borderRadius: tokens.radius.control,
-  background: tokens.color.surface,
-  color: tokens.color.text,
+  background: tokens.colour.surface,
+  color: tokens.colour.text,
   fontFamily: tokens.type.family,
   fontSize: tokens.type.large.size,
   lineHeight: tokens.type.large.lineHeight,
-  selectors: { "&:focus-visible": focusRing },
+  selectors: { "&:focus-visible": focusRingStyle },
 });
 
 /** The results of a place search, as a list of buttons. */
@@ -167,7 +167,7 @@ export const result = style({
   gap: tokens.space.xs,
   padding: tokens.space.md,
   borderRadius: tokens.radius.control,
-  background: tokens.color.accentTint,
+  background: tokens.colour.accentTint,
 });
 
 /** The headline figures of a route or area. */
@@ -205,7 +205,7 @@ globalStyle(`${statusLine} > button`, { flexShrink: 0 });
 /** The icon of an error line. */
 export const errorIcon = style({
   flexShrink: 0,
-  color: tokens.color.danger,
+  color: tokens.colour.danger,
 });
 
 /**

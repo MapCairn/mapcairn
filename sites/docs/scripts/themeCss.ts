@@ -14,7 +14,7 @@ type Tokens = typeof tokens;
 function infimaMapping(
   source: Tokens,
 ): ReadonlyArray<readonly [string, string]> {
-  const { color, radius, space, type } = source;
+  const { colour, radius, space, type } = source;
   return [
     ["--ifm-font-family-base", type.family],
     ["--ifm-font-family-monospace", type.familyMono],
@@ -23,34 +23,34 @@ function infimaMapping(
     ["--ifm-font-weight-semibold", type.weight.semibold],
     ["--ifm-font-weight-bold", type.weight.semibold],
     ["--ifm-heading-font-weight", type.weight.semibold],
-    ["--ifm-background-color", color.pageBackground],
-    ["--ifm-background-surface-color", color.surfaceRaised],
-    ["--ifm-font-color-base", color.text],
-    ["--ifm-font-color-secondary", color.textMuted],
-    ["--ifm-color-content", color.text],
-    ["--ifm-color-content-secondary", color.textMuted],
-    ["--ifm-color-primary", color.accent],
-    ["--ifm-color-primary-dark", color.accent],
-    ["--ifm-color-primary-darker", color.accent],
-    ["--ifm-color-primary-darkest", color.accent],
-    ["--ifm-color-primary-light", color.accent],
-    ["--ifm-color-primary-lighter", color.accent],
-    ["--ifm-color-primary-lightest", color.accent],
-    ["--ifm-link-color", color.accent],
-    ["--ifm-link-hover-color", color.accent],
-    ["--ifm-hr-border-color", color.hairline],
-    ["--ifm-toc-border-color", color.hairline],
-    ["--ifm-table-border-color", color.hairline],
+    ["--ifm-background-color", colour.pageBackground],
+    ["--ifm-background-surface-color", colour.surfaceRaised],
+    ["--ifm-font-color-base", colour.text],
+    ["--ifm-font-color-secondary", colour.textMuted],
+    ["--ifm-color-content", colour.text],
+    ["--ifm-color-content-secondary", colour.textMuted],
+    ["--ifm-color-primary", colour.accent],
+    ["--ifm-color-primary-dark", colour.accent],
+    ["--ifm-color-primary-darker", colour.accent],
+    ["--ifm-color-primary-darkest", colour.accent],
+    ["--ifm-color-primary-light", colour.accent],
+    ["--ifm-color-primary-lighter", colour.accent],
+    ["--ifm-color-primary-lightest", colour.accent],
+    ["--ifm-link-color", colour.accent],
+    ["--ifm-link-hover-color", colour.accent],
+    ["--ifm-hr-border-color", colour.hairline],
+    ["--ifm-toc-border-color", colour.hairline],
+    ["--ifm-table-border-color", colour.hairline],
     ["--ifm-global-radius", radius.control],
     ["--ifm-code-border-radius", radius.inner],
     ["--ifm-global-spacing", space.md],
     ["--ifm-spacing-horizontal", space.md],
-    ["--ifm-navbar-background-color", color.pageBackground],
-    ["--ifm-footer-background-color", color.pageBackground],
-    ["--ifm-footer-color", color.textMuted],
-    ["--ifm-footer-link-color", color.text],
-    ["--ifm-code-background", color.surfaceRaised],
-    ["--ifm-pre-background", color.surfaceRaised],
+    ["--ifm-navbar-background-color", colour.pageBackground],
+    ["--ifm-footer-background-color", colour.pageBackground],
+    ["--ifm-footer-color", colour.textMuted],
+    ["--ifm-footer-link-color", colour.text],
+    ["--ifm-code-background", colour.surfaceRaised],
+    ["--ifm-pre-background", colour.surfaceRaised],
   ];
 }
 
@@ -67,7 +67,7 @@ function leaves(node: unknown, path: readonly string[] = []): Reference[] {
   );
 }
 
-/** `color.surfaceRaised` becomes `--mc-color-surface-raised`. */
+/** `colour.surfaceRaised` becomes `--mc-colour-surface-raised`. */
 function aliasName(path: readonly string[]): string {
   const words = path.map((word) =>
     word.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`),
@@ -84,7 +84,7 @@ const SELECTOR = "html, html[data-theme]";
 
 /**
  * The stylesheet that maps the documentation framework's variables onto the
- * SDK's tokens, and gives every token a stable alias (`--mc-color-accent`) for
+ * SDK's tokens, and gives every token a stable alias (`--mc-colour-accent`) for
  * the site's own rules. It is generated at build time from the exported
  * `tokens` object, because the token custom properties have generated names.
  * @param source - The theme contract. Defaults to the SDK's own.

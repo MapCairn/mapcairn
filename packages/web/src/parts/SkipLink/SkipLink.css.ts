@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { focusRing, surfaceBlurStyle, tokens, zLayer } from "@mapcairn/theme";
+import {
+  focusRingStyle,
+  surfaceBlurStyle,
+  tokens,
+  zLayer,
+} from "@mapcairn/theme";
 import { style } from "@vanilla-extract/css";
 
 /**
@@ -28,10 +33,10 @@ export const skipLink = style({
       clip: "auto",
       clipPath: "none",
       whiteSpace: "normal",
-      border: `1px solid ${tokens.color.chromeBorder}`,
+      border: `1px solid ${tokens.colour.chromeBorder}`,
       borderRadius: tokens.radius.pill,
       boxShadow: tokens.shadow.floating,
-      color: tokens.color.text,
+      color: tokens.colour.text,
       fontFamily: tokens.type.family,
       fontWeight: tokens.type.weight.semibold,
       fontSize: tokens.type.body.size,
@@ -39,6 +44,6 @@ export const skipLink = style({
       letterSpacing: tokens.type.body.tracking,
       textDecoration: "none",
     },
-    "&:focus-visible": focusRing,
+    "&:focus-visible": focusRingStyle,
   },
 });

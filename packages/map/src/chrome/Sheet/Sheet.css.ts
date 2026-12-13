@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { focusRing, surfaceBlurStyle, tokens, zLayer } from "@mapcairn/theme";
+import {
+  focusRingStyle,
+  surfaceBlurStyle,
+  tokens,
+  zLayer,
+} from "@mapcairn/theme";
 import { style } from "@vanilla-extract/css";
 import { chromeVar, chromeVars } from "../MapChrome/chromeVars";
 import { cueClearanceSelectors, moreCue as moreCueBase } from "../moreCue.css";
@@ -51,8 +56,8 @@ export const surface = style({
   display: "flex",
   flexDirection: "column",
   boxSizing: "border-box",
-  border: `1px solid ${tokens.color.chromeBorder}`,
-  color: tokens.color.text,
+  border: `1px solid ${tokens.colour.chromeBorder}`,
+  color: tokens.colour.text,
   fontFamily: tokens.type.family,
   pointerEvents: "auto",
   selectors: {
@@ -145,11 +150,11 @@ export const handle = style({
   border: "none",
   borderRadius: tokens.radius.inner,
   backgroundColor: "transparent",
-  color: tokens.color.controlBoundary,
+  color: tokens.colour.controlBoundary,
   cursor: "grab",
   touchAction: "none",
   selectors: {
-    "&:focus-visible": focusRing,
+    "&:focus-visible": focusRingStyle,
     '[data-dragging="true"] &': { cursor: "grabbing" },
   },
 });
@@ -185,7 +190,7 @@ export const title = style({
   overflowWrap: "anywhere",
   borderRadius: tokens.radius.inner,
   selectors: {
-    "&:focus-visible": focusRing,
+    "&:focus-visible": focusRingStyle,
   },
 });
 

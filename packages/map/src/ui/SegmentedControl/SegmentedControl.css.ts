@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { focusRing, tokens } from "@mapcairn/theme";
+import { focusRingStyle, tokens } from "@mapcairn/theme";
 import { globalStyle, style } from "@vanilla-extract/css";
 
 /** The group: a raised track holding the items side by side. */
@@ -8,9 +8,9 @@ export const group = style({
   display: "flex",
   gap: tokens.space.xxs,
   padding: tokens.space.xxs,
-  border: `1px solid ${tokens.color.controlBoundary}`,
+  border: `1px solid ${tokens.colour.controlBoundary}`,
   borderRadius: tokens.radius.control,
-  backgroundColor: tokens.color.surfaceRaised,
+  backgroundColor: tokens.colour.surfaceRaised,
   forcedColorAdjust: "none",
 });
 
@@ -34,7 +34,7 @@ export const item = style({
   border: "1px solid transparent",
   borderRadius: tokens.radius.inner,
   backgroundColor: "transparent",
-  color: tokens.color.text,
+  color: tokens.colour.text,
   fontFamily: tokens.type.family,
   fontWeight: tokens.type.weight.regular,
   fontSize: tokens.type.body.size,
@@ -44,18 +44,18 @@ export const item = style({
   forcedColorAdjust: "none",
   selectors: {
     '&[data-state="on"]': {
-      backgroundColor: tokens.color.accentFill,
-      color: tokens.color.accentContrast,
+      backgroundColor: tokens.colour.accentFill,
+      color: tokens.colour.accentContrast,
       fontWeight: tokens.type.weight.semibold,
     },
-    "&:focus-visible": focusRing,
+    "&:focus-visible": focusRingStyle,
     "&:disabled": { cursor: "not-allowed", opacity: 0.5 },
   },
   "@media": {
     "(hover: hover)": {
       selectors: {
         '&:hover:not(:disabled)[data-state="off"]': {
-          backgroundColor: tokens.color.accentTint,
+          backgroundColor: tokens.colour.accentTint,
         },
       },
     },

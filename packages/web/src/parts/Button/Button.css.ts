@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { focusRing, tokens } from "@mapcairn/theme";
+import { focusRingStyle, tokens } from "@mapcairn/theme";
 import { style } from "@vanilla-extract/css";
 
 /**
@@ -20,8 +20,8 @@ export const button = style({
   paddingInline: tokens.space.md,
   border: "1px solid transparent",
   borderRadius: tokens.radius.control,
-  backgroundColor: tokens.color.accentFill,
-  color: tokens.color.accentContrast,
+  backgroundColor: tokens.colour.accentFill,
+  color: tokens.colour.accentContrast,
   fontFamily: tokens.type.family,
   fontWeight: tokens.type.weight.semibold,
   fontSize: tokens.type.body.size,
@@ -30,7 +30,7 @@ export const button = style({
   cursor: "pointer",
   transition: `transform ${tokens.motion.duration.fast} ${tokens.motion.easing}, opacity ${tokens.motion.duration.fast} ${tokens.motion.easing}`,
   selectors: {
-    "&:focus-visible": focusRing,
+    "&:focus-visible": focusRingStyle,
     "&:active": { transform: "scale(0.98)" },
   },
   "@media": {

@@ -14,13 +14,13 @@ export const surface = primitiveRecipe({
   base: {
     ...surfaceBlurStyle,
     boxSizing: "border-box",
-    border: `1px solid ${tokens.color.chromeBorder}`,
-    color: tokens.color.text,
+    border: `1px solid ${tokens.colour.chromeBorder}`,
+    color: tokens.colour.text,
   },
   variants: {
     variant: {
       floating: { boxShadow: tokens.shadow.floating },
-      raised: { backgroundColor: tokens.color.surfaceRaised },
+      raised: { backgroundColor: tokens.colour.surfaceRaised },
       flat: {},
     },
     radius: {

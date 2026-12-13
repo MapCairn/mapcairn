@@ -1,13 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
+
 import { describe, expect, it } from "vitest";
 import { compositeOver, contrastRatio } from "./contrast";
-import {
-  type SyntaxRoles,
-  syntaxPalette,
-  type ThemeName,
-  themeValues,
-} from "./tokenValues";
+import type { ThemeName } from "./names";
+import { type SyntaxRoles, syntaxPalette, themeValues } from "./tokenValues";
 
 /** WCAG 2.2 AA for text. */
 const AA_TEXT = 4.5;

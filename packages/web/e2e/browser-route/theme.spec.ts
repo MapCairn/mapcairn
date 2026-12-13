@@ -19,7 +19,7 @@ const COLOURS = {
   light: { accent: "#0b5c3a", accentTint: "#d9efe4" },
   dark: { accent: "#7fd9aa", accentTint: "#17382a" },
 } as const;
-const ACCENT_PROPERTY = /^var\((--[\w-]+)\)$/.exec(tokens.color.accent)?.[1];
+const ACCENT_PROPERTY = /^var\((--[\w-]+)\)$/.exec(tokens.colour.accent)?.[1];
 const LANGUAGE: RouteLanguage = { tag: "en-XA", direction: "ltr" };
 
 /** The host's stylesheet, made as a build step would and linked after the SDK's. */

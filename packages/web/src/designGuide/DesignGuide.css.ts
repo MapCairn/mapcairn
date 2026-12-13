@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { focusRing, tokens, tokenValues, zLayer } from "@mapcairn/theme";
+import { focusRingStyle, tokens, tokenValues, zLayer } from "@mapcairn/theme";
 import { style, styleVariants } from "@vanilla-extract/css";
 import { visuallyHidden } from "../parts/VisuallyHidden/VisuallyHidden.css";
 
@@ -17,8 +17,8 @@ export const scroller = style({
   overflowY: "auto",
   overscrollBehavior: "contain",
   scrollPaddingTop: `calc(${NAV_HEIGHT} + ${tokens.space.md})`,
-  backgroundColor: tokens.color.pageBackground,
-  color: tokens.color.text,
+  backgroundColor: tokens.colour.pageBackground,
+  color: tokens.colour.text,
 });
 
 /** The centred column every part of the page sits in. */
@@ -85,18 +85,18 @@ export const themeOption = style({
   minHeight: tokens.size.minTarget,
   paddingInline: tokens.space.sm,
   borderRadius: tokens.radius.pill,
-  border: `2px solid ${tokens.color.hairline}`,
-  backgroundColor: tokens.color.surfaceRaised,
-  color: tokens.color.text,
+  border: `2px solid ${tokens.colour.hairline}`,
+  backgroundColor: tokens.colour.surfaceRaised,
+  color: tokens.colour.text,
   fontWeight: tokens.type.weight.semibold,
   cursor: "pointer",
   selectors: {
     "&:has(input:checked)": {
-      borderColor: tokens.color.accent,
-      backgroundColor: tokens.color.accentTint,
+      borderColor: tokens.colour.accent,
+      backgroundColor: tokens.colour.accentTint,
       textDecoration: "underline",
     },
-    "&:has(input:focus-visible)": focusRing,
+    "&:has(input:focus-visible)": focusRingStyle,
   },
 });
 
@@ -110,7 +110,7 @@ export const mapBox = style({
   maxHeight: "70vh",
   overflow: "hidden",
   borderRadius: tokens.radius.sheet,
-  border: `1px solid ${tokens.color.hairline}`,
+  border: `1px solid ${tokens.colour.hairline}`,
 });
 
 /** One host-theme probe: a card that holds the three parts a scoped theme changes. */
@@ -122,16 +122,16 @@ export const probe = style({
   minWidth: 0,
   padding: tokens.space.md,
   borderRadius: tokens.radius.control,
-  backgroundColor: tokens.color.surfaceRaised,
-  border: `1px solid ${tokens.color.hairline}`,
+  backgroundColor: tokens.colour.surfaceRaised,
+  border: `1px solid ${tokens.colour.hairline}`,
 });
 
 /** The accent as a fill, with the text placed on it. */
 export const probeAccent = style({
   padding: tokens.space.xs,
   borderRadius: tokens.radius.control,
-  backgroundColor: tokens.color.accent,
-  color: tokens.color.accentContrast,
+  backgroundColor: tokens.colour.accent,
+  color: tokens.colour.accentContrast,
   fontWeight: tokens.type.weight.semibold,
 });
 
@@ -139,9 +139,9 @@ export const probeAccent = style({
 export const probeTint = style({
   padding: tokens.space.xs,
   borderRadius: tokens.radius.control,
-  backgroundColor: tokens.color.accentTint,
-  border: `2px solid ${tokens.color.accent}`,
-  color: tokens.color.text,
+  backgroundColor: tokens.colour.accentTint,
+  border: `2px solid ${tokens.colour.accent}`,
+  color: tokens.colour.text,
   fontWeight: tokens.type.weight.semibold,
 });
 
@@ -150,9 +150,9 @@ export const probePanel = style({
   margin: 0,
   padding: tokens.space.xs,
   borderRadius: tokens.radius.control,
-  backgroundColor: tokens.color.surface,
-  border: `1px solid ${tokens.color.hairline}`,
-  color: tokens.color.text,
+  backgroundColor: tokens.colour.surface,
+  border: `1px solid ${tokens.colour.hairline}`,
+  color: tokens.colour.text,
   fontFamily: tokens.type.family,
 });
 
@@ -161,8 +161,8 @@ export const navBar = style({
   position: "sticky",
   top: 0,
   zIndex: zLayer("chrome"),
-  backgroundColor: tokens.color.pageBackground,
-  borderBottom: `1px solid ${tokens.color.hairline}`,
+  backgroundColor: tokens.colour.pageBackground,
+  borderBottom: `1px solid ${tokens.colour.hairline}`,
   "@media": {
     "(forced-colors: active)": {
       borderBottomColor: "CanvasText",
@@ -193,12 +193,12 @@ export const navLink = style({
   minHeight: tokens.size.minTarget,
   paddingInline: tokens.space.sm,
   borderRadius: tokens.radius.pill,
-  color: tokens.color.text,
+  color: tokens.colour.text,
   fontWeight: tokens.type.weight.semibold,
   textDecoration: "none",
   whiteSpace: "nowrap",
   ":hover": {
-    backgroundColor: tokens.color.accentTint,
+    backgroundColor: tokens.colour.accentTint,
     textDecoration: "underline",
   },
 });
@@ -224,7 +224,7 @@ export const section = style({
 export const sectionTitle = style({
   margin: 0,
   paddingTop: tokens.space.md,
-  borderTop: `1px solid ${tokens.color.hairline}`,
+  borderTop: `1px solid ${tokens.colour.hairline}`,
   fontSize: tokens.type.title.size,
   lineHeight: tokens.type.title.lineHeight,
   letterSpacing: tokens.type.title.tracking,
@@ -244,7 +244,7 @@ export const subTitle = style({
 export const prose = style({
   margin: 0,
   maxWidth: "42rem",
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
 });
 
 /** Small muted text: captions, state labels and token values. */
@@ -252,7 +252,7 @@ export const caption = style({
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
   letterSpacing: tokens.type.small.tracking,
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
   fontVariantNumeric: "tabular-nums",
   overflowWrap: "anywhere",
 });
@@ -291,8 +291,8 @@ export const card = style({
   minWidth: 0,
   padding: tokens.space.md,
   borderRadius: tokens.radius.control,
-  backgroundColor: tokens.color.surfaceRaised,
-  border: `1px solid ${tokens.color.hairline}`,
+  backgroundColor: tokens.colour.surfaceRaised,
+  border: `1px solid ${tokens.colour.hairline}`,
 });
 
 /** A card's token or role name. */
@@ -315,8 +315,8 @@ export const swatchPair = style({
 export const swatchFrame = style({
   padding: tokens.space.xxs,
   borderRadius: tokens.radius.inner,
-  backgroundColor: tokens.color.pageBackground,
-  border: `1px solid ${tokens.color.controlBoundary}`,
+  backgroundColor: tokens.colour.pageBackground,
+  border: `1px solid ${tokens.colour.controlBoundary}`,
   forcedColorAdjust: "none",
 });
 
@@ -328,7 +328,7 @@ const swatchBase = style({
 });
 
 /** One swatch class per colour role, painted with that role's variable. */
-export const swatch = styleVariants(tokens.color, (value) => [
+export const swatch = styleVariants(tokens.colour, (value) => [
   swatchBase,
   { backgroundColor: value },
 ]);
@@ -344,7 +344,7 @@ export const facts = style({
 
 /** A term on a card, such as Light or Pair. */
 export const factTerm = style({
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
 });
 
 /** A value on a card, such as a hex colour. */
@@ -365,13 +365,13 @@ export const table = style({
 export const tableCaption = style({
   textAlign: "start",
   paddingBottom: tokens.space.xs,
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
 });
 
 /** A table cell. It wraps between words, never inside one. */
 export const cell = style({
   padding: `${tokens.space.xs} ${tokens.space.xs} ${tokens.space.xs} 0`,
-  borderBottom: `1px solid ${tokens.color.hairline}`,
+  borderBottom: `1px solid ${tokens.colour.hairline}`,
   textAlign: "start",
   verticalAlign: "baseline",
   overflowWrap: "break-word",
@@ -382,7 +382,7 @@ export const headCell = style([
   cell,
   {
     fontWeight: tokens.type.weight.semibold,
-    color: tokens.color.textMuted,
+    color: tokens.colour.textMuted,
   },
 ]);
 
@@ -402,10 +402,10 @@ export const verdict = style({
 });
 
 /** A passing verdict, in the text colour. */
-export const pass = style({ color: tokens.color.text });
+export const pass = style({ color: tokens.colour.text });
 
 /** A failing verdict, in the danger colour. */
-export const fail = style({ color: tokens.color.danger });
+export const fail = style({ color: tokens.colour.danger });
 
 /** One sample per step of the type scale. */
 export const typeSample = styleVariants(
@@ -444,7 +444,7 @@ const barBase = style({
   display: "block",
   height: tokens.space.sm,
   borderRadius: tokens.radius.inner,
-  backgroundColor: tokens.color.accent,
+  backgroundColor: tokens.colour.accent,
   forcedColorAdjust: "none",
 });
 
@@ -458,8 +458,8 @@ const radiusBase = style({
   display: "block",
   width: tokens.size.control,
   height: tokens.size.control,
-  backgroundColor: tokens.color.accentTint,
-  border: `2px solid ${tokens.color.accent}`,
+  backgroundColor: tokens.colour.accentTint,
+  border: `2px solid ${tokens.colour.accent}`,
 });
 
 /** One sample square per radius token. */
@@ -476,7 +476,7 @@ export const elevationBox = styleVariants(tokens.shadow, (value) => ({
   minHeight: "6rem",
   padding: tokens.space.md,
   borderRadius: tokens.radius.control,
-  backgroundColor: tokens.color.surfaceRaised,
+  backgroundColor: tokens.colour.surfaceRaised,
   boxShadow: value,
 }));
 
@@ -491,8 +491,8 @@ export const iconTile = style({
   gap: tokens.space.xs,
   padding: tokens.space.sm,
   borderRadius: tokens.radius.control,
-  backgroundColor: tokens.color.surfaceRaised,
-  border: `1px solid ${tokens.color.hairline}`,
+  backgroundColor: tokens.colour.surfaceRaised,
+  border: `1px solid ${tokens.colour.hairline}`,
   textAlign: "center",
 });
 
@@ -514,8 +514,8 @@ export const layerItem = style({
   gap: tokens.space.md,
   padding: `${tokens.space.xs} ${tokens.space.sm}`,
   borderRadius: tokens.radius.inner,
-  backgroundColor: tokens.color.surfaceRaised,
-  border: `1px solid ${tokens.color.hairline}`,
+  backgroundColor: tokens.colour.surfaceRaised,
+  border: `1px solid ${tokens.colour.hairline}`,
   fontVariantNumeric: "tabular-nums",
 });
 
@@ -527,8 +527,8 @@ export const brandRow = style({
   width: "fit-content",
   padding: tokens.space.md,
   borderRadius: tokens.radius.control,
-  border: `1px solid ${tokens.color.hairline}`,
-  backgroundColor: tokens.color.surfaceRaised,
+  border: `1px solid ${tokens.colour.hairline}`,
+  backgroundColor: tokens.colour.surfaceRaised,
 });
 
 /** A plain list with no bullets or indent. */
@@ -550,7 +550,7 @@ export const fontGate = style({
 
 /** The font check's result when Plex did not load. */
 export const fontGateFailed = style({
-  color: tokens.color.danger,
+  color: tokens.colour.danger,
 });
 
 /** The probe text at the title size. */
@@ -570,6 +570,6 @@ export const spaceRow = style({
   gap: tokens.space.md,
   padding: `${tokens.space.xs} ${tokens.space.sm}`,
   borderRadius: tokens.radius.inner,
-  backgroundColor: tokens.color.surfaceRaised,
-  border: `1px solid ${tokens.color.hairline}`,
+  backgroundColor: tokens.colour.surfaceRaised,
+  border: `1px solid ${tokens.colour.hairline}`,
 });

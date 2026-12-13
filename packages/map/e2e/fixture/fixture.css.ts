@@ -12,7 +12,7 @@ globalStyle("*, *::before, *::after", { boxSizing: "border-box" });
 
 globalStyle("html", {
   colorScheme: "light",
-  backgroundColor: tokens.color.pageBackground,
+  backgroundColor: tokens.colour.pageBackground,
   "@media": { "(prefers-color-scheme: dark)": { colorScheme: "dark" } },
 });
 
@@ -21,8 +21,8 @@ globalStyle("body", {
   fontFamily: tokens.type.family,
   fontSize: tokens.type.body.size,
   lineHeight: tokens.type.body.lineHeight,
-  color: tokens.color.text,
-  backgroundColor: tokens.color.pageBackground,
+  color: tokens.colour.text,
+  backgroundColor: tokens.colour.pageBackground,
 });
 
 /** The centred column the page sits in. */
@@ -66,7 +66,7 @@ export const subTitle = style({
 export const prose = style({
   margin: 0,
   maxWidth: "42rem",
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
 });
 
 /** Small muted text for the label of a state. */
@@ -74,7 +74,7 @@ export const caption = style({
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
   letterSpacing: tokens.type.small.tracking,
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
   fontVariantNumeric: "tabular-nums",
   overflowWrap: "anywhere",
 });
@@ -90,8 +90,8 @@ export const demo = style({
   minWidth: 0,
   padding: tokens.space.md,
   borderRadius: tokens.radius.sheet,
-  backgroundColor: tokens.color.surfaceRaised,
-  border: `1px solid ${tokens.color.hairline}`,
+  backgroundColor: tokens.colour.surfaceRaised,
+  border: `1px solid ${tokens.colour.hairline}`,
 });
 
 /** The states of one component, labelled, wrapping on narrow screens. */

@@ -13,7 +13,7 @@ export const page = style({
   height: "100%",
   padding: tokens.space.inset,
   overflowY: "auto",
-  backgroundColor: tokens.color.pageBackground,
+  backgroundColor: tokens.colour.pageBackground,
   containerName: PAGE_CONTAINER,
   containerType: "size",
 });
@@ -52,7 +52,7 @@ export const cairn = style({
   display: "block",
   height: `min(calc(${tokens.size.control} * ${CAIRN_HEIGHT_IN_CONTROLS}), ${CAIRN_MAX_SCREEN_SHARE})`,
   width: "auto",
-  color: tokens.color.accent,
+  color: tokens.colour.accent,
   "@container": {
     [`${PAGE_CONTAINER} (height < ${CAIRN_HIDDEN_BELOW_HEIGHT})`]: {
       display: "none",
@@ -71,8 +71,8 @@ export const cairnStone = style({
 
 /** The halo under each stone, in the page's ground, so a line shows between stones. */
 export const cairnHalo = style({
-  fill: tokens.color.pageBackground,
-  stroke: tokens.color.pageBackground,
+  fill: tokens.colour.pageBackground,
+  stroke: tokens.colour.pageBackground,
 });
 
 /** The message card: opaque, so it reads the same over any background. */
@@ -84,9 +84,9 @@ export const card = style({
   maxWidth: "32rem",
   padding: tokens.space.lg,
   borderRadius: tokens.radius.sheet,
-  backgroundColor: tokens.color.surfaceRaised,
+  backgroundColor: tokens.colour.surfaceRaised,
   boxShadow: tokens.shadow.sheet,
-  color: tokens.color.text,
+  color: tokens.colour.text,
 });
 
 /** The page's `h1`, in the title size, as the one heading on the error page. */
@@ -103,7 +103,7 @@ export const message = style({
   margin: 0,
   fontSize: tokens.type.body.size,
   lineHeight: tokens.type.body.lineHeight,
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
 });
 
 /** A standalone link: a full-size target (WCAG 2.5.8), its text centred in it. */
@@ -111,6 +111,6 @@ export const link = style({
   display: "inline-flex",
   alignItems: "center",
   minHeight: tokens.size.minTarget,
-  color: tokens.color.accent,
+  color: tokens.colour.accent,
   textUnderlineOffset: "0.2em",
 });

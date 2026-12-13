@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { focusRing, tokens } from "@mapcairn/theme";
+import { focusRingStyle, tokens } from "@mapcairn/theme";
 import { style } from "@vanilla-extract/css";
 
 /** The scrolling page: the document is fixed for the map, so this scrolls itself. */
@@ -8,7 +8,7 @@ export const scroller = style({
   height: "100%",
   overflowY: "auto",
   overscrollBehavior: "contain",
-  backgroundColor: tokens.color.pageBackground,
+  backgroundColor: tokens.colour.pageBackground,
 });
 
 /** The reading column. */
@@ -19,7 +19,7 @@ export const page = style({
   maxWidth: "42rem",
   margin: "0 auto",
   padding: `${tokens.space.xl} ${tokens.space.inset}`,
-  color: tokens.color.text,
+  color: tokens.colour.text,
 });
 
 /** The `h1`, in the same title type as the error page's, so the full pages match. */
@@ -53,17 +53,17 @@ export const body = style({
 export const updated = style([
   body,
   {
-    color: tokens.color.textMuted,
+    color: tokens.colour.textMuted,
     fontVariantNumeric: "tabular-nums",
   },
 ]);
 
 /** A link in running text, with no extra line box or target-size expansion. */
 export const inlineLink = style({
-  color: tokens.color.accent,
+  color: tokens.colour.accent,
   textUnderlineOffset: "0.2em",
   borderRadius: tokens.radius.inner,
-  selectors: { "&:focus-visible": focusRing },
+  selectors: { "&:focus-visible": focusRingStyle },
 });
 
 /** A standalone link: a full-size target (WCAG 2.5.8), its text centred in it. */

@@ -9,7 +9,7 @@
  * the page, because `@mapcairn/theme` is side-effect free and only a used import
  * keeps its CSS.
  */
-import { focusRing, tokens } from "@mapcairn/theme";
+import { focusRingStyle, tokens } from "@mapcairn/theme";
 import { globalStyle } from "@vanilla-extract/css";
 
 const DARK = ':root[data-theme="dark"]';
@@ -63,14 +63,14 @@ globalStyle(`${SCROLLING_DOCUMENT} [${DOCUMENT_SCROLL_ATTRIBUTE}]`, {
 
 globalStyle("html", {
   colorScheme: "light",
-  backgroundColor: tokens.color.pageBackground,
+  backgroundColor: tokens.colour.pageBackground,
   WebkitTextSizeAdjust: "100%",
   textSizeAdjust: "100%",
   // Pinch zoom stays available; this only removes the double-tap delay. The
   // map region sets its own `touch-action: none` and handles gestures itself.
   touchAction: "manipulation",
   WebkitTapHighlightColor: "transparent",
-  scrollbarColor: `${tokens.color.textMuted} transparent`,
+  scrollbarColor: `${tokens.colour.textMuted} transparent`,
   "@media": {
     "(forced-colors: active)": {
       scrollbarColor: "auto",
@@ -96,8 +96,8 @@ globalStyle("body", {
   lineHeight: tokens.type.body.lineHeight,
   letterSpacing: tokens.type.body.tracking,
   fontWeight: tokens.type.weight.regular,
-  color: tokens.color.text,
-  backgroundColor: tokens.color.pageBackground,
+  color: tokens.colour.text,
+  backgroundColor: tokens.colour.pageBackground,
   WebkitFontSmoothing: "antialiased",
   MozOsxFontSmoothing: "grayscale",
 });
@@ -109,8 +109,8 @@ globalStyle(":where(body > *, [data-chrome-root] > *)", {
 });
 
 globalStyle("::selection", {
-  backgroundColor: tokens.color.accentTint,
-  color: tokens.color.text,
+  backgroundColor: tokens.colour.accentTint,
+  color: tokens.colour.text,
 });
 
 // The default ring for anything a component has not styled. `:where` keeps
@@ -119,6 +119,6 @@ globalStyle("::selection", {
 // rings the pill, not its input) clear the outline, and an inner shadow here
 // would survive and draw a second ring.
 globalStyle(":where(:focus-visible)", {
-  outline: focusRing.outline,
-  outlineOffset: focusRing.outlineOffset,
+  outline: focusRingStyle.outline,
+  outlineOffset: focusRingStyle.outlineOffset,
 });

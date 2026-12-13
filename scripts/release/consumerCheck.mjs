@@ -2042,7 +2042,7 @@ const missing = sets.filter((name) => typeof tokens[name] !== "object");
 if (missing.length > 0) {
   throw new Error("tokens.json has no " + missing.join(", ") + " set");
 }
-if (tokens.light.color.text.$type !== "color" || tokens.global.z.toast.$type !== "number") {
+if (tokens.light.colour.text.$type !== "color" || tokens.global.layer.toast.$type !== "number") {
   throw new Error("tokens.json does not have the expected tokens");
 }`;
 

@@ -25,7 +25,7 @@ export const surface = style({
   gap: tokens.space.md,
   padding: tokens.space.md,
   borderRadius: tokens.radius.control,
-  border: `1px solid ${tokens.color.controlBoundary}`,
+  border: `1px solid ${tokens.colour.controlBoundary}`,
   backgroundColor: `var(${VARS.halo})`,
   color: `var(${VARS.ink})`,
   minInlineSize: 0,
@@ -98,7 +98,7 @@ export const cell = style({
 });
 
 globalStyle(`${cell} figcaption`, {
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
   fontSize: tokens.type.small.size,
 });
 

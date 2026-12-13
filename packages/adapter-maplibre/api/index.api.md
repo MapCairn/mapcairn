@@ -10,7 +10,7 @@ import type { RequestHook } from '@mapcairn/core';
 // @beta
 export function createMapLibreMapAdapter(options: MapLibreMapAdapterOptions): MapAdapter;
 
-// @public
+// @beta
 export interface MapLibreMapAdapterOptions {
     readonly loadWorkerUrl: () => Promise<string>;
     readonly requestInit?: RequestHook;

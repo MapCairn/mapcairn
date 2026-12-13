@@ -14,7 +14,7 @@ const onSurface = {
   boxSizing: "border-box",
   padding: `${tokens.space.xxs} ${tokens.space.xs}`,
   borderRadius: tokens.radius.inner,
-  color: tokens.color.text,
+  color: tokens.colour.text,
   boxShadow: tokens.shadow.floating,
 } as const;
 
@@ -68,7 +68,7 @@ const tickBase = {
   gridArea: "1 / 1",
   width: lineWeight,
   height: "100%",
-  backgroundColor: tokens.color.text,
+  backgroundColor: tokens.colour.text,
 } as const;
 
 /** The line. Scaled from its start edge. */
@@ -77,7 +77,7 @@ export const line = style({
   alignSelf: "end",
   width: "100%",
   height: lineWeight,
-  backgroundColor: tokens.color.text,
+  backgroundColor: tokens.colour.text,
   transformOrigin: "left center",
   transform: "scaleX(var(--scale-ratio, 0))",
   transition: `transform ${tokens.motion.duration.base} ${tokens.motion.easing}`,
@@ -107,7 +107,7 @@ export const tickEnd = style({
  */
 export const coordinates = style({
   ...onSurface,
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
   margin: 0,
   fontFamily: tokens.type.family,
   fontSize: tokens.type.small.size,

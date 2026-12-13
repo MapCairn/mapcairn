@@ -69,7 +69,7 @@ function readRules(css: string): Rule[] {
   return rules;
 }
 
-/** The custom property name behind a `tokens.color` reference. */
+/** The custom property name behind a `tokens.colour` reference. */
 function nameOf(reference: string): string {
   const match = /^var\((--[\w-]+)\)$/.exec(reference);
   return match?.[1] ?? "";
@@ -129,7 +129,7 @@ describe("createThemeStylesheet", () => {
     const rules = readRules(css).filter(
       (rule) => !rule.conditions.some((c) => c.startsWith("@supports")),
     );
-    const accent = nameOf(tokens.color.accent);
+    const accent = nameOf(tokens.colour.accent);
 
     expect(
       rules
@@ -175,7 +175,7 @@ describe("createThemeStylesheet", () => {
 
   it("matches an #id scope on its own theme attribute, or on the page's while it has none", () => {
     const { css } = passed(createThemeStylesheet(brand, { scope: "#map" }));
-    const accent = nameOf(tokens.color.accent);
+    const accent = nameOf(tokens.colour.accent);
 
     expect(
       readRules(css)
@@ -213,7 +213,7 @@ describe("createThemeStylesheet", () => {
         { scope: ".brand" },
       ),
     );
-    const accent = nameOf(tokens.color.accent);
+    const accent = nameOf(tokens.colour.accent);
     const setting = readRules(css).filter(
       (rule) => accent in rule.declarations,
     );
@@ -292,9 +292,9 @@ describe("createThemeStylesheet", () => {
     const rules = readRules(
       passed(createThemeStylesheet(override, { scope: ".brand" })).css,
     );
-    const surface = nameOf(tokens.color.surface);
-    const raised = nameOf(tokens.color.surfaceRaised);
-    const inner = nameOf(tokens.color.focusRingInner);
+    const surface = nameOf(tokens.colour.surface);
+    const raised = nameOf(tokens.colour.surfaceRaised);
+    const inner = nameOf(tokens.colour.focusRingInner);
 
     it("flattens the surface over the theme's page background", () => {
       const expected = toHex(
@@ -391,8 +391,8 @@ describe("createThemeStylesheet", () => {
     const rewritten = checkThemeContrast({
       colour: {
         light: {
-          accent: written[nameOf(tokens.color.accent)] ?? "",
-          accentTint: written[nameOf(tokens.color.accentTint)] ?? "",
+          accent: written[nameOf(tokens.colour.accent)] ?? "",
+          accentTint: written[nameOf(tokens.colour.accentTint)] ?? "",
         },
         dark: brand.colour?.dark ?? {},
       },
@@ -877,7 +877,7 @@ describe("createThemeStylesheet", () => {
       );
 
       expect(colourOnly.css).not.toContain(familyName);
-      expect(fontOnly.css).not.toContain(nameOf(tokens.color.accent));
+      expect(fontOnly.css).not.toContain(nameOf(tokens.colour.accent));
       expect(fontOnly.css).not.toContain("accent");
     });
 
@@ -894,7 +894,7 @@ describe("createThemeStylesheet", () => {
         rules.filter((rule) => familyName in rule.declarations),
       ).toHaveLength(1);
       expect(
-        rules.some((rule) => nameOf(tokens.color.accent) in rule.declarations),
+        rules.some((rule) => nameOf(tokens.colour.accent) in rule.declarations),
       ).toBe(true);
     });
 
@@ -1021,14 +1021,17 @@ describe("createThemeStylesheet", () => {
         ),
       );
       const used = new Set(css.match(/--[\w-]+(?=:)/g));
-      const derivedNames = [tokens.color.accentFill, tokens.color.selectedRow];
+      const derivedNames = [
+        tokens.colour.accentFill,
+        tokens.colour.selectedRow,
+      ];
 
       expect(used.size).toBe(roleNames.length + derivedNames.length);
       for (const name of used) {
         expect(compiled, name).toContain(`${name}:`);
       }
       for (const reference of [
-        ...roleNames.map((role) => tokens.color[role]),
+        ...roleNames.map((role) => tokens.colour[role]),
         ...derivedNames,
       ]) {
         expect(used).toContain(nameOf(reference));
@@ -1059,10 +1062,10 @@ describe("createThemeStylesheet", () => {
 });
 
 describe("createThemeStylesheet accent shorthand", () => {
-  const accentName = nameOf(tokens.color.accent);
-  const accentTintName = nameOf(tokens.color.accentTint);
-  const accentContrastName = nameOf(tokens.color.accentContrast);
-  const focusRingName = nameOf(tokens.color.focusRing);
+  const accentName = nameOf(tokens.colour.accent);
+  const accentTintName = nameOf(tokens.colour.accentTint);
+  const accentContrastName = nameOf(tokens.colour.accentContrast);
+  const focusRingName = nameOf(tokens.colour.focusRing);
 
   /** The value a theme's data-theme rule writes for one property. */
   function written(css: string, theme: string, property: string): string {
@@ -1100,7 +1103,7 @@ describe("createThemeStylesheet accent shorthand", () => {
     // Four roles the search settles and the fill pair, in each theme.
     expect(derived).toHaveLength(12);
     for (const entry of derived) {
-      const name = nameOf(tokens.color[entry.role]);
+      const name = nameOf(tokens.colour[entry.role]);
       expect(written(css, entry.theme, name)).toBe(entry.value);
     }
     expect(
@@ -1140,7 +1143,7 @@ describe("createThemeStylesheet accent shorthand", () => {
             ["accent", "accentTint", "accentContrast", "focusRing"] as const
           ).map((role) => [
             role,
-            written(css, "light", nameOf(tokens.color[role])),
+            written(css, "light", nameOf(tokens.colour[role])),
           ]),
         ),
         dark: Object.fromEntries(
@@ -1148,7 +1151,7 @@ describe("createThemeStylesheet accent shorthand", () => {
             ["accent", "accentTint", "accentContrast", "focusRing"] as const
           ).map((role) => [
             role,
-            written(css, "dark", nameOf(tokens.color[role])),
+            written(css, "dark", nameOf(tokens.colour[role])),
           ]),
         ),
       };
@@ -1315,8 +1318,8 @@ const roleNames = [
 ] as const;
 
 describe("createThemeStylesheet filled controls and the selected row", () => {
-  const fillName = nameOf(tokens.color.accentFill);
-  const rowName = nameOf(tokens.color.selectedRow);
+  const fillName = nameOf(tokens.colour.accentFill);
+  const rowName = nameOf(tokens.colour.selectedRow);
 
   /** The value a scope's own rule for a theme writes for one property. */
   function writtenFor(css: string, theme: string, property: string): string {
@@ -1408,7 +1411,7 @@ describe("createThemeStylesheet filled controls and the selected row", () => {
     for (const entry of pairs) {
       expect(entry.source).toBe("derived");
       expect(
-        writtenFor(css, entry.theme, nameOf(tokens.color[entry.role])),
+        writtenFor(css, entry.theme, nameOf(tokens.colour[entry.role])),
       ).toBe(entry.value);
     }
   });
@@ -1436,10 +1439,10 @@ describe("createThemeStylesheet filled controls and the selected row", () => {
       createThemeStylesheet({ accent: "#6b2f8a" }, { scope: ".brand" }),
     );
     expect(writtenFor(css, "light", fillName)).toBe(
-      writtenFor(css, "light", nameOf(tokens.color.accent)),
+      writtenFor(css, "light", nameOf(tokens.colour.accent)),
     );
     expect(writtenFor(css, "light", rowName)).toBe(
-      writtenFor(css, "light", nameOf(tokens.color.accentTint)),
+      writtenFor(css, "light", nameOf(tokens.colour.accentTint)),
     );
     expect(writtenFor(css, "dark", fillName)).toMatch(/^#[0-9a-f]{6}$/);
   });

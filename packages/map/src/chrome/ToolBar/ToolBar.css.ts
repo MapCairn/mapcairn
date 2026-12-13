@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { focusRing, tokens } from "@mapcairn/theme";
+import { focusRingStyle, tokens } from "@mapcairn/theme";
 import { globalStyle, style } from "@vanilla-extract/css";
 import { bottomRowMaxBlockSize } from "../bottomRowCap.css";
 import { CHROME_CONTAINER, PILL_COMMANDS_MIN_WIDTH } from "../commandsRoom";
@@ -55,7 +55,7 @@ export const barButton = style({
   border: "none",
   borderRadius: tokens.radius.inner,
   backgroundColor: "transparent",
-  color: tokens.color.text,
+  color: tokens.colour.text,
   fontFamily: tokens.type.family,
   fontWeight: tokens.type.weight.semibold,
   fontSize: tokens.type.small.size,
@@ -64,19 +64,19 @@ export const barButton = style({
   cursor: "pointer",
   transition: `transform ${tokens.motion.duration.fast} ${tokens.motion.easing}`,
   selectors: {
-    "&:focus-visible": focusRing,
+    "&:focus-visible": focusRingStyle,
     [`&:active${notDisabled}`]: { transform: "scale(0.98)" },
     '&[aria-expanded="true"], &[aria-pressed="true"]': {
-      backgroundColor: tokens.color.accentTint,
-      color: tokens.color.accent,
+      backgroundColor: tokens.colour.accentTint,
+      color: tokens.colour.accent,
     },
   },
   "@media": {
     "(hover: hover)": {
       selectors: {
-        "&:hover": { backgroundColor: tokens.color.hairline },
+        "&:hover": { backgroundColor: tokens.colour.hairline },
         '&:hover[aria-expanded="true"], &:hover[aria-pressed="true"]': {
-          backgroundColor: tokens.color.accentTint,
+          backgroundColor: tokens.colour.accentTint,
         },
       },
     },
