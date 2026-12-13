@@ -10,6 +10,9 @@ import {
 
 /**
  * What is pressing: a mouse or pen, or a finger.
+ *
+ * @beta It belongs to the map adapter port's edit handles, which are not
+ * settled.
  */
 export type HandlePointer = "mouse" | "touch";
 

@@ -17,13 +17,25 @@ import { readPath } from "./paths";
 import { fillUrlTemplate } from "./template";
 import { isObject } from "./validateSupport";
 
-/** How far from a tap, in CSS pixels, a layer looks when its definition says nothing: a box a little under a fingertip. */
+/**
+ * How far from a tap, in CSS pixels, a layer looks when its definition says nothing: a box a little under a fingertip.
+ *
+ * @internal
+ */
 export const DEFAULT_IDENTIFY_TOLERANCE_PX = 12;
 
-/** The smallest tolerance a definition may set, in CSS pixels. */
+/**
+ * The smallest tolerance a definition may set, in CSS pixels.
+ *
+ * @internal
+ */
 export const MIN_IDENTIFY_TOLERANCE_PX = 1;
 
-/** The largest tolerance a definition may set, in CSS pixels. */
+/**
+ * The largest tolerance a definition may set, in CSS pixels.
+ *
+ * @internal
+ */
 export const MAX_IDENTIFY_TOLERANCE_PX = 20;
 
 /** The most features one layer yields for one tap, however many its answer holds. */
@@ -33,6 +45,8 @@ export const MAX_IDENTIFIED_FEATURES = 20;
  * The variables an identify URL is filled with, besides the layer's controls.
  * No control or derived variable of a layer with an `identify` block may
  * share a name with one.
+ *
+ * @internal
  */
 export const IDENTIFY_VARIABLES: readonly string[] = [
   "lng",

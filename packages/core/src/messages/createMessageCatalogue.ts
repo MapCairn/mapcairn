@@ -7,7 +7,9 @@ import { isolate } from "./isolate";
 import { languageDirection } from "./languageDirection";
 import { pluralFormsOf } from "./pluralForms";
 
-/** Optional controls for host translations and the fallback record. */
+/**
+ * Optional controls for host translations and the fallback record.
+ */
 export interface CreateMessageCatalogueOptions {
   /**
    * Text for a key the catalogue leaves out, in the language of

@@ -10,7 +10,9 @@ import {
   QUERY_PLACEHOLDERS,
 } from "./template";
 
-/** What validation checks names against. */
+/**
+ * What validation checks names against.
+ */
 export interface ValidationOptions {
   /** The decoders a definition may name. */
   readonly decoders: DecoderRegistry;

@@ -28,6 +28,8 @@ function startsLikeIhdrPng(bytes: Uint8Array): boolean {
  * of its `IHDR` chunk. It is not a whole image, but a fake can return it so a
  * test can read the size an adapter was asked to draw with {@link readPngSize},
  * and a real PNG reads the same way.
+ *
+ * @internal
  */
 export function pngHeader(
   width: number,
@@ -48,6 +50,8 @@ export function pngHeader(
  * real file. Gives `undefined` for bytes that are not the start of a PNG (too
  * short, no signature, or no `IHDR` chunk first), so a test fails on what it
  * was given rather than on a number read from nowhere.
+ *
+ * @internal
  */
 export async function readPngSize(
   blob: Blob,

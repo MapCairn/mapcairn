@@ -11,7 +11,13 @@ import type {
 import { describe, expect, it } from "vitest";
 import { GeometryError } from "./errors";
 import { asFeature, haversine, NAIROBI, PARIS, rectangle } from "./fixtures";
-import { buffer, difference, intersect, simplify, union } from "./operations";
+import {
+  geometryBuffer,
+  geometryDifference,
+  geometryIntersect,
+  geometrySimplify,
+  geometryUnion,
+} from "./operations";
 import { geometryArea } from "./queries";
 
 /** The kind of error `run` raises, or `undefined` when it returns. */
@@ -29,7 +35,7 @@ const PARIS_POINT: Point = { type: "Point", coordinates: PARIS };
 
 describe("buffer", () => {
   it("makes a ring of equal radius around a point", () => {
-    const result = buffer(PARIS_POINT, 1000) as Polygon;
+    const result = geometryBuffer(PARIS_POINT, 1000) as Polygon;
     expect(result.type).toBe("Polygon");
     const ring = result.coordinates[0] ?? [];
     expect(ring[0]).toEqual(ring[ring.length - 1]);
@@ -40,15 +46,15 @@ describe("buffer", () => {
   });
 
   it("covers close to a circle's area with enough steps", () => {
-    const result = buffer(PARIS_POINT, 1000, { steps: 64 }) as Polygon;
+    const result = geometryBuffer(PARIS_POINT, 1000, { steps: 64 }) as Polygon;
     const circle = Math.PI * 1000 ** 2;
     expect(geometryArea(result)).toBeGreaterThan(circle * 0.99);
     expect(geometryArea(result)).toBeLessThan(circle * 1.01);
   });
 
   it("uses more vertices for more steps", () => {
-    const few = buffer(PARIS_POINT, 500, { steps: 2 }) as Polygon;
-    const many = buffer(PARIS_POINT, 500, { steps: 16 }) as Polygon;
+    const few = geometryBuffer(PARIS_POINT, 500, { steps: 2 }) as Polygon;
+    const many = geometryBuffer(PARIS_POINT, 500, { steps: 16 }) as Polygon;
     expect(many.coordinates[0]?.length).toBeGreaterThan(
       (few.coordinates[0] ?? []).length,
     );
@@ -62,7 +68,7 @@ describe("buffer", () => {
         [2.31, 48.85],
       ],
     };
-    const result = buffer(line, 100) as Polygon;
+    const result = geometryBuffer(line, 100) as Polygon;
     expect(result.type).toBe("Polygon");
     expect(geometryArea(result)).toBeGreaterThan(
       haversine([2.3, 48.85], [2.31, 48.85]) * 200 * 0.95,
@@ -72,31 +78,35 @@ describe("buffer", () => {
   it("grows a polygon and shrinks it with a negative distance", () => {
     const square = rectangle(2.3, 48.85, 2.31, 48.86);
     const before = geometryArea(square);
-    expect(geometryArea(buffer(square, 100) as Polygon)).toBeGreaterThan(
+    expect(
+      geometryArea(geometryBuffer(square, 100) as Polygon),
+    ).toBeGreaterThan(before);
+    expect(geometryArea(geometryBuffer(square, -100) as Polygon)).toBeLessThan(
       before,
     );
-    expect(geometryArea(buffer(square, -100) as Polygon)).toBeLessThan(before);
   });
 
   it("returns null when a negative buffer swallows the polygon", () => {
-    expect(buffer(rectangle(2.3, 48.85, 2.301, 48.851), -5000)).toBeNull();
+    expect(
+      geometryBuffer(rectangle(2.3, 48.85, 2.301, 48.851), -5000),
+    ).toBeNull();
   });
 
   it("returns a polygon unchanged for a distance of zero", () => {
     const square = rectangle(2.3, 48.85, 2.31, 48.86);
-    expect(buffer(square, 0)).toEqual(square);
+    expect(geometryBuffer(square, 0)).toEqual(square);
   });
 
   it("returns null for a distance of zero around a point or line", () => {
-    expect(buffer(PARIS_POINT, 0)).toBeNull();
+    expect(geometryBuffer(PARIS_POINT, 0)).toBeNull();
   });
 
   it("refuses a negative distance for a point or a line", () => {
-    expect(kindOf(() => buffer(PARIS_POINT, -5))).toBe("invalid");
+    expect(kindOf(() => geometryBuffer(PARIS_POINT, -5))).toBe("invalid");
   });
 
   it("unions the buffers of a collection", () => {
-    const result = buffer(
+    const result = geometryBuffer(
       {
         type: "GeometryCollection",
         geometries: [
@@ -110,7 +120,7 @@ describe("buffer", () => {
   });
 
   it("keeps the pieces of a collection that do not touch", () => {
-    const result = buffer(
+    const result = geometryBuffer(
       {
         type: "GeometryCollection",
         geometries: [
@@ -124,7 +134,7 @@ describe("buffer", () => {
   });
 
   it("buffers a collection of a single member", () => {
-    const result = buffer(
+    const result = geometryBuffer(
       { type: "GeometryCollection", geometries: [PARIS_POINT] },
       100,
     );
@@ -133,49 +143,58 @@ describe("buffer", () => {
 
   it("returns null for a collection whose members all vanish", () => {
     expect(
-      buffer({ type: "GeometryCollection", geometries: [PARIS_POINT] }, 0),
+      geometryBuffer(
+        { type: "GeometryCollection", geometries: [PARIS_POINT] },
+        0,
+      ),
     ).toBeNull();
   });
 
   it("accepts a feature", () => {
-    expect(buffer(asFeature(PARIS_POINT), 100)?.type).toBe("Polygon");
+    expect(geometryBuffer(asFeature(PARIS_POINT), 100)?.type).toBe("Polygon");
   });
 
   it("does not change its input", () => {
     const point: Point = { type: "Point", coordinates: [...PARIS] };
-    buffer(point, 100);
+    geometryBuffer(point, 100);
     expect(point).toEqual(PARIS_POINT);
   });
 
   it("refuses an empty geometry", () => {
-    expect(kindOf(() => buffer({ type: "Point", coordinates: [] }, 10))).toBe(
-      "empty",
-    );
+    expect(
+      kindOf(() => geometryBuffer({ type: "Point", coordinates: [] }, 10)),
+    ).toBe("empty");
   });
 
   it("refuses a distance that is not finite, and invalid steps", () => {
-    expect(kindOf(() => buffer(PARIS_POINT, Number.NaN))).toBe("invalid");
-    expect(kindOf(() => buffer(PARIS_POINT, Number.POSITIVE_INFINITY))).toBe(
+    expect(kindOf(() => geometryBuffer(PARIS_POINT, Number.NaN))).toBe(
       "invalid",
     );
+    expect(
+      kindOf(() => geometryBuffer(PARIS_POINT, Number.POSITIVE_INFINITY)),
+    ).toBe("invalid");
     for (const steps of [0, -1, 1.5, 1001, Number.NaN]) {
-      expect(kindOf(() => buffer(PARIS_POINT, 10, { steps }))).toBe("invalid");
+      expect(kindOf(() => geometryBuffer(PARIS_POINT, 10, { steps }))).toBe(
+        "invalid",
+      );
     }
   });
 
   it("refuses input that is not a geometry", () => {
-    expect(kindOf(() => buffer({ type: "Circle" } as never, 10))).toBe(
+    expect(kindOf(() => geometryBuffer({ type: "Circle" } as never, 10))).toBe(
       "invalid",
     );
   });
 
   it("refuses a buffer that would cross the antimeridian", () => {
     expect(
-      kindOf(() => buffer({ type: "Point", coordinates: [179.9999, 0] }, 5000)),
+      kindOf(() =>
+        geometryBuffer({ type: "Point", coordinates: [179.9999, 0] }, 5000),
+      ),
     ).toBe("unsupported");
     expect(
       kindOf(() =>
-        buffer({ type: "Point", coordinates: [-179.9999, 10] }, 5000),
+        geometryBuffer({ type: "Point", coordinates: [-179.9999, 10] }, 5000),
       ),
     ).toBe("unsupported");
   });
@@ -183,7 +202,7 @@ describe("buffer", () => {
   it("refuses a buffer around an edge longer than half the globe", () => {
     expect(
       kindOf(() =>
-        buffer(
+        geometryBuffer(
           {
             type: "LineString",
             coordinates: [
@@ -199,7 +218,9 @@ describe("buffer", () => {
 
   it("refuses a buffer that would enclose a pole", () => {
     expect(
-      kindOf(() => buffer({ type: "Point", coordinates: [0, 89.99] }, 5000)),
+      kindOf(() =>
+        geometryBuffer({ type: "Point", coordinates: [0, 89.99] }, 5000),
+      ),
     ).toBe("unsupported");
   });
 });
@@ -209,7 +230,7 @@ describe("union", () => {
   const right = rectangle(1, 0, 3, 2);
 
   it("merges overlapping polygons into one", () => {
-    const result = union([left, right]) as Polygon;
+    const result = geometryUnion([left, right]) as Polygon;
     expect(result.type).toBe("Polygon");
     expect(geometryArea(result)).toBeCloseTo(
       geometryArea(rectangle(0, 0, 3, 2)),
@@ -218,13 +239,16 @@ describe("union", () => {
   });
 
   it("keeps separate polygons as a multipolygon", () => {
-    const result = union([left, rectangle(10, 10, 11, 11)]) as MultiPolygon;
+    const result = geometryUnion([
+      left,
+      rectangle(10, 10, 11, 11),
+    ]) as MultiPolygon;
     expect(result.type).toBe("MultiPolygon");
     expect(result.coordinates).toHaveLength(2);
   });
 
   it("merges any number of polygons, and features", () => {
-    const result = union([
+    const result = geometryUnion([
       left,
       asFeature(right),
       rectangle(2.5, 0, 4, 2),
@@ -240,28 +264,30 @@ describe("union", () => {
         (rectangle(10, 10, 11, 11) as Polygon).coordinates,
       ],
     };
-    expect(union([multi, right]).type).toBe("MultiPolygon");
+    expect(geometryUnion([multi, right]).type).toBe("MultiPolygon");
   });
 
   it("returns a single polygon as it is", () => {
-    expect(union([left])).toEqual(left);
+    expect(geometryUnion([left])).toEqual(left);
   });
 
   it("refuses no input, empty input and input that is not an area", () => {
-    expect(kindOf(() => union([]))).toBe("empty");
+    expect(kindOf(() => geometryUnion([]))).toBe("empty");
     expect(
-      kindOf(() => union([left, { type: "Polygon", coordinates: [] }])),
+      kindOf(() => geometryUnion([left, { type: "Polygon", coordinates: [] }])),
     ).toBe("empty");
-    expect(kindOf(() => union([left, PARIS_POINT]))).toBe("unsupported");
-    expect(kindOf(() => union([left, { type: "Circle" } as never]))).toBe(
-      "invalid",
+    expect(kindOf(() => geometryUnion([left, PARIS_POINT]))).toBe(
+      "unsupported",
     );
+    expect(
+      kindOf(() => geometryUnion([left, { type: "Circle" } as never])),
+    ).toBe("invalid");
   });
 });
 
 describe("intersect", () => {
   it("returns the area two polygons share", () => {
-    const result = intersect(
+    const result = geometryIntersect(
       rectangle(0, 0, 2, 2),
       rectangle(1, 1, 3, 3),
     ) as Polygon;
@@ -273,7 +299,9 @@ describe("intersect", () => {
   });
 
   it("returns null when they do not meet", () => {
-    expect(intersect(rectangle(0, 0, 1, 1), rectangle(5, 5, 6, 6))).toBeNull();
+    expect(
+      geometryIntersect(rectangle(0, 0, 1, 1), rectangle(5, 5, 6, 6)),
+    ).toBeNull();
   });
 
   it("accepts features and multipolygons", () => {
@@ -281,27 +309,29 @@ describe("intersect", () => {
       type: "MultiPolygon",
       coordinates: [(rectangle(0, 0, 2, 2) as Polygon).coordinates],
     };
-    expect(intersect(asFeature(multi), rectangle(1, 1, 3, 3))).not.toBeNull();
+    expect(
+      geometryIntersect(asFeature(multi), rectangle(1, 1, 3, 3)),
+    ).not.toBeNull();
   });
 
   it("refuses empty input and input that is not an area", () => {
     expect(
       kindOf(() =>
-        intersect(
+        geometryIntersect(
           { type: "MultiPolygon", coordinates: [] },
           rectangle(0, 0, 1, 1),
         ),
       ),
     ).toBe("empty");
-    expect(kindOf(() => intersect(rectangle(0, 0, 1, 1), PARIS_POINT))).toBe(
-      "unsupported",
-    );
+    expect(
+      kindOf(() => geometryIntersect(rectangle(0, 0, 1, 1), PARIS_POINT)),
+    ).toBe("unsupported");
   });
 });
 
 describe("difference", () => {
   it("cuts the second polygon out of the first", () => {
-    const result = difference(
+    const result = geometryDifference(
       rectangle(0, 0, 2, 2),
       rectangle(1, 0, 3, 2),
     ) as Polygon;
@@ -312,7 +342,7 @@ describe("difference", () => {
   });
 
   it("leaves a hole when the second polygon sits inside", () => {
-    const result = difference(
+    const result = geometryDifference(
       rectangle(0, 0, 4, 4),
       rectangle(1, 1, 2, 2),
     ) as Polygon;
@@ -321,23 +351,28 @@ describe("difference", () => {
   });
 
   it("returns null when nothing is left", () => {
-    expect(difference(rectangle(1, 1, 2, 2), rectangle(0, 0, 4, 4))).toBeNull();
+    expect(
+      geometryDifference(rectangle(1, 1, 2, 2), rectangle(0, 0, 4, 4)),
+    ).toBeNull();
   });
 
   it("returns the first polygon when they do not meet", () => {
     const first = rectangle(0, 0, 1, 1);
-    expect(difference(first, rectangle(5, 5, 6, 6))).toEqual(first);
+    expect(geometryDifference(first, rectangle(5, 5, 6, 6))).toEqual(first);
   });
 
   it("refuses empty input and input that is not an area", () => {
     expect(
       kindOf(() =>
-        difference(rectangle(0, 0, 1, 1), { type: "Polygon", coordinates: [] }),
+        geometryDifference(rectangle(0, 0, 1, 1), {
+          type: "Polygon",
+          coordinates: [],
+        }),
       ),
     ).toBe("empty");
-    expect(kindOf(() => difference(PARIS_POINT, rectangle(0, 0, 1, 1)))).toBe(
-      "unsupported",
-    );
+    expect(
+      kindOf(() => geometryDifference(PARIS_POINT, rectangle(0, 0, 1, 1))),
+    ).toBe("unsupported");
   });
 });
 
@@ -356,7 +391,7 @@ describe("simplify", () => {
 
   it("drops vertices closer to the line than the tolerance", () => {
     // About 5.5 m of offset from a straight line.
-    const result = simplify(kinked(0.00005), 20) as LineString;
+    const result = geometrySimplify(kinked(0.00005), 20) as LineString;
     expect(result.coordinates).toEqual([
       [0, 0],
       [0.0018, 0],
@@ -364,7 +399,7 @@ describe("simplify", () => {
   });
 
   it("keeps vertices further from the line than the tolerance", () => {
-    const result = simplify(kinked(0.00005), 2) as LineString;
+    const result = geometrySimplify(kinked(0.00005), 2) as LineString;
     expect(result.coordinates).toHaveLength(3);
   });
 
@@ -391,14 +426,18 @@ describe("simplify", () => {
       ],
     };
     for (const line of [eastWest, northSouth]) {
-      expect((simplify(line, 40) as LineString).coordinates).toHaveLength(3);
-      expect((simplify(line, 60) as LineString).coordinates).toHaveLength(2);
+      expect(
+        (geometrySimplify(line, 40) as LineString).coordinates,
+      ).toHaveLength(3);
+      expect(
+        (geometrySimplify(line, 60) as LineString).coordinates,
+      ).toHaveLength(2);
     }
   });
 
   it("returns a copy for a tolerance of zero", () => {
     const line = kinked(0.00005);
-    const result = simplify(line, 0);
+    const result = geometrySimplify(line, 0);
     expect(result).toEqual(line);
     expect(result).not.toBe(line);
   });
@@ -406,7 +445,7 @@ describe("simplify", () => {
   it("does not change its input", () => {
     const line = kinked(0.00005);
     const copy = structuredClone(line);
-    simplify(line, 50);
+    geometrySimplify(line, 50);
     expect(line).toEqual(copy);
   });
 
@@ -425,7 +464,7 @@ describe("simplify", () => {
         ],
       ],
     };
-    const result = simplify(wavy, 5) as Polygon;
+    const result = geometrySimplify(wavy, 5) as Polygon;
     const ring = result.coordinates[0] ?? [];
     expect(ring.length).toBeGreaterThanOrEqual(4);
     expect(ring.length).toBeLessThan(7);
@@ -437,12 +476,12 @@ describe("simplify", () => {
       type: "MultiPolygon",
       coordinates: [(rectangle(0, 0, 0.01, 0.01) as Polygon).coordinates],
     };
-    expect(simplify(multi, 1).type).toBe("MultiPolygon");
+    expect(geometrySimplify(multi, 1).type).toBe("MultiPolygon");
     const collection: Geometry = {
       type: "GeometryCollection",
       geometries: [PARIS_POINT, kinked(0.00005)],
     };
-    const result = simplify(collection, 20);
+    const result = geometrySimplify(collection, 20);
     expect(result.type).toBe("GeometryCollection");
     expect((result as { geometries: Geometry[] }).geometries[1]).toEqual({
       type: "LineString",
@@ -454,7 +493,7 @@ describe("simplify", () => {
   });
 
   it("simplifies a collection inside a collection", () => {
-    const result = simplify(
+    const result = geometrySimplify(
       {
         type: "GeometryCollection",
         geometries: [
@@ -480,15 +519,18 @@ describe("simplify", () => {
   });
 
   it("leaves points alone", () => {
-    expect(simplify(PARIS_POINT, 100)).toEqual(PARIS_POINT);
+    expect(geometrySimplify(PARIS_POINT, 100)).toEqual(PARIS_POINT);
     expect(
-      simplify({ type: "MultiPoint", coordinates: [PARIS, NAIROBI] }, 100),
+      geometrySimplify(
+        { type: "MultiPoint", coordinates: [PARIS, NAIROBI] },
+        100,
+      ),
     ).toEqual({ type: "MultiPoint", coordinates: [PARIS, NAIROBI] });
   });
 
   it("accepts a feature and returns its geometry", () => {
     const feature: Feature = asFeature(kinked(0.00005));
-    expect(simplify(feature, 20).type).toBe("LineString");
+    expect(geometrySimplify(feature, 20).type).toBe("LineString");
   });
 
   it("returns a shape with no area, or no length, as it is", () => {
@@ -510,12 +552,12 @@ describe("simplify", () => {
         [1, 1],
       ],
     };
-    expect(simplify(flat, 10)).toEqual(flat);
-    expect(simplify(dot, 10)).toEqual(dot);
+    expect(geometrySimplify(flat, 10)).toEqual(flat);
+    expect(geometrySimplify(dot, 10)).toEqual(dot);
   });
 
   it("keeps the height of the positions it keeps", () => {
-    const result = simplify(
+    const result = geometrySimplify(
       {
         type: "LineString",
         coordinates: [
@@ -533,7 +575,7 @@ describe("simplify", () => {
   });
 
   it("leaves an empty member of a collection empty", () => {
-    const result = simplify(
+    const result = geometrySimplify(
       {
         type: "GeometryCollection",
         geometries: [{ type: "LineString", coordinates: [] }, PARIS_POINT],
@@ -555,18 +597,22 @@ describe("simplify", () => {
         [180, 90],
       ],
     };
-    expect(simplify(line, 10).type).toBe("LineString");
+    expect(geometrySimplify(line, 10).type).toBe("LineString");
   });
 
   it("refuses a tolerance that is negative or not finite", () => {
     for (const tolerance of [-1, Number.NaN, Number.POSITIVE_INFINITY]) {
-      expect(kindOf(() => simplify(kinked(0), tolerance))).toBe("invalid");
+      expect(kindOf(() => geometrySimplify(kinked(0), tolerance))).toBe(
+        "invalid",
+      );
     }
   });
 
   it("refuses an empty geometry", () => {
     expect(
-      kindOf(() => simplify({ type: "LineString", coordinates: [] }, 10)),
+      kindOf(() =>
+        geometrySimplify({ type: "LineString", coordinates: [] }, 10),
+      ),
     ).toBe("empty");
   });
 });

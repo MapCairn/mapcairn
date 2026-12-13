@@ -313,6 +313,8 @@ describe("diffReports", () => {
       "MapEngineErrorKind",
       "MapEngineErrorReason",
       "MapImageExportErrorKind",
+      "ClipboardFailureKind",
+      "FileSaveFailureKind",
       "FileOpenErrorKind",
       "MapCairnErrorKind",
       "DrawIssue",
@@ -341,6 +343,8 @@ describe("diffReports", () => {
       "MapProjection",
       "ThemeColourRole",
       "FeatureFileFormat",
+      "MessageListType",
+      "ThemeShape",
     ];
     const declare = (name: string, members: string) =>
       `// @public\nexport type ${name} = ${members};`;

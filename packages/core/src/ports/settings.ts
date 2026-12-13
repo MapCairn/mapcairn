@@ -3,16 +3,27 @@
 import type { ViewState } from "./geometry";
 import type { MapProjection } from "./map";
 
-/** The theme the user chose. "system" follows the operating system. */
+/**
+ * The theme the user chose. "system" follows the operating system.
+ */
 export type ThemeChoice = "system" | "light" | "dark";
 
 /** The theme actually shown. */
 export type ResolvedTheme = "light" | "dark";
 
-/** Measurement units. */
+/**
+ * Measurement units.
+ */
 export type UnitSystem = "metric" | "imperial";
 
-/** Everything the app remembers between visits. */
+/**
+ * Everything the app remembers between visits.
+ *
+ * @remarks A field added in a `1.x` release is optional here, so a store
+ *   written before it still satisfies {@link SettingsStore}, and a value
+ *   an earlier release stored still reads. Code that reads a new field treats
+ *   an absent one as the field's default, so a host never has to supply it.
+ */
 export interface Settings {
   /** The theme the person chose. */
   readonly theme: ThemeChoice;
@@ -50,6 +61,11 @@ export interface Settings {
  * Remembers settings. Implementations never throw, even when storage is
  * blocked; they fall back to memory and report `persistent: false` so the
  * ui can say changes will not be remembered.
+ *
+ * @remarks `get` is synchronous and the map reads it while it mounts, so a
+ *   store over storage that reads asynchronously loads its values before it is
+ *   given to the map, and `get` returns them straight away. A change after
+ *   that goes through `set`, which tells every listener.
  */
 export interface SettingsStore {
   /** False when changes will be lost on reload. */

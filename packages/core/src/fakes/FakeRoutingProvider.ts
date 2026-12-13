@@ -253,13 +253,13 @@ async function defaultArea(
   mode: TravelMode,
 ): Promise<ReachableAreaResult> {
   // Loaded on first use, so an app that composes the fakes but never asks for
-  // a reachable area does not carry the geometry library behind `buffer`.
+  // a reachable area does not carry the geometry library behind `geometryBuffer`.
   const operations = await loadOperations();
-  const buffer = operations.buffer;
+  const geometryBuffer = operations.geometryBuffer;
   const reach = SPEEDS[mode] * minutes * 60;
-  let ring: ReturnType<typeof buffer>;
+  let ring: ReturnType<typeof geometryBuffer>;
   try {
-    ring = buffer(
+    ring = geometryBuffer(
       { type: "Point", coordinates: [origin.lng, origin.lat] },
       reach,
     );

@@ -13,10 +13,14 @@ import { GeometryError } from "./errors";
 import type { BoundingBox, GeometryInput } from "./types";
 import { isEmptyGeometry, validateGeometry } from "./validate";
 
-/** A position to test: `[lng, lat]`, a map position or a GeoJSON point. */
+/**
+ * A position to test: `[lng, lat]`, a map position or a GeoJSON point.
+ */
 export type PointInput = Position | LatLng | Point;
 
-/** Options for {@link pointInPolygon}. */
+/**
+ * Options for {@link pointInPolygon}.
+ */
 export interface PointInPolygonOptions {
   /** Count a point on the edge, or on a hole's edge, as outside. Default `false`. */
   readonly ignoreBoundary?: boolean;
@@ -63,7 +67,7 @@ export function boundingBoxToBounds(box: BoundingBox): Bounds {
  * @throws `GeometryError` of kind `invalid` for a malformed geometry, `empty` when it
  *   has no positions.
  */
-export function centroid(input: GeometryInput): LatLng {
+export function geometryCentroid(input: GeometryInput): LatLng {
   const [lng, lat] = turfCentroid(nonEmpty(input)).geometry.coordinates;
   return { lat: lat as number, lng: lng as number };
 }
