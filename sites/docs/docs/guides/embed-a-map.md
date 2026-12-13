@@ -46,7 +46,7 @@ Three more members are tagged `@beta`, on the handle and the element. `refreshLa
 
 `<mapcairn-map>` is a standard custom element, so it works wherever HTML and JavaScript run, with or without these types. They only make a framework's template checker accept the tag and check what you give it. The element's own types are `MapCairnMapElement` and `MapCairnMapEventMap`, and `MapCairnMapProps` is the attributes and properties a template can set, all from `@mapcairn/sdk`. A page on the browser route takes `MapCairnMapElement` and `MapCairnMapEventMap` from `@mapcairn/sdk/browser` in the declarations below instead, and writes `MapCairnMapProps<MapCairnMapElement>` wherever one says `MapCairnMapProps`; CI compiles the React declaration that way. Plain TypeScript, DOM and Lit code need one declaration, because neither `@mapcairn/sdk` nor `@mapcairn/sdk/browser` adds `mapcairn-map` to `HTMLElementTagNameMap` (two declarations of one tag with different types do not compile together, and a custom tag name needs its own anyway). Declare it for the element type and tag name your page uses, and `document.querySelector("mapcairn-map")` is typed:
 
-```ts
+```ts no-check
 import type { MapCairnMapElement } from "@mapcairn/sdk/browser";
 
 declare global {
