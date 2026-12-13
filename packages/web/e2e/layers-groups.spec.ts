@@ -73,7 +73,7 @@ function headingSpaces(page: Page): Promise<HeadingSpace[]> {
 
 for (const viewport of VIEWPORTS) {
   for (const colorScheme of ["light", "dark"] as const) {
-    test.describe(`the Layers groups in ${colorScheme} at ${viewport.width}px @a11y`, () => {
+    test.describe(`the Layers groups in ${colorScheme} at ${viewport.width}px`, () => {
       test.use({ reducedMotion: "reduce" });
 
       test.beforeEach(async ({ page, mapPage }) => {
@@ -119,7 +119,25 @@ for (const viewport of VIEWPORTS) {
         ).toHaveCount(1);
       });
 
-      test("passes axe", async ({ page }) => {
+      test("fades the content under the title once it has scrolled", async ({
+        page,
+      }) => {
+        const scroller = page.getByTestId("sheet-scroll");
+        await scroller.evaluate((element) => {
+          element.scrollTop = 200;
+        });
+        await expect(scroller).toHaveAttribute(
+          "data-scroll-more",
+          /above|both/,
+        );
+        const mask = await scroller.evaluate((element) => {
+          const style = getComputedStyle(element);
+          return style.maskImage || style.webkitMaskImage;
+        });
+        expect(mask).not.toBe("none");
+      });
+
+      test("passes axe @a11y", async ({ page }) => {
         expect(await axeViolations(page)).toEqual([]);
       });
     });
