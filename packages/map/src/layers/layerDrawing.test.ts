@@ -66,6 +66,7 @@ function adapterWithSpies() {
     tile: vi.spyOn(adapter, "setTileLayer"),
     shape: vi.spyOn(adapter, "setShapeLayer"),
     remove: vi.spyOn(adapter, "removeLayer"),
+    order: vi.spyOn(adapter, "setLayerOrder"),
   };
 }
 
@@ -577,6 +578,154 @@ describe("drawLayers: the affected area", () => {
       context(),
     );
     expect(spies.shape).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("drawLayers: the order of the layers", () => {
+  const tiles = layer(SAMPLE_TILE_LAYER);
+  const points = layer(SAMPLE_FEED_LAYER, { features: POINTS });
+  const areas = layer(SAMPLE_AREA_LAYER, { features: AREAS });
+  const alerts = layer(SAMPLE_ALERT_LAYER, { features: POINTS });
+
+  it("hands the adapter the stack, bottom first, as the layers are given", () => {
+    const spies = adapterWithSpies();
+    const drawn = drawLayers(
+      spies.adapter,
+      [points, tiles, areas],
+      null,
+      NOTHING,
+      context(),
+    );
+    const expected = [
+      SAMPLE_FEED_LAYER.id,
+      SAMPLE_TILE_LAYER.id,
+      SAMPLE_AREA_LAYER.id,
+    ];
+    expect(spies.order).toHaveBeenCalledExactlyOnceWith(expected);
+    expect([...drawn.keys()]).toEqual(expected);
+    expect(spies.adapter.drawnLayers().map(({ id }) => id)).toEqual(expected);
+  });
+
+  it("sets the order again only when it changed, so a redraw with nothing new asks nothing", () => {
+    const spies = adapterWithSpies();
+    const first = drawLayers(
+      spies.adapter,
+      [points, tiles],
+      null,
+      NOTHING,
+      context(),
+    );
+    const again = drawLayers(
+      spies.adapter,
+      [points, tiles],
+      null,
+      first,
+      context(),
+    );
+    expect(spies.order).toHaveBeenCalledTimes(1);
+    drawLayers(spies.adapter, [tiles, points], null, again, context());
+    expect(spies.order).toHaveBeenCalledTimes(2);
+    expect(spies.order).toHaveBeenLastCalledWith([
+      SAMPLE_TILE_LAYER.id,
+      SAMPLE_FEED_LAYER.id,
+    ]);
+  });
+
+  it("keeps the order when a layer is drawn again from another definition", () => {
+    const spies = adapterWithSpies();
+    const first = drawLayers(
+      spies.adapter,
+      [points, tiles],
+      null,
+      NOTHING,
+      context(),
+    );
+    drawLayers(
+      spies.adapter,
+      [points, layer({ ...SAMPLE_TILE_LAYER })],
+      null,
+      first,
+      context(),
+    );
+    expect(spies.order).toHaveBeenCalledTimes(1);
+    expect(spies.adapter.drawnLayers().map(({ id }) => id)).toEqual([
+      SAMPLE_FEED_LAYER.id,
+      SAMPLE_TILE_LAYER.id,
+    ]);
+  });
+
+  it("names a layer's own map id and the ids of its heatmaps together, and no layer that draws nothing", () => {
+    const spies = adapterWithSpies();
+    const empty = layer(SAMPLE_ALERT_LAYER);
+    drawLayers(
+      spies.adapter,
+      [layer(SAMPLE_VECTOR_LAYER), empty, points],
+      null,
+      NOTHING,
+      context(),
+    );
+    expect(spies.order).toHaveBeenCalledExactlyOnceWith([
+      SAMPLE_VECTOR_LAYER.id,
+      `${SAMPLE_VECTOR_LAYER.id}:heatmap:2`,
+      SAMPLE_FEED_LAYER.id,
+    ]);
+  });
+
+  it("puts the affected area at the top of its band: above polygons and lines, below heatmaps and points", () => {
+    const spies = adapterWithSpies();
+    const heat = layer(SAMPLE_HEATMAP_LAYER, { features: POINTS });
+    drawLayers(
+      spies.adapter,
+      [tiles, areas, heat, alerts],
+      shown(SAMPLE_ALERT_LAYER.id, [sampleArea("zone")]),
+      NOTHING,
+      context(),
+    );
+    expect(spies.order).toHaveBeenCalledExactlyOnceWith([
+      SAMPLE_TILE_LAYER.id,
+      SAMPLE_AREA_LAYER.id,
+      DETAIL_LAYER_ID,
+      SAMPLE_HEATMAP_LAYER.id,
+      SAMPLE_ALERT_LAYER.id,
+    ]);
+  });
+
+  it("puts the affected area at the bottom when only layers of a higher band are on", () => {
+    const spies = adapterWithSpies();
+    drawLayers(
+      spies.adapter,
+      [alerts],
+      shown(SAMPLE_ALERT_LAYER.id, [sampleArea("zone")]),
+      NOTHING,
+      context(),
+    );
+    expect(spies.order).toHaveBeenCalledExactlyOnceWith([
+      DETAIL_LAYER_ID,
+      SAMPLE_ALERT_LAYER.id,
+    ]);
+  });
+
+  it("calls the adapter for the order again when a layer leaves, and with an empty list when none is left", () => {
+    const spies = adapterWithSpies();
+    const first = drawLayers(
+      spies.adapter,
+      [points, tiles],
+      null,
+      NOTHING,
+      context(),
+    );
+    const one = drawLayers(spies.adapter, [points], null, first, context());
+    expect(spies.order).toHaveBeenLastCalledWith([SAMPLE_FEED_LAYER.id]);
+    drawLayers(spies.adapter, [], null, one, context());
+    expect(spies.order).toHaveBeenLastCalledWith([]);
+  });
+
+  it("asks nothing of an adapter that has no setLayerOrder", () => {
+    const spies = adapterWithSpies();
+    const bare = Object.assign(spies.adapter, { setLayerOrder: undefined });
+    expect(() =>
+      drawLayers(bare, [points, tiles], null, NOTHING, context()),
+    ).not.toThrow();
   });
 });
 

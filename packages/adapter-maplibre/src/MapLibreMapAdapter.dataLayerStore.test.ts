@@ -4,6 +4,7 @@ import type { BasemapDefinition, MapFeature, MapHeatmap } from "@mapcairn/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   canvasStub,
+  describeDataLayers,
   FakeMapLibreMap,
   simulateFeatureHits,
   TEST_ADAPTER_OPTIONS,
@@ -91,6 +92,11 @@ const ENGINE_METHODS = [
   "removeSource",
   "setPaintProperty",
 ] as const;
+
+/** The ids of the data layers the engine holds, lowest first. */
+function dataLayerIds(map: FakeMapLibreMap): string[] {
+  return describeDataLayers(map).map(({ id }) => id);
+}
 
 let restoreCanvas = () => {};
 
@@ -397,21 +403,73 @@ describe("MapLibreMapAdapter data layer store", () => {
       );
     });
 
-    it("moves the layers of lower kinds first, whatever order they were set in", async () => {
-      const { adapter, map, log } = await mountedWithLog();
+    it("stacks layers in the order they were first set, whatever their kind, until an order is set", async () => {
+      const { adapter, map } = await mountedWithLog();
       map.fire("style.load");
       adapter.setFeatureLayer("pts", [POINT]);
       adapter.setShapeLayer("area", SHAPES);
       adapter.setTileLayer("imagery", OVERLAY);
-      log.length = 0;
       adapter.setShapeLayer("area", SHAPES);
-      const moved = log
-        .filter((entry) => entry.startsWith("moveLayer"))
-        .map((entry) => entry.split(":")[1]);
-      expect(moved[0]).toBe("imagery");
-      expect(moved.at(-1)).toBe("pts");
-      expect(moved.indexOf("area")).toBeGreaterThan(moved.indexOf("imagery"));
-      expect(moved.indexOf("area")).toBeLessThan(moved.indexOf("pts"));
+      expect(dataLayerIds(map)).toEqual(["pts", "area", "imagery"]);
+    });
+
+    describe("setLayerOrder", () => {
+      it("stacks the named layers bottom first, each one's engine layers together, over the basemap", async () => {
+        const { adapter, map } = await mountedWithLog();
+        map.fire("style.load");
+        const basemap = map.styleLayers.map((layer) => String(layer.id));
+        adapter.setFeatureLayer("pts", [POINT]);
+        adapter.setShapeLayer("area", SHAPES);
+        adapter.setTileLayer("imagery", OVERLAY);
+        adapter.setLayerOrder(["pts", "imagery", "area"]);
+        const ids = map.styleLayers.map((layer) => String(layer.id));
+        expect(ids.slice(0, basemap.length)).toEqual(basemap);
+        const sources = ids
+          .slice(basemap.length)
+          .map((id) => id.split(":")[1] as string);
+        expect(sources.filter((id, at) => id !== sources[at - 1])).toEqual([
+          "pts",
+          "imagery",
+          "area",
+        ]);
+        expect(sources.length).toBeGreaterThan(3);
+      });
+
+      it("makes no engine call for the same list again", async () => {
+        const { adapter, map, log } = await mountedWithLog();
+        map.fire("style.load");
+        adapter.setFeatureLayer("pts", [POINT]);
+        adapter.setTileLayer("imagery", OVERLAY);
+        adapter.setLayerOrder(["pts", "imagery"]);
+        log.length = 0;
+        adapter.setLayerOrder(["pts", "imagery"]);
+        expect(log).toEqual([]);
+      });
+
+      it("keeps a layer's place when it is drawn again, and through a new style", async () => {
+        const { adapter, map } = await mountedWithLog();
+        map.fire("style.load");
+        adapter.setFeatureLayer("pts", [POINT]);
+        adapter.setTileLayer("imagery", OVERLAY);
+        adapter.setLayerOrder(["pts", "imagery"]);
+        adapter.setFeatureLayer("pts", [POINT, { ...POINT, id: "b" }]);
+        adapter.setTileLayer("imagery", { ...OVERLAY, maxzoom: 10 });
+        expect(dataLayerIds(map)).toEqual(["pts", "imagery"]);
+        void adapter.setBasemap(OTHER).catch(() => undefined);
+        map.styleLayers = [];
+        map.sources.clear();
+        map.fire("style.load");
+        expect(dataLayerIds(map)).toEqual(["pts", "imagery"]);
+      });
+
+      it("keeps a list given before the style loads, and applies it once it has", async () => {
+        const { adapter, map } = await mountedWithLog();
+        adapter.setFeatureLayer("pts", [POINT]);
+        adapter.setTileLayer("imagery", OVERLAY);
+        adapter.setLayerOrder(["pts", "imagery"]);
+        map.fire("style.load");
+        expect(dataLayerIds(map)).toEqual(["pts", "imagery"]);
+      });
     });
 
     it("keeps the order layers were set in within one kind", async () => {

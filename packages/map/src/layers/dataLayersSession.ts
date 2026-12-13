@@ -453,7 +453,7 @@ export function createDataLayersSession(
       return;
     }
     forget(new Set([id]));
-    update((previous) => withEnabled(previous, id, enabled));
+    update((previous) => withEnabled(previous, definition, enabled, byId));
     if (enabled && !loadsFeatures(definition)) {
       say(announceLayerOn(textOrMessage(definition.name)), {
         priority: "polite",

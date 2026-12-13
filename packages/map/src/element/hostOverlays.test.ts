@@ -68,14 +68,14 @@ describe("the page's overlays", () => {
     overlays.set("b", [LINE, LINE]);
     overlays.set("a", [LINE, LINE, LINE]);
     expect(adapter.drawnLayers()).toEqual([
-      { id: `${OVERLAY_ID_PREFIX}b`, kind: "shapes", count: 2 },
-      { id: `${OVERLAY_ID_PREFIX}a`, kind: "shapes", count: 3 },
       { id: "quakes", kind: "features", count: 0 },
+      { id: `${OVERLAY_ID_PREFIX}a`, kind: "shapes", count: 3 },
+      { id: `${OVERLAY_ID_PREFIX}b`, kind: "shapes", count: 2 },
     ]);
     overlays.clear("a");
     expect(adapter.drawnLayers().map((layer) => layer.id)).toEqual([
-      `${OVERLAY_ID_PREFIX}b`,
       "quakes",
+      `${OVERLAY_ID_PREFIX}b`,
     ]);
   });
 

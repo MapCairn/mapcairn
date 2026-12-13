@@ -69,17 +69,47 @@ function withFeedOpen(state: SessionState): SessionState {
 
 describe("withEnabled", () => {
   it("turns a layer on without touching the others", () => {
-    const next = withEnabled({ ...started(), enabled: [TILES] }, FEED, true);
+    const next = withEnabled(
+      { ...started(), enabled: [TILES] },
+      SAMPLE_FEED_LAYER,
+      true,
+      BY_ID,
+    );
     expect(next.enabled).toEqual([TILES, FEED]);
+  });
+
+  it("puts a layer at the top of its kind, below the kinds above it", () => {
+    const next = withEnabled(
+      { ...started(), enabled: [FEED] },
+      SAMPLE_TILE_LAYER,
+      true,
+      BY_ID,
+    );
+    expect(next.enabled).toEqual([TILES, FEED]);
+  });
+
+  it("leaves a stack a link wrote out of order as it is", () => {
+    const next = withEnabled(
+      { ...started(), enabled: [FEED, TILES] },
+      SAMPLE_QUERY_LAYER,
+      true,
+      new Map([...BY_ID, [SAMPLE_QUERY_LAYER.id, SAMPLE_QUERY_LAYER]]),
+    );
+    expect(next.enabled).toEqual([FEED, TILES, SAMPLE_QUERY_LAYER.id]);
   });
 
   it("lets go of the Undo offer, as a switch by hand is the next action", () => {
     const off = withLayersOff(started(), new Set([FEED]), null);
-    expect(withEnabled(off, FEED, true).undo).toBeNull();
+    expect(withEnabled(off, SAMPLE_FEED_LAYER, true, BY_ID).undo).toBeNull();
   });
 
   it("turns it off and clears its result, open card, choices and affected area", () => {
-    const next = withEnabled(withFeedOpen(started()), FEED, false);
+    const next = withEnabled(
+      withFeedOpen(started()),
+      SAMPLE_FEED_LAYER,
+      false,
+      BY_ID,
+    );
     expect(next.enabled).toEqual([TILES]);
     expect(next.results[FEED]).toBeUndefined();
     expect(next.selection).toBeNull();
@@ -89,7 +119,12 @@ describe("withEnabled", () => {
   });
 
   it("clears the tile reports of the layer it turns on", () => {
-    const next = withEnabled(withFeedOpen(started()), TILES, false);
+    const next = withEnabled(
+      withFeedOpen(started()),
+      SAMPLE_TILE_LAYER,
+      false,
+      BY_ID,
+    );
     expect(next.tilesSlow).toEqual({});
     expect(next.selection).toEqual({ layerId: FEED, featureId: "one" });
   });
@@ -103,7 +138,11 @@ describe("withLayersOff", () => {
       "Imagery",
     );
     expect(next.enabled).toEqual([]);
-    expect(next.undo).toEqual({ ids: [FEED, TILES], group: "Imagery" });
+    expect(next.undo).toEqual({
+      ids: [FEED, TILES],
+      before: [FEED, TILES],
+      group: "Imagery",
+    });
     expect(next.results).toEqual({});
     expect(next.selection).toBeNull();
   });
@@ -111,30 +150,52 @@ describe("withLayersOff", () => {
   it("keeps the layers it was not asked to turn off", () => {
     const next = withLayersOff(withFeedOpen(started()), new Set([TILES]), null);
     expect(next.enabled).toEqual([FEED]);
-    expect(next.undo).toEqual({ ids: [TILES], group: null });
+    expect(next.undo).toEqual({
+      ids: [TILES],
+      before: [FEED, TILES],
+      group: null,
+    });
     expect(next.results[FEED]?.features).toHaveLength(1);
   });
 });
 
 describe("withUndone", () => {
-  it("turns the offered layers back on and lets the offer go", () => {
+  const NONE = { ids: [], before: [], group: null };
+
+  it("turns the offered layers back on, in the places they had, and lets the offer go", () => {
     const off = withLayersOff(withFeedOpen(started()), new Set([FEED]), null);
-    const next = withUndone(off, off.undo ?? { ids: [], group: null }, BY_ID);
-    expect(next.enabled).toEqual([TILES, FEED]);
+    const next = withUndone(off, off.undo ?? NONE, BY_ID);
+    expect(next.enabled).toEqual([FEED, TILES]);
     expect(next.undo).toBeNull();
+  });
+
+  it("restores a stack that a link wrote out of band order", () => {
+    const stacked = { ...started(), enabled: [FEED, TILES] };
+    const off = withLayersOff(stacked, new Set([FEED, TILES]), null);
+    expect(withUndone(off, off.undo ?? NONE, BY_ID).enabled).toEqual([
+      FEED,
+      TILES,
+    ]);
+  });
+
+  it("puts a layer that came since above the restored ones", () => {
+    const off = withLayersOff(withFeedOpen(started()), new Set([FEED]), null);
+    const since = { ...off, enabled: [TILES, SAMPLE_QUERY_LAYER.id] };
+    const next = withUndone(since, off.undo ?? NONE, BY_ID);
+    expect(next.enabled).toEqual([FEED, TILES, SAMPLE_QUERY_LAYER.id]);
   });
 
   it("adds nothing twice when asked again before a render", () => {
     const off = withLayersOff(withFeedOpen(started()), new Set([FEED]), null);
-    const offer = off.undo ?? { ids: [], group: null };
+    const offer = off.undo ?? NONE;
     const once = withUndone(off, offer, BY_ID);
-    expect(withUndone(once, offer, BY_ID).enabled).toEqual([TILES, FEED]);
+    expect(withUndone(once, offer, BY_ID).enabled).toEqual([FEED, TILES]);
   });
 
   it("leaves out a layer the catalogue no longer has", () => {
     const next = withUndone(
       started(),
-      { ids: [FEED, "gone"], group: null },
+      { ids: [FEED, "gone"], before: [FEED, "gone"], group: null },
       BY_ID,
     );
     expect(next.enabled).toEqual([FEED]);
@@ -334,19 +395,27 @@ describe("applyCatalogue", () => {
   });
 
   it("trims an Undo offer to the layers a refresh keeps, so a removed one is not turned on", () => {
-    const offer = { ids: [FEED, TILES], group: "Imagery" };
+    const offer = {
+      ids: [FEED, TILES],
+      before: [FEED, TILES],
+      group: "Imagery",
+    };
     const next = applyCatalogue(
       { ...started(), undo: offer },
       ready([SAMPLE_TILE_LAYER]),
       true,
       NOW,
     );
-    expect(next.undo).toEqual({ ids: [TILES], group: "Imagery" });
+    expect(next.undo).toEqual({
+      ids: [TILES],
+      before: [FEED, TILES],
+      group: "Imagery",
+    });
   });
 
   it("lets an Undo offer go when a refresh removes every layer in it", () => {
     const next = applyCatalogue(
-      { ...started(), undo: { ids: [FEED], group: null } },
+      { ...started(), undo: { ids: [FEED], before: [FEED], group: null } },
       ready([SAMPLE_TILE_LAYER]),
       true,
       NOW,
@@ -355,7 +424,7 @@ describe("applyCatalogue", () => {
   });
 
   it("keeps an Undo offer when a refresh removes none of its layers", () => {
-    const offer = { ids: [TILES], group: null };
+    const offer = { ids: [TILES], before: [TILES], group: null };
     const next = applyCatalogue(
       { ...started(), undo: offer },
       ready([SAMPLE_TILE_LAYER, SAMPLE_FEED_LAYER]),

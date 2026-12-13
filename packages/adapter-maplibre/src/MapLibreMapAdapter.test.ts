@@ -3156,7 +3156,7 @@ describe("MapLibreMapAdapter data layers", () => {
       shape: "circle" as const,
     };
 
-    it("stacks tiles, vector, styled, shapes, heatmaps and points bottom to top", async () => {
+    it("stacks every kind of layer in the order it is given, with a layer's engine layers together", async () => {
       const { adapter, map } = await ready(STREETS);
       adapter.setFeatureLayer("pts", [point]);
       adapter.setHeatmapLayer("heat", HEAT_POINTS);
@@ -3172,14 +3172,11 @@ describe("MapLibreMapAdapter data layers", () => {
         maxzoom: 9,
         opacity: 1,
       });
+      const stack = ["pts", "heat", "area", "regions", "districts", "imagery"];
+      adapter.setLayerOrder(stack);
       const order = layerIds(map).map((id) => String(id).split(":")[1]);
-      const firstOf = (name: string) => order.indexOf(name);
-      const lastOf = (name: string) => order.lastIndexOf(name);
-      expect(lastOf("imagery")).toBeLessThan(firstOf("districts"));
-      expect(lastOf("districts")).toBeLessThan(firstOf("regions"));
-      expect(lastOf("regions")).toBeLessThan(firstOf("area"));
-      expect(lastOf("area")).toBeLessThan(firstOf("heat"));
-      expect(lastOf("heat")).toBeLessThan(firstOf("pts"));
+      // Each layer's engine layers form one run, and the runs follow the stack.
+      expect(order.filter((name, at) => name !== order[at - 1])).toEqual(stack);
     });
 
     it("removes every engine layer and the source of a layer that owns many", async () => {
@@ -3255,6 +3252,7 @@ describe("MapLibreMapAdapter data layers", () => {
       subject.adapter.setStyledShapes("regions", STYLED_AREAS);
       subject.adapter.setStyledShapes("routes", STYLED_LINES);
       subject.adapter.setVectorLayer("districts", VECTOR);
+      subject.adapter.setLayerOrder(["districts", "regions", "routes", "pts"]);
       return subject;
     }
 
@@ -3301,6 +3299,23 @@ describe("MapLibreMapAdapter data layers", () => {
       ]);
     });
 
+    it("orders hits by the stack of the layers, whatever kind they are, and takes the engine's order only within one layer", async () => {
+      const { adapter, map } = await withAll();
+      adapter.setLayerOrder(["pts", "routes", "regions"]);
+      simulateFeatureHits(map, [
+        { layerId: "pts", featureId: "a" },
+        { layerId: "routes", featureId: "main" },
+        { layerId: "regions", featureId: "north" },
+        { layerId: "regions", featureId: "south" },
+      ]);
+      expect(adapter.featuresAt({ x: 1, y: 1 })).toEqual([
+        { layerId: "regions", featureId: "north" },
+        { layerId: "regions", featureId: "south" },
+        { layerId: "routes", featureId: "main" },
+        { layerId: "pts", featureId: "a" },
+      ]);
+    });
+
     it("tells the same feature id on two layers apart", async () => {
       const { adapter, map } = await withAll();
       adapter.setStyledShapes("others", STYLED_AREAS);
@@ -3309,8 +3324,8 @@ describe("MapLibreMapAdapter data layers", () => {
         { layerId: "others", featureId: "north" },
       ]);
       expect(adapter.featuresAt({ x: 1, y: 1 })).toEqual([
-        { layerId: "regions", featureId: "north" },
         { layerId: "others", featureId: "north" },
+        { layerId: "regions", featureId: "north" },
       ]);
     });
 

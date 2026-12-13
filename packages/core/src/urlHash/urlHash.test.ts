@@ -236,6 +236,19 @@ describe("layers in the hash", () => {
     );
   });
 
+  it("reads and writes the layers in drawing order, bottom first, whichever order they are in", () => {
+    for (const enabled of [
+      ["imagery", "earthquakes"],
+      ["earthquakes", "imagery"],
+    ]) {
+      const hash = `#layers=${enabled.join(",")}`;
+      expect(parseUrlHash(hash).layers?.enabled).toEqual(enabled);
+      expect(serialiseUrlHash({ layers: { enabled, controls: {} } })).toBe(
+        hash,
+      );
+    }
+  });
+
   it("writes nothing for no layers, and no values for layers that are off", () => {
     expect(serialiseUrlHash({ layers: { enabled: [], controls: {} } })).toBe(
       "",
