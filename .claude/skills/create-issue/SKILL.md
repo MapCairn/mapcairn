@@ -40,7 +40,7 @@ Apply the area labels that fit from: `map`, `search`, `layers`, `design-system`,
 
 ## File it
 
-Write the body to a temporary file so formatting survives, then:
+Write the body to a file in your own new folder (`node scripts/agents/scratchDir.mjs new-issue-<topic>` prints it; never a shared name such as `issue.md`) so formatting survives, then:
 
 ```bash
 gh issue create --repo MapCairn/mapcairn --title "<title>" --body-file <path> --label "enhancement,map" [--milestone "<title>"]
