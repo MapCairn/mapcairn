@@ -150,6 +150,50 @@ test.describe("the order on the map list", () => {
     ]);
   });
 
+  test("opens a link with a moved order fresh, listing it and the key in that order", async ({
+    page,
+    mapPage,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await mapPage.goto("#layers=world-countries,imagery,earthquakes");
+    await collapseCredits(mapPage);
+    await expect(mapPage.mapKey).toBeVisible();
+    await expect
+      .poll(() =>
+        mapPage.mapKey.getByRole("heading", { level: 3 }).allTextContents(),
+      )
+      .toEqual([MIDDLE, TOP]);
+
+    await mapPage.openLayers();
+
+    await expect(mapPage.layerOrder.getByRole("listitem")).toHaveText([
+      MIDDLE,
+      BOTTOM,
+      TOP,
+    ]);
+  });
+
+  test("puts a layer back at the top of its kind when it is turned off and on, whatever place it had", async ({
+    page,
+    mapPage,
+  }) => {
+    await mapPage.goto(THREE);
+    await mapPage.openLayers();
+    const order = mapPage.layerOrder.getByRole("listitem");
+    await expect(order).toHaveText([TOP, MIDDLE, BOTTOM]);
+
+    const countries = page
+      .getByTestId("layer-world-countries")
+      .getByRole("switch")
+      .first();
+    await countries.click();
+    await expect(order).toHaveText([MIDDLE, BOTTOM]);
+    await countries.click();
+
+    // Polygons go above tiles and below points, not back to the top.
+    await expect(order).toHaveText([MIDDLE, TOP, BOTTOM]);
+  });
+
   test("follows the order in the map key, top layer first", async ({
     page,
     mapPage,

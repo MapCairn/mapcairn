@@ -80,8 +80,8 @@ interface Drawing {
  *
  * It composes the catalogue status, the turn-off rows, one layer item in
  * each `li` and, once two layers are on, the Order on the map list after the
- * groups (`LayerOrderElement`), each made once and kept while it is drawn, so each keeps its focus
- * and its state. It looks nothing up on the page: its
+ * groups (`LayerOrderElement`), each made once and kept while it is drawn, so
+ * each keeps its focus and its state. It looks nothing up on the page: its
  * parent hands it the layers state, the words, the map to move, where the
  * chrome is and how to announce. It keeps, for each item, whether its list
  * shows every row and what its last save said (`LayerRow`).
