@@ -46,7 +46,7 @@ Every kind of layer has these keys:
 | `group`       | The heading the layer is listed under, such as `Hazards`.                                                                      |
 | `attribution` | The credits shown while the layer is on: a list of `{ text, href }`.                                                           |
 | `controls`    | What a person can adjust. The list may be empty. A control is `segmented`, `switch`, `date`, `datetime`, `opacity` or `range`. |
-| `disclaimer`  | Optional. Shown on every card.                                                                                                 |
+| `disclaimer`  | Optional. Shown on every card, and in the Layers list, where layers of one group that share it say it once.                    |
 | `variables`   | Optional. URL variables computed from control values with a lookup table.                                                      |
 
 The kind comes from the shape of the data you have:

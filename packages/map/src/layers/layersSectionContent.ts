@@ -96,7 +96,7 @@ function repeatedDisclaimers(
   const seen = new Set<string>();
   const repeated: string[] = [];
   for (const { definition, enabled } of items) {
-    if (!enabled || definition.disclaimer === undefined) {
+    if (!enabled || !definition.disclaimer) {
       continue;
     }
     const note = resolve(definition.disclaimer);
