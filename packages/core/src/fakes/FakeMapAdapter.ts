@@ -554,8 +554,9 @@ export class FakeMapAdapter implements MapAdapter {
   /**
    * The features most recently scripted under the pointer with
    * `simulateFeatureHits` or `simulateFeatureTap`, still drawn, in the order
-   * scripted. A real engine finds them by position; the fake cannot, so a
-   * test says what is there.
+   * scripted, whatever the stack: a real adapter lists them topmost first, but
+   * the fake cannot find them by position, so a test says what is there and in
+   * which order.
    */
   featuresAt(_point: PixelPoint): readonly MapFeatureHit[] {
     return this.#hitsAtPointer.filter((hit) => this.#hasFeature(hit));

@@ -12,7 +12,7 @@ import {
   type MessageCatalogue,
   tileUrl,
 } from "@mapcairn/core";
-import { bandRank, DETAIL_BAND_RANK, topOfBand } from "./layerStack";
+import { BAND_RANKS, bandRank, topOfBand } from "./layerStack";
 import type { DataLayerState, DetailState } from "./layerTypes";
 import {
   paletteColour,
@@ -261,7 +261,7 @@ export function drawLayers(
   }
   const area = drawDetail(adapter, states, detail, previous);
   if (area) {
-    entries.splice(topOfBand(ranks, DETAIL_BAND_RANK), 0, area);
+    entries.splice(topOfBand(ranks, BAND_RANKS.detail), 0, area);
   }
   const stacked = new Map(entries);
   if (!sameOrder([...previous.keys()], [...stacked.keys()])) {

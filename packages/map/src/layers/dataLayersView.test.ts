@@ -517,7 +517,7 @@ describe("creditsOf", () => {
     ["c", { ...credit("Other"), id: "c" }],
   ]);
 
-  it("lists a shared credit once, with the year written in, in the order the layers came on", () => {
+  it("lists a shared credit once, with the year written in, in the order of the stack", () => {
     expect(creditsOf(["c", "a", "b"], byId, "2026").map((c) => c.text)).toEqual(
       ["Other", "Provider © 2026"],
     );

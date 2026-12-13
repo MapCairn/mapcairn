@@ -13,8 +13,8 @@ import {
 } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
 import {
+  BAND_RANKS,
   bandRank,
-  DETAIL_BAND_RANK,
   inStackOrder,
   insertAtTopOfBand,
   topOfBand,
@@ -60,8 +60,8 @@ describe("bandRank", () => {
   });
 
   it("puts the affected area between polygons and heatmaps", () => {
-    expect(DETAIL_BAND_RANK).toBeGreaterThan(bandRank(SAMPLE_AREA_LAYER));
-    expect(DETAIL_BAND_RANK).toBeLessThan(bandRank(SAMPLE_HEATMAP_LAYER));
+    expect(BAND_RANKS.detail).toBeGreaterThan(bandRank(SAMPLE_AREA_LAYER));
+    expect(BAND_RANKS.detail).toBeLessThan(bandRank(SAMPLE_HEATMAP_LAYER));
   });
 });
 

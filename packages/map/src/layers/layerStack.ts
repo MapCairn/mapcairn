@@ -15,7 +15,7 @@ import type { DataLayerState } from "./layerTypes";
  * points. It decides only where a new layer is put, never where an existing one
  * may be moved to, and a link may stack layers in any order.
  */
-const BAND_RANKS = {
+export const BAND_RANKS = {
   tiles: 0,
   vector: 1,
   shapes: 2,
@@ -23,9 +23,6 @@ const BAND_RANKS = {
   heatmap: 4,
   points: 5,
 } as const;
-
-/** The rank of the affected area's band: above polygons and lines, below heatmaps. */
-export const DETAIL_BAND_RANK = BAND_RANKS.detail;
 
 /** The rank of a layer's band, lowest first (see `BAND_RANKS`). */
 export function bandRank(definition: LayerDefinition): number {
@@ -50,13 +47,10 @@ export function bandRank(definition: LayerDefinition): number {
  * stack, bottom first.
  */
 export function topOfBand(ranks: readonly number[], rank: number): number {
-  let at = 0;
-  ranks.forEach((other, index) => {
-    if (other <= rank) {
-      at = index + 1;
-    }
-  });
-  return at;
+  return ranks.reduce(
+    (at, other, index) => (other <= rank ? index + 1 : at),
+    0,
+  );
 }
 
 /**
@@ -69,16 +63,11 @@ export function insertAtTopOfBand(
   definition: LayerDefinition,
   known: ReadonlyMap<string, LayerDefinition>,
 ): string[] {
-  const listed = stack.filter((id) => known.has(id));
-  const rank = bandRank(definition);
-  const above =
-    listed[
-      topOfBand(
-        listed.map((id) => bandRank(known.get(id) as LayerDefinition)),
-        rank,
-      ) - 1
-    ];
-  const at = above === undefined ? 0 : stack.indexOf(above) + 1;
+  const ranks = stack.map((id) => {
+    const other = known.get(id);
+    return other ? bandRank(other) : Number.POSITIVE_INFINITY;
+  });
+  const at = topOfBand(ranks, bandRank(definition));
   return [...stack.slice(0, at), definition.id, ...stack.slice(at)];
 }
 
