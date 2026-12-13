@@ -9,7 +9,7 @@ MapCairn is an open map front end for any GIS server, with a contract based on O
 ## Ground rules
 
 - The client SDK is the product. Server code is recipes and a reference sample, not a supported product.
-- Nothing in this plan gates 1.0.0. The SDK shapes it relies on (error kinds, the request hook, stable-id wording) are plan 0023's (#1601), and this plan lands after it.
+- Nothing in this plan gates 1.0.0. The SDK shapes it relies on (error kinds, the request hook, stable-id wording) are built (see `ARCHITECTURE.md` "Ports" and `sites/docs/docs/guides/public-api.md`).
 - npm only, with no NuGet packages. The reference site does not change, and the non-goal "Proxying layers" in `ROADMAP.md` stands.
 - Nothing is described as built until it is. Anything added later to the SDK is additive in 1.x (`sites/docs/docs/guides/public-api.md`, "How the API grows within 1.x").
 
@@ -38,7 +38,7 @@ MapCairn is an open map front end for any GIS server, with a contract based on O
 
 - A conformance check that takes a base URL, as a repository script or a tool a host builds itself, not a package.
 - An OpenAPI document and JSON Schemas for the extensions.
-- A fetching `LayerSource` outside `@mapcairn/core`, taking plan 0023's request options.
+- A fetching `LayerSource` outside `@mapcairn/core`, taking the `requestInit` options the adapters already accept.
 - Identify through items, and cards on vector tile layers.
 - An edits class (change records, per-layer edit permission, `ETag` concurrency, a server-side audit hook) for #1507.
 - Map images for reports through OGC API Maps, and the ready signal for headless capture (#48).
@@ -53,7 +53,7 @@ The contract page's definition examples use the `ts check` code blocks the guide
 
 ## Order of work
 
-1. The contract page, `sites/docs/docs/guides/server-contract.md`, with its entry in `sites/docs/sidebars.ts`: the base, the profile rules and the extension member. After 1.0.0, in the "Server contract" milestone, after plan 0023's steps. Its pull request deletes this plan and its entry in `docs/plans/README.md`.
+1. The contract page, `sites/docs/docs/guides/server-contract.md`, with its entry in `sites/docs/sidebars.ts`: the base, the profile rules and the extension member. After 1.0.0, in the "Server contract" milestone, Its pull request deletes this plan and its entry in `docs/plans/README.md`.
 
 ## Documents to update
 
@@ -62,7 +62,6 @@ The new page, linked from `serving-layers.md` ("Services that speak open standar
 ## Risks
 
 - An OGC part changes: the page names the edition of each part it relies on.
-- Plan 0023 changes: this plan follows it and is revised if needed.
 
 ## Decided and open
 
