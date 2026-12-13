@@ -117,6 +117,23 @@ afterEach(() => {
 
 describe("LayersSectionElement", () => {
   describe("what it draws", () => {
+    it("says a disclaimer once for the layers of a group that share it", async () => {
+      const second = {
+        ...SAMPLE_ALERT_LAYER,
+        id: "sample-alerts-two",
+      } as LayerDefinition;
+      await mount({
+        layers: layersState([layerOf(SAMPLE_ALERT_LAYER), layerOf(second)]),
+      });
+
+      expect(document.querySelectorAll(`.${styles.disclaimer}`)).toHaveLength(
+        1,
+      );
+      expect(
+        get("layer-sample-alerts").querySelector(`.${styles.disclaimer}`),
+      ).not.toBeNull();
+    });
+
     it("draws nothing until it has both the layers and the words", async () => {
       const element = await mount();
       expect(element.querySelector("*")).toBeNull();

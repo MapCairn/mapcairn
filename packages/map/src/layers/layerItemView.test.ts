@@ -406,6 +406,40 @@ describe("layerItemView", () => {
       );
       expect(details(layerOf(SAMPLE_FEED_LAYER)).disclaimer).toBeNull();
     });
+
+    it("leaves the disclaimer out when an earlier layer of the group shows the same one", () => {
+      expect(
+        details(layerOf(SAMPLE_ALERT_LAYER), { repeatsDisclaimer: true })
+          .disclaimer,
+      ).toBeNull();
+    });
+  });
+
+  describe("the disclosure", () => {
+    it("stays closed for a layer with a disclaimer: the note is drawn beside the status, not inside", () => {
+      const { disclosure } = details(layerOf(SAMPLE_ALERT_LAYER));
+
+      expect(disclosure?.locked).toBe(false);
+      expect(disclosure?.open).toBe(false);
+    });
+
+    it("is left out for a layer whose only extra is a disclaimer", () => {
+      const onlyNote = {
+        ...SAMPLE_TILE_LAYER,
+        controls: [],
+        disclaimer: "Not for warnings.",
+      } as LayerDefinition;
+
+      expect(details(layerOf(onlyNote)).disclosure).toBeNull();
+    });
+
+    it("stays open for a failed load", () => {
+      const failed = layerOf(SAMPLE_ALERT_LAYER, {
+        status: { kind: "error", error: "network" },
+      });
+
+      expect(details(failed).disclosure?.locked).toBe(true);
+    });
   });
 
   describe("the list", () => {

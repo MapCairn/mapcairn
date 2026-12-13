@@ -35,7 +35,8 @@ export class LayerRow {
    * list row's relative time is as of the last time the layer changed.
    */
   view(input: LayerRowInput): LayerItemView {
-    const { layer, messages, online, formatters, now } = input;
+    const { layer, messages, online, formatters, now, repeatsDisclaimer } =
+      input;
     if (!layer.enabled) {
       this.showAll = false;
       this.expanded = false;
@@ -50,6 +51,7 @@ export class LayerRow {
         clockKey(layer.definition, now),
         showAll,
         expanded,
+        repeatsDisclaimer,
       ],
       () => layerItemView({ ...input, showAll, expanded }),
     );

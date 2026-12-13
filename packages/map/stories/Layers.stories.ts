@@ -22,6 +22,7 @@ export const Refreshing = scenarioStory(scenarios.Refreshing);
 export const RefreshFailed = scenarioStory(scenarios.RefreshFailed);
 export const SomeSkipped = scenarioStory(scenarios.SomeSkipped);
 export const PointsOn = scenarioStory(scenarios.PointsOn);
+export const GroupsOn = scenarioStory(scenarios.GroupsOn);
 export const PointsLoading = scenarioStory(scenarios.PointsLoading);
 export const PointsFailed = scenarioStory(scenarios.PointsFailed);
 export const PointsInvalid = scenarioStory(scenarios.PointsInvalid);
