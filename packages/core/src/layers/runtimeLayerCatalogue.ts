@@ -14,7 +14,9 @@ import {
 } from "./partitionDefinitions";
 import type { ValidationOptions } from "./validate";
 
-/** What {@link createRuntimeLayerCatalogue} needs from the host. */
+/**
+ * What {@link createRuntimeLayerCatalogue} needs from the host.
+ */
 export interface RuntimeLayerCatalogueOptions {
   /**
    * Fetches the host's definitions, as the list its server returns. The

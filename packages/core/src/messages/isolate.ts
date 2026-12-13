@@ -18,6 +18,8 @@ const ISOLATE_CONTROLS = /[\u2066-\u2069]/g;
  * Any isolate control already in `text` is removed first, so a value that
  * holds a closing control cannot end its own isolation early, and a value
  * isolated before is not wrapped twice.
+ *
+ * @internal
  */
 export function isolate(text: string): string {
   const plain = text.replace(ISOLATE_CONTROLS, "");

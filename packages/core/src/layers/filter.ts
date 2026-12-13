@@ -6,6 +6,8 @@ import type { FeatureFilter } from "./definition";
 /**
  * Whether a decoded feature passes a definition's filter. Filters split one
  * feed into several layers, such as one per event type.
+ *
+ * @internal
  */
 export function matchesFilter(
   feature: LayerFeature,

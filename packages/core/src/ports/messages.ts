@@ -642,7 +642,7 @@ export type DefinitionText = MessageKey | string | HostText;
  * to an empty object, so it still takes a `params` argument (for a
  * consistent call shape), but an empty one.
  */
-interface MessageParamOverrides {
+export type MessageParamOverrides = Readonly<{
   // Common joins
   readonly "common.followedBy": {
     readonly first: string;
@@ -1059,7 +1059,7 @@ interface MessageParamOverrides {
     readonly description: string;
   };
   // The privacy page: a placeholder stands for an element the page supplies
-}
+}>;
 
 /**
  * The parameters every {@link MessageKey} takes, keyed by the key itself.
@@ -1070,14 +1070,6 @@ export type MessageParams = {
     ? MessageParamOverrides[K]
     : object) & { readonly count?: number };
 };
-
-/**
- * What a placeholder can be filled with. A number is formatted for
- * `formatLocale(catalogue)` (grouping, decimal separator and digits), a
- * `Date` as a UTC day in words for the same locale, and a list of strings
- * with `Intl.ListFormat` for the plain language.
- */
-export type MessageValue = string | number | Date | readonly string[];
 
 /**
  * The parameters a {@link Message} carries: those of the key, except that a
@@ -1116,6 +1108,13 @@ export type Message<K extends MessageKey = MessageKey> = K extends MessageKey
  * sentence translates. Use it for a definition's name in an announcement.
  */
 export type MessagePart = string | Message | HostText;
+
+/**
+ * How `MessageCatalogue.list` joins items: `conjunction` ("A, B and C") or
+ * `disjunction` ("A, B or C"). The two are the `Intl.ListFormat` types the
+ * interface offers, so the union is closed.
+ */
+export type MessageListType = "conjunction" | "disjunction";
 
 /**
  * Formats text for one language. The SDK's dependency-free default is
@@ -1161,5 +1160,5 @@ export interface MessageCatalogue {
    * Joins items with `Intl.ListFormat`, for example "Topographic, Satellite
    * and Dark". `type` defaults to "conjunction".
    */
-  list(items: readonly string[], type?: "conjunction" | "disjunction"): string;
+  list(items: readonly string[], type?: MessageListType): string;
 }

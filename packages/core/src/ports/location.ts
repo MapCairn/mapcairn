@@ -2,7 +2,9 @@
 // Copyright MapCairn contributors
 import type { LatLng } from "./geometry";
 
-/** A position fix. */
+/**
+ * A position fix.
+ */
 export interface LocationFix {
   /** Where the device is. */
   readonly position: LatLng;
@@ -12,7 +14,9 @@ export interface LocationFix {
   readonly timestamp: number;
 }
 
-/** Options for a single location request. */
+/**
+ * Options for a single location request.
+ */
 export interface LocateOptions {
   /** Cancels the request. It then rejects with a `PortAbortError`. */
   readonly signal?: AbortSignal;
@@ -20,7 +24,9 @@ export interface LocateOptions {
   readonly timeoutMs?: number;
 }
 
-/** Callbacks for a continuous watch. */
+/**
+ * Callbacks for a continuous watch.
+ */
 export interface LocationWatchHandlers {
   /** Called with each new fix. */
   onFix(fix: LocationFix): void;
