@@ -2,19 +2,20 @@
 
 title: Build a map without React
 sidebar_label: Without React
-description: Draw a map with only @mapcairn/core and @mapcairn/adapter-maplibre in plain TypeScript, and what an interface of your own has to do.
+description: Draw a map with only @mapcairn/core, @mapcairn/theme and @mapcairn/adapter-maplibre in plain TypeScript, and what an interface of your own has to do.
 ---
 
 # Build a map without React
 
-`@mapcairn/core` and `@mapcairn/adapter-maplibre` hold the map port, the logic around it and the MapLibre adapter that fills it, with no interface. An app that brings its own interface, on any framework or none, can use only those two. To have the SDK's interface, read [Embed a map](embed-a-map.md), which draws it with the `<mapcairn-map>` element, or [A map on a server-rendered page](browser-route.md) for a page with no build step. This page builds one in plain TypeScript with Vite, and lists what your own interface has to do, because the SDK's interface does none of it for you on this route.
+`@mapcairn/core` and `@mapcairn/adapter-maplibre` hold the map port, the logic around it and the MapLibre adapter that fills it, with no interface. The adapter takes `@mapcairn/theme` as a peer, so an app that brings its own interface, on any framework or none, installs those three and nothing else from this repository. To have the SDK's interface, read [Embed a map](embed-a-map.md), which draws it with the `<mapcairn-map>` element, or [A map on a server-rendered page](browser-route.md) for a page with no build step. This page builds one in plain TypeScript with Vite, and lists what your own interface has to do, because the SDK's interface does none of it for you on this route.
 
-The files are in [`examples/headless`](https://github.com/MapCairn/mapcairn/tree/main/examples/headless). The release's consumer check installs the two packages from the packed files into an empty app, builds that example, and fails if the install holds React, `@mapcairn/map` or `@mapcairn/sdk`. The code on this page is copied from the example, and a documentation test fails when a block stops matching its file.
+The files are in [`examples/headless`](https://github.com/MapCairn/mapcairn/tree/main/examples/headless). The release's consumer check installs `core`, `theme` and the adapter from the packed files into an empty app, builds that example, and fails if the install holds React, `@mapcairn/map` or `@mapcairn/sdk`. The code on this page is copied from the example, and a documentation test fails when a block stops matching its file.
 
-## What the two packages hold
+## What the packages hold
 
 - `@mapcairn/core` has the `MapAdapter` port (mount, view, basemap, data layers, events), the basemap definitions and their credits, `MapEngineError`, an in-memory fake of the port, and the rest of the ports and pure logic. It imports no React, no map engine and no browser global.
 - `@mapcairn/adapter-maplibre` has `createMapLibreMapAdapter`, which returns a `MapAdapter` that draws with MapLibre GL JS. It adds no controls, markers, popups or credits, and it leaves the engine's own keyboard handling off.
+- `@mapcairn/theme` is the adapter's peer, at its own version. It is installed with the others, and this page imports nothing from it.
 
 The `MapAdapter` port, the types it takes, its fake and `createMapLibreMapAdapter` are `@beta`: the port can still change in a `1.x` release, and the release notes name each change ([What `@beta` means](public-api.md#what-beta-means)). Pin the `@mapcairn` packages as far as the minor if you build on it. Only `mountMap` from `@mapcairn/sdk/browser` leaves the port out of your code: the element routes call `createMapLibreMapAdapter` and set `Services.createMapAdapter`, both `@beta`.
 
