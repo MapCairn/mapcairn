@@ -82,7 +82,13 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
         run: node scripts/qualityBarCheck.mjs
       - run: pnpm run typecheck
+      # The accessibility check of the Storybook (below) and its test drive
+      # Chromium. The variable makes the test fail, not skip, without it.
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
       - run: pnpm run test:coverage
+        env:
+          MAPCAIRN_REQUIRE_BROWSER: "1"
       - name: Upload coverage report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -104,6 +110,13 @@ jobs:
       # health file, headers and robots.txt (`scripts/storybookSite.mjs`).
       - name: Build the Storybook workbench
         run: pnpm run storybook:site
+      # Opens every story of that build in Chromium, in both themes and at 200
+      # percent text, and runs axe over it with the rules the panel runs. It
+      # fails on a violation, naming the story, the rule and the node; a story
+      # with a finding the workbench cannot decide says so itself
+      # (`knownA11yIssue`), so the exemption sits with its reason.
+      - name: Check the Storybook for accessibility violations
+        run: pnpm run storybook:a11y
       # The build is up to date here, so this only reads its declarations. It
       # fails when a package's public API changed and its report under
       # `packages/*/api` was not updated, and prints the TSDoc warnings

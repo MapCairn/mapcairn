@@ -59,8 +59,8 @@ const preview: Preview = {
       theme: docsThemeForScheme(systemPrefersDark()),
       story: { inline: false, iframeHeight: DOCS_STORY_HEIGHT },
     },
-    // A violation fails the story where a runner reads the panel's result;
-    // a story with a known finding says so with its own `test: "todo"`.
+    // A violation fails the story: `pnpm run storybook:a11y` reads this in CI.
+    // A story with a known finding says so with its own `test: "todo"`.
     a11y: { test: "error" },
   },
   initialGlobals: {
