@@ -532,6 +532,10 @@ export class MapLibreMapAdapter implements MapAdapter {
     this.dataLayers.setOrder(ids);
   }
 
+  setLayerOpacity(id: string, opacity: number): void {
+    this.dataLayers.setOpacity(id, opacity);
+  }
+
   setEditHandles(handles: readonly MapEditHandle[]): void {
     this.editHandles.setHandles(handles);
   }

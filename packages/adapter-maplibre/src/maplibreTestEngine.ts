@@ -760,6 +760,48 @@ function declaredEncoding(source: Record<string, unknown>): {
     : {};
 }
 
+/** The opacity an engine layer is drawn with: 1 where the adapter set none. */
+function engineLayerOpacities(layer: Record<string, unknown>): number[] {
+  const paint = layer.paint as Record<string, unknown>;
+  const number = (property: string) =>
+    typeof paint[property] === "number" ? (paint[property] as number) : 1;
+  switch (layer.type) {
+    case "raster":
+    case "line":
+    case "heatmap":
+      return [number(`${String(layer.type)}-opacity`)];
+    case "symbol":
+      return [number("icon-opacity"), number("text-opacity")];
+    case "fill": {
+      const value = paint["fill-opacity"];
+      // A hatch has no opacity of its own; a fill's own is multiplied by the adapter's.
+      if ("fill-pattern" in paint) {
+        return [number("fill-opacity")];
+      }
+      return [
+        Array.isArray(value) && value[0] === "*" ? (value[1] as number) : 1,
+      ];
+    }
+    default:
+      return [];
+  }
+}
+
+/**
+ * The opacity the engine draws the data layer `id` with, in the map adapter
+ * contract's terms: the one value every one of its engine layers carries (a
+ * fill's own opacity multiplied in, a symbol's icon and text both), 1 for a
+ * layer the adapter set nothing on, and NaN when the engine layers disagree,
+ * so an adapter that fades only some of them fails the contract.
+ */
+export function describeOpacity(map: FakeMapLibreMap, id: string): number {
+  const values = map.styleLayers
+    .filter((layer) => layer.source === `mapcairn:${id}`)
+    .flatMap(engineLayerOpacities);
+  const [first = 1] = values;
+  return values.every((value) => value === first) ? first : Number.NaN;
+}
+
 /**
  * Describes the data layers the adapter added to a test engine, lowest
  * first, in the map adapter contract's terms. A data layer owns several
@@ -789,9 +831,6 @@ export function describeDataLayers(map: FakeMapLibreMap): DrawnLayer[] {
         id,
         kind: "tiles",
         tiles: (source.tiles as string[])[0] as string,
-        opacity: (layer.paint as Record<string, number>)[
-          "raster-opacity"
-        ] as number,
       });
     } else if (part.startsWith("styled-")) {
       const isArea = ofSource.some(

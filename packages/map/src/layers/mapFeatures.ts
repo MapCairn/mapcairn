@@ -11,10 +11,8 @@ import {
   formatTemplate,
   type HeatmapLayerDefinition,
   type HeatmapSpec,
-  heatmapOpacity,
   heatmapSettings,
   type LatLng,
-  type LayerDefinition,
   type LayerFeature,
   type LayerGeometry,
   type MapFeature,
@@ -286,13 +284,11 @@ export function toMapVector(
 }
 
 function heatmapStyle(
-  definition: LayerDefinition,
   spec: HeatmapSpec,
   controls: ControlValues,
 ): MapHeatmapStyle {
   return {
     ...heatmapSettings(spec, controls),
-    opacity: heatmapOpacity(definition, controls),
     ramp: spec.ramp.map(paletteColour),
   };
 }
@@ -325,7 +321,7 @@ export function toMapHeatmap(
         ];
       }),
     },
-    style: heatmapStyle(definition, definition.heatmap, controls),
+    style: heatmapStyle(definition.heatmap, controls),
   };
 }
 
@@ -355,7 +351,7 @@ export function toVectorHeatmaps(
           ...(layer.minzoom !== undefined ? { minzoom: layer.minzoom } : {}),
           ...(layer.maxzoom !== undefined ? { maxzoom: layer.maxzoom } : {}),
         },
-        style: heatmapStyle(definition, layer.heatmap, controls),
+        style: heatmapStyle(layer.heatmap, controls),
       },
     ];
   });

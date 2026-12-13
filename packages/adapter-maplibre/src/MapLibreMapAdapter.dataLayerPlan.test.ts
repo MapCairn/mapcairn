@@ -142,7 +142,6 @@ const VECTOR: MapVectorTiles = {
 const HEAT_STYLE = {
   radius: 20,
   intensity: 1.5,
-  opacity: 0.8,
   ramp: ["#440154", "#21918c", "#fde725"],
 } as const;
 
@@ -357,13 +356,11 @@ describe("what each data layer kind asks the engine for", () => {
       tileSize: 512,
       maxzoom: 12,
       bounds: [-10, -20, 30, 40],
-      opacity: 0.6,
     });
     adapter.setTileLayer("plain", {
       tiles: "https://tiles.test/p/{z}/{x}/{y}.png",
       tileSize: 256,
       maxzoom: 9,
-      opacity: 1,
     });
     expect(drawn(map)).toMatchInlineSnapshot(`
       {
@@ -371,17 +368,13 @@ describe("what each data layer kind asks the engine for", () => {
         "layers": [
           {
             "id": "mapcairn:imagery:tiles",
-            "paint": {
-              "raster-opacity": 0.6,
-            },
+            "paint": {},
             "source": "mapcairn:imagery",
             "type": "raster",
           },
           {
             "id": "mapcairn:plain:tiles",
-            "paint": {
-              "raster-opacity": 1,
-            },
+            "paint": {},
             "source": "mapcairn:plain",
             "type": "raster",
           },
@@ -1921,7 +1914,6 @@ describe("what each data layer kind asks the engine for", () => {
                 "rgba(253, 231, 37, 1)",
               ],
               "heatmap-intensity": 1.5,
-              "heatmap-opacity": 0.8,
               "heatmap-radius": 20,
               "heatmap-weight": [
                 "get",
@@ -1954,7 +1946,6 @@ describe("what each data layer kind asks the engine for", () => {
                 "rgba(253, 231, 37, 1)",
               ],
               "heatmap-intensity": 1.5,
-              "heatmap-opacity": 0.8,
               "heatmap-radius": 20,
               "heatmap-weight": [
                 "to-number",

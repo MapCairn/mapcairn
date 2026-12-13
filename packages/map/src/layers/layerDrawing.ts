@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import {
   type FormatterRegistry,
+  heatmapOpacity,
   isFeedLayer,
   isHeatmapLayer,
   isShapeStyle,
@@ -42,6 +43,7 @@ export interface Drawn {
   readonly definition?: LayerDefinition;
   readonly features?: readonly LayerFeature[];
   readonly tiles?: string;
+  /** The opacity the adapter was last asked to draw the layer at, 1 when it was never asked. */
   readonly opacity?: number;
   /** The page's refresh count of a tile or vector tile layer when it was last handed over. */
   readonly refreshes?: number;
@@ -103,6 +105,25 @@ function opacityOf(layer: DataLayerState): number {
 }
 
 /**
+ * Asks the adapter to draw the layer under `id` at `opacity` when that is not
+ * what it was last given. The adapter draws a layer opaque until told, and
+ * forgets what it was told when the layer is removed, so a layer drawn for the
+ * first time needs asking only when it is not opaque. An adapter without
+ * `setLayerOpacity` draws every layer opaque.
+ */
+function fade(
+  adapter: MapAdapter,
+  id: string,
+  before: Drawn | undefined,
+  opacity: number,
+): number {
+  if ((before?.opacity ?? 1) !== opacity) {
+    adapter.setLayerOpacity?.(id, opacity);
+  }
+  return opacity;
+}
+
+/**
  * Hands one enabled layer to the adapter, unless it is unchanged. Returns
  * what is drawn, by map id: one id for most layers, and one more for each
  * heatmap source layer of a vector tile layer.
@@ -132,10 +153,21 @@ function draw(
         toMapHeatmap(definition, layer.features, layer.controls),
       );
     }
+    const opacity = fade(
+      adapter,
+      definition.id,
+      own,
+      heatmapOpacity(definition, layer.controls),
+    );
     return [
       [
         definition.id,
-        { definition, features: layer.features, controls: layer.controls },
+        {
+          definition,
+          features: layer.features,
+          controls: layer.controls,
+          opacity,
+        },
       ],
     ];
   }
@@ -147,6 +179,8 @@ function draw(
       );
     }
     refreshTiles(adapter, definition.id, own, refreshes);
+    const opacity = fade(adapter, definition.id, own, opacityOf(layer));
+    const heatmapAlpha = heatmapOpacity(definition, layer.controls);
     const heatmaps = toVectorHeatmaps(definition, layer.controls, now);
     let index = 0;
     const drawnHeatmaps = definition.sourceLayers.flatMap(
@@ -166,11 +200,24 @@ function draw(
           adapter.setHeatmapLayer(id, heatmap);
         }
         refreshTiles(adapter, id, before, refreshes);
-        return [[id, { definition, controls: layer.controls, refreshes }]];
+        return [
+          [
+            id,
+            {
+              definition,
+              controls: layer.controls,
+              refreshes,
+              opacity: fade(adapter, id, before, heatmapAlpha),
+            },
+          ],
+        ];
       },
     );
     return [
-      [definition.id, { definition, controls: layer.controls, refreshes }],
+      [
+        definition.id,
+        { definition, controls: layer.controls, refreshes, opacity },
+      ],
       ...drawnHeatmaps,
     ];
   }
@@ -200,29 +247,30 @@ function draw(
         );
       }
     }
+    const opacity = fade(adapter, definition.id, own, opacityOf(layer));
     return [
       [
         definition.id,
         {
           definition,
           features: layer.features,
+          opacity,
           ...(isShapeStyle(style) ? { catalogue } : {}),
         },
       ],
     ];
   }
   const tiles = tileUrl(definition, layer.controls, now);
-  const opacity = opacityOf(layer);
-  if (replaced || own.tiles !== tiles || own.opacity !== opacity) {
+  if (replaced || own.tiles !== tiles) {
     adapter.setTileLayer(definition.id, {
       tiles,
       tileSize: definition.source.tileSize,
       maxzoom: definition.source.maxzoom,
       bounds: definition.source.bounds,
-      opacity,
     });
   }
   refreshTiles(adapter, definition.id, own, refreshes);
+  const opacity = fade(adapter, definition.id, own, opacityOf(layer));
   return [[definition.id, { definition, tiles, opacity, refreshes }]];
 }
 

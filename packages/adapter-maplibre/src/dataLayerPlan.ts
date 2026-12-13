@@ -255,7 +255,7 @@ export function planDataLayer(
       };
     }
     case "tiles": {
-      const { tiles, tileSize, maxzoom, bounds, opacity } = layer.overlay;
+      const { tiles, tileSize, maxzoom, bounds } = layer.overlay;
       return {
         source: {
           type: "raster",
@@ -269,7 +269,6 @@ export function planDataLayer(
             id: ids.tiles,
             type: "raster",
             source: ids.source,
-            paint: { "raster-opacity": opacity },
           },
         ],
       };

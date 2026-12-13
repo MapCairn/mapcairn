@@ -2,7 +2,8 @@
 // Copyright MapCairn contributors
 import { crc32, deflateSync } from "node:zlib";
 import type { LayerDefinition } from "@mapcairn/core";
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import type { MapPage } from "../pages/MapPage";
 
 /*
  * Two opaque raster layers of one kind, each a different solid colour, so only
@@ -80,3 +81,35 @@ export async function mockOrderTiles(page: Page): Promise<void> {
     });
   });
 }
+
+/** The map at the centre of the sample data, which a link names. */
+const AT_CENTRE = "map=7.00/30.00000/31.00000";
+
+/** The side of the square of the map, in CSS pixels, that is compared. */
+const PROBE = 64;
+
+/**
+ * Draws the centre of the map with the layers (and their control values) of
+ * one link and returns a screenshot of a small square of it.
+ */
+export const centreShooter =
+  (page: Page, mapPage: MapPage) =>
+  async (layers: string): Promise<Buffer> => {
+    await mapPage.goto(`#layers=${layers}&${AT_CENTRE}`);
+    await expect
+      .poll(() => mapPage.host.getAttribute("aria-busy"))
+      .toBe("false");
+    const box = await mapPage.host.boundingBox();
+    if (!box) {
+      throw new Error("The map has no box.");
+    }
+    return page.screenshot({
+      animations: "disabled",
+      clip: {
+        x: box.x + box.width / 2 - PROBE / 2,
+        y: box.y + box.height / 2 - PROBE / 2,
+        width: PROBE,
+        height: PROBE,
+      },
+    });
+  };

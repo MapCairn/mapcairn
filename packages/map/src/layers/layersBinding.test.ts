@@ -240,14 +240,14 @@ describe("the layers binding", () => {
     expect(adapter.heatmapOf("sample-heat")?.style).toMatchObject({
       radius: 20,
       intensity: 1,
-      opacity: 0.8,
     });
+    expect(adapter.opacityOf("sample-heat")).toBe(0.8);
     layers().setControl("sample-heat", "radius", "50");
     layers().setControl("sample-heat", "opacity", "0.4");
     expect(adapter.heatmapOf("sample-heat")?.style).toMatchObject({
       radius: 50,
-      opacity: 0.4,
     });
+    expect(adapter.opacityOf("sample-heat")).toBe(0.4);
   });
 
   it("draws a vector tile layer and its heatmap source layers, and removes them together", () => {
@@ -322,9 +322,9 @@ describe("the layers binding", () => {
         id: "sample-imagery",
         kind: "tiles",
         tiles: "https://tiles.test/2026-11-08/{z}/{y}/{x}.jpg",
-        opacity: 0.8,
       },
     ]);
+    expect(adapter.opacityOf("sample-imagery")).toBe(0.8);
     layers().setControl("sample-imagery", "opacity", "0.5");
     layers().setControl("sample-imagery", "date", "2026-01-02");
     expect(adapter.drawnLayers()).toEqual([
@@ -332,9 +332,9 @@ describe("the layers binding", () => {
         id: "sample-imagery",
         kind: "tiles",
         tiles: "https://tiles.test/2026-01-02/{z}/{y}/{x}.jpg",
-        opacity: 0.5,
       },
     ]);
+    expect(adapter.opacityOf("sample-imagery")).toBe(0.5);
   });
 
   describe("a tile layer the map found no tiles for", () => {
@@ -522,9 +522,7 @@ describe("the layers binding", () => {
     };
     const { adapter, layers } = setup({ definitions: [opaque] });
     layers().setEnabled(opaque.id, true);
-    expect(adapter.drawnLayers()).toMatchObject([
-      { id: "sample-imagery", opacity: 1 },
-    ]);
+    expect(adapter.opacityOf("sample-imagery")).toBe(1);
   });
 
   it("waits for the map before it draws or listens", async () => {

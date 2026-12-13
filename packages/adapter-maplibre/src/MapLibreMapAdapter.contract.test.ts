@@ -6,6 +6,7 @@ import { MapLibreMapAdapter } from "./MapLibreMapAdapter";
 import {
   canvasStub,
   describeDataLayers,
+  describeOpacity,
   FAKE_VIEWPORT_HEIGHT,
   FAKE_VIEWPORT_WIDTH,
   FakeGPUInitializationError,
@@ -226,6 +227,7 @@ for (const [name, basemap] of [
         pointerUp: (latlng, pointer = "mouse") =>
           firePointer(pointer === "touch" ? "touchend" : "mouseup", latlng),
         drawnLayers: () => describeDataLayers(latestMap()),
+        layerOpacity: (id) => describeOpacity(latestMap(), id),
         createFailingMount: () => {
           FakeMapLibreMap.nextConstructError = new FakeGPUInitializationError();
           return new MapLibreMapAdapter(TEST_ADAPTER_OPTIONS);
