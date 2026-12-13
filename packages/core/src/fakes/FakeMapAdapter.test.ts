@@ -52,6 +52,7 @@ function subjectFor(
           adapter.simulatePointerMove(latlng, pointer),
         pointerUp: (latlng) => adapter.simulatePointerUp(latlng),
         drawnLayers: () => adapter.drawnLayers(),
+        layerOpacity: (id) => adapter.opacityOf(id),
         simulateFatalError: () => adapter.simulateFatalError(),
         ...(withOptionalControls
           ? {
@@ -95,7 +96,6 @@ describe("FakeMapAdapter", () => {
       tiles: "https://tiles.test/{z}/{y}/{x}.jpg",
       tileSize: 256 as const,
       maxzoom: 9,
-      opacity: 0.8,
     };
 
     it("records each refresh of a drawn tile layer, in order", () => {
@@ -114,7 +114,6 @@ describe("FakeMapAdapter", () => {
         ramp: ["#fee8c8", "#e34a33"],
         radius: 20,
         intensity: 1,
-        opacity: 0.8,
       };
       adapter.setHeatmapLayer("points", {
         source: { kind: "points", points: [] },
@@ -154,7 +153,6 @@ describe("FakeMapAdapter", () => {
       tiles: "https://tiles.test/{z}/{y}/{x}.jpg",
       tileSize: 256 as const,
       maxzoom: 9,
-      opacity: 0.8,
     };
 
     function watched() {

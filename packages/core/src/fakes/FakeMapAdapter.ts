@@ -128,7 +128,6 @@ export type DrawnLayer =
       readonly id: string;
       readonly kind: "tiles";
       readonly tiles: string;
-      readonly opacity: number;
     }
   | {
       readonly id: string;
@@ -219,6 +218,7 @@ export class FakeMapAdapter implements MapAdapter {
   readonly #dataLayers = new Map<string, DataLayer>();
   /** The map ids `setLayerOrder` last named, bottom first. */
   #layerOrder: readonly string[] = [];
+  readonly #opacities = new Map<string, number>();
   /** The tiles each tile layer reported as slow or missing, until they load or change. */
   readonly #reportedTiles = new Map<string, string>();
   /** The vector layers that reported their tiles in the wrong format, until they are drawn again or removed. */
@@ -527,6 +527,16 @@ export class FakeMapAdapter implements MapAdapter {
     this.#layerOrder = [...ids];
   }
 
+  /** Keeps the opacity of a data layer, drawn or not; see `MapAdapter.setLayerOpacity`. */
+  setLayerOpacity(id: string, opacity: number): void {
+    this.#opacities.set(id, opacity);
+  }
+
+  /** The opacity set for a layer, 1 where none was set. */
+  opacityOf(id: string): number {
+    return this.#opacities.get(id) ?? 1;
+  }
+
   /** Records the refresh of a drawn tile layer, vector layer or heatmap of vector tiles. Anything else is ignored, as the engine ignores it. */
   refreshLayer(id: string): void {
     const layer = this.#dataLayers.get(id);
@@ -548,6 +558,7 @@ export class FakeMapAdapter implements MapAdapter {
   removeLayer(id: string): void {
     this.#reportedTiles.delete(id);
     this.#reportedFormats.delete(id);
+    this.#opacities.delete(id);
     this.#dataLayers.delete(id);
   }
 
@@ -808,7 +819,6 @@ export class FakeMapAdapter implements MapAdapter {
         id,
         kind: "tiles",
         tiles: layer.overlay.tiles,
-        opacity: layer.overlay.opacity,
       };
     });
   }

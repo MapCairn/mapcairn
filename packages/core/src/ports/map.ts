@@ -133,8 +133,6 @@ export interface MapTileOverlay {
    * requested.
    */
   readonly bounds?: readonly [number, number, number, number];
-  /** From 0 to 1. */
-  readonly opacity: number;
 }
 
 /** What {@link MapEvents.tileLayerUnavailable} carries. */
@@ -340,8 +338,6 @@ export interface MapHeatmapStyle {
   readonly radius: number;
   /** Multiplies every point's weight. */
   readonly intensity: number;
-  /** From 0 to 1. */
-  readonly opacity: number;
   /** Hex colours from the lowest density to the highest. At least two. */
   readonly ramp: readonly string[];
 }
@@ -817,7 +813,7 @@ export interface MapAdapter {
    * before `mount`, which draws them once the map has loaded.
    */
   setFeatureLayer(id: string, features: readonly MapFeature[]): void;
-  /** Draws or updates a tile overlay under `id`. An opacity change alone costs no request. */
+  /** Draws or updates a tile overlay under `id`. */
   setTileLayer(id: string, overlay: MapTileOverlay): void;
   /** Draws polygons and lines under `id`, replacing what was drawn under that id. */
   setShapeLayer(id: string, shapes: MapShapes): void;
@@ -871,6 +867,24 @@ export interface MapAdapter {
    *   the order they were first set.
    */
   setLayerOrder?(ids: readonly string[]): void;
+
+  /**
+   * Makes the data layer drawn under `id` see-through, whatever its kind:
+   * `opacity` runs from 0 (nothing) to 1 (as drawn), and 1 is where a layer
+   * starts. A map id that is drawn from several engine layers is made
+   * see-through as one. It costs no request, applies to a layer set later
+   * under the same id, survives setting the layer again and `setBasemap`, and
+   * is forgotten by `removeLayer`. The selection ring, highlights and drawn
+   * shapes are not data layers and are not affected, and neither is the
+   * affected area the ui shows for a selected feature, which it draws under
+   * its own id.
+   *
+   * @beta Added with the opacity of every layer kind. It is optional so an
+   *   adapter written before it stays valid: the ui calls it only where it is
+   *   there, and an adapter without it draws layers opaque. It replaces the
+   *   `opacity` fields of `MapTileOverlay` and `MapHeatmapStyle`.
+   */
+  setLayerOpacity?(id: string, opacity: number): void;
 
   /**
    * Every tappable feature of the data layers at a pixel of the map (a

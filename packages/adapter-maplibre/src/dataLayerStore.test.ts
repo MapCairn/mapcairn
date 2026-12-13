@@ -11,7 +11,6 @@ const OVERLAY: MapTileOverlay = {
   tiles: "https://t.test/{z}/{x}/{y}.png",
   tileSize: 256,
   maxzoom: 9,
-  opacity: 1,
 };
 
 const SHAPES = {
@@ -116,15 +115,12 @@ describe("DataLayerStore", () => {
     expect(logged).toHaveBeenCalledTimes(1);
   });
 
-  it("tells the host of a tile layer being set or drawn again with new tiles, but not of an opacity change or of removing one it never held", () => {
-    const { engine, store, changed } = setup();
+  it("tells the host of a tile layer being set or drawn again with new tiles, but not of the same overlay again or of removing one it never held", () => {
+    const { store, changed } = setup();
     store.setTiles("imagery", OVERLAY);
     expect(changed).toHaveBeenCalledTimes(1);
-    store.setTiles("imagery", { ...OVERLAY, opacity: 0.5 });
+    store.setTiles("imagery", { ...OVERLAY });
     expect(changed).toHaveBeenCalledTimes(1);
-    expect(engine.getLayer("mapcairn:imagery:tiles")?.paint).toMatchObject({
-      "raster-opacity": 0.5,
-    });
     store.setTiles("imagery", {
       ...OVERLAY,
       tiles: "https://t.test/b/{z}/{x}/{y}.png",
@@ -132,6 +128,53 @@ describe("DataLayerStore", () => {
     expect(changed).toHaveBeenCalledTimes(2);
     store.remove("missing");
     expect(changed).toHaveBeenCalledTimes(2);
+  });
+
+  describe("setOpacity", () => {
+    it("changes the paint of a drawn layer without drawing it again or telling the host", () => {
+      const { engine, store, changed, register } = setup();
+      store.setTiles("imagery", OVERLAY);
+      store.setOpacity("imagery", 0.4);
+      expect(engine.getLayer("mapcairn:imagery:tiles")?.paint).toMatchObject({
+        "raster-opacity": 0.4,
+      });
+      expect(changed).toHaveBeenCalledTimes(1);
+      expect(register).toHaveBeenCalledTimes(1);
+    });
+
+    it("draws a layer set afterwards, drawn again or restored with it", () => {
+      const { engine, map, store } = setup();
+      store.setOpacity("imagery", 0.4);
+      store.setTiles("imagery", OVERLAY);
+      expect(engine.getLayer("mapcairn:imagery:tiles")?.paint).toMatchObject({
+        "raster-opacity": 0.4,
+      });
+      store.setTiles("imagery", {
+        ...OVERLAY,
+        tiles: "https://t.test/b/{z}/{x}/{y}.png",
+      });
+      engine.styleLayers = [];
+      store.restore(map);
+      expect(engine.getLayer("mapcairn:imagery:tiles")?.paint).toMatchObject({
+        "raster-opacity": 0.4,
+      });
+    });
+
+    it("keeps the opacity until the layer is removed", () => {
+      const { engine, store } = setup();
+      store.setOpacity("imagery", 0.4);
+      store.remove("imagery");
+      store.setTiles("imagery", OVERLAY);
+      expect(engine.getLayer("mapcairn:imagery:tiles")?.paint).toEqual({});
+    });
+
+    it("waits for the style, and for a layer that is not drawn", () => {
+      const { engine, store } = setup(false);
+      expect(() => store.setOpacity("never", 0.4)).not.toThrow();
+      store.setTiles("imagery", OVERLAY);
+      store.setOpacity("imagery", 0.4);
+      expect(engine.getLayer("mapcairn:imagery:tiles")).toBeUndefined();
+    });
   });
 
   it("registers a drawn tile source with the report it carried, and releases it on erase", () => {

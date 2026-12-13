@@ -73,14 +73,12 @@ const OVERLAY = {
   tiles: "https://t.test/{z}/{x}/{y}.png",
   tileSize: 256 as const,
   maxzoom: 9,
-  opacity: 1,
 };
 
 const HEAT_STYLE: MapHeatmap["style"] = {
   ramp: ["#fee8c8", "#e34a33"],
   radius: 20,
   intensity: 1,
-  opacity: 0.8,
 };
 
 const ENGINE_METHODS = [
@@ -484,18 +482,13 @@ describe("MapLibreMapAdapter data layer store", () => {
       ).toBeLessThan(order.findIndex((id) => id.startsWith("mapcairn:second")));
     });
 
-    it("changes only the opacity of a tile layer whose tiles are the same", async () => {
+    it("does not draw a tile layer again when the same overlay is set again", async () => {
       const { adapter, map, log } = await mountedWithLog();
       map.fire("style.load");
       adapter.setTileLayer("imagery", OVERLAY);
       log.length = 0;
-      adapter.setTileLayer("imagery", { ...OVERLAY, opacity: 0.4 });
-      expect(log).toEqual(["setPaintProperty mapcairn:imagery:tiles"]);
-      expect(map.callsOf("setPaintProperty").at(-1)?.args).toEqual([
-        "mapcairn:imagery:tiles",
-        "raster-opacity",
-        0.4,
-      ]);
+      adapter.setTileLayer("imagery", { ...OVERLAY });
+      expect(log).toEqual([]);
     });
 
     it("draws a tile layer again when its tile size, zoom or tiles change", async () => {

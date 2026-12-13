@@ -861,7 +861,6 @@ describe("MapLibreMapAdapter", () => {
           tiles: "https://t.test/{z}/{x}/{y}.png",
           tileSize: 256 as const,
           maxzoom: 9,
-          opacity: 1,
         };
         adapter.setTileLayer("bounded", {
           ...overlay,
@@ -881,7 +880,6 @@ describe("MapLibreMapAdapter", () => {
           tiles: "https://t.test/{z}/{x}/{y}.png",
           tileSize: 256 as const,
           maxzoom: 9,
-          opacity: 1,
         };
         adapter.setTileLayer("imagery", {
           ...overlay,
@@ -889,7 +887,6 @@ describe("MapLibreMapAdapter", () => {
         });
         adapter.setTileLayer("imagery", {
           ...overlay,
-          opacity: 0.5,
           bounds: [-180, -30, 180, 85],
         });
         expect(map.sources.get("mapcairn:imagery")).toMatchObject({
@@ -901,17 +898,15 @@ describe("MapLibreMapAdapter", () => {
         );
       });
 
-      it("changes only the paint when a tile overlay's opacity changes", async () => {
+      it("changes only the paint when a layer's opacity is set", async () => {
         const { adapter, map } = await mounted();
         map.fire("style.load");
-        const overlay = {
+        adapter.setTileLayer("imagery", {
           tiles: "https://t.test/{z}/{x}/{y}.png",
-          tileSize: 256 as const,
+          tileSize: 256,
           maxzoom: 9,
-          opacity: 1,
-        };
-        adapter.setTileLayer("imagery", overlay);
-        adapter.setTileLayer("imagery", { ...overlay, opacity: 0.5 });
+        });
+        adapter.setLayerOpacity("imagery", 0.5);
         expect(
           map.callsOf("setPaintProperty").map((call) => call.args),
         ).toEqual([["mapcairn:imagery:tiles", "raster-opacity", 0.5]]);
@@ -1227,7 +1222,6 @@ describe("MapLibreMapAdapter", () => {
         tiles: "https://t.test/2026-11-08/{z}/{x}/{y}.png",
         tileSize: 256 as const,
         maxzoom: 9,
-        opacity: 1,
       };
       const SOURCE = "mapcairn:imagery";
 
@@ -1369,7 +1363,7 @@ describe("MapLibreMapAdapter", () => {
       it("is reported again for the tiles it is set to next, but not when only its opacity changes", async () => {
         const { adapter, map, unavailable } = await watched();
         requested(map);
-        adapter.setTileLayer("imagery", { ...OVERLAY, opacity: 0.5 });
+        adapter.setLayerOpacity("imagery", 0.5);
         map.fire("idle");
         expect(unavailable).toHaveBeenCalledTimes(1);
         const next = "https://t.test/2026-11-07/{z}/{x}/{y}.png";
@@ -1586,7 +1580,7 @@ describe("MapLibreMapAdapter", () => {
           const { adapter, map, slow } = await slowWatched();
           requested(map);
           vi.advanceTimersByTime(JUST_BEFORE);
-          adapter.setTileLayer("imagery", { ...OVERLAY, opacity: 0.5 });
+          adapter.setLayerOpacity("imagery", 0.5);
           vi.advanceTimersByTime(1);
           expect(slow).toHaveBeenCalledTimes(1);
           const next = "https://t.test/2026-11-07/{z}/{x}/{y}.png";
@@ -2616,7 +2610,6 @@ const VECTOR: MapVectorTiles = {
 const HEAT_STYLE = {
   radius: 20,
   intensity: 1.5,
-  opacity: 0.8,
   ramp: ["#440154", "#21918c", "#fde725"],
 } as const;
 
@@ -3082,7 +3075,6 @@ describe("MapLibreMapAdapter data layers", () => {
         "heatmap-weight": ["get", "weight"],
         "heatmap-radius": 20,
         "heatmap-intensity": 1.5,
-        "heatmap-opacity": 0.8,
       });
     });
 
@@ -3170,7 +3162,6 @@ describe("MapLibreMapAdapter data layers", () => {
         tiles: "https://t.test/{z}/{x}/{y}.png",
         tileSize: 256,
         maxzoom: 9,
-        opacity: 1,
       });
       const stack = ["pts", "heat", "area", "regions", "districts", "imagery"];
       adapter.setLayerOrder(stack);
@@ -3813,7 +3804,6 @@ describe("MapLibreMapAdapter data layers", () => {
         tiles: "https://tiles.example/first/{z}/{x}/{y}.png",
         tileSize: 256 as const,
         maxzoom: 9,
-        opacity: 1,
       };
       const POINT = {
         id: "a",
@@ -3979,7 +3969,6 @@ describe("MapLibreMapAdapter data layers", () => {
           tiles: "https://t.test/{z}/{x}/{y}.png",
           tileSize: 256,
           maxzoom: 9,
-          opacity: 1,
         });
         adapter.setFeatureLayer("quakes", [POINT]);
         await adapter.toImage({ pixelRatio: 2 });
@@ -4221,7 +4210,7 @@ describe("MapLibreMapAdapter data layers", () => {
         await vi.waitFor(() => {
           expect(FakeMapLibreMap.instances).toHaveLength(2);
         });
-        adapter.setTileLayer("imagery", { ...OVERLAY, opacity: 0.5 });
+        adapter.setLayerOpacity("imagery", 0.5);
         renderMap().fire("idle");
         await expect(first).resolves.toBeInstanceOf(Blob);
         await expect(second).resolves.toBeInstanceOf(Blob);

@@ -225,6 +225,7 @@ export interface MapAdapterControls {
         readonly width: number;
         readonly height: number;
     };
+    layerOpacity(id: string): number;
     pointerDown(latlng: LatLng, pointer?: "mouse" | "touch"): void;
     pointerMove(latlng: LatLng, pointer?: "mouse" | "touch"): void;
     pointerUp(latlng: LatLng, pointer?: "mouse" | "touch"): void;

@@ -19,6 +19,7 @@ import {
   tileTemplateOf,
 } from "./dataLayerPlan";
 import type { DataLayerTileRequests } from "./dataLayerTileRequests";
+import { opacityPaint } from "./layerOpacity";
 import {
   MARKER_PIXEL_RATIO,
   markerImage,
@@ -30,6 +31,7 @@ import {
   patternImage,
   patternImageName,
 } from "./patternImages";
+import type { EngineLayer } from "./shapeLayers";
 
 /**
  * What a tile data layer has told the ui about its tiles so far: nothing, that
@@ -93,6 +95,8 @@ const TAP_TOLERANCE_PX = 16;
 interface DrawnEngineLayers {
   readonly source: string;
   readonly layers: string[];
+  /** The style layers as planned, which opacity is applied on top of. */
+  readonly planned: readonly EngineLayer[];
   readonly points: readonly string[];
   readonly lines: readonly string[];
   readonly polygons: readonly string[];
@@ -155,6 +159,8 @@ function sameTiles(a: MapTileOverlay, b: MapTileOverlay): boolean {
 export class DataLayerStore {
   private readonly layers = new Map<string, DataLayer>();
   private readonly drawn = new Map<string, DrawnEngineLayers>();
+  /** The opacity set for each layer id, kept until the layer is removed. */
+  private readonly opacities = new Map<string, number>();
   /** The tile and vector tile layers whose tiles the browser is asked to revalidate, because the page refreshed them. */
   private readonly revalidating = new Set<string>();
   /** The ids `setOrder` last named, bottom first; the layers it does not name sit above them. */
@@ -177,9 +183,9 @@ export class DataLayerStore {
   }
 
   /**
-   * Keeps a tile layer and draws it afresh when the style is ready, unless
-   * only its opacity changed: then no tile is requested again, and the host is
-   * not told, because the layer set a queued picture shows is the same.
+   * Keeps a tile layer and draws it afresh when the style is ready, unless it
+   * is the overlay already drawn: then no tile is requested again, and the
+   * host is not told, because the layer set a queued picture shows is the same.
    */
   setTiles(id: string, overlay: MapTileOverlay): void {
     const previous = this.layers.get(id);
@@ -192,13 +198,25 @@ export class DataLayerStore {
       sameTiles(previous.overlay, overlay) &&
       map.getLayer(tilesId)
     ) {
-      // Only the opacity changed: no tile is requested again.
-      map.setPaintProperty(tilesId, "raster-opacity", overlay.opacity);
       return;
     }
     this.host.changed();
     if (map) {
       this.draw(map, id);
+    }
+  }
+
+  /**
+   * Makes the layer under `id` see-through, now if it is drawn and each time
+   * it is drawn after, until it is removed. It changes paint only: no tile is
+   * requested again, and the host is not told, because an export reads the
+   * paint from the style it copies.
+   */
+  setOpacity(id: string, opacity: number): void {
+    this.opacities.set(id, opacity);
+    const map = this.host.readyMap();
+    if (map) {
+      this.applyOpacity(map, id);
     }
   }
 
@@ -249,6 +267,7 @@ export class DataLayerStore {
   /** Forgets a layer and erases what the engine holds for it; an id that is not held is ignored. */
   remove(id: string): void {
     this.revalidating.delete(id);
+    this.opacities.delete(id);
     if (!this.layers.delete(id)) {
       return;
     }
@@ -437,6 +456,7 @@ export class DataLayerStore {
     const drawn: DrawnEngineLayers = {
       source,
       layers: [],
+      planned: plan.layers,
       points: plan.points ?? [],
       lines: plan.lines ?? [],
       polygons: plan.polygons ?? [],
@@ -466,8 +486,22 @@ export class DataLayerStore {
       drawn.layers.push(engineLayer.id);
       map.addLayer(engineLayer as unknown as LayerSpecification);
     }
+    this.applyOpacity(map, id);
     if (order) {
       this.order(map);
+    }
+  }
+
+  /** Paints the engine layers of a drawn layer at the opacity set for it, if any. */
+  private applyOpacity(map: MapLibreMap, id: string): void {
+    const opacity = this.opacities.get(id);
+    if (opacity === undefined) {
+      return;
+    }
+    for (const layer of this.drawn.get(id)?.planned ?? []) {
+      for (const [property, value] of opacityPaint(layer, opacity)) {
+        map.setPaintProperty(layer.id, property, value);
+      }
     }
   }
 

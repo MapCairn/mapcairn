@@ -355,7 +355,6 @@ describe("toMapHeatmap", () => {
       style: {
         radius: 32,
         intensity: 2,
-        opacity: 0.5,
         ramp: [
           tokenValues.dataPalette["ordinal-1"],
           tokenValues.dataPalette["ordinal-3"],
@@ -409,7 +408,7 @@ describe("toVectorHeatmaps", () => {
         weightField: "size",
         source: { maxzoom: 14 },
       },
-      style: { radius: 16, intensity: 1, opacity: 0.8 },
+      style: { radius: 16, intensity: 1 },
     });
   });
 });

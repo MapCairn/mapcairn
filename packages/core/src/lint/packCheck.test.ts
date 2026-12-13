@@ -655,8 +655,8 @@ describe("SIZE_CEILINGS", () => {
     const measured = {
       core: 480_602,
       theme: 62_679,
-      map: 448_021,
-      "adapter-maplibre": 66_173,
+      map: 449_156,
+      "adapter-maplibre": 67_524,
     };
     for (const [name, size] of Object.entries(measured)) {
       const ceiling = SIZE_CEILINGS[name];
