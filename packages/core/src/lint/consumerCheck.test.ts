@@ -274,7 +274,7 @@ describe("stylesheetProblems", () => {
     ).toEqual([]);
   });
 
-  it("fails when the component sheet reads a generated name the tokens do not define", () => {
+  it("fails when the component sheet reads a token name the tokens do not define", () => {
     expect(stylesheetProblems(`${tokens}.x{width:var(--zzz9999)}`)).toEqual([
       "the built CSS reads --zzz9999, which no sheet defines",
     ]);
