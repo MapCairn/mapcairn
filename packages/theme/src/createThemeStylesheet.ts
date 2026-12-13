@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
+
 import {
   type AccentFailure,
   type DerivedRole,
@@ -22,12 +23,12 @@ import type {
 } from "./colourReason";
 import { compositeOver, parseColour, toHex } from "./contrast";
 import { readFontFamily } from "./fontFamily";
+import type { ThemeName } from "./names";
 import { readShape, SHAPE_RADIUS_ROLES } from "./shape";
 import { surfaceBlurSupported, tokens } from "./tokens.css";
 import {
   colourRoleNames,
   fontFamily as sdkFontFamily,
-  type ThemeName,
   themeValues,
 } from "./tokenValues";
 

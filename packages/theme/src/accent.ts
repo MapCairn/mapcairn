@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
+
 import {
   type InvalidColour,
   invalidReason,
@@ -23,10 +24,10 @@ import {
   measurePair,
   type ThemeColourRole,
 } from "./contrastPairs";
+import type { ThemeName } from "./names";
 import {
   type ColourRoles,
   representativeBackdrops,
-  type ThemeName,
   themeValues,
 } from "./tokenValues";
 

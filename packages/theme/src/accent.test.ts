@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
+
 import { describe, expect, it } from "vitest";
 import {
   type AccentResolution,
@@ -11,7 +12,8 @@ import {
 import { checkThemeContrast } from "./checkThemeContrast";
 import type { ThemeColours } from "./colourReason";
 import { maxSrgbChroma, parseColour, toHex, toOklch } from "./contrast";
-import { type ThemeName, themeValues } from "./tokenValues";
+import type { ThemeName } from "./names";
+import { themeValues } from "./tokenValues";
 
 const noExplicit = { light: {}, dark: {} };
 

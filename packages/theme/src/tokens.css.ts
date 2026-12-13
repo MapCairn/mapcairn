@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
+
 import {
   assignVars,
   createGlobalTheme,
@@ -8,6 +9,7 @@ import {
   globalFontFace,
   globalStyle,
 } from "@vanilla-extract/css";
+import type { ThemeName } from "./names";
 import {
   blurValue,
   type ColourRoles,
@@ -25,7 +27,6 @@ import {
   radius,
   size,
   space,
-  type ThemeName,
   type ThemeValues,
   themeValues,
   typeScale,

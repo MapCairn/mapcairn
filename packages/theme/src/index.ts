@@ -44,6 +44,7 @@ export {
   type ThemeStylesheetRefused,
 } from "./createThemeStylesheet";
 export { mapOverlayTokens } from "./mapOverlayTokens";
+export type { ThemeName, ZLayerName } from "./names";
 export {
   blur,
   focusRingStyle,
@@ -51,7 +52,6 @@ export {
   surfaceBlurSupported,
   tokens,
 } from "./tokens.css";
-export type { ThemeName, ZLayerName } from "./tokenValues";
 /**
  * Every design-token value as plain typed data: the oklch colours, spacing,
  * sizes and type scale that `tokens` turns into CSS custom properties. Read it

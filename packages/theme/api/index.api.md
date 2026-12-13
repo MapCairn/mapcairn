@@ -365,7 +365,6 @@ export namespace tokenValues {
         representativeBackdrops,
         ColourRoles,
         colourRoleNames,
-        ThemeName,
         ThemeValues,
         themeValues,
         forcedColors,
@@ -385,7 +384,6 @@ export namespace tokenValues {
         focusWidthContrastMore,
         spring,
         motion,
-        ZLayerName,
         zIndex,
         zLayerOrder
     }

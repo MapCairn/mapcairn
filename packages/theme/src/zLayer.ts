@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
+
+import type { ZLayerName } from "./names";
 import { tokens } from "./tokens.css";
-import type { ZLayerName } from "./tokenValues";
 
 /**
  * The z-index variable for a named layer, bottom to top: map, mapOverlay,
