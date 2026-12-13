@@ -593,6 +593,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "layers.card.opensInNewTab": "(opens in a new tab)",
   "layers.card.back": "Back to list",
   "layers.card.showOnMap": "Show on map",
+  "layers.card.select": "Select",
   "layers.card.hideArea": "Hide affected area",
   "layers.card.areaFailed": "The affected area could not load.",
   "layers.choices.heading": "{count} feature here|{count} features here",

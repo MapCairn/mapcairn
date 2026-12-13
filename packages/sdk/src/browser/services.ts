@@ -96,6 +96,9 @@ export function bundleDefaults(
         layers,
         ...(languages === undefined ? {} : { languages }),
         layerSource: provided.layerSource ?? new FakeLayerSource(),
+        ...(provided.selection === undefined
+          ? {}
+          : { selection: provided.selection }),
         basemaps,
       };
       return {

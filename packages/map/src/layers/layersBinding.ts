@@ -3,6 +3,7 @@
 import type { FileSaver, FormatterRegistry } from "@mapcairn/core";
 import type { PartBinding } from "../panels/SheetContent/partBinding";
 import type { DataLayers } from "./dataLayers";
+import type { FeatureSelectionState } from "./featureSelectionState";
 import type { LayersSectionElement } from "./LayersSectionElement";
 import type { RevealGeometry, RevealMap } from "./reveal";
 
@@ -27,6 +28,11 @@ export interface LayersInputs {
    * behind a login serves its own data). An empty string leaves the line out.
    */
   readonly intro?: string;
+  /**
+   * The selected set, or null or left out when the host keeps none: the open
+   * feature's card then has no Select toggle.
+   */
+  readonly selection?: FeatureSelectionState | null;
   /** The map "Show on map" and a tap move, or null where there is none. */
   readonly map: RevealMap | null;
   /** Writes a layer's saved features to a file. */

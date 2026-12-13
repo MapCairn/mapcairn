@@ -21,6 +21,7 @@ import type { MapContextValue } from "../host";
 import type { MapRegion } from "../host/mapRegion";
 import type { chromeIdsOf } from "../ids/chromeIds";
 import type { DataLayers } from "../layers";
+import type { FeatureSelectionState } from "../layers/featureSelectionState";
 import { createIdentifyFeedback } from "../layers/identifyFeedback";
 import { placeAt } from "../layers/reveal";
 import type { PrivateElementTags } from "../lit/privateElements";
@@ -104,6 +105,8 @@ export interface MountedChromeLive {
   /** What the chrome session says now. */
   readonly chromeState: ChromeState;
   readonly layers: DataLayers;
+  /** The selected set, or null or left out when the page gave no store. */
+  readonly selection?: FeatureSelectionState | null;
   readonly draw: DrawView;
   readonly directions: DirectionsView;
   readonly locate: LocateView;
@@ -260,6 +263,7 @@ export function createMountedChrome(
       state,
       chromeState,
       layers,
+      selection,
       draw,
       directions,
       locate,
@@ -337,6 +341,7 @@ export function createMountedChrome(
             tools,
             hasLayers,
             layers,
+            selection,
             draw,
             directions,
             map,

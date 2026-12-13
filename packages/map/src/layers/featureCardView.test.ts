@@ -141,6 +141,7 @@ describe("featureCardView", () => {
     const words = new FakeMessageCatalogue({
       overrides: {
         "layers.card.showOnMap": "show-word",
+        "layers.card.select": "select-word",
         "layers.card.opensInNewTab": "new-tab-word",
         "layers.card.hideArea": "hide-word",
         "app.tryAgain": "retry-word",
@@ -160,6 +161,7 @@ describe("featureCardView", () => {
 
     const idle = view(null);
     expect(idle?.showOnMap).toBe("show-word");
+    expect(idle?.select).toBe("select-word");
     expect(idle?.link?.opensInNewTab).toBe("new-tab-word");
     expect(idle?.note).toBe("cost-word");
     expect(view(detailOf("shown"))?.detail?.label).toBe("hide-word");
@@ -173,7 +175,11 @@ describe("featureCardView", () => {
     featureCardView(input({ messages: words }));
 
     expect(new Set(words.calls.map((call) => call.key))).toEqual(
-      new Set(["layers.card.showOnMap", "layers.usesCost"]),
+      new Set([
+        "layers.card.showOnMap",
+        "layers.card.select",
+        "layers.usesCost",
+      ]),
     );
   });
 
