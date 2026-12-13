@@ -117,6 +117,16 @@ describe("the private catalogue status element", () => {
       expect(screen.queryByTestId("catalogue-status")).toBeNull();
     });
 
+    it("draws the skipped line as a status with a warning icon, not as a bare line of text", async () => {
+      await mountStatus({ ...READY, skipped: 2 }, 3);
+
+      const line = screen.getByTestId("catalogue-skipped");
+      expect(line.querySelector(`.${styles.statusNote} svg`)).not.toBeNull();
+      expect(line.querySelector(`.${styles.statusNote}`)).toHaveTextContent(
+        "layers could not be shown",
+      );
+    });
+
     it("says both, empty first, when neither a layer nor a definition could be shown", async () => {
       const { element } = await mountStatus({ ...READY, skipped: 2 }, 0);
 

@@ -39,6 +39,7 @@ import {
   resultList,
   searchInput,
   searchRow,
+  searchSubmit,
   statusLine,
 } from "./Directions.css";
 import { addPlaceLabel, type PlaceSearchContent } from "./placeSearchContent";
@@ -168,7 +169,8 @@ export class PlaceSearchElement extends SectionElement {
           ${iconButtonTemplate({
             icon: MAGNIFYING_GLASS_ICON,
             label: content.submit,
-            size: "control",
+            size: "compact",
+            className: searchSubmit,
             disabled: query.trim().length < MIN_SEARCH_LENGTH || full,
             busy: state.status === "loading",
             testId: "directions-search-submit",

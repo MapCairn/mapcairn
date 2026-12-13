@@ -115,6 +115,14 @@ export const coordinates = style({
   letterSpacing: tokens.type.small.tracking,
   fontWeight: tokens.type.weight.regular,
   fontVariantNumeric: "tabular-nums",
+  selectors: {
+    // While the scale shows, the two cards are one width: the coordinates
+    // take the scale's, so they stack as one block and not as two cards of
+    // different sizes. When the scale fades the card shrinks to its words.
+    [`${readout}:has(${scaleBar}:not([data-idle="true"])) > &`]: {
+      alignSelf: "stretch",
+    },
+  },
 });
 
 /** The zoom, one small spacing step after the coordinates when they come first. */

@@ -123,24 +123,42 @@ export const actions = style({
 });
 
 /**
- * The place search: the text field with its icon button beside it, the field
- * taking what the button leaves. With large text the field would be too
- * narrow to read its placeholder, so the button drops below it instead.
+ * The travel times: equal columns that fill the row, four across where they
+ * fit and fewer, still equal, where they do not, so no button stands alone on
+ * a second row at a different width.
  */
-export const searchRow = style({
-  display: "flex",
-  flexWrap: "wrap",
-  alignItems: "center",
-  gap: tokens.space.sm,
+export const choices = style({
+  display: "grid",
+  gridTemplateColumns: `repeat(auto-fit, minmax(calc(${tokens.size.control} * 1.5), 1fr))`,
+  gap: tokens.space.xs,
 });
 
-/** The text field of the place search, never narrower than four controls wide. */
+/** A choice's button: the label alone, so a small inset is enough. */
+export const choice = style({ paddingInline: tokens.space.xs });
+
+/**
+ * The place search: one text field the width of the row, with its icon button
+ * inside the field at the end, so the field keeps the whole row at any text
+ * size and the search is one control to look at.
+ */
+export const searchRow = style({ display: "grid" });
+
+/** The search button, in the field's cell at its end, level with it. */
+export const searchSubmit = style({
+  gridArea: "1 / 1",
+  justifySelf: "end",
+  alignSelf: "center",
+});
+
+/** The text field of the place search, with room at its end for the button, so a placeholder or a query never runs under it. */
 export const searchInput = style({
-  flex: `1 1 calc(${tokens.size.control} * 4)`,
+  gridArea: "1 / 1",
   minWidth: 0,
   minHeight: tokens.size.control,
   boxSizing: "border-box",
-  padding: `0 ${tokens.space.md}`,
+  paddingBlock: 0,
+  paddingInlineStart: tokens.space.sm,
+  paddingInlineEnd: tokens.size.minTarget,
   border: `1px solid ${tokens.colour.controlBoundary}`,
   borderRadius: tokens.radius.control,
   background: tokens.colour.surface,

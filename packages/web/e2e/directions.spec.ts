@@ -220,12 +220,13 @@ for (const viewport of VIEWPORTS) {
         );
       });
 
-      test("keeps the Search button beside the field, in one row, and the field wide enough to type in", async ({
+      test("keeps the Search button inside the field at its end, and the field wide enough to type in", async ({
         page,
         mapPage,
       }) => {
         await mapPage.goto(START);
         await openDirections(mapPage);
+        await waitForStableLayout(page);
 
         const field = page.getByTestId("directions-search-input");
         const search = page.getByTestId("directions-search-submit");
@@ -236,10 +237,14 @@ for (const viewport of VIEWPORTS) {
         if (!fieldBox || !searchBox) {
           return;
         }
-        expect(Math.abs(fieldBox.y - searchBox.y)).toBeLessThanOrEqual(4);
-        expect(searchBox.x).toBeGreaterThanOrEqual(
-          fieldBox.x + fieldBox.width - 1,
+        expect(searchBox.y).toBeGreaterThanOrEqual(fieldBox.y - 1);
+        expect(searchBox.y + searchBox.height).toBeLessThanOrEqual(
+          fieldBox.y + fieldBox.height + 1,
         );
+        expect(searchBox.x + searchBox.width).toBeLessThanOrEqual(
+          fieldBox.x + fieldBox.width + 1,
+        );
+        expect(searchBox.x).toBeGreaterThan(fieldBox.x + fieldBox.width / 2);
         expect(fieldBox.width).toBeGreaterThan(160);
       });
 

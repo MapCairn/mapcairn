@@ -322,7 +322,7 @@ export class SettingsSectionElement extends SectionElement {
     const address = privacy.link;
     return html`<div class=${subsection}>
       ${subheadingTemplate(this.headingLevel, privacy.heading)}
-      <p class=${prose} data-testid="settings-privacy-note">${privacy.statement ?? nothing}</p>
+      <p class=${note} data-testid="settings-privacy-note">${privacy.statement ?? nothing}</p>
       ${
         address && isHostLink(address.href)
           ? html`<p class=${prose}><a class=${link} href=${address.href}>${address.label}</a></p>`

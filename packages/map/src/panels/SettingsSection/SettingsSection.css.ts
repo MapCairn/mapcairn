@@ -10,14 +10,13 @@ export const field = style({
   gap: tokens.space.xs,
 });
 
-/** The visible label above a segmented control. */
+/** The visible label above a control: the same look as a subheading, so Theme, Units and Privacy read as one level. */
 export const fieldLabel = style({
   margin: 0,
-  color: tokens.colour.textMuted,
   fontWeight: tokens.type.weight.semibold,
-  fontSize: tokens.type.small.size,
-  lineHeight: tokens.type.small.lineHeight,
-  letterSpacing: tokens.type.small.tracking,
+  fontSize: tokens.type.body.size,
+  lineHeight: tokens.type.body.lineHeight,
+  letterSpacing: tokens.type.body.tracking,
 });
 
 /** The Language label: a language glyph, then the word, so the field is found without reading. */
