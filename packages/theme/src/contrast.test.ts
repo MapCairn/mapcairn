@@ -244,6 +244,11 @@ describe("toHex", () => {
 const { white, black, lightMap, defaultBasemap, defaultDarkBasemap } =
   representativeBackdrops;
 const themeNames: ThemeName[] = ["light", "dark"];
+/**
+ * The land colour of OpenFreeMap Dark, the darkest basemap the dark theme
+ * is drawn over and the one where the chrome's edge is the hardest to see.
+ */
+const openFreeMapDarkBackground = "#0c0c0c";
 const colourSets = ["colour", "opaque", "contrastMore"] as const;
 
 /**
@@ -419,6 +424,26 @@ describe.each(themeNames)("%s theme tokens", (theme) => {
       AA_NON_TEXT,
     );
   });
+
+  it.runIf(theme === "dark")(
+    "draws the dark chrome's edge at 3:1 against the Dark basemap and against the surface",
+    () => {
+      for (const set of ["colour", "opaque"] as const) {
+        const roles = values[set];
+        const surface = parseColour(roles.surface);
+        const darkBasemapLand = parseColour(openFreeMapDarkBackground);
+        const onMap = compositeOver(surface, darkBasemapLand);
+        const edge = compositeOver(parseColour(roles.chromeBorder), onMap);
+        expect(
+          contrastRatio(edge, darkBasemapLand),
+          set,
+        ).toBeGreaterThanOrEqual(AA_NON_TEXT);
+        expect(contrastRatio(edge, onMap), set).toBeGreaterThanOrEqual(
+          AA_NON_TEXT,
+        );
+      }
+    },
+  );
 });
 
 describe("parseColour on hostile input", () => {
