@@ -188,8 +188,11 @@ export interface ThemeOverride {
     // @beta
     fontFamily?: string;
     // @beta
-    shape?: "square" | "default" | "round";
+    shape?: ThemeShape;
 }
+
+// @beta
+export type ThemeShape = "square" | "default" | "round";
 
 // @public
 export type ThemeStylesheet = ThemeStylesheetCreated | ThemeStylesheetRefused;

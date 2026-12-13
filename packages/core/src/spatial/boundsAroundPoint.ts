@@ -29,6 +29,8 @@ const METRES_PER_DEGREE =
  *   across the antimeridian has `east` past 180 (or `west` below -180), as
  *   `shortestLongitudeSpan` gives, so a fit goes the short way. The box is
  *   never wider than the world.
+ *
+ * @internal
  */
 export function boundsAroundPoint(
   centre: LatLng,

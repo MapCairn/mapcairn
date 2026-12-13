@@ -82,7 +82,9 @@ export interface MapFitOptions extends MapMoveOptions {
   readonly maxZoom?: number;
 }
 
-/** A pointer click on the map. */
+/**
+ * A pointer click on the map.
+ */
 export interface MapClickEvent {
   /** The position that was clicked or tapped. */
   readonly latlng: LatLng;
@@ -135,7 +137,9 @@ export interface MapTileOverlay {
   readonly bounds?: readonly [number, number, number, number];
 }
 
-/** What {@link MapEvents.tileLayerUnavailable} carries. */
+/**
+ * What {@link MapEvents.tileLayerUnavailable} carries.
+ */
 export interface MapTileLayerUnavailable {
   /** The id the layer was set under with `setTileLayer`. */
   readonly layerId: string;

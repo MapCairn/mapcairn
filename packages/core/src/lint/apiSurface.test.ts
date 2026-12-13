@@ -89,14 +89,114 @@ describe("the public surface the API reports freeze", () => {
     for (const name of [
       "BASEMAPS",
       "DEFAULT_BASEMAP_ID",
-      "THEME_COLOR_META",
       "createFakeServices",
-      "PANEL_MIN_WIDTH",
-      "SAMPLE_FEED_LAYER",
+      "buildThemeBootstrapScript",
+      "resolveLayerTemplate",
+      "coordinateSearchResult",
+      "readLoadResult",
+      // The paired query of the public encodeShapes: which shapes it leaves out.
       "unsharableShapes",
+      // What a host copies from the reference host's adapters, or reads
+      // beside buildThemeBootstrapScript: the layer source kit and the keys.
+      "loadsFeatures",
+      "detailUrl",
+      "decodeDetail",
+      "maxAgeFromCacheControl",
+      "parseThemeChoice",
+      "THEME_STORAGE_KEY",
+      "LANGUAGE_STORAGE_KEY",
+      "PROJECTION_STORAGE_KEY",
+      "MAP_SHAPE_ATTRIBUTE",
+      "THEME_COLOR_META",
+      "THEME_COLOR_META_NAME",
+      "MAX_SAVED_FEATURES",
+      // Named by the public MessageParams, so it is exported, not forgotten.
+      "MessageParamOverrides",
     ]) {
       expect(tagOf(core, name), name).toBe("public");
     }
+  });
+
+  it("tags what only the interface and the adapter run on @internal", () => {
+    const core = report("packages/core/api/index.api.md");
+    for (const name of [
+      // Tuning constants.
+      "GLOBE_CHORD_TOLERANCE_PX",
+      "NORMALISED_TILE_SIZE",
+      "MAX_GREAT_CIRCLE_STEPS",
+      "MIN_IDENTIFY_TOLERANCE_PX",
+      "PANEL_MIN_WIDTH",
+      // Helpers of the interface's flows.
+      "addStop",
+      "readyLayers",
+      "canSaveFeatures",
+      "routingErrorMessage",
+      // Placement, shape evaluation and feature files.
+      "MapPlacement",
+      "PlacedPath",
+      "DensifiedPath",
+      "ShapeEvaluator",
+      "ShapeLook",
+      "ShapeAppearance",
+      "featuresToCsv",
+      "featuresToGeoJsonText",
+      "FeatureFileInfo",
+      // PNG helper and the defaults of the fakes.
+      "pngHeader",
+      "DEFAULT_FAKE_FIX",
+      "FAKE_RASTER_BASEMAP",
+      "SAMPLE_FEED_LAYER",
+      // Names too generic for an app's namespace.
+      "isolate",
+      "message",
+      "formatFixed",
+    ]) {
+      expect(tagOf(core, name), name).toBe("internal");
+    }
+  });
+
+  it("gives the geometry helpers a prefix, as geometryArea and geometryLength have", () => {
+    const core = report("packages/core/api/index.api.md");
+    for (const name of [
+      "geometryBuffer",
+      "geometryUnion",
+      "geometryIntersect",
+      "geometryDifference",
+      "geometrySimplify",
+      "geometryCentroid",
+    ]) {
+      expect(tagOf(core, name), name).toBe("public");
+    }
+    for (const name of [
+      "buffer",
+      "union",
+      "intersect",
+      "difference",
+      "simplify",
+      "centroid",
+    ]) {
+      expect(
+        new RegExp(`^export (?:function|const) ${name}\\b`, "m").test(core),
+        name,
+      ).toBe(false);
+    }
+  });
+
+  it("names the inline unions of the ports", () => {
+    const core = report("packages/core/api/index.api.md");
+    expect(core).toMatch(
+      /export type ClipboardFailureKind = "denied" \| "unsupported" \| "failed";/,
+    );
+    expect(core).toMatch(
+      /export type FileSaveFailureKind = "unsupported" \| "failed";/,
+    );
+    expect(core).toMatch(
+      /export type MessageListType = "conjunction" \| "disjunction";/,
+    );
+    expect(core).not.toMatch(/ClipboardFailureReason|FileSaveFailureReason/);
+    expect(report("packages/theme/api/index.api.md")).toMatch(
+      /export type ThemeShape = "square" \| "default" \| "round";/,
+    );
   });
 
   it("tags the image plan an adapter author needs @beta, with the port", () => {
@@ -112,6 +212,11 @@ describe("the public surface the API reports freeze", () => {
 
   it("tags the map adapter port @beta, so it can still change in 1.x", () => {
     const core = report("packages/core/api/index.api.md");
+    expect(tagOf(core, "DrawnLayer")).toBe("beta");
+    expect(tagOf(core, "HandlePointer")).toBe("beta");
+    expect(core).not.toMatch(
+      /ae-forgotten-export\) The symbol "MessageParamOverrides"/,
+    );
     expect(tagOf(core, "MapAdapter")).toBe("beta");
     expect(tagOf(core, "MapAdapterFactory")).toBe("beta");
   });

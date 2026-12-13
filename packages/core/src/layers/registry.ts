@@ -18,7 +18,11 @@ export interface NamedRegistry<T> {
   without(name: string): NamedRegistry<T>;
 }
 
-/** Builds a {@link NamedRegistry} over a fixed set of entries. */
+/**
+ * Builds a {@link NamedRegistry} over a fixed set of entries.
+ *
+ * @internal
+ */
 export function createNamedRegistry<T>(
   entries: Iterable<readonly [string, T]>,
 ): NamedRegistry<T> {

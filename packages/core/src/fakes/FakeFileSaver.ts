@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { FileSaveResult, FileSaver, SavedFile } from "../ports/files";
-
-/** The reasons a save can fail. */
-export type FileSaveFailureReason = Extract<
+import type {
+  FileSaveFailureKind,
   FileSaveResult,
-  { ok: false }
->["kind"];
+  FileSaver,
+  SavedFile,
+} from "../ports/files";
 
 /**
  * A recording {@link FileSaver}.
@@ -22,10 +21,10 @@ export class FakeFileSaver implements FileSaver {
   /** Every file offered, in order, whether it was saved or not. */
   readonly attempts: SavedFile[] = [];
 
-  #failure: FileSaveFailureReason | null = null;
+  #failure: FileSaveFailureKind | null = null;
 
   /** Makes every later save fail for this reason. */
-  failWith(reason: FileSaveFailureReason): void {
+  failWith(reason: FileSaveFailureKind): void {
     this.#failure = reason;
   }
 

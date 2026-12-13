@@ -1,12 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
+/**
+ * Why a copy failed: the person or the browser refused (`denied`), the
+ * browser cannot copy (`unsupported`), or it tried and failed (`failed`). A
+ * later release may add a kind, so read it with a default branch.
+ */
+export type ClipboardFailureKind = "denied" | "unsupported" | "failed";
+
 /** The result of a copy. */
 export type ClipboardResult =
   | { readonly ok: true }
-  | {
-      readonly ok: false;
-      readonly kind: "denied" | "unsupported" | "failed";
-    };
+  | { readonly ok: false; readonly kind: ClipboardFailureKind };
 
 /** Copies text. Never throws. */
 export interface ClipboardPort {

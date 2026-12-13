@@ -7,10 +7,14 @@ import type {
 import type { RequestFailureKind } from "./errors";
 import type { Bounds, LatLng } from "./geometry";
 
-/** A decoded field value. Anything else in a response is dropped. */
+/**
+ * A decoded field value. Anything else in a response is dropped.
+ */
 export type FieldValue = string | number | boolean | null;
 
-/** A longitude and latitude pair, in that order, as GeoJSON writes it. */
+/**
+ * A longitude and latitude pair, in that order, as GeoJSON writes it.
+ */
 export type Position = readonly [number, number];
 
 /**
@@ -63,10 +67,14 @@ export interface LayerFeature {
   readonly fields: Readonly<Record<string, FieldValue>>;
 }
 
-/** The value of each of a layer's controls, as strings, by control id. */
+/**
+ * The value of each of a layer's controls, as strings, by control id.
+ */
 export type ControlValues = Readonly<Record<string, string>>;
 
-/** Where a tap landed, for a tile layer's `identify` request. */
+/**
+ * Where a tap landed, for a tile layer's `identify` request.
+ */
 export interface IdentifyTarget {
   /** The tapped place, with longitude wrapped to -180 up to 180. */
   readonly latlng: LatLng;
@@ -107,7 +115,9 @@ export interface LayerLoadRequest {
   readonly signal?: AbortSignal;
 }
 
-/** What {@link LayerSource.identify} needs. */
+/**
+ * What {@link LayerSource.identify} needs.
+ */
 export interface LayerIdentifyRequest {
   /** A tile layer with an `identify` block. */
   readonly definition: IdentifiableLayerDefinition;
@@ -121,7 +131,9 @@ export interface LayerIdentifyRequest {
   readonly signal?: AbortSignal;
 }
 
-/** What {@link LayerSource.loadDetail} needs. */
+/**
+ * What {@link LayerSource.loadDetail} needs.
+ */
 export interface LayerDetailRequest {
   /** The layer whose detail is wanted. */
   readonly definition: LayerDefinition;
@@ -189,6 +201,10 @@ export interface LayerSource {
   /**
    * Loads a feed, query or heatmap layer's features: the list itself, or a
    * {@link LayerLoadResult} when the source can say that more exist.
+   *
+   * @remarks Both forms are permanent. A source that has nothing to add to
+   *   the features resolves to the bare list, and every `1.x` release accepts
+   *   it. `readLoadResult` reads either form for a caller of `load`.
    */
   load(
     request: LayerLoadRequest,

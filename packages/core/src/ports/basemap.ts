@@ -19,7 +19,9 @@ export interface AttributionEntry {
   readonly href?: string;
 }
 
-/** Where a basemap's pixels come from. */
+/**
+ * Where a basemap's pixels come from.
+ */
 export type BasemapSource =
   | {
       readonly kind: "raster";

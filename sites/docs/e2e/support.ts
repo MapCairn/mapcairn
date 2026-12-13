@@ -47,7 +47,7 @@ export const AUDITED_PAGES: readonly AuditedPage[] = [
     name: "task page with a long sample",
     path: "/tasks/follow-the-system-theme/",
   },
-  { name: "API function", path: "/api/core/addStop/" },
+  { name: "API function", path: "/api/core/createBasemapCatalogue/" },
   { name: "API type", path: "/api/core/ClipboardPort/" },
   { name: "roadmap", path: "/roadmap/" },
   { name: "Architecture overview", path: "/architecture/" },

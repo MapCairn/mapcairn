@@ -51,6 +51,8 @@ function shortBox(bounds: Bounds): Bounds {
  * the short box, with `west` inside -180 to 180 and `east` past 180 (see
  * `queryBoxes` for the boxes to ask a provider). A view that does not cross
  * the line gets a window that stops at it, margin or not.
+ *
+ * @internal
  */
 export function queryWindow(view: Bounds): Bounds {
   const short = shortBox(view);
@@ -86,6 +88,8 @@ export function queryWindow(view: Bounds): Bounds {
  * window itself, or when it crosses the antimeridian (`east` past 180) the
  * part from `west` to 180 and then the part from -180 to the rest. The
  * boxes meet at the line and cover the window exactly.
+ *
+ * @internal
  */
 export function queryBoxes(window: Bounds): Bounds[] {
   const short = shortBox(window);
@@ -125,6 +129,8 @@ function containsView(outer: Bounds, view: Bounds): boolean {
  * view is still inside it and not much smaller than it, otherwise a new one.
  * Panning a little or zooming in a little then costs no request, and zooming
  * in far asks for a smaller area, so fewer features and less data.
+ *
+ * @internal
  */
 export function nextQueryWindow(previous: Bounds | null, view: Bounds): Bounds {
   if (

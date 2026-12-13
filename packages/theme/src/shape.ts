@@ -1,10 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 
-import type { ThemeOverride } from "./checkThemeContrast";
-
-/** The corner presets a host can choose: the values `ThemeOverride.shape` takes. */
-export type ThemeShape = NonNullable<ThemeOverride["shape"]>;
+import type { ThemeShape } from "./checkThemeContrast";
 
 /** The radius roles a preset sets. The circular role (`round`) is never one of them. */
 export const SHAPE_RADIUS_ROLES = [
