@@ -9,7 +9,7 @@ description: Draw a map with only @mapcairn/core and @mapcairn/adapter-maplibre 
 
 `@mapcairn/core` and `@mapcairn/adapter-maplibre` hold the map port, the logic around it and the MapLibre adapter that fills it, with no interface. An app that brings its own interface, on any framework or none, can use only those two. To have the SDK's interface, read [Embed a map](embed-a-map.md), which draws it with the `<mapcairn-map>` element, or [A map on a server-rendered page](browser-route.md) for a page with no build step. This page builds one in plain TypeScript with Vite, and lists what your own interface has to do, because the SDK's interface does none of it for you on this route.
 
-The files are in [`examples/headless`](https://github.com/MapCairn/mapcairn/tree/main/examples/headless). The release's consumer check installs the two packages from the packed files into an empty app, builds that example, and fails if the install holds React, `@mapcairn/map` or `@mapcairn/sdk`. The code on this page is copied from the example, and a documentation test fails when a block stops matching its file.
+The files are in [`examples/headless`](https://github.com/MapCairn/mapcairn/tree/main/examples/headless). The release's consumer check installs `core`, `theme` and the adapter from the packed files into an empty app, builds that example, and fails if the install holds React, `@mapcairn/map` or `@mapcairn/sdk`. The code on this page is copied from the example, and a documentation test fails when a block stops matching its file.
 
 ## What the two packages hold
 

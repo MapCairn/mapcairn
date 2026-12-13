@@ -393,7 +393,7 @@ What a person sees:
 - The section adds "Only the first 4 layers are asked on one tap." when more than 4 such layers are on. It cannot know where a tap will land or whether your host calls `identifyAt`, so it says this for every such layer, including one whose `bounds` miss the tapped place.
 - If a tap takes longer than 400 ms to answer, a "Looking up what is here" line shows at the bottom of the map until the answer comes, or until Escape or the line's Dismiss button ends the lookup. The line says itself to a screen reader once when it appears, and the result is said once when it arrives.
 
-In releases after `0.2.0`, `<mapcairn-map>` shows that line, and asks the layers from a tap on the map and from the `I` key (`packages/map/src/element/MountedChrome.tsx`). A host that builds its own interface on `core` and the adapter does that work itself.
+`<mapcairn-map>` shows that line, and asks the layers from a tap on the map and from the `I` key. A host that builds its own interface on `core` and the adapter does that work itself.
 
 ### Placeholders
 
@@ -423,12 +423,12 @@ The box is neither clamped nor shifted at the edges of the world. A tap's longit
 
 ### What the answer may hold
 
-The answer must be JSON, at most 1 MiB, and it is read in one of two shapes:
+The answer must be JSON, and it is read in one of two shapes:
 
 - **GeoJSON**, with `decoder: "geojson"`. It has a `features` list, and each feature's `fields` are read by dotted path. Coordinates are `[longitude, latitude]` in WGS 84 degrees. A feature with a position beyond 180 in longitude or 90 in latitude is dropped, so a server that answers in its own coordinate system reads as nothing found. A position inside those limits but in another unit would be drawn in the wrong place, so the server must answer in WGS 84. A feature with a missing or `null` geometry, as a server sends for a raster pixel value, is placed at the tap. A document with no `features` list is no features.
 - **A JSON list**, with `records` naming its dotted path, such as `results`. `decoder` is still required with `records` and must name a registered decoder, and `geojson` is the usual choice. Each item becomes the properties of a feature at the tap, so a field reads `properties.name`. A path that is not a list is no features.
 
-Without `records`, a decoder other than the built-in `geojson` gets the answer as it came. XML or GML, HTML, plain text (the default `GetFeatureInfo` formats on some servers), JSONP and a POST are not read. A server that cannot send JSON needs a small proxy that asks it and answers in JSON.
+Without `records`, a decoder other than the built-in `geojson` gets the answer as it came. XML or GML, HTML, plain text (the default `GetFeatureInfo` formats on some servers), JSONP and a POST are not read. A server that cannot send JSON needs a small proxy that asks it and answers in JSON. The size limit on an answer belongs to the layer source: the reference host's `FetchLayerSource` reads at most 1 MiB.
 
 ### Ids
 
