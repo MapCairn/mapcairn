@@ -171,6 +171,32 @@ describe("the slots", () => {
     ]);
   });
 
+  it("keeps the same end stack and sheet nodes when the layout changes, only moving them", () => {
+    const leaf = mount(everyPart({ state: { ...START, layout: "panel" } }));
+    const stack = slot(leaf.element, "end-stack");
+    const sheetNode = root(leaf.element)?.querySelector(tags.sheet);
+    expect(stack).not.toBeNull();
+    expect(sheetNode).not.toBeNull();
+
+    leaf.update(everyPart({ state: { ...START, layout: "sheet" } }));
+
+    expect(slot(leaf.element, "end-stack")).toBe(stack);
+    expect(root(leaf.element)?.querySelector(tags.sheet)).toBe(sheetNode);
+  });
+
+  it("keeps focus inside the sheet when the layout changes: moving the sheet reconnects it, and it puts focus on its heading", () => {
+    const leaf = mount(everyPart({ state: { ...START, layout: "panel" } }));
+    const sheetNode = root(leaf.element)?.querySelector<HTMLElement>(
+      tags.sheet,
+    );
+    sheetNode?.querySelector<HTMLElement>("button")?.focus();
+    expect(sheetNode?.contains(document.activeElement)).toBe(true);
+
+    leaf.update(everyPart({ state: { ...START, layout: "sheet" } }));
+
+    expect(sheetNode?.contains(document.activeElement)).toBe(true);
+  });
+
   it("registers the bar's buttons as focus targets once it has drawn, and lets them go when it goes", () => {
     const leaf = mount(props({ bar }));
     for (const name of ["layers", "directions", "draw", "settings"] as const) {

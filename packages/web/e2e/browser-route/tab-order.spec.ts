@@ -20,49 +20,100 @@ const DESKTOP = ROUTE_VIEWPORTS[2];
 /** More presses than any layout has stops, so a walk that never wraps still ends. */
 const MAX_STOPS = 40;
 
+/** A stop of the walk: the slot it is in and where that slot lies on the page. */
+interface Stop {
+  readonly name: string;
+  readonly left: number;
+  readonly top: number;
+}
+
 /** The slot or part of the chrome root the focused element is in, `other` outside it. */
-async function whereFocus(page: Page): Promise<string> {
+async function whereFocus(page: Page): Promise<Stop> {
   return page.evaluate(() => {
     let part = document.activeElement;
     while (part && !part.parentElement?.hasAttribute("data-chrome-root")) {
       part = part.parentElement;
     }
     if (!part) {
-      return "other";
+      return { name: "other", left: 0, top: 0 };
     }
-    // The sheet is an element of its own whose surface carries the name.
-    const named =
-      part.getAttribute("data-chrome") ??
-      part.querySelector(":scope > [data-chrome]")?.getAttribute("data-chrome");
-    return named ?? "map";
+    // The sheet is an element of its own whose surface carries the name and
+    // the box that is on the page: the wrapper spans the whole grid area.
+    const surface = part.hasAttribute("data-chrome")
+      ? part
+      : part.querySelector(":scope > [data-chrome]");
+    const named = surface?.getAttribute("data-chrome");
+    const box = (surface ?? part).getBoundingClientRect();
+    return { name: named ?? "map", left: box.left, top: box.top };
   });
 }
 
 /**
- * Tabs round from `start` until focus comes back to it, naming each slot once
- * as it is entered, and returns the names from the search pill on. Focus is
- * put on a bar button rather than the search field when a sheet is open,
+ * Tabs round from `start` until focus comes back to it, recording each slot
+ * once as it is entered, and returns the stops from the search pill on. Focus
+ * is put on a bar button rather than the search field when a sheet is open,
  * because the sheet closes when the field takes focus.
  */
 async function walk(
   page: Page,
   start: Locator,
   browserName: string,
-): Promise<string[]> {
+): Promise<Stop[]> {
   await start.focus();
   const visited = [await whereFocus(page)];
   for (let stop = 0; stop < MAX_STOPS; stop += 1) {
     await page.keyboard.press(tabKey(browserName));
     const here = await whereFocus(page);
-    if (here === visited[0] && visited.length > 1) {
+    if (
+      here.name === visited[0].name &&
+      here.name !== visited[visited.length - 1].name
+    ) {
       break;
     }
-    if (here !== "other" && here !== visited[visited.length - 1]) {
+    if (
+      here.name !== "other" &&
+      here.name !== visited[visited.length - 1].name
+    ) {
       visited.push(here);
     }
   }
-  const first = visited.indexOf("top-start");
+  const first = visited.findIndex((stop) => stop.name === "top-start");
   return [...visited.slice(first), ...visited.slice(0, first)];
+}
+
+/** Waits for the sheet's slide and every other animation to end, so the boxes are where they rest. */
+async function settle(page: Page): Promise<void> {
+  await page.evaluate(() =>
+    Promise.all(
+      document.getAnimations().map((animation) => animation.finished),
+    ),
+  );
+}
+
+/** The stop with this name, which the walk must have reached. */
+function stopNamed(stops: readonly Stop[], name: string): Stop {
+  const found = stops.find((stop) => stop.name === name);
+  if (found === undefined) {
+    throw new Error(`The walk never reached ${name}.`);
+  }
+  return found;
+}
+
+/** Expects every stop of a layout after the first to lie strictly lower than the one before. */
+function expectStrictlyDownwards(stops: readonly Stop[]): void {
+  stops.slice(1).forEach((stop, index) => {
+    expect(stop.top, `${stop.name} below ${stops[index].name}`).toBeGreaterThan(
+      stops[index].top,
+    );
+  });
+}
+
+/** Expects the bar, the bottom edge of the sheet layout, to be lower than every other stop. */
+function expectBarIsLowest(stops: readonly Stop[]): void {
+  const bar = stopNamed(stops, "bar");
+  for (const stop of stops.filter((other) => other.name !== "bar")) {
+    expect(bar.top, `bar below ${stop.name}`).toBeGreaterThan(stop.top);
+  }
 }
 
 for (const theme of ["light", "dark"] as const) {
@@ -83,7 +134,10 @@ for (const theme of ["light", "dark"] as const) {
       await mapPage.mapOptionsButton.click();
       await expect(mapPage.sheet).toBeVisible();
 
-      expect(await walk(page, mapPage.mapOptionsButton, browserName)).toEqual([
+      await settle(page);
+      const stops = await walk(page, mapPage.mapOptionsButton, browserName);
+
+      expect(stops.map((stop) => stop.name)).toEqual([
         "top-start",
         "bar",
         "sheet",
@@ -91,6 +145,14 @@ for (const theme of ["light", "dark"] as const) {
         "map",
         "bottom-end",
       ]);
+      const column = stops.slice(0, 3);
+      expectStrictlyDownwards(column);
+      for (const stop of column) {
+        expect(stop.left, `${stop.name} in the left column`).toBe(
+          column[0].left,
+        );
+        expect(stopNamed(stops, "end-stack").left).toBeGreaterThan(stop.left);
+      }
     });
 
     test("goes from the top down, with the bar last, in the sheet layout @a11y", async ({
@@ -107,12 +169,80 @@ for (const theme of ["light", "dark"] as const) {
       await collapseCredits(mapPage);
       await expect(mapPage.chrome).toHaveAttribute("data-layout", "sheet");
 
-      expect(await walk(page, mapPage.searchInput, browserName)).toEqual([
+      const stops = await walk(page, mapPage.searchInput, browserName);
+
+      expect(stops.map((stop) => stop.name)).toEqual([
         "top-start",
         "end-stack",
         "map",
         "bottom-end",
         "bar",
+      ]);
+      expectBarIsLowest(stops);
+    });
+
+    test("keeps focus inside the open sheet when the layout changes, on its heading @a11y", async ({
+      page,
+    }) => {
+      await page.setViewportSize(DESKTOP);
+      await page.emulateMedia({ colorScheme: theme });
+      const mapPage = await openRoute(page, {
+        route: "element",
+        language: LANGUAGE,
+        theme,
+      });
+      await collapseCredits(mapPage);
+      await expect(mapPage.chrome).toHaveAttribute("data-layout", "panel");
+      await mapPage.mapOptionsButton.click();
+      await expect(mapPage.sheet).toBeVisible();
+      await settle(page);
+      await mapPage.sheetClose.focus();
+      await expect(mapPage.sheetClose).toBeFocused();
+
+      await page.setViewportSize(PHONE);
+
+      await expect(mapPage.chrome).toHaveAttribute("data-layout", "sheet");
+      // The layout change moves the sheet in the DOM, which reconnects it; it
+      // then puts focus on its heading, so a person is never left on <body>.
+      await expect(mapPage.sheetHeading).toBeFocused();
+    });
+
+    test("goes from the sheet on to the map, and the bar is out of the way, with a sheet open in the sheet layout @a11y", async ({
+      page,
+      browserName,
+    }) => {
+      await page.setViewportSize(PHONE);
+      await page.emulateMedia({ colorScheme: theme });
+      const mapPage = await openRoute(page, {
+        route: "element",
+        language: LANGUAGE,
+        theme,
+      });
+      await collapseCredits(mapPage);
+      await expect(mapPage.chrome).toHaveAttribute("data-layout", "sheet");
+      await mapPage.mapOptionsButton.click();
+      await expect(mapPage.sheet).toBeVisible();
+      await settle(page);
+
+      // Search closes the sheet when it takes focus, so the walk ends where
+      // the chrome ends and leaves the page.
+      await mapPage.sheetClose.focus();
+      const stops = [await whereFocus(page)];
+      for (let step = 0; step < MAX_STOPS; step += 1) {
+        await page.keyboard.press(tabKey(browserName));
+        const here = await whereFocus(page);
+        if (here.name === "other" || here.name === "top-start") {
+          break;
+        }
+        if (here.name !== stops[stops.length - 1].name) {
+          stops.push(here);
+        }
+      }
+
+      expect(stops.map((stop) => stop.name)).toEqual([
+        "sheet",
+        "map",
+        "bottom-end",
       ]);
     });
   });
