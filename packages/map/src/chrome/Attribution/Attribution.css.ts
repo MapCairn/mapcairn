@@ -94,7 +94,8 @@ function roomAboveButtonStep(
  * With `data-placement="beside"` (chosen when the list would scroll above the
  * button) its end edge moves a gap clear of the end stack's start edge, and
  * it may rise to the gap below the search row. Its width then also leaves the
- * side panel's room. Anything that still does not fit scrolls inside it.
+ * side panel's room. Anything that still does not fit scrolls inside it, and
+ * `data-scroll-more` says so to the cue (`moreCueSticky`) at its foot.
  */
 export const popover = style({
   ...surfaceBlurStyle,
