@@ -638,7 +638,7 @@ export type DefinitionText = MessageKey | string | HostText;
  * to an empty object, so it still takes a `params` argument (for a
  * consistent call shape), but an empty one.
  */
-export interface MessageParamOverrides {
+export type MessageParamOverrides = Readonly<{
   // Common joins
   readonly "common.followedBy": {
     readonly first: string;
@@ -1048,7 +1048,7 @@ export interface MessageParamOverrides {
     readonly description: string;
   };
   // The privacy page: a placeholder stands for an element the page supplies
-}
+}>;
 
 /**
  * The parameters every {@link MessageKey} takes, keyed by the key itself.

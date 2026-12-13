@@ -2912,871 +2912,674 @@ export type MessageKey = "settings.theme.label" | "settings.theme.system" | "set
 export type MessageListType = "conjunction" | "disjunction";
 
 // @public
-export interface MessageParamOverrides {
-    // (undocumented)
-    readonly "announce.addressFound": {
-        readonly address: string;
+export type MessageParamOverrides = Readonly<{
+    readonly "common.followedBy": {
+        readonly first: string;
+        readonly second: string;
     };
-    // (undocumented)
-    readonly "announce.areaFound": {
-        readonly count: number;
-        readonly mode: string;
-        readonly area: string;
+    readonly "common.commaJoined": {
+        readonly first: string;
+        readonly second: string;
     };
-    // (undocumented)
-    readonly "announce.askedOfAvailable": {
-        readonly asked: number;
-        readonly available: number;
+    readonly "common.dotJoined": {
+        readonly first: string;
+        readonly second: string;
     };
-    // (undocumented)
-    readonly "announce.basemapChanged": {
+    readonly "host.map.named": {
         readonly name: string;
-    };
-    // (undocumented)
-    readonly "announce.coordinateResult": {
-        readonly results: string;
         readonly label: string;
     };
-    // (undocumented)
-    readonly "announce.detailShown": {
-        readonly title: string;
+    readonly "host.map.announcement": {
+        readonly label: string;
+        readonly text: string;
     };
-    // (undocumented)
-    readonly "announce.featureDeselected": {
-        readonly title: string;
-        readonly total: number;
+    readonly "format.day": {
+        readonly date: Date;
     };
-    // (undocumented)
-    readonly "announce.featuresDeselected": {
+    readonly "format.utcTime": {
+        readonly time: string;
+    };
+    readonly "format.utcRange": {
+        readonly start: string;
+        readonly end: string;
+    };
+    readonly "format.timeOnDay": {
+        readonly time: string;
+        readonly day: string;
+    };
+    readonly "search.coordinatesLabel": {
+        readonly latitude: string;
+        readonly longitude: string;
+    };
+    readonly "units.metre": {
         readonly count: number;
-        readonly total: number;
     };
-    // (undocumented)
-    readonly "announce.featureSelected": {
-        readonly title: string;
-        readonly total: number;
-    };
-    // (undocumented)
-    readonly "announce.featuresFound": {
+    readonly "units.kilometre": {
         readonly count: number;
     };
-    // (undocumented)
-    readonly "announce.featuresSelected": {
+    readonly "units.foot": {
         readonly count: number;
-        readonly total: number;
     };
-    // (undocumented)
-    readonly "announce.layerCapped": {
-        readonly name: string;
-        readonly shown: number;
+    readonly "units.mile": {
+        readonly count: number;
     };
-    // (undocumented)
-    readonly "announce.layerInvalid": {
-        readonly name: string;
+    readonly "units.squareMetre": {
+        readonly count: number;
     };
-    // (undocumented)
+    readonly "units.hectare": {
+        readonly count: number;
+    };
+    readonly "units.squareKilometre": {
+        readonly count: number;
+    };
+    readonly "units.squareFoot": {
+        readonly count: number;
+    };
+    readonly "units.acre": {
+        readonly count: number;
+    };
+    readonly "units.squareMile": {
+        readonly count: number;
+    };
+    readonly "duration.day": {
+        readonly count: number;
+    };
+    readonly "duration.hour": {
+        readonly count: number;
+    };
+    readonly "duration.minute": {
+        readonly count: number;
+    };
+    readonly "units.reading": {
+        readonly number: number;
+        readonly symbol: string;
+    };
+    readonly "scale.label": {
+        readonly distance: string;
+    };
+    readonly "describe.zoomIn": {
+        readonly level: number;
+    };
+    readonly "describe.zoomOut": {
+        readonly level: number;
+    };
+    readonly "describe.layersSkipped": {
+        readonly count: number;
+    };
+    readonly "describe.tilesNoImagery": {
+        readonly when: string;
+    };
     readonly "announce.layerLoaded": {
         readonly name: string;
         readonly count: number;
     };
-    // (undocumented)
-    readonly "announce.layerLoadFailed": {
-        readonly name: string;
-    };
-    // (undocumented)
-    readonly "announce.layerOffline": {
-        readonly name: string;
-    };
-    // (undocumented)
-    readonly "announce.layerOn": {
-        readonly name: string;
-    };
-    // (undocumented)
-    readonly "announce.layerRateLimited": {
-        readonly name: string;
-    };
-    // (undocumented)
-    readonly "announce.layersAdded": {
-        readonly count: number;
-    };
-    // (undocumented)
-    readonly "announce.layersDidNotAnswer": {
-        readonly names: readonly string[];
-    };
-    // (undocumented)
-    readonly "announce.layerServerFailed": {
-        readonly name: string;
-    };
-    // (undocumented)
-    readonly "announce.layersRemoved": {
-        readonly count: number;
-    };
-    // (undocumented)
-    readonly "announce.layersSkipped": {
-        readonly count: number;
-    };
-    // (undocumented)
     readonly "announce.layerStatus": {
         readonly name: string;
         readonly status: string;
     };
-    // (undocumented)
-    readonly "announce.layersTurnedBackOn": {
-        readonly count: number;
-    };
-    // (undocumented)
-    readonly "announce.layersTurnedOff": {
-        readonly count: number;
-    };
-    // (undocumented)
-    readonly "announce.layersUnavailable": {
-        readonly count: number;
-    };
-    // (undocumented)
-    readonly "announce.layersUpdated": {
-        readonly changes: string;
-    };
-    // (undocumented)
-    readonly "announce.layerUnauthorised": {
+    readonly "announce.layerCapped": {
         readonly name: string;
+        readonly shown: number;
     };
-    // (undocumented)
-    readonly "announce.layerUnavailable": {
-        readonly name: string;
-    };
-    // (undocumented)
     readonly "announce.layerZoomIn": {
         readonly name: string;
         readonly level: number;
     };
-    // (undocumented)
     readonly "announce.layerZoomOut": {
         readonly name: string;
         readonly level: number;
     };
-    // (undocumented)
+    readonly "announce.layerOn": {
+        readonly name: string;
+    };
+    readonly "announce.layersTurnedOff": {
+        readonly count: number;
+    };
+    readonly "announce.layersTurnedBackOn": {
+        readonly count: number;
+    };
+    readonly "announce.layerLoadFailed": {
+        readonly name: string;
+    };
+    readonly "announce.layerInvalid": {
+        readonly name: string;
+    };
+    readonly "announce.layerOffline": {
+        readonly name: string;
+    };
+    readonly "announce.layerUnauthorised": {
+        readonly name: string;
+    };
+    readonly "announce.layerServerFailed": {
+        readonly name: string;
+    };
+    readonly "announce.layerRateLimited": {
+        readonly name: string;
+    };
+    readonly "announce.tilesRecovered": {
+        readonly name: string;
+    };
+    readonly "announce.featuresFound": {
+        readonly count: number;
+    };
+    readonly "announce.layersDidNotAnswer": {
+        readonly names: readonly string[];
+    };
+    readonly "announce.askedOfAvailable": {
+        readonly asked: number;
+        readonly available: number;
+    };
+    readonly "announce.layerUnavailable": {
+        readonly name: string;
+    };
+    readonly "announce.layersUnavailable": {
+        readonly count: number;
+    };
     readonly "announce.linkLayersUnavailable": {
         readonly count: number;
     };
-    // (undocumented)
-    readonly "announce.locationFound": {
-        readonly accuracy: string;
-    };
-    // (undocumented)
-    readonly "announce.pinDropped": {
-        readonly position: string;
-    };
-    // (undocumented)
-    readonly "announce.routeFound": {
-        readonly distance: string;
-        readonly duration: string;
-        readonly mode: string;
-    };
-    // (undocumented)
-    readonly "announce.searchPicked": {
-        readonly label: string;
-    };
-    // (undocumented)
-    readonly "announce.searchResults": {
+    readonly "announce.layersSkipped": {
         readonly count: number;
     };
-    // (undocumented)
+    readonly "announce.layersAdded": {
+        readonly count: number;
+    };
+    readonly "announce.layersRemoved": {
+        readonly count: number;
+    };
+    readonly "announce.layersUpdated": {
+        readonly changes: string;
+    };
+    readonly "announce.featureSelected": {
+        readonly title: string;
+        readonly total: number;
+    };
+    readonly "announce.featuresSelected": {
+        readonly count: number;
+        readonly total: number;
+    };
+    readonly "announce.featureDeselected": {
+        readonly title: string;
+        readonly total: number;
+    };
+    readonly "announce.featuresDeselected": {
+        readonly count: number;
+        readonly total: number;
+    };
     readonly "announce.selectionFull": {
         readonly limit: number;
     };
-    // (undocumented)
     readonly "announce.showingFeature": {
         readonly title: string;
     };
-    // (undocumented)
+    readonly "announce.detailShown": {
+        readonly title: string;
+    };
+    readonly "announce.searchResults": {
+        readonly count: number;
+    };
+    readonly "announce.searchPicked": {
+        readonly label: string;
+    };
+    readonly "announce.coordinateResult": {
+        readonly results: string;
+        readonly label: string;
+    };
+    readonly "announce.suggestions": {
+        readonly count: number;
+    };
+    readonly "announce.locationFound": {
+        readonly accuracy: string;
+    };
+    readonly "announce.pinDropped": {
+        readonly position: string;
+    };
+    readonly "announce.basemapChanged": {
+        readonly name: string;
+    };
+    readonly "announce.zoom": {
+        readonly level: number;
+    };
+    readonly "announce.surfaceOpened": {
+        readonly name: string;
+    };
+    readonly "announce.surfaceClosed": {
+        readonly name: string;
+    };
+    readonly "announce.addressFound": {
+        readonly address: string;
+    };
     readonly "announce.stopAdded": {
         readonly letter: string;
         readonly count: number;
     };
-    // (undocumented)
     readonly "announce.stopLimit": {
         readonly max: number;
     };
-    // (undocumented)
+    readonly "announce.stopRemoved": {
+        readonly letter: string;
+    };
     readonly "announce.stopMoved": {
         readonly position: number;
         readonly total: number;
         readonly letter: string;
     };
-    // (undocumented)
-    readonly "announce.stopRemoved": {
-        readonly letter: string;
+    readonly "announce.routeFound": {
+        readonly distance: string;
+        readonly duration: string;
+        readonly mode: string;
     };
-    // (undocumented)
-    readonly "announce.suggestions": {
+    readonly "announce.areaFound": {
         readonly count: number;
+        readonly mode: string;
+        readonly area: string;
     };
-    // (undocumented)
-    readonly "announce.surfaceClosed": {
-        readonly name: string;
-    };
-    // (undocumented)
-    readonly "announce.surfaceOpened": {
-        readonly name: string;
-    };
-    // (undocumented)
-    readonly "announce.tilesRecovered": {
-        readonly name: string;
-    };
-    // (undocumented)
     readonly "announce.timeMoved": {
         readonly time: string;
     };
-    // (undocumented)
-    readonly "announce.zoom": {
-        readonly level: number;
-    };
-    // (undocumented)
-    readonly "app.banner.basemapUnavailable": {
-        readonly name: string;
-    };
-    // (undocumented)
-    readonly "chrome.readout.zoomShort": {
-        readonly level: string;
-    };
-    // (undocumented)
-    readonly "chrome.readout.zoomSpoken": {
-        readonly level: string;
-    };
-    // (undocumented)
-    readonly "chrome.readout.zoomSpokenAfterPosition": {
-        readonly level: string;
-    };
-    // (undocumented)
-    readonly "common.commaJoined": {
-        readonly first: string;
-        readonly second: string;
-    };
-    // (undocumented)
-    readonly "common.dotJoined": {
-        readonly first: string;
-        readonly second: string;
-    };
-    // (undocumented)
-    readonly "common.followedBy": {
-        readonly first: string;
-        readonly second: string;
-    };
-    readonly "common.itemCount": {
-        readonly count: number;
-    };
-    // (undocumented)
-    readonly "describe.layersSkipped": {
-        readonly count: number;
-    };
-    // (undocumented)
-    readonly "describe.tilesNoImagery": {
-        readonly when: string;
-    };
-    // (undocumented)
-    readonly "describe.zoomIn": {
-        readonly level: number;
-    };
-    // (undocumented)
-    readonly "describe.zoomOut": {
-        readonly level: number;
-    };
-    // (undocumented)
-    readonly "directions.stop": {
-        readonly letter: string;
-        readonly place: string;
-    };
-    // (undocumented)
-    readonly "draw.circleChanged": {
-        readonly label: string;
-    };
-    // (undocumented)
-    readonly "draw.clearedAll": {
-        readonly count: number;
-    };
-    // (undocumented)
-    readonly "draw.deleted": {
-        readonly label: string;
-    };
-    // (undocumented)
-    readonly "draw.finished": {
-        readonly label: string;
-    };
-    // (undocumented)
-    readonly "draw.import.holesLeftOut": {
-        readonly count: number;
-    };
-    // (undocumented)
-    readonly "draw.import.imported": {
-        readonly count: number;
-    };
-    // (undocumented)
-    readonly "draw.import.refusal.drawing-full": {
-        readonly max: number;
-    };
-    // (undocumented)
-    readonly "draw.import.refusal.too-large": {
-        readonly megabytes: number;
-    };
-    // (undocumented)
-    readonly "draw.import.refusal.too-many-points": {
-        readonly max: number;
-    };
-    // (undocumented)
-    readonly "draw.import.refusal.too-many-shapes": {
-        readonly max: number;
-    };
-    // (undocumented)
-    readonly "draw.import.refusalWithDetail": {
-        readonly refusal: string;
-        readonly detail: string;
-    };
-    // (undocumented)
-    readonly "draw.import.skip.degenerate": {
-        readonly count: number;
-    };
-    // (undocumented)
-    readonly "draw.import.skip.malformed": {
-        readonly count: number;
-    };
-    // (undocumented)
-    readonly "draw.import.skip.other-srid": {
-        readonly count: number;
-        readonly srid: string;
-    };
-    // (undocumented)
-    readonly "draw.import.skip.out-of-range": {
-        readonly count: number;
-    };
-    // (undocumented)
-    readonly "draw.import.skip.radius-missing": {
-        readonly count: number;
-    };
-    // (undocumented)
-    readonly "draw.import.skip.radius-too-large": {
-        readonly count: number;
-    };
-    // (undocumented)
-    readonly "draw.import.skip.self-intersecting": {
-        readonly count: number;
-    };
-    // (undocumented)
-    readonly "draw.import.skip.too-few-vertices": {
-        readonly count: number;
-    };
-    // (undocumented)
-    readonly "draw.import.skip.too-many-points": {
-        readonly count: number;
-        readonly max: number;
-    };
-    // (undocumented)
-    readonly "draw.import.skip.unsupported": {
-        readonly count: number;
-    };
-    // (undocumented)
-    readonly "draw.import.skipped": {
-        readonly total: number;
-        readonly reasons: string;
-    };
-    // (undocumented)
-    readonly "draw.loaded": {
-        readonly count: number;
-    };
-    // (undocumented)
     readonly "draw.measure.circle": {
         readonly radius: string;
         readonly area: string;
     };
-    // (undocumented)
     readonly "draw.measure.line": {
         readonly length: string;
     };
-    // (undocumented)
+    readonly "draw.measure.polygonArea": {
+        readonly area: string;
+    };
     readonly "draw.measure.polygon": {
         readonly area: string;
         readonly perimeter: string;
     };
-    // (undocumented)
-    readonly "draw.measure.polygonArea": {
-        readonly area: string;
-    };
-    // (undocumented)
     readonly "draw.measure.radiusAndArea": {
         readonly radius: string;
         readonly area: string;
     };
-    // (undocumented)
-    readonly "draw.pathSelected": {
-        readonly label: string;
-        readonly count: number;
-    };
-    // (undocumented)
-    readonly "draw.pointAdded": {
-        readonly label: string;
-    };
-    // (undocumented)
-    readonly "draw.pointMoved": {
-        readonly label: string;
-    };
-    // (undocumented)
     readonly "draw.sentence.circle": {
         readonly radius: string;
         readonly area: string;
     };
-    // (undocumented)
     readonly "draw.sentence.line": {
         readonly length: string;
     };
-    // (undocumented)
+    readonly "draw.sentence.polygonArea": {
+        readonly area: string;
+    };
     readonly "draw.sentence.polygon": {
         readonly area: string;
         readonly perimeter: string;
     };
-    // (undocumented)
-    readonly "draw.sentence.polygonArea": {
-        readonly area: string;
-    };
-    // (undocumented)
-    readonly "draw.shapeLabel.circle": {
-        readonly serial: number;
-    };
-    // (undocumented)
-    readonly "draw.shapeLabel.line": {
-        readonly serial: number;
-    };
-    // (undocumented)
-    readonly "draw.shapeLabel.point": {
-        readonly serial: number;
-    };
-    // (undocumented)
-    readonly "draw.shapeLabel.polygon": {
-        readonly serial: number;
-    };
-    // (undocumented)
-    readonly "draw.shapeSelected": {
-        readonly label: string;
-    };
-    // (undocumented)
     readonly "draw.vertexAdded": {
         readonly count: number;
     };
-    // (undocumented)
     readonly "draw.vertexAddedTo": {
         readonly count: number;
         readonly label: string;
     };
-    // (undocumented)
+    readonly "draw.circleChanged": {
+        readonly label: string;
+    };
+    readonly "draw.pointMoved": {
+        readonly label: string;
+    };
+    readonly "draw.vertexMoved": {
+        readonly index: number;
+        readonly label: string;
+    };
     readonly "draw.vertexInserted": {
         readonly label: string;
         readonly index: number;
         readonly count: number;
     };
-    // (undocumented)
-    readonly "draw.vertexMoved": {
-        readonly index: number;
-        readonly label: string;
-    };
-    // (undocumented)
     readonly "draw.vertexRemoved": {
         readonly label: string;
         readonly count: number;
     };
-    // (undocumented)
+    readonly "draw.pointAdded": {
+        readonly label: string;
+    };
+    readonly "draw.finished": {
+        readonly label: string;
+    };
     readonly "draw.vertexSelected": {
         readonly index: number;
         readonly count: number;
         readonly label: string;
     };
-    // (undocumented)
-    readonly "duration.day": {
+    readonly "draw.pathSelected": {
+        readonly label: string;
         readonly count: number;
     };
-    // (undocumented)
-    readonly "duration.hour": {
+    readonly "draw.shapeSelected": {
+        readonly label: string;
+    };
+    readonly "draw.deleted": {
+        readonly label: string;
+    };
+    readonly "draw.clearedAll": {
         readonly count: number;
     };
-    // (undocumented)
-    readonly "duration.minute": {
+    readonly "draw.loaded": {
         readonly count: number;
     };
-    // (undocumented)
+    readonly "draw.import.refusal.drawing-full": {
+        readonly max: number;
+    };
+    readonly "draw.import.refusal.too-large": {
+        readonly megabytes: number;
+    };
+    readonly "draw.import.refusal.too-many-shapes": {
+        readonly max: number;
+    };
+    readonly "draw.import.refusal.too-many-points": {
+        readonly max: number;
+    };
+    readonly "draw.import.refusalWithDetail": {
+        readonly refusal: string;
+        readonly detail: string;
+    };
+    readonly "draw.import.skip.self-intersecting": {
+        readonly count: number;
+    };
+    readonly "draw.import.skip.degenerate": {
+        readonly count: number;
+    };
+    readonly "draw.import.skip.too-few-vertices": {
+        readonly count: number;
+    };
+    readonly "draw.import.skip.radius-missing": {
+        readonly count: number;
+    };
+    readonly "draw.import.skip.radius-too-large": {
+        readonly count: number;
+    };
+    readonly "draw.import.skip.out-of-range": {
+        readonly count: number;
+    };
+    readonly "draw.import.skip.too-many-points": {
+        readonly count: number;
+        readonly max: number;
+    };
+    readonly "draw.import.skip.malformed": {
+        readonly count: number;
+    };
+    readonly "draw.import.skip.unsupported": {
+        readonly count: number;
+    };
+    readonly "draw.import.skip.other-srid": {
+        readonly count: number;
+        readonly srid: string;
+    };
+    readonly "draw.import.skipped": {
+        readonly total: number;
+        readonly reasons: string;
+    };
+    readonly "draw.import.imported": {
+        readonly count: number;
+    };
+    readonly "draw.import.holesLeftOut": {
+        readonly count: number;
+    };
+    readonly "common.itemCount": {
+        readonly count: number;
+    };
+    readonly "settings.language.autoNamed": {
+        readonly language: string;
+    };
+    readonly "settings.language.changed": {
+        readonly language: string;
+    };
+    readonly "settings.language.loadFailed": {
+        readonly language: string;
+    };
+    readonly "chrome.readout.zoomShort": {
+        readonly level: string;
+    };
+    readonly "chrome.readout.zoomSpoken": {
+        readonly level: string;
+    };
+    readonly "chrome.readout.zoomSpokenAfterPosition": {
+        readonly level: string;
+    };
+    readonly "panels.shapes.unfinished": {
+        readonly label: string;
+    };
+    readonly "app.banner.basemapUnavailable": {
+        readonly name: string;
+    };
     readonly "duration.short.day": {
         readonly count: number;
     };
-    // (undocumented)
     readonly "duration.short.hour": {
         readonly count: number;
     };
-    // (undocumented)
     readonly "duration.short.minute": {
         readonly count: number;
     };
-    // (undocumented)
-    readonly "format.day": {
-        readonly date: Date;
+    readonly "directions.stop": {
+        readonly letter: string;
+        readonly place: string;
     };
-    // (undocumented)
-    readonly "format.timeOnDay": {
-        readonly time: string;
-        readonly day: string;
+    readonly "draw.shapeLabel.point": {
+        readonly serial: number;
     };
-    // (undocumented)
-    readonly "format.utcRange": {
-        readonly start: string;
-        readonly end: string;
+    readonly "draw.shapeLabel.line": {
+        readonly serial: number;
     };
-    // (undocumented)
-    readonly "format.utcTime": {
-        readonly time: string;
+    readonly "draw.shapeLabel.polygon": {
+        readonly serial: number;
     };
-    // (undocumented)
-    readonly "host.map.announcement": {
-        readonly label: string;
-        readonly text: string;
+    readonly "draw.shapeLabel.circle": {
+        readonly serial: number;
     };
-    // (undocumented)
-    readonly "host.map.keyInstruction": {
-        readonly keys: string;
-        readonly description: string;
+    readonly "wkt.atPosition": {
+        readonly fault: string;
+        readonly position: string;
     };
-    // (undocumented)
-    readonly "host.map.named": {
-        readonly name: string;
-        readonly label: string;
+    readonly "wkt.expectedKeyword": {
+        readonly kind: string;
     };
-    // (undocumented)
-    readonly "layers.choices.heading": {
-        readonly count: number;
+    readonly "wkt.sridDigits": {
+        readonly max: string;
     };
-    // (undocumented)
-    readonly "layers.details.label": {
-        readonly name: string;
+    readonly "wkt.unknownType": {
+        readonly keyword: string;
     };
-    // (undocumented)
+    readonly "wkt.typeUnsupported": {
+        readonly keyword: string;
+    };
+    readonly "wkt.onlySrid": {
+        readonly supported: string;
+        readonly srid: string;
+    };
     readonly "layers.formatter.agoDay": {
         readonly count: number;
     };
-    // (undocumented)
     readonly "layers.formatter.agoHour": {
         readonly count: number;
     };
-    // (undocumented)
     readonly "layers.formatter.agoMinute": {
         readonly count: number;
     };
-    // (undocumented)
     readonly "layers.formatter.inDay": {
         readonly count: number;
     };
-    // (undocumented)
     readonly "layers.formatter.inHour": {
         readonly count: number;
     };
-    // (undocumented)
     readonly "layers.formatter.inMinute": {
         readonly count: number;
     };
-    // (undocumented)
-    readonly "layers.identify.cap": {
-        readonly count: number;
+    readonly "layers.interval.upTo": {
+        readonly high: string;
+        readonly unit: string;
     };
-    // (undocumented)
     readonly "layers.interval.andAbove": {
         readonly low: string;
         readonly unit: string;
     };
-    // (undocumented)
     readonly "layers.interval.range": {
         readonly low: string;
         readonly high: string;
         readonly unit: string;
     };
-    // (undocumented)
-    readonly "layers.interval.upTo": {
-        readonly high: string;
-        readonly unit: string;
-    };
-    // (undocumented)
-    readonly "layers.key.chip": {
+    readonly "tools.draw.selectedPoints": {
         readonly count: number;
     };
-    // (undocumented)
-    readonly "layers.key.nameKey": {
-        readonly name: string;
-    };
-    // (undocumented)
-    readonly "layers.key.showing": {
-        readonly time: string;
-    };
-    // (undocumented)
-    readonly "layers.key.toggle": {
-        readonly count: number;
-    };
-    // (undocumented)
-    readonly "layers.keyFor": {
-        readonly name: string;
-    };
-    // (undocumented)
-    readonly "layers.list.showAll": {
-        readonly count: number;
-    };
-    // (undocumented)
-    readonly "layers.list.summary": {
-        readonly count: number;
-    };
-    // (undocumented)
-    readonly "layers.save.done": {
-        readonly count: number;
-        readonly name: string;
-        readonly filename: string;
-    };
-    // (undocumented)
-    readonly "layers.save.doneCapped": {
-        readonly count: number;
+    readonly "tools.draw.pointOf": {
+        readonly index: number;
         readonly total: number;
-        readonly name: string;
-        readonly filename: string;
     };
-    // (undocumented)
-    readonly "layers.save.group": {
-        readonly name: string;
+    readonly "tools.draw.status.drawing": {
+        readonly label: string;
+        readonly count: number;
     };
-    // (undocumented)
-    readonly "layers.save.note": {
+    readonly "tools.draw.status.shapes": {
+        readonly count: number;
+    };
+    readonly "tools.draw.linkLimitNote": {
         readonly max: number;
     };
-    // (undocumented)
-    readonly "layers.status.updated": {
-        readonly time: string;
+    readonly "tools.draw.saved": {
+        readonly count: number;
+        readonly filename: string;
+    };
+    readonly "tools.draw.nothingToCopy": {
         readonly count: number;
     };
-    // (undocumented)
-    readonly "layers.status.updatedCapped": {
-        readonly time: string;
+    readonly "tools.draw.linkCopiedLeftOut": {
         readonly count: number;
     };
-    // (undocumented)
-    readonly "layers.status.updatedEmpty": {
-        readonly time: string;
-        readonly text: string;
+    readonly "tools.directions.stopPrefix": {
+        readonly letter: string;
     };
-    // (undocumented)
-    readonly "layers.time.status": {
-        readonly slot: string;
-        readonly newest: string;
+    readonly "tools.directions.moveUp": {
+        readonly letter: string;
     };
-    // (undocumented)
-    readonly "layers.turnOff.count": {
-        readonly count: number;
+    readonly "tools.directions.moveDown": {
+        readonly letter: string;
     };
-    // (undocumented)
-    readonly "layers.turnOff.doneAll": {
-        readonly count: number;
+    readonly "tools.directions.remove": {
+        readonly letter: string;
     };
-    // (undocumented)
-    readonly "layers.turnOff.doneGroup": {
-        readonly count: number;
-        readonly group: string;
-    };
-    // (undocumented)
-    readonly "layers.turnOff.group": {
-        readonly count: number;
-        readonly group: string;
-    };
-    // (undocumented)
-    readonly "layers.turnOff.undoAll": {
-        readonly count: number;
-    };
-    // (undocumented)
-    readonly "layers.turnOff.undoGroup": {
-        readonly count: number;
-        readonly group: string;
-    };
-    // (undocumented)
-    readonly "layers.usesCost": {
-        readonly cost: string;
-    };
-    // (undocumented)
-    readonly "palette.alreadyOpen": {
-        readonly section: string;
-    };
-    // (undocumented)
-    readonly "palette.search": {
-        readonly query: string;
-    };
-    // (undocumented)
-    readonly "panels.shapes.unfinished": {
-        readonly label: string;
-    };
-    // (undocumented)
-    readonly "scale.label": {
-        readonly distance: string;
-    };
-    // (undocumented)
-    readonly "search.coordinatesLabel": {
-        readonly latitude: string;
-        readonly longitude: string;
-    };
-    // (undocumented)
-    readonly "settings.language.autoNamed": {
-        readonly language: string;
-    };
-    // (undocumented)
-    readonly "settings.language.changed": {
-        readonly language: string;
-    };
-    // (undocumented)
-    readonly "settings.language.loadFailed": {
-        readonly language: string;
-    };
-    // (undocumented)
     readonly "tools.directions.addPlace": {
         readonly place: string;
     };
-    // (undocumented)
+    readonly "tools.directions.showArea": {
+        readonly time: string;
+    };
+    readonly "tools.directions.reachesArea": {
+        readonly area: string;
+    };
+    readonly "tools.directions.routeSummary": {
+        readonly mode: string;
+        readonly how: string;
+        readonly count: number;
+    };
     readonly "tools.directions.leg": {
         readonly from: string;
         readonly to: string;
         readonly distance: string;
         readonly duration: string;
     };
-    // (undocumented)
-    readonly "tools.directions.moveDown": {
-        readonly letter: string;
+    readonly "layers.usesCost": {
+        readonly cost: string;
     };
-    // (undocumented)
-    readonly "tools.directions.moveUp": {
-        readonly letter: string;
+    readonly "layers.keyFor": {
+        readonly name: string;
     };
-    // (undocumented)
-    readonly "tools.directions.reachesArea": {
-        readonly area: string;
+    readonly "layers.details.label": {
+        readonly name: string;
     };
-    // (undocumented)
-    readonly "tools.directions.remove": {
-        readonly letter: string;
+    readonly "palette.search": {
+        readonly query: string;
     };
-    // (undocumented)
-    readonly "tools.directions.routeSummary": {
-        readonly mode: string;
-        readonly how: string;
-        readonly count: number;
+    readonly "palette.alreadyOpen": {
+        readonly section: string;
     };
-    // (undocumented)
-    readonly "tools.directions.showArea": {
+    readonly "layers.status.updated": {
         readonly time: string;
-    };
-    // (undocumented)
-    readonly "tools.directions.stopPrefix": {
-        readonly letter: string;
-    };
-    // (undocumented)
-    readonly "tools.draw.linkCopiedLeftOut": {
         readonly count: number;
     };
-    // (undocumented)
-    readonly "tools.draw.linkLimitNote": {
+    readonly "layers.status.updatedCapped": {
+        readonly time: string;
+        readonly count: number;
+    };
+    readonly "layers.status.updatedEmpty": {
+        readonly time: string;
+        readonly text: string;
+    };
+    readonly "layers.identify.cap": {
+        readonly count: number;
+    };
+    readonly "layers.list.summary": {
+        readonly count: number;
+    };
+    readonly "layers.list.showAll": {
+        readonly count: number;
+    };
+    readonly "layers.save.group": {
+        readonly name: string;
+    };
+    readonly "layers.save.note": {
         readonly max: number;
     };
-    // (undocumented)
-    readonly "tools.draw.nothingToCopy": {
+    readonly "layers.save.done": {
         readonly count: number;
-    };
-    // (undocumented)
-    readonly "tools.draw.pointOf": {
-        readonly index: number;
-        readonly total: number;
-    };
-    // (undocumented)
-    readonly "tools.draw.saved": {
-        readonly count: number;
+        readonly name: string;
         readonly filename: string;
     };
-    // (undocumented)
-    readonly "tools.draw.selectedPoints": {
+    readonly "layers.save.doneCapped": {
+        readonly count: number;
+        readonly total: number;
+        readonly name: string;
+        readonly filename: string;
+    };
+    readonly "layers.choices.heading": {
         readonly count: number;
     };
-    // (undocumented)
-    readonly "tools.draw.status.drawing": {
-        readonly label: string;
+    readonly "layers.turnOff.count": {
         readonly count: number;
     };
-    // (undocumented)
-    readonly "tools.draw.status.shapes": {
+    readonly "layers.turnOff.group": {
+        readonly count: number;
+        readonly group: string;
+    };
+    readonly "layers.turnOff.doneAll": {
         readonly count: number;
     };
-    // (undocumented)
-    readonly "units.acre": {
+    readonly "layers.turnOff.undoAll": {
         readonly count: number;
     };
-    // (undocumented)
-    readonly "units.foot": {
+    readonly "layers.turnOff.doneGroup": {
+        readonly count: number;
+        readonly group: string;
+    };
+    readonly "layers.turnOff.undoGroup": {
+        readonly count: number;
+        readonly group: string;
+    };
+    readonly "layers.key.toggle": {
         readonly count: number;
     };
-    // (undocumented)
-    readonly "units.hectare": {
+    readonly "layers.key.chip": {
         readonly count: number;
     };
-    // (undocumented)
-    readonly "units.kilometre": {
-        readonly count: number;
+    readonly "layers.key.showing": {
+        readonly time: string;
     };
-    // (undocumented)
-    readonly "units.metre": {
-        readonly count: number;
+    readonly "layers.key.nameKey": {
+        readonly name: string;
     };
-    // (undocumented)
-    readonly "units.mile": {
-        readonly count: number;
+    readonly "layers.time.status": {
+        readonly slot: string;
+        readonly newest: string;
     };
-    // (undocumented)
-    readonly "units.reading": {
-        readonly number: number;
-        readonly symbol: string;
+    readonly "host.map.keyInstruction": {
+        readonly keys: string;
+        readonly description: string;
     };
-    // (undocumented)
-    readonly "units.squareFoot": {
-        readonly count: number;
-    };
-    // (undocumented)
-    readonly "units.squareKilometre": {
-        readonly count: number;
-    };
-    // (undocumented)
-    readonly "units.squareMetre": {
-        readonly count: number;
-    };
-    // (undocumented)
-    readonly "units.squareMile": {
-        readonly count: number;
-    };
-    // (undocumented)
-    readonly "wkt.atPosition": {
-        readonly fault: string;
-        readonly position: string;
-    };
-    // (undocumented)
-    readonly "wkt.expectedKeyword": {
-        readonly kind: string;
-    };
-    // (undocumented)
-    readonly "wkt.onlySrid": {
-        readonly supported: string;
-        readonly srid: string;
-    };
-    // (undocumented)
-    readonly "wkt.sridDigits": {
-        readonly max: string;
-    };
-    // (undocumented)
-    readonly "wkt.typeUnsupported": {
-        readonly keyword: string;
-    };
-    // (undocumented)
-    readonly "wkt.unknownType": {
-        readonly keyword: string;
-    };
-}
+}>;
 
 // @public
 export type MessageParams = {
