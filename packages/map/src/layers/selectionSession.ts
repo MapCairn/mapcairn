@@ -53,12 +53,10 @@ export const NO_SELECTION_STORE: FeatureSelection = {
   clear: DO_NOTHING,
 };
 
-/** What a selection holds apart from the layers: the references, select mode and the kept features. */
+/** What a selection holds apart from the layers: the references and the kept features. */
 export interface SelectionSnapshot {
   /** The references in the host's store, in selection order. */
   readonly refs: readonly FeatureRef[];
-  /** Whether select mode is on. It is only a flag: nothing here reads it. */
-  readonly selecting: boolean;
   /** The features kept while their layers listed them, for a reference whose layer no longer does. */
   readonly snapshots: SelectionSnapshots;
 }
@@ -115,8 +113,6 @@ export interface SelectionSession {
   readonly entriesFor: (
     layerStates: readonly DataLayerState[],
   ) => readonly SelectedEntry[];
-  /** Turns select mode on or off. */
-  readonly setSelecting: (selecting: boolean) => void;
   /** Selects the feature, or deselects it when it is selected. */
   readonly toggle: (ref: FeatureRef) => void;
   /** Selects the references that are not yet selected and belong to a feed layer. */
@@ -128,9 +124,8 @@ export interface SelectionSession {
 }
 
 /**
- * The selected set: the host's store resolved against the layers, with the
- * select-mode flag and one message through the announcer for each change a
- * person makes. A change made outside (hydration, a failed save) updates the
+ * The selected set: the host's store resolved against the layers, with one
+ * message through the announcer for each change a person makes. A change made outside (hydration, a failed save) updates the
  * snapshot and is not announced. The store gives no result, so a refused
  * batch is told from one of duplicates by comparing the set before and after.
  * Nothing here reads the DOM.
@@ -141,7 +136,6 @@ export function createSelectionSession(
   const { store: host } = inputs;
   const store = createSessionStore<SelectionSnapshot>({
     refs: host.getState(),
-    selecting: false,
     snapshots: NO_SNAPSHOTS,
   });
   let layerStates = NO_LAYERS;
@@ -259,11 +253,6 @@ export function createSelectionSession(
       kept = resolveSelection(snapshot.refs, states, snapshot.snapshots, kept);
       keptFor = { snapshot, layerStates: states };
       return kept;
-    },
-    setSelecting(selecting) {
-      if (selecting !== store.getSnapshot().selecting) {
-        show({ selecting });
-      }
     },
     toggle(ref) {
       const key = featureRefKey(ref);

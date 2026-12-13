@@ -210,8 +210,6 @@ describe("FoundElement", () => {
       ): FeatureSelectionState => ({
         entries: refs.map((ref) => ({ status: "not-shown", ref })),
         limit: 5,
-        selecting: false,
-        setSelecting: vi.fn(),
         toggle: vi.fn(),
         add: vi.fn(),
         remove: vi.fn(),

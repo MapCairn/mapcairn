@@ -196,21 +196,15 @@ const selection = createMemoryFeatureSelection({ limit: 50 });
 const element = document.getElementById("map");
 
 if (element) {
-  const map = mountMap(element, {
+  mountMap(element, {
     tools: ["layers"],
     services: { selection },
   });
 
-  // A list, a count or a Clear button of your own reads the store.
+  // A list, a count or a Clear button of your own reads the store. `subscribe`
+  // returns the function that stops listening, for when your list goes away.
   selection.subscribe(() => {
     console.log(`${selection.getState().length} selected`);
-  });
-
-  // To zoom to the set, work out the bounds of its features from your own
-  // data and show them (the numbers here are an example).
-  map.showResult({
-    centre: { lat: -33.95, lng: 18.5 },
-    bounds: { south: -34.1, west: 18.3, north: -33.8, east: 18.7 },
   });
 }
 ```
@@ -218,7 +212,7 @@ if (element) {
 What the map does with the store:
 
 - The toggle is on the card of a feature from a feed layer, whether the card was opened by a tap, by the `I` key or from a layer's list. It is a button with `aria-pressed`, reached with Tab and pressed with Enter or Space. The card of what a tap found on a raster layer has none.
-- Each press is announced once: "Added Gauge 4. 5 selected." or "Removed Gauge 4. 4 selected." A press past the limit changes nothing and says "The selection holds 200 at most. Nothing was added."
+- Each press is announced once, and never replaced by a message that follows it closely: "Added Gauge 4. 5 selected." or "Removed Gauge 4. 4 selected." A press past the limit changes nothing and says "The selection holds 200 at most. Nothing was added."
 - The selected features are marked on the map with a ring and a check, or a dashed outline, so colour is never the only signal.
 - A change your page makes in the store is drawn but not announced, so loading a saved set is silent. A reference to a layer that leaves the catalogue is dropped, once and in one message.
 

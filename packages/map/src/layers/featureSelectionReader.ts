@@ -49,15 +49,12 @@ export function createFeatureSelectionReader(
       session.setLayers(given);
     },
     read({ layers }) {
-      const { selecting } = session.getSnapshot();
       const entries = session.entriesFor(layers);
-      return stateMemo([entries, selecting], () =>
+      return stateMemo([entries], () =>
         session.hasStore
           ? {
               entries,
               limit: session.limit,
-              selecting,
-              setSelecting: session.setSelecting,
               toggle: session.toggle,
               add: session.add,
               remove: session.remove,

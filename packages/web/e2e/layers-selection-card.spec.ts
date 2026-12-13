@@ -10,7 +10,13 @@ const QUAKE = { layerId: "earthquakes", featureId: "tx2026wbxhyh" };
 const OTHER_QUAKE = { layerId: "earthquakes", featureId: "other" };
 /** The map is centred on the quake, so the I key finds it. */
 const QUAKE_VIEW = "#layers=earthquakes&map=6.00/31.65000/-104.41500";
-/** The most Tab presses from the card's title to its Select toggle. */
+/**
+ * The most Tab presses from the card's title to its Select toggle. Before it
+ * come the sheet's Close and Back buttons, the card's link and Show on map,
+ * which is four stops, so 12 leaves room for a card with a few more links; a
+ * toggle the loop does not reach in 12 is out of the tab order, and the test
+ * fails.
+ */
 const TABS_TO_TOGGLE = 12;
 
 /**

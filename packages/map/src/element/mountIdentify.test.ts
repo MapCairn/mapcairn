@@ -804,10 +804,6 @@ describe("the selected set", () => {
         selection,
       });
       const toggle = await openToggle(mounted);
-      // The zoom the setup made is announced a moment later. A press that
-      // came first would have its message replaced by it, as the announcer
-      // coalesces what is not kept.
-      await hears(mounted.element, "Zoom level");
 
       toggle.click();
       expect(selection.getState()).toEqual([REFERENCE]);

@@ -655,7 +655,7 @@ describe("SIZE_CEILINGS", () => {
     const measured = {
       core: 480_602,
       theme: 62_679,
-      map: 449_568,
+      map: 449_598,
       "adapter-maplibre": 66_173,
     };
     for (const [name, size] of Object.entries(measured)) {
