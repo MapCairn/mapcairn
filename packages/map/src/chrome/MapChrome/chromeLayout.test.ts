@@ -446,6 +446,41 @@ describe("the chrome's layout", () => {
     });
   });
 
+  describe("the end stack above a toolbar in a short box", () => {
+    /** Draws a toolbar of the given height across a 320 by 300 box. */
+    function toolbarOver(toolbarHeight: number) {
+      resize(320, 300);
+      span("bottom-start", 12, 112);
+      span("bottom-end", 264, 44);
+      place("bottom-centre", 300 - 12 - toolbarHeight, toolbarHeight, 296);
+      span("bottom-centre", 12, 296);
+      triggerObservers();
+    }
+
+    it("gives way when the toolbar leaves it less room than one control, and keeps its box", () => {
+      mount();
+      toolbarOver(150);
+      expect(chromeState().endStackMaxHeight).toBeLessThan(3 * 16);
+      expect(crowded("end-stack")).toBe("true");
+      expect(isInert("end-stack")).toBe(true);
+    });
+
+    it("stays when the toolbar leaves room for one control", () => {
+      mount();
+      toolbarOver(88);
+      expect(chromeState().endStackMaxHeight).toBeGreaterThanOrEqual(3 * 16);
+      expect(crowded("end-stack")).toBe("false");
+    });
+
+    it("returns when the toolbar closes", () => {
+      mount();
+      toolbarOver(150);
+      place("bottom-centre", 300 - 12, 0);
+      triggerObservers();
+      expect(crowded("end-stack")).toBe("false");
+    });
+  });
+
   it("lifts the bottom slots above the sheet and hides them at full", () => {
     mount();
     resize(390, 800);

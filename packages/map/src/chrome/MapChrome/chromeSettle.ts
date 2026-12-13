@@ -48,22 +48,31 @@ function isBarCrowded(m: Measurements | null, lifts: BottomLifts): boolean {
 const CONTROL_REM = 3;
 
 /**
- * Whether the end stack gives way: a sheet lifts the bottom row until the room
- * the stack has is less than one control, so none could be shown whole and the
- * stack's own cue would cover part of it. It comes back with the sheet.
- * Without a sheet the stack scrolls instead, so every control stays reachable.
- * The stack keeps its box while it is out of the way, so the measurement that
- * decides this does not change with the decision.
+ * Whether the end stack gives way: a surface that lifts the bottom row (a
+ * sheet or a toolbar) leaves the room the stack has less than one control, so
+ * none could be shown whole and the stack's own cue would cover part of it. It
+ * comes back with the surface. With nothing lifting the row the stack scrolls
+ * instead, so every control stays reachable. The stack keeps its box while it
+ * is out of the way, so the measurement that decides this does not change with
+ * the decision.
  */
 function isEndStackCrowded(
   m: Measurements | null,
-  sheetDetent: SheetDetent | null,
+  isLifted: boolean,
   endStackMaxHeight: number | null,
 ): boolean {
-  if (m === null || sheetDetent === null || endStackMaxHeight === null) {
+  if (m === null || !isLifted || endStackMaxHeight === null) {
     return false;
   }
   return endStackMaxHeight < CONTROL_REM * m.remPx;
+}
+
+/** Whether a sheet is open in the sheet layout, or a toolbar lifts a bottom slot. */
+function isBottomRowLifted(
+  sheetDetent: SheetDetent | null,
+  lifts: BottomLifts,
+): boolean {
+  return sheetDetent !== null || lifts.start < 0 || lifts.end < 0;
 }
 
 /**
@@ -190,7 +199,7 @@ export interface ChromeSettled {
   /** The room the end stack judges its zoom group by, or null before the first measurement. */
   readonly endStackZoomHeight: number | null;
   readonly mapKeyCrowded: boolean;
-  /** Whether the end stack gives way to the sheet, which leaves it less room than one control. */
+  /** Whether the end stack gives way to a sheet or toolbar, which leaves it less room than one control. */
   readonly endStackCrowded: boolean;
   /** Whether the bar under the search pill gives way to the bottom row. */
   readonly barCrowded: boolean;
@@ -275,7 +284,7 @@ export function settleChrome(inputs: SettleInputs): ChromeSettled {
   const mapKeyCrowded = isMapKeyCrowded(placement);
   const endStackCrowded = isEndStackCrowded(
     measurements,
-    layout === "sheet" ? sheetDetent : null,
+    isBottomRowLifted(layout === "sheet" ? sheetDetent : null, lifts),
     room?.endStackMaxHeight ?? null,
   );
   return {

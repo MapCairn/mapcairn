@@ -25,6 +25,9 @@ const PLACE_COUNT = 12;
 /** Half a pixel, for the fractions a layout leaves. */
 const SLACK = 1;
 
+/** The height of one control, in rem. */
+const CONTROL_REM = 3;
+
 /** The box sizes under test, and the layout each is meant to get. */
 const BOXES = [
   { width: 600, height: 300, layout: "panel" },
@@ -188,6 +191,30 @@ for (const theme of THEMES) {
             .map(({ name }) => name);
         });
         expect(covered).toEqual([]);
+      });
+
+      test("the end stack under the draw toolbar shows a whole control, or is inert and out of sight", async ({
+        page,
+      }) => {
+        const mapPage = await openBox(page, box, theme);
+
+        await mapPage.startDrawing();
+
+        const stack = page.locator('[data-chrome="end-stack"]');
+        const inert = await stack.evaluate((element) =>
+          element.hasAttribute("inert"),
+        );
+        if (inert) {
+          await expect(stack).toHaveAttribute("data-crowded", "true");
+          return;
+        }
+        const room = await stack.evaluate((element) => ({
+          height: element.getBoundingClientRect().height,
+          control: Number.parseFloat(
+            getComputedStyle(document.documentElement).fontSize,
+          ),
+        }));
+        expect(room.height).toBeGreaterThanOrEqual(room.control * CONTROL_REM);
       });
 
       test("has no accessibility violations with the draw toolbar open @a11y", async ({
