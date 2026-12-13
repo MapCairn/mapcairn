@@ -108,8 +108,8 @@ async function checkEndStackAtRest(
 /**
  * Whether the end stack is meant to be out of the way in a state: in the
  * bottom-sheet layout the search results are as wide as the pill and ride over
- * its column, so the stack is hidden (`visibility`, its box kept) while they
- * show.
+ * its column, so the stack is faded out (`opacity`, its box and its place in the
+ * tab order kept) while they show.
  */
 async function endStackSteppedAside(
   mapPage: MapPage,
@@ -142,7 +142,9 @@ async function walkStates(
       expect(report.outside, context).toEqual([]);
       expect(report.obscured, context).toEqual([]);
       if (await endStackSteppedAside(mapPage, state)) {
-        await expect(mapPage.page.getByTestId("end-stack")).toBeHidden();
+        await expect(
+          mapPage.page.locator('[data-chrome="end-stack"]'),
+        ).toHaveCSS("opacity", "0");
       } else if (zoomForcedOn) {
         await expect(mapPage.zoomControls).toBeAttached();
         if (state === "rest") {

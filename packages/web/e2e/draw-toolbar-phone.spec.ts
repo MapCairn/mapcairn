@@ -19,6 +19,8 @@ const VIEWPORTS = [
 const THEMES = ["light", "dark"] as const;
 /** The screen inset: 12 px at the default text size. */
 const SCREEN_INSET = 12;
+/** The root font size the text-size setting reaches, in percent. */
+const LARGE_TEXT_PERCENT = 200;
 /** Sub-pixel rounding of a layout. */
 const SLACK = 1;
 
@@ -30,13 +32,21 @@ async function box(locator: Locator) {
   return found;
 }
 
-/** The border of a button as drawn. */
-function borderOf(locator: Locator) {
+/** What makes a button look like a boundary-drawn secondary one. */
+function lookOf(locator: Locator) {
   return locator.evaluate((element) => {
     const style = getComputedStyle(element);
-    return `${style.borderTopWidth} ${style.borderTopStyle} ${style.borderTopColor}`;
+    return {
+      border: `${style.borderTopWidth} ${style.borderTopStyle} ${style.borderTopColor}`,
+      background: style.backgroundColor,
+      radius: style.borderTopLeftRadius,
+    };
   });
 }
+
+/** What a disabled and an enabled button's opacity is. */
+const DISABLED_OPACITY = "0.5";
+const ENABLED_OPACITY = "1";
 
 for (const theme of THEMES) {
   for (const viewport of VIEWPORTS) {
@@ -63,14 +73,32 @@ for (const theme of THEMES) {
         expect(Math.abs(status.x - modes.x)).toBeLessThanOrEqual(SLACK);
       });
 
-      test("gives Undo, Redo and Delete the same border", async ({
+      test("gives Undo, Redo, Delete and the point steppers the same border, fill and corners, faded only when disabled", async ({
         mapPage,
       }) => {
-        const undo = await borderOf(mapPage.drawUndo);
+        await mapPage.drawAddPoint.click();
+        await expect(mapPage.drawUndo).toBeEnabled();
+        const undo = await lookOf(mapPage.drawUndo);
 
-        expect(undo).not.toMatch(/^0px/);
-        expect(await borderOf(mapPage.drawRedo)).toBe(undo);
-        expect(await borderOf(mapPage.drawRemove)).toBe(undo);
+        expect(undo.border).not.toMatch(/^0px/);
+        expect(await lookOf(mapPage.drawRedo)).toEqual(undo);
+        expect(await lookOf(mapPage.drawRemove)).toEqual(undo);
+        await expect(mapPage.drawUndo).toHaveCSS("opacity", ENABLED_OPACITY);
+        await expect(mapPage.drawRedo).toHaveCSS("opacity", DISABLED_OPACITY);
+      });
+
+      test("starts the hint, caption and issue lines at the controls' left edge", async ({
+        mapPage,
+      }) => {
+        const modes = await box(mapPage.drawToolbar.getByRole("radiogroup"));
+        const lines = mapPage.drawToolbar.locator("p:visible");
+        await expect(lines.first()).toBeVisible();
+
+        for (const line of await lines.all()) {
+          expect(Math.abs((await box(line)).x - modes.x)).toBeLessThanOrEqual(
+            SLACK,
+          );
+        }
       });
     });
   }
@@ -96,3 +124,21 @@ for (const theme of THEMES) {
     });
   }
 }
+
+test("keeps its own width beside the side panel at 200 percent text, where em is wide", async ({
+  page,
+  mapPage,
+}) => {
+  const tablet = VIEWPORTS[2];
+  await page.setViewportSize(tablet);
+  await mapPage.goto();
+  await page.evaluate((percent) => {
+    document.documentElement.style.fontSize = `${percent}%`;
+  }, LARGE_TEXT_PERCENT);
+  await mapPage.startDrawing();
+  await expect(mapPage.chrome).toHaveAttribute("data-layout", "panel");
+
+  const toolbar = await box(mapPage.drawToolbar);
+
+  expect(toolbar.width).toBeLessThan(tablet.width - 2 * SCREEN_INSET - SLACK);
+});

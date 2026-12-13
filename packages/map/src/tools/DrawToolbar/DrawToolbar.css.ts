@@ -22,7 +22,7 @@ export const elementHost = style({ display: "contents" });
 /**
  * The chrome width, in `em` of its text size, below which the toolbar fills
  * the width between the screen insets instead of keeping its own width: a
- * phone, and a larger screen at large text.
+ * phone, and a larger screen at large text, in the bottom-sheet layout.
  */
 const PHONE_WIDTH = "30em";
 
@@ -30,11 +30,17 @@ const PHONE_WIDTH = "30em";
 export const root = style({
   width: "100%",
   minWidth: 0,
-  "@container": {
-    // On a phone the toolbar spans the room the chrome has between its
-    // insets, like the bar and the sheet. `cqw` is the chrome's content box,
-    // which already excludes the insets and the safe area.
-    [`${CHROME_CONTAINER} (width < ${PHONE_WIDTH})`]: { width: "100cqw" },
+  selectors: {
+    // In the panel layout the toolbar sits beside the side panel and keeps
+    // the width its slot gives it, however large the text makes `em`.
+    '[data-layout="sheet"] &': {
+      "@container": {
+        // On a phone the toolbar spans the room the chrome has between its
+        // insets, like the bar and the sheet. `cqw` is the chrome's content
+        // box, which already excludes the insets and the safe area.
+        [`${CHROME_CONTAINER} (width < ${PHONE_WIDTH})`]: { width: "100cqw" },
+      },
+    },
   },
 });
 

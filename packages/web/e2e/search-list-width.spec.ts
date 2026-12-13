@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import { PANEL_MIN_WIDTH } from "@mapcairn/core";
 import { expect, test } from "./fixtures";
+import { tabKey } from "./support/keys";
 import { scriptSearch } from "./support/services";
 
 /**
@@ -17,6 +18,8 @@ const VIEWPORTS = [
   { name: "desktop", width: 1280, height: 720 },
 ] as const;
 const THEMES = ["light", "dark"] as const;
+/** Presses of Tab from the search field to the end stack's first control: the pill's own buttons (Clear, Commands, Search) come first. */
+const MAX_TABS_TO_END_STACK = 4;
 /** Sub-pixel rounding of a layout. */
 const SLACK = 1;
 
@@ -47,15 +50,46 @@ for (const theme of THEMES) {
         Math.abs((list?.width ?? 0) - (pill?.width ?? 0)),
       ).toBeLessThanOrEqual(SLACK);
 
-      const endStack = page.getByTestId("end-stack");
+      const endStack = page.locator('[data-chrome="end-stack"]');
       if (viewport.width < PANEL_MIN_WIDTH) {
-        await expect(endStack).toBeHidden();
+        await expect(endStack).toHaveCSS("opacity", "0");
         await page.keyboard.press("Escape");
         await expect(mapPage.searchOptions).toHaveCount(0);
-        await expect(endStack).toBeVisible();
+        await expect(endStack).toHaveCSS("opacity", "1");
       } else {
         await expect(endStack).toBeVisible();
       }
     });
   }
+}
+
+for (const theme of THEMES) {
+  test(`Tab from the search field with the list open reaches the first control of the end stack, which comes back, in the ${theme} theme`, async ({
+    page,
+    mapPage,
+    browserName,
+  }) => {
+    await page.setViewportSize(VIEWPORTS[0]);
+    await page.emulateMedia({ colorScheme: theme });
+    await scriptSearch(page);
+    await mapPage.goto();
+    await mapPage.search("cape");
+    await expect(mapPage.searchOptions.first()).toBeVisible();
+    const endStack = page.locator('[data-chrome="end-stack"]');
+    await expect(endStack).toHaveCSS("opacity", "0");
+    const firstControl = endStack.getByRole("button").first();
+
+    for (
+      let presses = 0;
+      presses < MAX_TABS_TO_END_STACK &&
+      !(await firstControl.evaluate((el) => el === document.activeElement));
+      presses += 1
+    ) {
+      await page.keyboard.press(tabKey(browserName));
+    }
+
+    await expect(firstControl).toBeFocused();
+    await expect(mapPage.searchOptions).toHaveCount(0);
+    await expect(endStack).toHaveCSS("opacity", "1");
+  });
 }

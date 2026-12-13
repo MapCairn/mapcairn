@@ -757,7 +757,7 @@ for (const language of [null, "en-XA"] as const) {
       await expect(cue).toBeHidden();
     });
 
-    test("the end stack keeps its place, hidden, while the search results open at 390 by 844", async ({
+    test("the end stack keeps its place, faded out, while the search results open at 390 by 844", async ({
       page,
       mapPage,
     }) => {
@@ -766,14 +766,21 @@ for (const language of [null, "en-XA"] as const) {
       await mapPage.goto();
       await collapseCredits(mapPage);
       const stack = page.locator('[data-chrome="end-stack"]');
-      // A hidden element has no box for Playwright to wait for, but it has one for the browser.
-      const top = () => stack.evaluate((el) => el.getBoundingClientRect().top);
-      const before = await top();
+      const rectOf = (locator: Locator) =>
+        locator.evaluate((element) => {
+          const { x, y, width, height } = element.getBoundingClientRect();
+          return [x, y, width, height];
+        });
+      const boxes = async () => [
+        await rectOf(stack),
+        await rectOf(mapPage.locateButton),
+      ];
+      const before = await boxes();
       await mapPage.search("cape");
       await expect(mapPage.searchOptions.first()).toBeVisible();
       await waitForStableLayout(page);
-      await expect(mapPage.locateButton).toBeHidden();
-      expect(await top()).toBeCloseTo(before, 0);
+      await expect(stack).toHaveCSS("opacity", "0");
+      expect(await boxes()).toEqual(before);
     });
 
     test("the end stack gives way under the half-height Layers sheet, so Locate me is never shown in part, at 200 percent on 320 by 568", async ({
