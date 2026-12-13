@@ -47,9 +47,12 @@ function headingSpaces(page: Page): Promise<HeadingSpace[]> {
     const section = document.querySelector(
       "[data-testid='sheet-section-layers']",
     );
+    // A group heading sits in a header inside a group that holds the list of its layers; the Order on the map heading does not.
     const headings = [
       ...(section?.querySelectorAll("h2, h3, h4, h5, h6") ?? []),
-    ];
+    ].filter((heading) =>
+      heading.parentElement?.parentElement?.querySelector(":scope > ul"),
+    );
     return headings.map((heading, index) => {
       const header = heading.parentElement as HTMLElement;
       const group = header.parentElement as HTMLElement;
