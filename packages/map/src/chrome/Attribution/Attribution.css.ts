@@ -9,6 +9,7 @@ import {
 import { style } from "@vanilla-extract/css";
 import { fixedCompactTarget } from "../../ui/fixedTarget";
 import { chromeVar, chromeVars } from "../MapChrome/chromeVars";
+import { cueClearanceSelectors } from "../moreCue.css";
 
 /**
  * The anchor for the popover. The button sits at the end edge of the
@@ -118,7 +119,10 @@ export const popover = style({
   overflowWrap: "anywhere",
   overscrollBehavior: "contain",
   margin: 0,
-  padding: `${tokens.space.sm} ${tokens.space.md}`,
+  // No block padding: the more cue sticks to the content edge, which padding
+  // would lift above the popover's own edge. The list carries it.
+  paddingBlock: 0,
+  paddingInline: tokens.space.md,
   border: `1px solid ${tokens.colour.chromeBorder}`,
   borderRadius: tokens.radius.control,
   boxShadow: tokens.shadow.floating,
@@ -129,6 +133,7 @@ export const popover = style({
   letterSpacing: tokens.type.small.tracking,
   fontWeight: tokens.type.weight.regular,
   selectors: {
+    ...cueClearanceSelectors,
     "&[hidden]": { display: "none" },
     "&:focus-visible": focusRingStyle,
     '&[data-readout-clear="true"]': {
@@ -165,7 +170,8 @@ export const list = style({
   display: "flex",
   flexDirection: "column",
   margin: 0,
-  padding: 0,
+  paddingBlock: tokens.space.sm,
+  paddingInline: 0,
   listStyle: "none",
 });
 

@@ -9,6 +9,8 @@ import { INFO_ICON } from "../../lit/icons.generated";
 import { defineUnderFreeName, PrivateElement } from "../../lit/PrivateElement";
 import { iconButtonTemplate } from "../../ui/IconButton/iconButtonTemplate";
 import { isHostLink, isWebAddress } from "../../ui/linkAddress";
+import { moreCueSticky } from "../moreCue.css";
+import { refreshScrollEdges, watchScrollEdges } from "../scrollEdges";
 import * as styles from "./Attribution.css";
 import type { AttributionAboutLink, CreditsContent } from "./creditsContent";
 import {
@@ -104,6 +106,7 @@ export class CreditsElement extends PrivateElement {
   readonly #roomWatch = heldWhile();
   readonly #readoutWatch = heldWhile();
   readonly #settling = heldWhile();
+  readonly #edgeWatch = heldWhile();
   /** The showing the popover was last placed for. */
   #placedShowing: number | undefined;
   /** The last request to open that focus has answered. */
@@ -138,6 +141,7 @@ export class CreditsElement extends PrivateElement {
       this.#roomWatch,
       this.#readoutWatch,
       this.#settling,
+      this.#edgeWatch,
     ]) {
       held.stop();
     }
@@ -190,7 +194,7 @@ export class CreditsElement extends PrivateElement {
       content.entries,
       (entry) => entry.text,
       creditLine,
-    )}${aboutLine(content.about)}</ul></section></div>`;
+    )}${aboutLine(content.about)}</ul><span class=${moreCueSticky} data-testid="credits-more" aria-hidden="true"></span></section></div>`;
   }
 
   protected override updated(): void {
@@ -246,6 +250,13 @@ export class CreditsElement extends PrivateElement {
     this.#outsidePress.sync(open && !fading ? "open" : null, () =>
       this.#watchOutsidePress(),
     );
+    // The list scrolls when it has more rows than room, and says so.
+    this.#edgeWatch.sync(open ? showings : null, () =>
+      watchScrollEdges(popover),
+    );
+    if (open) {
+      refreshScrollEdges(popover);
+    }
   }
 
   /** A pointer down anywhere outside closes the credits. */
