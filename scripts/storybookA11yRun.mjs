@@ -97,7 +97,15 @@ async function checkStory(page, AxeBuilder, origin, id, variant) {
   const pageErrors = [];
   const onError = (/** @type {Error} */ error) =>
     pageErrors.push(error.message);
+  const onConsole = (
+    /** @type {import("playwright-core").ConsoleMessage} */ message,
+  ) => {
+    if (message.type() === "error") {
+      pageErrors.push(message.text());
+    }
+  };
   page.on("pageerror", onError);
+  page.on("console", onConsole);
   try {
     await page.goto(variantUrl(origin, id, variant));
     await page.waitForFunction(
@@ -128,6 +136,7 @@ async function checkStory(page, AxeBuilder, origin, id, variant) {
     return violationLines(id, variant.name, results.violations);
   } finally {
     page.off("pageerror", onError);
+    page.off("console", onConsole);
   }
 }
 

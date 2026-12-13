@@ -13,6 +13,7 @@ export default meta;
 
 export const Basemaps = scenarioStory(scenarios.Basemaps);
 export const Export = scenarioStory(scenarios.Export);
+export const ExportSaving = scenarioStory(scenarios.ExportSaving);
 export const ExportFailed = scenarioStory(scenarios.ExportFailed);
 export const ShapesListed = scenarioStory(scenarios.ShapesListed);
 export const ShapesEmpty = scenarioStory(scenarios.ShapesEmpty);

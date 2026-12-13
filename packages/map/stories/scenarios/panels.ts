@@ -184,6 +184,22 @@ export const SHEET_SCENARIOS = {
       await byTestId(steps.element, "save-image-button");
     },
   },
+  ExportSaving: {
+    tools: SHEET_TOOLS,
+    play: async (steps) => {
+      await openSheet(steps);
+      const map = steps.services.fakes.maps[0] as FakeMapAdapter;
+      // A real engine takes a while to draw the image. The fake answers at
+      // once, so the story holds the answer back to show the button busy.
+      map.toImage = () => new Promise<Blob>(() => undefined);
+      await pressTestId(steps.element, "save-image-button");
+      await waitFor(() =>
+        expect(
+          within(steps.element).getByTestId("save-image-button"),
+        ).toHaveAttribute("aria-busy", "true"),
+      );
+    },
+  },
   ExportFailed: {
     tools: SHEET_TOOLS,
     expectedConsoleErrors: [/The map image could not be saved/],
