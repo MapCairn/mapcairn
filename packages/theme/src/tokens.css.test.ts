@@ -174,8 +174,8 @@ describe("emitted CSS", () => {
   });
 
   it("thickens the focus ring under prefers-contrast: more", () => {
-    expect(css).toMatch(/--focus-innerWidth[\w-]*: 3px/);
-    expect(css).toMatch(/--focus-outerWidth[\w-]*: 3px/);
+    expect(css).toMatch(/--mapcairn-focus-innerWidth: 3px/);
+    expect(css).toMatch(/--mapcairn-focus-outerWidth: 3px/);
   });
 
   it("collapses every duration under prefers-reduced-motion", () => {
@@ -184,7 +184,7 @@ describe("emitted CSS", () => {
     );
     for (const name of ["fast", "base", "slow"]) {
       expect(block).toMatch(
-        new RegExp(String.raw`--motion-duration-${name}[\w-]*: 0\.01ms`),
+        new RegExp(String.raw`--mapcairn-motion-duration-${name}: 0\.01ms`),
       );
     }
   });
@@ -211,13 +211,16 @@ describe("emitted CSS", () => {
     }
     for (const step of Object.keys(typeScale)) {
       expect(rule).toMatch(
-        new RegExp(`--type-${step}-lineHeight[\\w-]*: var\\(`),
+        new RegExp(`--mapcairn-type-${step}-lineHeight: var\\(`),
       );
       expect(rule).toMatch(
-        new RegExp(`--type-${step}-tracking[\\w-]*: var\\(`),
+        new RegExp(`--mapcairn-type-${step}-tracking: var\\(`),
       );
     }
-    const lastBaseDeclaration = css.lastIndexOf("--type-", css.indexOf(rule));
+    const lastBaseDeclaration = css.lastIndexOf(
+      "--mapcairn-type-",
+      css.indexOf(rule),
+    );
     expect(css.indexOf(rule)).toBeGreaterThan(
       css.lastIndexOf(":root {", css.indexOf(rule)),
     );
@@ -227,13 +230,13 @@ describe("emitted CSS", () => {
   it("leaves the font stack to the host, which sets type.family once", () => {
     const rule =
       css.match(/(:lang\([\w-]+\)(?:,\s*)?)+\s*\{[^}]*\}/)?.[0] ?? "";
-    expect(rule).not.toMatch(/--type-family/);
-    expect(css.match(/--type-family__[\w-]*:/g)).toHaveLength(1);
+    expect(rule).not.toMatch(/--mapcairn-type-family:/);
+    expect(css.match(/--mapcairn-type-family:/g)).toHaveLength(1);
   });
 
   it("leaves tracking neutral and loosens line height for non-Latin text", () => {
-    expect(css).toMatch(/--type-nonLatin-tracking[\w-]*: 0em/);
-    expect(css).toMatch(/--type-nonLatin-lineHeight-title[\w-]*: 1\.5/);
-    expect(css).toMatch(/--type-nonLatin-lineHeight-display[\w-]*: 1\.5/);
+    expect(css).toMatch(/--mapcairn-type-nonLatin-tracking: 0em/);
+    expect(css).toMatch(/--mapcairn-type-nonLatin-lineHeight-title: 1\.5/);
+    expect(css).toMatch(/--mapcairn-type-nonLatin-lineHeight-display: 1\.5/);
   });
 });
