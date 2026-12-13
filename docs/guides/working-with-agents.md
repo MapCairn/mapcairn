@@ -310,7 +310,7 @@ Sources: the permission pages of Claude Code (code.claude.com, "Configure permis
 
 The `playwright-tests` skill carries the MapCairn rules for planning, writing and healing the browser tests in `packages/web/e2e/`. It needs a shell and file access, and no MCP server, extension or image reader.
 
-The command-line procedure comes from the Playwright version in `pnpm-lock.yaml`. The package `playwright-core` ships a skill at `node_modules/playwright-core/lib/tools/skills/playwright-cli/SKILL.md` (Apache-2.0), and `pnpm exec playwright cli` runs the commands it describes. The Playwright documentation says this needs Playwright 1.59 or newer; the repository has 1.65.0. The project skill points to that file, so no tool installs a package or copies a vendor skill, and the procedure matches the installed version.
+The command-line procedure comes from the Playwright version in `pnpm-lock.yaml`. The package `playwright-core` ships a skill at `node_modules/playwright-core/lib/tools/skills/playwright-cli/SKILL.md` (Apache-2.0), and `pnpm exec playwright cli` runs the commands it describes. The Playwright documentation says this needs Playwright 1.59 or newer; the repository has 1.66.0. The project skill points to that file, so no tool installs a package or copies a vendor skill, and the procedure matches the installed version.
 
 A model that cannot read images uses `snapshot` (the accessibility tree) instead of `screenshot`, and says in its report what it did not see. After `attach <session>`, every later command takes `-s=<session>`, and the seed is walked with `step-over`: on 1.65.0, `resume` let the seed finish and close the browser.
 
