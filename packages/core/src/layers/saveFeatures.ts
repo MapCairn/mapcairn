@@ -30,12 +30,20 @@ const BYTE_ORDER_MARK = "\uFEFF";
  * cell, which would leave a geometry that is no longer valid JSON, so a
  * geometry over this is left out of the CSV row. The GeoJSON file holds it.
  */
-export const MAX_CSV_CELL_CHARACTERS = 32_767;
+const MAX_CSV_CELL_CHARACTERS = 32_767;
 
-/** The file types a layer's features are saved as. */
+/**
+ * The file types a layer's features are saved as.
+ *
+ * @internal
+ */
 export type FeatureFileFormat = "geojson" | "csv";
 
-/** What a saved file says about where it came from. */
+/**
+ * What a saved file says about where it came from.
+ *
+ * @internal
+ */
 export interface FeatureFileInfo {
   /** The layer's name, as the person reads it. */
   readonly layerName: string;
@@ -45,7 +53,11 @@ export interface FeatureFileInfo {
   readonly savedOn: string;
 }
 
-/** The features a file is built from, and whether the cap cut any. */
+/**
+ * The features a file is built from, and whether the cap cut any.
+ *
+ * @internal
+ */
 export interface SavedFeatureSet {
   /** The features that go in the file: the first {@link MAX_SAVED_FEATURES} at most. */
   readonly kept: readonly LayerFeature[];
@@ -60,6 +72,8 @@ export interface SavedFeatureSet {
  * query layer of features whose definition says `saveFeatures: true`. A tile
  * layer, a vector tile layer, a heatmap and any layer that does not say so
  * are never offered it.
+ *
+ * @internal
  */
 export function canSaveFeatures(
   definition: LayerDefinition,
@@ -67,7 +81,11 @@ export function canSaveFeatures(
   return isFeedLayer(definition) && definition.saveFeatures === true;
 }
 
-/** The first {@link MAX_SAVED_FEATURES} of `features`, with how many there were. */
+/**
+ * The first {@link MAX_SAVED_FEATURES} of `features`, with how many there were.
+ *
+ * @internal
+ */
 export function savedFeatureSet(
   features: readonly LayerFeature[],
 ): SavedFeatureSet {
@@ -81,6 +99,8 @@ export function savedFeatureSet(
 /**
  * A layer's credits as lines of text, `{year}` filled in and a link added in
  * brackets, so the credit and the terms it points to travel with the file.
+ *
+ * @internal
  */
 export function creditLines(
   attribution: readonly AttributionEntry[],
@@ -92,7 +112,11 @@ export function creditLines(
   });
 }
 
-/** The file's name: the layer's id and the day, such as `sample-points-2026-11-25.csv`. */
+/**
+ * The file's name: the layer's id and the day, such as `sample-points-2026-11-25.csv`.
+ *
+ * @internal
+ */
 export function savedFileName(
   layerId: string,
   savedOn: string,
@@ -116,6 +140,8 @@ function geometryCell(feature: LayerFeature): string {
  * name, its credits and the day it was saved are members of the collection
  * (GeoJSON allows extra members), and each feature's properties are its
  * decoded fields. Every number is plain decimal text with no exponent.
+ *
+ * @internal
  */
 export function featuresToGeoJsonText(
   features: readonly LayerFeature[],
@@ -198,12 +224,14 @@ function fieldNamesOf(features: readonly LayerFeature[]): string[] {
  * {@link BYTE_ORDER_MARK}) and with rows ending CRLF. The columns are `feature_id`,
  * `longitude` and `latitude` (empty unless the feature is a point),
  * `geometry` (the GeoJSON geometry as text, empty when it is longer than
- * {@link MAX_CSV_CELL_CHARACTERS}), each decoded field, then
+ * 32,767 characters, which a spreadsheet cell keeps), each decoded field, then
  * `credit` and `saved`, so the credit and the day travel on every row. A
  * number is plain decimal text; a text that starts with `=`, `+`, `-`, `@`,
  * a tab or a carriage return gets a leading apostrophe so a spreadsheet
  * does not run it as a formula. A field that would repeat a column name is
  * renamed with a number (`credit_2`).
+ *
+ * @internal
  */
 export function featuresToCsv(
   features: readonly LayerFeature[],

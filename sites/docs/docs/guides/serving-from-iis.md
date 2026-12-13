@@ -146,7 +146,7 @@ import { buildThemeBootstrapScript } from "@mapcairn/sdk";
 writeFileSync("theme-bootstrap.js", buildThemeBootstrapScript());
 ```
 
-Load the file from the head with a plain `<script src="/maps/theme-bootstrap.js"></script>` (no `async`, no `type="module"`), so it runs before the page paints, and copy it to the web root with the rest. Putting the text inline instead needs a `sha256-` hash of the exact string in `script-src`, which breaks whenever the string changes (see "script-src" in the policy guide).
+Load the file from the head with a plain `<script src="/maps/theme-bootstrap.js"></script>` (no `async`, no `type="module"`), so it runs before the page paints, and copy it to the web root with the rest. Putting the text inline instead needs a `sha256-` hash of the exact string in `script-src`, which breaks whenever the string changes (see "script-src" in the policy guide). The script reads three `localStorage` keys: `mapcairn:theme` (a plain string, `system`, `light` or `dark`), `mapcairn:projection` (JSON, `"globe"` or `"flat"`) and `mapcairn:language` (JSON, a BCP 47 tag or `null`). Those key names and formats are frozen for `1.x`, and `THEME_STORAGE_KEY`, `PROJECTION_STORAGE_KEY` and `LANGUAGE_STORAGE_KEY` name them. The text of the script is not frozen: it may change in any release, so write the file again, and work out its hash again, each time you upgrade the SDK.
 
 Two points from the policy guide apply on IIS:
 

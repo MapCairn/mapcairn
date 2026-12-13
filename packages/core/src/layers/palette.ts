@@ -29,29 +29,53 @@ export const ORDINAL_SLOTS = [
   "ordinal-5",
 ] as const;
 
-/** One categorical colour. */
+/**
+ * One categorical colour.
+ *
+ * @internal
+ */
 export type CategoricalSlot = (typeof CATEGORICAL_SLOTS)[number];
 
-/** One step of the ordered ramp. */
+/**
+ * One step of the ordered ramp.
+ *
+ * @internal
+ */
 export type OrdinalSlot = (typeof ORDINAL_SLOTS)[number];
 
-/** Every colour a definition may name. */
+/**
+ * Every colour a definition may name.
+ *
+ * @internal
+ */
 export const PALETTE_SLOTS: readonly (CategoricalSlot | OrdinalSlot)[] = [
   ...CATEGORICAL_SLOTS,
   ...ORDINAL_SLOTS,
 ];
 
-/** Whether a value names a categorical colour. */
+/**
+ * Whether a value names a categorical colour.
+ *
+ * @internal
+ */
 export function isCategoricalSlot(value: unknown): value is CategoricalSlot {
   return (CATEGORICAL_SLOTS as readonly unknown[]).includes(value);
 }
 
-/** Whether a value names a step of the ordered ramp. */
+/**
+ * Whether a value names a step of the ordered ramp.
+ *
+ * @internal
+ */
 export function isOrdinalSlot(value: unknown): value is OrdinalSlot {
   return (ORDINAL_SLOTS as readonly unknown[]).includes(value);
 }
 
-/** Whether a value names any palette colour. */
+/**
+ * Whether a value names any palette colour.
+ *
+ * @internal
+ */
 export function isPaletteSlot(
   value: unknown,
 ): value is CategoricalSlot | OrdinalSlot {

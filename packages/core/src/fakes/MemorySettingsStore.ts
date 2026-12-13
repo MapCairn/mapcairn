@@ -2,7 +2,11 @@
 // Copyright MapCairn contributors
 import type { Settings, SettingsStore } from "../ports/settings";
 
-/** What a fresh {@link MemorySettingsStore} holds. */
+/**
+ * What a fresh {@link MemorySettingsStore} holds.
+ *
+ * @internal
+ */
 export const DEFAULT_FAKE_SETTINGS: Settings = Object.freeze({
   theme: "system",
   units: "metric",

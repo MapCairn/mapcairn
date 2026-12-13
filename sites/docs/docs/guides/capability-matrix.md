@@ -75,14 +75,14 @@ Shapes across the antimeridian: a buffer that would cross it is refused, a shape
 
 ## Editing and geometry operations
 
-| Capability                                                      | Status  | Evidence                                                                                                      | Tracked by |
-| --------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------- | ---------- |
-| Draw points, lines, polygons and circles, with validity rules   | has     | `packages/core/src/draw`, `ARCHITECTURE.md` ("Drawing")                                                       | none       |
-| Edit vertices by drag, midpoint handle or arrow keys, with undo | has     | `packages/core/src/draw/reducer.ts`, `packages/adapter-maplibre/src/editHandles.ts`                           | none       |
-| Snap to other shapes while drawing                              | lacks   | none; not planned                                                                                             | none       |
-| Buffer, union, intersect, difference, simplify and centroid     | partial | pure helpers in `packages/core/src/geometry/operations.ts` and `queries.ts`; the draw tool does not call them | none       |
-| Share shapes in a link, and import and export them as files     | has     | `packages/core/src/draw/share.ts`, `import.ts`, `export.ts`                                                   | none       |
-| Write edits back to a service                                   | lacks   | no port; each host would supply one                                                                           | none       |
+| Capability                                                      | Status  | Evidence                                                                                                                                                                                                                             | Tracked by |
+| --------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- |
+| Draw points, lines, polygons and circles, with validity rules   | has     | `packages/core/src/draw`, `ARCHITECTURE.md` ("Drawing")                                                                                                                                                                              | none       |
+| Edit vertices by drag, midpoint handle or arrow keys, with undo | has     | `packages/core/src/draw/reducer.ts`, `packages/adapter-maplibre/src/editHandles.ts`                                                                                                                                                  | none       |
+| Snap to other shapes while drawing                              | lacks   | none; not planned                                                                                                                                                                                                                    | none       |
+| Buffer, union, intersect, difference, simplify and centroid     | partial | pure helpers (`geometryBuffer`, `geometryUnion`, `geometryIntersect`, `geometryDifference`, `geometrySimplify`, `geometryCentroid`) in `packages/core/src/geometry/operations.ts` and `queries.ts`; the draw tool does not call them | none       |
+| Share shapes in a link, and import and export them as files     | has     | `packages/core/src/draw/share.ts`, `import.ts`, `export.ts`                                                                                                                                                                          | none       |
+| Write edits back to a service                                   | lacks   | no port; each host would supply one                                                                                                                                                                                                  | none       |
 
 ## Measurement and analysis
 

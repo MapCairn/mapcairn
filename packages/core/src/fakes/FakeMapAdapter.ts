@@ -50,7 +50,11 @@ import {
 } from "../zoom/zoom";
 import { pngHeader } from "./pngHeader";
 
-/** The view a {@link FakeMapAdapter} starts with before it is mounted. */
+/**
+ * The view a {@link FakeMapAdapter} starts with before it is mounted.
+ *
+ * @internal
+ */
 export const DEFAULT_FAKE_VIEW: ViewState = Object.freeze({
   center: Object.freeze({ lat: 0, lng: 0 }),
   zoom: 2,
@@ -117,6 +121,9 @@ type DataLayer =
 /**
  * A data layer as an engine draws it, lowest first, for tests and the map
  * adapter contract to compare adapters by.
+ *
+ * @beta It is a member of the map adapter port's fake, and that port is not
+ * settled.
  */
 export type DrawnLayer =
   | {

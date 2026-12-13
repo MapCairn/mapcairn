@@ -4,13 +4,25 @@ import { DEGREES_TO_RADIANS, RADIANS_TO_DEGREES } from "../numbers/angles";
 import { clamp } from "../numbers/clamp";
 import type { LatLng, PixelPoint } from "../ports/geometry";
 
-/** Size in pixels of the tiles the normalised zoom number refers to. */
+/**
+ * Size in pixels of the tiles the normalised zoom number refers to.
+ *
+ * @internal
+ */
 export const NORMALISED_TILE_SIZE = 256;
 
-/** Ground resolution at the equator at normalised zoom 0, in metres per pixel. */
+/**
+ * Ground resolution at the equator at normalised zoom 0, in metres per pixel.
+ *
+ * @internal
+ */
 export const EQUATOR_METRES_PER_PIXEL_AT_ZOOM_0 = 156_543.033_928_040_97;
 
-/** The furthest latitude Web Mercator can show. */
+/**
+ * The furthest latitude Web Mercator can show.
+ *
+ * @internal
+ */
 export const MAX_MERCATOR_LATITUDE = 85.051_128_779_806_59;
 
 /**
@@ -25,17 +37,29 @@ export const MAX_MERCATOR_LATITUDE = 85.051_128_779_806_59;
  */
 export const ENGINE_ZOOM_OFFSET = -1;
 
-/** Converts a normalised zoom to MapLibre's zoom number. */
+/**
+ * Converts a normalised zoom to MapLibre's zoom number.
+ *
+ * @internal
+ */
 export function toEngineZoom(normalisedZoom: number): number {
   return normalisedZoom + ENGINE_ZOOM_OFFSET;
 }
 
-/** Converts MapLibre's zoom number to the normalised zoom. */
+/**
+ * Converts MapLibre's zoom number to the normalised zoom.
+ *
+ * @internal
+ */
 export function toNormalisedZoom(engineZoom: number): number {
   return engineZoom - ENGINE_ZOOM_OFFSET;
 }
 
-/** Limits `zoom` to the range `[min, max]`. */
+/**
+ * Limits `zoom` to the range `[min, max]`.
+ *
+ * @internal
+ */
 export function clampZoom(zoom: number, min: number, max: number): number {
   return clamp(zoom, min, max);
 }
@@ -44,6 +68,8 @@ export function clampZoom(zoom: number, min: number, max: number): number {
  * Ground resolution at a latitude and normalised zoom, in metres per pixel.
  * The single implementation used by the scale bar, the accuracy circle and
  * measurement, on every engine.
+ *
+ * @internal
  */
 export function metresPerPixel(
   latitude: number,
@@ -68,6 +94,8 @@ function worldSize(normalisedZoom: number): number {
 /**
  * Projects a position to Web Mercator world pixels at a normalised zoom,
  * with the origin at the top-left of the world.
+ *
+ * @internal
  */
 export function mercatorProject(
   position: LatLng,
@@ -86,7 +114,11 @@ export function mercatorProject(
   };
 }
 
-/** The inverse of {@link mercatorProject}. */
+/**
+ * The inverse of {@link mercatorProject}.
+ *
+ * @internal
+ */
 export function mercatorUnproject(
   point: PixelPoint,
   normalisedZoom: number,

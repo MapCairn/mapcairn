@@ -2,7 +2,9 @@
 // Copyright MapCairn contributors
 import type { ResolvedTheme } from "../ports/settings";
 
-/** The `localStorage` key holding the theme choice as a plain string. */
+/**
+ * The `localStorage` key holding the theme choice as a plain string.
+ */
 export const THEME_STORAGE_KEY = "mapcairn:theme";
 
 /** The attribute on the root element that carries the resolved theme. */
@@ -28,7 +30,9 @@ export const LANGUAGE_STORAGE_KEY = "mapcairn:language";
  */
 export const MAP_SHAPE_ATTRIBUTE = "data-map-shape";
 
-/** The `name` of the meta tag that tints the browser chrome. */
+/**
+ * The `name` of the meta tag that tints the browser chrome.
+ */
 export const THEME_COLOR_META_NAME = "theme-color";
 
 /**

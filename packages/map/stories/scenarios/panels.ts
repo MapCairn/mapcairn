@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type {
-  ClipboardFailureReason,
+  ClipboardFailureKind,
   FakeMapAdapter,
   SearchResult,
 } from "@mapcairn/core";
@@ -52,7 +52,7 @@ async function lookUp(steps: Steps): Promise<void> {
 }
 
 /** A pin whose copy fails for the reason given. */
-function copyFailing(reason: ClipboardFailureReason): Scenario {
+function copyFailing(reason: ClipboardFailureKind): Scenario {
   return {
     tools: SHEET_TOOLS,
     script: ({ fakes }) => fakes.clipboard.failWith(reason),
@@ -66,7 +66,7 @@ function copyFailing(reason: ClipboardFailureReason): Scenario {
 
 /** The states of the pin card, with a failed copy for each reason the clipboard gives. */
 export const PIN_COPY_FAILURES: Readonly<
-  Record<ClipboardFailureReason, Scenario>
+  Record<ClipboardFailureKind, Scenario>
 > = {
   denied: copyFailing("denied"),
   unsupported: copyFailing("unsupported"),

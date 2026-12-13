@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-/** The device and accessibility preferences the interface adapts to. */
+/**
+ * The device and accessibility preferences the interface adapts to.
+ */
 export interface DevicePreferencesValue {
   /** The user asked the system to reduce motion. */
   readonly reducedMotion: boolean;

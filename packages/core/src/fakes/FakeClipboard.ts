@@ -1,12 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { ClipboardPort, ClipboardResult } from "../ports/clipboard";
-
-/** The reasons a copy can fail. */
-export type ClipboardFailureReason = Extract<
+import type {
+  ClipboardFailureKind,
+  ClipboardPort,
   ClipboardResult,
-  { ok: false }
->["kind"];
+} from "../ports/clipboard";
 
 /**
  * A recording {@link ClipboardPort}.
@@ -22,10 +20,10 @@ export class FakeClipboard implements ClipboardPort {
   /** The text of every call, whether it succeeded or not, in order. */
   readonly attempts: string[] = [];
 
-  #failure: ClipboardFailureReason | null = null;
+  #failure: ClipboardFailureKind | null = null;
 
   /** Makes every later copy fail for this reason. */
-  failWith(reason: ClipboardFailureReason): void {
+  failWith(reason: ClipboardFailureKind): void {
     this.#failure = reason;
   }
 
