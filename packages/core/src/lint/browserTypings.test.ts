@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -167,6 +173,33 @@ describe("the tag name map", { timeout: TSC_TIMEOUT_MS }, () => {
       );
     },
   );
+
+  it("is not augmented by any declaration file of @mapcairn/map", () => {
+    const folder = path.join(REPO, "packages", "map", "dist");
+    const declarations = readdirSync(folder, { recursive: true })
+      .map(String)
+      .filter((file) => file.endsWith(".d.ts"));
+    expect(declarations.length).toBeGreaterThan(0);
+    for (const file of declarations) {
+      expect(readFileSync(path.join(folder, file), "utf8")).not.toMatch(
+        /^\s*(declare global|interface HTMLElementTagNameMap)/m,
+      );
+    }
+  });
+
+  it("takes a declaration with the root's element type while the browser route's types are imported", () => {
+    expect(
+      diagnosticsOf(`import "@mapcairn/sdk/browser";
+import type { MapCairnMapElement } from "@mapcairn/sdk";
+declare global {
+  interface HTMLElementTagNameMap {
+    "mapcairn-map": MapCairnMapElement;
+  }
+}
+export const found = document.querySelector("mapcairn-map")?.services;
+`),
+    ).toEqual([]);
+  });
 
   it("leaves a tag that the page has not declared as a plain element", () => {
     const problems = diagnosticsOf(`import "@mapcairn/sdk/browser";
