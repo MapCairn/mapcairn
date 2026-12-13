@@ -3320,8 +3320,8 @@ describe("MapLibreMapAdapter data layers", () => {
         { layerId: "others", featureId: "north" },
       ]);
       expect(adapter.featuresAt({ x: 1, y: 1 })).toEqual([
-        { layerId: "regions", featureId: "north" },
         { layerId: "others", featureId: "north" },
+        { layerId: "regions", featureId: "north" },
       ]);
     });
 

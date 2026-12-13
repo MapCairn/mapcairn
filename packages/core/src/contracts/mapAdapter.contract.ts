@@ -1021,17 +1021,17 @@ export function runMapAdapterContract(
           expect(stack(controls)).toEqual(["quakes", "imagery"]);
         });
 
-        it("draws a layer the order does not name below the named ones, in the order it was first set", async () => {
+        it("draws a layer the order does not name above the named ones, in the order it was first set", async () => {
           const { adapter, controls } = await mounted();
           adapter.setFeatureLayer("quakes", [POINT_A]);
           adapter.setShapeLayer("area", SHAPES);
           adapter.setTileLayer("imagery", TILES);
           order(adapter, ["imagery"]);
           await controls.settle();
-          expect(stack(controls)).toEqual(["quakes", "area", "imagery"]);
+          expect(stack(controls)).toEqual(["imagery", "quakes", "area"]);
           order(adapter, ["quakes"]);
           await controls.settle();
-          expect(stack(controls)).toEqual(["area", "imagery", "quakes"]);
+          expect(stack(controls)).toEqual(["quakes", "area", "imagery"]);
         });
 
         it("keeps a layer's place when it is set again", async () => {

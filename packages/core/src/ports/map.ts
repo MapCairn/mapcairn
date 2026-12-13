@@ -856,7 +856,9 @@ export interface MapAdapter {
    * Sets the stacking order of the data layers in one call: `ids` are the map
    * ids the layer methods above were given, bottom first, so the last id is
    * drawn on top. An id that is not drawn is ignored. A drawn layer that `ids`
-   * does not name sits below the named ones, in the order it was first set.
+   * does not name sits above the named ones, in the order it was first set,
+   * which is where the layers the ui itself draws through the shape methods
+   * (a route, an overlay) stay.
    * Calling it again with the same list changes nothing, and the order
    * survives setting a layer again and `setBasemap`. Data layers stay below
    * what the ui draws over the map (the selection ring, highlights and drawn

@@ -758,8 +758,8 @@ export class FakeMapAdapter implements MapAdapter {
   }
 
   /**
-   * The data layers drawn, lowest first: those `setLayerOrder` does not name,
-   * in the order they were first set, then the named ones in the order given.
+   * The data layers drawn, lowest first: the ones `setLayerOrder` names in the
+   * order given, then those it does not name in the order they were first set.
    */
   drawnLayers(): DrawnLayer[] {
     const named = new Set(this.#layerOrder);
@@ -768,7 +768,7 @@ export class FakeMapAdapter implements MapAdapter {
       const layer = this.#dataLayers.get(id);
       return layer ? ([[id, layer]] as const) : [];
     });
-    return [...unnamed, ...listed].map(([id, layer]): DrawnLayer => {
+    return [...listed, ...unnamed].map(([id, layer]): DrawnLayer => {
       if (layer.kind === "features") {
         return { id, kind: "features", count: layer.features.length };
       }

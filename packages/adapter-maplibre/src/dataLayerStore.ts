@@ -157,7 +157,7 @@ export class DataLayerStore {
   private readonly drawn = new Map<string, DrawnEngineLayers>();
   /** The tile and vector tile layers whose tiles the browser is asked to revalidate, because the page refreshed them. */
   private readonly revalidating = new Set<string>();
-  /** The ids `setOrder` last named, bottom first; the layers it does not name sit below them. */
+  /** The ids `setOrder` last named, bottom first; the layers it does not name sit above them. */
   private stack: readonly string[] = [];
   private labelFontCache: readonly string[] | null | undefined;
 
@@ -228,7 +228,7 @@ export class DataLayerStore {
    * Keeps the order the layers are drawn in, bottom first, and stacks the
    * engine layers that way when the style is ready; the same list again does
    * nothing. An id the store does not hold is kept and ignored until a layer
-   * is set under it, and a layer the list does not name sits below the named
+   * is set under it, and a layer the list does not name sits above the named
    * ones, in the order it was first set.
    */
   setOrder(ids: readonly string[]): void {
@@ -471,12 +471,12 @@ export class DataLayerStore {
     }
   }
 
-  /** The ids of the layers the store holds, bottom first: those the order does not name in the order they were first set, then the named ones. */
+  /** The ids of the layers the store holds, bottom first: the named ones, then those the order does not name in the order they were first set. */
   private stacked(): string[] {
     const named = new Set(this.stack);
     return [
-      ...[...this.layers.keys()].filter((id) => !named.has(id)),
       ...this.stack.filter((id) => this.layers.has(id)),
+      ...[...this.layers.keys()].filter((id) => !named.has(id)),
     ];
   }
 
