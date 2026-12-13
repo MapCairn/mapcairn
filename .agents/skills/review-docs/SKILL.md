@@ -26,7 +26,7 @@ Read the document line by line. A sentence that states a fact is checked in the 
 | a command or script                      | `package.json` of the root and the workspace; read what the script runs            |
 | an export or a prop                      | `packages/*/api/*.api.md`, then the source for its behaviour                      |
 | a token, colour or size                  | `packages/theme/src/tokens.css.ts` and `tokenValues.ts`                           |
-| a route, header or origin                | `packages/web/src/routes.ts`, `public/_headers`, `src/constants/securityHeaders.ts` |
+| a route, header or origin                | `packages/web/src/server/app.tsx`, `public/_headers`, `src/constants/securityHeaders.ts` |
 | a setting, storage key or default        | the adapter and its test; the default is in the code, not the label               |
 | a number, limit or timeout               | the named constant; a figure with no constant behind it is reported                |
 | a layer, provider or basemap             | its definition under `packages/web/src/layers/definitions` or `packages/core/src` |
