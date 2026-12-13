@@ -188,6 +188,38 @@ describe("the About block and the credits link", () => {
     await textIs(element, 'a[href="/about"]', "About the depot");
   });
 
+  it("lists the page's further links in Help, in order", async () => {
+    const element = await openSettings({
+      about: {
+        ...about,
+        links: [
+          { href: "https://docs.example.org/", label: "Docs" },
+          { href: "/blog", label: "Blog" },
+        ],
+      },
+    });
+    const anchors = [
+      ...element.querySelectorAll('[data-testid="help-about"] a'),
+    ].map((anchor) => anchor.textContent?.trim());
+    expect(anchors.slice(0, 3)).toEqual(["About the depot", "Docs", "Blog"]);
+    expect(element.querySelector('a[href="/blog"]')).not.toBeNull();
+  });
+
+  it("refuses a further link with no name, a bad address or a list that is not one", () => {
+    const refuse = (links: unknown, property: RegExp) =>
+      expect(() =>
+        mountOn(container(), harness(), {
+          about: { ...about, links } as MapCairnOptions["about"],
+        }),
+      ).toThrow(property);
+    refuse("docs", /about\.links must be an array/);
+    refuse([{ href: "/blog", label: "" }], /about\.links\[0\]\.label/);
+    refuse(
+      [{ href: "/blog", label: "Blog" }, { label: "Docs" }],
+      /about\.links\[1\]\.href/,
+    );
+  });
+
   it("takes a path for the page's own link but refuses one for the link out", async () => {
     const element = await openSettings({
       about: { ...about, homeLink: { href: "/home", label: "Home path" } },
@@ -219,7 +251,7 @@ describe("an address a page gives that is not a path on its site or a web addres
       MapCairnError,
     );
     expect(() => mountOn(container(), harness(), options)).toThrow(
-      new RegExp(property.replace(".", "\\.")),
+      new RegExp(property.replace(/[.[\]]/g, "\\$&")),
     );
   };
 
@@ -245,6 +277,23 @@ describe("an address a page gives that is not a path on its site or a web addres
       );
     },
   );
+
+  it.each(hostile)("refuses %s as a further About link", (href) => {
+    refuses(
+      {
+        about: {
+          heading: "About",
+          text: "Text",
+          link: { href: "https://example.org", label: "Out" },
+          links: [
+            { href: "/blog", label: "Blog" },
+            { href, label: "Bad" },
+          ],
+        },
+      },
+      "about.links[1].href",
+    );
+  });
 
   it.each(hostile)("refuses %s as the credits link", (href) => {
     refuses({ creditsLink: { href, label: "About" } }, "creditsLink.href");

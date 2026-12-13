@@ -3,6 +3,7 @@
 import type { MapCairnMapElement, MapTool } from "@mapcairn/map";
 import { PRODUCT_PATH, SOURCE_REPOSITORY_URL } from "../constants/siteConfig";
 import { hostMessage } from "../i18n/hostMessages";
+import { headerLink } from "../product/siteChrome";
 
 /** The id of the map region, which the skip link moves focus to. */
 export const MAP_REGION_ID = "map";
@@ -43,14 +44,19 @@ export const MAP_NOTES: NonNullable<MapCairnMapElement["notes"]> = {
 };
 
 /**
- * The About block in Help: that the site is open source under the Apache-2.0 licence, a
- * link to its source code and the way back to the product page at `/`.
+ * The About block in Help: that the site is open source under the Apache-2.0
+ * licence, the way back to the product page at `/`, the documentation and the
+ * blog (their addresses from `scripts/siteChrome.json`) and a link to its source code.
  */
 export const MAP_ABOUT: NonNullable<MapCairnMapElement["about"]> = {
   heading: hostMessage("host.about.heading"),
   text: hostMessage("host.about.text"),
   link: { href: SOURCE_REPOSITORY_URL, label: hostMessage("host.about.link") },
   homeLink: { href: PRODUCT_PATH, label: hostMessage("host.about.product") },
+  links: [
+    { href: headerLink("Docs").href, label: hostMessage("host.about.docs") },
+    { href: headerLink("Blog").href, label: hostMessage("host.about.blog") },
+  ],
 };
 
 /** The link to the product page, listed after the map credits. */

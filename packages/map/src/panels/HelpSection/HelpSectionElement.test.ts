@@ -321,6 +321,73 @@ describe("the private help element", () => {
     });
   });
 
+  describe("the host's further links", () => {
+    const docs = { href: "https://docs.example.org/", label: "Documentation" };
+    const links = [docs, { href: "/blog", label: "Blog" }];
+
+    it("draws one link for each, in order, between the own-page link and the link out, in the same tab", async () => {
+      await mountHelp({
+        about: {
+          ...about,
+          homeLink: { href: "/", label: "About this project" },
+          links,
+        },
+      });
+
+      const drawn = aboutBlock().getAllByRole("link");
+      expect(drawn.map((anchor) => anchor.textContent)).toEqual([
+        "About this project",
+        "Documentation",
+        "Blog",
+        "Read the source (opens in a new tab)",
+      ]);
+      expect(drawn[1]).toHaveAttribute("href", "https://docs.example.org/");
+      expect(drawn[2]).toHaveAttribute("href", "/blog");
+      expect(drawn[1]).not.toHaveAttribute("target");
+      expect(drawn[2]).not.toHaveAttribute("target");
+    });
+
+    it("leaves the block as it was when there are none", async () => {
+      await mountHelp({ about: { ...about, links: [] } });
+
+      expect(
+        aboutBlock()
+          .getAllByRole("link")
+          .map((anchor) => anchor.textContent),
+      ).toEqual(["Read the source (opens in a new tab)"]);
+    });
+
+    it("draws real anchors that no tabindex takes out of the keyboard order", async () => {
+      await mountHelp({ about: { ...about, links } });
+
+      for (const name of ["Documentation", "Blog"]) {
+        const anchor = aboutBlock().getByRole("link", { name });
+        expect(anchor.tagName).toBe("A");
+        expect(anchor.getAttribute("tabindex")).toBeNull();
+      }
+    });
+
+    it.each([
+      ["a javascript: address", "javascript:alert(1)"],
+      ["an address on another site with no scheme", "//example.org/"],
+      ["a backslash the browser reads as a second slash", "/\\example.org/x"],
+      ["a relative address that is not a path", "docs"],
+      ["an empty address", ""],
+    ])(
+      "leaves out a link with %s and keeps the others",
+      async (_name, href) => {
+        await mountHelp({
+          about: { ...about, links: [{ href, label: "Bad" }, docs] },
+        });
+
+        expect(aboutBlock().queryByRole("link", { name: "Bad" })).toBeNull();
+        expect(
+          aboutBlock().getByRole("link", { name: "Documentation" }),
+        ).toBeInTheDocument();
+      },
+    );
+  });
+
   it("states the accessibility aim and holds no link or address of its own", async () => {
     await mountHelp();
 

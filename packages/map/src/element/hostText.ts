@@ -55,6 +55,9 @@ function aboutFor(
     ...(about.homeLink === undefined
       ? {}
       : { homeLink: link(messages, about.homeLink) }),
+    ...(about.links === undefined
+      ? {}
+      : { links: about.links.map((source) => link(messages, source)) }),
   };
 }
 

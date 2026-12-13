@@ -31,6 +31,21 @@ function localLinks(links: readonly ChromeLink[]): readonly ChromeLink[] {
 export const HEADER_LINKS: readonly ChromeLink[] = localLinks(chrome.header);
 
 /**
+ * One header link by its label in `scripts/siteChrome.json`, so a page that
+ * offers a single link out of the shared list takes its address from there and
+ * not from a copy. Throws when the list has no such label, which a rename in
+ * the list would otherwise turn into a silent gap.
+ * @param text - The link's label in the list, such as `Docs`.
+ */
+export function headerLink(text: string): ChromeLink {
+  const found = HEADER_LINKS.find((link) => link.text === text);
+  if (found === undefined) {
+    throw new Error(`scripts/siteChrome.json has no header link "${text}".`);
+  }
+  return found;
+}
+
+/**
  * The footer's links, in order: the same list the documentation site's footer
  * starts with (`scripts/siteChrome.json`), which adds its own two after them.
  */
