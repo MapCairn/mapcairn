@@ -18,6 +18,7 @@ import type { SheetTakeover } from "../chrome/Sheet/sheetBody";
 import type { MapController, MapControllerState } from "../controller/types";
 import type { MapContextValue } from "../host";
 import type { DataLayers } from "../layers";
+import type { FeatureSelectionState } from "../layers/featureSelectionState";
 import { type FoundTakeover, foundTakeover } from "../layers/foundTakeover";
 import { layersPart } from "../layers/layersPart";
 import type { PaletteShortcut } from "../palette/paletteShortcut";
@@ -55,6 +56,8 @@ export interface SheetInputs {
   /** Whether the page gave layers, for the sheet's layers section. */
   readonly hasLayers: boolean;
   readonly layers: DataLayers;
+  /** The selected set, or null or left out when the page gave no store. */
+  readonly selection?: FeatureSelectionState | null;
   readonly draw: DrawView;
   readonly directions: DirectionsView;
   /**
@@ -113,6 +116,7 @@ export function mountedSheetProps(
     tools,
     hasLayers,
     layers,
+    selection,
     draw,
     directions,
     map,
@@ -137,6 +141,7 @@ export function mountedSheetProps(
   const geometry = { ...chromeGeometryOf(chromeState), direction };
   const layersInputs = layersPart({
     layers: hasLayers ? layers : undefined,
+    selection,
     onShowOnMap: controller.revealMap,
     intro: "",
     map: map.adapter,

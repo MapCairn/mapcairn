@@ -40,8 +40,11 @@ describe("the browser entry on a server", () => {
         "RoutingError",
         "SearchError",
         "ServiceError",
+        "DEFAULT_SELECTION_LIMIT",
+        "createMemoryFeatureSelection",
         "defineMapCairnElement",
         "failureKindForStatus",
+        "featureRefKey",
         "mountMap",
       ].sort(),
     );

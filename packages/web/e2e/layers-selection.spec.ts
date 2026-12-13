@@ -11,10 +11,10 @@ import {
 const REFERENCE = { layerId: "earthquakes", featureId: "a" };
 
 /**
- * The host calls the feature selection hook and mounts its provider, and the
- * seam can supply the store the site builds none of. Nothing reads the set
- * yet, so this spec shows that the store reached the host, and that a change
- * made from outside is not announced, as the hook documents.
+ * The seam can supply the store the site builds none of. This spec shows that
+ * the store reached the map, and that a change made from outside is not
+ * announced, as the session documents. The Select toggle is in
+ * `layers-selection-card.spec.ts`.
  */
 test.describe("a scripted selection store", () => {
   test.use({ reducedMotion: "reduce" });
@@ -36,8 +36,6 @@ test.describe("a scripted selection store", () => {
     expect(await selectedRefs(page)).toEqual([REFERENCE]);
   });
 
-  // The Selection section arrives with the panel (plan 0007, step 5), which
-  // gives this test something visible to check as well.
   test("says nothing when the set changes from outside", async ({
     page,
     mapPage,
