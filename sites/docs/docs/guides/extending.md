@@ -32,7 +32,7 @@ What an app of your own provides:
 A host with more on the first screen has three more optional pieces, each a property of the element:
 
 - `creditsLink` (`{ href, label }`, a site path or an http or https address) adds a link to the host's About page after the credits.
-- `about` (`{ heading, text, link: { href, label }, homeLink?: { href, label } }`) is an About block in Help, for a host that wants to point to its source or licence; without it Help shows none. `link` opens in a new tab and must be an http or https address. `homeLink`, a host's own page about the site, opens in the same tab and may also be a path on the site (`/`).
+- `about` (`{ heading, text, link: { href, label }, homeLink?: { href, label }, links?: [{ href, label }] }`) is an About block in Help, for a host that wants to point to its source or licence; without it Help shows none. `link` opens in a new tab and must be an http or https address. `homeLink`, a host's own page about the site, opens in the same tab and may also be a path on the site (`/`). `links` is a list of further pages of your own (documentation, a blog), drawn after `homeLink` in the order given, one line each, in the same tab and with the same address rule as `homeLink`.
 
 ## Show a real map
 

@@ -12,7 +12,7 @@ import {
   subheadingTemplate,
 } from "../Section/sectionTemplate";
 import { action, keys, shortcut, shortcuts } from "./HelpSection.css";
-import type { HelpAbout } from "./helpAbout";
+import type { HelpAbout, HelpAboutLink } from "./helpAbout";
 import type { HelpContent, HelpSubsection } from "./helpContent";
 
 /**
@@ -20,7 +20,7 @@ import type { HelpContent, HelpSubsection } from "./helpContent";
  * topics of its `content` and, when the host gave one, the About block. It holds
  * no copy of its own: every word of `content` is looked up by its parent, and
  * the About block is the host's. The About links are drawn only for an address
- * that passes `isHostLink` (the home link) or `isWebAddress` (the link to
+ * that passes `isHostLink` (the home link and the further links) or `isWebAddress` (the link to
  * another site) here, where they are written.
  */
 export class HelpSectionElement extends SectionElement {
@@ -66,20 +66,26 @@ export class HelpSectionElement extends SectionElement {
     </div>`;
   }
 
+  /** One link to a page of the host's own site, left out unless its address passes `isHostLink`. */
+  #ownPage(page: HelpAboutLink): unknown {
+    return isHostLink(page.href)
+      ? html`<p class=${prose}><a class=${link} href=${page.href}>${page.label}</a></p>`
+      : nothing;
+  }
+
   #about(level: HeadingLevel): unknown {
     const about = this.about;
     if (about === undefined) {
       return nothing;
     }
-    const home = about.homeLink;
+    const own = [
+      ...(about.homeLink ? [about.homeLink] : []),
+      ...(about.links ?? []),
+    ];
     return html`<div class=${subsection} data-testid="help-about">
       ${subheadingTemplate(level, about.heading)}
       <p class=${prose}>${about.text}</p>
-      ${
-        home && isHostLink(home.href)
-          ? html`<p class=${prose}><a class=${link} href=${home.href}>${home.label}</a></p>`
-          : nothing
-      }
+      ${own.map((page) => this.#ownPage(page))}
       ${
         isWebAddress(about.link.href)
           ? html`<p class=${prose}><a class=${link} href=${about.link.href} target="_blank" rel="noopener noreferrer">${about.link.label}<span class=${visuallyHidden}> ${this.content.newTabNote}</span></a></p>`

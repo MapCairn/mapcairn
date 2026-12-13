@@ -238,7 +238,7 @@ ASP.NET Core fingerprints static files, writes the new name into the links `@Ass
 
 Without `<ImportMap />` the map still draws, because the plain names are also served. Then those files go out unfingerprinted, with no year-long cache lifetime. Chromium requests a module script a second time when the import map holds a hash for it (the entry scripts appear twice in the network log), but runs it once.
 
-No setting was needed. The risk the issue named, a lazily loaded file that no longer resolves, did not occur in this version of .NET, so the SDK needs no change for it.
+No setting was needed: a lazily loaded file still resolves, so the SDK needs no change for it.
 
 ## Hosting behind ASP.NET Core
 

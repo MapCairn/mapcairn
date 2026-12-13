@@ -12,7 +12,7 @@ import {
   SOURCE_REPOSITORY_URL,
   STORYBOOK_URL,
 } from "../constants/siteConfig";
-import { FOOTER_LINKS, HEADER_LINKS } from "./siteChrome";
+import { FOOTER_LINKS, HEADER_LINKS, headerLink } from "./siteChrome";
 
 describe("the shared chrome", () => {
   it("offers the header links of scripts/siteChrome.json, in its order and with its labels", () => {
@@ -74,6 +74,12 @@ describe("the shared chrome", () => {
     expect(addresses.Storybook).toBe(STORYBOOK_URL);
     expect(addresses.GitHub).toBe(SOURCE_REPOSITORY_URL);
     expect(addresses["Privacy policy"]).toBe(`${SITE_URL}${PRIVACY_PATH}`);
+  });
+
+  it("finds a header link by its label, and fails loudly when the list has lost it", () => {
+    expect(headerLink("Docs").href).toBe(DOCS_URL);
+    expect(headerLink("Blog").href).toBe(BLOG_URL);
+    expect(() => headerLink("Nowhere")).toThrow(/Nowhere/);
   });
 
   it("names the product page as the brand's target", () => {

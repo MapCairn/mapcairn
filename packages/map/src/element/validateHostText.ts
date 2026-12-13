@@ -69,6 +69,15 @@ function assertLink(link: unknown, name: string, rule: AddressRule): void {
   assertNamed(link.label, `${name}.label`);
 }
 
+function assertLinks(links: unknown, name: string): void {
+  if (!Array.isArray(links)) {
+    invalid(`${name} must be an array of links.`);
+  }
+  links.forEach((entry, index) => {
+    assertLink(entry, `${name}[${index}]`, "web-or-path");
+  });
+}
+
 /**
  * Throws a `MapCairnError` naming the first thing wrong with the words and
  * links a page gave: the notes, the privacy address, the About block, the
@@ -93,6 +102,9 @@ export function assertHostText(options: MapCairnOptions): void {
     assertLink(about.link, "about.link", "web");
     if (about.homeLink !== undefined) {
       assertLink(about.homeLink, "about.homeLink", "web-or-path");
+    }
+    if (about.links !== undefined) {
+      assertLinks(about.links, "about.links");
     }
   }
   if (creditsLink !== undefined) {

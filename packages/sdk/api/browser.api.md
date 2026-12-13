@@ -418,6 +418,7 @@ export interface MapCairnAbout {
     readonly heading: string;
     readonly homeLink?: MapCairnLink;
     readonly link: MapCairnLink;
+    readonly links?: readonly MapCairnLink[];
     readonly text: string;
 }
 

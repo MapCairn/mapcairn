@@ -187,6 +187,8 @@ export const HOST_MESSAGES = {
   "host.about.text": "Open source software under the Apache-2.0 licence.",
   "host.about.link": "View the source code and licence on GitHub",
   "host.about.product": "About MapCairn, the SDK behind this map",
+  "host.about.docs": "Documentation",
+  "host.about.blog": "Blog",
   "host.map.noScript": "The map needs JavaScript.",
   "host.map.summary":
     "The MapCairn playground is an interactive map built with the MapCairn SDK. Search for places or coordinates, draw, measure and export shapes, compare basemaps and turn on open data layers.",
