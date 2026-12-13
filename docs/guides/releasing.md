@@ -4,7 +4,8 @@ How the five SDK packages (`@mapcairn/core`, `@mapcairn/theme`, `@mapcairn/map`,
 
 ## Ground rules
 
-- Releases are cut from `main`. There are no release branches and no backports.
+- Releases are cut from `main`. There are no release branches and no backports, with one exception: after `2.0.0`, a security fix for the last `1.x` minor release is made on a branch for it, for the six months [SECURITY.md](../../.github/SECURITY.md) promises. The release workflow runs from `main` only (`github.ref == 'refs/heads/main'`), so the branch and the workflow change it needs are made before `2.0.0` is released.
+- A security fix is a patch release of all five packages under one version, never a patch of one package, because each requires the exact version of the others. It is announced as a GitHub security advisory and a `npm deprecate` of the affected versions, which is the maintainer's step ("What agents never do"); [SECURITY.md](../../.github/SECURITY.md) has the promise.
 - The five packages are versioned and tagged together: one version, one tag (`v0.1.0`), one GitHub Release and one `CHANGELOG.md`, which each package README links to. While the version starts with `0.`, a breaking change is normal and is always labelled. `packages/web`, `sites/docs` and the examples are private and never released.
 - Internal dependencies are the exact version, for a release and a prerelease alike (`internalRange` in `scripts/release/semver.mjs`). `map` and `adapter-maplibre` compile the theme's generated token names into their own CSS, and those names may change in any release, so a package must meet only the SDK packages it was built with. Only `release:apply` changes the versions and ranges, in every workspace that uses them.
 - A release starts only from a maintainer's action: merging a Release pull request, which creates the tag and the GitHub Release, or starting the workflow by hand. The `npm` job then waits for a required reviewer of the `npm` environment. No other merge to `main` tags, releases or publishes anything.
@@ -144,7 +145,7 @@ The four manifests had `"private": true` until the `rc.1` Release pull request, 
 A release candidate is published under `next` (`pnpm run release:plan --pre rc`), so people can use it before `latest` moves.
 
 - Under `1.0.0` a release goes straight to stable. A candidate is made only when the maintainer asks for one.
-- From `1.0.0` a major version gets at least one candidate. The changelog lists every breaking change, and `latest` moves only after someone other than the author has used the candidate.
+- From `1.0.0` a major version gets at least one candidate. The changelog lists every breaking change, and `latest` moves only after a person has tried the candidate in an app of their own, installed from `next` and not from the workspace: the maintainer, or any adopter who reports back. The maintainer's own use counts even when they wrote the change, so one maintainer can meet the rule; an adopter's report is welcome and not required. The Release pull request says who tried it and what they drew.
 - From `1.0.0` a minor release gets one when it changes the shape of the public API or the release pipeline itself. Otherwise it does not need one.
 - A patch release never needs one.
 - A problem in a candidate is fixed by a new candidate. A published version is never replaced, because npm never lets a version number be used again.

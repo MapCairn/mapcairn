@@ -27,7 +27,7 @@ Links to code point at the `main` branch. Test names are quoted so they can be s
 - **Protection if the browser is compromised, or from an extension** that has page access.
 - **A service level.** The site is run by a volunteer and may be slow or unavailable.
 - **Accuracy of what is shown.** A map and its layers are not safety information. Layers carry their provider's disclaimer.
-- **Security fixes for old versions.** Only the current `main` is supported (see [`SECURITY.md`](../.github/SECURITY.md)).
+- **Security fixes for old versions.** For the site only the current `main` is supported. For the SDK packages [`SECURITY.md`](../.github/SECURITY.md) says which versions get fixes.
 
 SDK consumers who build their own host are responsible for their own headers, Content Security Policy, providers and privacy text. The SDK gives them the ports, validation and tests described here, not the hosting.
 
