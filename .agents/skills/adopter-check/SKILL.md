@@ -29,7 +29,7 @@ Do them in order, each from the document named, using only what it and the pages
 1. Render a map: `sites/docs/docs/get-started.md`, "Write the three files", then the README of `packages/sdk` for the install block.
 2. Add a data layer: `sites/docs/docs/guides/layer-definitions.md`.
 3. Swap or add a basemap: `sites/docs/docs/tasks/choose-a-basemap.md`, "Add a basemap of your own", and `sites/docs/docs/guides/extending.md`, "Add a basemap".
-4. Translate one string: `sites/docs/docs/tasks/translate-the-interface.md`, "Change the words" (and "Check your catalogue" if it names a check you can run).
+4. Translate one string: `sites/docs/docs/guides/translate-the-sdk.md`, "Use one language of your own" (and "Check a catalogue" if it names a check you can run).
 
 A place where you are stuck is one where the document's text, followed literally, does not give a result that builds or behaves as described: a missing step, an import or name that does not exist, a wrong command, an unexplained term, a version it does not state, or a result you cannot tell from failure. Record it, try the plainest reading once more, then use the smallest workaround you can find from the document set or from the installed types and say what it was. If you cannot go on, mark the task `stuck` and start the next one. Do not invent a fix from outside knowledge and present it as the document's.
 

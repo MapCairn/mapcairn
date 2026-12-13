@@ -69,7 +69,7 @@ The names match `@mapcairn/map` where the concept is the same: `MapCairnOptions`
 - Read [Get started](https://docs.mapcairn.org/get-started/) on the documentation site, which also has a page for each common task and the API reference.
 - [Show a real map](https://docs.mapcairn.org/guides/extending/#show-a-real-map): the adapter, the engine's worker file and a basemap.
 - [Theme the interface with your own colours](https://docs.mapcairn.org/guides/extending/#theme-the-sdk-with-your-own-colours), checked against WCAG 2.2 AA.
-- [Translate the interface](https://docs.mapcairn.org/guides/translate-the-sdk/) or offer a choice of languages.
+- [Translate the SDK](https://docs.mapcairn.org/guides/translate-the-sdk/) or offer a choice of languages.
 - [Write a search provider](https://docs.mapcairn.org/guides/extending/#write-a-search-provider).
 - [Add a routing provider](https://docs.mapcairn.org/guides/extending/#add-a-routing-provider).
 - [Add a data layer](https://docs.mapcairn.org/guides/extending/#add-a-data-layer).

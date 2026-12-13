@@ -102,7 +102,7 @@ React 19 sets properties on a custom element and listens to its events, so the e
 
 ## Things to check
 
-- **Language and direction.** Set `<html lang>` and `<html dir>` on the server for the language you serve, and keep them in step on the client. The element sets `lang` on its own element from the language it speaks, and `dir` too unless you set `dir` on it yourself. [Translate the interface](translate-the-interface.md) covers the rest.
+- **Language and direction.** Set `<html lang>` and `<html dir>` on the server for the language you serve, and keep them in step on the client. The element sets `lang` on its own element from the language it speaks, and `dir` too unless you set `dir` on it yourself. [Translate the SDK](../guides/translate-the-sdk.md) covers the rest.
 - **Theme.** The server cannot know the person's choice, so a page can flash the other theme before the browser applies it. Set `data-theme` before the first paint with a small script in the head. [Content Security Policy](../guides/content-security-policy.md) says how a strict policy allows that script, and why a server that streams needs a nonce for the scripts it adds.
 - **Content Security Policy.** The adapter's worker needs `worker-src`, and the basemap needs `connect-src` and `img-src` for its origin. The same guide has a policy to start from.
 - **No map on the server.** Search engines and readers that do not run script see the placeholder only, so put the page's own text, such as what the map shows and where, in the server-rendered HTML around it.
@@ -122,4 +122,4 @@ Rendering the map itself on the server, or producing a map image where no one is
 
 - [Content Security Policy](../guides/content-security-policy.md) has the policy and the nonce a streaming server needs.
 - [Troubleshooting](../troubleshooting.md) covers a blank map and the engine's messages.
-- [Translate the interface](translate-the-interface.md) sets the language and direction the server renders.
+- [Translate the SDK](../guides/translate-the-sdk.md) sets the language and direction the server renders.

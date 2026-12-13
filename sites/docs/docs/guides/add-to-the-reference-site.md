@@ -65,7 +65,7 @@ The reference host points at the public Photon server, `https://photon.komoot.io
 
 ## Add a language
 
-The reference site supports English only, and offers no other language. A fork or a community pack can add one; [Add a language](add-a-language.md) says what to write for the SDK's text. To offer it in the reference host:
+The reference site supports English only, and offers no other language. A fork or a community pack can add one; [Translate the SDK](translate-the-sdk.md) says what to write for the SDK's text. To offer it in the reference host:
 
 1. Write the translation of the host's own words, the keys of `HOST_MESSAGES` in `packages/web/src/i18n/hostMessages.ts`, as `definitionTexts` beside the SDK's pack, and the wording of the keyed layer templates in a module of their own. The data layers and the site commands carry a `HostText` (`hostText(key)`), which the catalogue translates from `definitionTexts`; the words the host gives the map element and its own pages (`hostMessage(key)`) are plain English today, so a new language sets them again, as the privacy page and `mapElementContent.ts` do. `hostLanguages.ts` has only English today: make `loadLanguage` return `createMessageCatalogue(tag, pack.messages, { layerTemplates, definitionTexts, direction })` for the new tag, importing the modules on demand so no visitor downloads a language they do not use.
 2. Add the language to `OFFERED_LANGUAGE_OPTIONS` with its name in that language, and recompute the CSP hash of the pre-paint script in both header files, since the offered languages are embedded in it. Once two languages are offered, the Language field shows in Settings.

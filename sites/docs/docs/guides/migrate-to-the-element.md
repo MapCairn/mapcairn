@@ -332,7 +332,7 @@ export function connectMessages(
 }
 ```
 
-[Translate the interface](../tasks/translate-the-interface.md) builds a whole app around the message store.
+[Translate the SDK](translate-the-sdk.md#one-language-for-the-page-and-the-map) covers the message store.
 
 The removed hooks are `useAnnounce`, `useBasemapAvailability`, `useBasemaps`, `useChromeLayout`, `useClipboard`, `useDataLayers`, `useDirections`, `useDraw`, `useFeatureQuery`, `useFeatureSelection`, `useFileOpener`, `useFileSaver`, `useFocusElement`, `useFocusReturn`, `useFocusTarget`, `useFormatMessage`, `useFreeCentre`, `useIdentifyFeedback`, `useLanguageLoad`, `useLanguages`, `useLayers`, `useLocate`, `useLocationProvider`, `useLongPress`, `useMap`, `useMapAdapterFactory`, `useMeasure`, `useMessages`, `useOnline`, `useOptionalMessages`, `useOptionalServices`, `usePlacement`, `usePreferences`, `useResolveText`, `useReverseAddress`, `useRoutingProvider`, `useSearch`, `useSearchProvider`, `useSelection`, `useSelectionStore`, `useServices`, `useSettings`, `useSuggestionProvider`, `useSuggestions`, `useTheme`, `useThemeSource`, `useTour` and `useUrlState`.
 
