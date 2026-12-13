@@ -49,6 +49,10 @@ export default defineConfig({
         "scripts/release/chunkRun.mjs",
         "scripts/release/quickstartRun.mjs",
         "scripts/release/workerdRun.mjs",
+        // Opens every story of the built Storybook in Chromium; the pure parts
+        // are in `storybookA11y.mjs`, and `storybookA11yRun.test.ts` drives the
+        // runner against a stand-in Storybook where a browser is installed.
+        "scripts/storybookA11yRun.mjs",
         // Source files that are built and run inside a packed consumer app.
         "scripts/release/consumer*/**",
       ],
