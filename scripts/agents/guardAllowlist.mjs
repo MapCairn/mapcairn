@@ -230,77 +230,6 @@ const isOperand = (v) => v !== "" && !v.startsWith("-");
 const isWordDiff = (v) => ["color", "plain", "porcelain", "none"].includes(v);
 
 /**
- * The characters a `gh --jq` filter may use: field access, indexing, pipes,
- * commas, brackets, comparisons and quoted text. No `$` (variables such as
- * `$ENV`), `;` (`import`, definitions), `@` (formats) or backslash.
- */
-const JQ_CHARACTERS = /^[A-Za-z0-9_.,|[\]() "=!<>+*/-]+$/;
-
-/**
- * The jq words a filter may use outside a quoted string and not after a `.`
- * (a name after a `.` is a field of the JSON, whatever it is called). The list
- * is closed, like the options: a builtin that reads the environment (`env`),
- * standard input (`input`), a file or the error stream (`debug`, `stderr`) is
- * refused because it is not named here, and so is any builtin added later.
- */
-const JQ_WORDS = new Set([
-  "select",
-  "map",
-  "length",
-  "join",
-  "keys",
-  "first",
-  "last",
-  "sort",
-  "sort_by",
-  "unique",
-  "unique_by",
-  "group_by",
-  "reverse",
-  "add",
-  "any",
-  "all",
-  "not",
-  "and",
-  "or",
-  "if",
-  "then",
-  "elif",
-  "else",
-  "end",
-  "true",
-  "false",
-  "null",
-  "empty",
-  "has",
-  "contains",
-  "startswith",
-  "endswith",
-  "ascii_downcase",
-  "tostring",
-  "split",
-  "min_by",
-  "max_by",
-]);
-
-/**
- * A `--jq` filter that only selects and reshapes the JSON `gh` printed: the
- * characters above, and only the words in `JQ_WORDS` outside quoted text and
- * field names.
- *
- * @param {string} v
- */
-const isJqFilter = (v) => {
-  if (!JQ_CHARACTERS.test(v)) {
-    return false;
-  }
-  const tokens = v.replace(/"[^"]*"/g, '""').match(/(?<!\.)\b\w+/g);
-  return (tokens ?? []).every(
-    (token) => /^[0-9]+$/.test(token) || JQ_WORDS.has(token),
-  );
-};
-
-/**
  * @typedef {object} OptionSpec
  * @property {string[]} [flags] Options that take no value.
  * @property {Record<string, (value: string) => boolean>} [values] Options
@@ -498,13 +427,6 @@ function ghByNumber(name, flags, values) {
     },
   );
 }
-
-/** The options that select fields of what `gh` prints, and reshape them. */
-const JSON_OPTIONS = {
-  "--json": isFields,
-  "--jq": isJqFilter,
-  "-q": isJqFilter,
-};
 
 /** The one `gh api` read the reviewers use: a file at a commit. */
 const CONTENTS =
@@ -717,7 +639,7 @@ const ENTRIES = [
   {
     words: ["gh", "pr", "view"],
     where: "anywhere",
-    check: ghByNumber("gh pr view", ["--comments"], JSON_OPTIONS),
+    check: ghByNumber("gh pr view", ["--comments"], { "--json": isFields }),
   },
   {
     words: ["gh", "pr", "diff"],
@@ -730,12 +652,12 @@ const ENTRIES = [
   {
     words: ["gh", "pr", "checks"],
     where: "anywhere",
-    check: ghByNumber("gh pr checks", ["--required"], JSON_OPTIONS),
+    check: ghByNumber("gh pr checks", ["--required"], { "--json": isFields }),
   },
   {
     words: ["gh", "issue", "view"],
     where: "anywhere",
-    check: ghByNumber("gh issue view", ["--comments"], JSON_OPTIONS),
+    check: ghByNumber("gh issue view", ["--comments"], { "--json": isFields }),
   },
   {
     words: ["git", "tag"],

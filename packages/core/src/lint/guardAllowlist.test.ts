@@ -93,13 +93,6 @@ const FOR_EVERY_REVIEWER = [
   `gh pr diff 12 ${REPO_OPTION} --name-only`,
   `gh pr diff 12 ${REPO_OPTION} --patch --color=never`,
   `gh pr diff 12 ${REPO_OPTION} --exclude 'docs/**'`,
-  `gh pr view 12 ${REPO_OPTION} --json title,files --jq .title`,
-  `gh pr view 12 ${REPO_OPTION} --json files --jq '.files[].path'`,
-  `gh pr view 12 ${REPO_OPTION} --json title --jq '.env | .input'`,
-  `gh pr view 12 ${REPO_OPTION} --json files --jq '.files | map(.path | startswith("docs")) | any'`,
-  `gh pr view 12 ${REPO_OPTION} --json files -q '[.files[] | select(.additions > 5) | .path] | length'`,
-  `gh pr checks 12 ${REPO_OPTION} --json name,state --jq '.[] | select(.state != "SUCCESS") | .name'`,
-  `gh issue view 561 ${REPO_OPTION} --json labels --jq '.labels | map(.name) | join(", ")'`,
   `gh pr checks 12 ${REPO_OPTION}`,
   `gh pr checks 12 ${REPO_OPTION} --required --json name,state`,
   `gh issue view 561 ${REPO_OPTION}`,
@@ -208,6 +201,24 @@ describe("the reviewer allowlist", () => {
       for (const agent of OTHER_REVIEWERS) {
         expect(bash(command, agent, cwd).allow, agent).toBe(false);
       }
+    },
+  );
+
+  it.each([
+    "git tag x",
+    "git tag -a x",
+    "git tag -d x",
+    "git tag --delete x",
+    "git tag -f x",
+    "git grep -P x",
+    "git grep -f patterns x",
+    "git diff --word-diff-regex=x",
+  ])(
+    "refuses %s in the allowlist itself, not only in the older shell rules",
+    (command) => {
+      const decision = bash(command);
+      expect(decision.allow).toBe(false);
+      expect(decision.reason).toContain(ALLOWLIST_FILE);
     },
   );
 
@@ -490,30 +501,11 @@ const REFUSED: [string, string[]][] = [
       "gh pr view 12 --repo other/repo",
       "gh pr view 12 --repo MapCairn/mapcairn2",
       `gh pr view 12 ${REPO_OPTION} --web`,
-      `gh pr view 12 ${REPO_OPTION} --jq .title --web`,
+      `gh pr view 12 ${REPO_OPTION} --jq .title`,
+      `gh pr view 12 ${REPO_OPTION} --json title -q .title`,
+      `gh pr checks 12 ${REPO_OPTION} --json state --jq .state`,
+      `gh issue view 12 ${REPO_OPTION} --json state --jq .state`,
       `gh pr view 12 ${REPO_OPTION} --json title --jq env.GH_TOKEN`,
-      `gh pr view 12 ${REPO_OPTION} --json title --jq 'env | .GH_TOKEN'`,
-      `gh pr view 12 ${REPO_OPTION} --json title --jq .title|env`,
-      `gh pr view 12 ${REPO_OPTION} --json title --jq 'ENV'`,
-      `gh pr view 12 ${REPO_OPTION} --json title --jq '$ENV'`,
-      `gh pr view 12 ${REPO_OPTION} --json title --jq 'input'`,
-      `gh pr view 12 ${REPO_OPTION} --json title --jq 'foo'`,
-      `gh pr view 12 ${REPO_OPTION} --json title --jq '.title | foo'`,
-      `gh pr view 12 ${REPO_OPTION} --json title --jq 'tojson'`,
-      `gh pr view 12 ${REPO_OPTION} --json title --jq 'getpath(["a"])'`,
-      `gh pr view 12 ${REPO_OPTION} --json title --jq 'now'`,
-      `gh pr view 12 ${REPO_OPTION} --json title --jq '5env'`,
-      `gh pr view 12 ${REPO_OPTION} --json title --jq '.a | 1foo'`,
-      `gh pr view 12 ${REPO_OPTION} --json title --jq '[inputs]'`,
-      `gh pr view 12 ${REPO_OPTION} --json title --jq 'debug'`,
-      `gh pr view 12 ${REPO_OPTION} --json title --jq 'input_filename'`,
-      `gh pr view 12 ${REPO_OPTION} --json title --jq 'import "x" as y; .'`,
-      `gh pr view 12 ${REPO_OPTION} --json title --jq '.title;.body'`,
-      `gh pr view 12 ${REPO_OPTION} --json title --jq '@sh'`,
-      `gh pr view 12 ${REPO_OPTION} --json title --jq`,
-      `gh pr view 12 ${REPO_OPTION} --json title --jq ''`,
-      `gh pr view 12 ${REPO_OPTION} --json title --jq '.a\nb'`,
-      `gh pr diff 12 ${REPO_OPTION} --jq .title`,
       `gh pr view 12 ${REPO_OPTION} --template x`,
       `gh pr view 12 ${REPO_OPTION} --json 'title body'`,
       `gh pr view abc ${REPO_OPTION}`,
