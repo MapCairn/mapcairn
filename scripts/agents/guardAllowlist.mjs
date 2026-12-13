@@ -237,19 +237,68 @@ const isWordDiff = (v) => ["color", "plain", "porcelain", "none"].includes(v);
 const JQ_CHARACTERS = /^[A-Za-z0-9_.,|[\]() "=!<>+*/-]+$/;
 
 /**
- * The jq words that read the process environment, standard input, a file or
- * the error stream, or stop the program. `gh` runs jq in its own process, so
- * `env` would print the variables it holds.
+ * The jq words a filter may use outside a quoted string and not after a `.`
+ * (a name after a `.` is a field of the JSON, whatever it is called). The list
+ * is closed, like the options: a builtin that reads the environment (`env`),
+ * standard input (`input`), a file or the error stream (`debug`, `stderr`) is
+ * refused because it is not named here, and so is any builtin added later.
  */
-const JQ_REFUSED_WORDS =
-  /\b(?:env|input|inputs|input_filename|input_line_number|debug|stderr|halt|halt_error|import|include|modulemeta|get_search_list)\b/i;
+const JQ_WORDS = new Set([
+  "select",
+  "map",
+  "length",
+  "join",
+  "keys",
+  "first",
+  "last",
+  "sort",
+  "sort_by",
+  "unique",
+  "unique_by",
+  "group_by",
+  "reverse",
+  "add",
+  "any",
+  "all",
+  "not",
+  "and",
+  "or",
+  "if",
+  "then",
+  "elif",
+  "else",
+  "end",
+  "true",
+  "false",
+  "null",
+  "empty",
+  "has",
+  "contains",
+  "startswith",
+  "endswith",
+  "ascii_downcase",
+  "tostring",
+  "split",
+  "min_by",
+  "max_by",
+]);
 
 /**
- * A `--jq` filter that only selects and reshapes the JSON `gh` printed.
+ * A `--jq` filter that only selects and reshapes the JSON `gh` printed: the
+ * characters above, and only the words in `JQ_WORDS` outside quoted text and
+ * field names.
  *
  * @param {string} v
  */
-const isJqFilter = (v) => JQ_CHARACTERS.test(v) && !JQ_REFUSED_WORDS.test(v);
+const isJqFilter = (v) => {
+  if (!JQ_CHARACTERS.test(v)) {
+    return false;
+  }
+  const tokens = v.replace(/"[^"]*"/g, '""').match(/(?<!\.)\b\w+/g);
+  return (tokens ?? []).every(
+    (token) => /^[0-9]+$/.test(token) || JQ_WORDS.has(token),
+  );
+};
 
 /**
  * @typedef {object} OptionSpec
