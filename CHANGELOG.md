@@ -1,6 +1,6 @@
 # Changelog
 
-What changed in each release of the SDK packages: `@mapcairn/core`, `@mapcairn/map`, `@mapcairn/react`, `@mapcairn/theme`, and from `0.1.0-rc.3` `@mapcairn/adapter-maplibre` and `@mapcairn/sdk`. They are released together under one version, so one list covers all of them, newest release first.
+What changed in each release of the SDK packages: `@mapcairn/core`, `@mapcairn/map`, `@mapcairn/theme`, `@mapcairn/adapter-maplibre` and `@mapcairn/sdk`. `@mapcairn/react` was in the release set until `0.3.0` and is no longer released, and `@mapcairn/adapter-maplibre` and `@mapcairn/sdk` joined the set at `0.1.0-rc.3`. They are released together under one version, so one list covers all of them, newest release first.
 
 Each entry says what you can now do and what to change when you upgrade, grouped by what it means for someone using the SDK. The same text is the body of the GitHub Release. The style guide is in `docs/guides/releasing.md`.
 
