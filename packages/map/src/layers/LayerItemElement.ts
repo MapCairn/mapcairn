@@ -216,14 +216,23 @@ export class LayerItemElement extends PrivateElement {
 
   /**
    * A person pressed the summary: records the state they are choosing now, at
-   * the click, not from the browser's later `toggle` event, which a draw in
-   * between could answer with the state it just drew.
+   * the click, and leaves the browser's own toggle undone, so the state the
+   * parent draws is the only thing that opens or closes it. A toggle after a
+   * draw in between could answer with the state that draw had just made, and a
+   * draw made at the click (a microtask, before the browser's toggle) would
+   * otherwise be toggled back.
    */
   #chosen(event: Event, disclosure: DisclosureView): void {
     const details = (event.currentTarget as HTMLElement).parentElement;
-    if (!disclosure.locked && details instanceof HTMLDetailsElement) {
-      this.setExpanded?.(!details.open);
+    if (
+      disclosure.locked ||
+      this.setExpanded === undefined ||
+      !(details instanceof HTMLDetailsElement)
+    ) {
+      return;
     }
+    event.preventDefault();
+    this.setExpanded(!details.open);
   }
 
   /**

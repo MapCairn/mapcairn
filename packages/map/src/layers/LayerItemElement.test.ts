@@ -750,6 +750,19 @@ describe("the private layer item element", () => {
       expect(calls.setExpanded).not.toHaveBeenCalledWith(false);
     });
 
+    it("leaves the opening and closing to the state the parent draws, not to the browser's own toggle", async () => {
+      const { element } = await mountItem(full());
+      const click = new MouseEvent("click", {
+        bubbles: true,
+        cancelable: true,
+      });
+
+      disclosure(element).querySelector("summary")?.dispatchEvent(click);
+
+      expect(click.defaultPrevented).toBe(true);
+      expect(disclosure(element).open).toBe(false);
+    });
+
     it("takes a toggle that no person made as no choice", async () => {
       const { element, calls } = await mountItem(full());
 
