@@ -206,6 +206,12 @@ export const endStack = style({
   justifySelf: "end",
   selectors: {
     '&[data-crowded="true"]': hidden,
+    // The results list is as wide as the pill and rides over this column, so
+    // the stack steps out of the way while it shows. Its box stays, so nothing
+    // moves, and `visibility: hidden` takes it out of the tab order. In the
+    // panel layout the list is in the first column and never reaches it.
+    [`${root}[data-layout="sheet"]:has([data-chrome="search-results"]:not([hidden])) &`]:
+      hidden,
   },
 });
 

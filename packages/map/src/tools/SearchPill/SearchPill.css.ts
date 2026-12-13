@@ -6,7 +6,6 @@ import {
   CHROME_CONTAINER,
   PILL_COMMANDS_MIN_WIDTH,
 } from "../../chrome/commandsRoom";
-import { chromeVar, chromeVars } from "../../chrome/MapChrome/chromeVars";
 import { fixedCompactTarget } from "../../ui/fixedTarget";
 
 /**
@@ -118,7 +117,7 @@ export const panel = style({
       position: "absolute",
       insetInlineStart: 0,
       insetBlockStart: `calc(100% + ${tokens.space.xs})`,
-      width: `calc(100% - ${chromeVar(chromeVars.endStackWidth, "0px")} - ${tokens.space.sm})`,
+      width: "100%",
     },
   },
 });
