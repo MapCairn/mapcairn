@@ -4049,7 +4049,7 @@ export type RequestFailureKind = "network" | "unauthorised" | "rate-limited" | "
 // @public
 export type RequestHook = (request: RequestHookRequest) => RequestHookInit | undefined | Promise<RequestHookInit | undefined>;
 
-// @public
+// @internal
 export class RequestHookError extends Error {
     constructor();
 }

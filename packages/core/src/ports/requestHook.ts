@@ -44,9 +44,9 @@ export type RequestHook = (
 /**
  * Thrown in place of whatever a {@link RequestHook} threw. It has a fixed
  * message and no cause, so a token in the hook's own error never reaches an
- * error report. An adapter a host writes or copies from the reference host's
- * adapters catches it where it catches a `fetch` that fails, and answers as
- * `network`.
+ * error report.
+ *
+ * @internal
  */
 export class RequestHookError extends Error {
   constructor() {
@@ -133,15 +133,21 @@ function copyResult(result: unknown): RequestHookInit {
  * applies exactly what the contract allows and never reads the host's own
  * object again.
  *
- * @throws {@link RequestHookError} for anything that goes wrong, whatever its
- *   cause: the hook throws or rejects, its result is odd (a throwing getter or
- *   a hostile proxy), or its headers are not a plain record of valid names
- *   and values.
+ * @throws An `Error` with the fixed message `The request hook failed.` for
+ *   anything that goes wrong, whatever its cause: the hook throws or rejects,
+ *   its result is odd (a throwing getter or a hostile proxy), or its headers
+ *   are not a plain record of valid names and values. The error has no cause,
+ *   so an adapter answers as `network` with the message and nothing else.
  *
  * @remarks An adapter that makes its own requests, such as a copy of the
  *   reference host's layer source, calls this for each request and puts the
  *   result in the `fetch` init, so it applies the hook as the SDK's adapters
- *   do.
+ *   do. The header names come back in lower case, so merge them with the
+ *   adapter's own headers without regard to case, as `Headers.set` does; the
+ *   credentials mode is only what the hook gave, and an adapter that sends
+ *   cookies to no one by default (`omit`) keeps that when it is absent. The
+ *   `@mapcairn/sdk/browser` bundle carries its own copy of this code and does
+ *   not export it.
  */
 export async function resolveRequestHook(
   hook: RequestHook | undefined,

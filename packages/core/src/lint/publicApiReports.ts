@@ -90,6 +90,9 @@ export function isInternalExport(
   specifier: string,
   name: string,
 ): boolean {
+  if (!/^\w+$/.test(name)) {
+    return false;
+  }
   const declaration = new RegExp(
     `((?:^//[^\\n]*\\n)+)export (?:declare )?(?:abstract )?(?:function|const|let|class|interface|type|enum|namespace) ${name}\\b`,
     "m",

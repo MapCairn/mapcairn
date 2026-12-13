@@ -167,6 +167,16 @@ describe("isInternalExport", () => {
     }
   });
 
+  it("takes the name literally, so a name with a pattern character matches nothing else", () => {
+    const report = ["// @internal", "export class AXB {}"].join("\n");
+    for (const name of ["A.B", "*", "A|B", "(", ""]) {
+      expect(
+        isInternalExport(reading(report), "@mapcairn/core", name),
+        name,
+      ).toBe(false);
+    }
+  });
+
   it("reads the committed reports, by entry point", () => {
     expect(isInternalExport(read, "@mapcairn/core", "surfaceReducer")).toBe(
       true,
