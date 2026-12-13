@@ -14,7 +14,7 @@ export const mark = style({
   flexShrink: 0,
   height: tokens.space.lg,
   width: "auto",
-  color: tokens.color.accent,
+  color: tokens.colour.accent,
 });
 
 /** One stone's fill and outline, in the stone colour. */
@@ -25,8 +25,8 @@ export const stone = style({
 
 /** The line that separates a stone from the ones around it. */
 export const halo = style({
-  fill: tokens.color.mapHalo,
-  stroke: tokens.color.mapHalo,
+  fill: tokens.colour.mapHalo,
+  stroke: tokens.colour.mapHalo,
 });
 
 /** The brand name, in the interface face. */
@@ -36,5 +36,5 @@ export const name = style({
   fontSize: tokens.type.body.size,
   lineHeight: tokens.type.body.lineHeight,
   letterSpacing: tokens.type.body.tracking,
-  color: tokens.color.text,
+  color: tokens.colour.text,
 });

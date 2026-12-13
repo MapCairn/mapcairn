@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { focusRing, tokens } from "@mapcairn/theme";
+import { focusRingStyle, tokens } from "@mapcairn/theme";
 import { style } from "@vanilla-extract/css";
 
 /**
@@ -19,7 +19,7 @@ export const section = style({
   gap: tokens.space.md,
   margin: 0,
   padding: 0,
-  color: tokens.color.text,
+  color: tokens.colour.text,
   fontFamily: tokens.type.family,
 });
 
@@ -34,7 +34,7 @@ export const heading = style({
   lineHeight: tokens.type.large.lineHeight,
   letterSpacing: tokens.type.large.tracking,
   selectors: {
-    "&:focus-visible": focusRing,
+    "&:focus-visible": focusRingStyle,
     "&:focus:not(:focus-visible)": { outline: "none" },
   },
 });
@@ -70,7 +70,7 @@ export const note = style({
   alignItems: "flex-start",
   gap: tokens.space.xs,
   margin: 0,
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
   fontWeight: tokens.type.weight.regular,
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
@@ -85,8 +85,8 @@ export const link = style({
   display: "inline-flex",
   alignItems: "center",
   minHeight: tokens.size.minTarget,
-  color: tokens.color.accent,
+  color: tokens.colour.accent,
   textDecoration: "underline",
   borderRadius: tokens.radius.inner,
-  selectors: { "&:focus-visible": focusRing },
+  selectors: { "&:focus-visible": focusRingStyle },
 });

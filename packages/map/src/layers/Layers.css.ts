@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { focusRing, mapOverlayTokens, tokens } from "@mapcairn/theme";
+import { focusRingStyle, mapOverlayTokens, tokens } from "@mapcairn/theme";
 import { globalStyle, style } from "@vanilla-extract/css";
 
 const small = {
@@ -129,7 +129,7 @@ export const undoStatus = style({
   gap: tokens.space.xs,
   boxSizing: "border-box",
   width: "100%",
-  color: tokens.color.text,
+  color: tokens.colour.text,
   fontSize: tokens.type.body.size,
   lineHeight: tokens.type.body.lineHeight,
   letterSpacing: tokens.type.body.tracking,
@@ -152,14 +152,14 @@ export const layerItem = style({
   gap: tokens.space.sm,
   paddingBlock: tokens.space.sm,
   selectors: {
-    "& + &": { borderBlockStart: `1px solid ${tokens.color.hairline}` },
+    "& + &": { borderBlockStart: `1px solid ${tokens.colour.hairline}` },
   },
 });
 
 /** Muted supporting text: data cost, status, notes. */
 export const muted = style({
   margin: 0,
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
   ...small,
   fontVariantNumeric: "tabular-nums",
 });
@@ -167,7 +167,7 @@ export const muted = style({
 /** The text above the layers, saying nothing loads until a layer is on. */
 export const intro = style({
   margin: 0,
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
   ...small,
 });
 
@@ -178,7 +178,7 @@ export const status = style({
   alignItems: "center",
   gap: tokens.space.xs,
   margin: 0,
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
   ...small,
   fontVariantNumeric: "tabular-nums",
 });
@@ -188,7 +188,7 @@ export const statusError = style({
   display: "inline-flex",
   alignItems: "center",
   gap: tokens.space.xxs,
-  color: tokens.color.danger,
+  color: tokens.colour.danger,
 });
 
 /** The waiting part of a status line, beside its icon, in the line's own muted colour. */
@@ -217,7 +217,7 @@ export const field = style({
   display: "flex",
   flexDirection: "column",
   gap: tokens.space.xxs,
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
   fontWeight: tokens.type.weight.semibold,
   ...small,
 });
@@ -237,7 +237,7 @@ export const timeField = style({
 export const timeLegend = style({
   padding: 0,
   marginBlockEnd: tokens.space.xs,
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
   fontWeight: tokens.type.weight.semibold,
   ...small,
 });
@@ -257,7 +257,7 @@ export const legend = style({
   margin: 0,
   padding: 0,
   listStyle: "none",
-  color: tokens.color.text,
+  color: tokens.colour.text,
   ...small,
 });
 
@@ -310,7 +310,7 @@ export const disclaimer = style({
   alignItems: "flex-start",
   gap: tokens.space.xs,
   margin: 0,
-  color: tokens.color.text,
+  color: tokens.colour.text,
   ...small,
 });
 
@@ -350,11 +350,11 @@ export const listSummary = style({
   alignItems: "center",
   minHeight: tokens.size.minTarget,
   cursor: "pointer",
-  color: tokens.color.accent,
+  color: tokens.colour.accent,
   fontWeight: tokens.type.weight.semibold,
   fontSize: tokens.type.body.size,
   lineHeight: tokens.type.body.lineHeight,
-  selectors: { "&:focus-visible": focusRing },
+  selectors: { "&:focus-visible": focusRingStyle },
 });
 
 /** The rows of the list. */
@@ -371,7 +371,7 @@ export const rowItem = style({
   margin: 0,
   padding: 0,
   selectors: {
-    "& + &": { borderBlockStart: `1px solid ${tokens.color.hairline}` },
+    "& + &": { borderBlockStart: `1px solid ${tokens.colour.hairline}` },
   },
 });
 
@@ -388,17 +388,17 @@ export const row = style({
   paddingInline: tokens.space.xs,
   border: "none",
   backgroundColor: "transparent",
-  color: tokens.color.text,
+  color: tokens.colour.text,
   fontFamily: tokens.type.family,
   textAlign: "start",
   cursor: "pointer",
   selectors: {
-    "&:focus-visible": focusRing,
-    "&:active": { backgroundColor: tokens.color.hairline },
+    "&:focus-visible": focusRingStyle,
+    "&:active": { backgroundColor: tokens.colour.hairline },
   },
   "@media": {
     "(hover: hover)": {
-      selectors: { "&:hover": { backgroundColor: tokens.color.hairline } },
+      selectors: { "&:hover": { backgroundColor: tokens.colour.hairline } },
     },
   },
 });
@@ -420,7 +420,7 @@ export const rowTitle = style({
 
 /** The row's second line. */
 export const rowSecondary = style({
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
   ...small,
   fontVariantNumeric: "tabular-nums",
   overflowWrap: "anywhere",
@@ -432,8 +432,8 @@ export const card = style({
   flexDirection: "column",
   gap: tokens.space.xs,
   paddingBlockEnd: tokens.space.sm,
-  borderBlockEnd: `1px solid ${tokens.color.hairline}`,
-  color: tokens.color.text,
+  borderBlockEnd: `1px solid ${tokens.colour.hairline}`,
+  color: tokens.colour.text,
   fontSize: tokens.type.body.size,
   lineHeight: tokens.type.body.lineHeight,
   letterSpacing: tokens.type.body.tracking,
@@ -456,7 +456,7 @@ export const cardHeading = style({
   letterSpacing: tokens.type.large.tracking,
   overflowWrap: "anywhere",
   selectors: {
-    "&:focus-visible": focusRing,
+    "&:focus-visible": focusRingStyle,
     "&:focus:not(:focus-visible)": { outline: "none" },
   },
 });
@@ -480,8 +480,8 @@ export const cardLevel = style({
 /** The link to the provider's page. */
 export const cardLink = style({
   alignSelf: "flex-start",
-  color: tokens.color.accent,
-  selectors: { "&:focus-visible": focusRing },
+  color: tokens.colour.accent,
+  selectors: { "&:focus-visible": focusRingStyle },
 });
 
 /** The card's buttons. They wrap on a narrow sheet. */

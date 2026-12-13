@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { focusRing, tokens } from "@mapcairn/theme";
+import { focusRingStyle, tokens } from "@mapcairn/theme";
 import { style } from "@vanilla-extract/css";
 import { chromeVar, chromeVars } from "../chrome/MapChrome/chromeVars";
 import { fixedCompactTarget } from "../ui/fixedTarget";
@@ -64,18 +64,18 @@ export const toggle = style({
   border: "none",
   borderRadius: tokens.radius.pill,
   backgroundColor: "transparent",
-  color: tokens.color.text,
+  color: tokens.colour.text,
   fontFamily: tokens.type.family,
   fontWeight: tokens.type.weight.semibold,
   cursor: "pointer",
   ...small,
   selectors: {
     '&[aria-expanded="false"]': { paddingInline: tokens.space.md },
-    "&:focus-visible": focusRing,
+    "&:focus-visible": focusRingStyle,
   },
   "@media": {
     "(hover: hover)": {
-      selectors: { "&:hover": { backgroundColor: tokens.color.hairline } },
+      selectors: { "&:hover": { backgroundColor: tokens.colour.hairline } },
     },
   },
 });
@@ -110,9 +110,9 @@ export const body = style({
   padding: `0 ${tokens.space.md} ${tokens.space.md}`,
   selectors: {
     "&:focus-visible": {
-      ...focusRing,
+      ...focusRingStyle,
       outlineOffset: `calc(-1 * ${tokens.focus.outerWidth})`,
-      boxShadow: `inset 0 0 0 calc(${tokens.focus.outerWidth} + ${tokens.focus.innerWidth}) ${tokens.color.focusRingInner}`,
+      boxShadow: `inset 0 0 0 calc(${tokens.focus.outerWidth} + ${tokens.focus.innerWidth}) ${tokens.colour.focusRingInner}`,
     },
   },
 });
@@ -141,7 +141,7 @@ export const layerName = style({
 /** The day or time a layer shows, in words. */
 export const when = style({
   margin: 0,
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
   ...small,
   fontVariantNumeric: "tabular-nums",
 });

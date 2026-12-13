@@ -15,10 +15,10 @@ export const mapPlaceholder = style({
   gridArea: "1 / 1",
   width: "100%",
   height: "100%",
-  backgroundColor: tokens.color.mapBackground,
+  backgroundColor: tokens.colour.mapBackground,
   selectors: {
     [`:root[${MAP_SHAPE_ATTRIBUTE}="globe"] &`]: {
-      backgroundColor: tokens.color.mapGlobeSpace,
+      backgroundColor: tokens.colour.mapGlobeSpace,
     },
   },
   "@media": {

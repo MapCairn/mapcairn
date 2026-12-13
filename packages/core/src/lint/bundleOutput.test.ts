@@ -64,9 +64,9 @@ describe("pageReset", () => {
         },
         weight: { regular: "var(--w)" },
       },
-      color: { text: "var(--c)" },
+      colour: { text: "var(--c)" },
     },
-    focusRing: { outline: "var(--o)", outlineOffset: "var(--oo)" },
+    focusRingStyle: { outline: "var(--o)", outlineOffset: "var(--oo)" },
   };
   const reset = pageReset(theme);
 

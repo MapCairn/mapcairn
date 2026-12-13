@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { focusRing, mapOverlayTokens, tokens } from "@mapcairn/theme";
+import { focusRingStyle, mapOverlayTokens, tokens } from "@mapcairn/theme";
 import { style } from "@vanilla-extract/css";
 
 /** The page's `main` landmark around the notice, filling the box the map would. */
@@ -20,7 +20,7 @@ export const root = style({
   padding: tokens.space.md,
   overflowY: "auto",
   backgroundColor: mapOverlayTokens.background,
-  selectors: { "&:focus-visible": focusRing },
+  selectors: { "&:focus-visible": focusRingStyle },
 });
 
 /** The notice: opaque, so it reads the same in either theme. */
@@ -30,9 +30,9 @@ export const notice = style({
   margin: 0,
   padding: tokens.space.lg,
   borderRadius: tokens.radius.sheet,
-  backgroundColor: tokens.color.surfaceRaised,
+  backgroundColor: tokens.colour.surfaceRaised,
   boxShadow: tokens.shadow.sheet,
-  color: tokens.color.text,
+  color: tokens.colour.text,
   fontFamily: tokens.type.family,
   fontSize: tokens.type.body.size,
   lineHeight: tokens.type.body.lineHeight,

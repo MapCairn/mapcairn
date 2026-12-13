@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
+
 import {
   type AccentFailure,
   type DerivedRole,
@@ -22,12 +23,12 @@ import type {
 } from "./colourReason";
 import { compositeOver, parseColour, toHex } from "./contrast";
 import { readFontFamily } from "./fontFamily";
+import type { ThemeName } from "./names";
 import { readShape, SHAPE_RADIUS_ROLES } from "./shape";
 import { surfaceBlurSupported, tokens } from "./tokens.css";
 import {
   colourRoleNames,
   fontFamily as sdkFontFamily,
-  type ThemeName,
   themeValues,
 } from "./tokenValues";
 
@@ -223,7 +224,7 @@ function customPropertyName(reference: string): string {
 
 /** The custom property behind a colour role, taken from the built contract. */
 function propertyName(role: keyof ThemeColours): string {
-  return customPropertyName(tokens.color[role]);
+  return customPropertyName(tokens.colour[role]);
 }
 
 /** Writes every colour the host gave as `#rrggbb` or `#rrggbbaa`. */
@@ -600,8 +601,10 @@ function create(
     accent === undefined
       ? undefined
       : resolveAccent(accent, {
-          light: derive("light", sets.light).colours,
-          dark: derive("dark", sets.dark).colours,
+          explicit: {
+            light: derive("light", sets.light).colours,
+            dark: derive("dark", sets.dark).colours,
+          },
         });
   if (resolution?.ok === false) {
     return refused(

@@ -81,8 +81,8 @@ export const moreCue = style({
   marginBlockStart: MORE_CUE_OVERLAP,
   marginBlockEnd: CUE_INSET,
   borderRadius: tokens.radius.pill,
-  backgroundColor: tokens.color.surfaceRaised,
-  color: tokens.color.text,
+  backgroundColor: tokens.colour.surfaceRaised,
+  color: tokens.colour.text,
   pointerEvents: "none",
   selectors: {
     '[data-scroll-more="below"] + &, [data-scroll-more="both"] + &': {

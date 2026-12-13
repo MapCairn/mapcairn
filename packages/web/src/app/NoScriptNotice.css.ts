@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { focusRing, tokens } from "@mapcairn/theme";
+import { focusRingStyle, tokens } from "@mapcairn/theme";
 import { style } from "@vanilla-extract/css";
 
 /** Gives the card room from the page's edge; the header it sits in is centred over the page (`mapHeader`). */
@@ -20,9 +20,9 @@ export const card = style({
   overflowY: "auto",
   padding: tokens.space.lg,
   borderRadius: tokens.radius.sheet,
-  backgroundColor: tokens.color.surfaceRaised,
+  backgroundColor: tokens.colour.surfaceRaised,
   boxShadow: tokens.shadow.sheet,
-  color: tokens.color.text,
+  color: tokens.colour.text,
   fontFamily: tokens.type.family,
 });
 
@@ -49,10 +49,10 @@ export const link = style({
   display: "inline-flex",
   alignItems: "center",
   minHeight: tokens.size.minTarget,
-  color: tokens.color.accent,
+  color: tokens.colour.accent,
   fontSize: tokens.type.body.size,
   lineHeight: tokens.type.body.lineHeight,
   textDecoration: "underline",
   borderRadius: tokens.radius.inner,
-  selectors: { "&:focus-visible": focusRing },
+  selectors: { "&:focus-visible": focusRingStyle },
 });

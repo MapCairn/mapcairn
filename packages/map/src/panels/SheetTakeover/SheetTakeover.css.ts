@@ -8,7 +8,7 @@ export const takeover = style({
   display: "flex",
   flexDirection: "column",
   gap: tokens.space.sm,
-  color: tokens.color.text,
+  color: tokens.colour.text,
   fontFamily: tokens.type.family,
 });
 

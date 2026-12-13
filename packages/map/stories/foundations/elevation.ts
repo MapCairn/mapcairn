@@ -22,7 +22,7 @@ function shadowCard(name: (typeof ELEVATIONS)[number]): HTMLElement {
 function radiusCard(name: RadiusName): HTMLElement {
   const card = make("li", styles.card, name);
   card.style.borderRadius = tokens.radius[name];
-  card.style.border = `1px solid ${tokens.color.controlBoundary}`;
+  card.style.border = `1px solid ${tokens.colour.controlBoundary}`;
   return card;
 }
 

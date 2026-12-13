@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { focusRing, tokens } from "@mapcairn/theme";
+import { focusRingStyle, tokens } from "@mapcairn/theme";
 import { style } from "@vanilla-extract/css";
 import { recipe } from "@vanilla-extract/recipes";
 
@@ -31,9 +31,9 @@ export const tile = style({
   padding: tokens.space.xxs,
   borderRadius: tokens.radius.inner,
   cursor: "pointer",
-  color: tokens.color.text,
+  color: tokens.colour.text,
   fontFamily: tokens.type.family,
-  selectors: { "&:has(:focus-visible)": focusRing },
+  selectors: { "&:has(:focus-visible)": focusRingStyle },
 });
 
 /**
@@ -54,7 +54,7 @@ export const thumb = recipe({
     overflow: "hidden",
     border: "2px solid transparent",
     borderRadius: tokens.radius.inner,
-    backgroundColor: tokens.color.pageBackground,
+    backgroundColor: tokens.colour.pageBackground,
     forcedColorAdjust: "none",
   },
   variants: {
@@ -65,8 +65,8 @@ export const thumb = recipe({
     },
     selected: {
       true: {
-        borderColor: tokens.color.surfaceRaised,
-        outline: `calc(${tokens.focus.outerWidth} + 1px) solid ${tokens.color.accent}`,
+        borderColor: tokens.colour.surfaceRaised,
+        outline: `calc(${tokens.focus.outerWidth} + 1px) solid ${tokens.colour.accent}`,
         outlineOffset: 0,
       },
       false: {
@@ -74,7 +74,7 @@ export const thumb = recipe({
           "(hover: hover)": {
             selectors: {
               "label:hover &": {
-                outline: `1px solid ${tokens.color.controlBoundary}`,
+                outline: `1px solid ${tokens.colour.controlBoundary}`,
               },
             },
           },
@@ -115,8 +115,8 @@ export const swatch = style({
   boxSizing: "border-box",
   width: "100%",
   height: "100%",
-  border: `1px solid ${tokens.color.hairline}`,
-  backgroundColor: `var(${swatchColourVar}, ${tokens.color.mapBackground})`,
+  border: `1px solid ${tokens.colour.hairline}`,
+  backgroundColor: `var(${swatchColourVar}, ${tokens.colour.mapBackground})`,
 });
 
 /**
@@ -136,10 +136,10 @@ export const badge = style({
   width: tokens.size.icon,
   height: tokens.size.icon,
   margin: tokens.space.xxs,
-  border: `2px solid ${tokens.color.surfaceRaised}`,
+  border: `2px solid ${tokens.colour.surfaceRaised}`,
   borderRadius: tokens.radius.round,
-  backgroundColor: tokens.color.accentFill,
-  color: tokens.color.accentContrast,
+  backgroundColor: tokens.colour.accentFill,
+  color: tokens.colour.accentContrast,
   forcedColorAdjust: "none",
 });
 
@@ -155,7 +155,7 @@ export const badgeIcon = style({
 export const dataNote = style({
   display: "block",
   textAlign: "center",
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
   letterSpacing: tokens.type.small.tracking,
@@ -189,7 +189,7 @@ export const shapeField = style({
 /** The visible label above the Map shape control; the group carries the name. */
 export const shapeLabel = style({
   margin: 0,
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
   fontWeight: tokens.type.weight.semibold,
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,

@@ -5,6 +5,7 @@ import {
   contrastRatio,
   parseColour,
   type Rgba,
+  type ThemeName,
   toHex,
   tokenValues,
 } from "@mapcairn/theme";
@@ -333,10 +334,7 @@ export interface ContrastRow extends ContrastPair {
 }
 
 /** Measures a pair in one theme's default colours. */
-function resultIn(
-  pairing: ContrastPair,
-  theme: tokenValues.ThemeName,
-): PairResult {
+function resultIn(pairing: ContrastPair, theme: ThemeName): PairResult {
   const ratio = measurePair(pairing, themeValues[theme].colour);
   return { ratio, passes: ratio >= pairing.minimum };
 }

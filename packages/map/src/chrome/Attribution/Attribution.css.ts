@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { focusRing, surfaceBlurStyle, tokens, zLayer } from "@mapcairn/theme";
+import {
+  focusRingStyle,
+  surfaceBlurStyle,
+  tokens,
+  zLayer,
+} from "@mapcairn/theme";
 import { style } from "@vanilla-extract/css";
 import { chromeVar, chromeVars } from "../MapChrome/chromeVars";
 
@@ -34,10 +39,10 @@ export const onMapIcon = style({
   borderRadius: "50%",
   boxShadow: tokens.shadow.floating,
   selectors: {
-    "&:focus-visible": focusRing,
+    "&:focus-visible": focusRingStyle,
     '&:hover:not([aria-disabled="true"])': {
-      backgroundColor: tokens.color.surface,
-      backgroundImage: `linear-gradient(${tokens.color.hairline}, ${tokens.color.hairline})`,
+      backgroundColor: tokens.colour.surface,
+      backgroundImage: `linear-gradient(${tokens.colour.hairline}, ${tokens.colour.hairline})`,
     },
   },
 });
@@ -117,10 +122,10 @@ export const popover = style({
   overscrollBehavior: "contain",
   margin: 0,
   padding: `${tokens.space.sm} ${tokens.space.md}`,
-  border: `1px solid ${tokens.color.chromeBorder}`,
+  border: `1px solid ${tokens.colour.chromeBorder}`,
   borderRadius: tokens.radius.control,
   boxShadow: tokens.shadow.floating,
-  color: tokens.color.text,
+  color: tokens.colour.text,
   fontFamily: tokens.type.family,
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
@@ -128,7 +133,7 @@ export const popover = style({
   fontWeight: tokens.type.weight.regular,
   selectors: {
     "&[hidden]": { display: "none" },
-    "&:focus-visible": focusRing,
+    "&:focus-visible": focusRingStyle,
     '&[data-readout-clear="true"]': {
       transform: "none",
       maxHeight: roomAboveButtonStep(chromeVars.bottomEndRoom),
@@ -175,7 +180,7 @@ export const list = style({
 export const about = style({
   marginBlockStart: tokens.space.xxs,
   paddingBlockStart: tokens.space.xxs,
-  borderBlockStart: `1px solid ${tokens.color.hairline}`,
+  borderBlockStart: `1px solid ${tokens.colour.hairline}`,
 });
 
 /**
@@ -185,11 +190,11 @@ export const about = style({
 export const link = style({
   display: "inline-block",
   paddingBlock: tokens.space.xxs,
-  color: tokens.color.accent,
+  color: tokens.colour.accent,
   textDecorationLine: "underline",
   borderRadius: tokens.radius.inner,
   selectors: {
-    "&:focus-visible": focusRing,
+    "&:focus-visible": focusRingStyle,
   },
 });
 

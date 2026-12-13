@@ -20,9 +20,9 @@ import { isEntryPoint } from "./entryPoint.mjs";
  *
  * The file has three token sets. `light` and `dark` hold what changes with the
  * theme (colour roles, shadows, the backdrop blur); `global` holds the rest
- * (space, radius, type, size, focus, motion and z layers). A token's path in
+ * (space, radius, type, size, focus, motion and layers). A token's path in
  * its set is the path of the same token in the `tokens` contract
- * (`color.surface`, `space.md`, `type.body.size`), which is also how the
+ * (`colour.surface`, `space.md`, `type.body.size`), which is also how the
  * custom properties are named in the source; the custom property names the
  * build generates are private and change between releases.
  *
@@ -356,7 +356,7 @@ function themeSet(inputs, theme) {
     throw new Error(`"${tokenValues.blurValue}" does not start with a blur()`);
   }
   return {
-    color: colours,
+    colour: colours,
     shadow: Object.fromEntries(
       Object.entries(shadow).map(([name, css]) => [
         name,
@@ -460,7 +460,7 @@ function globalSet(tokenValues) {
       ),
       easing: token("cubicBezier", cubicBezierOf(motion.easing)),
     },
-    z: Object.fromEntries(
+    layer: Object.fromEntries(
       Object.entries(tokenValues.zIndex).map(([name, level]) => [
         name,
         token("number", numberOf(/** @type {string} */ (level), name)),

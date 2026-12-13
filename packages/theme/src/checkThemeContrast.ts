@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
+
 import { accentRolesFor } from "./accent";
 import {
   type InvalidColour,
@@ -17,7 +18,8 @@ import {
   type PairKind,
   type ThemeColourRole,
 } from "./contrastPairs";
-import { type ColourRoles, type ThemeName, themeValues } from "./tokenValues";
+import type { ThemeName } from "./names";
+import { type ColourRoles, themeValues } from "./tokenValues";
 
 /** A proposed theme: some colour roles, per theme. A role left out keeps its default. */
 export interface ThemeOverride {

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { focusRing, tokens } from "@mapcairn/theme";
+import { focusRingStyle, tokens } from "@mapcairn/theme";
 import { style } from "@vanilla-extract/css";
 
 /** The card body. The sheet or panel that holds it provides the surface and the title. */
@@ -11,7 +11,7 @@ export const card = style({
   boxSizing: "border-box",
   width: "100%",
   minWidth: 0,
-  color: tokens.color.text,
+  color: tokens.colour.text,
   fontFamily: tokens.type.family,
   fontSize: tokens.type.body.size,
   lineHeight: tokens.type.body.lineHeight,
@@ -36,9 +36,9 @@ export const coordinates = style({
  */
 export const address = style({
   margin: 0,
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
   overflowWrap: "anywhere",
-  selectors: { "&:focus-visible": focusRing },
+  selectors: { "&:focus-visible": focusRingStyle },
 });
 
 /** The address lookup: its button, its state and the note on what is sent. */
@@ -52,7 +52,7 @@ export const lookup = style({
 /** The note under the lookup button, saying what is sent and to whom. */
 export const note = style({
   margin: 0,
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
   letterSpacing: tokens.type.small.tracking,
@@ -75,7 +75,7 @@ export const feedback = style({
 });
 
 /** The icon in front of a successful copy. */
-export const feedbackOk = style({ color: tokens.color.accent });
+export const feedbackOk = style({ color: tokens.colour.accent });
 
 /** The icon in front of a failed copy. */
-export const feedbackError = style({ color: tokens.color.danger });
+export const feedbackError = style({ color: tokens.colour.danger });

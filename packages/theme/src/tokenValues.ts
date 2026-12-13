@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
+
 import { compositeOver, toHex } from "./contrast";
+import type { ThemeName, ZLayerName } from "./names";
 
 /**
  * Every design-token value as plain typed data, with no vanilla-extract in
@@ -16,6 +18,7 @@ import { compositeOver, toHex } from "./contrast";
 /**
  * Neutral ramp with a faint cool tint (hue 250, chroma at most 0.012).
  * Steps run light to dark; the number is the usual 50 to 950 scale.
+ * @beta Part of the `tokenValues` namespace, whose names and shapes may change.
  */
 export const neutral = {
   50: "oklch(0.975 0.003 250)",
@@ -40,6 +43,7 @@ export const neutral = {
  * route; 700 is the light accent used for text and fills, and its selection
  * and route; 300 is the dark accent, 500 the dark filled control and 900 the
  * dark selected row.
+ * @beta Part of the `tokenValues` namespace, whose names and shapes may change.
  */
 export const accent = {
   50: "oklch(0.97 0.013 255)",
@@ -71,6 +75,7 @@ const red = {
  * dark basemap). The ordinal ramp runs light to dark in the manner of
  * viridis, for ordered values such as magnitude. Every marker also has a
  * dark edge and white halo (`dataMarker`) and a shape or size, so colour is never the only signal.
+ * @beta Part of the `tokenValues` namespace, whose names and shapes may change.
  */
 export const dataPalette = {
   orange: "#e69f00",
@@ -94,6 +99,7 @@ export const dataPalette = {
  * dark edge shows the pale colours (yellow, the lightest ramp step); on a
  * dark surface the halo shows the dark ones (the darkest step). Plain hex,
  * because the map engine draws markers as bitmaps.
+ * @beta Part of the `tokenValues` namespace, whose names and shapes may change.
  */
 export const dataMarker = {
   edge: "#1c2733",
@@ -104,7 +110,10 @@ export const dataMarker = {
   haloWidth: 1.5,
 } as const;
 
-/** The roles a highlighted code sample is coloured by. */
+/**
+ * The roles a highlighted code sample is coloured by.
+ * @beta Part of the `tokenValues` namespace, whose names and shapes may change.
+ */
 export interface SyntaxRoles {
   /** Keywords, tags and at-rules. */
   keyword: string;
@@ -134,6 +143,7 @@ export interface SyntaxRoles {
  * a code block sits on `surfaceRaised` over the page background. Every role
  * holds 4.5:1 on that and on the highlighted line's accent tint, in every
  * contrast set (`syntaxPalette.test.ts`).
+ * @beta Part of the `tokenValues` namespace, whose names and shapes may change.
  */
 export const syntaxPalette: Record<ThemeName, SyntaxRoles> = {
   light: {
@@ -166,6 +176,7 @@ export const syntaxPalette: Record<ThemeName, SyntaxRoles> = {
  * plus the default basemap of each theme for the things drawn on the map. A
  * visitor can pick either basemap in either theme, so both pairings count.
  * Pure black stands in for any other dark map a host adds.
+ * @beta Part of the `tokenValues` namespace, whose names and shapes may change.
  */
 export const representativeBackdrops = {
   white: "#ffffff",
@@ -188,7 +199,10 @@ export const representativeBackdrops = {
   defaultDarkBasemap: "#45516e",
 } as const;
 
-/** The semantic colour roles. Components use these and never a ramp step. */
+/**
+ * The semantic colour roles. Components use these and never a ramp step.
+ * @beta Part of the `tokenValues` namespace, whose names and shapes may change.
+ */
 export interface ColourRoles {
   /** Floating chrome (search pill, control groups, sheet). Translucent by default. */
   surface: string;
@@ -324,7 +338,10 @@ export interface ColourRoles {
   mapRouteCasing: string;
 }
 
-/** Names of the colour roles, in declaration order. */
+/**
+ * Names of the colour roles, in declaration order.
+ * @beta Part of the `tokenValues` namespace, whose names and shapes may change.
+ */
 export const colourRoleNames = [
   "surface",
   "surfaceRaised",
@@ -360,10 +377,10 @@ export const colourRoleNames = [
   "mapRouteCasing",
 ] as const satisfies readonly (keyof ColourRoles)[];
 
-/** The two themes. */
-export type ThemeName = "light" | "dark";
-
-/** Everything that differs between light and dark. */
+/**
+ * Everything that differs between light and dark.
+ * @beta Part of the `tokenValues` namespace, whose names and shapes may change.
+ */
 export interface ThemeValues {
   /** Default colours. Surfaces are translucent and sit behind a backdrop blur. */
   colour: ColourRoles;
@@ -459,7 +476,10 @@ const darkColour: ColourRoles = {
   mapRouteCasing: "oklch(0.19 0.008 250)",
 };
 
-/** Light and dark values for every themed token. */
+/**
+ * Light and dark values for every themed token.
+ * @beta Part of the `tokenValues` namespace, whose names and shapes may change.
+ */
 export const themeValues: Record<ThemeName, ThemeValues> = {
   light: {
     colour: lightColour,
@@ -516,6 +536,7 @@ export const themeValues: Record<ThemeName, ThemeValues> = {
  * Colours for `forced-colors: active`, written as CSS system colours. Only the
  * chrome roles are mapped; map overlay colours stay as they are because the
  * map is drawn on a canvas that forced colours does not recolour.
+ * @beta Part of the `tokenValues` namespace, whose names and shapes may change.
  */
 export const forcedColors: Partial<ColourRoles> = {
   surface: "Canvas",
@@ -543,6 +564,7 @@ export const forcedColors: Partial<ColourRoles> = {
  * Opaque colours for the `theme-color` meta tag: the default surface
  * flattened over each theme's page background, so the browser chrome keeps
  * the theme's own lightness above the map and on every other page.
+ * @beta Part of the `tokenValues` namespace, whose names and shapes may change.
  */
 export const themeColor: Record<ThemeName, string> = {
   light: toHex(
@@ -559,10 +581,16 @@ export const themeColor: Record<ThemeName, string> = {
   ),
 };
 
-/** Backdrop blur applied behind translucent surfaces. */
+/**
+ * Backdrop blur applied behind translucent surfaces.
+ * @beta Part of the `tokenValues` namespace, whose names and shapes may change.
+ */
 export const blurValue = "blur(20px) saturate(150%)";
 
-/** Spacing scale in pixels, plus the screen inset. */
+/**
+ * Spacing scale in pixels, plus the screen inset.
+ * @beta Part of the `tokenValues` namespace, whose names and shapes may change.
+ */
 export const space = {
   xxs: "4px",
   xs: "8px",
@@ -572,10 +600,16 @@ export const space = {
   xl: "32px",
 } as const;
 
-/** Distance from the screen edge to floating chrome. */
+/**
+ * Distance from the screen edge to floating chrome.
+ * @beta Part of the `tokenValues` namespace, whose names and shapes may change.
+ */
 export const inset = "12px";
 
-/** Corner radii by role. */
+/**
+ * Corner radii by role.
+ * @beta Part of the `tokenValues` namespace, whose names and shapes may change.
+ */
 export const radius = {
   pill: "24px",
   sheet: "20px",
@@ -587,6 +621,7 @@ export const radius = {
 /**
  * Type scale. Sizes are in rem so they follow the user's font size; line
  * height is unitless and tracking is in em. Only weights 400 and 600 exist.
+ * @beta Part of the `tokenValues` namespace, whose names and shapes may change.
  */
 export const typeScale = {
   small: { size: "0.8125rem", lineHeight: "1.4", tracking: "0.01em" },
@@ -607,6 +642,7 @@ export const typeScale = {
  * Thai and Khmer text collide at the Latin line heights. Tracking is zero and
  * every step gets a line height of 1.5 or more. A host may set these tokens;
  * Latin text never reads them.
+ * @beta Part of the `tokenValues` namespace, whose names and shapes may change.
  */
 export const nonLatinType = {
   tracking: "0em",
@@ -624,6 +660,7 @@ export const nonLatinType = {
  * so a region or script subtag (`zh-Hans`) matches too. The list is not
  * exhaustive; a host adds rules for others. Custom properties inherit, so a
  * Latin span inside a listed language keeps these values.
+ * @beta Part of the `tokenValues` namespace, whose names and shapes may change.
  */
 export const nonLatinLanguages = [
   "ar",
@@ -674,13 +711,17 @@ export const nonLatinLanguages = [
   "cmn",
 ] as const;
 
-/** Font weights. Nothing else is declared in `@font-face`. */
+/**
+ * Font weights. Nothing else is declared in `@font-face`.
+ * @beta Part of the `tokenValues` namespace, whose names and shapes may change.
+ */
 export const fontWeight = { regular: "400", semibold: "600" } as const;
 
 /**
  * The font stack: the self-hosted variable face, its metric-matched fallback
  * (declared in `tokens.css`, from `tokens.css.ts`) and then system fonts that
  * also cover non-Latin place names.
+ * @beta Part of the `tokenValues` namespace, whose names and shapes may change.
  */
 export const fontFamily =
   '"IBM Plex Sans Variable", "IBM Plex Sans Fallback", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
@@ -688,11 +729,15 @@ export const fontFamily =
 /**
  * The stack for code samples only: the system's own monospaced faces, so no
  * second web font is downloaded. Interface text never uses it.
+ * @beta Part of the `tokenValues` namespace, whose names and shapes may change.
  */
 export const fontFamilyMono =
   'ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace';
 
-/** Interactive sizes and the icon system. */
+/**
+ * Interactive sizes and the icon system.
+ * @beta Part of the `tokenValues` namespace, whose names and shapes may change.
+ */
 export const size = {
   control: "3rem",
   minTarget: "2.75rem",
@@ -700,20 +745,30 @@ export const size = {
   icon: "24px",
 } as const;
 
-/** Focus ring widths. `prefers-contrast: more` raises both. */
+/**
+ * Focus ring widths. `prefers-contrast: more` raises both.
+ * @beta Part of the `tokenValues` namespace, whose names and shapes may change.
+ */
 export const focusWidth = { inner: "2px", outer: "2px" } as const;
 
-/** Focus ring widths under `prefers-contrast: more`. */
+/**
+ * Focus ring widths under `prefers-contrast: more`.
+ * @beta Part of the `tokenValues` namespace, whose names and shapes may change.
+ */
 export const focusWidthContrastMore = { inner: "3px", outer: "3px" } as const;
 
 /**
  * A critically damped-ish spring (damping ratio 0.72) sampled to `linear()`,
  * peaking about 3.5% over. Used for the sheet only.
+ * @beta Part of the `tokenValues` namespace, whose names and shapes may change.
  */
 export const spring =
   "linear(0, 0.229, 0.593, 0.858, 0.992, 1.035, 1.035, 1.021, 1.009, 1.002, 0.999, 0.999, 0.999, 0.999, 1, 1, 1, 1, 1)";
 
-/** Motion tokens. Only transform and opacity animate. */
+/**
+ * Motion tokens. Only transform and opacity animate.
+ * @beta Part of the `tokenValues` namespace, whose names and shapes may change.
+ */
 export const motion = {
   duration: { fast: "120ms", base: "200ms", slow: "320ms" },
   /** Durations when `prefers-reduced-motion: reduce` is set. */
@@ -722,18 +777,10 @@ export const motion = {
   spring,
 } as const;
 
-/** Name of a z layer. */
-export type ZLayerName =
-  | "map"
-  | "mapOverlay"
-  | "chrome"
-  | "chromeRaised"
-  | "sheet"
-  | "toolbar"
-  | "popover"
-  | "toast";
-
-/** Z layers from bottom to top, with room between for local adjustments. */
+/**
+ * Z layers from bottom to top, with room between for local adjustments.
+ * @beta Part of the `tokenValues` namespace, whose names and shapes may change.
+ */
 export const zIndex = {
   map: "0",
   mapOverlay: "10",
@@ -745,7 +792,10 @@ export const zIndex = {
   toast: "70",
 } as const satisfies Record<ZLayerName, string>;
 
-/** Z layer names in stacking order, bottom to top. */
+/**
+ * Z layer names in stacking order, bottom to top.
+ * @beta Part of the `tokenValues` namespace, whose names and shapes may change.
+ */
 export const zLayerOrder = [
   "map",
   "mapOverlay",

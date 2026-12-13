@@ -34,8 +34,8 @@ export const statusMessage = recipe({
       info: {},
       success: {},
       error: {
-        backgroundColor: tokens.color.dangerTint,
-        borderColor: tokens.color.danger,
+        backgroundColor: tokens.colour.dangerTint,
+        borderColor: tokens.colour.danger,
       },
     },
   },
@@ -58,9 +58,9 @@ export const statusIcon = recipe({
   base: {},
   variants: {
     variant: {
-      info: { color: tokens.color.accent },
-      success: { color: tokens.color.accent },
-      error: { color: tokens.color.danger },
+      info: { color: tokens.colour.accent },
+      success: { color: tokens.colour.accent },
+      error: { color: tokens.colour.danger },
     },
   },
 });

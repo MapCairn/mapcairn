@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { focusRing, tokens } from "@mapcairn/theme";
+import { focusRingStyle, tokens } from "@mapcairn/theme";
 import { style } from "@vanilla-extract/css";
 
 /** The whole control: header line with label and value, then the slider. */
@@ -21,7 +21,7 @@ export const header = style({
 
 /** The visible label, a real `label` element. */
 export const label = style({
-  color: tokens.color.text,
+  color: tokens.colour.text,
   fontFamily: tokens.type.family,
   fontWeight: tokens.type.weight.regular,
   fontSize: tokens.type.body.size,
@@ -33,7 +33,7 @@ export const label = style({
 
 /** The visible value readout. */
 export const value = style({
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
   fontFamily: tokens.type.family,
   fontWeight: tokens.type.weight.semibold,
   fontSize: tokens.type.body.size,
@@ -47,7 +47,7 @@ export const value = style({
 
 /** The filled part of the track, growing from the side the slider starts at. */
 const fill = (towards: "left" | "right") =>
-  `linear-gradient(to ${towards}, ${tokens.color.accent} var(--slider-fill, 0%), transparent var(--slider-fill, 0%))`;
+  `linear-gradient(to ${towards}, ${tokens.colour.accent} var(--slider-fill, 0%), transparent var(--slider-fill, 0%))`;
 
 /**
  * The track. The filled part is a hard-stop gradient driven by `--slider-fill`,
@@ -58,9 +58,9 @@ const fill = (towards: "left" | "right") =>
 const track = {
   boxSizing: "border-box",
   height: tokens.space.xs,
-  border: `1px solid ${tokens.color.controlBoundary}`,
+  border: `1px solid ${tokens.colour.controlBoundary}`,
   borderRadius: tokens.radius.pill,
-  backgroundColor: tokens.color.surfaceRaised,
+  backgroundColor: tokens.colour.surfaceRaised,
   backgroundImage: fill("right"),
 } as const;
 
@@ -72,9 +72,9 @@ const thumb = {
   boxSizing: "border-box",
   width: tokens.size.icon,
   height: tokens.size.icon,
-  border: `2px solid ${tokens.color.accentContrast}`,
+  border: `2px solid ${tokens.colour.accentContrast}`,
   borderRadius: tokens.radius.round,
-  backgroundColor: tokens.color.accentFill,
+  backgroundColor: tokens.colour.accentFill,
   boxShadow: tokens.shadow.floating,
   cursor: "grab",
   transitionProperty: "transform",
@@ -105,7 +105,7 @@ export const control = style({
   cursor: "pointer",
   forcedColorAdjust: "none",
   selectors: {
-    "&:focus-visible": focusRing,
+    "&:focus-visible": focusRingStyle,
     "&:disabled": { cursor: "not-allowed", opacity: 0.5 },
     "&::-webkit-slider-runnable-track": track,
     "&::-moz-range-track": track,

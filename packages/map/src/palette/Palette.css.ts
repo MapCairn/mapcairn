@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { focusRing, tokens } from "@mapcairn/theme";
+import { focusRingStyle, tokens } from "@mapcairn/theme";
 import { style } from "@vanilla-extract/css";
 import { moreCue } from "../chrome/moreCue.css";
 import { safeArea } from "../chrome/safeArea";
@@ -32,7 +32,7 @@ export const dialog = style({
   padding: 0,
   border: "none",
   backgroundColor: "transparent",
-  color: tokens.color.text,
+  color: tokens.colour.text,
   fontFamily: tokens.type.family,
   overflow: "hidden",
   overscrollBehavior: "contain",
@@ -57,7 +57,7 @@ export const dialog = style({
 export const backdrop = style({
   position: "absolute",
   inset: 0,
-  backgroundColor: tokens.color.scrim,
+  backgroundColor: tokens.colour.scrim,
 });
 
 /**
@@ -116,18 +116,18 @@ export const field = style({
   minHeight: tokens.size.control,
   margin: 0,
   paddingInline: tokens.space.md,
-  border: `1px solid ${tokens.color.controlBoundary}`,
+  border: `1px solid ${tokens.colour.controlBoundary}`,
   borderRadius: tokens.radius.control,
   backgroundColor: "transparent",
-  color: tokens.color.text,
+  color: tokens.colour.text,
   fontFamily: tokens.type.family,
   fontWeight: tokens.type.weight.regular,
   fontSize: tokens.type.large.size,
   lineHeight: tokens.type.large.lineHeight,
   letterSpacing: tokens.type.large.tracking,
   selectors: {
-    "&:focus-visible": focusRing,
-    "&::placeholder": { color: tokens.color.textMuted, opacity: 1 },
+    "&:focus-visible": focusRingStyle,
+    "&::placeholder": { color: tokens.colour.textMuted, opacity: 1 },
   },
 });
 
@@ -161,7 +161,7 @@ export const footer = style({
   gridArea: "footer",
   margin: 0,
   paddingBlockStart: tokens.space.xs,
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
   letterSpacing: tokens.type.small.tracking,
@@ -203,7 +203,7 @@ export const group = style({
   display: "flex",
   flexDirection: "column",
   selectors: {
-    "& + &": { borderBlockStart: `1px solid ${tokens.color.hairline}` },
+    "& + &": { borderBlockStart: `1px solid ${tokens.colour.hairline}` },
   },
 });
 
@@ -211,7 +211,7 @@ export const group = style({
 export const groupTitle = style({
   paddingBlock: tokens.space.xs,
   paddingInline: tokens.space.md,
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
   fontWeight: tokens.type.weight.semibold,
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
@@ -233,23 +233,23 @@ export const option = style({
   paddingBlock: tokens.space.xs,
   paddingInline: tokens.space.md,
   borderInlineStart: `${tokens.space.xxs} solid transparent`,
-  color: tokens.color.text,
+  color: tokens.colour.text,
   cursor: "pointer",
   fontSize: tokens.type.body.size,
   lineHeight: tokens.type.body.lineHeight,
   letterSpacing: tokens.type.body.tracking,
   selectors: {
     '&[aria-selected="true"]': {
-      backgroundColor: tokens.color.selectedRow,
-      borderInlineStartColor: tokens.color.accent,
+      backgroundColor: tokens.colour.selectedRow,
+      borderInlineStartColor: tokens.colour.accent,
     },
-    '&[aria-disabled="true"]': { color: tokens.color.textMuted },
+    '&[aria-disabled="true"]': { color: tokens.colour.textMuted },
   },
   "@media": {
     "(hover: hover)": {
       selectors: {
         '&:hover:not([aria-selected="true"])': {
-          backgroundColor: tokens.color.hairline,
+          backgroundColor: tokens.colour.hairline,
         },
       },
     },
@@ -267,7 +267,7 @@ export const optionText = style({
 
 /** The reason a row cannot run, in the quieter step. */
 export const reason = style({
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
   letterSpacing: tokens.type.small.tracking,
@@ -276,7 +276,7 @@ export const reason = style({
 /** A row's state, such as On or Current. */
 export const detail = style({
   flexShrink: 0,
-  color: tokens.color.textMuted,
+  color: tokens.colour.textMuted,
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
   letterSpacing: tokens.type.small.tracking,
