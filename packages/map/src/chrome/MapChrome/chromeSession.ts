@@ -437,6 +437,7 @@ class Session implements ChromeSession {
       root.style.setProperty(name, `${px}px`);
     };
     set(chromeVars.width, measurements.width);
+    set(chromeVars.height, measurements.height);
     set(chromeVars.topStartBottom, measurements.topStartBottom);
     set(chromeVars.endStackMaxHeight, settled.room.endStackMaxHeight);
     set(chromeVars.endStackWidth, measurements.endStackWidth);
