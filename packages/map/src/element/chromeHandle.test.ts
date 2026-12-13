@@ -24,6 +24,9 @@ const slotInputs = vi.hoisted(() => ({
       }
     | undefined,
 }));
+const wordsInputs = vi.hoisted(() => ({
+  last: undefined as { layers: unknown } | undefined,
+}));
 const sheetInputs = vi.hoisted(() => ({
   last: undefined as { restoreFocus: () => void } | undefined,
 }));
@@ -42,7 +45,12 @@ vi.mock("./chromeSlots", () => ({
       bottomEnd: undefined,
     };
   },
-  createChromeWords: () => ({ words: () => ({}) }),
+  createChromeWords: () => ({
+    words: (inputs: NonNullable<typeof wordsInputs.last>) => {
+      wordsInputs.last = inputs;
+      return {};
+    },
+  }),
   creditsOf: () => [],
   sheetTitleOf: () => "",
 }));
@@ -73,6 +81,7 @@ beforeAll(() => {
 afterEach(() => {
   vi.useRealTimers();
   slotInputs.last = undefined;
+  wordsInputs.last = undefined;
   sheetInputs.last = undefined;
   vi.mocked(chromePart.configure).mockReset();
 });
@@ -138,6 +147,9 @@ interface LiveOptions {
 
 const NO_ZOOMS = () => () => {};
 
+/** The layers that are on, top first, which the key follows. */
+const ORDER: readonly never[] = [];
+
 /** What the chrome reads now, with only the members the handle itself looks at. */
 function liveOf(options: LiveOptions = {}): MountedChromeLive {
   const { zoom = 5, announce = vi.fn(), onUserZoom = NO_ZOOMS } = options;
@@ -147,6 +159,7 @@ function liveOf(options: LiveOptions = {}): MountedChromeLive {
     cancelIdentify: vi.fn(),
     identifying: options.identifying ?? false,
     layers: [],
+    order: ORDER,
   };
   return {
     map: {
@@ -402,6 +415,14 @@ describe("createMountedChrome", () => {
     chrome.update(liveOf());
 
     expect(sheetInputs.last).toBeUndefined();
+  });
+
+  it("hands the map key the layers that are on in the order on the map, not the catalogue's", () => {
+    const chrome = createMountedChrome(fixedOf(region(), controller()));
+
+    chrome.update(liveOf());
+
+    expect(wordsInputs.last?.layers).toBe(ORDER);
   });
 
   it("draws a sheet for Layers as well as for Settings", () => {

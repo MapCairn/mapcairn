@@ -129,6 +129,8 @@ export class MapPage {
   readonly turnOffAllButton: Locator;
   /** The Undo that follows a Turn off action. */
   readonly undoTurnOffButton: Locator;
+  /** The Order on the map list of the Layers section, which shows while two or more layers are on. */
+  readonly layerOrder: Locator;
   /** The map key: the region named "Map key" over the map, with a block for each layer that has a key. */
   readonly mapKey: Locator;
   /** The one button that minimises the map key and brings it back, named "Key, 2 layers" in both states. */
@@ -316,6 +318,7 @@ export class MapPage {
     this.undoTurnOffButton = this.layersSection.getByRole("button", {
       name: startsWith(m["layers.turnOff.undo"]),
     });
+    this.layerOrder = this.layersSection.getByTestId("layer-order");
     this.mapKey = page.getByRole("region", { name: m["layers.key.title"] });
     this.mapKeyToggle = this.mapKey.getByRole("button", {
       name: namePattern(m["layers.key.toggle"]),

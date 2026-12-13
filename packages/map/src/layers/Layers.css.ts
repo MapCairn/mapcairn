@@ -66,18 +66,28 @@ export const glyph = style({
   flexShrink: 0,
 });
 
-/** Groups of layers, stacked. */
+/** Groups of layers, stacked. Each group draws its own space and hairline above its heading, so nothing here adds a gap. */
 export const groups = style({
   display: "flex",
   flexDirection: "column",
-  gap: tokens.space.md,
 });
 
-/** One group: its heading, then its layers. */
+/**
+ * One group: its heading, then its layers. A group after the first sits a
+ * large step below the one before it, under a hairline, and its heading sits a
+ * small step above its own first row, so a heading labels the group under it
+ * and not the one above.
+ */
 export const group = style({
   display: "flex",
   flexDirection: "column",
   gap: tokens.space.xs,
+  selectors: {
+    "& + &": {
+      paddingBlockStart: tokens.space.lg,
+      borderBlockStart: `1px solid ${tokens.colour.hairline}`,
+    },
+  },
 });
 
 /** A group's heading, with its Turn off action at the end. It wraps on a narrow sheet. */
@@ -153,7 +163,43 @@ export const layerItem = style({
   paddingBlock: tokens.space.sm,
   selectors: {
     "& + &": { borderBlockStart: `1px solid ${tokens.colour.hairline}` },
+    // The group's own gap sets the room under its heading.
+    "&:first-child": { paddingBlockStart: 0 },
   },
+});
+
+/** The Order on the map list. */
+export const orderList = style({
+  display: "flex",
+  flexDirection: "column",
+  margin: 0,
+  padding: 0,
+  listStyle: "none",
+});
+
+/** One layer in the order: its name and its two buttons, separated from the next by a hairline. */
+export const orderRow = style({
+  display: "flex",
+  alignItems: "center",
+  gap: tokens.space.sm,
+  minHeight: tokens.size.minTarget,
+  selectors: {
+    "& + &": { borderBlockStart: `1px solid ${tokens.colour.hairline}` },
+  },
+});
+
+/** A layer's name in the order. It wraps rather than overflow. */
+export const orderName = style({
+  flex: 1,
+  minWidth: 0,
+  overflowWrap: "anywhere",
+});
+
+/** A row's Move up and Move down buttons. */
+export const orderActions = style({
+  display: "flex",
+  flexShrink: 0,
+  gap: tokens.space.xs,
 });
 
 /** Muted supporting text: data cost, status, notes. */

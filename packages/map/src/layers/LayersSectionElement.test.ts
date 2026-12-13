@@ -117,6 +117,47 @@ afterEach(() => {
 
 describe("LayersSectionElement", () => {
   describe("what it draws", () => {
+    it("says a disclaimer once for the layers of a group that share it", async () => {
+      const second = {
+        ...SAMPLE_ALERT_LAYER,
+        id: "sample-alerts-two",
+      } as LayerDefinition;
+      await mount({
+        layers: layersState([layerOf(SAMPLE_ALERT_LAYER), layerOf(second)]),
+      });
+
+      expect(document.querySelectorAll(`.${styles.disclaimer}`)).toHaveLength(
+        1,
+      );
+      expect(
+        get("layer-sample-alerts").querySelector(`.${styles.disclaimer}`),
+      ).not.toBeNull();
+    });
+
+    it("hands the note to the next layer that is on when the first is turned off", async () => {
+      const second = {
+        ...SAMPLE_ALERT_LAYER,
+        id: "sample-alerts-two",
+      } as LayerDefinition;
+      const element = await mount({
+        layers: layersState([layerOf(SAMPLE_ALERT_LAYER), layerOf(second)]),
+      });
+      const note = (id: string) =>
+        get(`layer-${id}`).querySelector(`.${styles.disclaimer}`);
+      expect(note("sample-alerts")).not.toBeNull();
+      expect(note("sample-alerts-two")).toBeNull();
+
+      await update(element, {
+        layers: layersState([
+          layerOf(SAMPLE_ALERT_LAYER, { enabled: false }),
+          layerOf(second),
+        ]),
+      });
+
+      expect(note("sample-alerts")).toBeNull();
+      expect(note("sample-alerts-two")).not.toBeNull();
+    });
+
     it("draws nothing until it has both the layers and the words", async () => {
       const element = await mount();
       expect(element.querySelector("*")).toBeNull();
@@ -806,6 +847,84 @@ describe("LayersSectionElement", () => {
       undo.click();
 
       expect(layers.undoTurnOff).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe("the order on the map", () => {
+    const TWO = () => [layerOf(SAMPLE_TILE_LAYER), layerOf(SAMPLE_FEED_LAYER)];
+
+    it("lists the layers that are on after the groups, top first, once two are", async () => {
+      await mount({ layers: layersState(TWO()) });
+
+      const order = get("layer-order");
+      expect(
+        [...order.querySelectorAll("li")].map(
+          (item) => item.querySelector("bdi")?.textContent,
+        ),
+      ).toEqual([SAMPLE_FEED_LAYER.name, SAMPLE_TILE_LAYER.name]);
+      const heading = document.querySelector("h3#layers-heading") as Element;
+      expect(
+        heading.compareDocumentPosition(order) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      expect(
+        get("sheet-section-layers").lastElementChild?.contains(order),
+      ).toBe(true);
+    });
+
+    it("keeps the section's heading on the first group, so focus still lands there", async () => {
+      await mount({ layers: layersState(TWO()) });
+
+      const headings = [
+        ...get("sheet-section-layers").querySelectorAll("h3"),
+      ].map((node) => node.textContent);
+      expect(document.querySelector("#layers-heading")?.textContent).toBe(
+        headings[0],
+      );
+      expect(headings.at(-1)).toBe("Order on the map");
+    });
+
+    it("has no list while fewer than two layers are on", async () => {
+      const element = await mount({
+        layers: layersState([layerOf(SAMPLE_TILE_LAYER)]),
+      });
+      expect(byTestId("layer-order")).toBeNull();
+
+      await update(element, { layers: layersState([]) });
+      expect(byTestId("layer-order")).toBeNull();
+    });
+
+    it("moves a layer when its button is pressed", async () => {
+      const layers = layersState(TWO());
+      await mount({ layers });
+
+      button(`Move ${SAMPLE_TILE_LAYER.name} up`)?.click();
+      button(`Move ${SAMPLE_FEED_LAYER.name} down`)?.click();
+
+      expect(layers.moveLayer.mock.calls).toEqual([
+        [SAMPLE_TILE_LAYER.id, "up"],
+        [SAMPLE_FEED_LAYER.id, "down"],
+      ]);
+    });
+
+    it("follows a change of the order, and goes when a layer goes off", async () => {
+      const element = await mount({ layers: layersState(TWO()) });
+      const swapped = [layerOf(SAMPLE_FEED_LAYER), layerOf(SAMPLE_TILE_LAYER)];
+
+      await update(element, { layers: layersState(swapped) });
+      expect(
+        [...get("layer-order").querySelectorAll("bdi")].map(
+          (node) => node.textContent,
+        ),
+      ).toEqual([SAMPLE_TILE_LAYER.name, SAMPLE_FEED_LAYER.name]);
+
+      await update(element, {
+        layers: layersState([
+          layerOf(SAMPLE_FEED_LAYER),
+          layerOf(SAMPLE_TILE_LAYER, { enabled: false }),
+        ]),
+      });
+      expect(byTestId("layer-order")).toBeNull();
     });
   });
 

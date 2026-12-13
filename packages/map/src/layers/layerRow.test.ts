@@ -4,6 +4,7 @@ import {
   createFormatterRegistry,
   FakeMessageCatalogue,
   type LayerDefinition,
+  SAMPLE_ALERT_LAYER,
   SAMPLE_FEED_LAYER,
   SAMPLE_TIME_LAYER,
   samplePoint,
@@ -49,6 +50,21 @@ const input = (
 const many = Array.from({ length: 55 }, (_, index) => samplePoint(`p${index}`));
 
 describe("LayerRow", () => {
+  it("draws the view again when an earlier layer of its group starts or stops saying the same disclaimer", () => {
+    const row = new LayerRow();
+    const layer = layerOf(SAMPLE_ALERT_LAYER);
+
+    expect(row.view(input(layer)).details?.disclaimer).toBe(
+      SAMPLE_ALERT_LAYER.disclaimer,
+    );
+    expect(
+      row.view(input(layer, { repeatsDisclaimer: true })).details?.disclaimer,
+    ).toBeNull();
+    expect(
+      row.view(input(layer, { repeatsDisclaimer: false })).details?.disclaimer,
+    ).toBe(SAMPLE_ALERT_LAYER.disclaimer);
+  });
+
   it("is the same view while the layer, the words and the range of its controls stand, however the clock moves", () => {
     const row = new LayerRow();
     const layer = layerOf(SAMPLE_TIME_LAYER, {

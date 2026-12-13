@@ -50,6 +50,7 @@ test.describe("rainfall layer", () => {
     expect([dayBefore, daysAgo(3)]).toContain(days[0]);
 
     const before = requestedDays(requests.urls).length;
+    await mapPage.openLayerDetails("rainfall");
     await page.getByTestId("layer-control-rainfall-date").fill("2026-06-15");
     await expect(page).toHaveURL(/rainfall\.date=2026-06-15/);
     await expect
@@ -71,6 +72,7 @@ test.describe("rainfall layer", () => {
       "No imagery was found for 15 June 2026. Try another.",
     );
     await expect(page.getByTestId("tile-error")).toHaveCount(0);
+    await mapPage.openLayerDetails("rainfall");
     await page.getByTestId("layer-control-rainfall-date").fill("2026-06-14");
     await expect(status).toHaveCount(0);
   });

@@ -43,6 +43,7 @@ import {
   scrollMoreOf,
   watchScrollEdges,
 } from "../scrollEdges";
+import { scrollFade } from "../scrollFade.css";
 import { hasVisibleContent, watchContent } from "./brandContent";
 import {
   container as brandContainer,
@@ -353,7 +354,7 @@ export class SheetElement extends PrivateElement {
       testId: "sheet-close",
       className: styles.close,
       onClick: () => this.onClose?.(),
-    })}</div><div class=${styles.content} data-testid="sheet-scroll">${body}</div><span class=${styles.moreCue} data-testid="sheet-more" aria-hidden="true"></span>${modal ? this.#sentinel("end") : nothing}</div>`;
+    })}</div><div class="${styles.content} ${scrollFade}" data-testid="sheet-scroll">${body}</div><span class=${styles.moreCue} data-testid="sheet-more" aria-hidden="true"></span>${modal ? this.#sentinel("end") : nothing}</div>`;
   }
 
   #handle(words: SheetWords): unknown {
@@ -509,8 +510,8 @@ export class SheetElement extends PrivateElement {
   /** Keeps `data-scroll-more` on the content current as it scrolls and as it or what it holds resizes. */
   #watchMore(): void {
     const content = this.#scroller;
-    // Only the sheet layout has a cue: the panel's content ends at its own edge.
-    if (content === null || !this.open || !this.#isSheet) {
+    // Both layouts fade the edge that has more behind it; only the sheet has a cue.
+    if (content === null || !this.open) {
       this.#moreWatch.stop();
       return;
     }

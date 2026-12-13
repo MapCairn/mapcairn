@@ -61,6 +61,8 @@ The Earthquakes and Countries by population layers, once they have loaded, show 
 
 In the Layers section, "Turn off all layers" at the top turns every layer off at once, and shows how many are on ("3 on"); it is greyed out when none is. Each group heading has the same action for its own layers, such as "Turn off 2 in Fires", while any of them is on. There is no confirmation. Below the button, "Turned off 3 layers." appears with an Undo, which turns those layers back on; their settings stay as they were, because a layer keeps its settings while it is off. The Undo has no timer: it stays until you use it, turn off more layers, or switch a layer on or off yourself. There is no "turn on all", because each layer you turn on asks its provider for data.
 
+While two or more layers are on, an "Order on the map" list after the groups shows them from the top of the map down. Each row has "Move up" and "Move down" buttons, which work with the keyboard and a single tap, and the buttons at either end do nothing. Each move is read out once ("Satellite imagery moved to 2 of 3."), the address records the new order, and the map key lists its layers in the same order.
+
 ## Draw and export shapes
 
 Choose **Draw** in the bar of buttons. Pick Point, Line, Polygon or Circle, then tap the map to place points, or use **Add point at map centre** (or Space) after panning. A circle takes its centre first and its radius from the second tap. **Finish** (or Enter) closes the shape; a polygon needs three points and no crossing edges. Tap a shape's edge or choose it in the **Shapes** list to edit it: drag a point, drag a small midpoint handle to add one, or select a point with Previous point and Next point and move it with the arrow keys. Undo and Redo cover every edit.

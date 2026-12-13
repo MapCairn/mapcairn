@@ -13,6 +13,7 @@ import {
   turnedOffOf,
   urlValueOf,
 } from "./dataLayersView";
+import { inStackOrder } from "./layerStack";
 
 /** The data layers as the interface reads them, for any reader. */
 export interface DataLayersReader {
@@ -42,6 +43,7 @@ export function createDataLayersReader(
   const selectedMemo = memoLast<DataLayers["selected"]>();
   const choicesMemo = memoLast<DataLayers["choices"]>();
   const turnedOffMemo = memoLast<DataLayers["turnedOff"]>();
+  const orderMemo = memoLast<DataLayers["order"]>();
   const urlMemo = memoLast<DataLayers["urlValue"]>();
   const creditsMemo = memoLast<readonly AttributionEntry[]>();
   const wholeMemo = memoLast<DataLayers>();
@@ -76,6 +78,9 @@ export function createDataLayersReader(
           focusRequest: state.focusRequest,
           focusPending: state.focusRequest > state.focusHandled,
           consumeFocus: session.consumeFocus,
+          order: orderMemo([layers, state.enabled], () =>
+            inStackOrder(layers, state.enabled).reverse(),
+          ),
           urlValue: urlMemo([state.enabled, state.controls, state.link], () =>
             urlValueOf(state.enabled, state.controls, state.link),
           ),
@@ -89,6 +94,7 @@ export function createDataLayersReader(
             turnedOffOf(state.undo, state.enabled, byId),
           ),
           undoTurnOff: session.undoTurnOff,
+          moveLayer: session.moveLayer,
           setControl: session.setControl,
           setSort: session.setSort,
           retry: session.retry,
