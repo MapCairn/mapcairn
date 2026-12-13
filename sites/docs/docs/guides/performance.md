@@ -27,6 +27,8 @@ Lighthouse 13.4.1 against the production build served as CI serves it (`pnpm --f
 | `/map`, desktop      | 84          | 2.7 s  | 0 ms   | 0   |
 | `/`, mobile          | 99          | 2.0 s  | 0 ms   | 0   |
 
+The `/map` rows were taken on a local machine before the interface changed. The Lighthouse job in CI measures `/map` on every push to `main` with real basemap tiles, and at `e720a269c` its three mobile runs scored 30, 33 and 32, with a largest contentful paint of 17.0 to 17.5 s, a total blocking time of 2.7 to 4.8 s and a layout shift of 0. Read the CI job's table for the current figures; the two machines differ, so compare states on one of them.
+
 Two things to know when you read an audit of your own host:
 
 - Byte counts overstate transfer. The local preview server and, for the installed Chrome used here, Cloudflare's edge send script and style bodies uncompressed (`x-content-encoding-over-network`), while other clients receive zstd or Brotli. A change that only saves bytes looks larger in the audit than it is.
@@ -42,7 +44,7 @@ Improve the Lighthouse scores where the cause is real, and stop where the remain
 
 ### Comparing two builds
 
-`packages/web/scripts/speed/measureSpeed.ts` times two builds of the playground by those rules, in Chromium with the processor four times slower than the machine's and a Pixel 7 viewport: first contentful paint, when the interface is drawn, when the map settles, and from a click until the sheet is open, a layer is on and Settings is open, each until a frame has followed. It runs the two builds in turn on one machine, swapping which goes first each round, and prints each measure's median and range. Basemap styles and tiles come from the browser tests' mocks, so the map's figure leaves the network and most of the engine's drawing out. Serve each build from its own checkout, on a port of its own, then compare them:
+`packages/web/scripts/speed/measureSpeed.ts` times two builds of the playground by those rules, in Chromium with the processor four times slower than the machine's and a Pixel 7 viewport: first contentful paint, largest contentful paint, when the interface is drawn, when the map settles, and from a click until the map starts moving to a searched place, the sheet is open, a layer is on and Settings is open, each until a frame has followed. The search is one typed word answered by the browser tests' Nominatim mock, with the header a real answer carries. It runs the two builds in turn on one machine, swapping which goes first each round, and prints each measure's median and range. Basemap styles and tiles come from the browser tests' mocks, so the map's figure leaves the network and most of the engine's drawing out. Serve each build from its own checkout, on a port of its own, then compare them:
 
 ```bash
 MAPCAIRN_E2E_PORT=<port> pnpm --filter @mapcairn/web run start
@@ -94,7 +96,7 @@ pnpm --filter @mapcairn/web run perf:pan-zoom
 MAPCAIRN_PERF_RUNS=5 MAPCAIRN_E2E_PORT=<port> pnpm --filter @mapcairn/web run perf:pan-zoom
 ```
 
-The spec is `packages/web/e2e/pan-zoom-perf.spec.ts`, tagged `@perf`. The default `e2e` and `test:e2e` runs leave `@perf` out, so CI does not run it; the command above builds the end-to-end bundle, serves it as the browser tests do (or reuses a server on `MAPCAIRN_E2E_PORT`) and runs only that spec in desktop Chromium. Each run loads `/map` on the mocked basemap, sets the processor four times slower than the machine's, drags the map by 80 pointer moves, waits for it to settle, then turns the wheel 24 notches. `MAPCAIRN_PERF_RUNS` is the number of runs (3 unless set). It prints one table, pooled over the runs:
+The spec is `packages/web/e2e/pan-zoom-perf.spec.ts`, tagged `@perf`. The default `e2e` and `test:e2e` runs leave `@perf` out, so CI does not run it; the command above builds the end-to-end bundle, serves it as the browser tests do (or reuses a server on `MAPCAIRN_E2E_PORT`) and runs only that spec in desktop Chromium. Each run loads `/map` on the mocked basemap, sets the processor four times slower than the machine's, drags the map by 80 pointer moves, waits for it to settle, then turns the wheel 24 notches and moves the pointer 80 times with no button down. `MAPCAIRN_PERF_RUNS` is the number of runs (3 unless set). It prints one table, pooled over the runs:
 
 - The gaps are the milliseconds between consecutive animation frames while the gesture ran, taken from a `requestAnimationFrame` loop in the page: the median, the 95th percentile (nearest rank) and the worst, over every frame of every run.
 - Long frames are `long-animation-frame` entries (frames over 50 ms), the median count in a run.
@@ -115,6 +117,36 @@ Figures, five runs each, medians over the runs, on one machine. Where two repeat
 Script times are milliseconds a run. A drag of 80 pointer moves ran 163 layouts and 327 style recalculations on `main`, about two of each for every move. Skipping unchanged writes halved the layouts and the layout and style time. It left the script time alone, which the next change cut by about 20 percent by building and rendering only the parts that read the view. Long animation frames stayed at 0 in every build. The median gap stays at 33 ms in this setup, which is the frame the headless browser produces, so it is not a figure to compare builds by.
 
 Not kept, measured and reverted: drawing the scale bar, coordinates and credits at most 20 times a second. Interleaved with the build without it, three runs of five each way, twice, the drag's script time was 1148 ms (1046 to 1271) without and 1008 ms (963 to 1027) with it, the two ranges touching in the second pair, the wheel zoom's did not move, layout and style time did not move, and style recalculations rose from about 247 to about 319. Guarding the scale bar's `data-idle` write was tried and changed no count, so it was left out.
+
+## The visitor journey on a phone profile
+
+[#1480](https://github.com/MapCairn/mapcairn/issues/1480) measures what a visitor does on `/map`: open it, search a place, open the sheet, turn on a layer, open Settings, then pan, zoom and move the pointer. Two commands cover it, both on the end-to-end build served by `pnpm --filter @mapcairn/web run start` (not the production build), with basemap styles, tiles and the geocoder answered by the browser tests' mocks, so no figure depends on a network and the map's own drawing is mostly left out:
+
+- `measure:speed` ("Comparing two builds") for the load and the taps, on a Pixel 7 viewport. Give `--base` and `--change` the same address to measure one build; the two columns are then two interleaved sets of runs of it, which shows the spread.
+- `perf:pan-zoom` ("Panning and zooming") for the pan, the wheel zoom and a hover of 80 pointer moves with no button down.
+
+Figures at `d7649fa74`, medians with the range over 10 runs (`measure:speed`, five rounds of two) or 15 runs (three repeats of five, `perf:pan-zoom`), processor four times slower, one machine, nothing else running. The map's time to settle comes from the mocked style, which has no tiles, so "time to first tile" is not measured here; the CI Lighthouse job has the real-tile load.
+
+| Step                          | Processor only      | Processor and a 1,600 kbit/s link with 150 ms added to each request |
+| ----------------------------- | ------------------- | ------------------------------------------------------------------- |
+| First contentful paint        | 128 ms (96 to 132)  | 2,168 ms (2,156 to 2,188)                                           |
+| Largest contentful paint      | 208 ms (96 to 212)  | 2,168 ms (2,156 to 2,188)                                           |
+| Interface drawn               | 193 ms (187 to 198) | 4,871 ms (4,870 to 4,879)                                           |
+| Map settled                   | 393 ms (377 to 412) | 13,915 ms (13,913 to 13,928)                                        |
+| Search: the map starts moving | 81 ms (79 to 84)    | 80 ms (78 to 88)                                                    |
+| Open the sheet                | 45 ms (44 to 47)    | 44 ms (43 to 46)                                                    |
+| Turn on a layer               | 40 ms (37 to 41)    | 40 ms (37 to 41)                                                    |
+| Open Settings                 | 15 ms (11 to 25)    | 19 ms (11 to 24)                                                    |
+
+With the link slowed, the first paint and the interface wait on downloading the page's own script and style, since `vite preview` sends them uncompressed, and the map waits on the engine. Without it, every tap answers in under 100 ms. The gestures, over three repeats of five runs, medians of the repeats:
+
+| Gesture      | Layouts a run | Style recalculations a run | Script (ms) a run | Layout and style (ms) a run | Median gap |
+| ------------ | ------------- | -------------------------- | ----------------- | --------------------------- | ---------- |
+| Drag pan     | 82            | 90 to 91                   | 191 to 204        | 78 to 85                    | 17 ms      |
+| Wheel zoom   | 32 to 34      | 117 to 118                 | 125 to 140        | 55 to 56                    | 17 ms      |
+| Pointer move | 82            | 32                         | 68 to 97          | 42 to 48                    | 17 ms      |
+
+On this machine the gaps are one 60 Hz frame in every run and long animation frames are 0, so they cannot rank changes; the counters can. A hover of 80 moves costs about one layout each (the readout's text) and under 1.5 ms of script each.
 
 ## What was tried
 
