@@ -10,5 +10,4 @@ Open plans:
 
 - [0007: Multi-feature selection](0007-multi-feature-selection.md), tracking issue [#49](https://github.com/MapCairn/mapcairn/issues/49).
 - [0017: A documentation site on its own hostname](0017-documentation-site.md), tracking issue [#199](https://github.com/MapCairn/mapcairn/issues/199).
-- [0023: Requests through a host's own server](0023-requests-through-a-host-server.md), tracking issue [#45](https://github.com/MapCairn/mapcairn/issues/45).
 - [0024: A server contract](0024-server-contract.md), tracking issue to be filed when it merges.
