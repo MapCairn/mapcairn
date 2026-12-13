@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { createMapLibreMapAdapter } from "@mapcairn/adapter-maplibre";
-import { mountMapCairnWith } from "@mapcairn/map";
+import type { RequestHook } from "@mapcairn/core";
+import {
+  MapCairnError,
+  type MapDefaults,
+  mountMapCairnWith,
+} from "@mapcairn/map";
 import { embeddedWorkerUrl } from "./embeddedWorker";
 import { bundleDefaults } from "./services";
 import type { MapCairnOptions, MapHandle } from "./types";
@@ -32,5 +37,24 @@ export function mountMap(
   element: HTMLElement,
   options: MapCairnOptions = {},
 ): MapHandle {
-  return mountMapCairnWith(element, options, BUNDLE_DEFAULTS);
+  return mountMapCairnWith(element, options, defaultsFor(options?.requestInit));
+}
+
+/** The defaults to draw with: the shared ones, or ones whose adapter applies the page's request hook. */
+function defaultsFor(requestInit: unknown): MapDefaults {
+  if (requestInit === undefined) {
+    return BUNDLE_DEFAULTS;
+  }
+  if (typeof requestInit !== "function") {
+    throw new MapCairnError(
+      "invalid-option",
+      "The option requestInit must be a function that returns headers and a credentials mode, or be left out.",
+    );
+  }
+  return bundleDefaults(() =>
+    createMapLibreMapAdapter({
+      loadWorkerUrl: embeddedWorkerUrl,
+      requestInit: requestInit as RequestHook,
+    }),
+  );
 }

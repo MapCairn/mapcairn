@@ -299,7 +299,7 @@ A layer's data request is different: it carries no cookies, no referrer and no h
 - Serve through a layer endpoint only what anyone who can reach it may see, or put the endpoint where only the right people can reach it, such as an internal network.
 - To show different rows to different groups, give each group its own layer with its own URL, for example `/sites/region-7`, and list it only to that group. This separates what is offered. It does not check who fetches it.
 
-Credentials and headers on layer requests, for a host behind a login, are planned ([#45](https://github.com/MapCairn/mapcairn/issues/45)). Until they exist, do not build a design that relies on them.
+Credentials and headers on layer requests, for a host behind a login, come from the `requestInit` hook of your layer source, and `mountMap` takes one for the map's own requests ([Extending MapCairn](extending.md#serve-a-host-that-sits-behind-a-login)). The endpoint must still allow the request across origins, as that section says.
 
 ### Feature counts and large tables
 
