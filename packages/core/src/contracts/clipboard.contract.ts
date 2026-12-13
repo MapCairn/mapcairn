@@ -7,7 +7,7 @@ import type { ClipboardPort, ClipboardResult } from "../ports/clipboard";
 export type ClipboardContractFailure = Extract<
   ClipboardResult,
   { ok: false }
->["reason"];
+>["kind"];
 
 /**
  * How the clipboard contract scripts a port. A real adapter implements these
@@ -63,12 +63,12 @@ export function runClipboardContract(
       await expect(clipboard.writeText("")).resolves.toHaveProperty("ok");
     });
 
-    for (const reason of FAILURES) {
-      it(`resolves a ${reason} failure with its reason instead of rejecting`, async () => {
+    for (const kind of FAILURES) {
+      it(`resolves a ${kind} failure with its kind instead of rejecting`, async () => {
         const { clipboard, controls } = create();
-        controls.willFail(reason);
+        controls.willFail(kind);
         const result = await clipboard.writeText("text");
-        expect(result).toEqual({ ok: false, reason });
+        expect(result).toEqual({ ok: false, kind });
         expect(controls.written()).not.toContain("text");
       });
     }
@@ -83,7 +83,7 @@ export function runClipboardContract(
         const result = await clipboard.writeText("text");
         expect(typeof result.ok).toBe("boolean");
         if (!result.ok) {
-          expect(FAILURES).toContain(result.reason);
+          expect(FAILURES).toContain(result.kind);
         }
       }
     });

@@ -170,7 +170,7 @@ describe("showMap", () => {
     const { page, statuses } = recordingPage();
     await expect(
       showMap({ adapter, host: new FakeMapHost(), page, reducedMotion: false }),
-    ).rejects.toMatchObject({ reason: "webgl-unavailable" });
+    ).rejects.toMatchObject({ kind: "webgl-unavailable" });
     expect(statuses.at(-1)).toMatch(/could not start/);
     expect(adapter.destroyed).toBe(true);
   });

@@ -61,10 +61,9 @@ export function runLocationProviderContract(
   create: () => LocationProviderSubject,
 ): void {
   describe(`LocationProvider contract: ${name}`, () => {
-    it("keeps the deprecated supportsWatch equal to the presence of watch", () => {
+    it("says it can watch by having a watch, and by nothing else", () => {
       const { provider } = create();
-      expect(typeof provider.supportsWatch).toBe("boolean");
-      expect(typeof provider.watch === "function").toBe(provider.supportsWatch);
+      expect("supportsWatch" in provider).toBe(false);
     });
 
     it("resolves a fix with a position, an accuracy and a timestamp", async () => {

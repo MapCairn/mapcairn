@@ -97,12 +97,6 @@ function toFix(position: GeolocationPosition): LocationFix {
  *   repeat for as long as the signal is live.
  */
 export class BrowserLocationProvider implements LocationProvider {
-  /**
-   * Whether `watch` exists.
-   *
-   * @deprecated Test `watch !== undefined`.
-   */
-  readonly supportsWatch: boolean;
   readonly watch?: (
     handlers: LocationWatchHandlers,
     options: { readonly signal: AbortSignal },
@@ -116,8 +110,7 @@ export class BrowserLocationProvider implements LocationProvider {
     this.#geolocation = (options.getGeolocation ?? defaultGeolocation)();
     this.#defaultTimeoutMs = options.defaultTimeoutMs ?? DEFAULT_TIMEOUT_MS;
     this.#enableHighAccuracy = options.enableHighAccuracy ?? false;
-    this.supportsWatch = this.#geolocation !== undefined;
-    if (this.supportsWatch) {
+    if (this.#geolocation !== undefined) {
       this.watch = (handlers, watchOptions) =>
         this.#watch(handlers, watchOptions.signal);
     }

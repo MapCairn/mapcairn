@@ -156,7 +156,7 @@ describe("BrowserClipboard", () => {
     });
     expect(await current.clipboard.writeText("c")).toEqual({
       ok: false,
-      reason: "failed",
+      kind: "failed",
     });
     expect(document.querySelector("textarea")).toBeNull();
   });
@@ -202,7 +202,7 @@ describe("BrowserClipboard", () => {
     current.arrange.fail("failed");
     expect(await current.clipboard.writeText("a")).toEqual({
       ok: false,
-      reason: "failed",
+      kind: "failed",
     });
   });
 
@@ -213,7 +213,7 @@ describe("BrowserClipboard", () => {
     });
     expect(await clipboard.writeText("a")).toEqual({
       ok: false,
-      reason: "unsupported",
+      kind: "unsupported",
     });
   });
 
@@ -226,7 +226,7 @@ describe("BrowserClipboard", () => {
     });
     expect(await clipboard.writeText("a")).toEqual({
       ok: false,
-      reason: "failed",
+      kind: "failed",
     });
   });
 
@@ -238,7 +238,7 @@ describe("BrowserClipboard", () => {
     current.execCommand.mockReturnValue(false);
     expect(await current.clipboard.writeText("a")).toEqual({
       ok: false,
-      reason: "denied",
+      kind: "denied",
     });
   });
 
@@ -250,7 +250,7 @@ describe("BrowserClipboard", () => {
     });
     expect(await clipboard.writeText("a")).toEqual({
       ok: false,
-      reason: "failed",
+      kind: "failed",
     });
   });
 

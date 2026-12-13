@@ -179,7 +179,6 @@ export async function openRoute(
       if (locationFails) {
         Object.assign(win.sampleServices, {
           location: {
-            supportsWatch: false,
             locate: async () => {
               throw new Error("The location could not be found.");
             },

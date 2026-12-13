@@ -135,7 +135,8 @@ runLocationProviderContract("BrowserLocationProvider", () => {
 describe("BrowserLocationProvider", () => {
   it("does not touch geolocation until locate or watch is called", () => {
     const { fake, provider } = subject({ geolocation: true });
-    expect(provider.supportsWatch).toBe(true);
+    expect(typeof provider.watch).toBe("function");
+    expect("supportsWatch" in provider).toBe(false);
     expect(fake.getCurrentPosition).not.toHaveBeenCalled();
     expect(fake.watchPosition).not.toHaveBeenCalled();
   });
@@ -178,7 +179,6 @@ describe("BrowserLocationProvider", () => {
 
   it("rejects with unavailable, and offers no watch, when the browser has no geolocation", async () => {
     const { provider } = subject({ geolocation: false });
-    expect(provider.supportsWatch).toBe(false);
     expect(provider.watch).toBeUndefined();
     const error = await provider.locate().catch((e: unknown) => e);
     expect(error).toBeInstanceOf(LocationError);
@@ -318,7 +318,8 @@ describe("BrowserLocationProvider", () => {
     });
     try {
       const provider = new BrowserLocationProvider();
-      expect(provider.supportsWatch).toBe(true);
+      expect(typeof provider.watch).toBe("function");
+      expect("supportsWatch" in provider).toBe(false);
       expect((await provider.locate()).accuracyMetres).toBe(15);
     } finally {
       Reflect.deleteProperty(navigator, "geolocation");

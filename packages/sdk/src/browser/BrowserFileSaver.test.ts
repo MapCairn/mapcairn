@@ -99,7 +99,7 @@ describe("BrowserFileSaver", () => {
     const result = await new BrowserFileSaver(
       document.createElement("div"),
     ).save(FILE);
-    expect(result).toEqual({ ok: false, reason: "failed" });
+    expect(result).toEqual({ ok: false, kind: "failed" });
     expect(urls.revoked).toEqual(["blob:test/1"]);
   });
 
@@ -108,6 +108,6 @@ describe("BrowserFileSaver", () => {
     const result = await new BrowserFileSaver(
       document.createElement("div"),
     ).save(FILE);
-    expect(result).toEqual({ ok: false, reason: "unsupported" });
+    expect(result).toEqual({ ok: false, kind: "unsupported" });
   });
 });
