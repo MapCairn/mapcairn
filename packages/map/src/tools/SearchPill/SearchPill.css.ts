@@ -105,7 +105,7 @@ const RESULTS_MAX_BOX_SHARE = 0.5;
  * chrome. In the sheet layout it hangs from the pill, as wide as the pill, and
  * takes no room, so the controls under the pill keep their places while
  * results open (the end stack would otherwise be pushed down below the list);
- * the end stack is hidden while it shows (`endStack` in `MapChrome.css.ts`).
+ * the end stack is faded out while it shows (`endStack` in `MapChrome.css.ts`).
  * In the panel layout the pill and the list are in the first
  * column, away from the end stack, and the list is laid out in flow.
  */
