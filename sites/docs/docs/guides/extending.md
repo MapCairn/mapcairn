@@ -396,6 +396,8 @@ It is called for each request, so a token can be refreshed between calls, and it
 
 The hook is called for every request, a public basemap's included, and what it returns goes to whoever the URL names, so the example below adds a bearer token for the host's own server and returns nothing for any other origin. The same function goes to `FetchLayerSource`, the search and routing providers and the map adapter.
 
+A page that draws its map with `mountMap` from `@mapcairn/sdk/browser` (the [browser route](browser-route.md)) builds no adapter of its own, so it gives the function as the `requestInit` option of `mountMap`: `mountMap(element, { requestInit })`. It reaches the engine's requests (tiles, styles, sprites, glyphs and an image export) with the same rules as the adapter option. It does not reach the providers in `services`, which each take their own `requestInit`. The `<mapcairn-map>` element of the bundle takes no hook.
+
 ```ts check
 import type { RequestHook } from "@mapcairn/sdk";
 import { createMapLibreMapAdapter } from "@mapcairn/sdk/adapter-maplibre";
