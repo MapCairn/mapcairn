@@ -38,7 +38,7 @@ export interface MapCairnLanguage {
  * whose address the part that draws it does not accept is a `MapCairnError`
  * that names the property, and is left out again where it is drawn: the link
  * out of the About block (`about.link`) takes an absolute `http` or `https`
- * address only, and `about.homeLink` and `creditsLink` also take a path on the
+ * address only, and `about.homeLink`, each of `about.links` and `creditsLink` also take a path on the
  * page's own site (`/about`). Neither takes `javascript:`, `data:`, another
  * scheme or `//other.example`. A link needs an address and a name, so an empty
  * one is an error.
@@ -52,7 +52,7 @@ export interface MapCairnLink {
 
 /**
  * The About block a page adds to Help: a heading, a line of text and up to two
- * links.
+ * links and a list of further links.
  */
 export interface MapCairnAbout {
   /** The block's heading. A message key, or text as written. It is a heading, so an empty one is an error. */
@@ -63,6 +63,12 @@ export interface MapCairnAbout {
   readonly link: MapCairnLink;
   /** A link to the page's own page about the site, opened in the same tab and shown first. */
   readonly homeLink?: MapCairnLink;
+  /**
+   * Further links to the page's own pages (its documentation, say), shown
+   * after `homeLink` in the order given, each opened in the same tab and taking the
+   * same addresses as `homeLink`. Keep each name short: each is one line in Help.
+   */
+  readonly links?: readonly MapCairnLink[];
 }
 
 /**

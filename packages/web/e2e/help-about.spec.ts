@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { SOURCE_REPOSITORY_URL } from "../src/constants/siteConfig";
+import {
+  BLOG_URL,
+  DOCS_URL,
+  SOURCE_REPOSITORY_URL,
+} from "../src/constants/siteConfig";
 import { expect, test } from "./fixtures";
 import { PRODUCT_HEADLINE } from "./pages/ProductPage";
 import { axeViolations, inspectControls } from "./support/a11y";
@@ -66,6 +70,8 @@ test.describe("the About block in Help", () => {
     const home = about.getByRole("link", {
       name: "About MapCairn, the SDK behind this map",
     });
+    const docs = about.getByRole("link", { name: "Documentation" });
+    const blog = about.getByRole("link", { name: "Blog" });
     const link = about.getByRole("link", { name: /source code and licence/ });
     // Help's own topics hold no control, so the one before the About block is
     // the privacy link at the end of Settings.
@@ -76,19 +82,46 @@ test.describe("the About block in Help", () => {
     await expect(privacy).toBeFocused();
     await mapPage.page.keyboard.press("Tab");
     await expect(home).toBeFocused();
-    await mapPage.page.keyboard.press("Tab");
-    await expect(link).toBeFocused();
-    await mapPage.page.keyboard.press("Shift+Tab");
-    await expect(home).toBeFocused();
-    await mapPage.page.keyboard.press("Shift+Tab");
-    await expect(privacy).toBeFocused();
-    for (const target of [home, link]) {
+    for (const target of [docs, blog, link]) {
+      await mapPage.page.keyboard.press("Tab");
+      await expect(target).toBeFocused();
+    }
+    for (const target of [blog, docs, home, privacy]) {
+      await mapPage.page.keyboard.press("Shift+Tab");
+      await expect(target).toBeFocused();
+    }
+    for (const target of [home, docs, blog, link]) {
       await target.focus();
       const ring = await target.evaluate((element) => {
         const style = getComputedStyle(element);
         return style.outlineStyle !== "none" || style.boxShadow !== "none";
       });
       expect(ring).toBe(true);
+    }
+  });
+
+  test("links the documentation and the blog, in the same tab, in the order a reader looks for them", async ({
+    mapPage,
+  }) => {
+    await mapPage.goto();
+    await mapPage.openSettings();
+    const about = mapPage.page.getByTestId("help-about");
+    await about.scrollIntoViewIfNeeded();
+
+    const links = about.getByRole("link");
+    await expect(links).toHaveText([
+      "About MapCairn, the SDK behind this map",
+      "Documentation",
+      "Blog",
+      /View the source code and licence on GitHub/,
+    ]);
+    for (const [name, href] of [
+      ["Documentation", DOCS_URL],
+      ["Blog", BLOG_URL],
+    ] as const) {
+      const link = about.getByRole("link", { name });
+      await expect(link).toHaveAttribute("href", href);
+      await expect(link).not.toHaveAttribute("target");
     }
   });
 

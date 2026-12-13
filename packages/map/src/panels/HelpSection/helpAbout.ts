@@ -29,4 +29,11 @@ export interface HelpAbout {
    * policy link in Settings.
    */
   readonly homeLink?: HelpAboutLink;
+  /**
+   * Further links to the host's own pages (its documentation, say), drawn in
+   * order after `homeLink` and before the link out, each opened in the same
+   * tab and with the same address rule as `homeLink`. A link whose address
+   * fails it is left out and the others are still drawn.
+   */
+  readonly links?: readonly HelpAboutLink[];
 }
