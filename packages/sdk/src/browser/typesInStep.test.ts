@@ -38,7 +38,8 @@ type Provider =
   | "suggestions"
   | "location"
   | "layerSource"
-  | "routing";
+  | "routing"
+  | "selection";
 
 describe("the types the bundle declares beside map's", () => {
   it("name the same events with the same details", () => {

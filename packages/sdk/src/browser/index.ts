@@ -27,6 +27,8 @@ export type {
   DerivedVariable,
   DetailSource,
   FeatureFilter,
+  FeatureRef,
+  FeatureSelection,
   FeedLayerDefinition,
   FeedShapeStyle,
   FeedSource,
@@ -71,6 +73,7 @@ export type {
   MapFeatureTap,
   MapImageExportErrorKind,
   MarkerShape,
+  MemoryFeatureSelectionOptions,
   MessageKey,
   OpacityControlDefinition,
   PaletteCommand,
@@ -134,7 +137,10 @@ export type {
   ViewState,
 } from "@mapcairn/core";
 export {
+  createMemoryFeatureSelection,
+  DEFAULT_SELECTION_LIMIT,
   failureKindForStatus,
+  featureRefKey,
   LayerError,
   LocationError,
   MapEngineError,

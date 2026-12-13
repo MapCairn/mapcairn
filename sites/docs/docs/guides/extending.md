@@ -183,6 +183,47 @@ A function that takes no parameter still works. Each load is given a new `{ sign
 
 A host with its own server also needs a way to sign requests. [The public API](public-api.md#contracts-for-a-host-with-its-own-server) lists which contracts exist and which are planned.
 
+## Let people select features
+
+A feature's card has a Select toggle when the page gives the map a store for the selected set, and only then. The store is a `FeatureSelection`: `getState()` returns the references in selection order, `subscribe(listener)` returns how to stop, and `add`, `remove`, `replace` and `clear` change it, up to its `limit`. Each reference is a layer id and a feature id, the pair a tap reports as `featuretap`.
+
+Make one with `createMemoryFeatureSelection({ limit })` (200 at most unless you give another), or write your own, for instance one that keeps the set on your server: keep a local copy, write behind it, and call the subscribers when it changes or when it loads. `runFeatureSelectionContract` from `@mapcairn/core` (`@beta`) checks a store of your own. Pass it as `services.selection`; the browser route re-exports the factory, `featureRefKey` and `DEFAULT_SELECTION_LIMIT`:
+
+```ts check
+import { createMemoryFeatureSelection, mountMap } from "@mapcairn/sdk/browser";
+
+const selection = createMemoryFeatureSelection({ limit: 50 });
+const element = document.getElementById("map");
+
+if (element) {
+  const map = mountMap(element, {
+    tools: ["layers"],
+    services: { selection },
+  });
+
+  // A list, a count or a Clear button of your own reads the store.
+  const stop = selection.subscribe(() => {
+    console.log(`${selection.getState().length} selected`);
+  });
+
+  // Show the whole set by moving the map to its bounds.
+  map.showResult({
+    centre: { lat: -33.92, lng: 18.42 },
+    bounds: { south: -34.1, west: 18.3, north: -33.8, east: 18.7 },
+  });
+  stop();
+}
+```
+
+What the map does with the store:
+
+- The toggle is on the card of a feature from a feed layer, whether the card was opened by a tap, by the `I` key or from a layer's list. It is a button with `aria-pressed`, reached with Tab and pressed with Enter or Space. The card of what a tap found on a raster layer has none.
+- Each press is announced once: "Added Gauge 4. 5 selected." or "Removed Gauge 4. 4 selected." A press past the limit changes nothing and says "The selection holds 200 at most. Nothing was added."
+- The selected features are marked on the map with a ring and a check, or a dashed outline, so colour is never the only signal.
+- A change your page makes in the store is drawn but not announced, so loading a saved set is silent. A reference to a layer that leaves the catalogue is dropped, once and in one message.
+
+The map has no list of the selected features, count, clear action or selection by area: build what you need over `getState()` and `subscribe()`. Use real, stable feature ids in your layers' data, because a feature with no usable id is given its position in the list, which changes between loads and would select the wrong feature in a saved set. A reference to a layer or feature that is not there is shown as "not shown" and is never fetched. The set is not written to the link, and the SDK stores and sends nothing about it. If your store keeps the set on a server, say so in your privacy notice.
+
 ## Add a routing provider
 
 The Directions tool appears only when `services.routing` exists, and the SDK ships no provider. To offer directions, write one adapter and pass it as `routing` in the `Services` your app builds, as "Register it" under "Write a search provider" shows.

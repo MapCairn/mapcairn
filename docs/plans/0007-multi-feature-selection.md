@@ -1,6 +1,6 @@
 # 0007: Multi-feature selection
 
-Status: in progress. Tracking issue: [#49](https://github.com/MapCairn/mapcairn/issues/49).
+Status: done, with a smaller scope than written. The port, the in-memory store, the highlights, the announcements, the removal of a layer's references and the Select toggle on the feature card are built (steps 1 to 4 and 9, and the toggle of step 6). The Selection panel (step 5), select mode and its status line (the rest of step 6) and selecting inside a shape (step 8) were not built: the decision on the tracking issue leaves them to hosts, who build a list or an area query over the store's `getState()` and `subscribe()`. Tracking issue: [#49](https://github.com/MapCairn/mapcairn/issues/49).
 
 ## Goal
 

@@ -377,6 +377,7 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
       state,
       chromeState,
       layers,
+      selection,
       draw: drawn,
       directions,
       locate,

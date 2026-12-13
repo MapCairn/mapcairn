@@ -3,7 +3,9 @@
 import { html, nothing, type PropertyDeclarations } from "lit";
 import { drawIcon } from "../lit/drawIcon";
 import {
+  CHECK_ICON,
   CROSSHAIR_ICON,
+  PLUS_ICON,
   STACK_ICON,
   WARNING_ICON,
 } from "../lit/icons.generated";
@@ -29,21 +31,31 @@ export class FeatureCardElement extends PrivateElement {
   static override properties: PropertyDeclarations = {
     view: { attribute: false },
     labelledBy: { attribute: false },
+    selection: { attribute: false },
   };
 
   /** What the card says. */
   declare view: FeatureCardView | null;
   /** The id of the title that names the card. Unique on the page. */
   declare labelledBy: string;
+  /**
+   * Whether the Select toggle is drawn, and whether the feature is in the
+   * selected set. Null leaves the toggle out: the host gave no store, or the
+   * feature is not a feed layer's.
+   */
+  declare selection: { readonly selected: boolean } | null;
   /** Called when a person asks to see the feature on the map. */
   showOnMap: (() => void) | undefined = undefined;
   /** Called when a person presses the affected-area button, which shows the area or hides it. */
   toggleDetail: (() => void) | undefined = undefined;
+  /** Called when a person presses Select, which selects the feature or deselects it. */
+  toggleSelection: (() => void) | undefined = undefined;
 
   constructor() {
     super();
     this.view = null;
     this.labelledBy = "";
+    this.selection = null;
   }
 
   protected override render(): unknown {
@@ -85,9 +97,26 @@ export class FeatureCardElement extends PrivateElement {
               })
             : nothing
         }
+        ${this.selectToggle(view)}
       </div>
       ${view.note ? html`<p class=${styles.muted}>${view.note}</p>` : nothing}
     </article>`;
+  }
+
+  /** The Select toggle: pressed while the feature is selected, with a check in place of the plus as a second signal. */
+  private selectToggle(view: FeatureCardView): unknown {
+    const { selection } = this;
+    if (selection === null) {
+      return nothing;
+    }
+    return buttonTemplate({
+      variant: "secondary",
+      label: view.select,
+      icon: selection.selected ? CHECK_ICON : PLUS_ICON,
+      pressed: selection.selected,
+      testId: "feature-card-select",
+      onClick: () => this.toggleSelection?.(),
+    });
   }
 
   /** The glyph the map draws for the feature, with the words for its class. */
