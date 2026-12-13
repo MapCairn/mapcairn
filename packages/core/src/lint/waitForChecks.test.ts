@@ -11,6 +11,7 @@ import {
   main,
   parseArguments,
   readChecks,
+  readHead,
   summarise,
   wait,
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
@@ -52,15 +53,40 @@ function fakeClock() {
   };
 }
 
-/** Answers from a list, one for each poll, and repeats the last one. */
-function runner(answers: Answer[]) {
+const HEAD = "a".repeat(40);
+const NEWER = "b".repeat(40);
+
+interface Poll {
+  head?: string;
+  headAfter?: string;
+  checks: Check[];
+  status?: number;
+}
+
+/**
+ * Answers each poll from a script. A poll is three gh calls in order: the head
+ * before, the checks, the head after. The last poll repeats.
+ */
+function runner(polls: Poll[]) {
   const calls: string[][] = [];
   const run = (args: string[]) => {
+    const index = calls.length;
     calls.push(args);
-    return answers[Math.min(calls.length - 1, answers.length - 1)] as Answer;
+    const poll = polls[
+      Math.min(Math.floor(index / 3), polls.length - 1)
+    ] as Poll;
+    const step = index % 3;
+    if (step === 1) {
+      return answer(poll.checks, poll.status ?? 0);
+    }
+    const head = step === 0 ? poll.head : (poll.headAfter ?? poll.head);
+    return { status: 0, stdout: JSON.stringify({ headRefOid: head ?? HEAD }) };
   };
   return { run, calls };
 }
+
+const named = (names: string[], bucket = "pass"): Check[] =>
+  names.map((name) => ({ name, bucket }));
 
 describe("parseArguments", () => {
   it("takes a pull request number alone, with the default timeout", () => {
@@ -114,6 +140,10 @@ describe("summarise", () => {
     expect(summarise(checks("pass", "pending")).result).toBe("pending");
   });
 
+  it("reads a bucket it does not know as pending", () => {
+    expect(summarise(checks("pass", "mystery")).result).toBe("pending");
+  });
+
   it("reads a failed or cancelled check as a failure, even while others run", () => {
     expect(summarise(checks("pending", "fail")).result).toBe("fail");
     expect(summarise(checks("pass", "cancel")).result).toBe("fail");
@@ -130,21 +160,23 @@ describe("summarise", () => {
 });
 
 describe("readChecks", () => {
-  it("asks gh for the required checks of one pull request, read-only", () => {
-    const { run, calls } = runner([answer(checks("pass"))]);
-    expect(readChecks(12, run)).toEqual(checks("pass"));
-    expect(calls).toEqual([
-      [
-        "pr",
-        "checks",
-        "12",
-        "--repo",
-        "MapCairn/mapcairn",
-        "--required",
-        "--json",
-        "name,bucket",
-      ],
+  it("asks gh for every check of one pull request, read-only", () => {
+    const calls: string[][] = [];
+    const direct = (args: string[]) => {
+      calls.push(args);
+      return answer(checks("pass"));
+    };
+    expect(readChecks(12, direct)).toEqual(checks("pass"));
+    expect(calls.at(-1)).toEqual([
+      "pr",
+      "checks",
+      "12",
+      "--repo",
+      "MapCairn/mapcairn",
+      "--json",
+      "name,bucket",
     ]);
+    expect(calls.flat()).not.toContain("--required");
   });
 
   it("reads the list when gh exits 8 for a pending check or 1 for a failure", () => {
@@ -160,7 +192,7 @@ describe("readChecks", () => {
     const none = {
       status: 1,
       stdout: "",
-      stderr: "no required checks reported on the 'x' branch",
+      stderr: "no checks reported on the 'x' branch",
     };
     expect(readChecks(1, () => none)).toEqual([]);
   });
@@ -194,76 +226,187 @@ describe("readChecks", () => {
   });
 });
 
+describe("readHead", () => {
+  it("reads the full head sha", () => {
+    expect(
+      readHead(12, () => ({ status: 0, stdout: `{"headRefOid":"${HEAD}"}` })),
+    ).toBe(HEAD);
+  });
+
+  it.each([
+    ["{}"],
+    ['{"headRefOid":"abc"}'],
+    ['{"headRefOid":"$(id)"}'],
+    ["nope"],
+  ])("throws on %s", (stdout) => {
+    expect(() => readHead(12, () => ({ status: 0, stdout }))).toThrow(
+      "gh pr view gave no head sha",
+    );
+  });
+
+  it("throws on a gh failure, with the exit code only", () => {
+    expect(() =>
+      readHead(12, () => ({ status: 4, stdout: "", stderr: "token abc" })),
+    ).toThrow("gh pr view failed with exit code 4");
+    expect(() => readHead(12, () => ({ status: null, stdout: "" }))).toThrow(
+      "gh pr view did not run",
+    );
+  });
+});
+
 describe("wait", () => {
   const lines: string[] = [];
   const log = (line: string) => lines.push(line);
-
-  it("returns at once when every check has passed", async () => {
+  const start = () => {
     lines.length = 0;
-    const clock = fakeClock();
-    const { run, calls } = runner([answer(checks("pass", "pass"))]);
-    const code = await wait(12, 600, { run, log, ...clock });
-    expect(code).toBe(0);
-    expect(calls).toHaveLength(1);
-    expect(clock.now()).toBe(0);
-    expect(lines).toEqual(["#12: 2 passed, 0 pending, 0 failed", "pass"]);
-  });
+    return fakeClock();
+  };
+  const seconds = (count: number) => count * INTERVAL_SECONDS * MS_PER_SECOND;
 
-  it("polls at the interval until the checks pass", async () => {
-    lines.length = 0;
-    const clock = fakeClock();
-    const { run, calls } = runner([
-      answer([]),
-      answer(checks("pass", "pending")),
-      answer(checks("pass", "pass")),
-    ]);
-    const code = await wait(12, 600, { run, log, ...clock });
-    expect(code).toBe(0);
-    expect(calls).toHaveLength(3);
-    expect(clock.now()).toBe(2 * INTERVAL_SECONDS * MS_PER_SECOND);
+  it("needs a second poll with the same checks before it says pass", async () => {
+    const clock = start();
+    const { run, calls } = runner([{ checks: checks("pass", "pass") }]);
+    expect(await wait(12, 600, { run, log, ...clock })).toBe(0);
+    expect(calls.filter((call) => call[1] === "checks")).toHaveLength(2);
+    expect(clock.now()).toBe(seconds(1));
     expect(lines.at(-1)).toBe("pass");
-    expect(lines).toHaveLength(4);
   });
 
-  it("stops at the first failure and exits 1", async () => {
-    lines.length = 0;
-    const clock = fakeClock();
-    const { run, calls } = runner([
-      answer(checks("pending", "pending")),
-      answer(checks("fail", "pending"), 1),
+  it("does not pass while a late-registering check has not appeared", async () => {
+    const clock = start();
+    const early = named(["build", "lint"]);
+    const late = named(["build", "lint", "e2e shard 1", "e2e shard 2"]);
+    const { run } = runner([
+      { checks: early },
+      { checks: late.map((c, i) => (i > 1 ? { ...c, bucket: "pending" } : c)) },
+      { checks: late },
+      { checks: late },
     ]);
-    const code = await wait(12, 600, { run, log, ...clock });
-    expect(code).toBe(1);
-    expect(calls).toHaveLength(2);
+    expect(await wait(12, 600, { run, log, ...clock })).toBe(0);
+    expect(clock.now()).toBe(seconds(3));
+  });
+
+  it("does not pass when the checks are all green but the set changed", async () => {
+    const clock = start();
+    const { run } = runner([
+      { checks: named(["a"]) },
+      { checks: named(["a", "b"]) },
+      { checks: named(["a", "b"]) },
+    ]);
+    expect(await wait(12, 600, { run, log, ...clock })).toBe(0);
+    expect(clock.now()).toBe(seconds(2));
+  });
+
+  it("never passes while any check is pending, and times out with exit 3", async () => {
+    const clock = start();
+    const { run } = runner([
+      { checks: [...named(["a", "b"]), { name: "c", bucket: "pending" }] },
+    ]);
+    expect(await wait(12, 5 * INTERVAL_SECONDS, { run, log, ...clock })).toBe(
+      3,
+    );
+    expect(lines).not.toContain("pass");
+    expect(lines.at(-1)).toBe("pending: timed out after 300 seconds");
+  });
+
+  it("restarts when the head changed between polls", async () => {
+    const clock = start();
+    const { run } = runner([
+      { head: HEAD, checks: named(["a"]) },
+      { head: NEWER, checks: named(["a"]) },
+      { head: NEWER, checks: named(["a"]) },
+    ]);
+    expect(await wait(12, 600, { run, log, ...clock })).toBe(0);
+    expect(clock.now()).toBe(seconds(3));
+    expect(lines.some((line) => line.includes("head changed"))).toBe(true);
+  });
+
+  it("restarts when the head changed during a poll", async () => {
+    const clock = start();
+    const { run } = runner([
+      { head: HEAD, headAfter: NEWER, checks: named(["a"]) },
+      { head: NEWER, checks: named(["a"]) },
+      { head: NEWER, checks: named(["a"]) },
+    ]);
+    expect(await wait(12, 600, { run, log, ...clock })).toBe(0);
+    expect(clock.now()).toBe(seconds(2));
+  });
+
+  it("does not fail on a cancelled check of an older head", async () => {
+    const clock = start();
+    const { run } = runner([
+      { head: HEAD, checks: [{ name: "a", bucket: "pending" }] },
+      { head: NEWER, checks: [{ name: "a", bucket: "cancel" }] },
+      { head: NEWER, checks: named(["a"]) },
+      { head: NEWER, checks: named(["a"]) },
+    ]);
+    expect(await wait(12, 600, { run, log, ...clock })).toBe(0);
+  });
+
+  it("fails on a cancelled check of the current head", async () => {
+    const clock = start();
+    const { run } = runner([
+      { checks: [...named(["a"]), { name: "b", bucket: "cancel" }] },
+    ]);
+    expect(await wait(12, 600, { run, log, ...clock })).toBe(1);
     expect(lines.at(-1)).toBe("fail");
   });
 
-  it("gives up with exit 3 and 'pending' once the timeout would pass", async () => {
-    lines.length = 0;
-    const clock = fakeClock();
-    const { run, calls } = runner([answer(checks("pending"), 8)]);
-    const timeout = 3 * INTERVAL_SECONDS;
-    const code = await wait(12, timeout, { run, log, ...clock });
-    expect(code).toBe(3);
-    expect(calls).toHaveLength(4);
-    expect(clock.now()).toBe(timeout * MS_PER_SECOND);
-    expect(lines.at(-1)).toBe("pending: timed out after 180 seconds");
+  it("fails on a failed check at once, while others still run", async () => {
+    const clock = start();
+    const { run, calls } = runner([
+      {
+        checks: [
+          { name: "a", bucket: "fail" },
+          { name: "b", bucket: "pending" },
+        ],
+        status: 1,
+      },
+    ]);
+    expect(await wait(12, 600, { run, log, ...clock })).toBe(1);
+    expect(calls.filter((call) => call[1] === "checks")).toHaveLength(1);
+  });
+
+  it("passes when every check is skipping", async () => {
+    const clock = start();
+    const { run } = runner([{ checks: named(["a", "b"], "skipping") }]);
+    expect(await wait(12, 600, { run, log, ...clock })).toBe(0);
+  });
+
+  it("never passes with no checks", async () => {
+    const clock = start();
+    const { run } = runner([{ checks: [] }]);
+    expect(await wait(12, 3 * INTERVAL_SECONDS, { run, log, ...clock })).toBe(
+      3,
+    );
+    expect(lines).not.toContain("pass");
+  });
+
+  it("does not trust a check that flaps from pass to pending and back", async () => {
+    const clock = start();
+    const pass = named(["a", "b"]);
+    const flap = [...named(["a"]), { name: "b", bucket: "pending" }];
+    const { run } = runner([
+      { checks: pass },
+      { checks: flap },
+      { checks: pass },
+      { checks: pass },
+    ]);
+    expect(await wait(12, 600, { run, log, ...clock })).toBe(0);
+    expect(clock.now()).toBe(seconds(3));
   });
 
   it("polls once when the timeout is shorter than the interval", async () => {
-    lines.length = 0;
-    const clock = fakeClock();
-    const { run, calls } = runner([answer(checks("pending"), 8)]);
+    const clock = start();
+    const { run, calls } = runner([{ checks: checks("pending") }]);
     expect(await wait(12, 5, { run, log, ...clock })).toBe(3);
-    expect(calls).toHaveLength(1);
-    expect(clock.now()).toBe(0);
+    expect(calls.filter((call) => call[1] === "checks")).toHaveLength(1);
   });
 
   it("never sleeps for real", async () => {
-    lines.length = 0;
+    const clock = start();
     const started = Date.now();
-    const clock = fakeClock();
-    const { run } = runner([answer(checks("pending"), 8)]);
+    const { run } = runner([{ checks: checks("pending") }]);
     await wait(12, MAX_TIMEOUT_SECONDS, { run, log, ...clock });
     expect(Date.now() - started).toBeLessThan(CHILD_TIMEOUT_MS);
   });
@@ -289,13 +432,14 @@ describe("main", () => {
       ...clock,
     });
     expect(code).toBe(2);
-    expect(errors).toEqual(["gh pr checks failed with exit code 4"]);
+    expect(errors).toEqual(["gh pr view failed with exit code 4"]);
   });
 
   it("returns the wait's exit code", async () => {
     const clock = fakeClock();
-    const code = await main(["12", "--timeout", "60"], {
-      run: () => answer(checks("pass")),
+    const { run } = runner([{ checks: checks("pass") }]);
+    const code = await main(["12", "--timeout", "600"], {
+      run,
       log: () => undefined,
       ...clock,
     });
