@@ -20,6 +20,8 @@ import { metresPerPixel } from "../zoom/zoom";
  *   From normalised zoom 12 to 13 the engine blends the globe into the flat
  *   map; the view there spans a fraction of a degree, so the two answers
  *   differ by under one percent.
+ *
+ * @internal
  */
 export function mapMetresPerPixel(
   projection: MapProjection,

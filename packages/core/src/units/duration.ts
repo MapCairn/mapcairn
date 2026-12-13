@@ -95,6 +95,8 @@ function trailingUnit({ days, hours, minutes }: DurationParts): Message | null {
  * minutes", "1 hour 5 minutes" or "2 days", as a message to format with the
  * active catalogue. Rounds as {@link formatDuration} does, and says "under a
  * minute" where that reads "Under 1 min".
+ *
+ * @internal
  */
 export function describeDuration(seconds: number): Message {
   const parts = splitDuration(seconds);

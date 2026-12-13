@@ -50,7 +50,11 @@ import {
 } from "../zoom/zoom";
 import { pngHeader } from "./pngHeader";
 
-/** The view a {@link FakeMapAdapter} starts with before it is mounted. */
+/**
+ * The view a {@link FakeMapAdapter} starts with before it is mounted.
+ *
+ * @internal
+ */
 export const DEFAULT_FAKE_VIEW: ViewState = Object.freeze({
   center: Object.freeze({ lat: 0, lng: 0 }),
   zoom: 2,

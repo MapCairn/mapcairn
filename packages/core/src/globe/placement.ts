@@ -26,7 +26,9 @@ export interface MapPlacement {
   isVisible(position: LatLng): boolean;
 }
 
-/** A path placed on the screen by {@link placePath}. */
+/**
+ * A path placed on the screen by {@link placePath}.
+ */
 export interface PlacedPath {
   /** The path on the screen, with the extra points of any curve. */
   readonly pixels: readonly PixelPoint[];
@@ -44,6 +46,8 @@ export interface PlacedPath {
  * Where one position is drawn, or null when it is beyond the horizon of a
  * globe. On a flat map the copy of the world nearest the view centre is
  * used, so a mark just across the antimeridian stays on the screen.
+ *
+ * @internal
  */
 export function placePoint(
   position: LatLng,
@@ -102,6 +106,8 @@ function followingIndex(index: number, count: number, closed: boolean): number {
  * sphere, and a piece that goes over the horizon gains a point where it
  * does, so the line reaches the edge of the disc. On a flat map segments
  * stay straight on the screen.
+ *
+ * @internal
  */
 export function placePath(
   positions: readonly LatLng[],
@@ -153,6 +159,8 @@ export function placePath(
  * the horizon of a globe stops there instead of cutting across the disc. A
  * closed path that is wholly visible comes back as one run that ends where
  * it began; one that is partly hidden wraps round its closing segment.
+ *
+ * @internal
  */
 export function visibleRuns(path: PlacedPath): PixelPoint[][] {
   const { pixels, visible, closed, whole } = path;

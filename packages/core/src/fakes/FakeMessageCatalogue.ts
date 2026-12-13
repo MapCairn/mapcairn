@@ -8,7 +8,9 @@ import type {
   MessageParams,
 } from "../ports/messages";
 
-/** One recorded call to {@link FakeMessageCatalogue.t} or `.plural`. */
+/**
+ * One recorded call to {@link FakeMessageCatalogue.t} or `.plural`.
+ */
 export interface MessageCatalogueCall {
   /** The key that was asked for. */
   readonly key: MessageKey;

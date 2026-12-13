@@ -16,6 +16,8 @@ import { isHostText } from "./hostText";
  * English catalogue's own keys, so a host text is not one, and neither is a
  * plain string that merely looks like a key (an unknown dotted name, or
  * `constructor`).
+ *
+ * @internal
  */
 export function isMessageKey(text: DefinitionText): text is MessageKey {
   return typeof text === "string" && Object.hasOwn(EN_GB_CATALOGUE, text);

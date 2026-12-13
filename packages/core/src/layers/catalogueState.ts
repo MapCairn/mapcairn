@@ -30,6 +30,8 @@ export function readyState(
  * The layers a state offers: its list when `ready`, and none while the
  * catalogue is `loading` or has `failed`. The same array every time for a
  * state, so it is safe in a dependency list.
+ *
+ * @internal
  */
 export function readyLayers(state: CatalogueState): readonly LayerDefinition[] {
   return state.status === "ready" ? state.layers : NO_LAYERS;

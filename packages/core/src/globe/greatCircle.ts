@@ -8,6 +8,8 @@ import { MAX_MERCATOR_LATITUDE, NORMALISED_TILE_SIZE } from "../zoom/zoom";
  * The furthest, in pixels, a straight piece of a line drawn over a globe may
  * stray from the great circle it stands for. Half a pixel is below what the
  * eye can tell from an anti-aliased curve.
+ *
+ * @internal
  */
 export const GLOBE_CHORD_TOLERANCE_PX = 0.5;
 
@@ -18,6 +20,8 @@ export const GLOBE_CHORD_TOLERANCE_PX = 0.5;
  * flat map, a half-turn segment needs 908 pieces to stay within
  * {@link GLOBE_CHORD_TOLERANCE_PX}, so the cap never shortens a curve the
  * globe draws.
+ *
+ * @internal
  */
 export const MAX_GREAT_CIRCLE_STEPS = 1024;
 
@@ -31,6 +35,8 @@ export const MAX_GREAT_CIRCLE_STEPS = 1024;
  *   Mercator's limit, so that a feature at the centre is the same size on the
  *   globe as on the flat map. MapLibre's `worldSize` is `512 * 2 ** zoom` in
  *   its own zoom, which is `256 * 2 ** zoom` in the normalised zoom.
+ *
+ * @internal
  */
 export function globeRadiusPixels(
   normalisedZoom: number,
@@ -51,6 +57,8 @@ export function globeRadiusPixels(
  * @remarks A chord across an arc of angle θ on a sphere of radius R is at
  *   most R(1 - cos(θ/2)), about Rθ²/8, from the arc, and projecting it to the
  *   screen never makes that gap larger. So θ = √(8 · tolerance / R).
+ *
+ * @internal
  */
 export function greatCircleStepRadians(
   radiusPixels: number,
@@ -78,7 +86,11 @@ function toPosition([x, y, z]: Vector): LatLng {
   };
 }
 
-/** The angle at the centre of the Earth between two positions, in radians. */
+/**
+ * The angle at the centre of the Earth between two positions, in radians.
+ *
+ * @internal
+ */
 export function centralAngle(from: LatLng, to: LatLng): number {
   const [ax, ay, az] = toVector(from);
   const [bx, by, bz] = toVector(to);
@@ -97,6 +109,8 @@ export function centralAngle(from: LatLng, to: LatLng): number {
  * from 170 to -170 crosses the antimeridian. Two positions that are the same,
  * or exactly opposite (where no single great circle joins them), come back as
  * they are.
+ *
+ * @internal
  */
 export function greatCirclePoints(
   from: LatLng,
@@ -124,6 +138,8 @@ export function greatCirclePoints(
  * The position a fraction `t` (0 to 1) of the way along the great circle
  * from `from` to `to`. Two positions that are the same or exactly opposite
  * give `from`.
+ *
+ * @internal
  */
 export function greatCircleInterpolate(
   from: LatLng,
@@ -146,7 +162,11 @@ export function greatCircleInterpolate(
   ]);
 }
 
-/** The point halfway along the great circle between two positions. */
+/**
+ * The point halfway along the great circle between two positions.
+ *
+ * @internal
+ */
 export function greatCircleMidpoint(from: LatLng, to: LatLng): LatLng {
   const a = toVector(from);
   const b = toVector(to);
@@ -157,7 +177,9 @@ export function greatCircleMidpoint(from: LatLng, to: LatLng): LatLng {
   return toPosition(sum);
 }
 
-/** A path cut into short pieces, and where each given position ended up in it. */
+/**
+ * A path cut into short pieces, and where each given position ended up in it.
+ */
 export interface DensifiedPath {
   /** The path's positions, including the ones added to follow the great circle. */
   readonly positions: readonly LatLng[];
@@ -169,6 +191,8 @@ export interface DensifiedPath {
  * Cuts every segment of a path into pieces along its great circle (see
  * {@link greatCirclePoints}). A closed path's last segment, back to the
  * first position, is cut too, and its end is not repeated.
+ *
+ * @internal
  */
 export function densifyAlongGreatCircles(
   positions: readonly LatLng[],

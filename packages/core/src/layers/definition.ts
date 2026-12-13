@@ -21,7 +21,9 @@ import type { AttributionEntry } from "../ports/basemap";
 import type { DefinitionText } from "../ports/messages";
 import type { LayerTemplate } from "./template";
 
-/** One option of a segmented control. */
+/**
+ * One option of a segmented control.
+ */
 export interface SegmentedOption {
   /** The value used in templates and the permalink: lowercase letters, digits, `.`, `_` and `-`. */
   readonly value: string;
@@ -38,7 +40,9 @@ export interface RelativeDate {
   readonly daysAgo: number;
 }
 
-/** A calendar date: an ISO `YYYY-MM-DD` string, or a day relative to today (UTC). */
+/**
+ * A calendar date: an ISO `YYYY-MM-DD` string, or a day relative to today (UTC).
+ */
 export type DateBound = string | RelativeDate;
 
 /**
@@ -53,7 +57,9 @@ export interface ControlCondition {
   readonly in: readonly string[];
 }
 
-/** The fields every layer control has, whatever its kind. */
+/**
+ * The fields every layer control has, whatever its kind.
+ */
 export interface ControlBase {
   /** Unique inside the layer. Lowercase letters, digits and hyphens, starting with a letter. */
   readonly id: string;
@@ -65,7 +71,9 @@ export interface ControlBase {
   readonly enabledWhen?: ControlCondition;
 }
 
-/** A choice of a few values, drawn as a segmented control. */
+/**
+ * A choice of a few values, drawn as a segmented control.
+ */
 export interface SegmentedControlDefinition extends ControlBase {
   /** Tells a segmented control from the other kinds. */
   readonly kind: "segmented";
@@ -75,7 +83,9 @@ export interface SegmentedControlDefinition extends ControlBase {
   readonly default: string;
 }
 
-/** An on and off choice. Its value is the string `true` or `false`. */
+/**
+ * An on and off choice. Its value is the string `true` or `false`.
+ */
 export interface SwitchControlDefinition extends ControlBase {
   /** Tells a switch from the other control kinds. */
   readonly kind: "switch";
@@ -83,7 +93,9 @@ export interface SwitchControlDefinition extends ControlBase {
   readonly default: boolean;
 }
 
-/** A calendar day, bounded on both sides. Its value is `YYYY-MM-DD`. */
+/**
+ * A calendar day, bounded on both sides. Its value is `YYYY-MM-DD`.
+ */
 export interface DateControlDefinition extends ControlBase {
   /** Tells a date control from the other kinds. */
   readonly kind: "date";
@@ -199,7 +211,9 @@ export interface FieldMap {
   readonly [field: string]: string;
 }
 
-/** Keeps the features whose decoded `field` equals one of `in`. */
+/**
+ * Keeps the features whose decoded `field` equals one of `in`.
+ */
 export interface FeatureFilter {
   /** The decoded field to test. */
   readonly field: string;
@@ -284,7 +298,11 @@ export interface QuerySource {
  */
 export type VectorTileEncoding = "mvt" | "mlt";
 
-/** Every {@link VectorTileEncoding}, for a check of an untrusted value. */
+/**
+ * Every {@link VectorTileEncoding}, for a check of an untrusted value.
+ *
+ * @internal
+ */
 export const VECTOR_TILE_ENCODINGS: readonly VectorTileEncoding[] = [
   "mvt",
   "mlt",
@@ -319,10 +337,14 @@ export interface VectorTileSource {
  */
 export type MarkerShape = "circle" | "square" | "triangle" | "diamond";
 
-/** A colour from the data palette, by name (see `PALETTE_SLOTS`). */
+/**
+ * A colour from the data palette, by name (see `PALETTE_SLOTS`).
+ */
 export type PaletteSlot = string;
 
-/** Marker radius by value: the radius of the last stop at or below the value. */
+/**
+ * Marker radius by value: the radius of the last stop at or below the value.
+ */
 export interface SizeStops {
   /** The numeric field the radius is read from. */
   readonly field: string;
@@ -332,7 +354,9 @@ export interface SizeStops {
   readonly labels: readonly DefinitionText[];
 }
 
-/** One category of a categorical style. */
+/**
+ * One category of a categorical style.
+ */
 export interface StyleCategory {
   /** The field value this category matches. */
   readonly value: string | number;
@@ -344,7 +368,9 @@ export interface StyleCategory {
   readonly shape?: MarkerShape;
 }
 
-/** Colour by category, for alert levels and kinds. */
+/**
+ * Colour by category, for alert levels and kinds.
+ */
 export interface CategoryColour {
   /** Tells a category colour rule from the other rules. */
   readonly kind: "category";
@@ -359,7 +385,9 @@ export interface CategoryColour {
   };
 }
 
-/** Colour by ordered value ranges, using an ordered (ordinal) palette. */
+/**
+ * Colour by ordered value ranges, using an ordered (ordinal) palette.
+ */
 export interface StepColour {
   /** Tells a stepped rule from the other colour rules. */
   readonly kind: "steps";
@@ -373,7 +401,9 @@ export interface StepColour {
   }[];
 }
 
-/** One colour for every feature. */
+/**
+ * One colour for every feature.
+ */
 export interface FixedColour {
   /** Tells a fixed colour from the other rules. */
   readonly kind: "fixed";
@@ -409,7 +439,9 @@ export interface ShapeMarks {
   readonly width?: number;
 }
 
-/** One category of a polygon or line style. */
+/**
+ * One category of a polygon or line style.
+ */
 export interface ShapeCategory extends ShapeMarks {
   /** The field value this category matches. */
   readonly value: string | number;
@@ -419,7 +451,9 @@ export interface ShapeCategory extends ShapeMarks {
   readonly colour: PaletteSlot;
 }
 
-/** One value range of a polygon or line style, from explicit stops. */
+/**
+ * One value range of a polygon or line style, from explicit stops.
+ */
 export interface ShapeStep extends ShapeMarks {
   /** The lowest value this class holds. */
   readonly min: number;
@@ -429,7 +463,9 @@ export interface ShapeStep extends ShapeMarks {
   readonly colour: PaletteSlot;
 }
 
-/** One colour for every polygon or line. */
+/**
+ * One colour for every polygon or line.
+ */
 export interface ShapeFixedColour extends ShapeMarks {
   /** Tells a fixed colour from the other shape colour rules. */
   readonly kind: "fixed";
@@ -439,7 +475,9 @@ export interface ShapeFixedColour extends ShapeMarks {
   readonly label: DefinitionText;
 }
 
-/** Colour by category: a field's value picks the class. */
+/**
+ * Colour by category: a field's value picks the class.
+ */
 export interface ShapeCategoryColour {
   /** Tells a category rule from the other shape colour rules. */
   readonly kind: "category";
@@ -454,7 +492,9 @@ export interface ShapeCategoryColour {
   };
 }
 
-/** Graduated colour from explicit stops (class breaks). */
+/**
+ * Graduated colour from explicit stops (class breaks).
+ */
 export interface ShapeStepColour {
   /** Tells a stepped rule from the other shape colour rules. */
   readonly kind: "steps";
@@ -570,7 +610,9 @@ export interface DetailSource {
   readonly dataCost: DefinitionText;
 }
 
-/** A sort option for the list of loaded features. */
+/**
+ * A sort option for the list of loaded features.
+ */
 export interface ListSort {
   /** Lowercase letters, digits and hyphens. */
   readonly id: string;
@@ -582,7 +624,9 @@ export interface ListSort {
   readonly direction: "asc" | "desc";
 }
 
-/** What a feature's card shows. Templates read decoded fields. */
+/**
+ * What a feature's card shows. Templates read decoded fields.
+ */
 export interface CardSpec {
   /** The card's heading, a template over the feature's decoded fields. */
   readonly title: LayerTemplate;
@@ -595,7 +639,9 @@ export interface CardSpec {
   };
 }
 
-/** What each row of the list of loaded features shows. */
+/**
+ * What each row of the list of loaded features shows.
+ */
 export interface ListSpec {
   /** The row's second line. The first line is the card title. */
   readonly secondary: LayerTemplate;
@@ -603,7 +649,9 @@ export interface ListSpec {
   readonly sorts: readonly ListSort[];
 }
 
-/** The fields every layer definition has, whatever its kind. */
+/**
+ * The fields every layer definition has, whatever its kind.
+ */
 export interface LayerDefinitionBase {
   /** Lowercase letters, digits and hyphens, starting with a letter. Used in the permalink. */
   readonly id: string;
@@ -769,7 +817,9 @@ export interface HeatmapLayerDefinition extends LayerDefinitionBase {
   readonly emptyText: DefinitionText;
 }
 
-/** One layer of a vector tile source, drawn as polygons or lines. */
+/**
+ * One layer of a vector tile source, drawn as polygons or lines.
+ */
 export interface VectorShapeLayer {
   /** The layer's name inside the tiles. */
   readonly sourceLayer: string;
@@ -784,7 +834,9 @@ export interface VectorShapeLayer {
   readonly maxzoom?: number;
 }
 
-/** One layer of a vector tile source whose points are drawn as a heatmap. */
+/**
+ * One layer of a vector tile source whose points are drawn as a heatmap.
+ */
 export interface VectorHeatmapLayer {
   /** The layer's name inside the tiles. */
   readonly sourceLayer: string;
@@ -832,21 +884,33 @@ export function isFeedLayer(
   return "card" in definition;
 }
 
-/** Whether a definition loads features from a feed or a query (points, shapes or a heatmap). */
+/**
+ * Whether a definition loads features from a feed or a query (points, shapes or a heatmap).
+ *
+ * @internal
+ */
 export function loadsFeatures(
   definition: LayerDefinition,
 ): definition is FeedLayerDefinition | HeatmapLayerDefinition {
   return "card" in definition || "heatmap" in definition;
 }
 
-/** Whether a definition is a heatmap of a feed or a query. */
+/**
+ * Whether a definition is a heatmap of a feed or a query.
+ *
+ * @internal
+ */
 export function isHeatmapLayer(
   definition: LayerDefinition,
 ): definition is HeatmapLayerDefinition {
   return "heatmap" in definition;
 }
 
-/** Whether a definition is a raster tile layer: an overlay that loads no features and has no list, and has a card only through an `identify` block. */
+/**
+ * Whether a definition is a raster tile layer: an overlay that loads no features and has no list, and has a card only through an `identify` block.
+ *
+ * @internal
+ */
 export function isRasterTileLayer(
   definition: LayerDefinition,
 ): definition is TileLayerDefinition {
@@ -860,41 +924,65 @@ export function isIdentifiable(
   return isRasterTileLayer(definition) && definition.identify !== undefined;
 }
 
-/** Whether a layer's features open a card: a feed layer, or a tile layer that answers a tap. */
+/**
+ * Whether a layer's features open a card: a feed layer, or a tile layer that answers a tap.
+ *
+ * @internal
+ */
 export function hasCard(
   definition: LayerDefinition,
 ): definition is FeedLayerDefinition | IdentifiableLayerDefinition {
   return isFeedLayer(definition) || isIdentifiable(definition);
 }
 
-/** The card a layer's features open: a feed's own, or an identifiable layer's nested one. */
+/**
+ * The card a layer's features open: a feed's own, or an identifiable layer's nested one.
+ *
+ * @internal
+ */
 export function cardOf(
   definition: FeedLayerDefinition | IdentifiableLayerDefinition,
 ): CardSpec {
   return isFeedLayer(definition) ? definition.card : definition.identify.card;
 }
 
-/** Whether a definition is a vector tile layer. */
+/**
+ * Whether a definition is a vector tile layer.
+ *
+ * @internal
+ */
 export function isVectorTileLayer(
   definition: LayerDefinition,
 ): definition is VectorTileLayerDefinition {
   return "sourceLayers" in definition;
 }
 
-/** A layer whose features come from a query for the current view. */
+/**
+ * A layer whose features come from a query for the current view.
+ *
+ * @internal
+ */
 export type QueryLayerDefinition = (
   | FeedLayerDefinition
   | HeatmapLayerDefinition
 ) & { readonly source: QuerySource };
 
-/** Whether a definition requests only the features in view. */
+/**
+ * Whether a definition requests only the features in view.
+ *
+ * @internal
+ */
 export function isQueryLayer(
   definition: LayerDefinition,
 ): definition is QueryLayerDefinition {
   return loadsFeatures(definition) && definition.source.kind === "query";
 }
 
-/** Whether a feed layer's style draws polygons and lines rather than points. */
+/**
+ * Whether a feed layer's style draws polygons and lines rather than points.
+ *
+ * @internal
+ */
 export function isShapeStyle(
   style: PointStyle | FeedShapeStyle,
 ): style is FeedShapeStyle {

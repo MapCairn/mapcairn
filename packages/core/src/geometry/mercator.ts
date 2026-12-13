@@ -10,10 +10,16 @@ import { GeometryError } from "./errors";
 /** The radius, in metres, of the sphere Web Mercator (EPSG:3857) uses. */
 const EARTH_RADIUS = WGS84_SEMI_MAJOR_METRES;
 
-/** Half the width of the world square, in metres: the easting at 180 degrees. */
+/**
+ * Half the width of the world square, in metres: the easting at 180 degrees.
+ *
+ * @internal
+ */
 export const WEB_MERCATOR_HALF_WORLD = Math.PI * EARTH_RADIUS;
 
-/** A position in Web Mercator (EPSG:3857), in metres. */
+/**
+ * A position in Web Mercator (EPSG:3857), in metres.
+ */
 export interface WebMercatorPoint {
   /** The distance from the left edge of the world, in pixels at the zoom it was made for. */
   readonly x: number;

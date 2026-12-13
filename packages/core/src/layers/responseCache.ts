@@ -2,7 +2,9 @@
 // Copyright MapCairn contributors
 import { LayerError } from "../ports/errors";
 
-/** What a request returns to the cache: a value and how long it stays fresh. */
+/**
+ * What a request returns to the cache: a value and how long it stays fresh.
+ */
 export interface CachedResponse<T> {
   /** The response that was cached. */
   readonly value: T;
@@ -10,7 +12,9 @@ export interface CachedResponse<T> {
   readonly maxAgeSeconds: number;
 }
 
-/** Options for {@link SharedResponseCache}. */
+/**
+ * Options for {@link SharedResponseCache}.
+ */
 export interface SharedResponseCacheOptions {
   /** The clock, as epoch milliseconds. Core never reads the clock itself. */
   readonly now: () => number;
@@ -32,6 +36,8 @@ interface InFlight<T> {
 /**
  * Reads the `max-age` of a `Cache-Control` header in seconds. `no-store`,
  * `no-cache`, a missing header and anything unreadable give 0.
+ *
+ * @internal
  */
 export function maxAgeFromCacheControl(header: string | null): number {
   if (!header) {

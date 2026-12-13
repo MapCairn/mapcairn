@@ -34,6 +34,8 @@ const GEOMETRIES: Readonly<
  *
  * @throws `LayerError` `invalid` when it cannot be decoded (or the layer has
  *   no feed), and `empty` when no feature is left.
+ *
+ * @internal
  */
 export function decodeFeed(
   definition: LayerDefinition,
@@ -148,6 +150,8 @@ export function decodeFeeds(
  *
  * @throws `LayerError` `invalid` when it cannot be decoded (or the layer has
  *   no detail), and `empty` when it has no shape.
+ *
+ * @internal
  */
 export function decodeDetail(
   definition: LayerDefinition,
@@ -248,6 +252,8 @@ export function tileUrl(
  * feature's URL is not `https` on one of the origins the definition declares.
  * The URL comes from the provider's data, so it is checked before any
  * request is made, not only by the Content-Security-Policy.
+ *
+ * @internal
  */
 export function detailUrl(
   definition: LayerDefinition,

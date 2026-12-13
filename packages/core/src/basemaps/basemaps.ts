@@ -315,6 +315,8 @@ export const BUILT_IN_BASEMAP_CATALOGUE: BasemapCatalogue =
  * The credits of a basemap and the layers drawn over it as one line of
  * text, for a saved image that keeps its sources. The same words are named
  * once, as the credits on screen list them: the first occurrence is kept.
+ *
+ * @internal
  */
 export function creditsLine(
   basemap: BasemapDefinition,
@@ -326,7 +328,11 @@ export function creditsLine(
   return [...new Set(words)].join(" | ");
 }
 
-/** The credit for MapLibre GL JS, which draws every basemap. */
+/**
+ * The credit for MapLibre GL JS, which draws every basemap.
+ *
+ * @internal
+ */
 export const MAPLIBRE_CREDIT: AttributionEntry = {
   text: "MapLibre",
   href: "https://maplibre.org",
