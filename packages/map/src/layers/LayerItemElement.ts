@@ -195,7 +195,7 @@ export class LayerItemElement extends PrivateElement {
     return html`<details
       class=${styles.disclosure}
       data-testid=${`layer-details-${id}`}
-      .open=${live(open)}
+      ?open=${open}
       @toggle=${(event: Event) => {
         if (!disclosure.locked) {
           this.setExpanded?.((event.target as HTMLDetailsElement).open);

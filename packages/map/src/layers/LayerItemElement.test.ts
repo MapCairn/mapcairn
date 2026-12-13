@@ -761,6 +761,15 @@ describe("the private layer item element", () => {
       expect(disclosure(element).open).toBe(false);
     });
 
+    it("stays open when a person has opened it and a draw comes before the browser's toggle event", async () => {
+      const { element } = await mountItem(full());
+
+      disclosure(element).open = true;
+      await show(element, full(), { online: false });
+
+      expect(disclosure(element).open).toBe(true);
+    });
+
     it("names its summary with the visible word first, then the layer", async () => {
       const { element } = await mountItem(full());
 
