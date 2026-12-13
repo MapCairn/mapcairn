@@ -226,6 +226,30 @@ const isObject = (v) => {
 };
 /** @param {string} v */
 const isOperand = (v) => v !== "" && !v.startsWith("-");
+/** @param {string} v */
+const isWordDiff = (v) => ["color", "plain", "porcelain", "none"].includes(v);
+
+/**
+ * The characters a `gh --jq` filter may use: field access, indexing, pipes,
+ * commas, brackets, comparisons and quoted text. No `$` (variables such as
+ * `$ENV`), `;` (`import`, definitions), `@` (formats) or backslash.
+ */
+const JQ_CHARACTERS = /^[A-Za-z0-9_.,|[\]() "=!<>+*/-]+$/;
+
+/**
+ * The jq words that read the process environment, standard input, a file or
+ * the error stream, or stop the program. `gh` runs jq in its own process, so
+ * `env` would print the variables it holds.
+ */
+const JQ_REFUSED_WORDS =
+  /\b(?:env|input|inputs|input_filename|input_line_number|debug|stderr|halt|halt_error|import|include|modulemeta|get_search_list)\b/i;
+
+/**
+ * A `--jq` filter that only selects and reshapes the JSON `gh` printed.
+ *
+ * @param {string} v
+ */
+const isJqFilter = (v) => JQ_CHARACTERS.test(v) && !JQ_REFUSED_WORDS.test(v);
 
 /**
  * @typedef {object} OptionSpec
@@ -426,6 +450,13 @@ function ghByNumber(name, flags, values) {
   );
 }
 
+/** The options that select fields of what `gh` prints, and reshape them. */
+const JSON_OPTIONS = {
+  "--json": isFields,
+  "--jq": isJqFilter,
+  "-q": isJqFilter,
+};
+
 /** The one `gh api` read the reviewers use: a file at a commit. */
 const CONTENTS =
   /^repos\/MapCairn\/mapcairn\/contents\/[A-Za-z0-9_./-]+\?ref=[A-Za-z0-9_./-]+$/;
@@ -458,7 +489,13 @@ const isGrepOperand = (v) =>
   isOperand(v) && v !== "(" && v !== ")" && !v.includes("@{");
 
 /** Git options whose value git treats as optional, so it must be inline. */
-const GIT_INLINE_ONLY = ["--format", "--pretty", "--unified", "-U"];
+const GIT_INLINE_ONLY = [
+  "--format",
+  "--pretty",
+  "--unified",
+  "-U",
+  "--word-diff",
+];
 
 /** Options that change only how `git log`, `show` and `diff` print. */
 const GIT_PRINT_FLAGS = [
@@ -474,6 +511,7 @@ const GIT_PRINT_FLAGS = [
   "--no-patch",
   "-s",
   "-w",
+  "--word-diff",
 ];
 
 /** Options with a value that change only how `git log`, `show` and `diff` print. */
@@ -483,6 +521,7 @@ const GIT_PRINT_VALUES = {
   "-U": isCount,
   "--unified": isCount,
   "--diff-filter": isLetters,
+  "--word-diff": isWordDiff,
 };
 
 /**
@@ -629,24 +668,46 @@ const ENTRIES = [
   {
     words: ["gh", "pr", "view"],
     where: "anywhere",
-    check: ghByNumber("gh pr view", ["--comments"], { "--json": isFields }),
+    check: ghByNumber("gh pr view", ["--comments"], JSON_OPTIONS),
   },
   {
     words: ["gh", "pr", "diff"],
     where: "anywhere",
     check: ghByNumber("gh pr diff", ["--name-only", "--patch"], {
       "--color": (v) => ["never", "always", "auto"].includes(v),
+      "--exclude": isText,
     }),
   },
   {
     words: ["gh", "pr", "checks"],
     where: "anywhere",
-    check: ghByNumber("gh pr checks", ["--required"], { "--json": isFields }),
+    check: ghByNumber("gh pr checks", ["--required"], JSON_OPTIONS),
   },
   {
     words: ["gh", "issue", "view"],
     where: "anywhere",
-    check: ghByNumber("gh issue view", ["--comments"], { "--json": isFields }),
+    check: ghByNumber("gh issue view", ["--comments"], JSON_OPTIONS),
+  },
+  {
+    words: ["git", "tag"],
+    where: "anywhere",
+    check: withOptions(
+      "git tag",
+      {
+        flags: ["-l", "--list", "-n"],
+        values: {
+          "--contains": isRevision,
+          "--points-at": isRevision,
+          "--merged": isRevision,
+          "--sort": isText,
+        },
+        inlineOnly: ["--sort"],
+      },
+      ({ options }) =>
+        options.has("-l") || options.has("--list")
+          ? undefined
+          : "git tag lists only: add -l or --list, because a bare name would create a tag",
+    ),
   },
   { words: ["gh", "api"], where: "anywhere", check: checkGhApi },
   {
@@ -772,7 +833,7 @@ const ENTRIES = [
     check: withOptions(
       "git grep",
       {
-        bundle: "nilcwFIh",
+        bundle: "nilcwFIhE",
         flags: ["--no-color", "--count", "--line-number"],
         values: {
           "-e": isText,
