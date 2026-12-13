@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import { PANEL_MAX_HEIGHT_EXCLUSIVE } from "@mapcairn/core";
 import { html, nothing, type PropertyDeclarations } from "lit";
+import { repeat } from "lit/directives/repeat.js";
 import { defineMapKey } from "../../layers/MapKeyElement";
 import { mapKeyPart } from "../../layers/mapKeyPart";
 import { ComposedElements } from "../../lit/composedElements";
@@ -76,17 +77,63 @@ function usedAs<Kind extends BottomCentreUse["kind"]>(
   );
 }
 
+/** The parts the chrome draws, each in a slot or as the sheet or the map's box. */
+type ChromePartName =
+  | "top-start"
+  | "bar"
+  | "end-stack"
+  | "sheet"
+  | "map"
+  | "map-key"
+  | "bottom-start"
+  | "bottom-centre"
+  | "bottom-end";
+
+/**
+ * The order the parts are in the DOM, which is the order Tab follows. Panel
+ * layout: the left column from the top (search, the bar, the side panel), then
+ * the end stack on the right.
+ */
+const PANEL_TAB_ORDER: readonly ChromePartName[] = [
+  "top-start",
+  "bar",
+  "sheet",
+  "end-stack",
+  "map",
+  "map-key",
+  "bottom-start",
+  "bottom-centre",
+  "bottom-end",
+];
+
+/** The same for the sheet layout: from the top down, so the bar, the bottom edge, comes last. */
+const SHEET_TAB_ORDER: readonly ChromePartName[] = [
+  "top-start",
+  "end-stack",
+  "sheet",
+  "map",
+  "map-key",
+  "bottom-start",
+  "bottom-centre",
+  "bottom-end",
+  "bar",
+];
+
 /**
  * Everything floating over one map, drawn as a private element: the root the
  * session measures, the slots on its grid, the part of each slot as an element
  * of its own, and the box the map's region is lent.
  *
  * @remarks
- * - It draws one template. DOM order is reading order: top-start, the
- *   bar (panel layout only), end-stack, the sheet, the map's box (a `main` landmark or a plain `div`,
- *   chosen once, as the first render finds `mainLandmark`), the map key, the bar
- *   (sheet layout only), then bottom-start, bottom-centre and bottom-end. The host has no box of its own
- *   (`display: contents`).
+ * - It draws one template. DOM order is the order Tab follows, and it follows
+ *   the layout. Panel layout: top-start, the bar, the sheet (the side panel
+ *   under them, on the left), then the end stack on the right. Sheet layout:
+ *   top-start, the end stack, the sheet. Then, in both, the map's box (a `main`
+ *   landmark or a plain `div`, chosen once, as the first render finds
+ *   `mainLandmark`), the map key, bottom-start, bottom-centre and bottom-end,
+ *   and in the sheet layout the bar last, because it is the bottom edge. Grid
+ *   areas place every slot, so the order is free to follow reading. The host has
+ *   no box of its own (`display: contents`).
  * - Each part is a private element it takes from {@link ComposedElements} under
  *   a key and configures with the part's own `configure`. Right after it has
  *   drawn (in `updated`) it has each of them render at once (`flush`), and then does what a part's wrapper does
@@ -204,7 +251,18 @@ export class MapChromeElement extends PrivateElement {
     }
     this.#drawn = [];
     this.#composed.begin();
-    const panel = state.layout === "panel";
+    const parts: Record<ChromePartName, unknown> = {
+      "top-start": this.#topStart(),
+      bar: this.#bar(state),
+      "end-stack": this.#endStack(state),
+      sheet: this.#sheet(),
+      map: this.#background(),
+      "map-key": this.#mapKey(state),
+      "bottom-start": this.#bottomStart(),
+      "bottom-centre": this.#bottomCentre(),
+      "bottom-end": this.#bottomEnd(),
+    };
+    const order = state.layout === "panel" ? PANEL_TAB_ORDER : SHEET_TAB_ORDER;
     const drawn = html`<div
       data-chrome-root=""
       data-testid="map-chrome"
@@ -212,7 +270,11 @@ export class MapChromeElement extends PrivateElement {
       data-bar=${this.#barTakesRow(state) ? "true" : "false"}
       data-hide-bottom=${state.hideBottom ? "true" : "false"}
       class=${styles.root}
-    >${this.#topStart()}${panel ? this.#bar(state) : nothing}${this.#endStack(state)}${this.#sheet()}${this.#background()}${this.#mapKey(state)}${panel ? nothing : this.#bar(state)}${this.#bottomStart()}${this.#bottomCentre()}${this.#bottomEnd()}</div>`;
+    >${repeat(
+      order,
+      (name) => name,
+      (name) => parts[name],
+    )}</div>`;
     this.#composed.end();
     return drawn;
   }

@@ -125,12 +125,22 @@ describe("the slots", () => {
     ]);
   });
 
-  it("draws the bar's slot after the end stack in the sheet layout, so Tab reaches the end stack first", () => {
+  it("draws the bar's slot last in the sheet layout, where it is the bottom edge, so Tab reaches the end stack and the bottom row first", () => {
     const { element } = mount(
-      props({ bar, endStack, state: { ...START, layout: "sheet" } }),
+      props({
+        bar,
+        endStack,
+        bottomStart: readout,
+        state: { ...START, layout: "sheet" },
+      }),
     );
 
-    expect(slotNames(element)).toEqual(["end-stack", "main", "bar"]);
+    expect(slotNames(element)).toEqual([
+      "end-stack",
+      "main",
+      "bottom-start",
+      "bar",
+    ]);
     expect(slot(element, "bar")?.querySelector(tags.toolBar)).not.toBeNull();
     expect(element.querySelector(`${tags.toolBar} button`)).not.toBeNull();
   });
@@ -141,6 +151,24 @@ describe("the slots", () => {
     );
 
     expect(slotNames(element)).toEqual(["bar", "end-stack", "main"]);
+  });
+
+  it("draws the sheet before the end stack in the panel layout, so Tab goes down the left column and then to the right", () => {
+    const { element } = mount(
+      everyPart({ state: { ...START, layout: "panel" } }),
+    );
+
+    expect(slotNames(element)).toEqual([
+      "top-start",
+      "bar",
+      tags.sheet,
+      "end-stack",
+      "main",
+      "map-key",
+      "bottom-start",
+      "bottom-centre",
+      "bottom-end",
+    ]);
   });
 
   it("registers the bar's buttons as focus targets once it has drawn, and lets them go when it goes", () => {
@@ -444,10 +472,10 @@ describe("every part together", () => {
       tags.sheet,
       "main",
       "map-key",
-      "bar",
       "bottom-start",
       "bottom-centre",
       "bottom-end",
+      "bar",
     ]);
   });
 
