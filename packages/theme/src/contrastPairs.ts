@@ -27,10 +27,9 @@ export type PairKind = "text" | "non-text";
  * The interface colour roles a host may override, and so the roles a
  * finding's foreground can name. `tokens.colour` has more: `accentFill` and
  * `selectedRow` are derived from the accent and the other roles, and listed in
- * `derived`, so a host does not set them; `chromeBorder` is the SDK's
- * own edge for floating chrome, in no contrast pair a host's colours must
- * meet; and the page
- * background, the map roles and the data palette are fixed by the SDK.
+ * `derived`, so a host does not set them; `chromeBorder` is the SDK's own edge
+ * for floating chrome, in no contrast pair a host's colours must meet; and the
+ * page background, the map roles and the data palette are fixed by the SDK.
  */
 export type ThemeColourRole =
   | "surface"

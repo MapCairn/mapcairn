@@ -333,7 +333,7 @@ function checkOutline({ decl, code, report }) {
     (decl.prop === "outline" && /^(?:none|0|0px)(?:\s|$)/.test(value)) ||
     (decl.prop === "outlineStyle" && value === "none");
   const replaced =
-    /\bfocusRing(?:Style)?\b/.test(code.slice(decl.ruleStart, decl.ruleEnd)) ||
+    /\bfocusRingStyle\b/.test(code.slice(decl.ruleStart, decl.ruleEnd)) ||
     ringDelegated(code, decl.ruleStart);
   if (removes && !replaced) {
     report(

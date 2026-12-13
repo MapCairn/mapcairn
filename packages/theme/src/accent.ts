@@ -592,7 +592,7 @@ export function resolveAccent(
   accent: unknown,
   options: ResolveAccentOptions = {},
 ): AccentResolution {
-  const { explicit = {}, themes = themeNames } = options;
+  const { explicit = {}, themes = themeNames } = options ?? {};
   const searched = resolveSearched(accent, explicit, themes);
   if (!searched.ok) {
     return searched;

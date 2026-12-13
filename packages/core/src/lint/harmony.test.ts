@@ -320,6 +320,17 @@ const cases: readonly Case[] = [
   },
   {
     rule: "outline",
+    name: "outline none with only the focus ring colour role",
+    file: CSS,
+    bad: css(
+      '  outline: "none",\n  selectors: { "&:focus-visible": { outline: `2px solid ${tokens.colour.focusRing}` } },',
+    ),
+    good: css(
+      '  outline: "none",\n  selectors: { "&:focus-visible": focusRingStyle },',
+    ),
+  },
+  {
+    rule: "outline",
     name: "outline 0",
     file: CSS,
     bad: css("  outline: 0,"),

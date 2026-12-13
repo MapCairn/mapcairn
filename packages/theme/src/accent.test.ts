@@ -466,6 +466,12 @@ describe("resolveAccent themes and explicit", () => {
     expect(themesOnly.ok && themesOnly.colour.light).toEqual({});
   });
 
+  it("treats null options like none, for a caller that is not typed", () => {
+    expect(resolveAccent("#2e8b57", null as never)).toEqual(
+      resolveAccent("#2e8b57"),
+    );
+  });
+
   it("works with no explicit roles at all", () => {
     expect(resolveAccent("#2e8b57").ok).toBe(true);
   });

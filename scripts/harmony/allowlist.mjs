@@ -15,6 +15,13 @@
  */
 export const ALLOW_LIST = [
   {
+    rule: "outline",
+    file: "packages/map/src/host/mapRegion.css.ts",
+    contains: 'outline: "none"',
+    reason:
+      "The map region draws its focus ring inside its own edge, on a pseudo-element above the engine canvas (the two-tone colour roles, not focusRingStyle), because an outline on the host would sit under the canvas.",
+  },
+  {
     rule: "spacing",
     file: "packages/map/src/ui/VisuallyHidden/VisuallyHidden.css.ts",
     contains: "margin: -1",
