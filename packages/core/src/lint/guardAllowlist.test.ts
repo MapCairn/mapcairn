@@ -359,6 +359,13 @@ const REFUSED: [string, string[]][] = [
       "node scripts/agents/thread.mjs",
       "node scripts/agents/port.mjs",
       "node scripts/agents/port.mjs x",
+      // A poller that runs up to two hours is not for a read-only reviewer: it uses one-shot `gh pr checks`.
+      "node scripts/agents/waitForChecks.mjs 12",
+      "node scripts/agents/waitForChecks.mjs 12 --timeout 600",
+      "node --import ./x scripts/agents/waitForChecks.mjs 12",
+      "node /home/dev/other/scripts/agents/waitForChecks.mjs 12",
+      "node .claude/worktrees/review-12/scripts/agents/waitForChecks.mjs 12",
+      "node scripts/agents/scratchDir.mjs review",
       "node scripts/agents/docs-refs.mjs --ref --output=x a.md",
       "node scripts/agents/docs-refs.mjs --ref HEAD",
       "node scripts/agents/docs-refs.mjs --ref HEAD a.ts",

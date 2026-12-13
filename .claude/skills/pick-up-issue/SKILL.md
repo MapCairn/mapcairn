@@ -84,7 +84,7 @@ Follow the `pick-up-issue` skill, then `land-pr`. Read AGENTS.md and the documen
 Checks: lint, typecheck, coverage and build, and targeted specs only, on your own port <port>. Leave the full e2e and a11y runs to CI. Report each check you did not run.
 UI work: run the review-ui skill, then the visual-check skill, and describe what they found and what you saw in the pull request.
 Other work in flight on <module>: <issue or pull request>. Keep your change additive; when the project's main moves, merge it into your branch, resolve and `git push`, and avoid a force-push.
-Work only in your own worktree, never the main checkout. Run each git command as a call of its own, with literal arguments and no chaining, pipe, redirection, `$` or here-document, and edit files with your edit tools, not a shell script. Wait for CI with the background loop in `land-pr` section 3.
+Work only in your own worktree, never the main checkout. Run each git command as a call of its own, with literal arguments and no chaining, pipe, redirection, `$` or here-document, and edit files with your edit tools, not a shell script. Wait for CI with `node scripts/agents/waitForChecks.mjs <n>` in the background, as `land-pr` section 3 says.
 When a tool or the harness blocks a command, stop: do not reword, split or disguise it or reach the result another way. Report what you wanted to run under Deviations.
 No assistant attribution in pull requests, issues or comments. Plain neutral voice on GitHub, no @mentions.
 Stop every server, browser and preview instance you start and confirm with a port check. Keep your worktree until the pull request has merged.
