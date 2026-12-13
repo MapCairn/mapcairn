@@ -158,6 +158,18 @@ const hidden = {
   ].join(", "),
 } as const;
 
+/**
+ * Out of sight but still in the tab order, for the end stack while the search
+ * results show. `visibility: hidden` would drop it from Tab at the moment focus
+ * leaves the search field (the list is still open then), so Tab would skip it;
+ * as it is, focus reaches the stack, the list closes and the stack returns.
+ */
+const steppedAside = {
+  opacity: 0,
+  pointerEvents: "none",
+  transition: `opacity ${tokens.motion.duration.base} ${tokens.motion.easing}`,
+} as const;
+
 /** The bar's place in the panel layout: the first column's cell under the search pill, at its top. */
 const panelBar = {
   gridArea: "2 / 1",
@@ -208,6 +220,13 @@ export const endStack = style({
   justifySelf: "end",
   selectors: {
     '&[data-crowded="true"]': hidden,
+    // The results list is as wide as the pill and rides over this column, so
+    // the stack steps out of the way while it shows. Its box stays, so nothing
+    // moves. The list is open only while focus is in the search, so this holds
+    // only then. In the panel layout the list is in the first column and never
+    // reaches the stack.
+    [`${root}[data-layout="sheet"]:has([data-chrome="search-results"]:not([hidden])) &`]:
+      steppedAside,
   },
 });
 

@@ -15,6 +15,7 @@ import {
 } from "./support/services";
 import {
   CHROME_STATES,
+  type ChromeState,
   collapseCredits,
   enterState,
   leaveState,
@@ -105,6 +106,22 @@ async function checkEndStackAtRest(
 }
 
 /**
+ * Whether the end stack is meant to be out of the way in a state: in the
+ * bottom-sheet layout the search results are as wide as the pill and ride over
+ * its column, so the stack is faded out (`opacity`, its box and its place in the
+ * tab order kept) while they show.
+ */
+async function endStackSteppedAside(
+  mapPage: MapPage,
+  state: ChromeState,
+): Promise<boolean> {
+  return (
+    state === "search open" &&
+    (await mapPage.chrome.getAttribute("data-layout")) === "sheet"
+  );
+}
+
+/**
  * Walks every chrome state and checks the layout in each one. With
  * `zoomForcedOn`, the end stack is checked at rest (see
  * {@link checkEndStackAtRest}) and, in every state, the zoom group is either
@@ -124,7 +141,11 @@ async function walkStates(
       expect(report.overlaps, context).toEqual([]);
       expect(report.outside, context).toEqual([]);
       expect(report.obscured, context).toEqual([]);
-      if (zoomForcedOn) {
+      if (await endStackSteppedAside(mapPage, state)) {
+        await expect(
+          mapPage.page.locator('[data-chrome="end-stack"]'),
+        ).toHaveCSS("opacity", "0");
+      } else if (zoomForcedOn) {
         await expect(mapPage.zoomControls).toBeAttached();
         if (state === "rest") {
           await checkEndStackAtRest(mapPage, report, context);

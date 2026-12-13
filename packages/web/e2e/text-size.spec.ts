@@ -757,7 +757,7 @@ for (const language of [null, "en-XA"] as const) {
       await expect(cue).toBeHidden();
     });
 
-    test("Locate me keeps its place when the search results open at 390 by 844", async ({
+    test("the end stack keeps its place, faded out, while the search results open at 390 by 844", async ({
       page,
       mapPage,
     }) => {
@@ -765,12 +765,22 @@ for (const language of [null, "en-XA"] as const) {
       await scriptSearch(page);
       await mapPage.goto();
       await collapseCredits(mapPage);
-      const before = await mapPage.locateButton.boundingBox();
+      const stack = page.locator('[data-chrome="end-stack"]');
+      const rectOf = (locator: Locator) =>
+        locator.evaluate((element) => {
+          const { x, y, width, height } = element.getBoundingClientRect();
+          return [x, y, width, height];
+        });
+      const boxes = async () => [
+        await rectOf(stack),
+        await rectOf(mapPage.locateButton),
+      ];
+      const before = await boxes();
       await mapPage.search("cape");
       await expect(mapPage.searchOptions.first()).toBeVisible();
       await waitForStableLayout(page);
-      const after = await mapPage.locateButton.boundingBox();
-      expect(after?.y).toBeCloseTo(before?.y ?? -1, 0);
+      await expect(stack).toHaveCSS("opacity", "0");
+      expect(await boxes()).toEqual(before);
     });
 
     test("the end stack gives way under the half-height Layers sheet, so Locate me is never shown in part, at 200 percent on 320 by 568", async ({

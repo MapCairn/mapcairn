@@ -49,7 +49,9 @@ export interface ChromeLayoutReport {
  *   "Shown" means laid out with a size, not `hidden`, not
  *   `visibility: hidden` or `display: none`, and not the closed sheet.
  *   Opacity is deliberately not a reason to skip: the scale bar fades when
- *   idle and comes back without any layout change, so it must still fit.
+ *   idle and comes back without any layout change, so it must still fit. The
+ *   one exception is the end stack stepped aside under the search results
+ *   (faded out and not clickable, the results list rides over it).
  *   Sub-pixel slivers (half a pixel or less) are ignored.
  */
 export function inspectChromeLayout(page: Page): Promise<ChromeLayoutReport> {
@@ -100,12 +102,21 @@ export function inspectChromeLayout(page: Page): Promise<ChromeLayoutReport> {
     const hasArea = (box: Box) =>
       box.right - box.left > EPSILON && box.bottom - box.top > EPSILON;
 
+    const steppedAside = (element: HTMLElement) => {
+      const stack = element.closest<HTMLElement>('[data-chrome="end-stack"]');
+      if (stack === null) {
+        return false;
+      }
+      const style = getComputedStyle(stack);
+      return style.opacity === "0" && style.pointerEvents === "none";
+    };
     const shown = [
       ...document.querySelectorAll<HTMLElement>("[data-chrome]"),
     ].filter(
       (element) =>
         hasArea(visibleBox(element)) &&
         element.closest("[hidden]") === null &&
+        !steppedAside(element) &&
         element.closest('[data-chrome="sheet"][data-state="closed"]') ===
           null &&
         element.checkVisibility({ visibilityProperty: true }),

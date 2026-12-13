@@ -27,10 +27,29 @@ import { fixedCompactTarget, fixedTarget } from "../../ui/fixedTarget";
  */
 export const elementHost = style({ display: "contents" });
 
+/**
+ * The chrome width, in `em` of its text size, below which the toolbar fills
+ * the width between the screen insets instead of keeping its own width: a
+ * phone, and a larger screen at large text, in the bottom-sheet layout.
+ */
+const PHONE_WIDTH = "30em";
+
 /** The outer box, measured for the edge it publishes. The slot places it. */
 export const root = style({
   width: "100%",
   minWidth: 0,
+  selectors: {
+    // In the panel layout the toolbar sits beside the side panel and keeps
+    // the width its slot gives it, however large the text makes `em`.
+    '[data-layout="sheet"] &': {
+      "@container": {
+        // On a phone the toolbar spans the room the chrome has between its
+        // insets, like the bar and the sheet. `cqw` is the chrome's content
+        // box, which already excludes the insets and the safe area.
+        [`${CHROME_CONTAINER} (width < ${PHONE_WIDTH})`]: { width: "100cqw" },
+      },
+    },
+  },
 });
 
 /**
@@ -148,8 +167,16 @@ export const moreCueBelow = style([
 globalStyle(`${toolbar} button`, { minHeight: fixedTarget });
 globalStyle(`${toolbar} [role="radio"]`, { minHeight: fixedCompactTarget });
 
-/** The toolbar's icon-only buttons, which are as wide as they are high. */
-export const iconTarget = style({ width: fixedTarget, height: fixedTarget });
+/** The toolbar's icon-only buttons, which are as wide as they are high and drawn like its secondary buttons. */
+export const iconTarget = style({
+  width: fixedTarget,
+  height: fixedTarget,
+  // The same box as the secondary buttons beside it (Undo), so the icon-only
+  // actions do not read as disabled next to it.
+  border: `1px solid ${tokens.colour.controlBoundary}`,
+  borderRadius: tokens.radius.control,
+  backgroundColor: tokens.colour.surfaceRaised,
+});
 
 /** The shape switch row. */
 export const modesRow = style({
@@ -259,9 +286,11 @@ export const readout = style({
   flex: "1 1 0",
   minInlineSize: 0,
   minBlockSize: readoutLines,
-  paddingInline: tokens.space.xs,
   display: "flex",
   flexDirection: "column",
+  // The two lines are reserved, so a status alone sits in the middle of them,
+  // level with the Shapes button.
+  justifyContent: "center",
   fontVariantNumeric: "tabular-nums",
 });
 
@@ -337,7 +366,6 @@ export const group = style({
 /** The line above a path's buttons: which point is selected, or why they do nothing yet. */
 export const caption = style({
   margin: 0,
-  paddingInline: tokens.space.xs,
   color: tokens.colour.textMuted,
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
@@ -350,7 +378,6 @@ export const issue = style({
   alignItems: "flex-start",
   gap: tokens.space.xs,
   margin: 0,
-  paddingInline: tokens.space.xs,
   color: tokens.colour.danger,
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
@@ -360,7 +387,6 @@ export const issue = style({
 /** The instruction line. It gives way on a short screen, where the toolbar must stay small. */
 export const hint = style({
   margin: 0,
-  paddingInline: tokens.space.xs,
   paddingBlockEnd: tokens.space.xxs,
   color: tokens.colour.textMuted,
   fontSize: tokens.type.small.size,
