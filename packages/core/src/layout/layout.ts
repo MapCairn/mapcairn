@@ -15,15 +15,27 @@ export type ChromeLayout = "sheet" | "panel";
 export const PANEL_MIN_WIDTH = 768;
 
 /**
- * Height below which the surface is a side panel whatever the width.
+ * Height below which the surface is a side panel, where the width allows it
+ * ({@link SHORT_PANEL_MIN_WIDTH}).
  *
  * @internal
  */
 export const PANEL_MAX_HEIGHT_EXCLUSIVE = 500;
 
 /**
+ * Width from which a short box (under {@link PANEL_MAX_HEIGHT_EXCLUSIVE} high)
+ * is a side panel: the panel's 360px column, the end stack beside it and a
+ * margin of map. A narrower short box is a bottom sheet, whose detents fit any
+ * height, so the panel never covers the end stack.
+ *
+ * @internal
+ */
+export const SHORT_PANEL_MIN_WIDTH = 480;
+
+/**
  * Chooses the presentation for a viewport: a side panel from 768px wide or on
- * any screen shorter than 500px, otherwise a bottom sheet.
+ * a screen shorter than 500px that is at least 480px wide, otherwise a bottom
+ * sheet.
  *
  * @internal
  */
@@ -31,8 +43,11 @@ export function chooseLayout(viewport: {
   width: number;
   height: number;
 }): ChromeLayout {
-  return viewport.width >= PANEL_MIN_WIDTH ||
-    viewport.height < PANEL_MAX_HEIGHT_EXCLUSIVE
+  if (viewport.width >= PANEL_MIN_WIDTH) {
+    return "panel";
+  }
+  return viewport.height < PANEL_MAX_HEIGHT_EXCLUSIVE &&
+    viewport.width >= SHORT_PANEL_MIN_WIDTH
     ? "panel"
     : "sheet";
 }

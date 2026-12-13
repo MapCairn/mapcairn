@@ -74,6 +74,31 @@ describe("the chrome element's box and root", () => {
     expect(chrome?.hasAttribute("style")).toBe(false);
   });
 
+  it("says whether the box is short or landscape from its own size, not the page's", () => {
+    const attributes = (state: Partial<ChromePartProps["state"]>) => {
+      const { element } = mount(props({ state: { ...START, ...state } }));
+      const chrome = root(element);
+      return [
+        chrome?.getAttribute("data-short"),
+        chrome?.getAttribute("data-landscape"),
+      ];
+    };
+
+    expect(attributes({ measured: true, width: 600, height: 300 })).toEqual([
+      "true",
+      "false",
+    ]);
+    expect(attributes({ measured: true, width: 844, height: 390 })).toEqual([
+      "true",
+      "true",
+    ]);
+    expect(attributes({ measured: true, width: 1280, height: 900 })).toEqual([
+      "false",
+      "false",
+    ]);
+    expect(attributes({})).toEqual(["false", "false"]);
+  });
+
   it("draws the map's box as a main landmark, or as a plain element, as the mount chose", () => {
     const landmark = mount(props({ mainLandmark: true }));
     const plain = mount(props({ mainLandmark: false }));

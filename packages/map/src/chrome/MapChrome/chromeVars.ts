@@ -14,6 +14,8 @@
 export const chromeVars = {
   /** Width of the chrome container. */
   width: "--chrome-width",
+  /** Height of the chrome container: the map's box, not the page viewport. */
+  height: "--chrome-height",
   /** Distance from the container top to the bottom edge of the top-start slot. */
   topStartBottom: "--chrome-top-start-bottom",
   /** The tallest the end stack may be before it scrolls. */

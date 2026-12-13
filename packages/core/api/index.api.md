@@ -3900,6 +3900,9 @@ export interface ShippedKeyHelpEntry extends MapKeyHelpEntry {
     readonly keys: MessageKey;
 }
 
+// @internal
+export const SHORT_PANEL_MIN_WIDTH = 480;
+
 // @public
 export function shortestLongitudeSpan(lngs: readonly number[]): {
     readonly west: number;

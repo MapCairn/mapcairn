@@ -124,11 +124,26 @@ describe("a chrome session that has measured", () => {
       height: 800,
     });
     expect(cssVar(chromeVars.width)).toBe("390px");
+    expect(cssVar(chromeVars.height)).toBe("800px");
     expect(cssVar(chromeVars.topStartBottom)).toBe("60px");
     expect(cssVar(chromeVars.endStackMaxHeight)).toBe(`${744 - 12 - 72}px`);
 
     resize(1024, 768);
     expect(session.getState().layout).toBe("panel");
+  });
+
+  it("keeps the side panel for a short box that has room beside it, and the bottom sheet for one that has not", () => {
+    resize(600, 300);
+    expect(session.getState().layout).toBe("panel");
+
+    for (const [width, height] of [
+      [400, 300],
+      [320, 400],
+      [360, 320],
+    ] as const) {
+      resize(width, height);
+      expect(session.getState().layout, `${width} by ${height}`).toBe("sheet");
+    }
   });
 
   it("tells a listener only when something it reports has changed", () => {
