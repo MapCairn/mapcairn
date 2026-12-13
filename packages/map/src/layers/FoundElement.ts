@@ -2,8 +2,11 @@
 // Copyright MapCairn contributors
 import {
   createFormatterRegistry,
+  type FeatureRef,
   type FormatterRegistry,
+  featureRefKey,
   hasCard,
+  isFeedLayer,
   type MessageCatalogue,
 } from "@mapcairn/core";
 import { nothing, type PropertyDeclarations } from "lit";
@@ -26,6 +29,7 @@ import {
   type FeatureChoicesView,
   featureChoicesView,
 } from "./featureChoicesView";
+import type { FeatureSelectionState } from "./featureSelectionState";
 import { showFeature } from "./layerActions";
 import type { SelectedFeature } from "./layerTypes";
 import { featurePosition } from "./mapFeatures";
@@ -35,6 +39,10 @@ import {
   revealPoint,
   tappedCard,
 } from "./reveal";
+
+/** The two states of the card's Select toggle, shared so the card is not drawn again for an unchanged one. */
+const NOT_SELECTED = { selected: false } as const;
+const SELECTED = { selected: true } as const;
 
 /**
  * What the layers found, drawn as a private element in place of the panel's
@@ -49,6 +57,7 @@ export class FoundElement extends PrivateElement {
     formatters: { attribute: false },
     geometry: { attribute: false },
     labelledBy: { attribute: false },
+    selection: { attribute: false },
   };
 
   /** The layers state, or null before the parent has handed it over. */
@@ -61,6 +70,8 @@ export class FoundElement extends PrivateElement {
   declare geometry: RevealGeometry;
   /** The id of the title that names the card or the list. */
   declare labelledBy: string;
+  /** The selected set, or null when the host gave no store: the card then has no Select toggle. */
+  declare selection: FeatureSelectionState | null;
 
   /** The map "Show on map" and a tap move, or null where there is none. */
   map: RevealMap | null = null;
@@ -84,6 +95,7 @@ export class FoundElement extends PrivateElement {
       panelEdge: null,
     };
     this.labelledBy = "";
+    this.selection = null;
   }
 
   /**
@@ -171,11 +183,29 @@ export class FoundElement extends PrivateElement {
     card.labelledBy = this.labelledBy;
     card.view = view;
     card.showOnMap = () => this.#show(layers, messages, definition.id, feature);
+    const ref = { layerId: definition.id, featureId: feature.id };
+    card.selection = this.#selectionOf(isFeedLayer(definition), ref);
+    card.toggleSelection = () => this.selection?.toggle(ref);
     card.toggleDetail = () =>
       view.detail?.shown
         ? layers.hideDetail()
         : layers.showDetail(definition.id, feature.id);
     return card;
+  }
+
+  /** What the card's Select toggle needs: null when the host keeps no selection, or the feature cannot be selected (a feature a tap found on a tile layer). */
+  #selectionOf(
+    selectable: boolean,
+    ref: FeatureRef,
+  ): typeof SELECTED | typeof NOT_SELECTED | null {
+    const { selection } = this;
+    if (selection === null || !selectable) {
+      return null;
+    }
+    const key = featureRefKey(ref);
+    return selection.entries.some((entry) => featureRefKey(entry.ref) === key)
+      ? SELECTED
+      : NOT_SELECTED;
   }
 
   #list(

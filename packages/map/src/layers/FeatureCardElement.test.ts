@@ -185,6 +185,36 @@ describe("the private feature card element", () => {
       expect(toggleDetail).toHaveBeenCalledOnce();
     });
 
+    it("offer Select only when the parent gives a selection, and say whether the feature is selected", async () => {
+      const view = viewOf();
+      const element = await mountCard({ view });
+      expect(screen.queryByTestId("feature-card-select")).toBeNull();
+
+      const toggleSelection = vi.fn();
+      element.toggleSelection = toggleSelection;
+      element.selection = { selected: false };
+      await element.updateComplete;
+
+      const toggle = screen.getByRole("button", { name: view.select });
+      expect(toggle.getAttribute("aria-pressed")).toBe("false");
+      const notSelectedIcon = toggle.querySelector("svg")?.innerHTML;
+      toggle.click();
+      expect(toggleSelection).toHaveBeenCalledOnce();
+
+      element.selection = { selected: true };
+      await element.updateComplete;
+      const pressed = screen.getByTestId("feature-card-select");
+      expect(pressed).toBe(toggle);
+      expect(pressed.getAttribute("aria-pressed")).toBe("true");
+      expect(pressed.textContent?.trim()).toBe(view.select);
+      // A second signal beside the colour and the state: the icon changes.
+      expect(pressed.querySelector("svg")?.innerHTML).not.toBe(notSelectedIcon);
+
+      element.selection = null;
+      await element.updateComplete;
+      expect(screen.queryByTestId("feature-card-select")).toBeNull();
+    });
+
     it("do nothing, and do not throw, when the parent has set no callback", async () => {
       await mountCard();
 
@@ -193,6 +223,16 @@ describe("the private feature card element", () => {
           screen.getByTestId(id).click();
         }
       }).not.toThrow();
+    });
+
+    it("do nothing, and do not throw, when Select has no callback", async () => {
+      const element = await mountCard();
+      element.selection = { selected: false };
+      await element.updateComplete;
+
+      expect(() =>
+        screen.getByTestId("feature-card-select").click(),
+      ).not.toThrow();
     });
 
     it("say what the affected area costs, or that it failed", async () => {

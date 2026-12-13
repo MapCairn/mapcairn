@@ -11,7 +11,10 @@ import { DEFAULT_FORMATTERS } from "./selectionSession";
  * word, which may be unknown.
  */
 export interface LayersPartValues
-  extends Pick<LayersInputs, "intro" | "onShowOnMap" | "map" | "saver">,
+  extends Pick<
+      LayersInputs,
+      "intro" | "onShowOnMap" | "map" | "saver" | "selection"
+    >,
     Partial<Pick<LayersInputs, "formatters" | "showTurnOffAll">> {
   /** The layers state, from `createDataLayersReader`. Without it there is no part. */
   readonly layers?: DataLayers;

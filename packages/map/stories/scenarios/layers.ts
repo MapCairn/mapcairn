@@ -12,7 +12,7 @@ import {
   samplePoint,
   type TileLayerDefinition,
 } from "@mapcairn/core";
-import { userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { byTestId, DRAW_WAIT_MS, pressButton, untilShown } from "../drive";
 import type { Scenario, Steps } from "../scenario";
 
@@ -92,6 +92,19 @@ export async function turnOn(
 async function pointsOn(steps: Steps): Promise<void> {
   await openLayers(steps);
   await turnOn(steps, SAMPLE_FEED_LAYER.id);
+}
+
+/** Taps the first sample point once it is drawn, and waits for its card's Select toggle. */
+async function openPointCard(steps: Steps): Promise<void> {
+  await pointsOn(steps);
+  await byTestId(steps.element, "layer-list-sample-points");
+  await waitFor(() =>
+    expect(engine(steps).featuresOf(SAMPLE_FEED_LAYER.id)).toHaveLength(
+      POINTS.length,
+    ),
+  );
+  engine(steps).simulateFeatureTap(SAMPLE_FEED_LAYER.id, "a");
+  await byTestId(steps.element, "feature-card-select");
 }
 
 /** The map the services drew. */
@@ -192,6 +205,25 @@ export const LAYERS_SCENARIOS = {
       }
       await byTestId(steps.element, `layer-details-${GROUPED_LAYERS[3].id}`);
     },
+  },
+  FeatureCardSelect: {
+    tools: "layers",
+    script: ({ fakes }) => {
+      fakes.layers.setLayers(LAYERS);
+      fakes.layerSource.setFeatures(SAMPLE_FEED_LAYER.id, POINTS);
+    },
+    play: openPointCard,
+  },
+  FeatureCardSelected: {
+    tools: "layers",
+    script: ({ fakes }) => {
+      fakes.layers.setLayers(LAYERS);
+      fakes.layerSource.setFeatures(SAMPLE_FEED_LAYER.id, POINTS);
+      fakes.selection.replace([
+        { layerId: SAMPLE_FEED_LAYER.id, featureId: "a" },
+      ]);
+    },
+    play: openPointCard,
   },
   PointsLoading: {
     tools: "layers",

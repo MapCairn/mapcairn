@@ -138,20 +138,8 @@ describe("createSelectionSession state", () => {
     const { session } = setup({ store });
     expect(session.getSnapshot()).toEqual({
       refs: [ref(FEED, "a")],
-      selecting: false,
       snapshots: new Map(),
     });
-  });
-
-  it("holds the select-mode flag, and tells nobody when it does not change", () => {
-    const { session } = setup();
-    session.setSelecting(true);
-    expect(session.getSnapshot().selecting).toBe(true);
-    const changes = session.counter.changes;
-    session.setSelecting(true);
-    expect(session.counter.changes).toBe(changes);
-    session.setSelecting(false);
-    expect(session.getSnapshot().selecting).toBe(false);
   });
 
   it("resolves a selected reference to the feature its layer has loaded", () => {
@@ -252,14 +240,6 @@ describe("createSelectionSession state", () => {
       ]),
     ]);
     expect(entries()).not.toBe(before);
-  });
-
-  it("keeps the entries the same object while only the select mode changes", () => {
-    const { session, entries } = setup({ layers: [feed("a")] });
-    session.toggle(ref(FEED, "a"));
-    const before = entries();
-    session.setSelecting(true);
-    expect(entries()).toBe(before);
   });
 });
 
