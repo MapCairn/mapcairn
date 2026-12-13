@@ -65,6 +65,8 @@ export interface FeatureCardView {
   } | null;
   readonly disclaimer: string | null;
   readonly showOnMap: string;
+  /** The label of the Select toggle, which the card draws only when it is given a selection. */
+  readonly select: string;
   readonly detail: DetailButtonView | null;
   /** What the affected area costs, or that it failed; null while it is shown. */
   readonly note: string | null;
@@ -129,6 +131,7 @@ export function featureCardView({
       ? resolveText(messages, definition.disclaimer)
       : null,
     showOnMap: messages.t("layers.card.showOnMap", {}),
+    select: messages.t("layers.card.select", {}),
     detail: detailSource
       ? {
           label: detailButtonLabel(

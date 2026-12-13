@@ -20,7 +20,7 @@ describe("selection messages are keys and parameters", () => {
         key: "announce.featureSelected",
         params: { title: "Gauge 4", total: 1 },
       },
-      options: { priority: "polite" },
+      options: { priority: "polite", keep: true },
     });
   });
 
@@ -30,8 +30,17 @@ describe("selection messages are keys and parameters", () => {
     );
     expect(addedAnnouncement([B], [A], [A], 1, titleOf)).toEqual({
       message: { key: "announce.selectionFull", params: { limit: 1 } },
-      options: { priority: "assertive" },
+      options: { priority: "assertive", keep: true },
     });
+  });
+
+  it("keeps every message, because each reports what the person just did and a later message must not replace it", () => {
+    const options = [
+      addedAnnouncement([A], [], [A], 10, titleOf)?.options,
+      removedAnnouncement([A], [], titleOf)?.options,
+      clearedAnnouncement([A])?.options,
+    ];
+    expect(options.map((each) => each?.keep)).toEqual([true, true, true]);
   });
 
   it("names what was removed and what was cleared", () => {

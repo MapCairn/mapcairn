@@ -13,6 +13,14 @@ import {
 } from "@mapcairn/core";
 import type { AnnounceOptions } from "../ui/LiveRegion";
 
+/**
+ * Every selection message reports the outcome of something the person did, so
+ * it is kept: an unrelated message that follows within the throttle window
+ * (a zoom level, a layer's status) does not replace it.
+ */
+const POLITE: AnnounceOptions = { priority: "polite", keep: true };
+const ASSERTIVE: AnnounceOptions = { priority: "assertive", keep: true };
+
 /** What to say about one change to the selection, and how urgently. */
 export interface SelectionAnnouncement {
   readonly message: Message;
@@ -56,7 +64,7 @@ export function addedAnnouncement(
     return missingFrom(held, requested).length > 0
       ? {
           message: announceSelectionFull(limit),
-          options: { priority: "assertive" },
+          options: ASSERTIVE,
         }
       : null;
   }
@@ -67,7 +75,7 @@ export function addedAnnouncement(
       title === null
         ? announceFeaturesSelected(added.length, after.length)
         : announceFeatureSelected(title, after.length),
-    options: { priority: "polite" },
+    options: POLITE,
   };
 }
 
@@ -88,7 +96,7 @@ export function removedAnnouncement(
       title === null
         ? announceFeaturesDeselected(removed.length, after.length)
         : announceFeatureDeselected(title, after.length),
-    options: { priority: "polite" },
+    options: POLITE,
   };
 }
 
@@ -98,5 +106,5 @@ export function clearedAnnouncement(
 ): SelectionAnnouncement | null {
   return before.length === 0
     ? null
-    : { message: announceSelectionCleared(), options: { priority: "polite" } };
+    : { message: announceSelectionCleared(), options: POLITE };
 }
