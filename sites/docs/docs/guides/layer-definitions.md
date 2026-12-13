@@ -61,6 +61,10 @@ The kind comes from the shape of the data you have:
 | A dataset too large to fetch whole         | `source.kind: "query"`                    | [Ask only for what is in view](#ask-only-for-what-is-in-view)               |
 | A card for a tap on raster tiles           | an `identify` block on a tile layer       | [Identify features on a raster layer](#identify-features-on-a-raster-layer) |
 
+## The order layers are drawn in
+
+The layers that are on are drawn in a stack, and the order of `#layers=` in a link is that stack, bottom first. `#layers=imagery,earthquakes` draws the earthquakes over the imagery, and `#layers=earthquakes,imagery` draws the imagery over the earthquakes. A link is read in the order it is written, whatever the kinds of its layers. A layer that is turned on goes to the top of its kind (tile layers, then vector tile layers, polygons and lines, heatmaps, then points), so nothing changes in a page until a link is written another way. The Layers section has no control for reordering, so the link is how an order is set. A host that writes its own map adapter can draw the stack by implementing `setLayerOrder`, an optional member of `MapAdapter` tagged `@beta`; an adapter without it draws layers in the order it was first given them, and the contract suite (`runMapAdapterContract`) asks for it, as it does for `refreshLayer`, so an adapter that leaves it out fails those cases. The credits of the layers that are on are listed in the same order, with a credit that two layers share shown once, where its first layer comes.
+
 ## Check a definition
 
 `validateLayerDefinition(definition, { decoders: createDecoderRegistry(), formatters: createFormatterRegistry() })` from `@mapcairn/core` takes the registries your host uses. It returns a list of problems, empty when the definition is valid, and each names its path, such as `identify.fields.id`. A layer a catalogue loads goes through the same check, and is skipped with its problems when it fails.

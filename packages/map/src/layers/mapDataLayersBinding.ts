@@ -14,6 +14,7 @@ import type {
 } from "./dataLayersSession";
 import { layerStates } from "./dataLayersView";
 import { clearDrawn, type DrawnLayers, drawLayers } from "./layerDrawing";
+import { inStackOrder } from "./layerStack";
 import type { DataLayerState } from "./layerTypes";
 
 /** How long the map must stay still, in milliseconds, before layers that depend on its view are told it. */
@@ -89,12 +90,18 @@ export function createMapDataLayersBinding(
     }
     const snapshot = session.getSnapshot();
     const states = statesOf(snapshot);
-    drawn = drawLayers(adapter, states, snapshot.state.detail, drawn, {
-      now: session.now,
-      formatters: options.formatters,
-      catalogue: options.messages,
-      refreshes: snapshot.state.refreshes,
-    });
+    drawn = drawLayers(
+      adapter,
+      inStackOrder(states, snapshot.state.enabled),
+      snapshot.state.detail,
+      drawn,
+      {
+        now: session.now,
+        formatters: options.formatters,
+        catalogue: options.messages,
+        refreshes: snapshot.state.refreshes,
+      },
+    );
     // Query layers ask for what is in view, and layers with a zoom window say
     // which level to zoom to, so they are told once the map has settled (and
     // straight away when one is turned on), never while it moves.

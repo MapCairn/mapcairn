@@ -489,14 +489,39 @@ function blockBody(css, start) {
   return css.slice(start, end);
 }
 
+/** The cascade layer the SDK's stylesheet puts every primitive in: a name an app can order by. */
+export const SDK_LAYER = "mapcairn";
+
+/**
+ * The names of the cascade layers in a stylesheet, in the order the cascade
+ * first sees them: each name in an `@layer a, b;` statement or an `@layer a {`
+ * block, once. A layer seen earlier ranks lower.
+ *
+ * @param {string} css The stylesheet text.
+ * @returns {string[]}
+ */
+function layerOrder(css) {
+  const names = [];
+  for (const [, list] of css.matchAll(/@layer\s+([\w\s,-]+?)\s*[;{]/g)) {
+    for (const name of list.split(",")) {
+      const trimmed = name.trim();
+      if (trimmed !== "" && !names.includes(trimmed)) {
+        names.push(trimmed);
+      }
+    }
+  }
+  return names;
+}
+
 /**
  * The problems with how a client build layers an app's reset against the
- * SDK's primitives. The app declares `@layer reset` before it imports the
- * SDK's stylesheet; the built CSS must keep the reset layer ahead of the
- * primitives' layer (a layer declared earlier ranks lower), and the
- * primitives' layer must hold the padding, border and background rules the
- * reset would otherwise clobber. A browser would settle which rule wins; this
- * checks the order and the content that decide it, without one.
+ * SDK's primitives. The app declares `@layer reset, mapcairn;` before it
+ * imports the SDK's stylesheet, ordering by the layer's documented name; the
+ * built CSS must keep the reset layer ahead of the SDK's (a layer seen earlier
+ * ranks lower), the SDK must add that one layer and no other, and the layer
+ * must hold the padding, border and background rules the reset would otherwise
+ * clobber. A browser would settle which rule wins; this checks the order and
+ * the content that decide it, without one.
  *
  * @param {string} css The built stylesheet text, all files joined.
  * @returns {string[]}
@@ -504,30 +529,34 @@ function blockBody(css, start) {
 export function layerProblems(css) {
   const blocks = [...css.matchAll(/@layer\s+([\w-]+)\s*\{/g)];
   const names = new Set(blocks.map((match) => match[1]));
-  const sdk = [...names].filter((name) => name !== RESET_LAYER);
   if (!names.has(RESET_LAYER)) {
     return [`the built CSS has no @layer ${RESET_LAYER} block from the app`];
+  }
+  const sdk = [...names].filter((name) => name !== RESET_LAYER);
+  if (!sdk.includes(SDK_LAYER)) {
+    return [
+      `the SDK's stylesheet should add the cascade layer named ${SDK_LAYER}`,
+    ];
   }
   if (sdk.length !== 1) {
     return [
       `the SDK's stylesheet should add one cascade layer, found ${sdk.length}`,
     ];
   }
-  const [primitives] = sdk;
   const problems = [];
-  const firstUse = (name) => css.search(new RegExp(`@layer\\s+${name}\\b`));
-  if (firstUse(RESET_LAYER) > firstUse(primitives)) {
+  const order = layerOrder(css);
+  if (order.indexOf(RESET_LAYER) > order.indexOf(SDK_LAYER)) {
     problems.push(
-      "the app's reset layer is declared after the primitives' layer",
+      `the app's reset layer is declared after the ${SDK_LAYER} layer`,
     );
   }
   const inLayer = blocks
-    .filter((match) => match[1] === primitives)
+    .filter((match) => match[1] === SDK_LAYER)
     .map((match) => blockBody(css, match.index + match[0].length))
     .join("\n");
   for (const property of ["padding", "border", "background"]) {
     if (!inLayer.includes(property)) {
-      problems.push(`the primitives' layer holds no ${property} rule`);
+      problems.push(`the ${SDK_LAYER} layer holds no ${property} rule`);
     }
   }
   return problems;

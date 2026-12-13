@@ -81,7 +81,7 @@ The map follows the system until a person chooses. The Settings button opens a p
 
 ## Choose the theme from your page
 
-The `theme` attribute takes `light`, `dark` or `system`, and changes a map that is showing, so a button of your own does it with `map.setAttribute("theme", "dark")`. The attribute is the page's choice and replaces what the settings had saved, every time it changes and every time the map is drawn again. A person's choice in Settings then lasts until the next redraw. Leave the attribute out to let the settings decide, and removing it writes nothing: the settings keep what they hold. A value that is not one of the three is a `mapcairn-error`.
+The `theme` attribute takes `light`, `dark` or `system`, and changes a map that is showing, so a button of your own does it with `map.setAttribute("theme", "dark")`. The attribute is the page's choice and replaces what the settings had saved, every time it changes and every time the map is drawn again. A person's choice in Settings then lasts until the next redraw. Leave the attribute out to let the settings decide. Removing it from a map that is showing returns the map to `system`, on both definitions of the element. A value that is not one of the three is a `mapcairn-error`.
 
 ## On a server
 

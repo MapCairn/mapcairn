@@ -244,6 +244,32 @@ describe("DataLayerStore", () => {
     expect(register).not.toHaveBeenCalled();
   });
 
+  it("tells the host that a picture taken earlier may be out of date when the order changes, and not when the same list comes again", () => {
+    const { store, changed } = setup();
+    store.setTiles("imagery", OVERLAY);
+    store.set("area", { kind: "shapes", shapes: SHAPES });
+    changed.mockClear();
+    store.setOrder(["area", "imagery"]);
+    expect(changed).toHaveBeenCalledTimes(1);
+    store.setOrder(["area", "imagery"]);
+    expect(changed).toHaveBeenCalledTimes(1);
+    store.setOrder(["imagery", "area"]);
+    expect(changed).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps the order for a layer that is set later, and for one that was removed and comes back", () => {
+    const { engine, store } = setup();
+    store.setOrder(["area", "imagery"]);
+    store.setTiles("imagery", OVERLAY);
+    store.set("area", { kind: "shapes", shapes: SHAPES });
+    const sources = () => engine.styleLayers.map((layer) => layer.source);
+    expect(new Set(sources()).size).toBe(2);
+    expect(sources().at(-1)).toBe("mapcairn:imagery");
+    store.remove("area");
+    store.set("area", { kind: "shapes", shapes: SHAPES });
+    expect(sources().at(-1)).toBe("mapcairn:imagery");
+  });
+
   it("finds no hits, and no tap, without a ready map", () => {
     const { store, state } = setup();
     store.set("area", { kind: "shapes", shapes: SHAPES });

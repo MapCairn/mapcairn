@@ -655,7 +655,7 @@ describe("SIZE_CEILINGS", () => {
     const measured = {
       core: 480_602,
       theme: 62_679,
-      map: 441_903,
+      map: 448_021,
       "adapter-maplibre": 66_173,
     };
     for (const [name, size] of Object.entries(measured)) {
@@ -762,7 +762,7 @@ function bundleProblems(
 describe("a package that names declaration blocks", () => {
   const manifestOverrides = {
     mapcairn: {
-      declarationBlocks: { browser: "src/browser/element/global.ts" },
+      declarationBlocks: { browser: "src/browser/element/block.ts" },
       bundle: { main: "browser", entries: ["browser"], embed: {} },
     },
   };

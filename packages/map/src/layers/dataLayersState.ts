@@ -15,6 +15,7 @@ import { type CatalogueMessage, catalogueNotice } from "./catalogueNotice";
 import { type Link, type Reconciled, reconcile } from "./catalogueReconcile";
 import { stillOff } from "./dataLayersView";
 import type { IdentifiedEntry } from "./identifyRun";
+import { insertAtTopOfBand } from "./layerStack";
 import type {
   DetailState,
   FeatureHit,
@@ -178,16 +179,22 @@ function withoutTraces(
   };
 }
 
-/** The state with this layer turned on or off, its traces cleared. */
+/**
+ * The state with this layer turned on or off, its traces cleared. A layer that
+ * is turned on goes to the top of its band (`insertAtTopOfBand`), so the layers
+ * already on look as they did.
+ */
 export function withEnabled(
   state: SessionState,
-  id: string,
+  definition: LayerDefinition,
   enabled: boolean,
+  known: ReadonlyMap<string, LayerDefinition>,
 ): SessionState {
+  const { id } = definition;
   return {
     ...withoutTraces(state, new Set([id])),
     enabled: enabled
-      ? [...state.enabled, id]
+      ? insertAtTopOfBand(state.enabled, definition, known)
       : state.enabled.filter((item) => item !== id),
     undo: null,
   };
@@ -202,23 +209,29 @@ export function withLayersOff(
   return {
     ...withoutTraces(state, leaving),
     enabled: state.enabled.filter((id) => !leaving.has(id)),
-    undo: { ids: [...leaving], group },
+    undo: { ids: [...leaving], before: state.enabled, group },
   };
 }
 
 /**
  * The state with the layers of an offer turned on again, those of them that
- * are still in the catalogue and still off, and the offer let go. Asking again
- * adds nothing twice.
+ * are still in the catalogue and still off, and the offer let go. They return
+ * to the places they had in the stack before they were turned off, and a layer
+ * that came since goes on top. Asking again adds nothing twice.
  */
 export function withUndone(
   state: SessionState,
   offer: UndoOffer,
   definitions: ReadonlyMap<string, LayerDefinition>,
 ): SessionState {
+  const returning = new Set(stillOff(offer, state.enabled, definitions));
+  const present = new Set(state.enabled);
   return {
     ...state,
-    enabled: [...state.enabled, ...stillOff(offer, state.enabled, definitions)],
+    enabled: [
+      ...offer.before.filter((id) => returning.has(id) || present.has(id)),
+      ...state.enabled.filter((id) => !offer.before.includes(id)),
+    ],
     undo: null,
   };
 }

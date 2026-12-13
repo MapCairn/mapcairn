@@ -811,9 +811,10 @@ export interface MapAdapter {
 
   /**
    * Draws a feed layer's points under `id`, replacing what was drawn under
-   * that id. Data layers are drawn above the basemap in a fixed order: tile
-   * overlays lowest, then shapes, then points. They survive `setBasemap`, and
-   * may be set before `mount`, which draws them once the map has loaded.
+   * that id. Data layers are drawn above the basemap, in the order they were
+   * first set, until `setLayerOrder` says otherwise; setting a
+   * layer again keeps its place. They survive `setBasemap`, and may be set
+   * before `mount`, which draws them once the map has loaded.
    */
   setFeatureLayer(id: string, features: readonly MapFeature[]): void;
   /** Draws or updates a tile overlay under `id`. An opacity change alone costs no request. */
@@ -822,8 +823,7 @@ export interface MapAdapter {
   setShapeLayer(id: string, shapes: MapShapes): void;
   /**
    * Draws polygons or lines with a look each under `id`, replacing what was
-   * drawn under that id. They sit between tile overlays and points, and
-   * survive `setBasemap` like the other data layers.
+   * drawn under that id. They survive `setBasemap` like the other data layers.
    */
   setStyledShapes(id: string, layer: MapStyledShapes): void;
   /**
@@ -833,7 +833,7 @@ export interface MapAdapter {
   setVectorLayer(id: string, layer: MapVectorTiles): void;
   /**
    * Draws point density as a heatmap under `id`, replacing what was drawn
-   * under that id. A heatmap sits above styled shapes and below points.
+   * under that id.
    */
   setHeatmapLayer(id: string, heatmap: MapHeatmap): void;
   /** Removes whatever is drawn under `id`. Does nothing for an unknown id. */
@@ -851,6 +851,26 @@ export interface MapAdapter {
    *   written before it stays valid; the ui calls it only where it is there.
    */
   refreshLayer?(id: string): void;
+
+  /**
+   * Sets the stacking order of the data layers in one call: `ids` are the map
+   * ids the layer methods above were given, bottom first, so the last id is
+   * drawn on top. An id that is not drawn is ignored. A drawn layer that `ids`
+   * does not name sits above the named ones, in the order it was first set,
+   * which is where the layers the ui itself draws through the shape methods
+   * (a route, an overlay) stay.
+   * Calling it again with the same list changes nothing, and the order
+   * survives setting a layer again and `setBasemap`. Data layers stay below
+   * what the ui draws over the map (the selection ring, highlights and drawn
+   * shapes), and `featuresAt` stays topmost first. A map id that is drawn from
+   * several engine layers keeps them together.
+   *
+   * @beta Added with the order of layers in a link (`LayersUrlState.enabled`).
+   *   It is optional so an adapter written before it stays valid: the ui calls
+   *   it only where it is there, and an adapter without it stacks layers in
+   *   the order they were first set.
+   */
+  setLayerOrder?(ids: readonly string[]): void;
 
   /**
    * Every tappable feature of the data layers at a pixel of the map (a

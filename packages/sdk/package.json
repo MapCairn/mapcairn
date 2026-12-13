@@ -93,10 +93,6 @@
     "**/browser-element.js"
   ],
   "mapcairn": {
-    "declarationBlocks": {
-      "browser": "src/browser/element/global.ts",
-      "browser-element": "src/browser/element/global.ts"
-    },
     "bundle": {
       "main": "browser",
       "entries": [

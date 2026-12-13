@@ -1,0 +1,18 @@
+/* An app orders its own layers against the SDK's by name. */
+@layer early, mapcairn, late;
+
+@layer early {
+  [data-case="early"] {
+    display: flex;
+  }
+}
+
+@layer late {
+  [data-case="late"] {
+    display: grid;
+  }
+}
+
+[data-case="unlayered"] {
+  display: flex;
+}

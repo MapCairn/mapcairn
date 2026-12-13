@@ -42,7 +42,7 @@ if (container) {
 }
 ```
 
-`./services` is your module. It builds the `Services` with adapters of your own in place of `createFakeServices()` (the [README](https://github.com/MapCairn/mapcairn/blob/main/README.md#embed-a-map) has the setup). The map adapter you write also loads the engine's stylesheet: the reference adapter imports `maplibre-gl/dist/maplibre-gl.css`. The element needs `display: block` and a height in your page's CSS. The server sends an empty container, so the element is created in the browser and there is nothing to hydrate.
+`./services` is your module. It builds the `Services` with adapters of your own in place of `createFakeServices()` (the [README](https://github.com/MapCairn/mapcairn/blob/main/README.md#embed-a-map) has the setup). The map adapter you write also loads the engine's stylesheet: the reference adapter imports `maplibre-gl/dist/maplibre-gl.css`. The element needs a height in your page's CSS. The server sends an empty container, so the element is created in the browser and there is nothing to hydrate.
 
 ### What the build emits
 
@@ -196,7 +196,7 @@ A stock layout may load Bootstrap and jQuery from `ajax.aspnetcdn.com`, which a 
 
 The SDK ships no base stylesheet, so the page gives `html`, `body` and the container a height and removes the body margin ([Extending MapCairn](extending.md#embed-the-sdk-in-an-app-of-your-own)).
 
-An existing site stylesheet is a risk. In a bundle that imports `@mapcairn/map/styles.css`, the interface's primitives sit in a cascade layer, so an unlayered rule in the page, such as a framework's `button` rule or a reset, beats them whatever its specificity or position ([Overriding a primitive](https://github.com/MapCairn/mapcairn/blob/main/DESIGN.md#overriding-a-primitive)). Put the page's own base styles in an `@layer` declared before `@mapcairn/map/styles.css`. For a stylesheet you cannot edit, CSS can import a file into a named layer (`@import url("site.css") layer(base);`), which was not tried here. Check the buttons and the focus outline in a browser after you add the map to an old page. The browser route's stylesheet is different: [Your page's own styles](browser-route.md#your-pages-own-styles).
+An existing site stylesheet is a risk. In a bundle that imports `@mapcairn/map/styles.css`, the interface's primitives sit in a cascade layer, so an unlayered rule in the page, such as a framework's `button` rule or a reset, beats them whatever its specificity or position ([Overriding a primitive](https://github.com/MapCairn/mapcairn/blob/main/DESIGN.md#overriding-a-primitive)). Put the page's own base styles in a layer ordered before the SDK's, which is named `mapcairn` (`@layer base, mapcairn;` before the import). For a stylesheet you cannot edit, CSS can import a file into a named layer (`@import url("site.css") layer(base);`), which was not tried here. Check the buttons and the focus outline in a browser after you add the map to an old page. The browser route's stylesheet is different: [Your page's own styles](browser-route.md#your-pages-own-styles).
 
 ### Language and direction
 

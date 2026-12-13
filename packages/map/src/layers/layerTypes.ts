@@ -76,6 +76,8 @@ export interface OpenSelection extends FeatureHit {
 /** The layers a batch turned off, and the group whose action asked, if any. */
 export interface UndoOffer {
   readonly ids: readonly string[];
+  /** The layers that were on before the batch, bottom first, so Undo restores their order. */
+  readonly before: readonly string[];
   readonly group: string | null;
 }
 

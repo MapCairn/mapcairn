@@ -152,16 +152,6 @@ export type DrawnLayer =
       readonly count: number;
     };
 
-/** Stacking order, lowest first: imagery, vector tiles, styled shapes, detail shapes, heatmaps, points. */
-const KIND_ORDER: Readonly<Record<DataLayer["kind"], number>> = {
-  tiles: 0,
-  vector: 1,
-  styled: 2,
-  shapes: 3,
-  heatmap: 4,
-  features: 5,
-};
-
 function firstPosition(
   geometry: MapStyledShapes["shapes"][number]["geometry"],
 ): readonly [number, number] | null {
@@ -227,6 +217,8 @@ export class FakeMapAdapter implements MapAdapter {
   #destroyed = false;
   readonly #listeners = new Map<keyof MapEvents, Set<Handler>>();
   readonly #dataLayers = new Map<string, DataLayer>();
+  /** The map ids `setLayerOrder` last named, bottom first. */
+  #layerOrder: readonly string[] = [];
   /** The tiles each tile layer reported as slow or missing, until they load or change. */
   readonly #reportedTiles = new Map<string, string>();
   /** The vector layers that reported their tiles in the wrong format, until they are drawn again or removed. */
@@ -496,9 +488,8 @@ export class FakeMapAdapter implements MapAdapter {
     };
   }
 
-  /** Stores the layer under the id, replacing and restacking whatever was there. `drawnLayers` reports it. */
+  /** Stores the layer under the id, replacing whatever was there and keeping its place. `drawnLayers` reports it. */
   setFeatureLayer(id: string, features: readonly MapFeature[]): void {
-    this.#dataLayers.delete(id);
     this.#dataLayers.set(id, { kind: "features", features: [...features] });
   }
 
@@ -507,33 +498,33 @@ export class FakeMapAdapter implements MapAdapter {
     if (this.#reportedTiles.get(id) !== overlay.tiles) {
       this.#reportedTiles.delete(id);
     }
-    this.#dataLayers.delete(id);
     this.#dataLayers.set(id, { kind: "tiles", overlay });
   }
 
-  /** Stores the shapes under the id, replacing and restacking whatever was there. */
+  /** Stores the shapes under the id, replacing whatever was there and keeping its place. */
   setShapeLayer(id: string, shapes: MapShapes): void {
-    this.#dataLayers.delete(id);
     this.#dataLayers.set(id, { kind: "shapes", shapes });
   }
 
-  /** Stores the styled shapes under the id, replacing and restacking whatever was there. */
+  /** Stores the styled shapes under the id, replacing whatever was there and keeping its place. */
   setStyledShapes(id: string, layer: MapStyledShapes): void {
-    this.#dataLayers.delete(id);
     this.#dataLayers.set(id, { kind: "styled", layer });
   }
 
-  /** Stores the vector layer under the id, replacing and restacking whatever was there. */
+  /** Stores the vector layer under the id, replacing whatever was there and keeping its place. */
   setVectorLayer(id: string, layer: MapVectorTiles): void {
     this.#reportedFormats.delete(id);
-    this.#dataLayers.delete(id);
     this.#dataLayers.set(id, { kind: "vector", layer });
   }
 
-  /** Stores the heatmap under the id, replacing and restacking whatever was there. */
+  /** Stores the heatmap under the id, replacing whatever was there and keeping its place. */
   setHeatmapLayer(id: string, heatmap: MapHeatmap): void {
-    this.#dataLayers.delete(id);
     this.#dataLayers.set(id, { kind: "heatmap", heatmap });
+  }
+
+  /** Keeps the order the data layers are drawn in; see `MapAdapter.setLayerOrder`. */
+  setLayerOrder(ids: readonly string[]): void {
+    this.#layerOrder = [...ids];
   }
 
   /** Records the refresh of a drawn tile layer, vector layer or heatmap of vector tiles. Anything else is ignored, as the engine ignores it. */
@@ -563,8 +554,9 @@ export class FakeMapAdapter implements MapAdapter {
   /**
    * The features most recently scripted under the pointer with
    * `simulateFeatureHits` or `simulateFeatureTap`, still drawn, in the order
-   * scripted. A real engine finds them by position; the fake cannot, so a
-   * test says what is there.
+   * scripted, whatever the stack: a real adapter lists them topmost first, but
+   * the fake cannot find them by position, so a test says what is there and in
+   * which order.
    */
   featuresAt(_point: PixelPoint): readonly MapFeatureHit[] {
     return this.#hitsAtPointer.filter((hit) => this.#hasFeature(hit));
@@ -766,52 +758,59 @@ export class FakeMapAdapter implements MapAdapter {
     });
   }
 
-  /** The data layers drawn, lowest first: imagery, vector tiles, styled shapes, detail shapes, heatmaps, then points. */
+  /**
+   * The data layers drawn, lowest first: the ones `setLayerOrder` names in the
+   * order given, then those it does not name in the order they were first set.
+   */
   drawnLayers(): DrawnLayer[] {
-    return [...this.#dataLayers]
-      .sort(([, a], [, b]) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind])
-      .map(([id, layer]): DrawnLayer => {
-        if (layer.kind === "features") {
-          return { id, kind: "features", count: layer.features.length };
-        }
-        if (layer.kind === "shapes") {
-          return { id, kind: "shapes", count: layer.shapes.geometries.length };
-        }
-        if (layer.kind === "styled") {
-          return {
-            id,
-            kind: "styled",
-            geometry: layer.layer.geometry,
-            count: layer.layer.shapes.length,
-          };
-        }
-        if (layer.kind === "vector") {
-          return {
-            id,
-            kind: "vector",
-            tiles: layer.layer.source.tiles,
-            sourceLayers: layer.layer.layers.map((item) => item.sourceLayer),
-            ...(layer.layer.source.encoding
-              ? { encoding: layer.layer.source.encoding }
-              : {}),
-          };
-        }
-        if (layer.kind === "heatmap") {
-          const { source } = layer.heatmap;
-          return {
-            id,
-            kind: "heatmap",
-            source: source.kind,
-            count: source.kind === "points" ? source.points.length : 0,
-          };
-        }
+    const named = new Set(this.#layerOrder);
+    const unnamed = [...this.#dataLayers].filter(([id]) => !named.has(id));
+    const listed = this.#layerOrder.flatMap((id) => {
+      const layer = this.#dataLayers.get(id);
+      return layer ? ([[id, layer]] as const) : [];
+    });
+    return [...listed, ...unnamed].map(([id, layer]): DrawnLayer => {
+      if (layer.kind === "features") {
+        return { id, kind: "features", count: layer.features.length };
+      }
+      if (layer.kind === "shapes") {
+        return { id, kind: "shapes", count: layer.shapes.geometries.length };
+      }
+      if (layer.kind === "styled") {
         return {
           id,
-          kind: "tiles",
-          tiles: layer.overlay.tiles,
-          opacity: layer.overlay.opacity,
+          kind: "styled",
+          geometry: layer.layer.geometry,
+          count: layer.layer.shapes.length,
         };
-      });
+      }
+      if (layer.kind === "vector") {
+        return {
+          id,
+          kind: "vector",
+          tiles: layer.layer.source.tiles,
+          sourceLayers: layer.layer.layers.map((item) => item.sourceLayer),
+          ...(layer.layer.source.encoding
+            ? { encoding: layer.layer.source.encoding }
+            : {}),
+        };
+      }
+      if (layer.kind === "heatmap") {
+        const { source } = layer.heatmap;
+        return {
+          id,
+          kind: "heatmap",
+          source: source.kind,
+          count: source.kind === "points" ? source.points.length : 0,
+        };
+      }
+      return {
+        id,
+        kind: "tiles",
+        tiles: layer.overlay.tiles,
+        opacity: layer.overlay.opacity,
+      };
+    });
   }
 
   /** The polygons or lines drawn for a styled layer, or undefined when none is drawn under `id`. */

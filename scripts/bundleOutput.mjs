@@ -21,9 +21,13 @@ export function moduleIdsOf(bundle) {
 }
 
 /**
- * What the bundle's stylesheet starts with. First, the `mapcairn-map` element
- * is a block, because an element the browser does not know is inline. Then,
- * for every element of a mounted map (below the container the mount marks with
+ * What the bundle's stylesheet starts with. First, the default `mapcairn-map`
+ * is a block, which an element the browser does not know is not, from the
+ * first paint: the mount writes `data-mapcairn` only once it runs, so the
+ * layer's rule for the marker (in `@mapcairn/map`, which {@link withoutLayers}
+ * keeps) cannot act before then. The rule has no specificity and gives way to
+ * the page's own, and `hidden` still hides the element. Then, for every
+ * element of a mounted map (below the container the mount marks with
  * `data-mapcairn`), four parts.
  *
  * 1. The browser's own defaults in place of any rule the page wrote for that
@@ -55,7 +59,7 @@ export function moduleIdsOf(bundle) {
  */
 export function pageReset({ tokens, focusRingStyle }) {
   return [
-    "mapcairn-map{display:block}",
+    ":where(mapcairn-map:not([hidden])){display:block}",
     "[data-mapcairn] *:where(:not(svg,svg *)){all:revert}",
     "[data-mapcairn],[data-mapcairn] *,[data-mapcairn] *::before,[data-mapcairn] *::after{box-sizing:border-box}",
     `[data-mapcairn] :where(:focus-visible){outline:${focusRingStyle.outline};outline-offset:${focusRingStyle.outlineOffset}}`,

@@ -4,7 +4,13 @@ import type { ViewState } from "./geometry";
 
 /** The data layers in a link: which are on, and their control values. */
 export interface LayersUrlState {
-  /** Layer ids, in the order they were turned on. */
+  /**
+   * Layer ids, in the order they are drawn: the first is at the bottom and
+   * the last on top. A layer that is turned on goes to the top of its kind
+   * (tile layers, then vector tile layers, then polygons and lines, then
+   * heatmaps, then points), so nothing changes in a link until a layer is
+   * moved. A link written by hand may stack them in any order.
+   */
   readonly enabled: readonly string[];
   /** Control values by layer id, then control id. Untrusted until resolved. */
   readonly controls: Readonly<Record<string, Readonly<Record<string, string>>>>;

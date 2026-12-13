@@ -244,7 +244,8 @@ export function urlValueOf(
 }
 
 /**
- * The credits of the layers that are on. Several layers can share a provider,
+ * The credits of the layers that are on, in the order of `enabled`, which is the
+ * stack of the link, bottom first. Several layers can share a provider,
  * so a credit is listed once; a provider's notice that asks for the year gets
  * `year`.
  */

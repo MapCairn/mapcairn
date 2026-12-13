@@ -75,6 +75,35 @@ describe("registering both definitions on one page", () => {
   });
 });
 
+describe("the statics that published bundles detect each other by", () => {
+  // Every published bundle, `0.2.0` included, reads these names and values off
+  // a class that holds an element name, so changing one breaks a page that
+  // loads two releases. They are internal and left out of the API reports,
+  // and this is what freezes them.
+  const statics = (name: string): Record<string, unknown> =>
+    customElements.get(name) as unknown as Record<string, unknown>;
+
+  it("stamps the bundle's class with its mark and the stable definition id, and no mark for services", () => {
+    defineBundleElement("test-statics-bundle");
+    const registered = statics("test-statics-bundle");
+    expect(registered.mapcairnMapElement).toBe(true);
+    expect(registered.mapcairnDefinition).toBe(
+      "defineMapElement from @mapcairn/sdk/browser",
+    );
+    expect(Reflect.has(registered, "mapcairnServicesElement")).toBe(false);
+  });
+
+  it("stamps the map package's class with the services mark and its own definition, and not the bundle's mark", () => {
+    defineMapPackageElement("test-statics-map");
+    const registered = statics("test-statics-map");
+    expect(registered.mapcairnServicesElement).toBe(true);
+    expect(registered.mapcairnDefinition).toBe(
+      "defineMapCairnElement from @mapcairn/map",
+    );
+    expect(Reflect.has(registered, "mapcairnMapElement")).toBe(false);
+  });
+});
+
 describe("calling one definition twice", () => {
   it.each([
     ["defineMapCairnElement of map", defineMapPackageElement, "test-map-twice"],
