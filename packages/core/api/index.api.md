@@ -1088,6 +1088,7 @@ export type DrawnLayer = {
     readonly id: string;
     readonly kind: "tiles";
     readonly tiles: string;
+    readonly opacity: number;
 } | {
     readonly id: string;
     readonly kind: "styled";
