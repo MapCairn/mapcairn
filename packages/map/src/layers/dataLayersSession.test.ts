@@ -406,6 +406,56 @@ describe("createDataLayersSession", () => {
     });
   });
 
+  describe("moving a layer", () => {
+    function threeOn() {
+      const made = setup(
+        [SAMPLE_FEED_LAYER, SAMPLE_ALERT_LAYER, SAMPLE_TILE_LAYER],
+        { enabled: [IMAGERY, FEED, ALERTS], controls: {} },
+      );
+      return made;
+    }
+
+    it("moves a layer towards the top of the map, which is later in the stack, and says where it went counted from the top", async () => {
+      const { session, said, state } = threeOn();
+      await settled();
+      session.moveLayer(IMAGERY, "up");
+      expect(state().enabled).toEqual([FEED, IMAGERY, ALERTS]);
+      expect(said().at(-1)).toEqual({
+        text: "Sample imagery moved to 2 of 3.",
+        options: { priority: "polite", keep: true },
+      });
+    });
+
+    it("moves a layer towards the bottom and says where it went", async () => {
+      const { session, said, state } = threeOn();
+      await settled();
+      session.moveLayer(ALERTS, "down");
+      expect(state().enabled).toEqual([IMAGERY, ALERTS, FEED]);
+      expect(said().at(-1)?.text).toMatch(/moved to 2 of 3\.$/);
+    });
+
+    it("does nothing and says nothing at either end, for a layer that is off or for one it does not know", async () => {
+      const { session, said, state } = threeOn();
+      await settled();
+      const before = state();
+      const spoken = said().length;
+      session.moveLayer(ALERTS, "up");
+      session.moveLayer(IMAGERY, "down");
+      session.moveLayer("not-a-layer", "up");
+      expect(state()).toBe(before);
+      expect(said()).toHaveLength(spoken);
+    });
+
+    it("lets the Undo offer go, as a switch by hand does, so Undo cannot put the order back", async () => {
+      const { session, state } = threeOn();
+      await settled();
+      session.turnOff([ALERTS]);
+      expect(state().undo).not.toBeNull();
+      session.moveLayer(IMAGERY, "up");
+      expect(state().undo).toBeNull();
+    });
+  });
+
   describe("the Undo offer", () => {
     function withTwoOn() {
       vi.useFakeTimers();

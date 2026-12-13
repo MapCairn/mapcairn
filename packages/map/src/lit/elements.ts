@@ -18,6 +18,7 @@ import { defineFeatureCard } from "../layers/FeatureCardElement";
 import { defineFeatureChoices } from "../layers/FeatureChoicesElement";
 import { defineFound } from "../layers/FoundElement";
 import { defineLayerItem } from "../layers/LayerItemElement";
+import { defineLayerOrder } from "../layers/LayerOrderElement";
 import { defineLayersSection } from "../layers/LayersSectionElement";
 import { defineMapKey } from "../layers/MapKeyElement";
 import { defineSaveFeatures } from "../layers/SaveFeaturesElement";
@@ -63,6 +64,7 @@ export function definePrivateElements(): PrivateElementTags {
     found: defineFound(),
     help: defineHelpSection(),
     layerItem: defineLayerItem(),
+    layerOrder: defineLayerOrder(),
     layersSection: defineLayersSection(),
     mapKey: defineMapKey(),
     overlays: defineOverlays(),

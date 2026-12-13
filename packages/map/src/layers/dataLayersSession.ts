@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import {
   announceFeaturesFound,
+  announceLayerMoved,
   announceLayerOn,
   announceLayersTurnedBackOn,
   announceLayersTurnedOff,
@@ -44,6 +45,7 @@ import { createDetailRequest } from "./detailRequest";
 import { identifiableLayers } from "./identifyRun";
 import { createIdentifyTap, type IdentifyResult } from "./identifyTap";
 import { createLayerLoads } from "./layerLoads";
+import { type MoveDirection, moveInStack } from "./layerStack";
 import type { LimitedLayer } from "./loadReport";
 import { viewZoomLimit, wantedLoads } from "./loadRequests";
 
@@ -90,6 +92,8 @@ export interface DataLayersActions {
   ) => void;
   /** Turns back on the layers of the last `turnOff`. */
   readonly undoTurnOff: () => void;
+  /** Moves a layer that is on one place up or down the stack. */
+  readonly moveLayer: (id: string, direction: MoveDirection) => void;
   /** Sets one of a layer's controls. */
   readonly setControl: (id: string, controlId: string, value: string) => void;
   /** Chooses how a layer's list is ordered. */
@@ -497,6 +501,23 @@ export function createDataLayersSession(
     }
   });
 
+  const moveLayer = action((id: string, direction: MoveDirection): void => {
+    const definition = byId.get(id);
+    const next = moveInStack(state.enabled, id, direction);
+    if (!definition || next === null) {
+      return;
+    }
+    update((previous) => ({ ...previous, enabled: next, undo: null }));
+    say(
+      announceLayerMoved(
+        textOrMessage(definition.name),
+        next.length - next.indexOf(id),
+        next.length,
+      ),
+      { priority: "polite", keep: true },
+    );
+  });
+
   const setControl = action(
     (id: string, controlId: string, value: string): void => {
       const definition = byId.get(id);
@@ -706,6 +727,7 @@ export function createDataLayersSession(
     setEnabled,
     turnOff,
     undoTurnOff,
+    moveLayer,
     setControl,
     setSort: action((id: string, sortId: string): void =>
       update((previous) => ({

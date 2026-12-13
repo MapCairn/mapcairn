@@ -9,7 +9,7 @@ import { SLOW_MAP_NAVIGATION_TIMEOUT_MS } from "./support/timers";
 /** Two layers on that have a key, in different groups. */
 const TWO_KEYED = "#layers=earthquakes,fire-alerts";
 
-/** Six layers on that have a key, enough to need the panel's own scroll on a screen 900 tall. */
+/** Six layers on that have a key, bottom first as the link orders them, enough to need the panel's own scroll on a screen 900 tall. */
 const SIX_KEYED =
   "#layers=earthquakes,volcano-alerts,fire-alerts,drought-alerts,flood-alerts,cyclones";
 
@@ -49,8 +49,8 @@ test.describe("the map key", () => {
       mapPage.mapKey.getByRole("heading", { name: "Map key", level: 2 }),
     ).toBeVisible();
     await expect(mapPage.mapKey.getByRole("heading", { level: 3 })).toHaveText([
-      "Earthquakes",
       "Fire alerts",
+      "Earthquakes",
     ]);
     await expect(
       mapPage.mapKey.getByRole("list", { name: "Earthquakes key" }),
@@ -299,6 +299,7 @@ test.describe("the map key", () => {
     await body.evaluate((element) => {
       element.scrollTo({ top: element.scrollHeight });
     });
-    await expect(page.getByTestId("map-key-cyclones")).toBeInViewport();
+    // The key lists the top layer first, so the layer first in the link is last.
+    await expect(page.getByTestId("map-key-earthquakes")).toBeInViewport();
   });
 });
