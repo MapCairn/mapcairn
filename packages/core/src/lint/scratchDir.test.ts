@@ -1,0 +1,285 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright MapCairn contributors
+import { spawnSync } from "node:child_process";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  realpathSync as realpath,
+  rmSync,
+  statSync,
+  symlinkSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterEach, describe, expect, it } from "vitest";
+import {
+  createScratchDir,
+  isScratchName,
+  main,
+  // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
+} from "../../../../scripts/agents/scratchDir.mjs";
+
+const SCRIPT = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "../../../../scripts/agents/scratchDir.mjs",
+);
+const CHILD_TIMEOUT_MS = 30_000;
+const SUFFIX = /^[0-9a-f]{8}$/;
+
+const folders: string[] = [];
+
+/** A fresh temporary folder that stands for the OS temp folder. */
+function temp(): string {
+  const folder = mkdtempSync(path.join(tmpdir(), "mapcairn-scratch-test-"));
+  folders.push(folder);
+  return folder;
+}
+
+afterEach(() => {
+  for (const folder of folders.splice(0)) {
+    rmSync(folder, { recursive: true, force: true });
+  }
+});
+
+describe("isScratchName", () => {
+  it.each(["issue-1612", "pr-1689", "new-issue-wait", "a", "x1"])(
+    "accepts %j",
+    (name) => {
+      expect(isScratchName(name)).toBe(true);
+    },
+  );
+
+  it.each([
+    "",
+    "-a",
+    "a-",
+    "a--b",
+    "A",
+    "a_b",
+    "a b",
+    "a/b",
+    "..",
+    ".",
+    "a.b",
+    "a$b",
+    "a;b",
+    "a".repeat(41),
+    "~",
+    "pr.md",
+  ])("refuses %j", (name) => {
+    expect(isScratchName(name)).toBe(false);
+  });
+});
+
+describe("createScratchDir", () => {
+  it("creates <temp>/mapcairn-agents/<name>-<random> and returns its path", () => {
+    const root = temp();
+    const made = createScratchDir("issue-1612", undefined, {
+      tmpdir: () => root,
+    });
+    const parent = path.join(realpath(root), "mapcairn-agents");
+    expect(path.dirname(made)).toBe(parent);
+    expect(path.basename(made).startsWith("issue-1612-")).toBe(true);
+    expect(path.basename(made).slice("issue-1612-".length)).toMatch(SUFFIX);
+    expect(statSync(made).isDirectory()).toBe(true);
+  });
+
+  it("makes the folder private to the person", () => {
+    const root = temp();
+    const made = createScratchDir("pr-1", undefined, { tmpdir: () => root });
+    expect(statSync(made).mode & 0o077).toBe(0);
+  });
+
+  it("gives two agents with the same name two different folders", () => {
+    const root = temp();
+    const first = createScratchDir("issue-1", undefined, {
+      tmpdir: () => root,
+    });
+    const second = createScratchDir("issue-1", undefined, {
+      tmpdir: () => root,
+    });
+    expect(first).not.toBe(second);
+  });
+
+  it("never reuses a folder that exists: it draws another suffix", () => {
+    const root = temp();
+    const suffixes = ["aaaaaaaa", "aaaaaaaa", "bbbbbbbb"];
+    const random = () => suffixes.shift() as string;
+    const first = createScratchDir("issue-1", undefined, {
+      tmpdir: () => root,
+      random,
+    });
+    const second = createScratchDir("issue-1", undefined, {
+      tmpdir: () => root,
+      random,
+    });
+    expect(path.basename(first)).toBe("issue-1-aaaaaaaa");
+    expect(path.basename(second)).toBe("issue-1-bbbbbbbb");
+  });
+
+  it("gives up when every suffix it draws is taken", () => {
+    const root = temp();
+    const deps = {
+      tmpdir: () => root,
+      random: () => "aaaaaaaa",
+      attempts: 3,
+    };
+    createScratchDir("issue-1", undefined, deps);
+    expect(() => createScratchDir("issue-1", undefined, deps)).toThrow(
+      "could not make a new folder",
+    );
+  });
+
+  it("refuses a mapcairn-agents folder that belongs to someone else", () => {
+    const root = temp();
+    const deps = { tmpdir: () => root, uid: -1 };
+    createScratchDir("a", undefined, { tmpdir: () => root });
+    expect(() => createScratchDir("a", undefined, deps)).toThrow(
+      "not your own folder",
+    );
+  });
+
+  it("refuses a mapcairn-agents that is a link", () => {
+    const root = temp();
+    const elsewhere = temp();
+    symlinkSync(elsewhere, path.join(realpath(root), "mapcairn-agents"));
+    expect(() =>
+      createScratchDir("a", undefined, { tmpdir: () => root }),
+    ).toThrow("not your own folder");
+    expect(readdirSync(elsewhere)).toEqual([]);
+  });
+
+  it("refuses a name that is not a plain lower-case word list", () => {
+    const root = temp();
+    expect(() =>
+      createScratchDir("../x", undefined, { tmpdir: () => root }),
+    ).toThrow("name must be");
+  });
+
+  describe("with a session scratchpad", () => {
+    /** `<temp>/claude-501/s/session/scratchpad`, which the tool made. */
+    function pad(root: string): string {
+      const folder = path.join(root, "claude-501", "s", "x", "scratchpad");
+      mkdirSync(folder, { recursive: true });
+      return folder;
+    }
+
+    it("creates the folder inside it", () => {
+      const root = temp();
+      const scratchpad = pad(root);
+      const made = createScratchDir("issue-2", scratchpad, {
+        tmpdir: () => root,
+        tempRoots: [root],
+      });
+      expect(path.dirname(made)).toBe(realpath(scratchpad));
+    });
+
+    it("refuses a path that does not exist, is not absolute or is not named scratchpad", () => {
+      const root = temp();
+      const deps = { tmpdir: () => root, tempRoots: [root] };
+      expect(() =>
+        createScratchDir("a", path.join(root, "missing", "scratchpad"), deps),
+      ).toThrow("scratchpad");
+      expect(() => createScratchDir("a", "scratchpad", deps)).toThrow(
+        "scratchpad",
+      );
+      const other = path.join(root, "other");
+      mkdirSync(other);
+      expect(() => createScratchDir("a", other, deps)).toThrow("scratchpad");
+    });
+
+    it("refuses a scratchpad outside the temp folders", () => {
+      const root = temp();
+      const elsewhere = temp();
+      const scratchpad = path.join(elsewhere, "scratchpad");
+      mkdirSync(scratchpad);
+      expect(() =>
+        createScratchDir("a", scratchpad, {
+          tmpdir: () => root,
+          tempRoots: [root],
+        }),
+      ).toThrow("temp");
+    });
+
+    it("refuses a link that leads out of the temp folders", () => {
+      const root = temp();
+      const elsewhere = temp();
+      const link = path.join(root, "scratchpad");
+      symlinkSync(elsewhere, link);
+      expect(() =>
+        createScratchDir("a", link, { tmpdir: () => root, tempRoots: [root] }),
+      ).toThrow("scratchpad");
+      expect(readdirSync(elsewhere)).toEqual([]);
+    });
+  });
+});
+
+describe("main", () => {
+  it("prints the new folder's path and exits 0", () => {
+    const root = temp();
+    const lines: string[] = [];
+    const code = main(["issue-3"], {
+      tmpdir: () => root,
+      log: (line: string) => lines.push(line),
+    });
+    expect(code).toBe(0);
+    expect(lines).toHaveLength(1);
+    expect(existsSync(lines[0] as string)).toBe(true);
+  });
+
+  it.each([[[]], [["a", "b", "c"]], [["BAD"]]])(
+    "prints usage and exits 2 for %j",
+    (args) => {
+      const errors: string[] = [];
+      const code = main(args, {
+        tmpdir: () => temp(),
+        error: (line: string) => errors.push(line),
+      });
+      expect(code).toBe(2);
+      expect(errors.join("\n")).toContain(
+        "usage: node scripts/agents/scratchDir.mjs",
+      );
+    },
+  );
+});
+
+describe("main with a scratchpad it cannot use", () => {
+  it("exits 2 and says why", () => {
+    const errors: string[] = [];
+    const code = main(["a", "relative"], {
+      tmpdir: () => temp(),
+      error: (line: string) => errors.push(line),
+    });
+    expect(code).toBe(2);
+    expect(errors[0]).toContain("scratchpad");
+  });
+});
+
+describe("the command line", () => {
+  it("prints a folder under the temp folder's mapcairn-agents and exits 0", () => {
+    const root = temp();
+    const result = spawnSync(process.execPath, [SCRIPT, "pr-9"], {
+      encoding: "utf8",
+      timeout: CHILD_TIMEOUT_MS,
+      env: { ...process.env, TMPDIR: root, TMP: root, TEMP: root },
+    });
+    expect(result.status).toBe(0);
+    const printed = result.stdout.trim();
+    expect(path.basename(path.dirname(printed))).toBe("mapcairn-agents");
+    expect(statSync(printed).isDirectory()).toBe(true);
+  });
+
+  it("exits 2 for a bad name, and makes nothing", () => {
+    const root = temp();
+    const result = spawnSync(process.execPath, [SCRIPT, "../x"], {
+      encoding: "utf8",
+      timeout: CHILD_TIMEOUT_MS,
+      env: { ...process.env, TMPDIR: root, TMP: root, TEMP: root },
+    });
+    expect(result.status).toBe(2);
+    expect(readdirSync(root)).toEqual([]);
+  });
+});
