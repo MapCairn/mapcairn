@@ -630,9 +630,15 @@ describe("where the credits popover sits", () => {
   }
 
   /** The credits inside a chrome root, with a bottom-start slot when `readout` is given. */
-  async function inChrome(readout: boolean) {
+  async function inChrome(readout: boolean, barRect?: typeof READOUT) {
     const chrome = document.createElement("div");
     chrome.setAttribute("data-chrome-root", "");
+    if (barRect) {
+      const bar = document.createElement("div");
+      bar.setAttribute("data-chrome", "bar");
+      chrome.append(bar);
+      mockRect(bar, barRect);
+    }
     const slot = document.createElement("div");
     slot.setAttribute("data-chrome", "bottom-start");
     if (readout) {
@@ -727,6 +733,25 @@ describe("where the credits popover sits", () => {
     await press(element);
 
     expect(region.getAttribute("data-readout-clear")).toBe("true");
+  });
+
+  it("is clear of the bar when there is none", async () => {
+    const none = await inChrome(false);
+    await press(none.element);
+    expect(none.region.getAttribute("data-bar-clear")).toBe("true");
+  });
+
+  it.each([
+    [GAP - 1, false],
+    [GAP, true],
+  ])("is clear of a bar %s px before it: %s", async (distance, clear) => {
+    const bar = { left: 12, top: 72, width: 360, height: 64 };
+    const { element, region } = await inChrome(false, bar);
+    mockRect(region, { ...POPOVER, left: bar.left + bar.width + distance });
+
+    await press(element);
+
+    expect(region.hasAttribute("data-bar-clear")).toBe(clear);
   });
 
   it("measures again when the popover, the readout or the chrome changes size", async () => {

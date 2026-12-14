@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { definePrivateElements } from "../../lit/elements";
 import {
   banner,
+  bar,
   credits,
   drawUse,
   endStack,
@@ -370,6 +371,44 @@ describe("the chrome's layout", () => {
     // (12 + 48 = 60).
     expect(cssVar(chromeVars.bottomEndBesideRoom)).toBe(`${334 - 12 - 60}px`);
     expect(cssVar(chromeVars.endStackWidth)).toBe("48px");
+  });
+
+  it("publishes the room beside the end stack under the bar too, for a popover that reaches over it", () => {
+    mount({ bar });
+    resize(844, 390);
+    expect(root().dataset.layout).toBe("panel");
+    // The bar sits under the search pill, 72 to 136: credits that share width
+    // with it may rise only to a gap below it.
+    place("bar", 72, 64);
+    triggerObservers();
+    expect(cssVar(chromeVars.bottomEndBesideRoom)).toBe(`${334 - 12 - 60}px`);
+    expect(cssVar(chromeVars.bottomEndBesideBarRoom)).toBe(
+      `${334 - 12 - 136}px`,
+    );
+  });
+
+  it("publishes the same room under the bar as beside the end stack while the bar gives way to the bottom row", () => {
+    mount({ bar });
+    resize(844, 390);
+    // A bar reaching down to the bottom row (it starts at 334, a gap above the
+    // row's 346) has to give way, so the credits need not stop below it.
+    place("bar", 72, 260);
+    triggerObservers();
+    expect(chromeState().barCrowded).toBe(true);
+    expect(cssVar(chromeVars.bottomEndBesideBarRoom)).toBe(
+      `${334 - 12 - 60}px`,
+    );
+    expect(cssVar(chromeVars.bottomEndBesideBarRoom)).toBe(
+      cssVar(chromeVars.bottomEndBesideRoom),
+    );
+  });
+
+  it("publishes the same room under the bar as beside the end stack where there is no bar", () => {
+    mount();
+    resize(844, 390);
+    expect(cssVar(chromeVars.bottomEndBesideBarRoom)).toBe(
+      cssVar(chromeVars.bottomEndBesideRoom),
+    );
   });
 
   describe("the end stack under a half-height sheet", () => {
@@ -1094,8 +1133,9 @@ describe("the chrome's map key slot", () => {
     mount({ mapKey });
     resize(390, 800);
     placeKey(200);
-    // The pill ends at 60 and the bottom row starts at 744: a gap clear of each.
-    expect(cssVar(chromeVars.mapKeyRoom)).toBe(`${744 - 12 - (60 + 12)}px`);
+    // The pill ends at 60 and the bottom row starts at 744: a gap clear of each
+    // leaves 660, and the key takes at most half of the 744 above the row.
+    expect(cssVar(chromeVars.mapKeyRoom)).toBe(`${744 / 2}px`);
     expect(cssVar(chromeVars.mapKeyLift)).toBe("0px");
     expect(crowded("map-key")).toBe("false");
     expect(isInert("map-key")).toBe(false);
@@ -1126,7 +1166,7 @@ describe("the chrome's map key slot", () => {
     // its base shift and room leave that lift out.
     expect(cssVar(chromeVars.bottomLift)).toBe(`${lift}px`);
     expect(cssVar(chromeVars.mapKeyLift)).toBe("0px");
-    expect(cssVar(chromeVars.mapKeyRoom)).toBe(`${744 - 12 - 72}px`);
+    expect(cssVar(chromeVars.mapKeyRoom)).toBe(`${744 / 2}px`);
   });
 
   it("lifts it above a taller bottom row by the row's own position, not the row's lift twice", () => {
@@ -1151,6 +1191,8 @@ describe("the chrome's map key slot", () => {
     place("bottom-centre", 150, 406);
     triggerObservers();
     expect(cssVar(chromeVars.bottomStartRaise)).toBe(`${-(406 + 12)}px`);
+    // Half of the 94 px left above the raised row is under the least room, and
+    // the base room is what the raise leaves out, so the cap does not bind.
     expect(cssVar(chromeVars.mapKeyRoom)).toBe(`${512 - 12 - (60 + 12)}px`);
     // The render path lifts the row by the toolbar's top less the viewport
     // height, 150 - 568, the same -(406 + 12): the rooms it sets and the
@@ -1166,11 +1208,28 @@ describe("the chrome's map key slot", () => {
     expect(isInert("map-key")).toBe(false);
   });
 
-  it("lets the key use the room under the search pill", () => {
+  it("takes the key's share from the row a toolbar has raised, and leaves the raise out of what it writes", () => {
     mount({ mapKey });
     resize(390, 800);
     placeKey(60);
-    expect(cssVar(chromeVars.mapKeyRoom)).toBe(`${744 - 12 - (60 + 12)}px`);
+    // A toolbar 100 px tall raises the row it shares width with by 100 + 12.
+    place("bottom-centre", 800 - 12 - 100, 100);
+    triggerObservers();
+    const raise = Number.parseFloat(cssVar(chromeVars.mapKeyRaise));
+    expect(raise).toBe(-(100 + 12));
+    // The row now starts at 744 - 112 = 632: the key may take half of that, and
+    // CSS adds the raise back, so what is written is 316 + 112. It is under the
+    // 660 px of room, so the share binds.
+    expect(cssVar(chromeVars.mapKeyRoom)).toBe(
+      `${(744 + raise) / 2 - raise}px`,
+    );
+  });
+
+  it("holds a key under a short search pill to half the map above the bottom row", () => {
+    mount({ mapKey });
+    resize(390, 800);
+    placeKey(60);
+    expect(cssVar(chromeVars.mapKeyRoom)).toBe(`${744 / 2}px`);
   });
 
   it("measures again once a slot has left the page, because the key's resting place moves with the row", () => {

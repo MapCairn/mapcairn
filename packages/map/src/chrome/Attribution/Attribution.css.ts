@@ -57,7 +57,10 @@ const popoverStep = tokens.space.xs;
  * slot above it, and less the extra rise over a toolbar it shares width with.
  */
 function roomAboveStep(
-  room: typeof chromeVars.bottomEndRoom | typeof chromeVars.bottomEndBesideRoom,
+  room:
+    | typeof chromeVars.bottomEndRoom
+    | typeof chromeVars.bottomEndBesideRoom
+    | typeof chromeVars.bottomEndBesideBarRoom,
 ): string {
   return `calc(${chromeVar(room, "100vh")} - ${popoverStep} - ${chromeVar(chromeVars.popoverCentreRise, "0px")})`;
 }
@@ -70,7 +73,10 @@ function roomAboveStep(
  * as well.
  */
 function roomAboveButtonStep(
-  room: typeof chromeVars.bottomEndRoom | typeof chromeVars.bottomEndBesideRoom,
+  room:
+    | typeof chromeVars.bottomEndRoom
+    | typeof chromeVars.bottomEndBesideRoom
+    | typeof chromeVars.bottomEndBesideBarRoom,
 ): string {
   return `calc(${roomAboveStep(room)} + ${chromeVar(chromeVars.bottomEndRise, "0px")})`;
 }
@@ -163,6 +169,16 @@ export const popover = style({
     '&[data-placement="beside"][data-readout-clear="true"]': {
       maxHeight: roomAboveButtonStep(chromeVars.bottomEndBesideRoom),
     },
+    // A popover beside the end stack that reaches over the bar under the
+    // search pill stops below that bar. Where it clears the bar this does not
+    // apply, and it keeps the room up to the search pill.
+    '&[data-placement="beside"]:not([data-bar-clear="true"])': {
+      maxHeight: roomAboveStep(chromeVars.bottomEndBesideBarRoom),
+    },
+    '&[data-placement="beside"][data-readout-clear="true"]:not([data-bar-clear="true"])':
+      {
+        maxHeight: roomAboveButtonStep(chromeVars.bottomEndBesideBarRoom),
+      },
   },
 });
 

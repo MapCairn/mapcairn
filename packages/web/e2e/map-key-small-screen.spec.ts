@@ -39,9 +39,10 @@ const CASES = [
   { viewport: PHONE, percent: 200, scrolling: true },
 ] as const;
 
-/** How the open key's body draws its focus ring, read from its computed style. */
+/** How the open key's body draws its focus ring, read from the style of its frame, which carries it so the body's fade does not mask it. */
 async function readRing(body: Locator) {
-  return body.evaluate((element) => {
+  return body.evaluate((scroller) => {
+    const element = scroller.parentElement as HTMLElement;
     const style = getComputedStyle(element);
     const width = Number.parseFloat(style.outlineWidth);
     const offset = Number.parseFloat(style.outlineOffset);
