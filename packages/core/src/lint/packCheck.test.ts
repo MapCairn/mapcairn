@@ -9,6 +9,7 @@ import {
   classifyFile,
   exportTargetsOf,
   gzippedBytes,
+  packCheckSummary,
   SIZE_CEILINGS,
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
 } from "../../../../scripts/release/packCheck.mjs";
@@ -996,5 +997,34 @@ describe("a source map of a bundle", () => {
     expect(problems([...GOOD_FILES]).join("\n")).not.toContain(
       "a source map of the bundle",
     );
+  });
+});
+
+describe("packCheckSummary", () => {
+  const passing = { name: "@mapcairn/core", problems: [] };
+  const failing = (name: string) => ({ name, problems: ["too big"] });
+
+  it("is one PASS line that counts the packages when none has a problem", () => {
+    expect(
+      packCheckSummary([passing, { name: "@mapcairn/map", problems: [] }]),
+    ).toEqual({ passed: true, line: "PASS pack:check: 2 packages" });
+  });
+
+  it("is one FAIL line that names every failing package, and none that passed", () => {
+    const { passed, line } = packCheckSummary([
+      failing("@mapcairn/core"),
+      passing,
+      failing("@mapcairn/sdk"),
+    ]);
+    expect(passed).toBe(false);
+    expect(line).toBe("FAIL pack:check: @mapcairn/core, @mapcairn/sdk");
+    expect(line).not.toContain("\n");
+  });
+
+  it("does not pass when nothing was checked", () => {
+    expect(packCheckSummary([])).toEqual({
+      passed: false,
+      line: "FAIL pack:check: no package was checked",
+    });
   });
 });

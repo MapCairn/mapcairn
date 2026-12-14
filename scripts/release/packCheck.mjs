@@ -1008,14 +1008,35 @@ export function packResults(root = REPO) {
 }
 
 /**
- * Checks every SDK package and prints one line for each.
+ * The last line of the check: one `PASS`, or one `FAIL` that names every
+ * failing package, so reading only the end of a long output cannot miss a
+ * failure. Nothing checked is a failure, since an empty run proves nothing.
+ *
+ * @param {{ name: string, problems: string[] }[]} results
+ * @returns {{ passed: boolean, line: string }}
+ */
+export function packCheckSummary(results) {
+  if (results.length === 0) {
+    return { passed: false, line: "FAIL pack:check: no package was checked" };
+  }
+  const failing = results
+    .filter((result) => result.problems.length > 0)
+    .map((result) => result.name);
+  if (failing.length > 0) {
+    return { passed: false, line: `FAIL pack:check: ${failing.join(", ")}` };
+  }
+  return { passed: true, line: `PASS pack:check: ${results.length} packages` };
+}
+
+/**
+ * Checks every SDK package, prints one line for each and ends with the
+ * summary line.
  *
  * @param {string} [root] The repository root.
  * @param {string | null} [tarballs] A folder of packed tarballs to check instead of a dry run.
  * @returns {boolean} Whether every package passed.
  */
 export function runPackCheck(root = REPO, tarballs = null) {
-  let passed = true;
   const results =
     tarballs === null
       ? packResults(root)
@@ -1031,11 +1052,16 @@ export function runPackCheck(root = REPO, tarballs = null) {
       console.log(`ok   ${summary}`);
       continue;
     }
-    passed = false;
     console.error(`FAIL ${summary}`);
     for (const problem of result.problems) {
       console.error(`       ${problem}`);
     }
+  }
+  const { passed, line } = packCheckSummary(results);
+  if (passed) {
+    console.log(line);
+  } else {
+    console.error(line);
   }
   return passed;
 }
