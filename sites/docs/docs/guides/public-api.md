@@ -218,6 +218,17 @@ function searchFailureText(kind: SearchErrorKind): string {
 }
 ```
 
+### Parts left as they are on purpose
+
+Four things look unfinished and are not. A host can rely on each through `1.x`.
+
+- The shared link has no version. A link carries only the parameters it needs, and the reader ignores a parameter it does not know. Rule 4 keeps old links opening, so no version number is needed.
+- The theme unions are closed. `ThemeColourRole` and the other token unions are fixed on purpose (rule 5). A host adds colours through `createThemeStylesheet`, not by adding a role.
+- A `@beta` member of the handle, the element or a port is optional. A host's own implementation or double may leave it out, and the SDK does what it did before when it is missing.
+- A message key that nothing uses stays. Rule 3 never removes a key, so a key whose text no longer appears in the interface stays in `MessageKey`, and a catalogue that translated it stays valid.
+
+A member added to a skeleton copy type of `@mapcairn/map`, such as `BarSkeletonCopy`, is optional, as `commands` already is. A host that builds the copy by hand keeps compiling. The API change check flags a required member added to an exported interface, so a required one needs a `!` and a major release.
+
 ## Contracts for a host with its own server
 
 What a host with a server of its own can rely on, and what is only planned. A planned contract is not in the SDK yet, and the planned ones that are optional can be added in a `1.x` release.
