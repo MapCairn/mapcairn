@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import {
   compareApiReports,
   diffReports,
+  INTERFACES_THAT_MAY_GROW,
   parseReport,
   UNIONS_THAT_MAY_GROW,
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
@@ -179,6 +180,71 @@ describe("diffReports", () => {
       expect(changes([base], [concrete])[0]).toMatchObject({
         kind: "changed",
         likelyBreaking: false,
+      });
+    });
+
+    describe("interfaces a host only consumes", () => {
+      const eventMap =
+        '// @public\nexport interface MapCairnMapEventMap {\n    "mapcairn-ready": Event;\n}';
+      const withMember = (block: string, line: string) =>
+        block.replace(/\n\}$/, `\n    ${line}\n}`);
+
+      it("lists exactly the consume-only interfaces", () => {
+        expect([...INTERFACES_THAT_MAY_GROW].sort()).toEqual([
+          "MapCairnMapElement",
+          "MapCairnMapEventMap",
+        ]);
+      });
+
+      it("does not call a required member added to a listed interface breaking, and still reports it", () => {
+        const [change] = changes(
+          [eventMap],
+          [withMember(eventMap, '"mapcairn-theme": CustomEvent<string>;')],
+        );
+        expect(change).toMatchObject({
+          kind: "required-member-added",
+          name: "MapCairnMapEventMap",
+          likelyBreaking: false,
+        });
+        expect(change.detail).toContain("mapcairn-theme");
+      });
+
+      it("does not call a required beta member added to a listed interface breaking", () => {
+        const element =
+          "// @public\nexport interface MapCairnMapElement extends HTMLElement {\n    open(): void;\n}";
+        const after = element.replace(
+          "    open(): void;",
+          "    open(): void;\n    // @beta\n    close(): void;",
+        );
+        expect(changes([element], [after])[0]).toMatchObject({
+          name: "MapCairnMapElement",
+          likelyBreaking: false,
+        });
+      });
+
+      it("still calls an interface off the list breaking", () => {
+        const [change] = changes([port], [withLine("close(): void;")]);
+        expect(change).toMatchObject({
+          name: "Port",
+          likelyBreaking: true,
+        });
+      });
+
+      it("still calls a removed or changed member of a listed interface breaking", () => {
+        expect(
+          changes([eventMap], [eventMap.replace("Event;", "string;")])[0],
+        ).toMatchObject({ kind: "changed", likelyBreaking: true });
+        const removed = eventMap.replace('    "mapcairn-ready": Event;\n', "");
+        expect(changes([eventMap], [removed])[0]).toMatchObject({
+          likelyBreaking: true,
+        });
+        const swapped = withMember(
+          eventMap.replace("Event;", "string;"),
+          '"mapcairn-theme": Event;',
+        );
+        expect(changes([eventMap], [swapped])[0]).toMatchObject({
+          likelyBreaking: true,
+        });
       });
     });
 
@@ -421,6 +487,25 @@ describe("diffReports", () => {
         expect(reports, name).toMatch(
           new RegExp(`^export type ${name} =[^;]*\\|`, "m"),
         );
+      }
+    });
+
+    it("names only interfaces the API reports declare, and the guide names each", () => {
+      const reports = readdirSync(PACKAGES)
+        .flatMap((name) => {
+          const folder = join(PACKAGES, name, "api");
+          return existsSync(folder)
+            ? readdirSync(folder).map((file) => join(folder, file))
+            : [];
+        })
+        .map((path) => readFileSync(path, "utf8"))
+        .join("\n");
+      const guide = readFileSync(PUBLIC_API_GUIDE, "utf8");
+      for (const name of INTERFACES_THAT_MAY_GROW) {
+        expect(reports, name).toMatch(
+          new RegExp(`^export interface ${name}\\b`, "m"),
+        );
+        expect(guide, name).toContain(`\`${name}\``);
       }
     });
 
