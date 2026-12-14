@@ -4,6 +4,7 @@ import type { QwikIntrinsicElements } from "@builder.io/qwik";
 import type {
   MapCairnMapElement,
   MapCairnMapEventMap,
+  MapCairnMapPropertyName,
   MapCairnMapProps,
 } from "@mapcairn/sdk";
 
@@ -12,7 +13,7 @@ import type {
  * element: set the properties (`services`, `layers`, `about` and the rest) from
  * a `ref` once the element is defined.
  */
-type MapCairnMapAttributes = Omit<MapCairnMapProps, keyof MapCairnMapElement>;
+type MapCairnMapAttributes = Omit<MapCairnMapProps, MapCairnMapPropertyName>;
 
 type MapCairnMapHandlers = {
   [Name in keyof MapCairnMapEventMap as `on-${Name}$`]?: (

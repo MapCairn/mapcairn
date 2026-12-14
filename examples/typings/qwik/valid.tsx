@@ -15,6 +15,7 @@ export function CityMap() {
       on-mapcairn-feature-tap$={(event) => event.detail.hits.length}
       on-mapcairn-error$={(event) => event.detail.message}
       on-mapcairn-notice-action$={(event) => event.detail.notice}
+      on-mapcairn-ready$={(event) => event.detail}
     />
   );
 }
