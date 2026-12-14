@@ -23,6 +23,11 @@ import { defineConfig } from "cf/config";
 const compatibilityDate = "2026-09-08";
 const hostname = "storybook.mapcairn.org";
 const previousHostname = "storybook.mapcairn.com";
+/**
+ * The share of requests whose logs and traces are kept. One in ten is enough
+ * to see how the site behaves, and keeps the stored volume small.
+ */
+const headSamplingRate = 0.1;
 
 export default defineConfig({
   worker: {
@@ -37,15 +42,15 @@ export default defineConfig({
     placement: { mode: "smart" },
     observability: {
       enabled: true,
-      headSamplingRate: 1,
+      headSamplingRate,
       redactQueryString: true,
       logs: {
         enabled: true,
-        headSamplingRate: 1,
+        headSamplingRate,
         invocationLogs: true,
         persist: true,
       },
-      traces: { enabled: true, headSamplingRate: 1, persist: true },
+      traces: { enabled: true, headSamplingRate, persist: true },
       issues: { enabled: true },
     },
     domains: [hostname, previousHostname],
