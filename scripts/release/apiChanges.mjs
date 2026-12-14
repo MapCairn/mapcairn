@@ -478,6 +478,40 @@ export const UNIONS_THAT_MAY_GROW = new Set([
   "VectorTileEncoding",
 ]);
 
+/**
+ * Exported interfaces that a host only consumes, so a required member added to
+ * one does not stop a host's code from compiling. The public API guide ("How
+ * the API grows within 1.x", rule 6) lists them and says why; removing or
+ * changing a member of one is still flagged. An interface a host implements
+ * (a port or an adapter) never belongs here. An entry needs a reason beside it
+ * and a check that no host-facing code or documented host recipe implements
+ * it: the SDK's own classes may, and a host that hand-writes a full object of
+ * the type (a test double) would break when a member is added.
+ */
+export const INTERFACES_THAT_MAY_GROW = new Set([
+  // The events the element fires. A host listens for them with
+  // `addEventListener`, and the element is the only thing that sends one.
+  "MapCairnMapEventMap",
+  // The element's type. The SDK's own element class implements it and the
+  // browser creates the element, so a host reads and sets its members and
+  // casts to it, and writes no class of it.
+  "MapCairnMapElement",
+]);
+
+/**
+ * The sentence for a required member a host that implements the interface must
+ * now provide, or the note that the interface is one a host only consumes.
+ *
+ * @param {string} name
+ * @param {string} member
+ * @returns {string}
+ */
+function requiredMemberDetail(name, member) {
+  return INTERFACES_THAT_MAY_GROW.has(name)
+    ? `${name} gained a required member (${member}); a host only consumes it, so adding one is not breaking.`
+    : `${name} gained a required member (${member}), so a host that implements it stops compiling.`;
+}
+
 /** The header of a type whose implementers a host may write: an interface or an abstract class. */
 const IMPLEMENTED_TYPE =
   /^export\s+(?:declare\s+)?(?:(abstract)\s+class|interface)\s/;
@@ -637,8 +671,8 @@ function compareStable(before, after) {
       return {
         kind: "required-member-added",
         name,
-        likelyBreaking: supported,
-        detail: `${name} gained a required member (${required[0]}), so a host that implements it stops compiling.`,
+        likelyBreaking: supported && !INTERFACES_THAT_MAY_GROW.has(name),
+        detail: requiredMemberDetail(name, required[0]),
       };
     }
     return {
@@ -751,8 +785,10 @@ function newRequiredBetaMember(before, after) {
   return {
     kind: "required-member-added",
     name: after.name,
-    likelyBreaking: !before.tags.some((line) => line.includes("@internal")),
-    detail: `${after.name} gained a required member (${member}), so a host that implements it stops compiling.`,
+    likelyBreaking:
+      !before.tags.some((line) => line.includes("@internal")) &&
+      !INTERFACES_THAT_MAY_GROW.has(after.name),
+    detail: requiredMemberDetail(after.name, member),
   };
 }
 

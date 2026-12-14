@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import {
   compareApiReports,
   diffReports,
+  INTERFACES_THAT_MAY_GROW,
   parseReport,
   UNIONS_THAT_MAY_GROW,
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
@@ -38,6 +39,16 @@ function report(...blocks: string[]): string {
     "```",
     "",
   ].join("\n");
+}
+
+/** The part of the public API guide from one marker up to the next, so a name has to be in that part. */
+function guideBetween(start: string, end: string): string {
+  const guide = readFileSync(PUBLIC_API_GUIDE, "utf8");
+  const from = guide.indexOf(start);
+  const to = guide.indexOf(end, from + 1);
+  expect(from, start).toBeGreaterThan(-1);
+  expect(to, end).toBeGreaterThan(from);
+  return guide.slice(from, to);
 }
 
 function changes(before: string[], after: string[]): Change[] {
@@ -179,6 +190,87 @@ describe("diffReports", () => {
       expect(changes([base], [concrete])[0]).toMatchObject({
         kind: "changed",
         likelyBreaking: false,
+      });
+    });
+
+    describe("interfaces a host only consumes", () => {
+      const eventMap =
+        '// @public\nexport interface MapCairnMapEventMap {\n    "mapcairn-ready": Event;\n}';
+      const withMember = (block: string, line: string) =>
+        block.replace(/\n\}$/, `\n    ${line}\n}`);
+
+      it("lists exactly the consume-only interfaces", () => {
+        expect([...INTERFACES_THAT_MAY_GROW].sort()).toEqual([
+          "MapCairnMapElement",
+          "MapCairnMapEventMap",
+        ]);
+      });
+
+      it("does not call a required member added to a listed interface breaking, and still reports it", () => {
+        const [change] = changes(
+          [eventMap],
+          [withMember(eventMap, '"mapcairn-theme": CustomEvent<string>;')],
+        );
+        expect(change).toMatchObject({
+          kind: "required-member-added",
+          name: "MapCairnMapEventMap",
+          likelyBreaking: false,
+        });
+        expect(change.detail).toContain("mapcairn-theme");
+      });
+
+      it("does not call a required beta member added to a listed interface breaking", () => {
+        const element =
+          "// @public\nexport interface MapCairnMapElement extends HTMLElement {\n    open(): void;\n}";
+        const after = element.replace(
+          "    open(): void;",
+          "    open(): void;\n    // @beta\n    close(): void;",
+        );
+        expect(changes([element], [after])[0]).toMatchObject({
+          name: "MapCairnMapElement",
+          likelyBreaking: false,
+        });
+      });
+
+      it.each([
+        "MapCairnMapEventMapExtra",
+        "MapCairnMapElementLike",
+        "XMapCairnMapElement",
+      ])(
+        "still calls an interface named like a listed one breaking: %s",
+        (name) => {
+          const similar = eventMap.replace("MapCairnMapEventMap", name);
+          const [change] = changes(
+            [similar],
+            [withMember(similar, '"mapcairn-theme": Event;')],
+          );
+          expect(change).toMatchObject({ name, likelyBreaking: true });
+        },
+      );
+
+      it("still calls an interface off the list breaking", () => {
+        const [change] = changes([port], [withLine("close(): void;")]);
+        expect(change).toMatchObject({
+          name: "Port",
+          likelyBreaking: true,
+        });
+      });
+
+      it("still calls a removed or changed member of a listed interface breaking", () => {
+        expect(
+          changes([eventMap], [eventMap.replace("Event;", "string;")])[0],
+        ).toMatchObject({ kind: "changed", likelyBreaking: true });
+        const removed = eventMap.replace('    "mapcairn-ready": Event;\n', "");
+        expect(changes([eventMap], [removed])[0]).toMatchObject({
+          likelyBreaking: true,
+        });
+        const swapped = withMember(
+          eventMap.replace("Event;", "string;"),
+          '"mapcairn-theme": Event;',
+        );
+        expect(changes([eventMap], [swapped])[0]).toMatchObject({
+          likelyBreaking: true,
+        });
       });
     });
 
@@ -424,10 +516,35 @@ describe("diffReports", () => {
       }
     });
 
+    it("names only interfaces the API reports declare, and the guide names each", () => {
+      const reports = readdirSync(PACKAGES)
+        .flatMap((name) => {
+          const folder = join(PACKAGES, name, "api");
+          return existsSync(folder)
+            ? readdirSync(folder).map((file) => join(folder, file))
+            : [];
+        })
+        .map((path) => readFileSync(path, "utf8"))
+        .join("\n");
+      const rule6 = guideBetween(
+        "\n6. An interface a host only consumes",
+        "How each rule is enforced",
+      );
+      for (const name of INTERFACES_THAT_MAY_GROW) {
+        expect(reports, name).toMatch(
+          new RegExp(`^export interface ${name}\\b`, "m"),
+        );
+        expect(rule6, name).toContain(`\`${name}\``);
+      }
+    });
+
     it("is the list the public API guide gives", () => {
-      const guide = readFileSync(PUBLIC_API_GUIDE, "utf8");
+      const rules = guideBetween(
+        "\n1. A new member of a port is optional",
+        "The report and `release:plan` read a new member of a union",
+      );
       for (const name of UNIONS_THAT_MAY_GROW) {
-        expect(guide, name).toContain(`\`${name}\``);
+        expect(rules, name).toContain(`\`${name}\``);
       }
     });
   });

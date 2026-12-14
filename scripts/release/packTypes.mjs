@@ -170,6 +170,20 @@ export function runPackTypes(folder = null) {
   }
 }
 
+/**
+ * The last line of the check: one `PASS`, or one `FAIL` with the count of
+ * problems, so reading only the end of the output cannot miss a failure.
+ *
+ * @param {string[]} problems
+ * @returns {string}
+ */
+export function packTypesSummary(problems) {
+  if (problems.length === 0) {
+    return "PASS publint and attw: no problem in any tarball";
+  }
+  return `FAIL publint and attw: ${problems.length} problem${problems.length === 1 ? "" : "s"}`;
+}
+
 /** The tarball names of a folder as absolute paths. */
 function withFolder(folder, names) {
   return Object.fromEntries(
@@ -187,8 +201,11 @@ if (isEntryPoint(import.meta.url)) {
     for (const problem of problems) {
       console.error(problem);
     }
+    const summary = packTypesSummary(problems);
     if (problems.length === 0) {
-      console.log("ok   publint and attw: no problem in any tarball");
+      console.log(summary);
+    } else {
+      console.error(summary);
     }
     process.exitCode = problems.length === 0 ? 0 : 1;
   } catch (error) {
