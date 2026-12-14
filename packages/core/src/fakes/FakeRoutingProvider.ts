@@ -23,10 +23,18 @@ import {
 /** The failures {@link FakeRoutingProvider.failWith} can script. */
 export type FakeRoutingFailure = Exclude<RoutingErrorKind, "aborted">;
 
-/** Handle for a route request held with {@link FakeRoutingProvider.holdNextRoute}. */
+/**
+ * Handle for a route request held with {@link FakeRoutingProvider.holdNextRoute}.
+ *
+ * @beta
+ */
 export type HeldRouteCall = HeldCall<RouteResult>;
 
-/** Handle for an area request held with {@link FakeRoutingProvider.holdNextReachableArea}. */
+/**
+ * Handle for an area request held with {@link FakeRoutingProvider.holdNextReachableArea}.
+ *
+ * @beta
+ */
 export type HeldReachableAreaCall = HeldCall<ReachableAreaResult>;
 
 /** Metres per second for each mode: 50, 15 and 5 kilometres an hour. */
@@ -83,9 +91,17 @@ export interface FakeRoutingProviderOptions {
  *   first use; a failed load rejects as `network`.
  */
 export class FakeRoutingProvider implements RoutingProvider {
-  /** Every `route` request, in order, including ones that were refused. */
+  /**
+   * Every `route` request, in order, including ones that were refused.
+   *
+   * @beta
+   */
   readonly routeCalls: RouteRequest[] = [];
-  /** Every `reachableArea` request, in order, including ones that were refused. */
+  /**
+   * Every `reachableArea` request, in order, including ones that were refused.
+   *
+   * @beta
+   */
   readonly reachableAreaCalls: ReachableAreaRequest[] = [];
   /** Finds the area, as scripted. It is `undefined` when the `reachableArea` option is false. */
   readonly reachableArea?: RoutingProvider["reachableArea"];
@@ -103,39 +119,67 @@ export class FakeRoutingProvider implements RoutingProvider {
     }
   }
 
-  /** Answers every later `route` with `result`. `null` restores the default. */
+  /**
+   * Answers every later `route` with `result`. `null` restores the default.
+   *
+   * @beta
+   */
   setRoute(result: RouteResult | null): void {
     this.#route = result;
   }
 
-  /** Answers every later `reachableArea` with `result`. `null` restores the default. */
+  /**
+   * Answers every later `reachableArea` with `result`. `null` restores the default.
+   *
+   * @beta
+   */
   setReachableArea(result: ReachableAreaResult | null): void {
     this.#area = result;
   }
 
-  /** Limits the modes the fake offers. Any other mode rejects as `unsupported`. */
+  /**
+   * Limits the modes the fake offers. Any other mode rejects as `unsupported`.
+   *
+   * @beta
+   */
   setSupportedModes(modes: readonly TravelMode[]): void {
     this.#modes = modes;
   }
 
-  /** Makes every later request reject with a `RoutingError` of this kind. */
+  /**
+   * Makes every later request reject with a `RoutingError` of this kind.
+   *
+   * @beta
+   */
   failWith(kind: FakeRoutingFailure): void {
     this.#failure = kind;
   }
 
-  /** Stops {@link FakeRoutingProvider.failWith} failing requests. */
+  /**
+   * Stops {@link FakeRoutingProvider.failWith} failing requests.
+   *
+   * @beta
+   */
   clearFailure(): void {
     this.#failure = null;
   }
 
-  /** Holds the next `route` request until the handle settles it. */
+  /**
+   * Holds the next `route` request until the handle settles it.
+   *
+   * @beta
+   */
   holdNextRoute(): HeldRouteCall {
     const deferred = createDeferred<RouteResult>();
     this.#routeHolds.push(deferred);
     return deferred;
   }
 
-  /** Holds the next `reachableArea` request until the handle settles it. */
+  /**
+   * Holds the next `reachableArea` request until the handle settles it.
+   *
+   * @beta
+   */
   holdNextReachableArea(): HeldReachableAreaCall {
     const deferred = createDeferred<ReachableAreaResult>();
     this.#areaHolds.push(deferred);

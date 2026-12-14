@@ -237,7 +237,10 @@ export const ROLE_PAIRS: Readonly<Record<ColourRole, string | ExemptRole>> = {
   selectedRow: "text-selected-row",
   hairline: { exempt: "Decorative divider (WCAG 1.4.11 exempt)" },
   controlBoundary: "boundary-surface",
-  chromeBorder: { exempt: "Transparent until forced colours paint it" },
+  chromeBorder: {
+    exempt:
+      "Transparent in light until forced colours paint it; a pale ring in dark, checked against the Dark basemap in contrast.test.ts",
+  },
   danger: "danger-surface",
   dangerTint: "danger-danger-tint",
   scrim: { exempt: "Veil behind a modal, carries no content" },

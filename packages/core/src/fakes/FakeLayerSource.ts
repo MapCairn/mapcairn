@@ -15,7 +15,11 @@ type Outcome =
   | { readonly kind: "features"; readonly features: readonly LayerFeature[] }
   | { readonly kind: "failure"; readonly error: RequestFailureKind };
 
-/** A request the fake received, with the URL a real source would fetch. */
+/**
+ * A request the fake received, with the URL a real source would fetch.
+ *
+ * @beta
+ */
 export type RecordedLayerRequest<T> = T & { readonly url: string };
 
 /**
@@ -51,11 +55,23 @@ export type RecordedLayerRequest<T> = T & { readonly url: string };
  * place.
  */
 export class FakeLayerSource implements LayerSource {
-  /** Every `load` request, in order, with the URL a real source would have fetched. */
+  /**
+   * Every `load` request, in order, with the URL a real source would have fetched.
+   *
+   * @beta
+   */
   readonly requests: RecordedLayerRequest<LayerLoadRequest>[] = [];
-  /** Every `loadDetail` request, in order, with the URL a real source would have fetched. */
+  /**
+   * Every `loadDetail` request, in order, with the URL a real source would have fetched.
+   *
+   * @beta
+   */
   readonly detailRequests: RecordedLayerRequest<LayerDetailRequest>[] = [];
-  /** Every `identify` request that was accepted, in order, with the URL a real source would have fetched. */
+  /**
+   * Every `identify` request that was accepted, in order, with the URL a real source would have fetched.
+   *
+   * @beta
+   */
   readonly identifyRequests: RecordedLayerRequest<LayerIdentifyRequest>[] = [];
 
   readonly #outcomes = new Map<string, Outcome>();
@@ -70,17 +86,29 @@ export class FakeLayerSource implements LayerSource {
     this.#outcomes.set(layerId, { kind: "features", features });
   }
 
-  /** Makes `load` for a layer reject with a `LayerError` of this kind. */
+  /**
+   * Makes `load` for a layer reject with a `LayerError` of this kind.
+   *
+   * @beta
+   */
   fail(layerId: string, error: RequestFailureKind): void {
     this.#outcomes.set(layerId, { kind: "failure", error });
   }
 
-  /** Makes `identify` for a layer find these features. */
+  /**
+   * Makes `identify` for a layer find these features.
+   *
+   * @beta
+   */
   setIdentified(layerId: string, features: readonly LayerFeature[]): void {
     this.#identified.set(layerId, { kind: "features", features });
   }
 
-  /** Makes `identify` for a layer reject with a `LayerError` of this kind. */
+  /**
+   * Makes `identify` for a layer reject with a `LayerError` of this kind.
+   *
+   * @beta
+   */
   failIdentify(layerId: string, error: RequestFailureKind): void {
     this.#identified.set(layerId, { kind: "failure", error });
   }
@@ -89,17 +117,27 @@ export class FakeLayerSource implements LayerSource {
    * Makes the answer `load` (`"feed"`) or `loadDetail` (`"detail"`)
    * reads for a layer larger than the source's limit, so it rejects with
    * `invalid`.
+   *
+   * @beta
    */
   setOversizeAnswer(layerId: string, kind: "feed" | "detail"): void {
     this.#oversize.add(`${kind}:${layerId}`);
   }
 
-  /** Makes `loadDetail` for a layer return these shapes. */
+  /**
+   * Makes `loadDetail` for a layer return these shapes.
+   *
+   * @beta
+   */
   setDetail(layerId: string, shapes: readonly LayerFeature[]): void {
     this.#details.set(layerId, shapes);
   }
 
-  /** Makes every load wait until the returned function is called. */
+  /**
+   * Makes every load wait until the returned function is called.
+   *
+   * @beta
+   */
   hold(): () => void {
     let release!: () => void;
     this.#held = new Promise<void>((resolve) => {
@@ -114,6 +152,8 @@ export class FakeLayerSource implements LayerSource {
   /**
    * Makes every identify of one layer wait until the returned function is
    * called. Other layers' identifies, and every load, are not held.
+   *
+   * @beta
    */
   holdIdentify(layerId: string): () => void {
     let release!: () => void;
