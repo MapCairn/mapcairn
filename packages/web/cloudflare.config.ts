@@ -19,6 +19,11 @@ const entrypoint = "./workers/app.ts";
 const compatibilityDate = "2026-09-08";
 const compatibilityFlags = ["nodejs_compat"];
 const env = { ASSETS: bindings.assets() };
+/**
+ * The share of requests whose logs and traces are kept. One in ten is enough
+ * to see how the site behaves, and keeps the stored volume small.
+ */
+const headSamplingRate = 0.1;
 
 export default defineConfig(({ mode }) => {
   if (mode === "e2e") {
@@ -50,15 +55,15 @@ export default defineConfig(({ mode }) => {
       placement: { mode: "smart" },
       observability: {
         enabled: true,
-        headSamplingRate: 1,
+        headSamplingRate,
         redactQueryString: true,
         logs: {
           enabled: true,
-          headSamplingRate: 1,
+          headSamplingRate,
           invocationLogs: true,
           persist: true,
         },
-        traces: { enabled: true, headSamplingRate: 1, persist: true },
+        traces: { enabled: true, headSamplingRate, persist: true },
         issues: { enabled: true },
       },
       domains: [
