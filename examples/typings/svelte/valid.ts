@@ -19,9 +19,11 @@ export const props: MapProps = {
   "on:mapcairn-feature-tap": (event) => event.detail.hits.length,
   "on:mapcairn-error": (event) => event.detail.message,
   "on:mapcairn-notice-action": (event) => event.detail.notice,
+  "on:mapcairn-ready": (event) => event.detail,
   "onmapcairn-click": (event) => event.detail.lat.toFixed(2),
   "onmapcairn-view-change": (event) => event.detail.zoom.toFixed(2),
   "onmapcairn-feature-tap": (event) => event.detail.hits.length,
   "onmapcairn-error": (event) => event.detail.message,
   "onmapcairn-notice-action": (event) => event.detail.notice,
+  "onmapcairn-ready": (event) => event.detail,
 };

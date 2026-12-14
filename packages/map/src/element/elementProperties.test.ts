@@ -190,7 +190,7 @@ describe("the tools property", () => {
 
   it("takes text too, as a framework that sets properties may give it", () => {
     const element = make(setup());
-    Reflect.set(element, "tools", "draw settings");
+    element.tools = "draw settings";
     expect(element.getAttribute("tools")).toBe("draw settings");
     expect(element.tools).toEqual(["draw", "settings"]);
   });
@@ -200,7 +200,7 @@ describe("the tools property", () => {
     const fromArray = make(test);
     fromArray.tools = ["draw"];
     const fromText = make(test);
-    Reflect.set(fromText, "tools", "draw");
+    fromText.tools = "draw";
     document.body.append(fromArray, fromText);
     await settle();
     expect(test.options[0]?.tools).toEqual(["draw"]);

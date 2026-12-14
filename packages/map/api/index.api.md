@@ -118,7 +118,7 @@ export interface MapCairnMapElement extends HTMLElement {
     about: MapCairnOptions["about"];
     addEventListener<K extends keyof MapCairnMapEventMap>(type: K, listener: (this: MapCairnMapElement, event: MapCairnMapEventMap[K]) => void, options?: boolean | AddEventListenerOptions): void;
     addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
-    basemap?: string | undefined;
+    basemap: string | undefined;
     basemaps: readonly BasemapDefinition[] | undefined;
     readonly brand: HTMLElement;
     chooseBasemap(id: string): void;
@@ -128,8 +128,8 @@ export interface MapCairnMapElement extends HTMLElement {
     closeMeasurement?(): void;
     creditsLink: MapCairnOptions["creditsLink"];
     engineNotice: MapCairnOptions["engineNotice"];
-    label?: string | undefined;
-    language?: string | undefined;
+    label: string | undefined;
+    language: string | undefined;
     languages: readonly MapCairnLanguage[] | undefined;
     layers: MapCairnOptions["layers"];
     readonly layersState: MapStore<MapLayersState>;
@@ -151,8 +151,9 @@ export interface MapCairnMapElement extends HTMLElement {
     setOverlay?(id: string, overlay: MapOverlay): void;
     showMeasurement(mode: MeasureMode, points: readonly LatLng[]): void;
     showResult(result: Pick<SearchResult, "centre" | "bounds">): void;
-    theme?: ThemeChoice | undefined;
-    tools?: readonly MapTool[] | undefined;
+    theme: ThemeChoice | undefined;
+    get tools(): readonly MapTool[] | undefined;
+    set tools(value: readonly MapTool[] | string | undefined);
     view: ViewState | undefined;
 }
 
@@ -165,6 +166,7 @@ export interface MapCairnMapEventMap {
     "mapcairn-error": CustomEvent<MapEngineError | MapCairnError>;
     "mapcairn-feature-tap": CustomEvent<MapFeatureTap>;
     "mapcairn-notice-action": CustomEvent<NoticeAction>;
+    "mapcairn-ready": CustomEvent<null>;
     "mapcairn-view-change": CustomEvent<ViewState>;
 }
 
@@ -181,7 +183,7 @@ export type MapCairnMapProps<Tag extends HTMLElement = MapCairnMapElement> = {
     theme?: ThemeChoice;
     label?: string;
     language?: string;
-    tools?: string;
+    tools?: string | readonly MapTool[];
     "region-id"?: string;
     "main-landmark"?: boolean | "";
 } & Partial<Pick<Tag, Extract<MapCairnMapPropertyName, keyof Tag>>>;
