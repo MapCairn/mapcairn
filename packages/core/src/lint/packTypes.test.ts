@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import {
   ATTW_PROFILE,
   attwArguments,
+  packTypesSummary,
   publintArguments,
   toolBinary,
   typeCheckProblems,
@@ -116,5 +117,20 @@ describe("the documentation of the check", () => {
     expect(guide).toContain(`\`--profile ${ATTW_PROFILE}\``);
     expect(guide).toContain("node10");
     expect(guide).toContain("node16-cjs");
+  });
+});
+
+describe("packTypesSummary", () => {
+  it("is one PASS line when no tarball has a problem", () => {
+    expect(packTypesSummary([])).toBe(
+      "PASS publint and attw: no problem in any tarball",
+    );
+  });
+
+  it("is one FAIL line that counts the problems", () => {
+    expect(packTypesSummary(["a", "b"])).toBe(
+      "FAIL publint and attw: 2 problems",
+    );
+    expect(packTypesSummary(["a"])).toBe("FAIL publint and attw: 1 problem");
   });
 });
