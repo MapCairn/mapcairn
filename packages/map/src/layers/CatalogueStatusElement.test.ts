@@ -121,8 +121,8 @@ describe("the private catalogue status element", () => {
       await mountStatus({ ...READY, skipped: 2 }, 3);
 
       const line = screen.getByTestId("catalogue-skipped");
-      expect(line.querySelector(`.${styles.statusWaiting} svg`)).not.toBeNull();
-      expect(line.querySelector(`.${styles.statusWaiting}`)).toHaveTextContent(
+      expect(line.querySelector(`.${styles.statusNote} svg`)).not.toBeNull();
+      expect(line.querySelector(`.${styles.statusNote}`)).toHaveTextContent(
         "layers could not be shown",
       );
     });
