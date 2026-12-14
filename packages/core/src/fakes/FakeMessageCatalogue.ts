@@ -11,6 +11,8 @@ import type {
 
 /**
  * One recorded call to {@link FakeMessageCatalogue.t} or `.plural`.
+ *
+ * @beta
  */
 export interface MessageCatalogueCall {
   /** The key that was asked for. */
@@ -64,7 +66,11 @@ export interface FakeMessageCatalogueOptions {
  * real catalogue, because it needs no catalogue lookup to fake.
  */
 export class FakeMessageCatalogue implements MessageCatalogue {
-  /** Every `t` and `plural` call, in order, with its key and parameters. */
+  /**
+   * Every `t` and `plural` call, in order, with its key and parameters.
+   *
+   * @beta
+   */
   readonly calls: MessageCatalogueCall[] = [];
 
   /** The host's layer template translations the fake was given, if any. */
