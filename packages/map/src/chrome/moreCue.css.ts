@@ -25,7 +25,7 @@ const CHEVRON_STROKE = tokens.focus.outerWidth;
  * What a focus ring takes beyond its element: the outline, which sits one
  * inner-ring width away from it, and the inner ring itself.
  */
-const RING_ALLOWANCE = `calc(${tokens.focus.outerWidth} + 2 * ${tokens.focus.innerWidth})`;
+export const RING_ALLOWANCE = `calc(${tokens.focus.outerWidth} + 2 * ${tokens.focus.innerWidth})`;
 
 /**
  * The most of the scrollport's height the clearance may take. A scroller one
