@@ -4,6 +4,325 @@ What changed in each release of the SDK packages: `@mapcairn/core`, `@mapcairn/m
 
 Each entry says what you can now do and what to change when you upgrade, grouped by what it means for someone using the SDK. The same text is the body of the GitHub Release. The style guide is in `docs/guides/releasing.md`.
 
+## 0.7.0 (2026-12-14)
+
+### What to change when you upgrade
+
+This release settles names and shapes before `1.0.0`, so it has many renames and no deprecation aliases. Most hosts need only a few of the entries below. The entries run from `@mapcairn/core` to `@mapcairn/theme` to `@mapcairn/map`.
+
+**Layers in a link draw in the order of the link.** The order of `#layers=` is now the drawing order, bottom first. Before, the adapter stacked layers by kind (tiles, vector tiles, polygons and lines, heatmaps, points) whatever the link said. Old links still open; only their stacking can differ. The route line and a page's overlays now draw above every data layer. An adapter can implement the new optional `MapAdapter.setLayerOrder`, and the contract suite asks for it. #1711
+
+Before:
+
+```text
+#layers=quakes,imagery   (imagery drawn below quakes, whatever the order)
+```
+
+After:
+
+```text
+#layers=quakes,imagery   (imagery drawn above quakes)
+#layers=imagery,quakes   (quakes drawn above imagery, as before)
+```
+
+**Opacity is set for a layer of any kind.** The `opacity` control now applies to feed, area, line and vector tile layers as well as tile layers and heatmaps. `MapTileOverlay.opacity` and `MapHeatmapStyle.opacity` are removed in favour of the optional `MapAdapter.setLayerOpacity`. The fake adapter's `DrawnLayer` no longer carries `opacity` for a tile layer: read it with `opacityOf(id)`. A third-party contract harness must add the new required `controls.layerOpacity(id)` to `MapAdapterControls`, and an adapter under the suite must implement `setLayerOpacity`. #1715
+
+Before:
+
+```ts
+adapter.setTileLayer(id, { ...overlay, opacity: 0.6 });
+adapter.setHeatmapLayer(id, { ...style, opacity: 0.8 });
+```
+
+After:
+
+```ts
+adapter.setTileLayer(id, overlay);
+adapter.setHeatmapLayer(id, style);
+adapter.setLayerOpacity?.(id, 0.6);
+```
+
+**Port errors and results say `kind`.** `kind` is the one discriminator everywhere. `MapEngineError.reason` is gone (a `MapImageExportError` is still a `MapEngineError`, with a `kind` of `invalid`, `too-large` or `timed-out`). `ClipboardResult` and `FileSaveResult` fail as `{ ok: false, kind }`, and a refused `ShapeImport` carries `kind` in place of `refusal`. `LocationProvider.supportsWatch` is removed (a provider that can watch has a `watch`), and `FakeLocationProvider` takes `{ watch: false }` in place of `{ supportsWatch: false }`. `RoutingProvider.reachableArea` is optional, so call it as `reachableArea?.(...)`; a provider that finds routes only may leave it out, and `FakeRoutingProvider` takes `{ reachableArea: false }`. Every port error class now takes a last argument `{ cause? }`. Type names such as `ShapeImportRefusal` are unchanged, and so are the message keys apart from the one rename listed under message keys below. #1709, #1652
+
+Before:
+
+```ts
+if (error.reason === "webgl-unavailable") { /* ... */ }
+if (provider.supportsWatch) { provider.watch?.(handlers, { signal }); }
+const result = await clipboard.writeText(text);
+if (!result.ok) { report(result.reason); }
+const imported = parseShapeFile(text);
+if (!imported.ok) { report(imported.refusal); }
+await routing.reachableArea({ origin, minutes, mode });
+```
+
+After:
+
+```ts
+if (error.kind === "webgl-unavailable") { /* ... */ }
+if (provider.watch !== undefined) { provider.watch(handlers, { signal }); }
+const result = await clipboard.writeText(text);
+if (!result.ok) { report(result.kind); }
+const imported = parseShapeFile(text);
+if (!imported.ok) { report(imported.kind); }
+await routing.reachableArea?.({ origin, minutes, mode });
+```
+
+A host with its own `ClipboardPort`, `FileSaver` or `LocationProvider` returns `kind` and drops `supportsWatch`. To catch a failed image export, use `error instanceof MapImageExportError`.
+
+**Renamed geometry helpers and failure types, and a smaller public surface.** `buffer`, `union`, `intersect`, `difference`, `simplify` and `centroid` take the `geometry` prefix that `geometryArea` and `geometryLength` already had. `ClipboardFailureReason` and `FileSaveFailureReason` are now `ClipboardFailureKind` and `FileSaveFailureKind`. `MAX_CSV_CELL_CHARACTERS` and `MessageValue` are no longer exported (write `string | number | Date | readonly string[]` where you need the latter). 173 exports of `@mapcairn/core` are now tagged `@internal`: they are still exported, but unsupported and free to change in any release, and the audit found no adopter need for them. The names are the tag changes in the [core API report](https://github.com/MapCairn/mapcairn/blob/main/packages/core/api/index.api.md); if you rely on one, say so in an issue. #1731
+
+Before:
+
+```ts
+import { buffer, union, intersect, difference, simplify, centroid } from "@mapcairn/sdk";
+import type { ClipboardFailureReason, FileSaveFailureReason } from "@mapcairn/sdk";
+```
+
+After:
+
+```ts
+import {
+  geometryBuffer,
+  geometryUnion,
+  geometryIntersect,
+  geometryDifference,
+  geometrySimplify,
+  geometryCentroid,
+} from "@mapcairn/sdk";
+import type { ClipboardFailureKind, FileSaveFailureKind } from "@mapcairn/sdk";
+```
+
+**Message keys for the reference site are gone.** 143 keys left `MessageKey`, `SdkMessageKey`, `EN_GB_CATALOGUE` and a language pack's `messages`, because no SDK package looks them up. `HostMessageKey` is removed and `SdkMessageKey` now equals `MessageKey`. The removed keys are the reference site's own words (every `layer.*` key, every `privacy.*` key, `host.about.heading`, `host.about.text`, `host.about.link`, `host.about.product`, `host.notes.privacy`, `host.notes.pinLookup`, `host.notes.routing`, `host.credits.fixTheMap`, `host.credits.about`, `host.title.map`, `host.map.summary`, `host.map.noScript`, `palette.site.source`, `palette.site.sourceDetail`, `ui.skipToMap`, `app.reload`, `app.loadingMap`, `app.error.notFound.*`, `app.error.unexpected.*` and `app.banner.engineStopped`) and four keys nothing used: `tools.pin.close`, `tools.search.unavailable`, `layers.card.close` and `layers.choices.close`. One key is renamed: `error.routing.rateLimited` is now `error.routing.rate-limited`. A language pack should drop the removed keys and rename that one. #1658, #1652
+
+Before:
+
+```ts
+const layer = { id: "quakes", name: "layer.earthquakes.name" }; // a shipped key
+const text = t("privacy.title", {});
+const pack: LanguagePack = {
+  tag: "fr",
+  label: "Français",
+  messages: { ...frenchSdkText, "error.routing.rateLimited": "Service occupé." },
+};
+```
+
+After:
+
+```ts
+// Your own words: a HostText with your own key and the English text.
+const layer = { id: "quakes", name: { key: "quakes.name", text: "Earthquakes" } };
+// Text for the map element is plain text, or a key the SDK still has.
+const text = "Privacy policy";
+const pack: LanguagePack = {
+  tag: "fr",
+  label: "Français",
+  messages: { ...frenchSdkText, "error.routing.rate-limited": "Service occupé." },
+};
+```
+
+**One attribution type.** `BasemapAttributionEntry` and `LayerAttribution` are replaced by `AttributionEntry`, which is `{ text, href? }`. A data layer's credit link is `href`, as a basemap's already was, and `RoutingCredit.url` is now `href` too. `validateLayerDefinition` refuses a definition that still says `url` inside `attribution`, with `attribution[0].url: renamed to href`. Only the type catches the routing-credit rename: a provider written in plain JavaScript that still says `url` gets no link, and nothing warns at run time. #1666
+
+Before:
+
+```ts
+import type { LayerAttribution } from "@mapcairn/core";
+
+const layerCredit: LayerAttribution = { text: "Example provider", url: "https://example.org/" };
+const credits: RoutingCredit[] = [{ text: "Routing by Example", url: "https://example.org/terms" }];
+```
+
+After:
+
+```ts
+import type { AttributionEntry } from "@mapcairn/core";
+
+const layerCredit: AttributionEntry = { text: "Example provider", href: "https://example.org/" };
+const credits: RoutingCredit[] = [{ text: "Routing by Example", href: "https://example.org/terms" }];
+```
+
+**Members that script a fake are `@beta`.** The members that only script or record a fake (such as `FakeSearchProvider.setResults`, `FakeLayerSource.hold` and `FakeClipboard.attempts`) and the types `HeldCall`, `HeldReachableAreaCall`, `HeldRouteCall`, `HeldSearchCall`, `HeldSuggestCall`, `RecordedLayerRequest`, `RecordedReverseCall`, `RecordedSearchCall`, `RecordedSuggestCall` and `MessageCatalogueCall` are tagged `@beta`, and so are `DrawnLayer` and `HandlePointer`. They may change in a `1.x` minor release, with the change named in the release notes. Nothing is removed or renamed, so no code changes to keep compiling. A host that scripts a fake in its own tests should pin the `@mapcairn` packages as far as the minor version. #1745, #1731
+
+Before:
+
+```ts
+const fakes = createFakeServices().fakes;
+fakes.search.setResults("cairn", results); // stable
+```
+
+After:
+
+```ts
+const fakes = createFakeServices().fakes;
+fakes.search.setResults("cairn", results); // @beta: pin "~x.y.z" and read the release notes
+```
+
+**Token groups and helpers renamed.** `tokens.color` is `tokens.colour` and `tokens.z` is `tokens.layer`, with the same change to the group keys in `@mapcairn/theme/tokens.json`. The `focusRing` export is `focusRingStyle` (the colour roles `focusRing` and `focusRingInner` keep their names). `resolveAccent` takes `{ explicit, themes }`; in plain JavaScript the old positional arguments are ignored without an error, so a call that passed them silently falls back to the defaults. `ThemeName` and `ZLayerName` are no longer members of `tokenValues`: import them from `@mapcairn/theme`. `tokenValues`, `ThemeOverride.fontFamily`, `ThemeOverride.shape` and `MapLibreMapAdapterOptions` (in `@mapcairn/adapter-maplibre`) are `@beta`, with no code change. The generated CSS is unchanged apart from the custom property names in the next entry. #1713, #1659
+
+Before:
+
+```ts
+import { tokens, focusRing, resolveAccent, tokenValues } from "@mapcairn/theme";
+
+const surface = tokens.color.surface;
+const popover = tokens.z.popover;
+const outline = focusRing;
+const accent = resolveAccent(value, explicit, themes);
+type Name = tokenValues.ThemeName;
+```
+
+After:
+
+```ts
+import { tokens, focusRingStyle, resolveAccent, type ThemeName } from "@mapcairn/theme";
+
+const surface = tokens.colour.surface;
+const popover = tokens.layer.popover;
+const outline = focusRingStyle;
+const accent = resolveAccent(value, { explicit, themes });
+type Name = ThemeName;
+```
+
+**Token custom properties have stable names.** The properties in `tokens.css` were named by a build counter, such as `--rogqo00`. They are now `--mapcairn-` followed by the token's path, such as `--mapcairn-colour-accent`. A theme stylesheet generated before this release names properties that no longer exist, so it silently stops applying. Generate it again with `createThemeStylesheet`; nothing else changes, and a stylesheet generated from now on keeps applying through `1.x`. The names stay private, so `createThemeStylesheet` is the only supported way to write one. #1717
+
+Before:
+
+```css
+/* generated by createThemeStylesheet on 0.6.0 */
+.brand {
+  --rogqo04: #0b5c3a;
+}
+```
+
+After:
+
+```css
+/* generated again by createThemeStylesheet on this release */
+.brand {
+  --mapcairn-colour-accent: #0b5c3a;
+}
+```
+
+**The `Mount*` types take the element's name.** The names follow the element, because the map route has no public mount. They are also exported by `@mapcairn/sdk` and `@mapcairn/sdk/browser`. The `name` of the error a `mapcairn-error` event carries changes from `"MountMapError"` to `"MapCairnError"`. `mountMapCairn`, which was `@internal`, is now `mountMapCairnWith`. #1653
+
+Before:
+
+```ts
+import type { MountAbout, MountNotes, MountLink, MountLanguage, MountEngineNotice, MountMapError, MountMapErrorKind } from "@mapcairn/map";
+
+if (error.name === "MountMapError") { /* ... */ }
+```
+
+After:
+
+```ts
+import type { MapCairnAbout, MapCairnNotes, MapCairnLink, MapCairnLanguage, MapCairnEngineNotice, MapCairnError, MapCairnErrorKind } from "@mapcairn/map";
+
+if (error.name === "MapCairnError") { /* ... */ }
+```
+
+**The element has reflected properties and an event.** `MapCairnMapElement` gains `basemap`, `theme`, `label`, `language` and `tools`, and `MapCairnMapEventMap` gains `mapcairn-ready`. A host that implements or mocks either type must add the new members. A framework declaration copied from the earlier Solid, Astro or Qwik samples must switch from `keyof MapCairnMapElement` to `MapCairnMapPropertyName`: until then the old Solid declaration refuses the attributes `basemap`, `theme`, `label`, `language` and `tools`, and the old Astro and Qwik declarations drop all five from their types. #1754
+
+Before:
+
+```ts
+const element: MapCairnMapElement = { /* every member as it was */ };
+
+// Solid
+[Name in keyof MapCairnMapProps as Name extends keyof MapCairnMapElement ? `prop:${Name}` : Name]: MapCairnMapProps[Name];
+// Astro and Qwik
+Omit<MapCairnMapProps, keyof MapCairnMapElement>
+```
+
+After:
+
+```ts
+const element: MapCairnMapElement = {
+  /* every member as it was */
+  basemap: undefined,
+  theme: undefined,
+  label: undefined,
+  language: undefined,
+  tools: undefined,
+};
+
+// Solid
+[Name in keyof MapCairnMapProps as Name extends MapCairnMapPropertyName ? `prop:${Name}` : Name]: MapCairnMapProps[Name];
+// Astro and Qwik
+Omit<MapCairnMapProps, MapCairnMapPropertyName>
+```
+
+**Two behaviours of the element changed.** Removing the `theme` attribute from an element of `@mapcairn/map` now returns the settings to `system`; before, it wrote nothing and the settings kept their value. `MapDefaults.themeWhenRemoved` is removed. `@mapcairn/sdk/browser` no longer adds `mapcairn-map` to `HTMLElementTagNameMap`, so declare the tag yourself if you want it typed. #1712
+
+Before:
+
+```ts
+map.removeAttribute("theme"); // the settings kept their value
+
+import "@mapcairn/sdk/browser";
+document.querySelector("mapcairn-map"); // MapCairnMapElement | null
+```
+
+After:
+
+```ts
+map.removeAttribute("theme"); // the settings return to "system"
+// To keep a value, write it: map.setAttribute("theme", "dark")
+
+import type { MapCairnMapElement } from "@mapcairn/sdk/browser";
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mapcairn-map": MapCairnMapElement;
+  }
+}
+```
+
+**The stylesheet's cascade layer is named `mapcairn`.** `@mapcairn/map/styles.css` (and so `@mapcairn/sdk/styles.css`) now has one layer with the fixed name `mapcairn`, in place of a generated name, and an element that carries `data-mapcairn` is `display: block` under any tag name. A statement that ordered the old generated name now declares an extra, empty layer of that name. An app layer that is already called `mapcairn` merges with the SDK's. A `display` rule for the map element in a layer ordered before `mapcairn` loses to the layer's block rule, so put it in no layer or in a later one. In `browser.css` pages, `hidden` now hides `mapcairn-map`. #1710
+
+Before:
+
+```css
+/* ordered by the generated layer name */
+@layer reset, base, mapcairn-generated-name;
+```
+
+After:
+
+```css
+@layer reset, mapcairn;
+
+/* a display rule for the element goes in no layer, or in a layer after mapcairn */
+mapcairn-map {
+  display: grid;
+}
+```
+
+### What is new
+
+- **Draw a layer in any order you like.** The Layers section has an Order on the map list while two or more layers are on, with Move up and Move down buttons for each, and the map key follows it. A move is announced once. The new keys are `layers.order.title`, `layers.order.up`, `layers.order.down` and `layers.order.moved`. #1732
+- **Opacity for every kind of layer.** A feed, area, line or vector tile layer can declare an `opacity` control and be drawn see-through. The optional adapter call is `MapAdapter.setLayerOpacity`, and the fake adapter has `opacityOf(id)`. #1715
+- **Attach credentials for a host behind a login.** `requestInit(request: { url })` returns `{ headers?, credentials? }` for each request. It is an option of `createMapLibreMapAdapter` (tiles, styles, sprites, glyphs and image export) and of the host adapters for layers, search, suggestions and routing that the guides tell you to copy. `mountMap` in `@mapcairn/sdk/browser` takes it too. The types `RequestHook`, `RequestHookInit` and `RequestHookRequest` are exported from `@mapcairn/core` and `@mapcairn/sdk/browser`, and `resolveRequestHook` from `@mapcairn/core`, for an adapter you write or copy. A hook that throws fails as `network` with a fixed message, and nothing it returns reaches a URL, a shared link, storage or an error report. The `<mapcairn-map>` element takes no hook. #1668, #1694, #1744
+- **Cancel a layer load when the map goes.** The `layers` option takes a function that is given `{ signal }`, which fires when the map is destroyed. `LayersLoader` and `LayersLoadContext` are new exports. A function with no parameter still works, so nothing needs to change. #1660
+- **Read the element from script and listen for `mapcairn-ready`.** `basemap`, `theme`, `label`, `language` and `tools` are element properties that reflect to their attributes, and `tools` takes an array or the attribute's text, so a framework that sets properties (React 19) works. `mapcairn-ready` bubbles, is composed and is sent once for each map when it is ready. #1754
+- **Select a feature from its card.** The open feature card of a feed layer has a Select toggle when the host gave the map a selection store. The new key is `layers.card.select`. #1716
+- **List more links in Help.** `about.links` takes a list of `{ href, label }` for further pages of your own, drawn in Help after `homeLink`. A bad address is refused at mount with an error that names the property. #1678
+- **Translate only what you override.** `createMessageCatalogue(language, catalogue, options)` takes `options.fallback`, which may hold only some keys, and a key missing from both resolves to the SDK's English text, so a new release's keys no longer break compiling. The earlier positional form still works. #1654
+
+### What got better
+
+- **The chrome sizes itself from the map's box.** In a short map box on a tall page, such as an embed, the draw toolbar and the search results no longer clip, the short-box and landscape rules apply, and a side panel is no longer chosen for a box too narrow to hold it with the end stack. #1734
+- **Tab order follows the picture.** In the panel layout Tab goes search, bar, sheet, end stack, map, key, readout, toolbar, credits. In the sheet layout it ends at the bar. #1736
+- **The end stack gives way instead of showing a sliver.** In a short box with the Draw toolbar open, the zoom and locate buttons step aside when there is less room than one control. #1747
+- **Credits fit short boxes.** The credits popover stays below the bar beside the end stack, says when it scrolls, and its links and the credits button are 44 px targets. #1762, #1748, #1733
+- **The open map key stays small.** It is held to half the map above the bottom row, so six keys no longer fill a phone screen. #1758
+- **The Layers section is easier to read.** Groups sit under a hairline with room above, a layer that is on shows a short status with one Details disclosure, a group's button says Turn off with a count (the new key is `layers.turnOff.groupShort`), and the cue that more is below no longer lies over row text. #1737, #1749
+- **Spacing and alignment are tidied** in sheets and the Directions panel. #1750
+- **Search results are as wide as the search pill on a phone,** and the draw toolbar lines up with the phone layout. #1738
+- **The search keeps your place.** A slower suggestion answer no longer drops the highlighted option when the place is still in the list. #1661
+- **Messages are not lost behind the command palette.** A polite announcement sent while the palette is open is spoken when it closes. #1670
+- **Dark theme chrome has an edge.** In the dark theme the search pill, bar, panel, sheet and Draw toolbar have a pale 1px border and no longer blend into a dark basemap. #1746
+
 ## 0.6.0 (2026-12-11)
 
 ### What is new
