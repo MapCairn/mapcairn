@@ -13,6 +13,9 @@ const TWO_KEYED = "#layers=earthquakes,fire-alerts";
 const SIX_KEYED =
   "#layers=earthquakes,volcano-alerts,fire-alerts,drought-alerts,flood-alerts,cyclones";
 
+/** The least height the key shows at: its chip, a 44 px target in the 1 px border of its panel, rounded up to the 48 px control size. */
+const MAP_KEY_FLOOR_PX = 48;
+
 const DESKTOP = { width: 1440, height: 900 } as const;
 const PHONE = { width: 390, height: 844 } as const;
 const PHONE_ON_ITS_SIDE = { width: 844, height: 390 } as const;
@@ -329,5 +332,35 @@ test.describe("the map key", () => {
     await expect(
       mapPage.mapKey.getByRole("region", { name: "Layer keys" }),
     ).toHaveAttribute("tabindex", "0");
+    // More is below the cut-off row, so the foot fades, and the head does once it has scrolled.
+    await expect(body).toHaveAttribute("data-scroll-more", "below");
+    await body.evaluate((element) => {
+      element.scrollTo({ top: element.scrollHeight });
+    });
+    await expect(body).toHaveAttribute("data-scroll-more", "above");
   });
+
+  for (const box of [PHONE, { width: 390, height: 600 }]) {
+    test(`is never a sliver with the Draw toolbar open at ${box.width}x${box.height}`, async ({
+      page,
+      mapPage,
+    }) => {
+      await mockLayerProviders(page);
+      await page.setViewportSize(box);
+      await openApp(mapPage, SIX_KEYED);
+      const toggle = page.getByTestId("map-key-toggle");
+      if ((await toggle.getAttribute("aria-expanded")) !== "true") {
+        await toggle.click();
+      }
+      await mapPage.drawButton.click();
+      await waitForStableLayout(page);
+
+      const key = await mapPage.mapKey.boundingBox();
+      if (!key) {
+        throw new Error("The key has no box.");
+      }
+      expect(key.height).toBeGreaterThanOrEqual(MAP_KEY_FLOOR_PX);
+      expect(key.height).toBeLessThanOrEqual(box.height / 2);
+    });
+  }
 });

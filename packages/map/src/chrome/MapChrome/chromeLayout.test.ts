@@ -1152,7 +1152,9 @@ describe("the chrome's map key slot", () => {
     place("bottom-centre", 150, 406);
     triggerObservers();
     expect(cssVar(chromeVars.bottomStartRaise)).toBe(`${-(406 + 12)}px`);
-    expect(cssVar(chromeVars.mapKeyRoom)).toBe(`${512 / 2}px`);
+    // Half of the 94 px left above the raised row is under the least room, and
+    // the base room is what the raise leaves out, so the cap does not bind.
+    expect(cssVar(chromeVars.mapKeyRoom)).toBe(`${512 - 12 - (60 + 12)}px`);
     // The render path lifts the row by the toolbar's top less the viewport
     // height, 150 - 568, the same -(406 + 12): the rooms it sets and the
     // key's crowding agree with the raise the observer wrote.

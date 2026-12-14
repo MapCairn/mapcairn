@@ -14,6 +14,7 @@ function measurements(remPx: number, mapKeyMinimised: boolean) {
     topStartBottom: 108,
     remPx,
     mapKeyMinimised,
+    mapKeyRaise: 0,
   };
 }
 
@@ -75,6 +76,16 @@ describe("the room the map key needs", () => {
       0,
     );
     expect(placement?.height).toBe(128);
+  });
+
+  it("takes the share of the map above the raised row, and writes it before CSS adds the raise", () => {
+    // A toolbar raises the row by 60, leaving 240 above it: half is 120. CSS
+    // adds the raise (-60) to what is written, so 180 is written.
+    const placement = placeMapKey(
+      { ...measurements(16, false), topStartBottom: 0, mapKeyRaise: -60 },
+      0,
+    );
+    expect(placement?.height).toBe(180);
   });
 
   it("has no placement while the key has no size", () => {

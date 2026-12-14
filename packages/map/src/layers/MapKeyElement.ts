@@ -6,6 +6,7 @@ import {
   type PropertyDeclarations,
   type PropertyValues,
 } from "lit";
+import { refreshScrollEdges } from "../chrome/scrollEdges";
 import { heldWhile } from "../lit/heldWhile";
 import { CARET_DOWN_ICON, CARET_UP_ICON } from "../lit/icons.generated";
 import { defineUnderFreeName, PrivateElement } from "../lit/PrivateElement";
@@ -135,11 +136,18 @@ export class MapKeyElement extends PrivateElement {
       this.#overflow.stop();
     }
     const { scrollingLabel } = this.content;
-    this.#overflow.sync(body, () =>
-      watchOverflow(body, (scrolls) =>
-        markScrolling(body, scrolls, scrollingLabel),
-      ),
-    );
+    this.#overflow.sync(body, () => {
+      const stopOverflow = watchOverflow(body, (scrolls) => {
+        markScrolling(body, scrolls, scrollingLabel);
+        refreshScrollEdges(body);
+      });
+      const onScroll = () => refreshScrollEdges(body);
+      body.addEventListener("scroll", onScroll, { passive: true });
+      return () => {
+        stopOverflow();
+        body.removeEventListener("scroll", onScroll);
+      };
+    });
   }
 
   get #headingId(): string {

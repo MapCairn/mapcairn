@@ -36,13 +36,15 @@ export interface MapKeyMeasurements {
   readonly remPx: number;
   /** Whether the key is minimised to its chip, which needs no row. */
   readonly mapKeyMinimised: boolean;
+  /** How far a toolbar raises the key, zero or negative; CSS adds it to the height this works out. */
+  readonly mapKeyRaise: number;
 }
 
 /** What {@link placeMapKey} works out. */
 export interface MapKeyPlacement {
   /** The room between the key's top and bottom edges. */
   readonly room: number;
-  /** How tall the key may be, in px: the room, held to half the map above the bottom row but never below the least room. */
+  /** How tall the key may be before its raise, in px: the room, held to half the map above the raised bottom row but never below the least room. */
   readonly height: number;
   /** The room, in px, under which the key gives way. */
   readonly leastRoom: number;
@@ -89,7 +91,12 @@ export function placeMapKey(
     room,
     height: Math.min(
       room,
-      Math.max(leastRoom, m.bottomRowTop * MAP_KEY_MAX_SHARE),
+      // The share is of the map above the row once the toolbar has raised it,
+      // and CSS adds the raise to what is written, so it is taken off here.
+      Math.max(
+        leastRoom,
+        (m.bottomRowTop + m.mapKeyRaise) * MAP_KEY_MAX_SHARE,
+      ) - m.mapKeyRaise,
     ),
     leastRoom,
     shift: bottomEdge - m.mapKeyBottom,

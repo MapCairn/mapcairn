@@ -3,6 +3,7 @@
 import { focusRingStyle, tokens } from "@mapcairn/theme";
 import { style } from "@vanilla-extract/css";
 import { chromeVar, chromeVars } from "../chrome/MapChrome/chromeVars";
+import { scrollFade } from "../chrome/scrollFade.css";
 import { fixedCompactTarget } from "../ui/fixedTarget";
 
 const small = {
@@ -101,21 +102,25 @@ export const chipText = style({
  * while its content is taller than it is, so the keyboard can scroll it. The
  * ring is drawn inside its edge: the panel's shape would cut a ring drawn
  * outside it, and the box is as tall as the room the chrome gives the key, so
- * there is none beyond it.
+ * there is none beyond it. The end that has more behind it fades
+ * (`scrollFade`, from `data-scroll-more`).
  */
-export const body = style({
-  minHeight: 0,
-  overflowY: "auto",
-  overscrollBehavior: "contain",
-  padding: `0 ${tokens.space.md} ${tokens.space.md}`,
-  selectors: {
-    "&:focus-visible": {
-      ...focusRingStyle,
-      outlineOffset: `calc(-1 * ${tokens.focus.outerWidth})`,
-      boxShadow: `inset 0 0 0 calc(${tokens.focus.outerWidth} + ${tokens.focus.innerWidth}) ${tokens.colour.focusRingInner}`,
+export const body = style([
+  scrollFade,
+  {
+    minHeight: 0,
+    overflowY: "auto",
+    overscrollBehavior: "contain",
+    padding: `0 ${tokens.space.md} ${tokens.space.md}`,
+    selectors: {
+      "&:focus-visible": {
+        ...focusRingStyle,
+        outlineOffset: `calc(-1 * ${tokens.focus.outerWidth})`,
+        boxShadow: `inset 0 0 0 calc(${tokens.focus.outerWidth} + ${tokens.focus.innerWidth}) ${tokens.colour.focusRingInner}`,
+      },
     },
   },
-});
+]);
 
 /** The blocks, one under another. */
 export const blocks = style({
