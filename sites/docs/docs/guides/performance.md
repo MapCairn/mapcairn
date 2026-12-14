@@ -68,17 +68,17 @@ Where the gzipped bytes of the bundle are (each file alone, as the pack check co
 
 | File                                                   | Raw (bytes) | Gzipped (bytes) |
 | ------------------------------------------------------ | ----------- | --------------- |
-| `browser-engine-<hash>.js` (`maplibre-gl`)             | 1,119,726   | 303,332         |
-| `browser-worker-<hash>.js` (the engine's worker)       | 558,272     | 160,560         |
-| `browser-shared-<hash>.js`                             | 397,085     | 129,720         |
-| `browser-elements-<hash>.js`                           | 224,471     | 71,383          |
-| `browser.d.ts`                                         | 125,197     | 33,898          |
-| `browser.css`                                          | 152,204     | 20,954          |
-| `THIRD-PARTY-NOTICES.md`                               | 66,368      | 8,164           |
-| `browser.js`, `browser-element.js`, their declarations | 516         | 440             |
-| Total                                                  |             | 728,451         |
+| `browser-engine-<hash>.js` (`maplibre-gl`)             | 1,123,946   | 304,523         |
+| `browser-worker-<hash>.js` (the engine's worker)       | 525,935     | 151,986         |
+| `browser-shared-<hash>.js`                             | 389,500     | 127,389         |
+| `browser-elements-<hash>.js`                           | 225,950     | 71,678          |
+| `browser.d.ts`                                         | 139,206     | 38,209          |
+| `browser.css`                                          | 192,942     | 23,557          |
+| `THIRD-PARTY-NOTICES.md`                               | 91,068      | 8,745           |
+| `browser.js`, `browser-element.js`, their declarations | 426         | 380             |
+| Total                                                  |             | 726,467         |
 
-The engine and its worker are 463,892 of that (64%) and cannot be made smaller by MapCairn. The rest is the interface: in `browser-shared`, about 274 KB of `core`'s code, 271 KB of `map`'s, 71 KB of the adapter and 15 KB of `theme`'s, and in `browser-elements`, the private elements (about 285 KB of `map`), Lit (27 KB) and `core` (24 KB; these are approximate shares from the bundler's per-module figures, taken before the whitespace was removed from the chunks and not measured again, so they add up to more than the files' raw sizes above). The first load is 222,291 gzipped bytes: `browser-shared`, `browser-elements`, the stylesheet and the two small entry files.
+The engine and its worker are 456,509 of that (63%) and cannot be made smaller by MapCairn. The rest is the interface: in `browser-shared`, about 274 KB of `core`'s code, 271 KB of `map`'s, 71 KB of the adapter and 15 KB of `theme`'s, and in `browser-elements`, the private elements (about 285 KB of `map`), Lit (27 KB) and `core` (24 KB; these are approximate shares from the bundler's per-module figures, taken before the whitespace was removed from the chunks and not measured again, so they add up to more than the files' raw sizes above). The first load is 222,941 gzipped bytes: `browser-shared`, `browser-elements`, the stylesheet and the two small entry files.
 
 What shapes the figure:
 
