@@ -7,12 +7,14 @@ import type {
   MapFeatureTap,
   PaletteSource,
   SearchResult,
+  ThemeChoice,
   ViewState,
 } from "@mapcairn/core";
 import type {
   MapCairnError,
   MapLayersState,
   MapStore,
+  MapTool,
   MeasureMode,
 } from "@mapcairn/map";
 import type {
@@ -45,6 +47,8 @@ export interface MapCairnMapEventMap {
    * engine failed.
    */
   "mapcairn-error": CustomEvent<MapEngineError | MapCairnError>;
+  /** Sent once for each map, when `map.ready` resolves. No `detail`. A map whose first start failed sends none, and a map that recovers later does not send it. */
+  "mapcairn-ready": CustomEvent<null>;
   /**
    * The button of a notice the page worded was pressed: `detail.notice` names
    * it. Sent only for the action of `engineNotice`, and what it does, such as
@@ -58,7 +62,10 @@ export interface MapCairnMapEventMap {
 /**
  * The `<mapcairn-map>` element. A bare tag draws a map; attributes set the
  * starting view, `basemap` and `theme`, and the properties take the data an
- * attribute cannot hold. Give the element a height in CSS.
+ * attribute cannot hold. The `basemap`, `theme`, `label`, `language` and
+ * `tools` properties reflect to their attributes, and read what the page set,
+ * not what a person chose in Layers or Settings, unlike `view`. Give the
+ * element a height in CSS.
  *
  * `latitude`, `longitude`, `zoom`, `bearing`, `basemap` and `theme` change a
  * map that is showing. `label`, `language`, `tools`, `region-id` and
@@ -102,6 +109,17 @@ export interface MapCairnMapElement extends HTMLElement {
    * held, not copied.
    */
   engineNotice: MapCairnOptions["engineNotice"];
+  /** The basemap id, as the `basemap` attribute. Setting it changes a showing map. */
+  basemap: string | undefined;
+  /** `"light"`, `"dark"` or `"system"`, as the `theme` attribute. Setting it changes a showing map; none is `"system"`. */
+  theme: ThemeChoice | undefined;
+  /** The map's name, as the `label` attribute. Setting it draws the map again. */
+  label: string | undefined;
+  /** The starting language, as the `language` attribute. Setting it draws the map again. */
+  language: string | undefined;
+  /** The tools, as the `tools` attribute: read as an array, set from an array or the attribute's space-separated text. Setting it draws the map again. */
+  get tools(): readonly MapTool[] | undefined;
+  set tools(value: readonly MapTool[] | string | undefined);
   /**
    * The id of the map region, as the `region-id` attribute. A skip link the
    * page drew before the map existed can point at it. The ids inside the map

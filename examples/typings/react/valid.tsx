@@ -22,6 +22,7 @@ export function CityMap(props: { services: MapCairnMapProps["services"] }) {
       onmapcairn-feature-tap={(event) => event.detail.hits.length}
       onmapcairn-error={(event) => event.detail.message}
       onmapcairn-notice-action={(event) => event.detail.notice}
+      onmapcairn-ready={(event) => event.detail}
     />
   );
 }

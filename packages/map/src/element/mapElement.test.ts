@@ -244,6 +244,7 @@ describe("an element upgraded with a view set before it was defined", () => {
     const options: MapCairnOptions[] = [];
     const stub = {
       ...NO_LAYER_STORE,
+      ready: Promise.resolve(),
       getView: () => ({ center: { lat: 0, lng: 0 }, zoom: 1, bearing: 0 }),
       on: () => () => {},
       destroy: () => {},
@@ -706,6 +707,7 @@ describe("data properties", () => {
     const name = `test-retry-${names}`;
     const stub = {
       ...NO_LAYER_STORE,
+      ready: Promise.resolve(),
       getView: () => ({ center: { lat: 0, lng: 0 }, zoom: 1, bearing: 0 }),
       on: () => () => {},
       destroy: () => {},
