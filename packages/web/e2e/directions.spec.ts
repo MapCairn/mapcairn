@@ -834,7 +834,7 @@ for (const viewport of [
 
 test(
   "the place search keeps its button clear of the typed text at 320x568 and 200% text",
-  viewportDetails({ width: 320, height: 568 }),
+  viewportDetails({ width: 320 }),
   async ({ page, mapPage }) => {
     await mockRoutingService(page);
     await page.setViewportSize({ width: 320, height: 568 });
