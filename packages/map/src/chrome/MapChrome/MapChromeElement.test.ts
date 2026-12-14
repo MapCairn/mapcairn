@@ -691,3 +691,60 @@ describe("two copies of the package", () => {
     expect(other.element.querySelectorAll(tags.endStack)).toHaveLength(0);
   });
 });
+
+describe("when the end stack gives way to a sheet or a toolbar", () => {
+  const crowded = { ...START, endStackCrowded: true };
+
+  it("marks the stack's slot crowded and inert, and not otherwise", () => {
+    const { element } = mount(props({ endStack, state: crowded }));
+    expect(slot(element, "end-stack")?.getAttribute("data-crowded")).toBe(
+      "true",
+    );
+    expect(slot(element, "end-stack")?.hasAttribute("inert")).toBe(true);
+
+    const room = mount(
+      props({ endStack, state: { ...crowded, endStackCrowded: false } }),
+    ).element;
+    expect(slot(room, "end-stack")?.hasAttribute("inert")).toBe(false);
+  });
+
+  it("gives focus up to the map before the slot is made inert, while focus is inside the stack", () => {
+    const leaf = mount(
+      props({ endStack, state: { ...crowded, endStackCrowded: false } }),
+    );
+    leaf.element
+      .querySelector<HTMLButtonElement>(`${tags.endStack} button`)
+      ?.focus();
+    let inertWhenAsked: boolean | null = null;
+    const restore = vi.fn(() => {
+      inertWhenAsked =
+        slot(leaf.element, "end-stack")?.hasAttribute("inert") ?? null;
+    });
+
+    leaf.update(
+      props({
+        endStack: { ...endStack, focus: { ...focus, restore } },
+        state: crowded,
+      }),
+    );
+
+    expect(restore).toHaveBeenCalledExactlyOnceWith(null);
+    expect(inertWhenAsked).toBe(false);
+  });
+
+  it("leaves focus alone when it is not inside the stack", () => {
+    const leaf = mount(
+      props({ endStack, state: { ...crowded, endStackCrowded: false } }),
+    );
+    const restore = vi.fn();
+
+    leaf.update(
+      props({
+        endStack: { ...endStack, focus: { ...focus, restore } },
+        state: crowded,
+      }),
+    );
+
+    expect(restore).not.toHaveBeenCalled();
+  });
+});

@@ -740,15 +740,46 @@ describe("the private layer item element", () => {
       ).not.toBeNull();
     });
 
-    it("is closed until a person opens it, and tells the parent when they do", async () => {
+    it("is closed until a person opens it, and tells the parent at the click, before the browser's toggle event", async () => {
       const { element, calls } = await mountItem(full());
       expect(disclosure(element).open).toBe(false);
 
-      disclosure(element).open = true;
-      disclosure(element).dispatchEvent(new Event("toggle"));
+      disclosure(element).querySelector("summary")?.click();
 
       expect(calls.setExpanded).toHaveBeenCalledWith(true);
       expect(calls.setExpanded).not.toHaveBeenCalledWith(false);
+    });
+
+    it("leaves the opening and closing to the state the parent draws, not to the browser's own toggle", async () => {
+      const { element } = await mountItem(full());
+      const click = new MouseEvent("click", {
+        bubbles: true,
+        cancelable: true,
+      });
+
+      disclosure(element).querySelector("summary")?.dispatchEvent(click);
+
+      expect(click.defaultPrevented).toBe(true);
+      expect(disclosure(element).open).toBe(false);
+    });
+
+    it("records what the browser did when it opened the disclosure itself, so the next press closes it", async () => {
+      const { element, calls } = await mountItem(full());
+
+      disclosure(element).open = true;
+      disclosure(element).dispatchEvent(new Event("toggle"));
+      expect(calls.setExpanded).toHaveBeenCalledWith(true);
+
+      disclosure(element).querySelector("summary")?.click();
+      expect(calls.setExpanded).toHaveBeenLastCalledWith(false);
+    });
+
+    it("takes a toggle that only follows a draw as no choice", async () => {
+      const { element, calls } = await mountItem(full());
+
+      disclosure(element).dispatchEvent(new Event("toggle"));
+
+      expect(calls.setExpanded).not.toHaveBeenCalled();
     });
 
     it("follows what the parent says about it, whether the person's last choice or not", async () => {
@@ -826,8 +857,7 @@ describe("the private layer item element", () => {
       expect(document.activeElement).toBe(control);
 
       await show(element, full(), { expanded: true });
-      disclosure(element).open = false;
-      disclosure(element).dispatchEvent(new Event("toggle"));
+      disclosure(element).querySelector("summary")?.click();
       expect(calls.setExpanded).toHaveBeenLastCalledWith(false);
     });
 

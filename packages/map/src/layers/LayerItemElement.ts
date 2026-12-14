@@ -196,16 +196,13 @@ export class LayerItemElement extends PrivateElement {
       class=${styles.disclosure}
       data-testid=${`layer-details-${id}`}
       ?open=${open}
-      @toggle=${(event: Event) => {
-        if (!disclosure.locked) {
-          this.setExpanded?.((event.target as HTMLDetailsElement).open);
-        }
-      }}
+      @toggle=${(event: Event) => this.#opened(event, disclosure, open)}
     >
       <summary
         class=${styles.listSummary}
         aria-label=${disclosure.label}
         ?hidden=${disclosure.locked}
+        @click=${(event: Event) => this.#chosen(event, disclosure)}
       >${disclosure.summary}</summary>
       <div class=${styles.details}>${details.controls.map((control) => this.#layerControl(id, control))}${this.#key(id, details.key)}${
         details.hint === null
@@ -216,6 +213,40 @@ export class LayerItemElement extends PrivateElement {
             >${details.hint}</p>`
       }${details.list === null ? nothing : this.#list(id, details.list)}${this.#saveButtons(id, details)}</div>
     </details>`;
+  }
+
+  /**
+   * The browser opened or closed the disclosure itself (find in page, or a
+   * link to a fragment inside it, opens it), so what is drawn no longer says
+   * whether it is open: records that, so the next press closes it. A toggle
+   * that only follows a draw (`open` is what was drawn) records nothing.
+   */
+  #opened(event: Event, disclosure: DisclosureView, drawnOpen: boolean): void {
+    const details = event.currentTarget as HTMLDetailsElement;
+    if (!disclosure.locked && details.open !== drawnOpen) {
+      this.setExpanded?.(details.open);
+    }
+  }
+
+  /**
+   * A person pressed the summary: records the state they are choosing now, at
+   * the click, and leaves the browser's own toggle undone, so the state the
+   * parent draws is the only thing that opens or closes it. A toggle after a
+   * draw in between could answer with the state that draw had just made, and a
+   * draw made at the click (a microtask, before the browser's toggle) would
+   * otherwise be toggled back.
+   */
+  #chosen(event: Event, disclosure: DisclosureView): void {
+    const details = (event.currentTarget as HTMLElement).parentElement;
+    if (
+      disclosure.locked ||
+      this.setExpanded === undefined ||
+      !(details instanceof HTMLDetailsElement)
+    ) {
+      return;
+    }
+    event.preventDefault();
+    this.setExpanded(!details.open);
   }
 
   /**

@@ -603,6 +603,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
   "layers.turnOff.count": "{count} on",
   "layers.turnOff.none": "No layers are on.",
   "layers.turnOff.group": "Turn off {count} in {group}",
+  "layers.turnOff.groupShort": "Turn off {count}",
   "layers.turnOff.doneAll":
     "Turned off {count} layer.|Turned off {count} layers.",
   "layers.turnOff.undo": "Undo",

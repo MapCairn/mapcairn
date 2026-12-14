@@ -759,6 +759,42 @@ describe("where the credits popover sits", () => {
     expect(region.hasAttribute("data-readout-clear")).toBe(false);
   });
 
+  describe("the cue that says there are more credits below", () => {
+    const cue = (element: CreditsElement) =>
+      element.querySelector('[data-testid="credits-more"]');
+
+    it("says what there is to scroll to as it opens, as the list scrolls and as the room changes", async () => {
+      const element = await collapsed();
+      const size = { content: 300, visible: 140 };
+      const region = sizeRegion(element, size);
+      await press(element);
+      expect(region.dataset.scrollMore).toBe("below");
+      expect(region.contains(cue(element))).toBe(true);
+      expect(cue(element)?.getAttribute("aria-hidden")).toBe("true");
+
+      region.scrollTop = 160;
+      region.dispatchEvent(new Event("scroll"));
+      expect(region.dataset.scrollMore).toBe("above");
+
+      region.scrollTop = 0;
+      size.visible = 300;
+      observers.trigger();
+      expect(region.dataset.scrollMore).toBe("none");
+    });
+
+    it("watches the list only while the popover is open", async () => {
+      const element = await collapsed();
+      const region = sizeRegion(element, { content: 300, visible: 140 });
+      expect(region.dataset.scrollMore).toBeUndefined();
+
+      await press(element);
+      expect(observers.isObserved(region)).toBe(true);
+
+      await press(element);
+      expect(observers.isObserved(region)).toBe(false);
+    });
+  });
+
   it("observes and listens for nothing while it is closed", async () => {
     const { element, region, slot } = await inChrome(true);
     expect(observers.active).toBe(0);
