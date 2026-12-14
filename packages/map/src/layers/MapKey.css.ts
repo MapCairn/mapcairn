@@ -3,6 +3,7 @@
 import { focusRingStyle, tokens } from "@mapcairn/theme";
 import { style } from "@vanilla-extract/css";
 import { chromeVar, chromeVars } from "../chrome/MapChrome/chromeVars";
+import { scrollFade } from "../chrome/scrollFade.css";
 import { fixedCompactTarget } from "../ui/fixedTarget";
 
 const small = {
@@ -97,25 +98,42 @@ export const chipText = style({
 });
 
 /**
- * What scrolls inside the panel. It has a tab stop, with the focus ring, only
- * while its content is taller than it is, so the keyboard can scroll it. The
- * ring is drawn inside its edge: the panel's shape would cut a ring drawn
- * outside it, and the box is as tall as the room the chrome gives the key, so
- * there is none beyond it.
+ * The box around what scrolls. It carries the focus ring of the scroller, which
+ * is drawn inside its edge (the panel's shape would cut a ring drawn outside
+ * it, and the box is as tall as the room the chrome gives the key, so there is
+ * none beyond it), and not on the scroller itself: the scroller's end fades
+ * with a mask, and a mask would take the ring's edge there away.
  */
-export const body = style({
+export const bodyFrame = style({
+  display: "flex",
+  flexDirection: "column",
   minHeight: 0,
-  overflowY: "auto",
-  overscrollBehavior: "contain",
-  padding: `0 ${tokens.space.md} ${tokens.space.md}`,
   selectors: {
-    "&:focus-visible": {
+    "&:has(> :focus-visible)": {
       ...focusRingStyle,
       outlineOffset: `calc(-1 * ${tokens.focus.outerWidth})`,
       boxShadow: `inset 0 0 0 calc(${tokens.focus.outerWidth} + ${tokens.focus.innerWidth}) ${tokens.colour.focusRingInner}`,
     },
   },
 });
+
+/**
+ * What scrolls inside the panel. It has a tab stop only while its content is
+ * taller than it is, so the keyboard can scroll it; its ring is its frame's.
+ * The end that has more behind it fades (`scrollFade`, from `data-scroll-more`).
+ */
+export const body = style([
+  scrollFade,
+  {
+    minHeight: 0,
+    overflowY: "auto",
+    overscrollBehavior: "contain",
+    padding: `0 ${tokens.space.md} ${tokens.space.md}`,
+    selectors: {
+      "&:focus-visible": { outlineWidth: 0 },
+    },
+  },
+]);
 
 /** The blocks, one under another. */
 export const blocks = style({

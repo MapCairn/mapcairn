@@ -60,8 +60,8 @@ function aboutLine(about: AttributionAboutLink | null): unknown {
  * and the person. It keeps its own state in a session (`createCreditsSession`),
  * which says when the credits show. Where the popover sits is measured and
  * written straight to its attributes (`popoverWatch`), as it is drawn and
- * before it is painted: `data-placement`, `data-readout-clear` and
- * `data-settled` are never bound in the template.
+ * before it is painted: `data-placement`, `data-readout-clear`,
+ * `data-bar-clear` and `data-settled` are never bound in the template.
  *
  * An opening the person asked for moves focus to the first link once it has
  * drawn, unless focus has moved since they asked. Whatever closes the popover,

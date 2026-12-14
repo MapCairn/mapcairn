@@ -386,6 +386,24 @@ describe("the private map key element", () => {
       expect(body).not.toHaveAttribute("aria-label");
     });
 
+    it("says which end has more behind it, so its edge fades, and stops saying it at the end", async () => {
+      const observers = stubResizeObserver();
+      await mountKey();
+      const body = screen.getByTestId("map-key-body");
+      shape(body, 500, 300);
+      observers.trigger();
+      expect(body.dataset.scrollMore).toBe("below");
+
+      body.scrollTop = 200;
+      body.dispatchEvent(new Event("scroll"));
+      expect(body.dataset.scrollMore).toBe("above");
+
+      shape(body, 300, 300);
+      body.scrollTop = 0;
+      observers.trigger();
+      expect(body.dataset.scrollMore).toBe("none");
+    });
+
     it("watches the blocks too, and stops while minimised and when it leaves the page", async () => {
       const observers = stubResizeObserver();
       const element = await mountKey();

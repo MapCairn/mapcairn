@@ -11,6 +11,13 @@ import { chromeVars } from "./chromeVars";
 const MAP_KEY_MIN_ROOM_PX = 48;
 
 /**
+ * The most of the map, above the bottom row, the open key may take: half, so
+ * a phone with many layers on keeps most of the map in view and the blocks
+ * scroll inside the key instead.
+ */
+const MAP_KEY_MAX_SHARE = 0.5;
+
+/**
  * What one single-line row of the open key adds to its header, in rem so it
  * grows with the text: a glyph beside a line of `type.small` text and the gap
  * under it, which measures 2.28rem, rounded up.
@@ -29,12 +36,16 @@ export interface MapKeyMeasurements {
   readonly remPx: number;
   /** Whether the key is minimised to its chip, which needs no row. */
   readonly mapKeyMinimised: boolean;
+  /** How far a toolbar raises the key, zero or negative; CSS adds it to the height this works out. */
+  readonly mapKeyRaise: number;
 }
 
 /** What {@link placeMapKey} works out. */
 export interface MapKeyPlacement {
-  /** The most the key may be tall: the room between its top and bottom edges. */
+  /** The room between the key's top and bottom edges. */
   readonly room: number;
+  /** How tall the key may be before its raise, in px: the room, held to half the map above the raised bottom row but never below the least room. */
+  readonly height: number;
   /** The room, in px, under which the key gives way. */
   readonly leastRoom: number;
   /** How far its resting place must move, negative is up, to put its bottom edge there. */
@@ -74,9 +85,20 @@ export function placeMapKey(
   }
   const bottomEdge = m.bottomRowTop + lift - CHROME_GAP_PX;
   const topEdge = m.topStartBottom + CHROME_GAP_PX;
+  const room = Math.max(0, bottomEdge - topEdge);
+  const leastRoom = leastRoomFor(m);
   return {
-    room: Math.max(0, bottomEdge - topEdge),
-    leastRoom: leastRoomFor(m),
+    room,
+    height: Math.min(
+      room,
+      // The share is of the map above the row once the toolbar has raised it,
+      // and CSS adds the raise to what is written, so it is taken off here.
+      Math.max(
+        leastRoom,
+        (m.bottomRowTop + m.mapKeyRaise) * MAP_KEY_MAX_SHARE,
+      ) - m.mapKeyRaise,
+    ),
+    leastRoom,
     shift: bottomEdge - m.mapKeyBottom,
   };
 }
@@ -91,7 +113,7 @@ export function applyMapKeyPlacement(
   }
   // A key that has given way keeps the height of its chip, so its slot
   // still measures and it can come back when the room does.
-  const cap = Math.max(MAP_KEY_MIN_ROOM_PX, placement.room);
+  const cap = Math.max(MAP_KEY_MIN_ROOM_PX, placement.height);
   root.style.setProperty(chromeVars.mapKeyRoom, `${cap}px`);
   root.style.setProperty(chromeVars.mapKeyLift, `${placement.shift}px`);
 }

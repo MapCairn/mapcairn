@@ -14,6 +14,7 @@ function measurements(remPx: number, mapKeyMinimised: boolean) {
     topStartBottom: 108,
     remPx,
     mapKeyMinimised,
+    mapKeyRaise: 0,
   };
 }
 
@@ -56,6 +57,35 @@ describe("the room the map key needs", () => {
     expect(placementWith(168, 24, false)?.leastRoom).toBe(108);
     expect(isMapKeyCrowded(placementWith(108, 24, false))).toBe(false);
     expect(isMapKeyCrowded(placementWith(107, 24, false))).toBe(true);
+  });
+
+  it("holds the key to half the map above the bottom row, however much room there is", () => {
+    // The bottom row starts at 300, so half is 150, under the 168 px of room.
+    expect(placementWith(168, 16, false)?.height).toBe(150);
+    expect(placementWith(168, 16, false)?.room).toBe(168);
+  });
+
+  it("gives the key all the room when the room is under that half", () => {
+    expect(placementWith(100, 16, false)?.height).toBe(100);
+  });
+
+  it("never holds the open key below the least room it needs", () => {
+    // At 200% text the least room is 128, over half of a 200 px map.
+    const placement = placeMapKey(
+      { ...measurements(32, false), bottomRowTop: 200, topStartBottom: 0 },
+      0,
+    );
+    expect(placement?.height).toBe(128);
+  });
+
+  it("takes the share of the map above the raised row, and writes it before CSS adds the raise", () => {
+    // A toolbar raises the row by 60, leaving 240 above it: half is 120. CSS
+    // adds the raise (-60) to what is written, so 180 is written.
+    const placement = placeMapKey(
+      { ...measurements(16, false), topStartBottom: 0, mapKeyRaise: -60 },
+      0,
+    );
+    expect(placement?.height).toBe(180);
   });
 
   it("has no placement while the key has no size", () => {

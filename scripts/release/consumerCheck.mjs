@@ -402,6 +402,7 @@ export function umbrellaLeftovers(source) {
 export const SCRIPT_SET_PROPERTIES = [
   "--basemap-swatch",
   "--chrome-bearing",
+  "--chrome-bottom-end-beside-bar-room",
   "--chrome-bottom-end-beside-room",
   "--chrome-bottom-end-raise",
   "--chrome-bottom-end-rise",

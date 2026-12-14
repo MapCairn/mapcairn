@@ -47,6 +47,12 @@ export const chromeVars = {
    */
   bottomEndBesideRoom: "--chrome-bottom-end-beside-room",
   /**
+   * The same room, for a popover that reaches over the bar under the search
+   * pill: from the gap below that bar while it is there, and the same as
+   * `bottomEndBesideRoom` where it is not.
+   */
+  bottomEndBesideBarRoom: "--chrome-bottom-end-beside-bar-room",
+  /**
    * Vertical shift of the bottom slots from the sheet alone (zero or
    * negative). It is a `transform`, so it slides with the sheet.
    */

@@ -443,6 +443,7 @@ class Session implements ChromeSession {
     set(chromeVars.endStackWidth, measurements.endStackWidth);
     set(chromeVars.bottomEndRoom, settled.room.bottomEndRoom);
     set(chromeVars.bottomEndBesideRoom, settled.room.bottomEndBesideRoom);
+    set(chromeVars.bottomEndBesideBarRoom, settled.room.bottomEndBesideBarRoom);
     set(chromeVars.bottomLift, settled.bottomLift);
     set(chromeVars.bottomStartX, settled.startShiftX);
   }

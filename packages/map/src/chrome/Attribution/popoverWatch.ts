@@ -7,32 +7,40 @@ import { CHROME_GAP_PX } from "../chromeSpacing";
  * Whether the open credits popover starts a gap after the end edge of the
  * readout in bottom-start, so the two share no width and the popover need not
  * rise over the readout's height. It says so on the popover, as
- * `data-readout-clear`, which is true when the chrome has no readout. It
- * measures at once, before the popover is painted, and again whenever the
- * popover, the readout or the chrome changes size (the cursor coordinates widen
- * the readout as the pointer enters the map) and whenever the readout finishes
+ * `data-readout-clear`, which is true when the chrome has no readout. It says
+ * the same of the bar under the search pill as `data-bar-clear`, which decides
+ * whether a popover beside the end stack stops below that bar. It measures at
+ * once, before the popover is painted, and again whenever the popover, the
+ * readout, the bar or the chrome changes size (the cursor coordinates widen the
+ * readout as the pointer enters the map) and whenever the readout finishes
  * sliding sideways (the side panel opening or closing moves it with a transform
  * and no change of size).
  *
- * @returns How to stop watching. The attribute keeps what it last said.
+ * @returns How to stop watching. The attributes keep what they last said.
  */
 export function watchReadoutClear(popover: HTMLElement): () => void {
   const chrome = popover.closest("[data-chrome-root]");
   const readout =
     chrome?.querySelector<HTMLElement>('[data-chrome="bottom-start"]') ?? null;
+  const bar = chrome?.querySelector<HTMLElement>('[data-chrome="bar"]') ?? null;
+  const clears = (other: HTMLElement | null) =>
+    other === null ||
+    clearsInlineEnd(
+      other.getBoundingClientRect(),
+      popover.getBoundingClientRect(),
+      CHROME_GAP_PX,
+      getComputedStyle(popover).direction === "rtl" ? "rtl" : "ltr",
+    );
   const measure = () => {
-    const clear =
-      readout === null ||
-      clearsInlineEnd(
-        readout.getBoundingClientRect(),
-        popover.getBoundingClientRect(),
-        CHROME_GAP_PX,
-        getComputedStyle(popover).direction === "rtl" ? "rtl" : "ltr",
-      );
-    if (clear) {
+    if (clears(readout)) {
       popover.setAttribute("data-readout-clear", "true");
     } else {
       popover.removeAttribute("data-readout-clear");
+    }
+    if (clears(bar)) {
+      popover.setAttribute("data-bar-clear", "true");
+    } else {
+      popover.removeAttribute("data-bar-clear");
     }
   };
   measure();
@@ -47,7 +55,7 @@ export function watchReadoutClear(popover: HTMLElement): () => void {
   readout?.addEventListener("transitionend", onTransitionEnd);
   const observer =
     typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
-  for (const element of [popover, chrome, readout]) {
+  for (const element of [popover, chrome, readout, bar]) {
     if (element) {
       observer?.observe(element);
     }
