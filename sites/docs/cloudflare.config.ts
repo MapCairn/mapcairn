@@ -26,11 +26,12 @@ const compatibilityDate = "2026-09-08";
 const hostname = "docs.mapcairn.org";
 const previousHostname = "docs.mapcairn.com";
 /**
- * The share of requests to `/mcp` traced. A trace adds the address, the user
- * agent and the body sizes to what the invocation log keeps, so one in ten is
- * enough to see how the endpoint behaves.
+ * The share of requests whose logs and traces are kept. One in ten is enough
+ * to see how the site behaves, and keeps the stored volume small. A trace
+ * adds the address, the user agent and the body sizes to what the invocation
+ * log keeps, so a lower rate also keeps fewer records of who asked.
  */
-const traceSamplingRate = 0.1;
+const headSamplingRate = 0.1;
 
 export default defineConfig({
   worker: {
@@ -48,17 +49,17 @@ export default defineConfig({
     placement: { mode: "smart" },
     observability: {
       enabled: true,
-      headSamplingRate: 1,
+      headSamplingRate,
       redactQueryString: true,
       logs: {
         enabled: true,
-        headSamplingRate: 1,
+        headSamplingRate,
         invocationLogs: true,
         persist: true,
       },
       traces: {
         enabled: true,
-        headSamplingRate: traceSamplingRate,
+        headSamplingRate,
         persist: true,
       },
       issues: { enabled: true },

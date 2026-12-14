@@ -76,11 +76,20 @@ describe("the documentation Worker", () => {
     expect(config.limits).toBeUndefined();
   });
 
-  it("traces one request in ten, keeping fewer records of who asked", () => {
+  it("keeps the logs and traces of one request in ten, keeping fewer records of who asked", () => {
     const { worker: config } = cloudflareConfig as {
-      worker: { observability: { traces: { headSamplingRate: number } } };
+      worker: {
+        observability: {
+          headSamplingRate: number;
+          logs: { headSamplingRate: number };
+          traces: { headSamplingRate: number };
+        };
+      };
     };
+    const { observability } = config;
 
-    expect(config.observability.traces.headSamplingRate).toBe(0.1);
+    expect(observability.headSamplingRate).toBe(0.1);
+    expect(observability.logs.headSamplingRate).toBe(0.1);
+    expect(observability.traces.headSamplingRate).toBe(0.1);
   });
 });
