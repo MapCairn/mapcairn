@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { definePrivateElements } from "../../lit/elements";
 import {
   banner,
+  bar,
   credits,
   drawUse,
   endStack,
@@ -370,6 +371,44 @@ describe("the chrome's layout", () => {
     // (12 + 48 = 60).
     expect(cssVar(chromeVars.bottomEndBesideRoom)).toBe(`${334 - 12 - 60}px`);
     expect(cssVar(chromeVars.endStackWidth)).toBe("48px");
+  });
+
+  it("publishes the room beside the end stack under the bar too, for a popover that reaches over it", () => {
+    mount({ bar });
+    resize(844, 390);
+    expect(root().dataset.layout).toBe("panel");
+    // The bar sits under the search pill, 72 to 136: credits that share width
+    // with it may rise only to a gap below it.
+    place("bar", 72, 64);
+    triggerObservers();
+    expect(cssVar(chromeVars.bottomEndBesideRoom)).toBe(`${334 - 12 - 60}px`);
+    expect(cssVar(chromeVars.bottomEndBesideBarRoom)).toBe(
+      `${334 - 12 - 136}px`,
+    );
+  });
+
+  it("publishes the same room under the bar as beside the end stack while the bar gives way to the bottom row", () => {
+    mount({ bar });
+    resize(844, 390);
+    // A bar reaching down to the bottom row (it starts at 334, a gap above the
+    // row's 346) has to give way, so the credits need not stop below it.
+    place("bar", 72, 260);
+    triggerObservers();
+    expect(chromeState().barCrowded).toBe(true);
+    expect(cssVar(chromeVars.bottomEndBesideBarRoom)).toBe(
+      `${334 - 12 - 60}px`,
+    );
+    expect(cssVar(chromeVars.bottomEndBesideBarRoom)).toBe(
+      cssVar(chromeVars.bottomEndBesideRoom),
+    );
+  });
+
+  it("publishes the same room under the bar as beside the end stack where there is no bar", () => {
+    mount();
+    resize(844, 390);
+    expect(cssVar(chromeVars.bottomEndBesideBarRoom)).toBe(
+      cssVar(chromeVars.bottomEndBesideRoom),
+    );
   });
 
   describe("the end stack under a half-height sheet", () => {
