@@ -4,8 +4,10 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
+  firstPartOf,
   headingsOf,
   PART_CEILING,
+  partsWithDiagram,
   slugifyHeading,
   splitDocument,
   splitPreamble,
@@ -354,5 +356,56 @@ describe("the repository documents", () => {
       const stems = splitDocument(textOf(path)).parts.map((part) => part.stem);
       expect(new Set(stems).size).toBe(stems.length);
     }
+  });
+});
+
+describe("finding parts for the browser checks", () => {
+  const filler = (word: string): string =>
+    Array.from({ length: 80 }, () => `${word} text.\n\n`).join("");
+  const document = (diagramBefore: boolean): string =>
+    [
+      "# Title\n\n",
+      "## Ports\n\n",
+      filler("ports"),
+      "## Layers\n\n",
+      diagramBefore ? "```mermaid\nflowchart TD\n  a --> b\n```\n\n" : "",
+      filler("layers"),
+      diagramBefore ? "" : "```mermaid\nflowchart TD\n  a --> b\n```\n\n",
+      filler("more layers"),
+    ].join("");
+
+  it("finds the part with the diagram whichever part of its section holds it", () => {
+    for (const before of [true, false]) {
+      const split = splitDocument(document(before), 600);
+      expect(
+        split.parts.filter((part) => part.sectionTitle === "Layers").length,
+      ).toBeGreaterThan(1);
+      const found = partsWithDiagram(split.parts);
+      expect(found).toHaveLength(1);
+      expect(found[0]?.sectionTitle).toBe("Layers");
+      expect(found[0]?.markdown).toContain("```mermaid");
+    }
+  });
+
+  it("finds the same part by its stem when the section is not split", () => {
+    const split = splitDocument(document(true), 1_000_000);
+    expect(partsWithDiagram(split.parts).map((part) => part.stem)).toEqual([
+      "layers",
+    ]);
+  });
+
+  it("gives the first part of a section, split or not", () => {
+    expect(
+      firstPartOf(splitDocument(document(true), 600).parts, "Ports").stem,
+    ).toBe("ports-part-1");
+    expect(
+      firstPartOf(splitDocument(document(true), 1_000_000).parts, "Ports").stem,
+    ).toBe("ports");
+  });
+
+  it("says so when a section is missing", () => {
+    expect(() =>
+      firstPartOf(splitDocument(document(true)).parts, "Nowhere"),
+    ).toThrow(/Nowhere/);
   });
 });

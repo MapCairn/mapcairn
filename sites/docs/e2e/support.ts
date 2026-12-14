@@ -1,7 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
+
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
+import {
+  firstPartOf,
+  partsWithDiagram,
+  splitDocument,
+} from "../scripts/repositoryDocParts";
 
 /** The axe rule tags every page must pass, as the reference host's accessibility tests use. */
 export const AXE_TAGS = [
@@ -17,6 +25,35 @@ export const THEMES = ["light", "dark"] as const;
 
 /** A theme the site offers. */
 export type Theme = (typeof THEMES)[number];
+
+const ARCHITECTURE_SOURCE = join(__dirname, "../../../ARCHITECTURE.md");
+
+/**
+ * The parts of the Architecture document as the site builds them, read from
+ * the source, so a section that is split into numbered parts is still found.
+ */
+const ARCHITECTURE_PARTS = splitDocument(
+  readFileSync(ARCHITECTURE_SOURCE, "utf8"),
+).parts;
+
+/** The address of an Architecture part. */
+function architecturePath(stem: string): string {
+  return `/architecture/${stem}/`;
+}
+
+/** The addresses of the Architecture parts that draw a diagram. */
+export const ARCHITECTURE_DIAGRAM_PATHS: readonly string[] = partsWithDiagram(
+  ARCHITECTURE_PARTS,
+).map((part) => architecturePath(part.stem));
+
+/** The address of the first Architecture part that draws a diagram. */
+function firstArchitectureDiagramPath(): string {
+  const [first] = ARCHITECTURE_DIAGRAM_PATHS;
+  if (!first) {
+    throw new Error("No Architecture part draws a diagram.");
+  }
+  return first;
+}
 
 /** The widths the audits run at: the smallest phone, a phone and a desktop. */
 export const AUDIT_WIDTHS = [320, 390, 1280] as const;
@@ -51,10 +88,13 @@ export const AUDITED_PAGES: readonly AuditedPage[] = [
   { name: "API type", path: "/api/core/ClipboardPort/" },
   { name: "roadmap", path: "/roadmap/" },
   { name: "Architecture overview", path: "/architecture/" },
-  { name: "Architecture part", path: "/architecture/ports-part-1/" },
+  {
+    name: "Architecture part",
+    path: architecturePath(firstPartOf(ARCHITECTURE_PARTS, "Ports").stem),
+  },
   {
     name: "Architecture diagram part",
-    path: "/architecture/data-layers/",
+    path: firstArchitectureDiagramPath(),
   },
   { name: "Design part", path: "/design/tokens/" },
   { name: "Design tokens, visually", path: "/design/visual-tokens/" },
