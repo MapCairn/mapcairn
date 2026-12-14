@@ -102,6 +102,9 @@ describe("the public surface the API reports freeze", () => {
       "detailUrl",
       "decodeDetail",
       "maxAgeFromCacheControl",
+      // FetchLayerSource applies the request hook with this. The error it
+      // throws stays @internal: the copy reads only its fixed message.
+      "resolveRequestHook",
       "parseThemeChoice",
       "THEME_STORAGE_KEY",
       "LANGUAGE_STORAGE_KEY",
@@ -115,6 +118,12 @@ describe("the public surface the API reports freeze", () => {
     ]) {
       expect(tagOf(core, name), name).toBe("public");
     }
+  });
+
+  it("keeps the request hook's error class @internal, because no copyable file needs the class", () => {
+    expect(
+      tagOf(report("packages/core/api/index.api.md"), "RequestHookError"),
+    ).toBe("internal");
   });
 
   it("tags what only the interface and the adapter run on @internal", () => {

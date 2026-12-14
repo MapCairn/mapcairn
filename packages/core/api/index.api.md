@@ -4083,7 +4083,7 @@ export function resolveLanguage(choice: string | null, offered: readonly string[
 // @public
 export function resolveLayerTemplate(template: LayerTemplate, catalogue: MessageCatalogue): string;
 
-// @internal
+// @public
 export function resolveRequestHook(hook: RequestHook | undefined, url: string): Promise<RequestHookInit>;
 
 // @internal

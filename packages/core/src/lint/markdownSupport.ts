@@ -68,6 +68,53 @@ export function namedImports(source: string): NamedImport[] {
 }
 
 /**
+ * Every name a source text takes from a `@mapcairn` package with a static
+ * `import ... from` or `export ... from` statement, in either quote, with or
+ * without a semicolon, `type` imports included. A default import, a namespace
+ * import and `export *` are returned with the imported name `*`, so a check
+ * that compares names fails on them instead of skipping them. A side-effect
+ * import, a dynamic `import()` and `require` name nothing and are not read.
+ */
+export function mapcairnImports(source: string): NamedImport[] {
+  const found: NamedImport[] = [];
+  for (const match of source.matchAll(
+    /\b(?:import|export)\s+(type\s+)?([\w\s,{}*$]*?)\s*\bfrom\s*(["'])(@mapcairn\/[^"']+)\3/g,
+  )) {
+    const statementTypeOnly = match[1] !== undefined;
+    const clause = (match[2] ?? "").trim();
+    const specifier = match[4] ?? "";
+    const braces = /\{([\s\S]*)\}/.exec(clause);
+    const outside = clause
+      .replace(/\{[\s\S]*\}/, "")
+      .replace(/,/g, "")
+      .trim();
+    if (outside !== "" || !braces) {
+      found.push({
+        specifier,
+        imported: "*",
+        local: outside,
+        typeOnly: statementTypeOnly,
+      });
+    }
+    for (const part of (braces?.[1] ?? "").split(",")) {
+      const name = part.trim();
+      const [imported = "", local = imported] = name
+        .replace(/^type\s+/, "")
+        .split(/\s+as\s+/);
+      if (imported !== "") {
+        found.push({
+          specifier,
+          imported,
+          local,
+          typeOnly: statementTypeOnly || name.startsWith("type "),
+        });
+      }
+    }
+  }
+  return found;
+}
+
+/**
  * The attribute names of every opening tag `<name ...>` in a source text,
  * one set per tag. Only text at the tag's own level is read: what sits
  * inside `{...}` or a quoted value is skipped, so a nested element's props
