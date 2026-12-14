@@ -105,13 +105,22 @@ export function bottomEndRiseAt(m: Measurements, lifts: BottomLifts): number {
   );
 }
 
+/** The lower edge of the search pill and, while it is not giving way to the bottom row, the bar under it. */
+function topStartReach(m: Measurements, lifts: BottomLifts): number {
+  if (m.barBottom === null || isBarCrowded(m, lifts)) {
+    return m.searchBottom;
+  }
+  return Math.max(m.searchBottom, m.barBottom);
+}
+
 /**
  * Vertical room between the end stack and the bottom row, once each bottom
  * slot has been lifted. The end stack stops a gap above that row, and the
  * credits popover, which grows up from bottom-end and rises over the whole row
  * (`bottomEndRiseAt` is how much higher than the bottom-end slot the row is),
  * stops a gap below the end stack. Placed beside the end stack instead, the
- * popover may rise to a gap below the top-start slot.
+ * popover may rise to a gap below the top-start slot, or, where it reaches
+ * over the bar under the search pill, to a gap below that bar.
  */
 function verticalRoom(m: Measurements, lifts: BottomLifts) {
   const rowTop = liftedRowTop(m, lifts);
@@ -129,6 +138,10 @@ function verticalRoom(m: Measurements, lifts: BottomLifts) {
     ),
     bottomEndRoom: Math.max(0, rowTop - CHROME_GAP_PX - m.endStackBottom),
     bottomEndBesideRoom: Math.max(0, rowTop - CHROME_GAP_PX - m.searchBottom),
+    bottomEndBesideBarRoom: Math.max(
+      0,
+      rowTop - CHROME_GAP_PX - topStartReach(m, lifts),
+    ),
   };
 }
 
