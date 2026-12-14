@@ -61,6 +61,11 @@ const DATA_PROPERTIES = [
   "about",
   "creditsLink",
   "engineNotice",
+  "basemap",
+  "theme",
+  "label",
+  "language",
+  "tools",
 ];
 
 /** The attributes that name the map and its tools, and shape its page, which are read when the map is drawn. */
@@ -95,6 +100,9 @@ export const SERVICES_ELEMENT_MARKER = "mapcairnServicesElement";
 
 /** Where a class of this element says which definition made it. */
 export const DEFINITION_MARKER = "mapcairnDefinition";
+
+/** The attributes a property of the element reflects. */
+type ReflectedAttribute = "basemap" | "theme" | "label" | "language" | "tools";
 
 type ViewAttribute = keyof typeof VIEW_ATTRIBUTES;
 
@@ -134,6 +142,13 @@ function pageStructure(
     ...(regionId === null ? {} : { regionId }),
     ...(element.hasAttribute("main-landmark") ? { mainLandmark: true } : {}),
   };
+}
+
+/** The tools a `tools` attribute names, and none when it is absent: an empty attribute names no optional tool. */
+function toolsFrom(text: string | null): MapTool[] | undefined {
+  return text === null
+    ? undefined
+    : (text.split(/\s+/).filter(Boolean) as MapTool[]);
 }
 
 function viewAttributeValue(name: ViewAttribute, value: string): number {
@@ -270,6 +285,53 @@ export function createElementClass(
         this.#words[key] = value;
       }
       this.#dataChanged();
+    }
+
+    get basemap() {
+      return this.#reflected("basemap");
+    }
+    set basemap(value) {
+      this.#reflect("basemap", value);
+    }
+    get theme() {
+      return this.#reflected("theme") as ThemeChoice | undefined;
+    }
+    set theme(value) {
+      this.#reflect("theme", value);
+    }
+    get label() {
+      return this.#reflected("label");
+    }
+    set label(value) {
+      this.#reflect("label", value);
+    }
+    get language() {
+      return this.#reflected("language");
+    }
+    set language(value) {
+      this.#reflect("language", value);
+    }
+    get tools() {
+      return toolsFrom(this.getAttribute("tools"));
+    }
+    set tools(value) {
+      this.#reflect(
+        "tools",
+        typeof value === "string" || value == null ? value : value.join(" "),
+      );
+    }
+
+    #reflected(attribute: ReflectedAttribute) {
+      return this.getAttribute(attribute) ?? undefined;
+    }
+
+    /** Writes a property to its attribute, which `undefined` and `null` remove: a framework sets them to say none. */
+    #reflect(attribute: ReflectedAttribute, value: string | null | undefined) {
+      if (value === undefined || value === null) {
+        this.removeAttribute(attribute);
+      } else {
+        this.setAttribute(attribute, String(value));
+      }
     }
 
     get regionId() {
@@ -583,8 +645,6 @@ export function createElementClass(
       const options: {
         -readonly [K in keyof MapCairnOptions]: MapCairnOptions[K];
       } = {};
-      const attribute = (name: string) => this.getAttribute(name) ?? undefined;
-      const tools = attribute("tools");
       if (
         this.#lastView !== undefined ||
         Object.keys(this.#pending).length > 0
@@ -606,15 +666,12 @@ export function createElementClass(
       if (this.#messageStore !== undefined) {
         options.messageStore = this.#messageStore;
       }
-      const basemap = attribute("basemap");
-      const theme = attribute("theme");
-      const label = attribute("label");
-      const language = attribute("language");
+      const { basemap, theme, label, language, tools } = this;
       if (basemap !== undefined) {
         options.basemap = basemap;
       }
       if (theme !== undefined) {
-        options.theme = theme as ThemeChoice;
+        options.theme = theme;
       }
       if (label !== undefined) {
         options.label = label;
@@ -623,7 +680,7 @@ export function createElementClass(
         options.language = language;
       }
       if (tools !== undefined) {
-        options.tools = tools.split(/\s+/).filter(Boolean) as MapTool[];
+        options.tools = tools;
       }
       return { ...options, ...pageStructure(this), ...this.#words };
     }
@@ -638,6 +695,7 @@ export function createElementClass(
         this.#pendingBasemap = undefined;
         this.#asked = this.#handle.getView();
         this.#forward(this.#handle);
+        this.#announceReady(this.#handle);
         this.#stopLayersState = this.#handle.layersState.subscribe(() =>
           this.#layersStateChanged(),
         );
@@ -667,6 +725,27 @@ export function createElementClass(
       ) as (keyof MapHandleEvents)[]) {
         send(type);
       }
+    }
+
+    /**
+     * Sends `mapcairn-ready` when this map's `ready` resolves, unless the map
+     * was drawn again or removed first. A failed start sends only
+     * `mapcairn-error`, which the handle reports itself.
+     */
+    #announceReady(handle: MapHandle) {
+      void handle.ready.then(
+        () => {
+          if (this.#handle === handle) {
+            this.dispatchEvent(
+              new CustomEvent("mapcairn-ready", {
+                bubbles: true,
+                composed: true,
+              }),
+            );
+          }
+        },
+        () => undefined,
+      );
     }
 
     #unmount() {

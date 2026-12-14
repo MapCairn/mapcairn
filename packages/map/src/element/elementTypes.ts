@@ -16,6 +16,7 @@ import type { MapCairnError } from "./MapCairnError";
 import type { MeasureMode } from "./measureMode";
 import type { HostSlots } from "./mount";
 import type { MapLayersState, MapStore } from "./stores";
+import type { MapTool } from "./tools";
 import type {
   MapCairnLanguage,
   MapCairnOptions,
@@ -42,6 +43,8 @@ export interface MapCairnMapEventMap {
    * engine failed.
    */
   "mapcairn-error": CustomEvent<MapEngineError | MapCairnError>;
+  /** The map is interactive: sent for each map the element draws. No `detail`; a failed start sends `mapcairn-error` instead. */
+  "mapcairn-ready": CustomEvent<null>;
   /**
    * The button of a notice the page worded was pressed: `detail.notice` names
    * it. Sent only for the action of `engineNotice`, and what it does, such as
@@ -128,6 +131,17 @@ export interface MapCairnMapElement extends HTMLElement {
    * held, not copied.
    */
   engineNotice: MapCairnOptions["engineNotice"];
+  /** The basemap id, as the `basemap` attribute. Setting it changes a showing map. */
+  basemap: string | undefined;
+  /** `"light"`, `"dark"` or `"system"`, as the `theme` attribute. Setting it changes a showing map; none is `"system"`. */
+  theme: ThemeChoice | undefined;
+  /** The map's name, as the `label` attribute. Setting it draws the map again. */
+  label: string | undefined;
+  /** The starting language, as the `language` attribute. Setting it draws the map again. */
+  language: string | undefined;
+  /** The tools, as the `tools` attribute: read as an array, set from an array or the attribute's text. Setting it draws the map again. */
+  get tools(): readonly MapTool[] | undefined;
+  set tools(value: readonly MapTool[] | string | undefined);
   /**
    * The id of the map region, as the `region-id` attribute. A skip link the
    * page drew before the map existed can point at it. The ids inside the map
@@ -307,8 +321,8 @@ export type MapCairnMapProps<Tag extends HTMLElement = MapCairnMapElement> = {
   theme?: ThemeChoice;
   label?: string;
   language?: string;
-  /** The tool names, separated by spaces. */
-  tools?: string;
+  /** The tool names, separated by spaces, or an array of them for a property. */
+  tools?: string | readonly MapTool[];
   /** The id of the map region, for a skip link that points at it. */
   "region-id"?: string;
   /** Present: the map is wrapped in the page's `main` landmark. */

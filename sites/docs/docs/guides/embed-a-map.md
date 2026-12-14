@@ -15,6 +15,7 @@ What each part of the app from [Get started](../get-started.md) is for, and what
 - `createFakeServices()` gives in-memory services: search, storage, the clipboard and the rest, with the map adapter passed in. Search shows sample results until you add a search adapter. Where the app builds the services is the composition root. The element needs the whole of `Services`, as a plain object, and draws nothing until `map.services` is set.
 - `createMapLibreMapAdapter` draws the map with MapLibre GL JS. An adapter is the code that fills one port, an interface the SDK defines for something outside it. This one needs the address of the engine's worker file, which a Vite app gets from the `?worker&url` import. `createMapLibreMapAdapter` and the `createMapAdapter` service it fills are `@beta`: pin the `@mapcairn` packages to the minor.
 - The attributes `latitude`, `longitude` and `zoom` set the starting view, and `tools` lists the tools to add: any of `search`, `layers`, `directions`, `draw`, `locate`, `settings` and `commands`, separated by spaces. `draw` also measures, and `commands` adds the Commands button, in the search pill when `search` is also in `tools` (and in the bar when it is not, or where the map is too narrow for the pill to keep its placeholder), and its keyboard shortcut, which open the command palette. The shortcut is Command + K on macOS, iOS and iPadOS and Ctrl + K elsewhere. It works while focus is inside the map, and on a map with `main-landmark`, which is the whole page, also from the page itself, though never from a field outside the map. It is on only when `commands` is in `tools`: leave the tool out to turn the button and the shortcut off, and the page's own Ctrl + K or Command + K is left alone. Zoom, the compass, the credits and the scale are always there. `directions` needs `services.routing` and is left out, with a warning, without it.- The element lays out everything over the map itself: the search box at the top, the bar of labelled buttons, the buttons at the end, the sheet that opens for Layers and Settings, and the credits.- The element has no `main` landmark by default, because a page has one. If your page has none, add the `main-landmark` attribute, and give each of several maps its own `label`.
+- `basemap`, `theme`, `label`, `language` and `tools` are also properties that reflect to these attributes, so `map.tools = ["search", "draw"]` and `map.setAttribute("tools", "search draw")` do the same (`tools` also takes the text), and `undefined` removes the attribute.
 - The basemap follows the theme: with no `basemap` attribute the element draws the built-in catalogue's Bright in the light theme and Fiord in the dark theme, so the map and its placeholder colour agree in both. To show one basemap in every theme, set the `basemap` attribute to its id; an id the catalogue does not hold is a `mapcairn-error`. Both default basemaps are served by a public tile provider (OpenFreeMap), so choose the basemap whose terms and privacy you accept.
 
 ## Types for Vite
@@ -23,7 +24,7 @@ The first line of `main.ts`, `/// <reference types="vite/client" />`, gives Type
 
 ## Listen to the map
 
-The element sends events that bubble, each a `CustomEvent` with what happened in `detail`: `mapcairn-view-change` (the view the map stopped on), `mapcairn-click`, `mapcairn-feature-tap` and `mapcairn-error`, and, when you give an `engineNotice` with a button, `mapcairn-notice-action`. A mistake in what you gave the element, such as a tool name that is not one, is a `mapcairn-error` with a `MapCairnError` that says what to change.
+The element sends events that bubble, each a `CustomEvent` with what happened in `detail`: `mapcairn-view-change` (the view the map stopped on), `mapcairn-click`, `mapcairn-feature-tap` and `mapcairn-error`, `mapcairn-ready` (no `detail`: the map is interactive, and again for each map the element draws after a redraw or a return to the page), and, when you give an `engineNotice` with a button, `mapcairn-notice-action`. A mistake in what you gave the element, such as a tool name that is not one, is a `mapcairn-error` with a `MapCairnError` that says what to change.
 
 ```ts check
 import type { MapCairnMapElement } from "@mapcairn/sdk";
@@ -63,6 +64,8 @@ For a framework with a JSX or template type that can be extended, save the decla
 React. Events are `on` and the event's name, and React 19 sets the properties on the element once it is defined, so load the element before the first render.
 
 ```ts no-check whole source="examples/typings/react/mapcairn-map.d.ts"
+// SPDX-License-Identifier: Apache-2.0
+// Copyright MapCairn contributors
 import type {
   MapCairnMapElement,
   MapCairnMapEventMap,
@@ -93,6 +96,8 @@ declare module "react" {
 Preact. The same, from Preact's own attribute types.
 
 ```ts no-check whole source="examples/typings/preact/mapcairn-map.d.ts"
+// SPDX-License-Identifier: Apache-2.0
+// Copyright MapCairn contributors
 import type {
   MapCairnMapElement,
   MapCairnMapEventMap,
@@ -123,16 +128,19 @@ declare module "preact" {
 Solid. A plain attribute is written as an attribute, so the element's properties take `prop:` (`prop:services={services}`, which Solid's runtime source handles) and the events take `on:`, which is assumed from Solid's naming and not confirmed for Solid 2. CI checks the types, not that Solid delivers an event under that name.
 
 ```ts no-check whole source="examples/typings/solid/mapcairn-map.d.ts"
+// SPDX-License-Identifier: Apache-2.0
+// Copyright MapCairn contributors
 import type {
   MapCairnMapElement,
   MapCairnMapEventMap,
+  MapCairnMapPropertyName,
   MapCairnMapProps,
 } from "@mapcairn/sdk";
 import type { JSX as SolidJSX } from "@solidjs/web";
 
 /** Solid writes a plain attribute as an attribute, so the element's properties take `prop:`. */
 type MapCairnMapSolidProps = {
-  [Name in keyof MapCairnMapProps as Name extends keyof MapCairnMapElement
+  [Name in keyof MapCairnMapProps as Name extends MapCairnMapPropertyName
     ? `prop:${Name}`
     : Name]: MapCairnMapProps[Name];
 };
@@ -160,6 +168,8 @@ declare module "@solidjs/web" {
 Vue. Vue sets a property on a custom element that has it, so `:services="services"` works; tell the compiler the tag is a custom element with `isCustomElement` so it is not looked up as a component.
 
 ```ts no-check whole source="examples/typings/vue/mapcairn-map.d.ts"
+// SPDX-License-Identifier: Apache-2.0
+// Copyright MapCairn contributors
 import type {
   MapCairnMapElement,
   MapCairnMapEventMap,
@@ -184,6 +194,8 @@ declare module "vue" {
 Svelte. Properties are set on the element when it has them. The event forms, `on:mapcairn-click` and `onmapcairn-click`, are assumed from Svelte's event naming and not confirmed for a name with a hyphen; CI checks the types, not that Svelte delivers an event under either.
 
 ```ts no-check whole source="examples/typings/svelte/mapcairn-map.d.ts"
+// SPDX-License-Identifier: Apache-2.0
+// Copyright MapCairn contributors
 import type {
   MapCairnMapElement,
   MapCairnMapEventMap,
@@ -214,14 +226,16 @@ declare global {
 Astro. A `.astro` template renders to HTML, so only attributes reach the element. Set the properties from a client script, where `document.querySelector("mapcairn-map")` is typed once the declaration above is in your project.
 
 ```ts no-check whole source="examples/typings/astro/mapcairn-map.d.ts"
-import type { MapCairnMapElement, MapCairnMapProps } from "@mapcairn/sdk";
+// SPDX-License-Identifier: Apache-2.0
+// Copyright MapCairn contributors
+import type { MapCairnMapPropertyName, MapCairnMapProps } from "@mapcairn/sdk";
 
 /**
  * An `.astro` template renders to HTML, so only attributes reach the element:
  * the properties (`services`, `layers`, `about` and the rest) are set from a
  * client script, and events are listened for there too.
  */
-type MapCairnMapAttributes = Omit<MapCairnMapProps, keyof MapCairnMapElement>;
+type MapCairnMapAttributes = Omit<MapCairnMapProps, MapCairnMapPropertyName>;
 
 declare global {
   namespace astroHTML.JSX {
@@ -235,10 +249,13 @@ declare global {
 Qwik. Qwik serialises what a component renders, so only attributes reach the element: set the properties from a `ref`. The event form `on-mapcairn-click$` is assumed from Qwik's `on<event>$` naming and not confirmed for an event name with a hyphen; CI checks the types, not that Qwik delivers an event under that name.
 
 ```ts no-check whole source="examples/typings/qwik/mapcairn-map.d.ts"
+// SPDX-License-Identifier: Apache-2.0
+// Copyright MapCairn contributors
 import type { QwikIntrinsicElements } from "@builder.io/qwik";
 import type {
   MapCairnMapElement,
   MapCairnMapEventMap,
+  MapCairnMapPropertyName,
   MapCairnMapProps,
 } from "@mapcairn/sdk";
 
@@ -247,7 +264,7 @@ import type {
  * element: set the properties (`services`, `layers`, `about` and the rest) from
  * a `ref` once the element is defined.
  */
-type MapCairnMapAttributes = Omit<MapCairnMapProps, keyof MapCairnMapElement>;
+type MapCairnMapAttributes = Omit<MapCairnMapProps, MapCairnMapPropertyName>;
 
 type MapCairnMapHandlers = {
   [Name in keyof MapCairnMapEventMap as `on-${Name}$`]?: (

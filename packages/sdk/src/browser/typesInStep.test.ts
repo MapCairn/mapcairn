@@ -17,6 +17,11 @@ import type * as browser from "./index";
 
 /** The element's properties that both declare alike. */
 type SharedProperty =
+  | "basemap"
+  | "theme"
+  | "label"
+  | "language"
+  | "tools"
   | "basemaps"
   | "layers"
   | "languages"
@@ -62,6 +67,15 @@ describe("the types the bundle declares beside map's", () => {
     expectTypeOf<
       Pick<browser.MapCairnMapElement, SharedProperty>
     >().toEqualTypeOf<Pick<map.MapCairnMapElement, SharedProperty>>();
+  });
+
+  it("make every option a property of the element, but requestInit", () => {
+    expectTypeOf<
+      Exclude<keyof browser.MapCairnOptions, "requestInit">
+    >().toExtend<keyof browser.MapCairnMapElement>();
+    expectTypeOf<Exclude<keyof map.MapCairnOptions, "requestInit">>().toExtend<
+      keyof map.MapCairnMapElement
+    >();
   });
 
   it("take as providers a part of Services, member for member", () => {
