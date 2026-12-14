@@ -242,7 +242,12 @@ export class MapChromeElement extends PrivateElement {
   }
 
   protected override willUpdate(): void {
-    this.#releaseBarFocus();
+    this.#releaseFocusFrom("bar", this.state?.barCrowded, () =>
+      this.bar?.focus?.restore("search"),
+    );
+    this.#releaseFocusFrom("end-stack", this.state?.endStackCrowded, () =>
+      this.endStack?.focus.restore(null),
+    );
   }
 
   protected override render(): unknown {
@@ -356,17 +361,21 @@ export class MapChromeElement extends PrivateElement {
   }
 
   /**
-   * Gives focus up to the search field when the bar is about to go inert with
+   * Gives focus up (through `giveUp`) when a slot is about to go inert with
    * focus inside it, while focus is still there: the browser applies `inert`
-   * after.
+   * after. The bar gives it to the search field, the end stack to the map.
    */
-  #releaseBarFocus(): void {
-    if (this.state?.barCrowded !== true) {
+  #releaseFocusFrom(
+    name: "bar" | "end-stack",
+    crowded: boolean | undefined,
+    giveUp: () => void,
+  ): void {
+    if (crowded !== true) {
       return;
     }
-    const slot = this.querySelector('[data-chrome="bar"]');
+    const slot = this.querySelector(`[data-chrome="${name}"]`);
     if (slot?.contains(slot.ownerDocument.activeElement)) {
-      this.bar?.focus?.restore("search");
+      giveUp();
     }
   }
 

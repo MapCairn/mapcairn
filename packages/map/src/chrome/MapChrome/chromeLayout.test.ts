@@ -891,6 +891,39 @@ describe("the chrome's layout", () => {
       expect(chromeState().endStackZoomHeight).toBe(744 - (100 + 12) - 12 - 72);
     });
 
+    it("is not made to give way by a status message that lifts the row, so focus is not lost to it", () => {
+      mount({ bottomCentre: [banner("tile", "message"), drawUse] });
+      resize(320, 300);
+      span("bottom-start", 12, 112);
+      span("bottom-end", 264, 44);
+      place("bottom-centre", 300 - 12 - 148, 148, 296);
+      span("bottom-centre", 12, 296);
+      placeChild(leaf(0), 0, 0);
+      placeChild(drawnBy(leaf(0)), 0, 40);
+      placeChild(leaf(1), 0, 0);
+      placeChild(drawnBy(leaf(1)), 48, 100);
+      triggerObservers();
+      // With the message the room is under one control; without it, it holds one.
+      expect(chromeState().endStackMaxHeight).toBeLessThan(3 * 16);
+      expect(chromeState().endStackZoomHeight).toBeGreaterThanOrEqual(3 * 16);
+      expect(crowded("end-stack")).toBe("false");
+      expect(isInert("end-stack")).toBe(false);
+    });
+
+    it("is not made to give way by a status message alone", () => {
+      mount({ bottomCentre: [banner("tile", "message")] });
+      resize(320, 300);
+      span("bottom-start", 12, 112);
+      span("bottom-end", 264, 44);
+      place("bottom-centre", 300 - 12 - 200, 200, 296);
+      span("bottom-centre", 12, 296);
+      placeChild(leaf(0), 0, 0);
+      placeChild(drawnBy(leaf(0)), 0, 200);
+      triggerObservers();
+      expect(chromeState().endStackMaxHeight).toBeLessThan(3 * 16);
+      expect(crowded("end-stack")).toBe("false");
+    });
+
     it("reads through elements that add no box when one is inside another", () => {
       mount({ bottomCentre: [banner("tile", "message"), drawUse] });
       resize(390, 800);
