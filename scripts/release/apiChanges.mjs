@@ -479,20 +479,22 @@ export const UNIONS_THAT_MAY_GROW = new Set([
 ]);
 
 /**
- * Exported interfaces that a host only consumes and never implements, so a
- * required member added to one does not stop a host from compiling. The
- * public API guide ("How the API grows within 1.x", rule 6) lists them and
- * says why; removing or changing a member of one is still flagged. An
- * interface a host implements (a port or an adapter) never belongs here. An
- * entry needs a reason beside it, and a check that nothing in the repository
- * or a documented host recipe implements it.
+ * Exported interfaces that a host only consumes, so a required member added to
+ * one does not stop a host's code from compiling. The public API guide ("How
+ * the API grows within 1.x", rule 6) lists them and says why; removing or
+ * changing a member of one is still flagged. An interface a host implements
+ * (a port or an adapter) never belongs here. An entry needs a reason beside it
+ * and a check that no host-facing code or documented host recipe implements
+ * it: the SDK's own classes may, and a host that hand-writes a full object of
+ * the type (a test double) would break when a member is added.
  */
 export const INTERFACES_THAT_MAY_GROW = new Set([
   // The events the element fires. A host listens for them with
   // `addEventListener`, and the element is the only thing that sends one.
   "MapCairnMapEventMap",
-  // The element's type. The SDK defines it and the browser creates it, so a
-  // host reads and sets its members and casts to it, and never writes one.
+  // The element's type. The SDK's own element class implements it and the
+  // browser creates the element, so a host reads and sets its members and
+  // casts to it, and writes no class of it.
   "MapCairnMapElement",
 ]);
 

@@ -41,6 +41,16 @@ function report(...blocks: string[]): string {
   ].join("\n");
 }
 
+/** The part of the public API guide from one marker up to the next, so a name has to be in that part. */
+function guideBetween(start: string, end: string): string {
+  const guide = readFileSync(PUBLIC_API_GUIDE, "utf8");
+  const from = guide.indexOf(start);
+  const to = guide.indexOf(end, from + 1);
+  expect(from, start).toBeGreaterThan(-1);
+  expect(to, end).toBeGreaterThan(from);
+  return guide.slice(from, to);
+}
+
 function changes(before: string[], after: string[]): Change[] {
   return diffReports(report(...before), report(...after));
 }
@@ -221,6 +231,22 @@ describe("diffReports", () => {
           likelyBreaking: false,
         });
       });
+
+      it.each([
+        "MapCairnMapEventMapExtra",
+        "MapCairnMapElementLike",
+        "XMapCairnMapElement",
+      ])(
+        "still calls an interface named like a listed one breaking: %s",
+        (name) => {
+          const similar = eventMap.replace("MapCairnMapEventMap", name);
+          const [change] = changes(
+            [similar],
+            [withMember(similar, '"mapcairn-theme": Event;')],
+          );
+          expect(change).toMatchObject({ name, likelyBreaking: true });
+        },
+      );
 
       it("still calls an interface off the list breaking", () => {
         const [change] = changes([port], [withLine("close(): void;")]);
@@ -500,19 +526,25 @@ describe("diffReports", () => {
         })
         .map((path) => readFileSync(path, "utf8"))
         .join("\n");
-      const guide = readFileSync(PUBLIC_API_GUIDE, "utf8");
+      const rule6 = guideBetween(
+        "\n6. An interface a host only consumes",
+        "How each rule is enforced",
+      );
       for (const name of INTERFACES_THAT_MAY_GROW) {
         expect(reports, name).toMatch(
           new RegExp(`^export interface ${name}\\b`, "m"),
         );
-        expect(guide, name).toContain(`\`${name}\``);
+        expect(rule6, name).toContain(`\`${name}\``);
       }
     });
 
     it("is the list the public API guide gives", () => {
-      const guide = readFileSync(PUBLIC_API_GUIDE, "utf8");
+      const rules = guideBetween(
+        "\n1. A new member of a port is optional",
+        "The report and `release:plan` read a new member of a union",
+      );
       for (const name of UNIONS_THAT_MAY_GROW) {
-        expect(guide, name).toContain(`\`${name}\``);
+        expect(rules, name).toContain(`\`${name}\``);
       }
     });
   });
