@@ -154,7 +154,7 @@ window.Blazor?.addEventListener("enhancedload", () => void applyOptions());
 
 ## Events
 
-The element sends `mapcairn-view-change`, `mapcairn-click`, `mapcairn-feature-tap`, `mapcairn-error` and `mapcairn-notice-action` with `bubbles: true` and `composed: true`, which is what Blazor needs for a handler to hear them. Blazor passes an event to C# only for an event type it knows, so a JavaScript initializer registers each. Blazor calls a module named after the assembly, `MapCairnBlazor.lib.module.js`, once at start:
+The element sends `mapcairn-view-change`, `mapcairn-click`, `mapcairn-feature-tap`, `mapcairn-error` and `mapcairn-notice-action` (and `mapcairn-ready`, which this example does not use) with `bubbles: true` and `composed: true`, which is what Blazor needs for a handler to hear them. Blazor passes an event to C# only for an event type it knows, so a JavaScript initializer registers each. Blazor calls a module named after the assembly, `MapCairnBlazor.lib.module.js`, once at start:
 
 ```js no-check source="examples/blazor/MapCairnBlazor/wwwroot/MapCairnBlazor.lib.module.js"
 export function afterWebStarted(blazor) {

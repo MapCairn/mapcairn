@@ -143,7 +143,7 @@ export interface MapCairnMapElement extends HTMLElement {
   label?: string | undefined;
   /** The starting language, as the `language` attribute. Setting it draws the map again. */
   language?: string | undefined;
-  /** The tools, as the `tools` attribute, read as an array. Setting it draws the map again; it also takes the attribute's space-separated text. */
+  /** The tools, as the `tools` attribute, read as an array. Setting it draws the map again; at run time it also takes the attribute's space-separated text, which this type does not offer. */
   tools?: readonly MapTool[] | undefined;
   /**
    * The id of the map region, as the `region-id` attribute. A skip link the

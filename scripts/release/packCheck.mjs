@@ -54,7 +54,7 @@ export const PACKAGES = SDK_PACKAGES;
  * `setLayerOpacity` (`layerOpacity.ts` and the store's `setOpacity`). `theme`
  * and `map` were also raised for the stable token property names
  * (`--mapcairn-colour-surface` in place of `--rogqo00`), which their
- * stylesheets repeat at each use. `map` was raised again, to 455,610 bytes
+ * stylesheets repeat at each use. `map` was raised again, to 455,844 bytes
  * plus 1%, for the element's reflected properties and `mapcairn-ready`. `sdk`
  * keeps the earlier rule, about one and a half times the size of what it holds
  * outside the bundle (see `BUNDLE_CEILINGS`). Raising one is a deliberate edit
