@@ -311,10 +311,11 @@ export function createElementClass(
     set language(value) {
       this.#reflect("language", value);
     }
-    get tools() {
+    get tools(): MapTool[] | undefined {
       return toolsFrom(this.getAttribute("tools"));
     }
-    set tools(value) {
+    /** Takes the array a page sets, or the attribute's text, which a framework that sets properties may give. */
+    set tools(value: readonly MapTool[] | string | null | undefined) {
       this.#reflect(
         "tools",
         typeof value === "string" || value == null ? value : value.join(" "),

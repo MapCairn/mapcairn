@@ -190,7 +190,7 @@ describe("the tools property", () => {
 
   it("takes text too, as a framework that sets properties may give it", () => {
     const element = make(setup());
-    element.tools = "draw settings";
+    Reflect.set(element, "tools", "draw settings");
     expect(element.getAttribute("tools")).toBe("draw settings");
     expect(element.tools).toEqual(["draw", "settings"]);
   });
@@ -200,7 +200,7 @@ describe("the tools property", () => {
     const fromArray = make(test);
     fromArray.tools = ["draw"];
     const fromText = make(test);
-    fromText.tools = "draw";
+    Reflect.set(fromText, "tools", "draw");
     document.body.append(fromArray, fromText);
     await settle();
     expect(test.options[0]?.tools).toEqual(["draw"]);
@@ -314,7 +314,7 @@ describe("the mapcairn-ready event", () => {
     expect(seen).not.toHaveBeenCalled();
   });
 
-  it("is not sent for a map that failed to start, which sends mapcairn-error only", async () => {
+  it("is not sent for a map whose ready rejects, as a failed start does", async () => {
     const test = setup((draw) => (host, given, slots) => {
       const handle = draw(host, given, slots);
       return {

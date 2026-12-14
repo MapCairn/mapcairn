@@ -24,7 +24,7 @@ The first line of `main.ts`, `/// <reference types="vite/client" />`, gives Type
 
 ## Listen to the map
 
-The element sends events that bubble, each a `CustomEvent` with what happened in `detail`: `mapcairn-view-change` (the view the map stopped on), `mapcairn-click`, `mapcairn-feature-tap` and `mapcairn-error`, `mapcairn-ready` (no `detail`: the map is interactive, and again for each map the element draws after a redraw or a return to the page), and, when you give an `engineNotice` with a button, `mapcairn-notice-action`. A mistake in what you gave the element, such as a tool name that is not one, is a `mapcairn-error` with a `MapCairnError` that says what to change.
+The element sends events that bubble, each a `CustomEvent` with what happened in `detail`: `mapcairn-view-change` (the view the map stopped on), `mapcairn-click`, `mapcairn-feature-tap` and `mapcairn-error`, `mapcairn-ready` (no `detail`: the map is interactive, and again for each map the element draws after a redraw or a return to the page; it is not in `MapCairnMapEventMap`, so a typed listener for it is not offered and `addEventListener("mapcairn-ready", ...)` takes the untyped overload), and, when you give an `engineNotice` with a button, `mapcairn-notice-action`. A mistake in what you gave the element, such as a tool name that is not one, is a `mapcairn-error` with a `MapCairnError` that says what to change.
 
 ```ts check
 import type { MapCairnMapElement } from "@mapcairn/sdk";
