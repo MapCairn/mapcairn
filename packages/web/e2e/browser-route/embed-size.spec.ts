@@ -25,6 +25,12 @@ const PLACE_COUNT = 12;
 /** Half a pixel, for the fractions a layout leaves. */
 const SLACK = 1;
 
+/** The height of one control, in rem. */
+const CONTROL_REM = 3;
+
+/** The boxes (width by height) where the draw toolbar leaves the end stack less than one control, so it gives way. */
+const CROWDED_UNDER_DRAW = new Set(["600x300", "360x320", "400x300"]);
+
 /** The box sizes under test, and the layout each is meant to get. */
 const BOXES = [
   { width: 600, height: 300, layout: "panel" },
@@ -188,6 +194,31 @@ for (const theme of THEMES) {
             .map(({ name }) => name);
         });
         expect(covered).toEqual([]);
+      });
+
+      test("the end stack under the draw toolbar is hidden where the toolbar leaves it less than one control, and shows a whole control where not", async ({
+        page,
+      }) => {
+        const mapPage = await openBox(page, box, theme);
+
+        await mapPage.startDrawing();
+
+        const stack = page.locator('[data-chrome="end-stack"]');
+        if (CROWDED_UNDER_DRAW.has(`${box.width}x${box.height}`)) {
+          await expect(stack).toHaveAttribute("data-crowded", "true");
+          await expect(stack).toBeHidden();
+          return;
+        }
+        await expect(stack).toHaveAttribute("data-crowded", "false");
+        await expect(stack).toBeVisible();
+        const control = await page.evaluate(
+          (rems) =>
+            Number.parseFloat(
+              getComputedStyle(document.documentElement).fontSize,
+            ) * rems,
+          CONTROL_REM,
+        );
+        expect((await boxOf(stack)).height).toBeGreaterThanOrEqual(control);
       });
 
       test("has no accessibility violations with the draw toolbar open @a11y", async ({
