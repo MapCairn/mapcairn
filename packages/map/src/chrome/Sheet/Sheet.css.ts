@@ -120,7 +120,7 @@ export const surface = style({
 export const header = style({
   display: "grid",
   gridTemplateColumns: "minmax(0, 1fr) auto",
-  gridTemplateAreas: '"handle handle" "brand brand" "title close"',
+  gridTemplateAreas: '"handle handle" "brand close" "title close"',
   alignItems: "center",
   columnGap: tokens.space.xs,
   paddingInline: `${tokens.space.md} ${tokens.space.xs}`,
@@ -196,7 +196,12 @@ export const title = style({
   },
 });
 
-/** Keeps Close in its grid cell. */
+/**
+ * Keeps Close in its grid cell. It spans the brand row and the title row, so
+ * the 48 px button shares their height and the brand row adds no height of its
+ * own beside the title; without a brand the first row is empty and Close sits
+ * level with the title as before.
+ */
 export const close = style({ gridArea: "close" });
 
 /** Where the content stops showing in the sheet layout: the visible foot, above the cue's own row, which the offset, the home indicator and the cue's room lift. */

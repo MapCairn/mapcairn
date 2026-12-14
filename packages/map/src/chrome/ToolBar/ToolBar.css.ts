@@ -35,20 +35,23 @@ export const bar = style({
 /**
  * One button of the bar: the icon above its label, at least the 48 px control
  * height and never narrower than its longest word, so a word is not split; the
- * label wraps on its spaces when it must. The buttons share a row by their own
- * width and the bar wraps to another row, so a long label takes the room it
- * needs and no per-language width is assumed. The open tool is tinted and its
+ * label wraps on its spaces when it must. The buttons of a row are equal
+ * columns, so the icons sit at an even pitch and the open tool's tint is the
+ * same width whichever tool it is; a button whose longest word needs more than
+ * its share takes that, and the bar wraps to another row when the words do not
+ * fit, so no per-language width is assumed. The open tool is tinted and its
  * label underlined (see `barLabel`) so that it reads without colour.
  */
 export const barButton = style({
   display: "flex",
-  flex: "1 1 auto",
+  flex: "1 1 0",
   flexDirection: "column",
   alignItems: "center",
   justifyContent: "center",
   gap: tokens.space.xxs,
   boxSizing: "border-box",
   minHeight: tokens.size.control,
+  minInlineSize: "min-content",
   margin: 0,
   paddingBlock: tokens.space.xxs,
   paddingInline: tokens.space.xxs,
@@ -114,8 +117,8 @@ export const barLabel = style({
 });
 
 /**
- * The buttons of the bar. They share the row and grow to fill it, each as wide
- * as its label, and a button that no longer fits goes to the next row, so a
+ * The buttons of the bar. They share the row and grow to fill it as equal
+ * columns, and a button that no longer fits goes to the next row, so a
  * long label, a narrow screen or large text never cuts a label or draws one
  * over another. Past the surface's cap the rows scroll, with the scrollbar
  * hidden and the fade at the end that has more (`scrollFade`), because a mask on

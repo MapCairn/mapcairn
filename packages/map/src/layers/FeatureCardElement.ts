@@ -70,7 +70,7 @@ export class FeatureCardElement extends PrivateElement {
     >
       <p class=${styles.muted}>${view.layerName}</p>
       ${this.classLine(view)}
-      ${view.lines.map((line) => html`<p class=${styles.cardLine}><bdi>${line}</bdi></p>`)}
+      <div class=${styles.cardLines} data-testid="feature-card-lines">${view.lines.map((line) => html`<p class=${styles.cardLine}><bdi>${line}</bdi></p>`)}</div>
       ${this.link(view)}
       ${
         view.disclaimer

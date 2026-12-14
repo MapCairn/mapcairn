@@ -237,8 +237,8 @@ export const statusError = style({
   color: tokens.colour.danger,
 });
 
-/** The waiting part of a status line, beside its icon, in the line's own muted colour. */
-export const statusWaiting = style({
+/** A status line's words beside their icon, in the line's own muted colour: waiting, or some layers left out. */
+export const statusNote = style({
   display: "inline-flex",
   alignItems: "center",
   gap: tokens.space.xxs,
@@ -477,8 +477,6 @@ export const card = style({
   display: "flex",
   flexDirection: "column",
   gap: tokens.space.xs,
-  paddingBlockEnd: tokens.space.sm,
-  borderBlockEnd: `1px solid ${tokens.colour.hairline}`,
   color: tokens.colour.text,
   fontSize: tokens.type.body.size,
   lineHeight: tokens.type.body.lineHeight,
@@ -530,10 +528,21 @@ export const cardLink = style({
   selectors: { "&:focus-visible": focusRingStyle },
 });
 
-/** The card's buttons. They wrap on a narrow sheet. */
-export const cardActions = style({
+/** The card's facts, close together: one line of text and a small step between them. */
+export const cardLines = style({
   display: "flex",
-  flexWrap: "wrap",
+  flexDirection: "column",
+  gap: tokens.space.xxs,
+});
+
+/**
+ * The card's buttons: equal columns that fill the row. A column is at least four
+ * controls wide, so a label never wraps in a narrow panel, where they stack at
+ * one width, and a wide sheet puts them side by side.
+ */
+export const cardActions = style({
+  display: "grid",
+  gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, calc(${tokens.size.control} * 4)), 1fr))`,
   gap: tokens.space.xs,
   marginBlockStart: tokens.space.xs,
 });

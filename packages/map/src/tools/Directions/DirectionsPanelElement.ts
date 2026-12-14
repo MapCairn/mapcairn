@@ -42,6 +42,8 @@ import { visuallyHidden } from "../../ui/VisuallyHidden/VisuallyHidden.css";
 import { actKeepingFocus } from "./actKeepingFocus";
 import {
   actions,
+  choice,
+  choices,
   elementHost,
   errorIcon,
   group,
@@ -358,12 +360,13 @@ export class DirectionsPanelElement extends PrivateElement {
     const headingId = `${this.idPrefix}-area`;
     const tag = headingTag(this.headingLevel);
     const noStop = this.stopsWords.rows.length === 0;
-    return html`<section class=${group} aria-labelledby=${headingId}>${staticHtml`<${tag} id=${headingId} class=${groupHeading}>${content.areaHeading}</${tag}>`}<p class=${hint}>${content.areaHint}</p><div class=${actions} data-testid="directions-area-actions">${content.areas.map(
+    return html`<section class=${group} aria-labelledby=${headingId}>${staticHtml`<${tag} id=${headingId} class=${groupHeading}>${content.areaHeading}</${tag}>`}<p class=${hint}>${content.areaHint}</p><div class=${choices} data-testid="directions-area-actions">${content.areas.map(
       ({ minutes, label, description }) => {
         const { busy, pressed } = areaButton(this.state, minutes);
         return buttonTemplate({
           variant: "secondary",
           label,
+          className: choice,
           ariaLabel: description,
           disabled: noStop,
           busy,
