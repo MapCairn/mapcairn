@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { expect, test } from "@playwright/test";
-import { open, prepare } from "./support";
+import { ARCHITECTURE_DIAGRAM_PATHS, open, prepare } from "./support";
 
 test("the 404 page's document title is its heading, with links to the three starting points", async ({
   page,
@@ -52,11 +52,7 @@ for (const width of [390, 1280]) {
 }
 
 for (const width of [320, 390]) {
-  for (const path of [
-    "/architecture/",
-    "/architecture/data-layers/",
-    "/architecture/adding-an-adapter/",
-  ]) {
+  for (const path of ["/architecture/", ...ARCHITECTURE_DIAGRAM_PATHS]) {
     test(`the diagrams on ${path} fit the column at ${width} px, with a text alternative`, async ({
       page,
     }) => {

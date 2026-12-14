@@ -101,6 +101,36 @@ export interface DocPart {
   readonly bytes: number;
 }
 
+const DIAGRAM_FENCE = /^\s*(?:```|~~~)mermaid\b/m;
+
+/**
+ * The parts that draw a diagram. The browser checks find a part by what it
+ * holds, so a section that grows past the ceiling and is split does not
+ * strand them on an address that no longer exists.
+ * @param parts - The parts of a split document.
+ */
+export function partsWithDiagram(parts: readonly DocPart[]): DocPart[] {
+  return parts.filter((part) => DIAGRAM_FENCE.test(part.markdown));
+}
+
+/**
+ * The first part of the section with a title, which is its only part when it
+ * is not split.
+ * @param parts - The parts of a split document.
+ * @param sectionTitle - The section's title as the part reports it.
+ * @throws When no section has the title.
+ */
+export function firstPartOf(
+  parts: readonly DocPart[],
+  sectionTitle: string,
+): DocPart {
+  const first = parts.find((part) => part.sectionTitle === sectionTitle);
+  if (!first) {
+    throw new Error(`The document has no section titled "${sectionTitle}".`);
+  }
+  return first;
+}
+
 /** A document cut into parts, with nothing lost and nothing repeated but table headers. */
 export interface SplitDocument {
   /** The text of the document's first-level heading. */
