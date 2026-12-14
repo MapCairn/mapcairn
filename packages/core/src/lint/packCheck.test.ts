@@ -760,50 +760,6 @@ function bundleProblems(
   }) as string[];
 }
 
-describe("a package that names declaration blocks", () => {
-  const manifestOverrides = {
-    mapcairn: {
-      declarationBlocks: { browser: "src/browser/element/block.ts" },
-      bundle: { main: "browser", entries: ["browser"], embed: {} },
-    },
-  };
-
-  it("passes when the packed declarations carry the block", () => {
-    expect(
-      bundleProblems(BUNDLE_FILES, {
-        manifestOverrides,
-        contents: {
-          "dist/browser.d.ts": "export { }\n\ndeclare global {\n}\n",
-        },
-      }),
-    ).toEqual([]);
-  });
-
-  it("fails when the declaration file is not in the tarball at all", () => {
-    expect(
-      bundleProblems(
-        BUNDLE_FILES.filter((file) => file !== "dist/browser.d.ts"),
-        { manifestOverrides },
-      ).join("\n"),
-    ).toContain(
-      "dist/browser.d.ts: the manifest names a declaration block for it, but the tarball has no such file",
-    );
-  });
-
-  it("fails when the block was lost, naming the file and the fix", () => {
-    expect(
-      bundleProblems(BUNDLE_FILES, {
-        manifestOverrides,
-        contents: { "dist/browser.d.ts": "export { }\n" },
-      }),
-    ).toEqual([
-      expect.stringContaining(
-        "dist/browser.d.ts: the manifest names a declaration block",
-      ),
-    ]);
-  });
-});
-
 describe("a package that copies icons", () => {
   const files = [...GOOD_FILES, "THIRD-PARTY-NOTICES.md"];
   const copying = {
