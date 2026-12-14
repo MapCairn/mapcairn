@@ -220,12 +220,13 @@ for (const viewport of VIEWPORTS) {
         );
       });
 
-      test("keeps the Search button beside the field, in one row, and the field wide enough to type in", async ({
+      test("keeps the Search button inside the field at its end, and the field wide enough to type in", async ({
         page,
         mapPage,
       }) => {
         await mapPage.goto(START);
         await openDirections(mapPage);
+        await waitForStableLayout(page);
 
         const field = page.getByTestId("directions-search-input");
         const search = page.getByTestId("directions-search-submit");
@@ -236,10 +237,14 @@ for (const viewport of VIEWPORTS) {
         if (!fieldBox || !searchBox) {
           return;
         }
-        expect(Math.abs(fieldBox.y - searchBox.y)).toBeLessThanOrEqual(4);
-        expect(searchBox.x).toBeGreaterThanOrEqual(
-          fieldBox.x + fieldBox.width - 1,
+        expect(searchBox.y).toBeGreaterThanOrEqual(fieldBox.y - 1);
+        expect(searchBox.y + searchBox.height).toBeLessThanOrEqual(
+          fieldBox.y + fieldBox.height + 1,
         );
+        expect(searchBox.x + searchBox.width).toBeLessThanOrEqual(
+          fieldBox.x + fieldBox.width + 1,
+        );
+        expect(searchBox.x).toBeGreaterThan(fieldBox.x + fieldBox.width / 2);
         expect(fieldBox.width).toBeGreaterThan(160);
       });
 
@@ -826,6 +831,38 @@ for (const viewport of [
     },
   );
 }
+
+test(
+  "the place search keeps its button clear of the typed text at 320x568 and 200% text",
+  viewportDetails({ width: 320 }),
+  async ({ page, mapPage }) => {
+    await mockRoutingService(page);
+    await page.setViewportSize({ width: 320, height: 568 });
+    await mapPage.goto(START);
+    await openDirections(mapPage);
+    await page.evaluate(() =>
+      document.documentElement.style.setProperty("font-size", "200%"),
+    );
+    await waitForStableLayout(page);
+    const field = page.getByTestId("directions-search-input");
+    const submit = page.getByTestId("directions-search-submit");
+    await field.scrollIntoViewIfNeeded();
+    const reserved = await field.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return Number.parseFloat(style.paddingInlineEnd);
+    });
+    const fieldBox = await field.boundingBox();
+    const submitBox = await submit.boundingBox();
+    if (!fieldBox || !submitBox) {
+      throw new Error("A box is missing.");
+    }
+    // The text area ends where the button begins, so a query never runs under it.
+    expect(fieldBox.x + fieldBox.width - reserved).toBeLessThanOrEqual(
+      submitBox.x + 1,
+    );
+    expect(submitBox.x).toBeGreaterThanOrEqual(fieldBox.x);
+  },
+);
 
 test.describe("directions stops under forced colours", () => {
   test.use({ colorScheme: "light" });

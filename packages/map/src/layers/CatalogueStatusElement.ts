@@ -116,7 +116,7 @@ export class CatalogueStatusElement extends PrivateElement {
 
   protected override render(): unknown {
     const view = this.#view as CatalogueStatusView;
-    return html`${view.retry ? this.#retryRow(view.retry) : nothing}${view.loading === null ? nothing : this.#loading(view.loading)}${view.empty === null ? nothing : this.#line("catalogue-status", view.empty)}${view.skipped === null ? nothing : this.#line("catalogue-skipped", view.skipped)}`;
+    return html`${view.retry ? this.#retryRow(view.retry) : nothing}${view.loading === null ? nothing : this.#loading(view.loading)}${view.empty === null ? nothing : this.#line("catalogue-status", view.empty)}${view.skipped === null ? nothing : this.#skipped(view.skipped)}`;
   }
 
   #retryRow({ text, failed, busy, tryAgain }: RetryRow) {
@@ -145,6 +145,10 @@ export class CatalogueStatusElement extends PrivateElement {
 
   #line(testId: string, text: string) {
     return html`<p class=${styles.status} data-testid=${testId}>${text}</p>`;
+  }
+
+  #skipped(text: string) {
+    return html`<p class=${styles.status} data-testid="catalogue-skipped"><span class=${styles.statusNote}>${drawIcon(WARNING_ICON, iconClass)}${text}</span></p>`;
   }
 
   #press(): void {
