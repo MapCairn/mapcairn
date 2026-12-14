@@ -3,6 +3,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import type { MapPage } from "./pages/MapPage";
+import { tabKey } from "./support/keys";
 
 /** Paris, at a zoom where a few hundred pixels is a few hundred metres. */
 const START = "#map=15.00/48.85660/2.35220";
@@ -12,11 +13,11 @@ test.use({ reducedMotion: "reduce", fastCredits: true });
 /** The most Tab presses it takes to get from one control to another in the toolbar. */
 const MOST_TABS = 12;
 
-/** Presses Tab (or Shift+Tab) until `target` has focus, so the route is one a keyboard can take. */
+/** Presses `key` (from `tabKey`, so it reaches buttons in WebKit on macOS) until `target` has focus, so the route is one a keyboard can take. */
 async function tabTo(
   page: Page,
   target: ReturnType<MapPage["page"]["locator"]>,
-  key = "Tab",
+  key: string,
 ): Promise<void> {
   for (let presses = 0; presses < MOST_TABS; presses += 1) {
     if (await target.evaluate((node) => node === document.activeElement)) {
@@ -49,20 +50,21 @@ test.describe("drawing with the keyboard alone", () => {
   test("places the points of a line with the Add point button and finishes it with Finish", async ({
     page,
     mapPage,
+    browserName,
   }) => {
     await mapPage.goto(START);
     await openDrawWithKeyboard(page, mapPage);
 
-    await tabTo(page, mapPage.drawAddPoint);
+    await tabTo(page, mapPage.drawAddPoint, tabKey(browserName));
     await page.keyboard.press("Space");
     await expect(mapPage.drawStatus).toHaveText("Line 1, 1 point");
-    await tabTo(page, mapPage.region, "Shift+Tab");
+    await tabTo(page, mapPage.region, tabKey(browserName, true));
     await page.keyboard.press("ArrowRight");
-    await tabTo(page, mapPage.drawAddPoint);
+    await tabTo(page, mapPage.drawAddPoint, tabKey(browserName));
     await page.keyboard.press("Space");
     await expect(mapPage.drawStatus).toHaveText("Line 1, 2 points");
 
-    await tabTo(page, mapPage.drawPrimary);
+    await tabTo(page, mapPage.drawPrimary, tabKey(browserName));
     await expect(mapPage.drawPrimary).toHaveText("Finish");
     await page.keyboard.press("Enter");
     await expect(mapPage.drawStatus).toHaveText("Line 1");
