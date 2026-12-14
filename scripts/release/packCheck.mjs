@@ -49,7 +49,9 @@ export const PACKAGES = SDK_PACKAGES;
  * was raised for the request error family (`ServiceError`,
  * `failureKindForStatus`, the request failure kinds and their message keys),
  * `map` for the stacking order of layers (`layerStack.ts` and the order the
- * drawing hands the adapter) and the opacity it hands every layer kind, and
+ * drawing hands the adapter), the opacity it hands every layer kind and the
+ * Layers sheet's end fade and disclosure handling (`Sheet.css.ts`,
+ * `LayerItemElement.ts`), and
  * `adapter-maplibre` for the request hook's engine transform and
  * `setLayerOpacity` (`layerOpacity.ts` and the store's `setOpacity`). `theme`
  * and `map` were also raised for the stable token property names
@@ -64,7 +66,7 @@ export const PACKAGES = SDK_PACKAGES;
 export const SIZE_CEILINGS = {
   core: 486_000,
   theme: 66_000,
-  map: 455_000,
+  map: 460_000,
   "adapter-maplibre": 68_000,
   sdk: 25_000,
 };
