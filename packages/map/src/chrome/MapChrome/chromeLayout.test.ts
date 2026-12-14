@@ -1094,8 +1094,9 @@ describe("the chrome's map key slot", () => {
     mount({ mapKey });
     resize(390, 800);
     placeKey(200);
-    // The pill ends at 60 and the bottom row starts at 744: a gap clear of each.
-    expect(cssVar(chromeVars.mapKeyRoom)).toBe(`${744 - 12 - (60 + 12)}px`);
+    // The pill ends at 60 and the bottom row starts at 744: a gap clear of each
+    // leaves 660, and the key takes at most half of the 744 above the row.
+    expect(cssVar(chromeVars.mapKeyRoom)).toBe(`${744 / 2}px`);
     expect(cssVar(chromeVars.mapKeyLift)).toBe("0px");
     expect(crowded("map-key")).toBe("false");
     expect(isInert("map-key")).toBe(false);
@@ -1126,7 +1127,7 @@ describe("the chrome's map key slot", () => {
     // its base shift and room leave that lift out.
     expect(cssVar(chromeVars.bottomLift)).toBe(`${lift}px`);
     expect(cssVar(chromeVars.mapKeyLift)).toBe("0px");
-    expect(cssVar(chromeVars.mapKeyRoom)).toBe(`${744 - 12 - 72}px`);
+    expect(cssVar(chromeVars.mapKeyRoom)).toBe(`${744 / 2}px`);
   });
 
   it("lifts it above a taller bottom row by the row's own position, not the row's lift twice", () => {
@@ -1151,7 +1152,7 @@ describe("the chrome's map key slot", () => {
     place("bottom-centre", 150, 406);
     triggerObservers();
     expect(cssVar(chromeVars.bottomStartRaise)).toBe(`${-(406 + 12)}px`);
-    expect(cssVar(chromeVars.mapKeyRoom)).toBe(`${512 - 12 - (60 + 12)}px`);
+    expect(cssVar(chromeVars.mapKeyRoom)).toBe(`${512 / 2}px`);
     // The render path lifts the row by the toolbar's top less the viewport
     // height, 150 - 568, the same -(406 + 12): the rooms it sets and the
     // key's crowding agree with the raise the observer wrote.
@@ -1166,11 +1167,11 @@ describe("the chrome's map key slot", () => {
     expect(isInert("map-key")).toBe(false);
   });
 
-  it("lets the key use the room under the search pill", () => {
+  it("holds a key under a short search pill to half the map above the bottom row", () => {
     mount({ mapKey });
     resize(390, 800);
     placeKey(60);
-    expect(cssVar(chromeVars.mapKeyRoom)).toBe(`${744 - 12 - (60 + 12)}px`);
+    expect(cssVar(chromeVars.mapKeyRoom)).toBe(`${744 / 2}px`);
   });
 
   it("measures again once a slot has left the page, because the key's resting place moves with the row", () => {

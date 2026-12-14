@@ -302,4 +302,32 @@ test.describe("the map key", () => {
     // The key lists the top layer first, so the layer first in the link is last.
     await expect(page.getByTestId("map-key-earthquakes")).toBeInViewport();
   });
+
+  test("takes no more than half of a phone's height with six layers on, and scrolls inside", async ({
+    page,
+    mapPage,
+  }) => {
+    await mockLayerProviders(page);
+    await page.setViewportSize(PHONE);
+    await openApp(mapPage, SIX_KEYED);
+    const toggle = page.getByTestId("map-key-toggle");
+    if ((await toggle.getAttribute("aria-expanded")) !== "true") {
+      await toggle.click();
+    }
+    await waitForStableLayout(page);
+
+    const key = await mapPage.mapKey.boundingBox();
+    if (!key) {
+      throw new Error("The key has no box.");
+    }
+    expect(key.height).toBeLessThanOrEqual(PHONE.height / 2);
+    const body = page.getByTestId("map-key-body");
+    const scrolls = await body.evaluate(
+      (element) => element.scrollHeight > element.clientHeight + 1,
+    );
+    expect(scrolls).toBe(true);
+    await expect(
+      mapPage.mapKey.getByRole("region", { name: "Layer keys" }),
+    ).toHaveAttribute("tabindex", "0");
+  });
 });

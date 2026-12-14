@@ -58,6 +58,25 @@ describe("the room the map key needs", () => {
     expect(isMapKeyCrowded(placementWith(107, 24, false))).toBe(true);
   });
 
+  it("holds the key to half the map above the bottom row, however much room there is", () => {
+    // The bottom row starts at 300, so half is 150, under the 168 px of room.
+    expect(placementWith(168, 16, false)?.height).toBe(150);
+    expect(placementWith(168, 16, false)?.room).toBe(168);
+  });
+
+  it("gives the key all the room when the room is under that half", () => {
+    expect(placementWith(100, 16, false)?.height).toBe(100);
+  });
+
+  it("never holds the open key below the least room it needs", () => {
+    // At 200% text the least room is 128, over half of a 200 px map.
+    const placement = placeMapKey(
+      { ...measurements(32, false), bottomRowTop: 200, topStartBottom: 0 },
+      0,
+    );
+    expect(placement?.height).toBe(128);
+  });
+
   it("has no placement while the key has no size", () => {
     expect(
       placeMapKey({ ...measurements(16, false), mapKeyBottom: null }, 0),
