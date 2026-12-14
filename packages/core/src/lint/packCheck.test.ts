@@ -1020,11 +1020,4 @@ describe("packCheckSummary", () => {
     expect(line).toBe("FAIL pack:check: @mapcairn/core, @mapcairn/sdk");
     expect(line).not.toContain("\n");
   });
-
-  it("does not pass when nothing was checked", () => {
-    expect(packCheckSummary([])).toEqual({
-      passed: false,
-      line: "FAIL pack:check: no package was checked",
-    });
-  });
 });

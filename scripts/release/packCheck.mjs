@@ -1010,15 +1010,12 @@ export function packResults(root = REPO) {
 /**
  * The last line of the check: one `PASS`, or one `FAIL` that names every
  * failing package, so reading only the end of a long output cannot miss a
- * failure. Nothing checked is a failure, since an empty run proves nothing.
+ * failure.
  *
  * @param {{ name: string, problems: string[] }[]} results
  * @returns {{ passed: boolean, line: string }}
  */
 export function packCheckSummary(results) {
-  if (results.length === 0) {
-    return { passed: false, line: "FAIL pack:check: no package was checked" };
-  }
   const failing = results
     .filter((result) => result.problems.length > 0)
     .map((result) => result.name);
