@@ -17,11 +17,12 @@ test.use({ reducedMotion: "reduce", fastCredits: true });
 const KEYED_LAYERS =
   "#layers=earthquakes,volcano-alerts,fire-alerts,drought-alerts,flood-alerts,cyclones&map=15.00/48.85660/2.35220";
 
-/** The tablet sizes under test, and whether the seven rows overflow the room the popover has there. */
+/** The sizes under test (tablets, and a short phone in the sheet layout), and whether the seven rows overflow the room the popover has there. */
 const TABLETS = [
   { width: 820, height: 680, scrolls: false },
   { width: 820, height: 600, scrolls: false },
   { width: 820, height: 440, scrolls: true },
+  { width: 390, height: 360, scrolls: true },
 ] as const;
 
 /** A pixel, for the fractions a layout leaves. */
@@ -84,22 +85,25 @@ for (const theme of ["light", "dark"] as const) {
         }) => {
           const links = mapPage.creditsRegion.getByRole("link");
           const cue = page.getByTestId("credits-more");
-          for (let index = 0; index < (await links.count()); index += 1) {
+          // Focus starts on the first link as the popover opens; Tab walks the rest.
+          await expect(links.first()).toBeFocused();
+          const count = await links.count();
+          for (let index = 0; index < count; index += 1) {
             const link = links.nth(index);
-            await link.focus();
+            await expect(link).toBeFocused();
             await waitForStableLayout(page);
-            if (!(await cue.isVisible())) {
-              continue;
+            if (await cue.isVisible()) {
+              const cueBox = await cue.boundingBox();
+              const linkBox = await link.boundingBox();
+              if (cueBox === null || linkBox === null) {
+                throw new Error("the cue and the link have boxes");
+              }
+              expect(
+                linkBox.y + linkBox.height,
+                `link ${index} ends above the cue`,
+              ).toBeLessThanOrEqual(cueBox.y + SLACK);
             }
-            const cueBox = await cue.boundingBox();
-            const linkBox = await link.boundingBox();
-            if (cueBox === null || linkBox === null) {
-              throw new Error("the cue and the link have boxes");
-            }
-            expect(
-              linkBox.y + linkBox.height,
-              `link ${index} ends above the cue`,
-            ).toBeLessThanOrEqual(cueBox.y + SLACK);
+            await page.keyboard.press("Tab");
           }
         });
       }
