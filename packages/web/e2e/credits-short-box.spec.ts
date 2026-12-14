@@ -36,6 +36,29 @@ function overlap(
   );
 }
 
+/**
+ * The popover's box once its placement has settled: the chrome writes the
+ * rooms and the popover moves beside the end stack after it first draws, so the
+ * box is read until two reads a frame apart agree. (`data-settled` is not set
+ * under reduced motion, which these specs use.)
+ */
+async function settledBox(locator: Locator) {
+  let last = "";
+  await expect
+    .poll(async () => {
+      const now = JSON.stringify(await locator.boundingBox());
+      const same = now === last;
+      last = now;
+      return same;
+    })
+    .toBe(true);
+  const box = await locator.boundingBox();
+  if (box === null) {
+    throw new Error("the popover has a box");
+  }
+  return box;
+}
+
 for (const size of BOXES) {
   test(`the credits popover in its first showing covers no control in a ${size.width} by ${size.height} box`, async ({
     page,
@@ -45,10 +68,7 @@ for (const size of BOXES) {
     await mapPage.goto("");
     await expect(mapPage.creditsRegion).toBeVisible();
 
-    const popover = await mapPage.creditsRegion.boundingBox();
-    if (popover === null) {
-      throw new Error("the popover has a box");
-    }
+    const popover = await settledBox(mapPage.creditsRegion);
     const controls: Locator[] = [
       mapPage.toolBar,
       mapPage.searchLandmark,
@@ -78,10 +98,10 @@ test("the credits popover keeps its full room where it does not reach the bar", 
   await mapPage.goto("");
   await expect(mapPage.creditsRegion).toBeVisible();
 
-  const popover = await mapPage.creditsRegion.boundingBox();
+  const popover = await settledBox(mapPage.creditsRegion);
   const bar = await mapPage.toolBar.boundingBox();
-  if (popover === null || bar === null) {
-    throw new Error("the popover and the bar have boxes");
+  if (bar === null) {
+    throw new Error("the bar has a box");
   }
   // Beside the bar, not under it: it starts level with the bar's top.
   expect(popover.x).toBeGreaterThanOrEqual(bar.x + bar.width);

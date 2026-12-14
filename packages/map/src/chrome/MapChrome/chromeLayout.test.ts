@@ -387,6 +387,22 @@ describe("the chrome's layout", () => {
     );
   });
 
+  it("publishes the same room under the bar as beside the end stack while the bar gives way to the bottom row", () => {
+    mount({ bar });
+    resize(844, 390);
+    // A bar reaching down to the bottom row (it starts at 334, a gap above the
+    // row's 346) has to give way, so the credits need not stop below it.
+    place("bar", 72, 260);
+    triggerObservers();
+    expect(chromeState().barCrowded).toBe(true);
+    expect(cssVar(chromeVars.bottomEndBesideBarRoom)).toBe(
+      `${334 - 12 - 60}px`,
+    );
+    expect(cssVar(chromeVars.bottomEndBesideBarRoom)).toBe(
+      cssVar(chromeVars.bottomEndBesideRoom),
+    );
+  });
+
   it("publishes the same room under the bar as beside the end stack where there is no bar", () => {
     mount();
     resize(844, 390);
