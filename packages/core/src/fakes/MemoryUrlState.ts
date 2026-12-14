@@ -14,7 +14,11 @@ const MEMORY_URL_BASE = "https://mapcairn.example/";
  * `writes` records every value written, in order. Nothing is debounced.
  */
 export class MemoryUrlState implements UrlState {
-  /** Every value passed to `write`, in order. */
+  /**
+   * Every value passed to `write`, in order.
+   *
+   * @beta
+   */
   readonly writes: UrlStateValue[] = [];
 
   #value: UrlStateValue;

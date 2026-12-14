@@ -13,7 +13,11 @@ import type { ThemeSource } from "../ports/theme";
  * and every call in `applyCalls`.
  */
 export class FakeThemeSource implements ThemeSource {
-  /** Every theme passed to `apply`, in order. */
+  /**
+   * Every theme passed to `apply`, in order.
+   *
+   * @beta
+   */
   readonly applyCalls: ResolvedTheme[] = [];
 
   #systemTheme: ResolvedTheme;
@@ -23,12 +27,20 @@ export class FakeThemeSource implements ThemeSource {
     this.#systemTheme = systemTheme;
   }
 
-  /** The last theme passed to `apply`, or null if none has been. */
+  /**
+   * The last theme passed to `apply`, or null if none has been.
+   *
+   * @beta
+   */
   get appliedTheme(): ResolvedTheme | null {
     return this.applyCalls.at(-1) ?? null;
   }
 
-  /** Changes the system theme and notifies subscribers if it differs. */
+  /**
+   * Changes the system theme and notifies subscribers if it differs.
+   *
+   * @beta
+   */
   setSystemTheme(theme: ResolvedTheme): void {
     if (theme === this.#systemTheme) {
       return;
