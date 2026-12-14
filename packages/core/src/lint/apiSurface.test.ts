@@ -102,6 +102,9 @@ describe("the public surface the API reports freeze", () => {
       "detailUrl",
       "decodeDetail",
       "maxAgeFromCacheControl",
+      // FetchLayerSource applies the request hook with this. The error it
+      // throws stays @internal: the copy reads only its fixed message.
+      "resolveRequestHook",
       "parseThemeChoice",
       "THEME_STORAGE_KEY",
       "LANGUAGE_STORAGE_KEY",
@@ -115,6 +118,12 @@ describe("the public surface the API reports freeze", () => {
     ]) {
       expect(tagOf(core, name), name).toBe("public");
     }
+  });
+
+  it("keeps the request hook's error class @internal, because no copyable file needs the class", () => {
+    expect(
+      tagOf(report("packages/core/api/index.api.md"), "RequestHookError"),
+    ).toBe("internal");
   });
 
   it("tags what only the interface and the adapter run on @internal", () => {
@@ -247,5 +256,200 @@ describe("the public surface the API reports freeze", () => {
         "TILE_LAYER_SLOW_MS",
       ),
     ).toBe("internal");
+  });
+
+  describe("the fakes", () => {
+    /** The release tag a member of a class carries in a report, or `inherit` when it has none and takes the class's. */
+    function memberTag(text: string, owner: string, member: string): string {
+      const block =
+        new RegExp(`^export class ${owner}\\b[\\s\\S]*?^\\}`, "m").exec(
+          text,
+        )?.[0] ?? "";
+      const declaration = new RegExp(
+        `((?:^ {4}//[^\\n]*\\n)*)^ {4}(?:readonly |get |static )*${member}\\b(?=[?(:<])`,
+        "m",
+      ).exec(block);
+      expect(declaration, `${owner}.${member}`).not.toBeNull();
+      return (
+        /^ {4}\/\/ @(beta|internal)\b/m.exec(declaration?.[1] ?? "")?.[1] ??
+        "inherit"
+      );
+    }
+
+    /** The members that only script or record a fake, and the port members and one setter that stay public, for each fake class. */
+    const FAKES: Record<string, { beta: string[]; kept: string[] }> = {
+      FakeClipboard: {
+        beta: ["attempts", "failWith", "succeed", "written"],
+        kept: ["writeText"],
+      },
+      FakeFileOpener: {
+        beta: ["cancel", "choose", "failWith", "opens", "succeed", "waiting"],
+        kept: ["open"],
+      },
+      FakeFileSaver: {
+        beta: ["attempts", "failWith", "saved", "succeed"],
+        kept: ["save"],
+      },
+      FakeLayerCatalogue: {
+        beta: ["refreshes", "setLayers", "setState"],
+        kept: ["getState", "refresh", "subscribe", "constructor"],
+      },
+      FakeLayerSource: {
+        beta: [
+          "detailRequests",
+          "fail",
+          "failIdentify",
+          "hold",
+          "holdIdentify",
+          "identifyRequests",
+          "requests",
+          "setDetail",
+          "setIdentified",
+          "setOversizeAnswer",
+        ],
+        // examples/embed seeds its layers with setFeatures.
+        kept: ["identify", "load", "loadDetail", "setFeatures"],
+      },
+      FakeLocationProvider: {
+        beta: [
+          "clearFailure",
+          "emitError",
+          "emitFix",
+          "failWith",
+          "holdNext",
+          "locateCalls",
+          "setFix",
+          "watcherCount",
+        ],
+        kept: ["locate", "watch", "constructor"],
+      },
+      FakeMessageCatalogue: {
+        beta: ["calls"],
+        kept: [
+          "t",
+          "plural",
+          "list",
+          "language",
+          "constructor",
+          "definitionTexts",
+          "layerTemplates",
+          "numberingSystem",
+        ],
+      },
+      FakeRoutingProvider: {
+        beta: [
+          "clearFailure",
+          "failWith",
+          "holdNextReachableArea",
+          "holdNextRoute",
+          "reachableAreaCalls",
+          "routeCalls",
+          "setReachableArea",
+          "setRoute",
+          "setSupportedModes",
+        ],
+        kept: ["route", "reachableArea", "constructor"],
+      },
+      FakeSearchProvider: {
+        beta: [
+          "clearFailure",
+          "failWith",
+          "holdNext",
+          "reverseCalls",
+          "searchCalls",
+          "setDefaultResults",
+          "setResults",
+          "setReverseResult",
+        ],
+        kept: ["reverse", "search"],
+      },
+      FakeSuggestionProvider: {
+        beta: [
+          "clearFailure",
+          "failWith",
+          "holdNext",
+          "setDefaultResults",
+          "setResults",
+          "suggestCalls",
+        ],
+        kept: ["suggest"],
+      },
+      FakeThemeSource: {
+        beta: ["appliedTheme", "applyCalls", "setSystemTheme"],
+        kept: ["apply", "getSystemTheme", "subscribe", "constructor"],
+      },
+      MemoryUrlState: {
+        beta: ["writes"],
+        kept: ["constructor", "link", "read", "write"],
+      },
+    };
+
+    /** Every member a class declares in a report, by name. */
+    function membersOf(text: string, owner: string): string[] {
+      const block =
+        new RegExp(`^export class ${owner}\\b[\\s\\S]*?^\\}`, "m").exec(
+          text,
+        )?.[0] ?? "";
+      return [
+        ...block.matchAll(
+          /^ {4}(?:readonly |get |static |abstract )*(\w+)\??[(:<]/gm,
+        ),
+      ].map((match) => match[1] ?? "");
+    }
+
+    it("classifies every member of each fake, so a new scripting member fails until it is tagged or listed as public", () => {
+      const core = report("packages/core/api/index.api.md");
+      for (const [owner, { beta, kept }] of Object.entries(FAKES)) {
+        expect(membersOf(core, owner).sort(), owner).toEqual(
+          [...beta, ...kept].sort(),
+        );
+      }
+    });
+
+    it("tags the members that script or record a fake @beta, and keeps the port members public", () => {
+      const core = report("packages/core/api/index.api.md");
+      for (const [owner, { beta, kept }] of Object.entries(FAKES)) {
+        expect(tagOf(core, owner), owner).toBe("public");
+        for (const member of beta) {
+          expect(memberTag(core, owner, member), `${owner}.${member}`).toBe(
+            "beta",
+          );
+        }
+        for (const member of kept) {
+          expect(memberTag(core, owner, member), `${owner}.${member}`).toBe(
+            "inherit",
+          );
+        }
+      }
+    });
+
+    it("tags the record types of a held or recorded call @beta", () => {
+      const core = report("packages/core/api/index.api.md");
+      for (const name of [
+        "HeldCall",
+        "HeldReachableAreaCall",
+        "HeldRouteCall",
+        "HeldSearchCall",
+        "HeldSuggestCall",
+        "RecordedLayerRequest",
+        "RecordedReverseCall",
+        "RecordedSearchCall",
+        "RecordedSuggestCall",
+        "MessageCatalogueCall",
+      ]) {
+        expect(tagOf(core, name), name).toBe("beta");
+      }
+    });
+
+    it("keeps createFakeServices, FakeServices and each fake class public", () => {
+      const core = report("packages/core/api/index.api.md");
+      for (const name of [
+        "createFakeServices",
+        "FakeServices",
+        ...Object.keys(FAKES),
+      ]) {
+        expect(tagOf(core, name), name).toBe("public");
+      }
+    });
   });
 });

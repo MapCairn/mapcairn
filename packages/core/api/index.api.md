@@ -1196,10 +1196,14 @@ export const FAKE_VECTOR_BASEMAP: BasemapDefinition;
 
 // @public
 export class FakeClipboard implements ClipboardPort {
+    // @beta
     readonly attempts: string[];
+    // @beta
     failWith(reason: ClipboardFailureKind): void;
+    // @beta
     succeed(): void;
     writeText(text: string): Promise<ClipboardResult>;
+    // @beta
     readonly written: string[];
 }
 
@@ -1226,12 +1230,18 @@ export type FakeFeatureQueryFailure = Exclude<FeatureQueryErrorKind, "aborted">;
 
 // @public
 export class FakeFileOpener implements FileOpener {
+    // @beta
     cancel(): void;
+    // @beta
     choose(file: OpenedFile): void;
+    // @beta
     failWith(kind: FakeFileOpenFailure): void;
     open(options: FileOpenOptions): Promise<OpenedFile>;
+    // @beta
     readonly opens: FileOpenOptions[];
+    // @beta
     succeed(): void;
+    // @beta
     get waiting(): boolean;
 }
 
@@ -1240,10 +1250,14 @@ export type FakeFileOpenFailure = Extract<FileOpenErrorKind, "unsupported" | "un
 
 // @public
 export class FakeFileSaver implements FileSaver {
+    // @beta
     readonly attempts: SavedFile[];
+    // @beta
     failWith(reason: FileSaveFailureKind): void;
     save(file: SavedFile): Promise<FileSaveResult>;
+    // @beta
     readonly saved: SavedFile[];
+    // @beta
     succeed(): void;
 }
 
@@ -1252,42 +1266,63 @@ export class FakeLayerCatalogue implements LayerCatalogue {
     constructor(layers?: readonly LayerDefinition[]);
     readonly getState: () => CatalogueState;
     readonly refresh: () => Promise<void>;
+    // @beta
     refreshes: number;
+    // @beta
     setLayers(layers: readonly LayerDefinition[]): void;
+    // @beta
     setState(state: CatalogueState): void;
     readonly subscribe: (listener: () => void) => (() => void);
 }
 
 // @public
 export class FakeLayerSource implements LayerSource {
+    // @beta
     readonly detailRequests: RecordedLayerRequest<LayerDetailRequest>[];
+    // @beta
     fail(layerId: string, error: RequestFailureKind): void;
+    // @beta
     failIdentify(layerId: string, error: RequestFailureKind): void;
+    // @beta
     hold(): () => void;
+    // @beta
     holdIdentify(layerId: string): () => void;
     identify(request: LayerIdentifyRequest): Promise<readonly LayerFeature[]>;
+    // @beta
     readonly identifyRequests: RecordedLayerRequest<LayerIdentifyRequest>[];
     load(request: LayerLoadRequest): Promise<readonly LayerFeature[]>;
     loadDetail(request: LayerDetailRequest): Promise<readonly LayerFeature[]>;
+    // @beta
     readonly requests: RecordedLayerRequest<LayerLoadRequest>[];
+    // @beta
     setDetail(layerId: string, shapes: readonly LayerFeature[]): void;
     setFeatures(layerId: string, features: readonly LayerFeature[]): void;
+    // @beta
     setIdentified(layerId: string, features: readonly LayerFeature[]): void;
+    // @beta
     setOversizeAnswer(layerId: string, kind: "feed" | "detail"): void;
 }
 
 // @public
 export class FakeLocationProvider implements LocationProvider {
     constructor(options?: FakeLocationProviderOptions);
+    // @beta
     clearFailure(): void;
+    // @beta
     emitError(error: Error): void;
+    // @beta
     emitFix(fix: LocationFix): void;
+    // @beta
     failWith(kind: LocationErrorKind): void;
+    // @beta
     holdNext(): HeldCall<LocationFix>;
     locate(options?: LocateOptions): Promise<LocationFix>;
+    // @beta
     readonly locateCalls: (LocateOptions | undefined)[];
+    // @beta
     setFix(fix: LocationFix): void;
     readonly watch?: LocationProvider["watch"];
+    // @beta
     get watcherCount(): number;
 }
 
@@ -1404,6 +1439,7 @@ export class FakeMapHost implements MapHostElement {
 // @public
 export class FakeMessageCatalogue implements MessageCatalogue {
     constructor(options?: FakeMessageCatalogueOptions);
+    // @beta
     readonly calls: MessageCatalogueCall[];
     readonly definitionTexts?: Readonly<Record<string, string>>;
     get language(): string;
@@ -1434,16 +1470,25 @@ export type FakeRoutingFailure = Exclude<RoutingErrorKind, "aborted">;
 // @public
 export class FakeRoutingProvider implements RoutingProvider {
     constructor(options?: FakeRoutingProviderOptions);
+    // @beta
     clearFailure(): void;
+    // @beta
     failWith(kind: FakeRoutingFailure): void;
+    // @beta
     holdNextReachableArea(): HeldReachableAreaCall;
+    // @beta
     holdNextRoute(): HeldRouteCall;
     readonly reachableArea?: RoutingProvider["reachableArea"];
+    // @beta
     readonly reachableAreaCalls: ReachableAreaRequest[];
     route(request: RouteRequest): Promise<RouteResult>;
+    // @beta
     readonly routeCalls: RouteRequest[];
+    // @beta
     setReachableArea(result: ReachableAreaResult | null): void;
+    // @beta
     setRoute(result: RouteResult | null): void;
+    // @beta
     setSupportedModes(modes: readonly TravelMode[]): void;
 }
 
@@ -1454,15 +1499,23 @@ export interface FakeRoutingProviderOptions {
 
 // @public
 export class FakeSearchProvider implements SearchProvider {
+    // @beta
     clearFailure(): void;
+    // @beta
     failWith(kind: SearchErrorKind): void;
+    // @beta
     holdNext(): HeldSearchCall;
     reverse(position: LatLng, options?: Pick<SearchOptions, "signal">): Promise<SearchResult | null>;
+    // @beta
     readonly reverseCalls: RecordedReverseCall[];
     search(query: string, options?: SearchOptions): Promise<readonly SearchResult[]>;
+    // @beta
     readonly searchCalls: RecordedSearchCall[];
+    // @beta
     setDefaultResults(results: readonly SearchResult[]): void;
+    // @beta
     setResults(query: string, results: readonly SearchResult[]): void;
+    // @beta
     setReverseResult(result: SearchResult | null): void;
 }
 
@@ -1497,22 +1550,31 @@ export interface FakeServices extends Services {
 
 // @public
 export class FakeSuggestionProvider implements SuggestionProvider {
+    // @beta
     clearFailure(): void;
+    // @beta
     failWith(kind: SearchErrorKind): void;
+    // @beta
     holdNext(): HeldSuggestCall;
+    // @beta
     setDefaultResults(results: readonly SearchResult[]): void;
+    // @beta
     setResults(query: string, results: readonly SearchResult[]): void;
     suggest(query: string, options?: SuggestOptions): Promise<readonly SearchResult[]>;
+    // @beta
     readonly suggestCalls: RecordedSuggestCall[];
 }
 
 // @public
 export class FakeThemeSource implements ThemeSource {
     constructor(systemTheme?: ResolvedTheme);
+    // @beta
     get appliedTheme(): ResolvedTheme | null;
     apply(theme: ResolvedTheme): void;
+    // @beta
     readonly applyCalls: ResolvedTheme[];
     getSystemTheme(): ResolvedTheme;
+    // @beta
     setSystemTheme(theme: ResolvedTheme): void;
     subscribe(listener: (theme: ResolvedTheme) => void): () => void;
 }
@@ -1861,22 +1923,22 @@ export type HeatmapValue = number | {
     readonly control: string;
 };
 
-// @public
+// @beta
 export interface HeldCall<T> {
     reject(error: Error): void;
     resolve(value: T): void;
 }
 
-// @public
+// @beta
 export type HeldReachableAreaCall = HeldCall<ReachableAreaResult>;
 
-// @public
+// @beta
 export type HeldRouteCall = HeldCall<RouteResult>;
 
-// @public
+// @beta
 export type HeldSearchCall = HeldCall<readonly SearchResult[]>;
 
-// @public
+// @beta
 export type HeldSuggestCall = HeldCall<readonly SearchResult[]>;
 
 // @public
@@ -2847,6 +2909,7 @@ export class MemoryUrlState implements UrlState {
     link(value: UrlStateValue): string;
     read(): UrlStateValue;
     write(value: UrlStateValue): void;
+    // @beta
     readonly writes: UrlStateValue[];
 }
 
@@ -2883,7 +2946,7 @@ export interface MessageCatalogue {
     t<K extends MessageKey>(key: K, params: MessageParams[K]): string;
 }
 
-// @public
+// @beta
 export interface MessageCatalogueCall {
     readonly key: MessageKey;
     readonly params: unknown;
@@ -3995,24 +4058,24 @@ export function readWktSequence(text: string, options?: ParseWktOptions): Geomet
 // @internal
 export function readyLayers(state: CatalogueState): readonly LayerDefinition[];
 
-// @public
+// @beta
 export type RecordedLayerRequest<T> = T & {
     readonly url: string;
 };
 
-// @public
+// @beta
 export interface RecordedReverseCall {
     readonly options: Pick<SearchOptions, "signal"> | undefined;
     readonly position: LatLng;
 }
 
-// @public
+// @beta
 export interface RecordedSearchCall {
     readonly options: SearchOptions | undefined;
     readonly query: string;
 }
 
-// @public
+// @beta
 export interface RecordedSuggestCall {
     readonly options: SuggestOptions | undefined;
     readonly query: string;
@@ -4086,7 +4149,7 @@ export function resolveLanguage(choice: string | null, offered: readonly string[
 // @public
 export function resolveLayerTemplate(template: LayerTemplate, catalogue: MessageCatalogue): string;
 
-// @internal
+// @public
 export function resolveRequestHook(hook: RequestHook | undefined, url: string): Promise<RequestHookInit>;
 
 // @internal

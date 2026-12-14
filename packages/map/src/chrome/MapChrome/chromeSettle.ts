@@ -48,22 +48,32 @@ function isBarCrowded(m: Measurements | null, lifts: BottomLifts): boolean {
 const CONTROL_REM = 3;
 
 /**
- * Whether the end stack gives way: a sheet lifts the bottom row until the room
- * the stack has is less than one control, so none could be shown whole and the
- * stack's own cue would cover part of it. It comes back with the sheet.
- * Without a sheet the stack scrolls instead, so every control stays reachable.
- * The stack keeps its box while it is out of the way, so the measurement that
- * decides this does not change with the decision.
+ * Whether the end stack gives way: a surface that lifts the bottom row (a
+ * sheet or a toolbar) leaves the room the stack has (without the status
+ * messages, which never decide it) less than one control, so
+ * none could be shown whole and the stack's own cue would cover part of it. It
+ * comes back with the surface. With nothing lifting the row the stack scrolls
+ * instead, so every control stays reachable. The stack keeps its box while it
+ * is out of the way, so the measurement that decides this does not change with
+ * the decision.
  */
 function isEndStackCrowded(
   m: Measurements | null,
-  sheetDetent: SheetDetent | null,
-  endStackMaxHeight: number | null,
+  isLifted: boolean,
+  room: number | null,
 ): boolean {
-  if (m === null || sheetDetent === null || endStackMaxHeight === null) {
+  if (m === null || !isLifted || room === null) {
     return false;
   }
-  return endStackMaxHeight < CONTROL_REM * m.remPx;
+  return room < CONTROL_REM * m.remPx;
+}
+
+/** Whether a sheet is open in the sheet layout, or a toolbar lifts a bottom slot. */
+function isBottomRowLifted(
+  sheetDetent: SheetDetent | null,
+  lifts: BottomLifts,
+): boolean {
+  return sheetDetent !== null || lifts.start < 0 || lifts.end < 0;
 }
 
 /**
@@ -122,20 +132,6 @@ function verticalRoom(m: Measurements, lifts: BottomLifts) {
   };
 }
 
-/**
- * The end stack's room with the bottom-centre slot's status messages taken
- * out, which is what it judges its zoom group by. `liftsAt` gives the lifts of
- * the bottom slots for a slot whose top is at the given place (null for none).
- */
-function zoomRoomHeight(
-  m: Measurements,
-  centreTop: number | null,
-  liftsAt: (top: number | null) => BottomLifts,
-): number {
-  return verticalRoom(m, liftsAt(centreTopWithoutStatus(m, centreTop)))
-    .endStackMaxHeight;
-}
-
 /** Where the bottom-centre slot's top would be without its status messages: null when they are all it holds. */
 function centreTopWithoutStatus(
   m: Measurements,
@@ -190,7 +186,7 @@ export interface ChromeSettled {
   /** The room the end stack judges its zoom group by, or null before the first measurement. */
   readonly endStackZoomHeight: number | null;
   readonly mapKeyCrowded: boolean;
-  /** Whether the end stack gives way to the sheet, which leaves it less room than one control. */
+  /** Whether the end stack gives way to a sheet or toolbar, which leaves it less room than one control. */
   readonly endStackCrowded: boolean;
   /** Whether the bar under the search pill gives way to the bottom row. */
   readonly barCrowded: boolean;
@@ -239,23 +235,25 @@ export function settleChrome(inputs: SettleInputs): ChromeSettled {
       measureToolbarTop: sharesWidthWithCentre ? obstructionTop : null,
       inset,
     });
+  /** How far each bottom slot is lifted for a slot whose top is at the given place. */
+  const liftsAt = (top: number | null): BottomLifts => ({
+    start: bottomAbove(measurements?.centreSharesStart, top)
+      .bottomStartTranslateY,
+    end: bottomAbove(measurements?.centreSharesEnd, top).bottomEndTranslateY,
+  });
   const startLayout = bottomAbove(measurements?.centreSharesStart, centreTop);
-  const endLayout = bottomAbove(measurements?.centreSharesEnd, centreTop);
-  const lifts: BottomLifts = {
-    start: startLayout.bottomStartTranslateY,
-    end: endLayout.bottomEndTranslateY,
-  };
+  const lifts = liftsAt(centreTop);
   const keyLift = mapKeyLiftAbove(measurements, lifts, centreTop);
   const room = measurements ? verticalRoom(measurements, lifts) : null;
-  // The same room with the slot's status messages taken out, which is what the
-  // end stack judges its zoom group by: a message shortens the stack for as
-  // long as it shows, and must not decide whether the group does.
+  // The lifts and the room with the slot's status messages taken out, which is
+  // what the end stack judges its zoom group, and whether it gives way, by: a
+  // message shortens the stack for as long as it shows, and must decide
+  // neither (a stack made inert under a message would take focus with it).
+  const quietLifts = measurements
+    ? liftsAt(centreTopWithoutStatus(measurements, centreTop))
+    : lifts;
   const endStackZoomHeight = measurements
-    ? zoomRoomHeight(measurements, centreTop, (top) => ({
-        start: bottomAbove(measurements.centreSharesStart, top)
-          .bottomStartTranslateY,
-        end: bottomAbove(measurements.centreSharesEnd, top).bottomEndTranslateY,
-      }))
+    ? verticalRoom(measurements, quietLifts).endStackMaxHeight
     : null;
   // The map key hides when the room under the search pill is too small for
   // its chip.
@@ -275,8 +273,8 @@ export function settleChrome(inputs: SettleInputs): ChromeSettled {
   const mapKeyCrowded = isMapKeyCrowded(placement);
   const endStackCrowded = isEndStackCrowded(
     measurements,
-    layout === "sheet" ? sheetDetent : null,
-    room?.endStackMaxHeight ?? null,
+    isBottomRowLifted(layout === "sheet" ? sheetDetent : null, quietLifts),
+    endStackZoomHeight,
   );
   return {
     layout,

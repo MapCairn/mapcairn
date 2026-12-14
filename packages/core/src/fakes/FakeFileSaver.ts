@@ -16,19 +16,35 @@ import type {
  * offered. It never rejects.
  */
 export class FakeFileSaver implements FileSaver {
-  /** The files that were saved, in order. */
+  /**
+   * The files that were saved, in order.
+   *
+   * @beta
+   */
   readonly saved: SavedFile[] = [];
-  /** Every file offered, in order, whether it was saved or not. */
+  /**
+   * Every file offered, in order, whether it was saved or not.
+   *
+   * @beta
+   */
   readonly attempts: SavedFile[] = [];
 
   #failure: FileSaveFailureKind | null = null;
 
-  /** Makes every later save fail for this reason. */
+  /**
+   * Makes every later save fail for this reason.
+   *
+   * @beta
+   */
   failWith(reason: FileSaveFailureKind): void {
     this.#failure = reason;
   }
 
-  /** Makes every later save succeed. */
+  /**
+   * Makes every later save succeed.
+   *
+   * @beta
+   */
   succeed(): void {
     this.#failure = null;
   }

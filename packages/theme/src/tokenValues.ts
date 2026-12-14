@@ -222,7 +222,7 @@ export interface ColourRoles {
   hairline: string;
   /** The edge of an input, switch track or slider track, where the edge identifies the control. */
   controlBoundary: string;
-  /** Border for floating chrome. Transparent by default so forced colours can paint it. */
+  /** Border for floating chrome. Transparent in the light theme, where the shadow carries the edge, so forced colours can paint it; a pale ring in the dark theme, where the shadow is lost against a dark map. */
   chromeBorder: string;
   /** Error text and icons. */
   danger: string;
@@ -453,7 +453,7 @@ const darkColour: ColourRoles = {
   selectedRow: accent[900],
   hairline: "oklch(1 0 0 / 0.14)",
   controlBoundary: "oklch(0.7 0.01 250)",
-  chromeBorder: "transparent",
+  chromeBorder: "oklch(1 0 0 / 0.36)",
   danger: red.textDark,
   dangerTint: red.tintDark,
   scrim: "oklch(0 0 0 / 0.6)",

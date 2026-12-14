@@ -14,7 +14,11 @@ import {
   type HeldCall,
 } from "./internal";
 
-/** A recorded call to {@link FakeSearchProvider.search}. */
+/**
+ * A recorded call to {@link FakeSearchProvider.search}.
+ *
+ * @beta
+ */
 export interface RecordedSearchCall {
   /** The query as it was passed, before trimming. */
   readonly query: string;
@@ -22,7 +26,11 @@ export interface RecordedSearchCall {
   readonly options: SearchOptions | undefined;
 }
 
-/** A recorded call to {@link FakeSearchProvider.reverse}. */
+/**
+ * A recorded call to {@link FakeSearchProvider.reverse}.
+ *
+ * @beta
+ */
 export interface RecordedReverseCall {
   /** The position that was asked about. */
   readonly position: LatLng;
@@ -34,6 +42,8 @@ export interface RecordedReverseCall {
  * Handle for a request held with {@link FakeSearchProvider.holdNext}.
  * For a `reverse` call, `resolve(results)` yields the first result, or
  * `null` when the list is empty.
+ *
+ * @beta
  */
 export type HeldSearchCall = HeldCall<readonly SearchResult[]>;
 
@@ -54,9 +64,17 @@ export type HeldSearchCall = HeldCall<readonly SearchResult[]>;
  * - `searchCalls` and `reverseCalls` record what the ui asked.
  */
 export class FakeSearchProvider implements SearchProvider {
-  /** Every `search` call, in order, with its query and options. */
+  /**
+   * Every `search` call, in order, with its query and options.
+   *
+   * @beta
+   */
   readonly searchCalls: RecordedSearchCall[] = [];
-  /** Every `reverse` call, in order, with its position and options. */
+  /**
+   * Every `reverse` call, in order, with its position and options.
+   *
+   * @beta
+   */
   readonly reverseCalls: RecordedReverseCall[] = [];
 
   readonly #byQuery = new Map<string, readonly SearchResult[]>();
@@ -65,32 +83,56 @@ export class FakeSearchProvider implements SearchProvider {
   #failure: SearchErrorKind | null = null;
   readonly #holds: Deferred<readonly SearchResult[]>[] = [];
 
-  /** Answers searches for `query` (trimmed) with `results`. */
+  /**
+   * Answers searches for `query` (trimmed) with `results`.
+   *
+   * @beta
+   */
   setResults(query: string, results: readonly SearchResult[]): void {
     this.#byQuery.set(query.trim(), results);
   }
 
-  /** Answers every query that has no specific script. */
+  /**
+   * Answers every query that has no specific script.
+   *
+   * @beta
+   */
   setDefaultResults(results: readonly SearchResult[]): void {
     this.#defaultResults = results;
   }
 
-  /** Sets what `reverse` finds. `null` means there is no place there. */
+  /**
+   * Sets what `reverse` finds. `null` means there is no place there.
+   *
+   * @beta
+   */
   setReverseResult(result: SearchResult | null): void {
     this.#reverseResult = result;
   }
 
-  /** Makes every later call reject with a `SearchError` of this kind. */
+  /**
+   * Makes every later call reject with a `SearchError` of this kind.
+   *
+   * @beta
+   */
   failWith(kind: SearchErrorKind): void {
     this.#failure = kind;
   }
 
-  /** Stops {@link FakeSearchProvider.failWith} failing calls. */
+  /**
+   * Stops {@link FakeSearchProvider.failWith} failing calls.
+   *
+   * @beta
+   */
   clearFailure(): void {
     this.#failure = null;
   }
 
-  /** Holds the next call (search or reverse) until the handle settles it. */
+  /**
+   * Holds the next call (search or reverse) until the handle settles it.
+   *
+   * @beta
+   */
   holdNext(): HeldSearchCall {
     const deferred = createDeferred<readonly SearchResult[]>();
     this.#holds.push(deferred);

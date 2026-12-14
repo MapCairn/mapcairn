@@ -27,23 +27,39 @@ interface Waiting {
  * whether a picker is open. It rejects only with `FileOpenError`.
  */
 export class FakeFileOpener implements FileOpener {
-  /** The options of every `open` call, in order. */
+  /**
+   * The options of every `open` call, in order.
+   *
+   * @beta
+   */
   readonly opens: FileOpenOptions[] = [];
 
   #failure: FakeFileOpenFailure | null = null;
   #waiting: Waiting | null = null;
 
-  /** Whether a picker is open and waiting for the person. */
+  /**
+   * Whether a picker is open and waiting for the person.
+   *
+   * @beta
+   */
   get waiting(): boolean {
     return this.#waiting !== null;
   }
 
-  /** Makes later opens fail this way. */
+  /**
+   * Makes later opens fail this way.
+   *
+   * @beta
+   */
   failWith(kind: FakeFileOpenFailure): void {
     this.#failure = kind;
   }
 
-  /** Makes later opens work again. */
+  /**
+   * Makes later opens work again.
+   *
+   * @beta
+   */
   succeed(): void {
     this.#failure = null;
   }
@@ -73,7 +89,11 @@ export class FakeFileOpener implements FileOpener {
     });
   }
 
-  /** The person chooses `file` in the open picker. Does nothing when none is open. */
+  /**
+   * The person chooses `file` in the open picker. Does nothing when none is open.
+   *
+   * @beta
+   */
   choose(file: OpenedFile): void {
     const failure = this.#failure;
     this.#settle((waiting) => {
@@ -87,7 +107,11 @@ export class FakeFileOpener implements FileOpener {
     });
   }
 
-  /** The person closes the open picker without choosing. */
+  /**
+   * The person closes the open picker without choosing.
+   *
+   * @beta
+   */
   cancel(): void {
     this.#settle((waiting) => waiting.reject(new FileOpenError("cancelled")));
   }

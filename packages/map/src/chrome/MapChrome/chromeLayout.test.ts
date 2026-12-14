@@ -446,6 +446,46 @@ describe("the chrome's layout", () => {
     });
   });
 
+  describe("the end stack above a toolbar in a short box", () => {
+    /** One control, in px, at the default text size: 3 rem of 16 px. */
+    const ONE_CONTROL_PX = 3 * 16;
+
+    /** Draws a toolbar of the given height across a 320 by 300 box. */
+    function toolbarOver(toolbarHeight: number) {
+      resize(320, 300);
+      span("bottom-start", 12, 112);
+      span("bottom-end", 264, 44);
+      place("bottom-centre", 300 - 12 - toolbarHeight, toolbarHeight, 296);
+      span("bottom-centre", 12, 296);
+      triggerObservers();
+    }
+
+    it("gives way when the toolbar leaves it less room than one control, and keeps its box", () => {
+      mount();
+      toolbarOver(150);
+      expect(chromeState().endStackMaxHeight).toBeLessThan(ONE_CONTROL_PX);
+      expect(crowded("end-stack")).toBe("true");
+      expect(isInert("end-stack")).toBe(true);
+    });
+
+    it("stays when the toolbar leaves room for one control", () => {
+      mount();
+      toolbarOver(88);
+      expect(chromeState().endStackMaxHeight).toBeGreaterThanOrEqual(
+        ONE_CONTROL_PX,
+      );
+      expect(crowded("end-stack")).toBe("false");
+    });
+
+    it("returns when the toolbar closes", () => {
+      mount();
+      toolbarOver(150);
+      place("bottom-centre", 300 - 12, 0);
+      triggerObservers();
+      expect(crowded("end-stack")).toBe("false");
+    });
+  });
+
   it("lifts the bottom slots above the sheet and hides them at full", () => {
     mount();
     resize(390, 800);
@@ -849,6 +889,39 @@ describe("the chrome's layout", () => {
       expect(chromeState().endStackMaxHeight).toBe(744 - (148 + 12) - 12 - 72);
       // Without the message and its gap the slot is 100 px tall.
       expect(chromeState().endStackZoomHeight).toBe(744 - (100 + 12) - 12 - 72);
+    });
+
+    it("is not made to give way by a status message that lifts the row, so focus is not lost to it", () => {
+      mount({ bottomCentre: [banner("tile", "message"), drawUse] });
+      resize(320, 300);
+      span("bottom-start", 12, 112);
+      span("bottom-end", 264, 44);
+      place("bottom-centre", 300 - 12 - 148, 148, 296);
+      span("bottom-centre", 12, 296);
+      placeChild(leaf(0), 0, 0);
+      placeChild(drawnBy(leaf(0)), 0, 40);
+      placeChild(leaf(1), 0, 0);
+      placeChild(drawnBy(leaf(1)), 48, 100);
+      triggerObservers();
+      // With the message the room is under one control; without it, it holds one.
+      expect(chromeState().endStackMaxHeight).toBeLessThan(3 * 16);
+      expect(chromeState().endStackZoomHeight).toBeGreaterThanOrEqual(3 * 16);
+      expect(crowded("end-stack")).toBe("false");
+      expect(isInert("end-stack")).toBe(false);
+    });
+
+    it("is not made to give way by a status message alone", () => {
+      mount({ bottomCentre: [banner("tile", "message")] });
+      resize(320, 300);
+      span("bottom-start", 12, 112);
+      span("bottom-end", 264, 44);
+      place("bottom-centre", 300 - 12 - 200, 200, 296);
+      span("bottom-centre", 12, 296);
+      placeChild(leaf(0), 0, 0);
+      placeChild(drawnBy(leaf(0)), 0, 200);
+      triggerObservers();
+      expect(chromeState().endStackMaxHeight).toBeLessThan(3 * 16);
+      expect(crowded("end-stack")).toBe("false");
     });
 
     it("reads through elements that add no box when one is inside another", () => {

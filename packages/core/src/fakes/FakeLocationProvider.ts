@@ -50,7 +50,11 @@ export interface FakeLocationProviderOptions {
 export class FakeLocationProvider implements LocationProvider {
   /** Registers handlers that `emitFix` and `emitError` push to, until the signal aborts. It is `undefined` when the `watch` option is false. */
   readonly watch?: LocationProvider["watch"];
-  /** The options of every `locate` call, in order. */
+  /**
+   * The options of every `locate` call, in order.
+   *
+   * @beta
+   */
   readonly locateCalls: (LocateOptions | undefined)[] = [];
 
   #fix: LocationFix;
@@ -67,41 +71,69 @@ export class FakeLocationProvider implements LocationProvider {
     }
   }
 
-  /** The number of watchers that have not been aborted. */
+  /**
+   * The number of watchers that have not been aborted.
+   *
+   * @beta
+   */
   get watcherCount(): number {
     return this.#watchers.size;
   }
 
-  /** Changes the fix `locate` resolves with. */
+  /**
+   * Changes the fix `locate` resolves with.
+   *
+   * @beta
+   */
   setFix(fix: LocationFix): void {
     this.#fix = fix;
   }
 
-  /** Makes every later `locate` reject with a `LocationError` of this kind. */
+  /**
+   * Makes every later `locate` reject with a `LocationError` of this kind.
+   *
+   * @beta
+   */
   failWith(kind: LocationErrorKind): void {
     this.#failure = kind;
   }
 
-  /** Stops {@link FakeLocationProvider.failWith} failing calls. */
+  /**
+   * Stops {@link FakeLocationProvider.failWith} failing calls.
+   *
+   * @beta
+   */
   clearFailure(): void {
     this.#failure = null;
   }
 
-  /** Holds the next `locate` until the handle settles it. */
+  /**
+   * Holds the next `locate` until the handle settles it.
+   *
+   * @beta
+   */
   holdNext(): HeldCall<LocationFix> {
     const deferred = createDeferred<LocationFix>();
     this.#holds.push(deferred);
     return deferred;
   }
 
-  /** Delivers a fix to every active watcher. */
+  /**
+   * Delivers a fix to every active watcher.
+   *
+   * @beta
+   */
   emitFix(fix: LocationFix): void {
     for (const handlers of [...this.#watchers]) {
       handlers.onFix(fix);
     }
   }
 
-  /** Delivers an error to every active watcher. */
+  /**
+   * Delivers an error to every active watcher.
+   *
+   * @beta
+   */
   emitError(error: Error): void {
     for (const handlers of [...this.#watchers]) {
       handlers.onError(error);

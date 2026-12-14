@@ -129,20 +129,32 @@ export const moreCueInFlow = style([
 ]);
 
 /**
- * The cue for a scroller that holds it as its last child, for a column whose
+ * The cue for a scroller that holds it as its last child, for a scroller whose
  * parent has no room for a sibling: it sticks to the scroller's visible edge
- * instead, and a negative margin takes back the room its gap would add.
+ * instead, centred (its auto margins centre it in a block as well as in a
+ * column), and its negative margin takes back the room it would add.
  */
-export const moreCueInside = style([
+export const moreCueSticky = style([
   moreCue,
   {
     position: "sticky",
     insetBlockEnd: CUE_INSET,
-    marginBlockStart: `calc(-1 * (${CUE_SIZE} + ${CUE_INSET} + ${tokens.space.sm}))`,
+    marginInline: "auto",
     selectors: {
       '[data-scroll-more="below"] > &, [data-scroll-more="both"] > &': {
         display: "grid",
       },
     },
+  },
+]);
+
+/**
+ * The sticky cue for a flex column with a gap, as the end stack is: the
+ * negative margin also takes back the gap the cue's own row would add.
+ */
+export const moreCueInside = style([
+  moreCueSticky,
+  {
+    marginBlockStart: `calc(-1 * (${CUE_SIZE} + ${CUE_INSET} + ${tokens.space.sm}))`,
   },
 ]);
