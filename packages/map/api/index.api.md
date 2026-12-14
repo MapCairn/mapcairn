@@ -183,7 +183,7 @@ export type MapCairnMapProps<Tag extends HTMLElement = MapCairnMapElement> = {
     theme?: ThemeChoice;
     label?: string;
     language?: string;
-    tools?: string | readonly MapTool[];
+    tools?: string;
     "region-id"?: string;
     "main-landmark"?: boolean | "";
 } & Partial<Pick<Tag, Extract<MapCairnMapPropertyName, keyof Tag>>>;

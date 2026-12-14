@@ -43,7 +43,7 @@ export interface MapCairnMapEventMap {
    * engine failed.
    */
   "mapcairn-error": CustomEvent<MapEngineError | MapCairnError>;
-  /** The map is interactive: sent for each map the element draws. No `detail`; a failed start sends `mapcairn-error` instead. */
+  /** Sent once for each map, when `map.ready` resolves. No `detail`. A map whose first start failed sends none, and a map that recovers later does not send it. */
   "mapcairn-ready": CustomEvent<null>;
   /**
    * The button of a notice the page worded was pressed: `detail.notice` names
@@ -60,7 +60,8 @@ export interface MapCairnMapEventMap {
  * nothing until `services` is set. Attributes set the starting view, `basemap`
  * and `theme`, and the properties take what an attribute cannot hold. The
  * `basemap`, `theme`, `label`, `language` and `tools` properties reflect to
- * their attributes. Give the element a height in CSS.
+ * their attributes, and read what the page set, not what a person chose in
+ * Layers or Settings, unlike `view`. Give the element a height in CSS.
  *
  * `latitude`, `longitude`, `zoom`, `bearing`, `basemap` and `theme` change a
  * map that is showing. `label`, `language`, `tools`, `region-id` and
@@ -322,15 +323,20 @@ export type MapCairnMapProps<Tag extends HTMLElement = MapCairnMapElement> = {
   theme?: ThemeChoice;
   label?: string;
   language?: string;
-  /** The tool names, separated by spaces, or an array of them for a property. */
-  tools?: string | readonly MapTool[];
+  /** The tool names, separated by spaces. */
+  tools?: string;
   /** The id of the map region, for a skip link that points at it. */
   "region-id"?: string;
   /** Present: the map is wrapped in the page's `main` landmark. */
   "main-landmark"?: boolean | "";
 } & Partial<Pick<Tag, Extract<MapCairnMapPropertyName, keyof Tag>>>;
 
-/** The properties of the element a template sets, as opposed to what it reads or calls. */
+/**
+ * The properties a template sets whose name is not also an attribute of the
+ * same name, as opposed to what it reads or calls. A framework declaration uses
+ * the list to tell a property from an attribute, so adding a name to it later
+ * changes those declarations.
+ */
 export type MapCairnMapPropertyName =
   | "services"
   | "messageStore"

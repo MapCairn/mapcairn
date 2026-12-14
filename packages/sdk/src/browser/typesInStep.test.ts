@@ -78,6 +78,20 @@ describe("the types the bundle declares beside map's", () => {
     >();
   });
 
+  it("read tools as an array and set it from an array or text, on each element type", () => {
+    for (const element of [
+      {} as browser.MapCairnMapElement,
+      {} as map.MapCairnMapElement,
+    ]) {
+      expectTypeOf(element.tools).toEqualTypeOf<
+        readonly map.MapTool[] | undefined
+      >();
+      element.tools = ["search", "draw"];
+      element.tools = "search draw";
+      element.tools = undefined;
+    }
+  });
+
   it("take as providers a part of Services, member for member", () => {
     expectTypeOf<browser.MapCairnProviders>().toEqualTypeOf<
       Pick<Partial<Services>, Provider>

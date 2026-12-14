@@ -91,6 +91,7 @@ test.describe("the element's properties and ready event", () => {
   test("changes the theme of the map that is showing, from the property", async ({
     page,
   }) => {
+    await page.emulateMedia({ colorScheme: "light" });
     await openPage(page);
     await addWithProperties(page);
     await expect
@@ -98,6 +99,11 @@ test.describe("the element's properties and ready event", () => {
         page.evaluate(() => (window as unknown as ReadyWindow).readyCount),
       )
       .toBe(1);
+    // The device is light, so a dark map shows the property was read.
+    await expect(page.locator("mapcairn-map")).toHaveAttribute(
+      "data-theme",
+      "dark",
+    );
     await page.evaluate(() => {
       (
         document.querySelector("mapcairn-map") as HTMLElement &
