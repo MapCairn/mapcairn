@@ -101,6 +101,39 @@ for (const viewport of VIEWPORTS) {
         }
       });
 
+      test("a group's Turn off button sits in its heading's row, not under it", async ({
+        page,
+      }) => {
+        const rows = await page.evaluate(() => {
+          const headers = [
+            ...document.querySelectorAll(
+              "[data-testid='sheet-section-layers'] h2, [data-testid='sheet-section-layers'] h3, [data-testid='sheet-section-layers'] h4",
+            ),
+          ]
+            .map((heading) => heading.parentElement as HTMLElement)
+            .filter(
+              (header) =>
+                header.parentElement?.querySelector(":scope > ul") &&
+                header.querySelector("button") !== null,
+            );
+          return headers.map((header) => ({
+            heading: header.querySelector("h2, h3, h4")?.textContent ?? "",
+            headingBottom: (
+              header.querySelector("h2, h3, h4") as HTMLElement
+            ).getBoundingClientRect().bottom,
+            buttonTop: (
+              header.querySelector("button") as HTMLElement
+            ).getBoundingClientRect().top,
+            button: header.querySelector("button")?.textContent ?? "",
+          }));
+        });
+        expect(rows.length).toBeGreaterThanOrEqual(2);
+        for (const row of rows) {
+          expect(row.button, row.heading).toMatch(/^Turn off \d+$/);
+          expect(row.buttonTop, row.heading).toBeLessThan(row.headingBottom);
+        }
+      });
+
       test("a layer that is on keeps its details closed and says a shared disclaimer once", async ({
         page,
       }) => {
@@ -170,5 +203,162 @@ test.describe("the more-below cue of the Layers sheet on a phone", () => {
       "below",
     );
     await expect(page.getByTestId("sheet-more")).toBeHidden();
+  });
+});
+
+/** The scroll padding a control brought into view keeps from the sheet's foot: the cue's room (32 px), the end fade's step (16 px) and a focus ring (6 px). */
+const SHEET_CLEARANCE = "54px";
+
+/** A small and a usual phone. */
+const PHONES = [
+  { width: 390, height: 844 },
+  { width: 320, height: 568 },
+] as const;
+
+/**
+ * Where the content's mask is fully faded out, from the top of the page: the
+ * mask's last stop, a `calc(100% - Npx)` of the content's box, or the box's
+ * foot when it names none.
+ */
+function fadedFrom(scroller: Element): number {
+  const box = scroller.getBoundingClientRect();
+  const mask = getComputedStyle(scroller).maskImage;
+  const stops = [...mask.matchAll(/calc\(100% - ([\d.]+)px\)/g)];
+  const last = stops.at(-1);
+  const hasTransparentStopAfter = /rgba\(0, 0, 0, 0\) calc\(/.test(mask);
+  if (last === undefined || !hasTransparentStopAfter) {
+    return box.bottom;
+  }
+  return box.bottom - Number(last[1]);
+}
+
+test.describe("the Layers sheet's scroller and its more-below cue on a phone", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  for (const phone of PHONES) {
+    test.describe(`at ${phone.width} by ${phone.height}`, () => {
+      test.beforeEach(async ({ page, mapPage }) => {
+        await mockLayerProviders(page);
+        await page.setViewportSize(phone);
+        await mapPage.goto(`#layers=${LAYERS.join(",")}`);
+        await mapPage.openLayers();
+        await waitForStableLayout(page);
+      });
+
+      test("fades the content out before the cue, so the cue covers no row text, at each detent that draws it", async ({
+        page,
+        mapPage,
+      }) => {
+        const scroller = page.getByTestId("sheet-scroll");
+        const cue = page.getByTestId("sheet-more");
+        const handle = page.getByRole("button", { name: /resize/i });
+        for (const detent of ["half", "full"] as const) {
+          while ((await mapPage.sheet.getAttribute("data-detent")) !== detent) {
+            await handle.press(detent === "full" ? "ArrowUp" : "ArrowDown");
+            await waitForStableLayout(page);
+          }
+          await expect(scroller).toHaveAttribute(
+            "data-scroll-more",
+            /below|both/,
+          );
+          await expect(cue).toBeVisible();
+          const cueTop = (await cue.boundingBox())?.y ?? 0;
+          const faded = await scroller.evaluate(fadedFrom);
+          expect(
+            faded,
+            `${detent}: fully faded by the cue's top`,
+          ).toBeLessThanOrEqual(cueTop + 1);
+        }
+      });
+
+      test("brings a control scrolled into view clear of the fade, so it and its focus ring are fully opaque", async ({
+        page,
+        mapPage,
+      }) => {
+        const handle = page.getByRole("button", { name: /resize/i });
+        while ((await mapPage.sheet.getAttribute("data-detent")) !== "full") {
+          await handle.press("ArrowUp");
+          await waitForStableLayout(page);
+        }
+        const scroller = page.getByTestId("sheet-scroll");
+        await scroller.evaluate((element) => {
+          element.scrollTop = 0;
+        });
+        let checked = 0;
+        const controls = scroller.locator(
+          "button:not([aria-disabled='true']), input, summary, a[href], select",
+        );
+        const count = await controls.count();
+        for (let index = 0; index < count; index += 1) {
+          await controls.nth(index).focus();
+          await page.evaluate(
+            () =>
+              new Promise((settled) =>
+                requestAnimationFrame(() => requestAnimationFrame(settled)),
+              ),
+          );
+          const reading = await scroller.evaluate((element) => {
+            const focused = document.activeElement;
+            if (focused === null || !element.contains(focused)) {
+              return null;
+            }
+            const mask = getComputedStyle(element).maskImage;
+            const stops = [...mask.matchAll(/calc\(100% - ([\d.]+)px\)/g)];
+            return {
+              more: (element as HTMLElement).dataset.scrollMore,
+              bottom: focused.getBoundingClientRect().bottom,
+              opaqueUntil:
+                stops.length < 2
+                  ? null
+                  : element.getBoundingClientRect().bottom -
+                    Number(stops.at(-2)?.[1]),
+            };
+          });
+          if (reading?.opaqueUntil == null || reading.more === "above") {
+            continue;
+          }
+          expect(
+            reading.bottom,
+            `focused control ${index} ends where the content is opaque`,
+          ).toBeLessThanOrEqual(reading.opaqueUntil + 0.5);
+          checked += 1;
+        }
+        expect(
+          checked,
+          "some control was reached under the fade",
+        ).toBeGreaterThan(0);
+      });
+
+      test("keeps the clearance for a control brought into view only in the sheet layout", async ({
+        page,
+      }) => {
+        const padding = await page
+          .getByTestId("sheet-scroll")
+          .evaluate((element) => getComputedStyle(element).scrollPaddingBottom);
+        expect(padding).toBe(SHEET_CLEARANCE);
+      });
+    });
+  }
+});
+
+test.describe("the Layers side panel", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("the Layers side panel keeps the fade's own scroll padding, with no cue to clear", async ({
+    page,
+    mapPage,
+  }) => {
+    await mockLayerProviders(page);
+    await page.setViewportSize({ width: 1440, height: 480 });
+    await mapPage.goto(`#layers=${LAYERS.join(",")}`);
+    await mapPage.openLayers();
+    await waitForStableLayout(page);
+    const scroller = page.getByTestId("sheet-scroll");
+    await expect(scroller).toHaveAttribute("data-scroll-more", /below|both/);
+    expect(
+      await scroller.evaluate(
+        (element) => getComputedStyle(element).scrollPaddingBottom,
+      ),
+    ).toBe("16px");
   });
 });

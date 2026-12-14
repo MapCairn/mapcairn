@@ -8,6 +8,8 @@ import type { TurnedOff } from "./layerTypes";
 export interface TurnOffButton {
   readonly variant: "secondary" | "quiet";
   readonly label: string;
+  /** The accessible name, which begins with the visible label, when the name says more than the label does. */
+  readonly ariaLabel?: string;
   /** What follows the label in lighter type, such as "3 on", or null. */
   readonly detail: string | null;
   /** A class added to the button's own, or null. */
@@ -92,7 +94,7 @@ export function turnOffAllView({
 }
 
 /**
- * "Turn off N in <group>", shown while the group has layers on. Once it has
+ * "Turn off N", named "Turn off N in <group>", shown while the group has layers on. Once it has
  * run, its status and Undo take the row under the group's heading. Null when
  * there is nothing to show: no layer of the group is on and it holds no Undo.
  */
@@ -126,7 +128,8 @@ export function turnOffGroupView({
       count > 0
         ? {
             variant: "quiet",
-            label: messages.plural("layers.turnOff.group", {
+            label: messages.plural("layers.turnOff.groupShort", { count }),
+            ariaLabel: messages.plural("layers.turnOff.group", {
               count,
               group: heading,
             }),

@@ -88,6 +88,7 @@ export class TurnOffRowElement extends PrivateElement {
   #button({
     variant,
     label,
+    ariaLabel,
     detail,
     className,
     disabled,
@@ -100,6 +101,7 @@ export class TurnOffRowElement extends PrivateElement {
         detail === null
           ? label
           : html`${label}<span class=${styles.turnOffCount}>${detail}</span>`,
+      ariaLabel,
       className: className ?? undefined,
       disabled,
       describedBy: reason === undefined ? undefined : reasonId,

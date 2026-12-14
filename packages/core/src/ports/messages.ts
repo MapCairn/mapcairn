@@ -525,6 +525,7 @@ export type MessageKey =
   | "layers.turnOff.count"
   | "layers.turnOff.none"
   | "layers.turnOff.group"
+  | "layers.turnOff.groupShort"
   | "layers.turnOff.doneAll"
   | "layers.turnOff.undo"
   | "layers.turnOff.undoAll"
@@ -1028,6 +1029,7 @@ export type MessageParamOverrides = Readonly<{
     readonly count: number;
     readonly group: string;
   };
+  readonly "layers.turnOff.groupShort": { readonly count: number };
   readonly "layers.turnOff.doneAll": { readonly count: number };
   readonly "layers.turnOff.undoAll": { readonly count: number };
   readonly "layers.turnOff.doneGroup": {

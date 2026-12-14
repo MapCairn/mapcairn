@@ -40,7 +40,8 @@ const GROUP: TurnOffRowView = {
   rowClass: styles.groupActions,
   button: {
     variant: "quiet",
-    label: "Turn off 2 in Samples",
+    label: "Turn off 2",
+    ariaLabel: "Turn off 2 in Samples",
     detail: null,
     className: styles.groupTurnOff,
     disabled: false,
@@ -117,7 +118,8 @@ describe("the private turn-off row element", () => {
     const button = mainButton();
     expect(button.querySelector(`.${styles.turnOffCount}`)).toBeNull();
     expect(button.className).toContain(styles.groupTurnOff);
-    expect(button).toHaveTextContent(/^Turn off 2 in Samples$/);
+    expect(button).toHaveTextContent(/^Turn off 2$/);
+    expect(button).toHaveAccessibleName("Turn off 2 in Samples");
   });
 
   it("calls press for each click on the button", async () => {
