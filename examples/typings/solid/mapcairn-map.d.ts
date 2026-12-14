@@ -3,13 +3,14 @@
 import type {
   MapCairnMapElement,
   MapCairnMapEventMap,
+  MapCairnMapPropertyName,
   MapCairnMapProps,
 } from "@mapcairn/sdk";
 import type { JSX as SolidJSX } from "@solidjs/web";
 
 /** Solid writes a plain attribute as an attribute, so the element's properties take `prop:`. */
 type MapCairnMapSolidProps = {
-  [Name in keyof MapCairnMapProps as Name extends keyof MapCairnMapElement
+  [Name in keyof MapCairnMapProps as Name extends MapCairnMapPropertyName
     ? `prop:${Name}`
     : Name]: MapCairnMapProps[Name];
 };

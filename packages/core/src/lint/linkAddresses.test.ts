@@ -85,6 +85,10 @@ const EXEMPT = new Map<string, string>([
     "the helper's name parameter is typed as the six attributes the map region writes (`aria-*`, `data-*`), none of which takes an address",
   ],
   [
+    "element/createElementClass.ts: setAttribute of an address attribute",
+    "the reflecting helper's name parameter is typed as the five attributes the element's properties write (`basemap`, `theme`, `label`, `language`, `tools`), none of which takes an address",
+  ],
+  [
     "panels/BasemapPicker/BasemapPickerElement.ts: src={loadable} is not checked in its function",
     "an image's `src` never runs script, and a thumbnail is an image address that a basemap definition of the host gives",
   ],
