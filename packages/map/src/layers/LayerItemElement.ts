@@ -196,6 +196,7 @@ export class LayerItemElement extends PrivateElement {
       class=${styles.disclosure}
       data-testid=${`layer-details-${id}`}
       ?open=${open}
+      @toggle=${(event: Event) => this.#opened(event, disclosure, open)}
     >
       <summary
         class=${styles.listSummary}
@@ -212,6 +213,19 @@ export class LayerItemElement extends PrivateElement {
             >${details.hint}</p>`
       }${details.list === null ? nothing : this.#list(id, details.list)}${this.#saveButtons(id, details)}</div>
     </details>`;
+  }
+
+  /**
+   * The browser opened or closed the disclosure itself (find in page, or a
+   * link to a fragment inside it, opens it), so what is drawn no longer says
+   * whether it is open: records that, so the next press closes it. A toggle
+   * that only follows a draw (`open` is what was drawn) records nothing.
+   */
+  #opened(event: Event, disclosure: DisclosureView, drawnOpen: boolean): void {
+    const details = event.currentTarget as HTMLDetailsElement;
+    if (!disclosure.locked && details.open !== drawnOpen) {
+      this.setExpanded?.(details.open);
+    }
   }
 
   /**

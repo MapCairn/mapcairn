@@ -206,6 +206,9 @@ test.describe("the more-below cue of the Layers sheet on a phone", () => {
   });
 });
 
+/** The scroll padding a control brought into view keeps from the sheet's foot: the cue's room (32 px), the end fade's step (16 px) and a focus ring (6 px). */
+const SHEET_CLEARANCE = "54px";
+
 /** A small and a usual phone. */
 const PHONES = [
   { width: 390, height: 844 },
@@ -268,13 +271,71 @@ test.describe("the Layers sheet's scroller and its more-below cue on a phone", (
         }
       });
 
+      test("brings a control scrolled into view clear of the fade, so it and its focus ring are fully opaque", async ({
+        page,
+        mapPage,
+      }) => {
+        const handle = page.getByRole("button", { name: /resize/i });
+        while ((await mapPage.sheet.getAttribute("data-detent")) !== "full") {
+          await handle.press("ArrowUp");
+          await waitForStableLayout(page);
+        }
+        const scroller = page.getByTestId("sheet-scroll");
+        await scroller.evaluate((element) => {
+          element.scrollTop = 0;
+        });
+        let checked = 0;
+        const controls = scroller.locator(
+          "button:not([aria-disabled='true']), input, summary, a[href], select",
+        );
+        const count = await controls.count();
+        for (let index = 0; index < count; index += 1) {
+          await controls.nth(index).focus();
+          await page.evaluate(
+            () =>
+              new Promise((settled) =>
+                requestAnimationFrame(() => requestAnimationFrame(settled)),
+              ),
+          );
+          const reading = await scroller.evaluate((element) => {
+            const focused = document.activeElement;
+            if (focused === null || !element.contains(focused)) {
+              return null;
+            }
+            const mask = getComputedStyle(element).maskImage;
+            const stops = [...mask.matchAll(/calc\(100% - ([\d.]+)px\)/g)];
+            return {
+              more: (element as HTMLElement).dataset.scrollMore,
+              bottom: focused.getBoundingClientRect().bottom,
+              opaqueUntil:
+                stops.length < 2
+                  ? null
+                  : element.getBoundingClientRect().bottom -
+                    Number(stops.at(-2)?.[1]),
+            };
+          });
+          if (reading?.opaqueUntil == null || reading.more === "above") {
+            continue;
+          }
+          expect(
+            reading.bottom,
+            `focused control ${index} ends where the content is opaque`,
+          ).toBeLessThanOrEqual(reading.opaqueUntil + 0.5);
+          checked += 1;
+        }
+        expect(
+          checked,
+          "some control was reached under the fade",
+        ).toBeGreaterThan(0);
+      });
+
       test("keeps the clearance for a control brought into view only in the sheet layout", async ({
         page,
       }) => {
         const padding = await page
           .getByTestId("sheet-scroll")
           .evaluate((element) => getComputedStyle(element).scrollPaddingBottom);
-        expect(padding).not.toBe("16px");
+        expect(padding).toBe(SHEET_CLEARANCE);
       });
     });
   }

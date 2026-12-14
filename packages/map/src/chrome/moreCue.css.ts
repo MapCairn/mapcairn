@@ -25,7 +25,7 @@ const CHEVRON_STROKE = tokens.focus.outerWidth;
  * What a focus ring takes beyond its element: the outline, which sits one
  * inner-ring width away from it, and the inner ring itself.
  */
-const RING_ALLOWANCE = `calc(${tokens.focus.outerWidth} + 2 * ${tokens.focus.innerWidth})`;
+export const RING_ALLOWANCE = `calc(${tokens.focus.outerWidth} + 2 * ${tokens.focus.innerWidth})`;
 
 /**
  * The most of the scrollport's height the clearance may take. A scroller one
@@ -37,10 +37,9 @@ const CLEARANCE_SHARE_MAX = "20%";
 /**
  * The room the cue takes at the foot of its scroller, plus a focus ring, so a
  * control brought into view by Tab stops clear of it, within
- * {@link CLEARANCE_SHARE_MAX}. A scroller whose cue shows only in one layout
- * sets it as its `scroll-padding-block-end` there.
+ * {@link CLEARANCE_SHARE_MAX}.
  */
-export const CUE_CLEARANCE = `min(calc(${CUE_SIZE} + 2 * ${CUE_INSET} + ${RING_ALLOWANCE}), ${CLEARANCE_SHARE_MAX})`;
+const CUE_CLEARANCE = `min(calc(${CUE_SIZE} + 2 * ${CUE_INSET} + ${RING_ALLOWANCE}), ${CLEARANCE_SHARE_MAX})`;
 
 /** The pull that lays a cue over the foot of the scroller before it instead of under it: the cue and the gap it keeps from the edge. */
 export const MORE_CUE_OVERLAP = `calc(-1 * (${CUE_SIZE} + ${CUE_INSET}))`;

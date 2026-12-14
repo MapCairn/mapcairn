@@ -9,9 +9,9 @@ import {
 import { style } from "@vanilla-extract/css";
 import { chromeVar, chromeVars } from "../MapChrome/chromeVars";
 import {
-  CUE_CLEARANCE,
   MORE_CUE_ROOM,
   moreCue as moreCueBase,
+  RING_ALLOWANCE,
 } from "../moreCue.css";
 import { panelWidth } from "../panelWidth";
 import { safeArea } from "../safeArea";
@@ -203,6 +203,14 @@ export const close = style({ gridArea: "close" });
 const SHEET_CUE_TOP = `calc(100% - var(--sheet-offset, 0px) - ${safeArea.bottom} - ${MORE_CUE_ROOM})`;
 
 /**
+ * How far from the content's foot the end fade has ended and the content is
+ * fully opaque: the home indicator, the cue's room, one spacing step of fade
+ * and a focus ring. A control brought into view by Tab stops this clear, so it
+ * and its ring are never drawn half-faded.
+ */
+const SHEET_FADE_END = `calc(${safeArea.bottom} + ${MORE_CUE_ROOM} + ${tokens.space.md} + ${RING_ALLOWANCE})`;
+
+/**
  * The mask that fades the content's end out before the cue, in the sheet layout
  * (where the content's own foot is off screen at the lower detents, and the
  * cue lies over the foot of what shows): the content is gone by the cue's top,
@@ -237,7 +245,7 @@ export const content = style({
     // At the full detent the browser scrolls a focused control into view, and
     // it stops above the cue, which only the sheet layout draws.
     [`${surface}[data-layout="sheet"] &[data-scroll-more="below"], ${surface}[data-layout="sheet"] &[data-scroll-more="both"]`]:
-      { scrollPaddingBlockEnd: CUE_CLEARANCE },
+      { scrollPaddingBlockEnd: SHEET_FADE_END },
     [`${surface}[data-layout="sheet"] &`]: {
       paddingBlockEnd: `calc(${tokens.space.md} + ${safeArea.bottom} + var(--sheet-offset, 0px))`,
     },

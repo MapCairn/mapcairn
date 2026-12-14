@@ -763,10 +763,20 @@ describe("the private layer item element", () => {
       expect(disclosure(element).open).toBe(false);
     });
 
-    it("takes a toggle that no person made as no choice", async () => {
+    it("records what the browser did when it opened the disclosure itself, so the next press closes it", async () => {
       const { element, calls } = await mountItem(full());
 
       disclosure(element).open = true;
+      disclosure(element).dispatchEvent(new Event("toggle"));
+      expect(calls.setExpanded).toHaveBeenCalledWith(true);
+
+      disclosure(element).querySelector("summary")?.click();
+      expect(calls.setExpanded).toHaveBeenLastCalledWith(false);
+    });
+
+    it("takes a toggle that only follows a draw as no choice", async () => {
+      const { element, calls } = await mountItem(full());
+
       disclosure(element).dispatchEvent(new Event("toggle"));
 
       expect(calls.setExpanded).not.toHaveBeenCalled();
