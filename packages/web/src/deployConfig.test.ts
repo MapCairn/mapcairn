@@ -55,15 +55,15 @@ const cloudflareConfig = (context: Context) =>
 /** The settings the production Worker has to keep. */
 const PRODUCTION_OBSERVABILITY = {
   enabled: true,
-  headSamplingRate: 1,
+  headSamplingRate: 0.1,
   redactQueryString: true,
   logs: {
     enabled: true,
-    headSamplingRate: 1,
+    headSamplingRate: 0.1,
     invocationLogs: true,
     persist: true,
   },
-  traces: { enabled: true, headSamplingRate: 1, persist: true },
+  traces: { enabled: true, headSamplingRate: 0.1, persist: true },
   issues: { enabled: true },
 };
 

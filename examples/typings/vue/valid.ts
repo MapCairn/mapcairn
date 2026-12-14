@@ -35,6 +35,7 @@ emit(
   "mapcairn-notice-action",
   new CustomEvent("mapcairn-notice-action", { detail: { notice: "engine" } }),
 );
+emit("mapcairn-ready", new CustomEvent("mapcairn-ready"));
 
 /** A handler that reads each event's `detail`, as a listener on `$el` does. */
 export function listen(map: MapInstance["$el"]): void {
