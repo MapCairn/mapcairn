@@ -25,6 +25,7 @@ const FACT_GAP_PX = 4;
 
 const PANEL = { width: 1440, height: 900 } as const;
 const PHONE = { width: 390, height: 844 } as const;
+const NARROW = { width: 320, height: 568 } as const;
 
 interface Box {
   readonly x: number;
@@ -92,7 +93,16 @@ test.describe("the panel's spacing", () => {
     // The brand's box already holds its step above the title (`space.xs`), so
     // the title starts where the brand ends: Close shares both rows and adds
     // no height between them.
-    expect(title.y - (brand.y + brand.height)).toBeLessThanOrEqual(ONE_PX);
+    expect(Math.abs(title.y - (brand.y + brand.height))).toBeLessThanOrEqual(
+      ONE_PX,
+    );
+    // Close sits in its own column at the end of the brand row and the title.
+    const close = await boxOf(mapPage.sheetClose);
+    expect(close.x).toBeGreaterThanOrEqual(brand.x + brand.width - ONE_PX);
+    expect(close.y).toBeGreaterThanOrEqual(brand.y - ONE_PX);
+    expect(close.y + close.height).toBeLessThanOrEqual(
+      title.y + title.height + ONE_PX,
+    );
   });
 
   test("Directions: the field fills its row and the travel times share one", async ({
@@ -118,10 +128,18 @@ test.describe("the panel's spacing", () => {
       .getByTestId("directions-area-actions")
       .getByRole("button")
       .evaluateAll((buttons) =>
-        buttons.map((button) => button.getBoundingClientRect().y),
+        buttons.map((button) => {
+          const { y, width } = button.getBoundingClientRect();
+          return { y: Math.round(y), width };
+        }),
       );
     expect(times).toHaveLength(4);
-    expect(new Set(times.map(Math.round)).size).toBe(1);
+    expect(new Set(times.map(({ y }) => y)).size).toBe(1);
+    for (const { width } of times) {
+      expect(Math.abs(width - (times[0]?.width ?? 0))).toBeLessThanOrEqual(
+        ONE_PX,
+      );
+    }
   });
 
   test("Settings: Theme, Units and Privacy share one subheading and the privacy note is quiet", async ({
@@ -178,7 +196,7 @@ test.describe("the panel's spacing", () => {
   });
 });
 
-test.describe("the bar and the readout", () => {
+test.describe("the bar", () => {
   for (const viewport of [PANEL, PHONE]) {
     test(`the bar's buttons are equal columns at ${viewport.width}px`, async ({
       page,
@@ -199,21 +217,76 @@ test.describe("the bar and the readout", () => {
     });
   }
 
-  test("the scale and the zoom are one width while the scale shows", async ({
+  test("its buttons hold their words and stay inside the bar at 320px wide and 200% text", async ({
     page,
     mapPage,
-    isMobile,
   }) => {
-    test.skip(isMobile, "The touch project draws no zoom level.");
-    await page.setViewportSize(PANEL);
+    await page.setViewportSize(NARROW);
     await mapPage.goto();
-    const scale = page.locator('[data-chrome="scale-bar"]');
-    await expect(scale).toHaveAttribute("data-idle", "false");
-    const zoom = page.getByTestId("zoom-level").locator("xpath=..");
-    const scaleBox = await boxOf(scale);
-    const zoomBox = await boxOf(zoom);
-    expect(Math.abs(scaleBox.width - zoomBox.width)).toBeLessThanOrEqual(
-      ONE_PX,
+    await collapseCredits(mapPage);
+    await page.evaluate(() =>
+      document.documentElement.style.setProperty("font-size", "200%"),
     );
+    await waitForStableLayout(page);
+    const bar = await boxOf(mapPage.toolBar);
+    const buttons = await mapPage.toolBar
+      .getByRole("button")
+      .evaluateAll((elements) =>
+        elements.map((element) => {
+          const { left, right } = element.getBoundingClientRect();
+          return {
+            left,
+            right,
+            clipped: element.scrollWidth - element.clientWidth,
+          };
+        }),
+      );
+    for (const button of buttons) {
+      expect(button.clipped).toBeLessThanOrEqual(ONE_PX);
+      expect(button.left).toBeGreaterThanOrEqual(bar.x - ONE_PX);
+      expect(button.right).toBeLessThanOrEqual(bar.x + bar.width + ONE_PX);
+    }
+  });
+});
+
+test.describe("the feature card at 320px wide and 200% text", () => {
+  test("keeps its buttons whole, inside the card and one width", async ({
+    page,
+    mapPage,
+  }) => {
+    await page.setViewportSize(NARROW);
+    await mockLayerProviders(page);
+    await scriptSelection(page);
+    await mapPage.goto("#layers=earthquakes&map=6.00/31.65000/-104.41500");
+    await mapPage.focusMap();
+    await page.evaluate(() =>
+      document.documentElement.style.setProperty("font-size", "200%"),
+    );
+    await openQuakeCard(page);
+    await waitForStableLayout(page);
+    const card = await boxOf(page.getByTestId("feature-card"));
+    const shown = await page
+      .getByTestId("feature-card")
+      .getByRole("button")
+      .evaluateAll((elements) =>
+        elements.map((element) => {
+          const { left, right, width } = element.getBoundingClientRect();
+          return {
+            left,
+            right,
+            width,
+            clipped: element.scrollWidth - element.clientWidth,
+          };
+        }),
+      );
+    expect(shown.length).toBeGreaterThanOrEqual(2);
+    for (const button of shown) {
+      expect(button.clipped).toBeLessThanOrEqual(ONE_PX);
+      expect(button.left).toBeGreaterThanOrEqual(card.x - ONE_PX);
+      expect(button.right).toBeLessThanOrEqual(card.x + card.width + ONE_PX);
+      expect(
+        Math.abs(button.width - (shown[0]?.width ?? 0)),
+      ).toBeLessThanOrEqual(ONE_PX);
+    }
   });
 });

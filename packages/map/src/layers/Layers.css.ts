@@ -238,7 +238,7 @@ export const statusError = style({
 });
 
 /** A status line's words beside their icon, in the line's own muted colour: waiting, or some layers left out. */
-export const statusNote = style({
+export const statusWaiting = style({
   display: "inline-flex",
   alignItems: "center",
   gap: tokens.space.xxs,

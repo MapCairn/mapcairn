@@ -148,7 +148,7 @@ export class CatalogueStatusElement extends PrivateElement {
   }
 
   #skipped(text: string) {
-    return html`<p class=${styles.status} data-testid="catalogue-skipped"><span class=${styles.statusNote}>${drawIcon(WARNING_ICON, iconClass)}${text}</span></p>`;
+    return html`<p class=${styles.status} data-testid="catalogue-skipped"><span class=${styles.statusWaiting}>${drawIcon(WARNING_ICON, iconClass)}${text}</span></p>`;
   }
 
   #press(): void {

@@ -148,6 +148,7 @@ export const searchSubmit = style({
   gridArea: "1 / 1",
   justifySelf: "end",
   alignSelf: "center",
+  marginInlineEnd: tokens.space.xxs,
 });
 
 /** The text field of the place search, with room at its end for the button, so a placeholder or a query never runs under it. */
@@ -157,8 +158,8 @@ export const searchInput = style({
   minHeight: tokens.size.control,
   boxSizing: "border-box",
   paddingBlock: 0,
-  paddingInlineStart: tokens.space.sm,
-  paddingInlineEnd: tokens.size.minTarget,
+  paddingInlineStart: tokens.space.xs,
+  paddingInlineEnd: `calc(${tokens.size.minTarget} + ${tokens.space.xxs})`,
   border: `1px solid ${tokens.colour.controlBoundary}`,
   borderRadius: tokens.radius.control,
   background: tokens.colour.surface,

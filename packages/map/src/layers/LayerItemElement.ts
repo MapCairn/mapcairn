@@ -247,7 +247,7 @@ export class LayerItemElement extends PrivateElement {
       case "plain":
         return html`<p class=${styles.status} data-testid=${testId}>${status.text}</p>`;
       case "waiting":
-        return html`<p class=${styles.status} data-testid=${testId}><span class=${styles.statusNote}>${drawIcon(HOURGLASS_ICON, iconClass)}${status.text}</span></p>`;
+        return html`<p class=${styles.status} data-testid=${testId}><span class=${styles.statusWaiting}>${drawIcon(HOURGLASS_ICON, iconClass)}${status.text}</span></p>`;
       case "problem":
         return html`<p class=${styles.status} data-testid=${testId}><span class=${styles.statusError}>${drawIcon(WARNING_ICON, iconClass)}${status.text}</span></p>`;
       case "error":

@@ -52,7 +52,7 @@ import { addPlaceLabel, type PlaceSearchContent } from "./placeSearchContent";
  *
  * The heading names the group for a screen reader and is not drawn, because
  * the placeholder already says what the box is for. The Search button is an
- * icon beside the box, so the two read as one field.
+ * icon inside the box at its end, so the two read as one field.
  *
  * It owns the search: it makes a search session (`searchSession`) and reads
  * it. Its parent hands it the words (`placeSearchContent`), the provider, the

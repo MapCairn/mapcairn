@@ -832,6 +832,38 @@ for (const viewport of [
   );
 }
 
+test(
+  "the place search keeps its button clear of the typed text at 320x568 and 200% text",
+  viewportDetails({ width: 320, height: 568 }),
+  async ({ page, mapPage }) => {
+    await mockRoutingService(page);
+    await page.setViewportSize({ width: 320, height: 568 });
+    await mapPage.goto(START);
+    await openDirections(mapPage);
+    await page.evaluate(() =>
+      document.documentElement.style.setProperty("font-size", "200%"),
+    );
+    await waitForStableLayout(page);
+    const field = page.getByTestId("directions-search-input");
+    const submit = page.getByTestId("directions-search-submit");
+    await field.scrollIntoViewIfNeeded();
+    const reserved = await field.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return Number.parseFloat(style.paddingInlineEnd);
+    });
+    const fieldBox = await field.boundingBox();
+    const submitBox = await submit.boundingBox();
+    if (!fieldBox || !submitBox) {
+      throw new Error("A box is missing.");
+    }
+    // The text area ends where the button begins, so a query never runs under it.
+    expect(fieldBox.x + fieldBox.width - reserved).toBeLessThanOrEqual(
+      submitBox.x + 1,
+    );
+    expect(submitBox.x).toBeGreaterThanOrEqual(fieldBox.x);
+  },
+);
+
 test.describe("directions stops under forced colours", () => {
   test.use({ colorScheme: "light" });
 

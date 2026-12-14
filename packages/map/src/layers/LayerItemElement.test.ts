@@ -212,7 +212,9 @@ describe("the private layer item element", () => {
       );
 
       const status = within(element).getByTestId("layer-status-sample-imagery");
-      expect(status.querySelector(`.${styles.statusNote} svg`)).not.toBeNull();
+      expect(
+        status.querySelector(`.${styles.statusWaiting} svg`),
+      ).not.toBeNull();
       expect(within(element).queryByRole("button")).toBeNull();
     });
 
