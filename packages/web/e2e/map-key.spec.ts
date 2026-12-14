@@ -16,6 +16,13 @@ const SIX_KEYED =
 /** The least height the key shows at: its chip, a 44 px target in the 1 px border of its panel, rounded up to the 48 px control size. */
 const MAP_KEY_FLOOR_PX = 48;
 
+/** Slack, in px, between half the map above a toolbar and the key's height: the gap above the row and the panel's border. */
+const SHARE_SLACK_PX = 24;
+
+/** The gap between the key and the row it rests above, and a pixel for fractions. */
+const CHROME_GAP_PX = 12;
+const PIXEL_SLACK = 2;
+
 const DESKTOP = { width: 1440, height: 900 } as const;
 const PHONE = { width: 390, height: 844 } as const;
 const PHONE_ON_ITS_SIDE = { width: 844, height: 390 } as const;
@@ -340,8 +347,59 @@ test.describe("the map key", () => {
     await expect(body).toHaveAttribute("data-scroll-more", "above");
   });
 
-  for (const box of [PHONE, { width: 390, height: 600 }]) {
-    test(`is never a sliver with the Draw toolbar open at ${box.width}x${box.height}`, async ({
+  test("draws its focus ring on a box the fade does not mask, so every edge of the ring shows", async ({
+    page,
+    mapPage,
+  }) => {
+    await mockLayerProviders(page);
+    await page.setViewportSize(PHONE);
+    await openApp(mapPage, SIX_KEYED);
+    const toggle = page.getByTestId("map-key-toggle");
+    if ((await toggle.getAttribute("aria-expanded")) !== "true") {
+      await toggle.click();
+    }
+    await waitForStableLayout(page);
+    const body = page.getByTestId("map-key-body");
+    await expect(body).toHaveAttribute("data-scroll-more", "below");
+    await body.focus();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Shift+Tab");
+    await expect(body).toBeFocused();
+
+    const ring = await body.evaluate((element) => {
+      const masked = (node: Element) => {
+        const style = getComputedStyle(node);
+        return style.maskImage !== "none" || style.webkitMaskImage !== "none";
+      };
+      const frame = element.parentElement as HTMLElement;
+      const outline = getComputedStyle(frame).outlineStyle;
+      // Nothing from the ring's box up to the page may be masked.
+      const maskedAncestors: string[] = [];
+      for (let node: Element | null = frame; node; node = node.parentElement) {
+        if (masked(node)) {
+          maskedAncestors.push(node.tagName);
+        }
+      }
+      return {
+        bodyMasked: masked(element),
+        bodyHasRing: getComputedStyle(element).outlineWidth !== "0px",
+        outline,
+        maskedAncestors,
+      };
+    });
+    // The fade is on the scroller and the ring on the box around it.
+    expect(ring.bodyMasked).toBe(true);
+    expect(ring.bodyHasRing).toBe(false);
+    expect(ring.outline).not.toBe("none");
+    expect(ring.maskedAncestors).toEqual([]);
+  });
+
+  for (const box of [
+    PHONE,
+    { width: 390, height: 600 },
+    { width: 320, height: 568 },
+  ]) {
+    test(`keeps the key to its share of the map above the Draw toolbar at ${box.width}x${box.height}`, async ({
       page,
       mapPage,
     }) => {
@@ -356,11 +414,40 @@ test.describe("the map key", () => {
       await waitForStableLayout(page);
 
       const key = await mapPage.mapKey.boundingBox();
-      if (!key) {
-        throw new Error("The key has no box.");
+      const toolbar = await mapPage.drawToolbar.boundingBox();
+      if (!(key && toolbar)) {
+        throw new Error("The key and the toolbar have boxes.");
       }
       expect(key.height).toBeGreaterThanOrEqual(MAP_KEY_FLOOR_PX);
-      expect(key.height).toBeLessThanOrEqual(box.height / 2);
+      // The key never reaches the toolbar, and takes no more than half of the
+      // map above it (a gap and the key's own border of slack).
+      expect(key.y + key.height).toBeLessThanOrEqual(toolbar.y);
+      expect(key.height).toBeLessThanOrEqual(toolbar.y / 2 + SHARE_SLACK_PX);
     });
   }
+
+  test("is held to half of the map above the Draw toolbar's raised row at 390x844, not to the room", async ({
+    page,
+    mapPage,
+  }) => {
+    await mockLayerProviders(page);
+    await page.setViewportSize(PHONE);
+    await openApp(mapPage, SIX_KEYED);
+    const toggle = page.getByTestId("map-key-toggle");
+    if ((await toggle.getAttribute("aria-expanded")) !== "true") {
+      await toggle.click();
+    }
+    await mapPage.drawButton.click();
+    await waitForStableLayout(page);
+    const key = await mapPage.mapKey.boundingBox();
+    if (!key) {
+      throw new Error("The key has no box.");
+    }
+    // The key rests a gap above the raised row, so the map above that row is
+    // the key's bottom edge and the gap, and the key is half of it.
+    const mapAboveRow = key.y + key.height + CHROME_GAP_PX;
+    expect(Math.abs(key.height - mapAboveRow / 2)).toBeLessThanOrEqual(
+      PIXEL_SLACK,
+    );
+  });
 });

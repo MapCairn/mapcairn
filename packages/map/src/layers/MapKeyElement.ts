@@ -178,11 +178,11 @@ export class MapKeyElement extends PrivateElement {
   }
 
   #body(content: MapKeyContent, prefix: string): unknown {
-    return html`<section
+    return html`<div class=${styles.bodyFrame}><section
       id=${this.#bodyId}
       class=${styles.body}
       data-testid="map-key-body"
-    ><div class=${styles.blocks}>${content.blocks.map((block) => this.#block(block, prefix))}</div></section>`;
+    ><div class=${styles.blocks}>${content.blocks.map((block) => this.#block(block, prefix))}</div></section></div>`;
   }
 
   #block(block: MapKeyBlockContent, prefix: string): unknown {

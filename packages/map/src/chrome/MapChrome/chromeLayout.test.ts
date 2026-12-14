@@ -1169,6 +1169,23 @@ describe("the chrome's map key slot", () => {
     expect(isInert("map-key")).toBe(false);
   });
 
+  it("takes the key's share from the row a toolbar has raised, and leaves the raise out of what it writes", () => {
+    mount({ mapKey });
+    resize(390, 800);
+    placeKey(60);
+    // A toolbar 100 px tall raises the row it shares width with by 100 + 12.
+    place("bottom-centre", 800 - 12 - 100, 100);
+    triggerObservers();
+    const raise = Number.parseFloat(cssVar(chromeVars.mapKeyRaise));
+    expect(raise).toBe(-(100 + 12));
+    // The row now starts at 744 - 112 = 632: the key may take half of that, and
+    // CSS adds the raise back, so what is written is 316 + 112. It is under the
+    // 660 px of room, so the share binds.
+    expect(cssVar(chromeVars.mapKeyRoom)).toBe(
+      `${(744 + raise) / 2 - raise}px`,
+    );
+  });
+
   it("holds a key under a short search pill to half the map above the bottom row", () => {
     mount({ mapKey });
     resize(390, 800);
