@@ -89,7 +89,8 @@ export interface FakeServices extends Services {
  * Builds a complete {@link Services} from the fakes.
  *
  * How to script it: script the objects under `fakes` (for example
- * `fakes.search.setDefaultResults(...)`). To replace a part, pass it in
+ * `fakes.search.setDefaultResults(...)`, a `@beta` member: see
+ * {@link FakeServiceHandles}). To replace a part, pass it in
  * `overrides`; the returned service then uses your object, and the matching
  * entry in `fakes` is left unused.
  *

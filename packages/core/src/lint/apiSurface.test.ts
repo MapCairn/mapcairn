@@ -248,6 +248,7 @@ describe("the public surface the API reports freeze", () => {
       ),
     ).toBe("internal");
   });
+
   describe("the fakes", () => {
     /** The release tag a member of a class carries in a report, or `inherit` when it has none and takes the class's. */
     function memberTag(text: string, owner: string, member: string): string {
@@ -282,7 +283,7 @@ describe("the public surface the API reports freeze", () => {
       },
       FakeLayerCatalogue: {
         beta: ["refreshes", "setLayers", "setState"],
-        kept: ["getState", "refresh", "subscribe"],
+        kept: ["getState", "refresh", "subscribe", "constructor"],
       },
       FakeLayerSource: {
         beta: [
@@ -311,11 +312,20 @@ describe("the public surface the API reports freeze", () => {
           "setFix",
           "watcherCount",
         ],
-        kept: ["locate", "watch"],
+        kept: ["locate", "watch", "constructor"],
       },
       FakeMessageCatalogue: {
         beta: ["calls"],
-        kept: ["t", "plural", "list", "language"],
+        kept: [
+          "t",
+          "plural",
+          "list",
+          "language",
+          "constructor",
+          "definitionTexts",
+          "layerTemplates",
+          "numberingSystem",
+        ],
       },
       FakeRoutingProvider: {
         beta: [
@@ -329,7 +339,7 @@ describe("the public surface the API reports freeze", () => {
           "setRoute",
           "setSupportedModes",
         ],
-        kept: ["route", "reachableArea"],
+        kept: ["route", "reachableArea", "constructor"],
       },
       FakeSearchProvider: {
         beta: [
@@ -357,13 +367,35 @@ describe("the public surface the API reports freeze", () => {
       },
       FakeThemeSource: {
         beta: ["appliedTheme", "applyCalls", "setSystemTheme"],
-        kept: ["apply", "getSystemTheme", "subscribe"],
+        kept: ["apply", "getSystemTheme", "subscribe", "constructor"],
       },
       MemoryUrlState: {
         beta: ["writes"],
-        kept: ["link", "read", "write"],
+        kept: ["constructor", "link", "read", "write"],
       },
     };
+
+    /** Every member a class declares in a report, by name. */
+    function membersOf(text: string, owner: string): string[] {
+      const block =
+        new RegExp(`^export class ${owner}\\b[\\s\\S]*?^\\}`, "m").exec(
+          text,
+        )?.[0] ?? "";
+      return [
+        ...block.matchAll(
+          /^ {4}(?:readonly |get |static |abstract )*(\w+)\??[(:<]/gm,
+        ),
+      ].map((match) => match[1] ?? "");
+    }
+
+    it("classifies every member of each fake, so a new scripting member fails until it is tagged or listed as public", () => {
+      const core = report("packages/core/api/index.api.md");
+      for (const [owner, { beta, kept }] of Object.entries(FAKES)) {
+        expect(membersOf(core, owner).sort(), owner).toEqual(
+          [...beta, ...kept].sort(),
+        );
+      }
+    });
 
     it("tags the members that script or record a fake @beta, and keeps the port members public", () => {
       const core = report("packages/core/api/index.api.md");
@@ -382,7 +414,7 @@ describe("the public surface the API reports freeze", () => {
       }
     });
 
-    it("tags the records of a held or recorded call @beta, with the members that name them", () => {
+    it("tags the record types of a held or recorded call @beta", () => {
       const core = report("packages/core/api/index.api.md");
       for (const name of [
         "HeldCall",
