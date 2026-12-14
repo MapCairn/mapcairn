@@ -8,6 +8,7 @@ import {
   BANNED_WORDS,
   EVERGREEN_EXEMPTIONS,
   findDatedProse,
+  findGluedBullets,
   findProseProblems,
   findReleaseHistory,
   isChecked,
@@ -358,6 +359,42 @@ describe("release history in package source", () => {
     expect(isReleaseHistorySource("sites/docs/docs/guides/page.md")).toBe(
       false,
     );
+  });
+});
+
+describe("glued bullets", () => {
+  function glued(text: string): number[] {
+    return findGluedBullets(text).map((problem: Problem) => problem.line);
+  }
+
+  it("reports a sentence end glued to a list marker, on the line", () => {
+    expect(glued("Fine.\n\nOpens the menu.- Save image\n")).toEqual([3]);
+  });
+
+  it("reports a sentence end glued to a bold label", () => {
+    expect(glued("It ends here.- **Languages.** More.\n")).toEqual([1]);
+    expect(glued("Is it so?- **Why.** Because.\n")).toEqual([1]);
+    expect(glued("(see below).- **Next.** Text\n")).toEqual([1]);
+  });
+
+  it("reads a bold label that closes a sentence as fine", () => {
+    expect(glued("- **Languages.**\n- **Themes.** Two of them.\n")).toEqual([]);
+  });
+
+  it("leaves numbers, ellipses, file names and ranges alone", () => {
+    expect(glued("Step 1.- not a sentence\n")).toEqual([]);
+    expect(glued("Wait...- then go\n")).toEqual([]);
+    expect(glued("Open my.-file.txt or a.-b\n")).toEqual([]);
+    expect(glued("The range is 2.-3 here\n")).toEqual([]);
+  });
+
+  it("does not read code spans or fenced code", () => {
+    expect(glued("Use `end.- item` here.\n")).toEqual([]);
+    expect(glued("```\nend.- item\n```\n")).toEqual([]);
+  });
+
+  it("leaves an ordinary list alone", () => {
+    expect(findGluedBullets("A line.\n- a bullet\n")).toEqual([]);
   });
 });
 

@@ -5,6 +5,7 @@
  * documentation site's hand-written Markdown (`sites/docs/docs`) and every
  * `README.md`: a short list of filler words, more than one em dash in a
  * paragraph, and more bold lead-in bullets in a page than a reader can take in.
+ * A sentence end glued to a list marker or bold label (a lost newline) fails too.
  * It prints each problem as `file:line: what`. Code blocks, code spans and
  * table rows are not read for em dashes, and code is not read for words.
  * The documents that must state the present (everything but the changelog,
@@ -57,6 +58,8 @@ const SITE_PAGE = /^sites\/docs\/docs\/.+\.mdx?$/;
 const README = /(?:^|\/)README\.md$/;
 const PACKAGE_SOURCE = /^packages\/[^/]+\/src\/.+\.tsx?$/;
 const TEST_FILE = /\.test\.tsx?$/;
+/** A sentence end (after a letter or a closing bracket) with a list marker or bold label glued on. */
+const GLUED_BULLET = /[A-Za-z)][.!?]-(?: |\*\*)/;
 const RELEASE_HISTORY = /\breleases after\b/i;
 
 /**
@@ -180,6 +183,30 @@ export function findReleaseHistory(text) {
             rule: "release-history",
             message:
               "a comment states the present, not what a release added: drop the release history",
+          },
+        ]
+      : [],
+  );
+}
+
+/**
+ * Every line where a sentence end runs straight into a list marker or a bold
+ * label, such as `.- Save image` or `.- **Languages.**`: two lines that a lost
+ * newline joined. Code spans and code blocks are not read, and a digit or an
+ * ellipsis before the full stop does not count as a sentence end.
+ *
+ * @param {string} text The document's Markdown.
+ * @returns {{ line: number, rule: string, message: string }[]}
+ */
+export function findGluedBullets(text) {
+  return proseLines(text).flatMap((content, index) =>
+    GLUED_BULLET.test(content)
+      ? [
+          {
+            line: index + 1,
+            rule: "glued-bullet",
+            message:
+              "a sentence end runs into a list marker or bold label: put the bullet on its own line",
           },
         ]
       : [],
@@ -332,6 +359,7 @@ function main() {
     const problems = [
       ...(isChecked(file) ? findProseProblems(text) : []),
       ...(isEvergreen(file) ? findDatedProse(text) : []),
+      ...(isChecked(file) || isEvergreen(file) ? findGluedBullets(text) : []),
       ...(isReleaseHistorySource(file) ? findReleaseHistory(text) : []),
     ];
     return problems.map(({ line, message }) => `${file}:${line}: ${message}`);
