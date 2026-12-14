@@ -19,7 +19,6 @@ import {
   loadsFeatures,
   maxAgeFromCacheControl,
   type RequestHook,
-  RequestHookError,
   type RequestHookInit,
   resolveRequestHook,
   SharedResponseCache,
@@ -274,8 +273,8 @@ export class FetchLayerSource implements LayerSource {
    *   or gives anything malformed.
    */
   #hookInit(url: string): Promise<RequestHookInit> {
-    return resolveRequestHook(this.#requestInit, url).catch(() => {
-      throw new LayerError("network", new RequestHookError().message);
+    return resolveRequestHook(this.#requestInit, url).catch((error: Error) => {
+      throw new LayerError("network", error.message);
     });
   }
 

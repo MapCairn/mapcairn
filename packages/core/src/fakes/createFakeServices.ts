@@ -22,7 +22,13 @@ import { MemoryFeatureSelection } from "./MemoryFeatureSelection";
 import { MemorySettingsStore } from "./MemorySettingsStore";
 import { MemoryUrlState } from "./MemoryUrlState";
 
-/** The fakes behind a {@link FakeServices}, for scripting and inspection. */
+/**
+ * The fakes behind a {@link FakeServices}, for scripting and inspection. The
+ * port methods of each fake are public. The members that only script or
+ * record a fake (`set*`, `fail*`, `hold*`, `succeed`, the recorded arrays and
+ * the like) are `@beta`, so how a test drives a fake may change in a `1.x`
+ * minor release.
+ */
 export interface FakeServiceHandles {
   /** The search provider the services use. */
   readonly search: FakeSearchProvider;
@@ -83,7 +89,8 @@ export interface FakeServices extends Services {
  * Builds a complete {@link Services} from the fakes.
  *
  * How to script it: script the objects under `fakes` (for example
- * `fakes.search.setDefaultResults(...)`). To replace a part, pass it in
+ * `fakes.search.setDefaultResults(...)`, a `@beta` member: see
+ * {@link FakeServiceHandles}). To replace a part, pass it in
  * `overrides`; the returned service then uses your object, and the matching
  * entry in `fakes` is left unused.
  *
