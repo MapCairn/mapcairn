@@ -75,7 +75,7 @@ A change that announces something checks the `LiveRegion` row in `DESIGN.md` for
 
 ## 7. Briefing an agent
 
-If you can start sub-agents and `AGENTS.md` or the person allows it, within the limits and model tiers in `AGENTS.md` ("Sub-agents"), name the `implementer` agent where your tool has it and set its model tier yourself (the agent file sets none), and copy this block, filling the angle brackets and leaving out the line that does not apply. For layout, engine or test-seam work, replace the Checks line with a full `e2e` and `a11y` run (section 5). The `Wording:`, `Claims:` and `Before you open:` lines are for a free or smaller model, which follows a brief literally and fills a gap with plausible text:
+If you can start sub-agents and `AGENTS.md` or the person allows it, following the model tiers in `AGENTS.md` ("Sub-agents"), name the `implementer` agent where your tool has it and set its model tier yourself (the agent file sets none), and copy this block, filling the angle brackets and leaving out the line that does not apply. For layout, engine or test-seam work, replace the Checks line with a full `e2e` and `a11y` run (section 5). The `Wording:`, `Claims:` and `Before you open:` lines are for a free or smaller model, which follows a brief literally and fills a gap with plausible text:
 
 ```
 Take issue #<n> in MapCairn/mapcairn and open the pull request. Do not merge. Do not start sub-agents.
