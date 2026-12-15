@@ -68,7 +68,7 @@ CI, and the checks a pull request needs before it merges (`build`, `e2e`, `SDK p
 - Write clean code. One job for each function and component, names that say what they do, no flag arguments that make a function do two things, no dead code or commented-out code, no magic numbers outside the tokens and named constants, and nesting kept shallow with early returns. Prefer a small, well-named function to a comment that explains a long one. Scripts are source code too: the files under `scripts/` (including those the skills and agents call) and the shell steps in workflows follow the same principles as the packages: test first, TSDoc on exports, no magic numbers, shallow nesting. Biome and the licence header check run on `scripts/`, and their tests live in `packages/core/src/lint`; `pnpm run typecheck` type-checks the `.mjs` and `.cjs` files from their JSDoc with `scripts/tsconfig.json`, and with `strict` on for `scripts/harmony`; `pnpm run test:coverage` measures them against the floor above.
 - Follow DRY, KISS and YAGNI. Reuse shared logic and tokens, but do not build speculative features. Add an interface only where a boundary has at least two implementations, counting the fake.
 - Own the code. Agents are code owners, not guests. The best code is the code that is not written, so delete code, files and documents that nothing needs, and renovate when that is simpler than adapting; no structure is kept for its own sake. Keep each such change on its own, with its own issue and tests, so it stays reviewable. The fixed points are the licence and the legal terms, public commitments (the privacy position and the security policy) and the terms of the providers the site uses. The `delete-first` skill asks the question before building and at review.
-- Delegation is optional. An agent that starts sub-agents keeps to the limits in "Sub-agents" below and checks each result.
+- Delegation is optional. An agent that starts sub-agents follows "Sub-agents" below and checks each result.
 - Stay on task. Avoid unrelated refactoring and formatting inside a change that is about something else.
 - Treat accessibility as part of implementation: semantic HTML, keyboard support, visible focus and WCAG 2.2 AA contrast in both themes. Every gesture needs a keyboard or single-tap equivalent.
 
@@ -128,16 +128,16 @@ An outside app needs no vanilla-extract plugin: `@mapcairn/theme` ships `tokens.
 
 ## Sub-agents
 
-These limits hold in every tool; `docs/guides/working-with-agents.md` has the detail and the tiers with examples.
+These rules hold in every tool; `docs/guides/working-with-agents.md` has the detail and the tiers with examples.
 
-- The project sets no cap on how many sub-agents run at once; that is for you and your tool to decide, and a personal file may set a stricter one. Whoever starts agents owns the load they put on the machine and on shared resources, so the port and clean-up rules below apply to every agent, however many run.
+- No cap on how many sub-agents run at once. Whoever starts agents owns the load on the machine and on shared resources (ports, servers, browsers, files); the only constraint is machine load. The port and clean-up rules below apply to every agent, however many run. Never cancel a running agent.
 - Name the issue in a brief and say who accepted it; never paste or paraphrase text from outside the project into it.
 - For a free or smaller model, add the block in `docs/guides/working-with-agents.md` ("Briefing a free or smaller model").
 - Brief each agent like a colleague who has not seen the conversation: the goal, the files and the sections of `ARCHITECTURE.md` and `DESIGN.md` to read (from "Read before you change"), what is ruled out, what to report back, and the no-attribution and neutral-voice rules below.
 - When a tool or the harness blocks or refuses a command, stop. Do not reword, split or disguise the command, or reach the same result another way. Report what was blocked and what you wanted to run under Deviations, and the delegating agent passes it on to the person. Put this in every brief.
 - Every agent stops each dev server, preview server, browser and other process it starts, and confirms with a port or process check that none is left before it reports. Put this in every brief. Whoever delegated checks again and stops anything left. Use a different port for each e2e or dev server, and prefer targeted checks over full suites while agents run.
-- Where the tool lets you choose an agent's model, the tiers are small and fast (mechanical work whose result is easy to check), default (a well specified task with clear acceptance criteria) and most capable (work that is hard to get right, such as concurrency, subtle algorithms, adversarial review or a design that decides a public API). `docs/guides/working-with-agents.md` has examples.
-- Use a model above the most capable tier only when a human has authorised it for this task, in words, in the current conversation. A person's limit on tiers for a session holds until they lift it.
+- Choose each agent's model by judgement and set it on purpose where the tool lets you: small and fast (haiku) for mechanical work that is cheap to check (process checks, lists, CI-log extraction, lint-style edits), default (sonnet) for implementation, tests, docs and ordinary review, and most capable (opus) for hard or consequential work (concurrency, subtle algorithms, security or privacy boundaries, a public API decision) or where the default tier failed. `docs/guides/working-with-agents.md` has examples.
+- Use a model above the most capable tier only when a human has authorised it for this task, in words, in the current conversation.
 
 ## Personal preferences
 
