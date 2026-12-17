@@ -37,13 +37,22 @@ import type { EngineLayer } from "./shapeLayers";
 
 /**
  * What a tile data layer has told the ui about its tiles so far: nothing, that
- * it is slow (`tileLayerSlow`), or that none came (`tileLayerUnavailable`).
+ * it is slow (`tileLayerSlow`), or that none came (`tileLayerUnavailable`),
+ * which follows slow when the tile that held the layer up is answered with a
+ * failure.
  */
 export type TileLayerReport = "none" | "slow" | "unavailable";
 
-/** The hook through which the adapter's tile traffic follows the tile layers the store draws and erases. */
+/**
+ * The hook through which the adapter's tile traffic follows the tile layers
+ * the store draws and erases. The store tells it when a tile source is drawn
+ * or erased and keeps nothing of what it counts.
+ */
 export interface TileSourceRegistry {
-  /** What a tile layer about to be drawn again for `tiles` starts out as having reported; asked before the erase. */
+  /**
+   * What a tile layer about to be drawn again for `tiles` starts out as having
+   * reported. Asked before the layer is erased, which drops what it knew.
+   */
   carriedReport(source: string, tiles: string): TileLayerReport;
   /** A tile layer was drawn, with the report it carries; its tiles are counted from here. */
   register(
@@ -80,7 +89,11 @@ export interface DataLayerStoreHost {
 /** How far from a tap, in CSS pixels, a point still counts as tapped (a fingertip). */
 const TAP_TOLERANCE_PX = 16;
 
-/** What the engine holds for one data layer, kept so it is erased and stacked without searching the style. */
+/**
+ * What the engine holds for one data layer: its source and style layers
+ * (bottom first), and which of them a tap can land on. Kept so a layer is
+ * erased and stacked without searching the style.
+ */
 interface DrawnEngineLayers {
   readonly source: string;
   /** Whether new data can replace the old in place depends on it. */
@@ -93,7 +106,7 @@ interface DrawnEngineLayers {
   readonly polygons: readonly string[];
 }
 
-/** Keeps only JSON primitives, so no engine object leaves the adapter. */
+/** Keeps only JSON primitives, so no engine object or geometry leaves the adapter. */
 export function toPropertyBag(properties: unknown): Record<string, unknown> {
   const bag: Record<string, unknown> = {};
   if (typeof properties !== "object" || properties === null) {
@@ -112,7 +125,7 @@ export function toPropertyBag(properties: unknown): Record<string, unknown> {
   return bag;
 }
 
-/** Whether a layer's source is tiles the engine requests. */
+/** Whether a layer's source is tiles the engine requests: a tile layer, a vector tile layer or a heatmap of vector tiles. */
 function requestsTiles(layer: DataLayer): boolean {
   return (
     layer.kind === "tiles" ||
@@ -143,17 +156,18 @@ function sameTiles(a: MapTileOverlay, b: MapTileOverlay): boolean {
 /**
  * The data layers the ui has set, and what the engine holds for each. It
  * draws, erases, stacks and redraws them, and answers which are under a tap.
- * It keeps the layers until they are removed, so a new style gets them from
- * {@link DataLayerStore.restore}.
+ * The adapter owns the map and when its style is ready: the store draws only
+ * on the map the host hands it, and keeps the layers it was given until they
+ * are removed, so a new style gets them from {@link DataLayerStore.restore}.
  */
 export class DataLayerStore {
   private readonly layers = new Map<string, DataLayer>();
   private readonly drawn = new Map<string, DrawnEngineLayers>();
   /** The opacity set for each layer id, kept until the layer is removed. */
   private readonly opacities = new Map<string, number>();
-  /** The tile layers whose tiles the browser is asked to revalidate. */
+  /** The tile and vector tile layers whose tiles the browser is asked to revalidate, because the page refreshed them. */
   private readonly revalidating = new Set<string>();
-  /** The ids `setOrder` last named, bottom first. */
+  /** The ids `setOrder` last named, bottom first; the layers it does not name sit above them. */
   private stack: readonly string[] = [];
   private labelFontCache: readonly string[] | null | undefined;
 
@@ -172,7 +186,11 @@ export class DataLayerStore {
     }
   }
 
-  /** Keeps a tile layer and draws it afresh when the style is ready, unless it is the overlay already drawn. */
+  /**
+   * Keeps a tile layer and draws it afresh when the style is ready, unless it
+   * is the overlay already drawn: then no tile is requested again, and the
+   * host is not told, because the layer set a queued picture shows is the same.
+   */
   setTiles(id: string, overlay: MapTileOverlay): void {
     const previous = this.layers.get(id);
     this.layers.set(id, { kind: "tiles", overlay });
@@ -192,7 +210,12 @@ export class DataLayerStore {
     }
   }
 
-  /** Makes the layer under `id` see-through, now and each time it is drawn, until it is removed. Paint only. */
+  /**
+   * Makes the layer under `id` see-through, now if it is drawn and each time
+   * it is drawn after, until it is removed. It changes paint only: no tile is
+   * requested again, and the host is not told, because an export reads the
+   * paint from the style it copies.
+   */
   setOpacity(id: string, opacity: number): void {
     this.opacities.set(id, opacity);
     const map = this.host.readyMap();
@@ -202,9 +225,13 @@ export class DataLayerStore {
   }
 
   /**
-   * Draws a tile or vector tile layer again, so the engine requests its tiles
-   * afresh, and from then on asks the browser to revalidate them. The mark
-   * lasts until the layer is removed. Another kind of layer is ignored.
+   * Draws a tile or vector tile layer again, so the engine drops its tiles
+   * and requests them afresh, and from then on asks the browser to revalidate
+   * the layer's tiles (the layer is only the host's to say changed on the
+   * server, so a cached copy cannot be trusted). The mark outlives a style
+   * swap and lasts until the layer is removed. A layer of another kind, or one
+   * that is not held, is ignored; before the style is ready the layer is
+   * only marked, and is drawn that way.
    */
   refresh(id: string): void {
     const layer = this.layers.get(id);
@@ -221,8 +248,10 @@ export class DataLayerStore {
 
   /**
    * Keeps the order the layers are drawn in, bottom first, and stacks the
-   * engine layers that way when the style is ready. A layer the list does not
-   * name sits above the named ones, in the order it was first set.
+   * engine layers that way when the style is ready; the same list again does
+   * nothing. An id the store does not hold is kept and ignored until a layer
+   * is set under it, and a layer the list does not name sits above the named
+   * ones, in the order it was first set.
    */
   setOrder(ids: readonly string[]): void {
     if (
@@ -253,7 +282,12 @@ export class DataLayerStore {
     }
   }
 
-  /** Draws every kept layer again, then orders them once, and erases one removed during a style swap. */
+  /**
+   * Draws every kept layer again, then orders them once; a new style
+   * starts with none, so ordering after each one would move layers that are
+   * not back yet. A layer removed while the style was swapping is erased
+   * here, which releases what the store and the tile traffic still hold for it.
+   */
   restore(map: MapLibreMap): void {
     for (const id of [...this.drawn.keys()]) {
       if (!this.layers.has(id)) {
@@ -282,9 +316,11 @@ export class DataLayerStore {
 
   /**
    * Every tappable feature under a pixel, topmost first and once each: points
-   * and lines within a fingertip, polygons exactly, ordered by layer stack
-   * and, within a layer, points, lines, then polygons. Empty when the map is
-   * not ready to be queried.
+   * and lines within a fingertip, polygons exactly, ordered by the stack of
+   * the layers they belong to and, within one layer, points, then lines, then
+   * polygons. A vector tile repeats a feature in each tile it crosses, so the
+   * same feature can come back more than once. Empty when the map is not
+   * ready to be queried.
    */
   hitsAt(x: number, y: number): MapFeatureHit[] {
     const map = this.host.readyMap();
@@ -324,7 +360,7 @@ export class DataLayerStore {
         }
       }
     } catch {
-      // The engine throws while a style loads.
+      // Querying can throw while a style is still loading; nothing is tapped then.
       return [];
     }
     const place = new Map(this.stacked().map((id, index) => [id, index]));
@@ -333,7 +369,7 @@ export class DataLayerStore {
     );
   }
 
-  /** The tap at a pixel, by the topmost feature under it, or null. */
+  /** The tap at a pixel, made by the topmost feature under it, or null when there are none. */
   tapAt(x: number, y: number): MapFeatureTap | null {
     const hits = this.hitsAt(x, y);
     const top = hits[0];
@@ -422,6 +458,9 @@ export class DataLayerStore {
    * Replaces the data of a drawn GeoJSON layer through `setData`, which keeps
    * its style layers, stacking and opacity, when only the data differs.
    * Returns false, having done nothing, otherwise.
+   * @remarks Only the planned style layers and the source type are compared
+   *   with what is drawn, so a future GeoJSON source option (clustering, a
+   *   tolerance) must be compared here too, or it would be ignored on a re-set.
    */
   private updateInPlace(map: MapLibreMap, id: string, plan: DrawPlan): boolean {
     const drawn = this.drawn.get(id);
@@ -447,7 +486,7 @@ export class DataLayerStore {
     return true;
   }
 
-  /** Draws one data layer from what the store keeps, then restores the stacking order. */
+  /** Draws one data layer afresh from what the store keeps, then restores the stacking order. */
   private draw(map: MapLibreMap, id: string, order = true): void {
     const layer = this.layers.get(id) as DataLayer;
     const source = dataLayerEngineIds(id).source;
@@ -507,7 +546,7 @@ export class DataLayerStore {
     }
   }
 
-  /** The ids of the layers the store holds, bottom first. */
+  /** The ids of the layers the store holds, bottom first: the named ones, then those the order does not name in the order they were first set. */
   private stacked(): string[] {
     const named = new Set(this.stack);
     return [
