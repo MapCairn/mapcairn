@@ -40,7 +40,6 @@ function ready(overrides: Facts = {}): Facts {
       version: "0.1.0-rc.1",
       rangeProblems: [],
     },
-    privatePackages: [],
     changelog: { hasSection: true, findings: [] },
     tags: ["v0.0.1"],
     releasedAsTagged: false,
@@ -217,16 +216,7 @@ describe("buildReport", () => {
     expect(blockers.length).toBe(1);
   });
 
-  it("blocks on a package that is still private, and names the pairing with the README status line", () => {
-    const { text, blockers } = report({ privatePackages: NAMES });
-    expect(text).toContain("still private");
-    expect(text).toContain("npm skips a private package");
-    expect(text).toContain("Status");
-    expect(text).toContain("rc.1 Release pull request");
-    expect(blockers.join("\n")).toContain("still private");
-  });
-
-  it("treats private packages at 0.0.0 as expected, and says nothing is prepared", () => {
+  it("says nothing is prepared at 0.0.0, and blocks on nothing", () => {
     const { text, blockers } = report({
       sdk: {
         versions: versions("0.0.0"),
@@ -234,12 +224,10 @@ describe("buildReport", () => {
         version: "0.0.0",
         rangeProblems: [],
       },
-      privatePackages: NAMES,
       changelog: { hasSection: false, findings: [] },
       tarballs: null,
     });
     expect(text).toContain("Release readiness: nothing is prepared");
-    expect(text).toContain("private, as expected");
     expect(text).toMatch(/Left for you: .*release skill/);
     expect(blockers).toEqual([]);
   });

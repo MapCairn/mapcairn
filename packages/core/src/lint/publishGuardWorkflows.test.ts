@@ -345,16 +345,6 @@ describe("release.yml", () => {
     );
   });
 
-  it("publishes nothing while a manifest is private, and says so", () => {
-    const job = npmJobLines(readFileSync(file, "utf8")).join("\n");
-    expect(job).toMatch(
-      /name: Say why nothing is published[\s\S]*?if: needs\.verify\.outputs\.private == 'true'/,
-    );
-    expect(job).toMatch(
-      /name: Publish the packages\n\s+if: needs\.verify\.outputs\.private != 'true'/,
-    );
-  });
-
   it("checks the digests before it publishes, stops unless the npm supports trusted publishing, installs nothing, and has its own group for the version", () => {
     const job = npmJobLines(readFileSync(file, "utf8")).join("\n");
     expect(job).toContain(
