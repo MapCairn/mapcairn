@@ -1,16 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import {
-  type BasemapDefinition,
-  toEngineZoom,
-  type ViewState,
-} from "@mapcairn/core";
+import type { BasemapDefinition, ViewState } from "@mapcairn/core";
 import type {
   Map as MapLibreMap,
   MapOptions,
   RequestTransformFunction,
 } from "maplibre-gl";
 import { styleFor } from "./basemapStyle";
+import { toEngineZoom } from "./engineZoom";
 
 /** What the map on screen is built from. */
 export interface EngineMapSettings {

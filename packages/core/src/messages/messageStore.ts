@@ -30,8 +30,7 @@ export interface MessageStoreState {
 
 /**
  * The messages an interface speaks, as a store for any framework or none. No
- * method uses `this`, so each can be passed on as it is, as in React's
- * `useSyncExternalStore(store.subscribe, store.getState, store.getInitialState)`.
+ * method uses `this`, so each can be passed on as it is.
  */
 export interface MessageStore {
   /** The current state. The same object is returned until something changes. */

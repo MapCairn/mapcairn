@@ -6,7 +6,6 @@ import {
   FAKE_HYBRID_BASEMAP,
   FAKE_RASTER_BASEMAP,
   FAKE_VECTOR_BASEMAP,
-  toEngineZoom,
 } from "@mapcairn/core";
 import { validateStyleMin } from "@maplibre/maplibre-gl-style-spec";
 import fc from "fast-check";
@@ -18,6 +17,7 @@ import {
   IMAGERY_ID,
   styleFor,
 } from "./basemapStyle";
+import { toEngineZoom } from "./engineZoom";
 
 interface FakeLayer {
   id: string;

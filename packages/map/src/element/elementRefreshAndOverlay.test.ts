@@ -64,9 +64,9 @@ describe("refreshLayer, setOverlay and clearOverlay on the element", () => {
     expect(element.refreshLayer).toBeTypeOf("function");
     expect(element.setOverlay).toBeTypeOf("function");
     expect(element.clearOverlay).toBeTypeOf("function");
-    element.refreshLayer?.(SAMPLE_TILE_LAYER.id);
-    element.setOverlay?.("a", { geometries: [LINE] });
-    element.clearOverlay?.("a");
+    element.refreshLayer(SAMPLE_TILE_LAYER.id);
+    element.setOverlay("a", { geometries: [LINE] });
+    element.clearOverlay("a");
     expect(errors).not.toHaveBeenCalled();
   });
 
@@ -80,16 +80,16 @@ describe("refreshLayer, setOverlay and clearOverlay on the element", () => {
       expect(element.layersState.getState().catalogue).toBe("ready"),
     );
 
-    element.setOverlay?.("a", { geometries: [LINE] });
+    element.setOverlay("a", { geometries: [LINE] });
     expect(adapter?.drawnLayers()).toEqual([
       { id: `${OVERLAY_ID_PREFIX}a`, kind: "shapes", count: 1 },
     ]);
-    element.clearOverlay?.("a");
+    element.clearOverlay("a");
     expect(adapter?.drawnLayers()).toEqual([]);
 
     element.setLayerEnabled(SAMPLE_TILE_LAYER.id, true);
     await vi.waitFor(() => expect(adapter?.drawnLayers()).toHaveLength(1));
-    element.refreshLayer?.(SAMPLE_TILE_LAYER.id);
+    element.refreshLayer(SAMPLE_TILE_LAYER.id);
     await vi.waitFor(() =>
       expect(adapter?.refreshedLayers()).toEqual([SAMPLE_TILE_LAYER.id]),
     );
@@ -103,11 +103,11 @@ describe("refreshLayer, setOverlay and clearOverlay on the element", () => {
     element.addEventListener("mapcairn-error", errors);
     vi.spyOn(console, "error").mockImplementation(() => {});
 
-    expect(() => element.refreshLayer?.(3 as never)).not.toThrow();
+    expect(() => element.refreshLayer(3 as never)).not.toThrow();
     expect(() =>
-      element.setOverlay?.("a", { geometries: "x" } as never),
+      element.setOverlay("a", { geometries: "x" } as never),
     ).not.toThrow();
-    expect(() => element.clearOverlay?.("" as never)).not.toThrow();
+    expect(() => element.clearOverlay("" as never)).not.toThrow();
 
     expect(errors).toHaveBeenCalledTimes(3);
   });

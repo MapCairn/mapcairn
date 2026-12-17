@@ -7,7 +7,6 @@ import {
   type MapImageView,
   type MapProjection,
   refuseBoxOnGlobe,
-  toEngineZoom,
 } from "@mapcairn/core";
 import type {
   Map as MapLibreMap,
@@ -15,6 +14,7 @@ import type {
   RequestTransformFunction,
 } from "maplibre-gl";
 import { loadEngine } from "./engineLoader";
+import { toEngineZoom } from "./engineZoom";
 import {
   notMounted,
   type RenderMap,

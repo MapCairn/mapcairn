@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { isRequestFailureKind, ServiceError } from "../ports/errors";
+import { ServiceError } from "../ports/errors";
 import type {
   CatalogueFailure,
   CatalogueState,
   LayerCatalogue,
   SkippedDefinition,
 } from "../ports/layers";
+import { isRequestFailureKind } from "../request";
 import { createCatalogueStore, readyState } from "./catalogueState";
 import {
   type PartitionedDefinitions,
@@ -94,8 +95,8 @@ function failedFrom(
  *   subscription, so a server render and the first client render agree.
  *   `load` is first called on the first subscription (or the first
  *   `refresh`), never at construction, and only once for that: a subscriber
- *   that leaves and another that arrives, as React's StrictMode does, make no
- *   second request. One request is in flight at a time, and a `refresh` made
+ *   that leaves and another that arrives make no second request. One
+ *   request is in flight at a time, and a `refresh` made
  *   meanwhile gets the pending promise. There is no timer: it loads again
  *   only when the host calls `refresh`.
  *

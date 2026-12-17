@@ -324,12 +324,11 @@ export interface MapHandle {
    * interface has drawn, and after `destroy()`. What a page hears when the
    * person closes Draw is not part of this call.
    *
-   * @beta Added after `showMeasurement`, which stays stable. It is optional
-   * in the type so a host that implements the interface keeps compiling, and
-   * the map always provides it. It may change while a page cannot also learn
-   * that the person finished or dropped the shape.
+   * @beta Added after `showMeasurement`, which stays stable. It may change
+   * while a page cannot also learn that the person finished or dropped the
+   * shape.
    */
-  closeMeasurement?(): void;
+  closeMeasurement(): void;
   /**
    * The layers the map offers and whether each is on, as a store: read it with
    * `getState()` and listen with `subscribe(listener)`. It is `loading`, with
@@ -358,12 +357,10 @@ export interface MapHandle {
    * has drawn and after `destroy()`.
    *
    * @beta Added after the stable handle, with `setOverlay`: what a page does
-   * after saving a change on its server (#1507) is still open. It is optional
-   * in the type so a host that implements the interface keeps compiling, and
-   * the map always provides it.
+   * after saving a change on its server (#1507) is still open.
    * @throws MapCairnError when `id` is not text.
    */
-  refreshLayer?(id: string): void;
+  refreshLayer(id: string): void;
   /**
    * Draws shapes of the page's own on the map, in an overlay named `id`, in
    * place of an overlay of that name. It is a temporary drawing for the page:
@@ -385,7 +382,7 @@ export interface MapHandle {
    * @beta Added with `refreshLayer`; what an overlay can say (a colour, a
    * label, a tap) is still open.
    */
-  setOverlay?(id: string, overlay: MapOverlay): void;
+  setOverlay(id: string, overlay: MapOverlay): void;
   /**
    * Removes the overlay named `id`, and nothing else: no data layer and no
    * other overlay. An id that was not set is ignored, and so is a call after
@@ -395,7 +392,7 @@ export interface MapHandle {
    *
    * @beta Added with `setOverlay`.
    */
-  clearOverlay?(id: string): void;
+  clearOverlay(id: string): void;
   /**
    * Adds commands to the command palette, which `openPalette()` shows. The
    * source is a function the palette calls each time it opens and again just

@@ -847,10 +847,9 @@ export interface MapAdapter {
    * refreshes the layer, and once for a layer first drawn after a refresh. A
    * layer of another kind and an id that is not drawn change nothing.
    *
-   * @beta Added with the refresh of one layer. It is optional so an adapter
-   *   written before it stays valid; the ui calls it only where it is there.
+   * @beta Added with the refresh of one layer.
    */
-  refreshLayer?(id: string): void;
+  refreshLayer(id: string): void;
 
   /**
    * Sets the stacking order of the data layers in one call: `ids` are the map
@@ -866,11 +865,8 @@ export interface MapAdapter {
    * several engine layers keeps them together.
    *
    * @beta Added with the order of layers in a link (`LayersUrlState.enabled`).
-   *   It is optional so an adapter written before it stays valid: the ui calls
-   *   it only where it is there, and an adapter without it stacks layers in
-   *   the order they were first set.
    */
-  setLayerOrder?(ids: readonly string[]): void;
+  setLayerOrder(ids: readonly string[]): void;
 
   /**
    * Makes the data layer drawn under `id` see-through, whatever its kind:
@@ -883,12 +879,10 @@ export interface MapAdapter {
    * affected area the ui shows for a selected feature, which it draws under
    * its own id.
    *
-   * @beta Added with the opacity of every layer kind. It is optional so an
-   *   adapter written before it stays valid: the ui calls it only where it is
-   *   there, and an adapter without it draws layers opaque. It replaces the
+   * @beta Added with the opacity of every layer kind. It replaces the
    *   `opacity` fields of `MapTileOverlay` and `MapHeatmapStyle`.
    */
-  setLayerOpacity?(id: string, opacity: number): void;
+  setLayerOpacity(id: string, opacity: number): void;
 
   /**
    * Every tappable feature of the data layers at a pixel of the map (a

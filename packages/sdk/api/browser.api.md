@@ -483,9 +483,9 @@ export interface MapCairnMapElement extends HTMLElement {
     readonly brand: HTMLElement;
     chooseBasemap(id: string): void;
     // @beta
-    clearOverlay?(id: string): void;
+    clearOverlay(id: string): void;
     // @beta
-    closeMeasurement?(): void;
+    closeMeasurement(): void;
     creditsLink: MapCairnOptions["creditsLink"];
     engineNotice: MapCairnOptions["engineNotice"];
     label: string | undefined;
@@ -499,7 +499,7 @@ export interface MapCairnMapElement extends HTMLElement {
     openPalette(): void;
     privacyHref: string | undefined;
     // @beta
-    refreshLayer?(id: string): void;
+    refreshLayer(id: string): void;
     regionId: string | undefined;
     registerCommands(source: PaletteSource): () => void;
     removeEventListener<K extends keyof MapCairnMapEventMap>(type: K, listener: (this: MapCairnMapElement, event: MapCairnMapEventMap[K]) => void, options?: boolean | EventListenerOptions): void;
@@ -507,7 +507,7 @@ export interface MapCairnMapElement extends HTMLElement {
     services: MapCairnProviders | undefined;
     setLayerEnabled(id: string, enabled: boolean): void;
     // @beta
-    setOverlay?(id: string, overlay: MapOverlay): void;
+    setOverlay(id: string, overlay: MapOverlay): void;
     showMeasurement(mode: MeasureMode, points: readonly LatLng[]): void;
     showResult(result: Pick<SearchResult, "centre" | "bounds">): void;
     theme: ThemeChoice | undefined;
@@ -595,9 +595,9 @@ export interface MapFeatureTap extends MapFeatureHit {
 export interface MapHandle {
     chooseBasemap(id: string): void;
     // @beta
-    clearOverlay?(id: string): void;
+    clearOverlay(id: string): void;
     // @beta
-    closeMeasurement?(): void;
+    closeMeasurement(): void;
     destroy(): void;
     getView(): ViewState;
     readonly layersState: MapStore<MapLayersState>;
@@ -605,11 +605,11 @@ export interface MapHandle {
     openPalette(): void;
     readonly ready: Promise<void>;
     // @beta
-    refreshLayer?(id: string): void;
+    refreshLayer(id: string): void;
     registerCommands(source: PaletteSource): () => void;
     setLayerEnabled(id: string, enabled: boolean): void;
     // @beta
-    setOverlay?(id: string, overlay: MapOverlay): void;
+    setOverlay(id: string, overlay: MapOverlay): void;
     setView(view: Partial<ViewState>, options?: SetViewOptions): void;
     showMeasurement(mode: MeasureMode, points: readonly LatLng[]): void;
     showResult(result: Pick<SearchResult, "centre" | "bounds">): void;

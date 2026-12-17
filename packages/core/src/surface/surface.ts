@@ -302,7 +302,7 @@ function dropPinState(state: SurfaceState): SurfaceState {
 
 /**
  * Applies an action to the surface state. Pure: unchanged states are
- * returned by reference so React can skip re-rendering.
+ * returned by reference so a caller can tell nothing changed.
  *
  * @internal
  */

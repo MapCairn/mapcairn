@@ -7,11 +7,10 @@ import {
   type MapFitOptions,
   type MapMoveOptions,
   type PixelPoint,
-  toEngineZoom,
-  toNormalisedZoom,
   type ViewState,
 } from "@mapcairn/core";
 import type { AnimationOptions, Map as MapLibreMap } from "maplibre-gl";
+import { toEngineZoom, toNormalisedZoom } from "./engineZoom";
 import { positionOf } from "./positionOf";
 
 /** Where a position is on `map`, in CSS pixels from its top left, or the origin when there is no map. */

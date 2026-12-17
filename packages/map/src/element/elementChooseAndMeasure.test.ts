@@ -110,7 +110,7 @@ describe("showMeasurement on the element", () => {
     element.addEventListener("mapcairn-error", errors);
 
     expect(element.closeMeasurement).toBeTypeOf("function");
-    element.closeMeasurement?.();
+    element.closeMeasurement();
 
     expect(errors).not.toHaveBeenCalled();
   });
@@ -126,7 +126,7 @@ describe("showMeasurement on the element", () => {
       expect(element.querySelector(READOUT)?.textContent).toMatch(/km/),
     );
 
-    element.closeMeasurement?.();
+    element.closeMeasurement();
 
     await vi.waitFor(() => expect(element.querySelector(READOUT)).toBeNull());
   });
