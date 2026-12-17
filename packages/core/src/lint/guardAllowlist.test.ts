@@ -13,18 +13,15 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
-  READ_ONLY_AGENTS,
-  // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
-} from "../../../../scripts/agents/guardAgents.mjs";
-import {
   ALLOWLIST_FILE,
   lex,
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
 } from "../../../../scripts/agents/guardAllowlist.mjs";
 import {
   decide,
+  READ_ONLY_AGENTS,
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
-} from "../../../../scripts/agents/guardDecide.mjs";
+} from "../../../../scripts/agents/guardWrites.mjs";
 
 const REPO = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -263,6 +260,7 @@ describe("what a refusal tells the reviewer to do", () => {
     expect(reason).toContain("Read tool");
     expect(reason).toContain("Glob");
     expect(reason).toContain("Grep");
+    expect(reason).toMatch(/do not reword or split/i);
   });
 
   it.each([
@@ -271,12 +269,17 @@ describe("what a refusal tells the reviewer to do", () => {
     "git log > out.txt",
     "git status && git log",
     "git log $(pwd)",
-  ])("tells a reviewer to run %s as separate plain calls", (command) => {
-    const { allow, reason } = bash(command);
-    expect(allow).toBe(false);
-    expect(reason).toContain("each command as its own call");
-    expect(reason).toContain("Read tool");
-  });
+  ])(
+    "sends %s to the file tools and says to report it, not split it",
+    (command) => {
+      const { allow, reason } = bash(command);
+      expect(allow).toBe(false);
+      expect(reason).toContain("Read tool");
+      expect(reason).toContain("Deviations");
+      expect(reason).toMatch(/do not reword or split/i);
+      expect(reason).not.toMatch(/own call/);
+    },
+  );
 
   it("points an option that is not allowed to the allowed forms", () => {
     const { allow, reason } = bash("git log --bogus");
@@ -288,7 +291,7 @@ describe("what a refusal tells the reviewer to do", () => {
   it("keeps the request-and-do-not-reword step for a command that is not listed", () => {
     const { reason } = bash("git push");
     expect(reason).toContain("Deviations");
-    expect(reason).toMatch(/do not reword/i);
+    expect(reason).toMatch(/do not reword or split/i);
   });
 
   it("leaves the write-scope sentence out of a command refusal", () => {
