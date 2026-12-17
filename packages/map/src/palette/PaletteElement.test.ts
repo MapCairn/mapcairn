@@ -353,6 +353,19 @@ describe("moving the active row", () => {
     expect(read).toHaveBeenCalledTimes(1);
   });
 
+  it("draws the registry as it is after a refresh that follows an arrow key", async () => {
+    const palette = await made(ALPHABET);
+    await openFrom(palette);
+
+    key(palette.element, "ArrowDown");
+    palette.commands = [...ALPHABET, command("delta", "Delta")];
+    palette.element.refresh();
+    await settle(palette.element);
+
+    expect(titles()).toEqual(["Alpha", "Beta", "Gamma", "Delta"]);
+    expect(activeTitle()).toBe("Beta");
+  });
+
   it("numbers each option by its place in the list, one number for each row", async () => {
     const palette = await made(ALPHABET);
     await openFrom(palette);

@@ -690,6 +690,7 @@ export class PaletteElement extends PrivateElement {
     next: (view: View) => string | undefined,
   ): void {
     event.preventDefault();
+    // `#moved` lives until the next render; any other redraw clears it (`#redraw`).
     const view = this.#view();
     this.#activeId = next(view);
     this.#moved = { ...view, activeId: this.#activeId };
