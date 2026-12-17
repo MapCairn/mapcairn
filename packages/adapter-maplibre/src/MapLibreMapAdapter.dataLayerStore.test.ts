@@ -410,6 +410,18 @@ describe("MapLibreMapAdapter data layer store", () => {
     });
 
     describe("setLayerOrder", () => {
+      it("moves only the layers out of place when the order changes", async () => {
+        const { adapter, map } = await mountedWithLog();
+        map.fire("style.load");
+        for (const id of ["a", "b", "c", "d"]) {
+          adapter.setShapeLayer(id, SHAPES);
+        }
+        map.calls.length = 0;
+        adapter.setLayerOrder(["d", "a", "b", "c"]);
+        expect(map.callsOf("moveLayer")).toHaveLength(2);
+        expect(dataLayerIds(map)).toEqual(["d", "a", "b", "c"]);
+      });
+
       it("stacks the named layers bottom first, each one's engine layers together, over the basemap", async () => {
         const { adapter, map } = await mountedWithLog();
         map.fire("style.load");

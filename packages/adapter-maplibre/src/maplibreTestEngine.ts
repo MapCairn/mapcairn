@@ -492,8 +492,12 @@ export class FakeMapLibreMap {
     this.checkLoaded();
     this.styleLayers = this.styleLayers.filter((layer) => layer.id !== id);
   }
-  moveLayer(id: string): void {
-    this.record("moveLayer", [id]);
+  /** The ids of the style's layers, bottom first, as MapLibre's `getLayersOrder` gives them. */
+  getLayersOrder(): string[] {
+    return this.styleLayers.map((layer) => String(layer.id));
+  }
+  moveLayer(id: string, beforeId?: string): void {
+    this.record("moveLayer", [id, beforeId]);
     const layer = this.getLayer(id);
     if (!layer) {
       // MapLibre throws this for a layer that is not in the style.
@@ -501,10 +505,16 @@ export class FakeMapLibreMap {
         `The layer '${id}' does not exist in the map's style and cannot be moved.`,
       );
     }
-    this.styleLayers = [
-      ...this.styleLayers.filter((item) => item !== layer),
-      layer,
-    ];
+    const rest = this.styleLayers.filter((item) => item !== layer);
+    const index = beforeId
+      ? rest.findIndex((item) => item.id === beforeId)
+      : rest.length;
+    if (index < 0) {
+      throw new Error(
+        `The layer '${beforeId}' does not exist in the map's style.`,
+      );
+    }
+    this.styleLayers = [...rest.slice(0, index), layer, ...rest.slice(index)];
   }
   setPaintProperty(id: string, name: string, value: unknown): void {
     this.record("setPaintProperty", [id, name, value]);
