@@ -158,6 +158,8 @@ export class PaletteElement extends PrivateElement {
   #shown = false;
   #query = "";
   #activeId: string | undefined = undefined;
+  /** The view a key press read to move the active row, for the draw that follows it. */
+  #moved: View | undefined = undefined;
   #failed = false;
   /**
    * Speaks for the dialog. The page behind a modal dialog is inert and an
@@ -254,17 +256,18 @@ export class PaletteElement extends PrivateElement {
   /** Draws again with what the registry says now, as when a layer has loaded. */
   refresh(): void {
     if (this.#shown) {
-      this.requestUpdate();
+      this.#redraw();
     }
   }
 
   protected override render(): unknown {
     const { content } = this;
-    const { groups, ids, activeId } = this.#view();
+    const { groups, ids, activeId } = this.#takeView();
     this.#drawnActiveId = activeId;
+    const rowNumbers = new Map(ids.map((id, index) => [id, index]));
     const labelId = `${this.#id}-title`;
     const listboxId = `${this.#id}-listbox`;
-    const optionId = (id: string) => `${this.#id}-option-${ids.indexOf(id)}`;
+    const optionId = (id: string) => `${this.#id}-option-${rowNumbers.get(id)}`;
     return html`<dialog
       class=${dialogClass}
       aria-labelledby=${labelId}
@@ -406,6 +409,23 @@ export class PaletteElement extends PrivateElement {
     return this.querySelector("input");
   }
 
+  /**
+   * The view the next draw shows. A key that moved the active row has just
+   * read the registry to find the row, and the draw it asks for uses that
+   * reading, so a key press reads the registry once.
+   */
+  #takeView(): View {
+    const view = this.#moved ?? this.#view();
+    this.#moved = undefined;
+    return view;
+  }
+
+  /** Draws again from a fresh reading of the registry. */
+  #redraw(): void {
+    this.#moved = undefined;
+    this.requestUpdate();
+  }
+
   #view(): View {
     const groups = this.#shown
       ? paletteGroupsOf(
@@ -444,7 +464,7 @@ export class PaletteElement extends PrivateElement {
       this.#announcer.announce(text, { priority: "assertive" }),
     );
     this.#field?.focus();
-    this.requestUpdate();
+    this.#redraw();
   }
 
   /** Draws the dialog's live regions once, in the node the template leaves for them. */
@@ -504,13 +524,13 @@ export class PaletteElement extends PrivateElement {
     const command = this.#commandOf(id);
     if (command === undefined) {
       this.#say(this.content.noResults);
-      this.requestUpdate();
+      this.#redraw();
       return;
     }
     const unavailable = command.unavailableReason?.();
     if (unavailable !== undefined) {
       this.#say(resolveText(this.messages, unavailable));
-      this.requestUpdate();
+      this.#redraw();
       return;
     }
     this.#pending = { command, query: this.#query };
@@ -593,7 +613,7 @@ export class PaletteElement extends PrivateElement {
     if (this.#dialog?.open !== true) {
       this.#forgetOpening();
       this.#restoreFocus();
-      this.requestUpdate();
+      this.#redraw();
     }
     if (pending !== undefined) {
       void this.#execute(pending);
@@ -611,7 +631,7 @@ export class PaletteElement extends PrivateElement {
     this.#activeId = undefined;
     this.#failed = false;
     this.#scheduleCount();
-    this.requestUpdate();
+    this.#redraw();
   };
 
   /** Whether an input method is handling the key. Safari ends a composition with a key whose `isComposing` is already false. */
@@ -670,7 +690,10 @@ export class PaletteElement extends PrivateElement {
     next: (view: View) => string | undefined,
   ): void {
     event.preventDefault();
-    this.#activeId = next(this.#view());
+    // `#moved` lives until the next render; any other redraw clears it (`#redraw`).
+    const view = this.#view();
+    this.#activeId = next(view);
+    this.#moved = { ...view, activeId: this.#activeId };
     this.requestUpdate();
   }
 

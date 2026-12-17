@@ -333,6 +333,50 @@ describe("moving the active row", () => {
     ).toEqual(["false", "false", "true"]);
   });
 
+  it("reads the registry once for each arrow key and once for each typed change", async () => {
+    const palette = await made(ALPHABET);
+    await openFrom(palette);
+    const read = vi.fn(() => palette.commands);
+    palette.element.readCommands = read;
+
+    await press(palette.element, "ArrowDown");
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(activeTitle()).toBe("Beta");
+
+    read.mockClear();
+    await press(palette.element, "ArrowUp");
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(activeTitle()).toBe("Alpha");
+
+    read.mockClear();
+    await type(palette.element, "a");
+    expect(read).toHaveBeenCalledTimes(1);
+  });
+
+  it("draws the registry as it is after a refresh that follows an arrow key", async () => {
+    const palette = await made(ALPHABET);
+    await openFrom(palette);
+
+    key(palette.element, "ArrowDown");
+    palette.commands = [...ALPHABET, command("delta", "Delta")];
+    palette.element.refresh();
+    await settle(palette.element);
+
+    expect(titles()).toEqual(["Alpha", "Beta", "Gamma", "Delta"]);
+    expect(activeTitle()).toBe("Beta");
+  });
+
+  it("numbers each option by its place in the list, one number for each row", async () => {
+    const palette = await made(ALPHABET);
+    await openFrom(palette);
+
+    expect(options().map((option) => option.id.split("-option-")[1])).toEqual([
+      "0",
+      "1",
+      "2",
+    ]);
+  });
+
   it("moves by a page with Page Down and Page Up, stopping at the ends", async () => {
     const many = Array.from({ length: PALETTE_PAGE_ROWS * 2 }, (_, index) =>
       command(`c${index}`, `Row ${String(index).padStart(2, "0")}`),
