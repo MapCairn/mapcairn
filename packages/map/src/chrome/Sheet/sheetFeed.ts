@@ -8,6 +8,7 @@ export type SheetFeed = Pick<
   | "layout"
   | "viewportHeight"
   | "publishSheetTop"
+  | "publishSheetDrag"
   | "publishSheetDetent"
   | "publishPanelEdge"
 >;

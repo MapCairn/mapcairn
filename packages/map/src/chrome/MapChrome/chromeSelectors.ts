@@ -96,6 +96,7 @@ export function sheetFeedOf(
     layout,
     viewportHeight: height,
     publishSheetTop: session.publishSheetTop,
+    publishSheetDrag: session.publishSheetDrag,
     publishSheetDetent: session.publishSheetDetent,
     publishPanelEdge: session.publishPanelEdge,
   };

@@ -97,6 +97,7 @@ describe("mountedSheetProps", () => {
     expect(props.layout).toBe("panel");
     expect(props.viewportHeight).toBe(700);
     expect(props.publishSheetTop).toBe(session.publishSheetTop);
+    expect(props.publishSheetDrag).toBe(session.publishSheetDrag);
     expect(props.publishSheetDetent).toBe(session.publishSheetDetent);
     expect(props.publishPanelEdge).toBe(session.publishPanelEdge);
   });

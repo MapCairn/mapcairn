@@ -148,6 +148,15 @@ export interface ChromeSession {
   drawn(state: ChromeState): void;
   /** The sheet's top edge in px from the container's top, or null when closed. */
   publishSheetTop(px: number | null): void;
+  /**
+   * The sheet's top edge on one frame of a drag. It settles and writes what
+   * follows, but does not measure the layout again, which would force a layout
+   * on every frame. The `publishSheetTop` that ends the drag measures if a lift
+   * then differs from the one last measured; a drag that ends where it began
+   * (a cancel, a tap, a snap back) measures nothing, as measurements ignore
+   * transforms.
+   */
+  publishSheetDrag(px: number): void;
   /** The sheet's detent while open in the sheet layout, else null. */
   publishSheetDetent(detent: SheetDetent | null): void;
   /** The side panel's far edge in px from the container's left, or null. */
@@ -169,6 +178,8 @@ class Session implements ChromeSession {
   #contentChanges: MutationObserver | null = null;
   #measurements: Measurements | null = null;
   #sheetTop: number | null = null;
+  /** Whether the last top came from a frame of a drag, which did not measure again. */
+  #dragged = false;
   #sheetDetent: SheetDetent | null = null;
   #panelEdge: number | null = null;
   // The sideways shift the bottom-start slot is about to rest at, which the
@@ -301,11 +312,21 @@ class Session implements ChromeSession {
   };
 
   publishSheetTop = (px: number | null): void => {
+    if (this.#sheetTop === px && !this.#dragged) {
+      return;
+    }
+    this.#dragged = false;
+    this.#sheetTop = px;
+    this.#settleAndPublish();
+  };
+
+  publishSheetDrag = (px: number): void => {
     if (this.#sheetTop === px) {
       return;
     }
+    this.#dragged = true;
     this.#sheetTop = px;
-    this.#settleAndPublish();
+    this.#publishSettled();
   };
 
   publishSheetDetent = (detent: SheetDetent | null): void => {
@@ -391,16 +412,7 @@ class Session implements ChromeSession {
    * observer would report.
    */
   #settleAndPublish(): void {
-    const settled = this.#settle();
-    this.#settled = settled;
-    const next = this.#stateOf(settled);
-    if (!sameState(this.#state, next)) {
-      this.#state = next;
-      for (const listener of [...this.#listeners]) {
-        listener();
-      }
-    }
-    this.#writeVarsOnceDrawn();
+    const settled = this.#publishSettled();
     const liftMoved =
       this.#lifts.start !== settled.lifts.start ||
       this.#lifts.end !== settled.lifts.end;
@@ -416,6 +428,21 @@ class Session implements ChromeSession {
       this.#startShiftX = settled.startShiftX;
     }
     this.update();
+  }
+
+  /** Settles from the last measurement, tells listeners of a new state and writes the properties that follow. */
+  #publishSettled(): ChromeSettled {
+    const settled = this.#settle();
+    this.#settled = settled;
+    const next = this.#stateOf(settled);
+    if (!sameState(this.#state, next)) {
+      this.#state = next;
+      for (const listener of [...this.#listeners]) {
+        listener();
+      }
+    }
+    this.#writeVarsOnceDrawn();
+    return settled;
   }
 
   /** Writes the last settling's properties once its state is the one drawn, or at once while no one listens. */

@@ -75,6 +75,7 @@ function callbacks() {
     onModalChange: vi.fn(),
     restoreFocus: vi.fn(),
     publishSheetTop: vi.fn(),
+    publishSheetDrag: vi.fn(),
     publishSheetDetent: vi.fn(),
     publishPanelEdge: vi.fn(),
   };

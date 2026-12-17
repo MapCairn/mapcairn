@@ -51,3 +51,15 @@ describe("formatters are built once for each locale and set of options", () => {
     expect(list).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("the cache stays small", () => {
+  it("starts again once it holds more than a hundred formatters", () => {
+    const build = vi.spyOn(Intl, "NumberFormat");
+    for (let index = 0; index < 101; index += 1) {
+      formatNumber(1, `en-x-n${index}`);
+    }
+    const before = build.mock.calls.length;
+    formatNumber(1, "en-x-n0");
+    expect(build.mock.calls.length).toBe(before + 1);
+  });
+});

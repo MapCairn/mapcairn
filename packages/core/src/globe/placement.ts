@@ -5,7 +5,7 @@ import type { MapProjection } from "../ports/map";
 import {
   densifyAlongGreatCircles,
   globeRadiusPixels,
-  greatCircleInterpolate,
+  greatCircleArc,
   greatCircleStepRadians,
 } from "./greatCircle";
 import { nearestLongitude, unwrapLongitudes } from "./longitude";
@@ -79,17 +79,18 @@ function horizonPoint(
   outside: LatLng,
   isVisible: (position: LatLng) => boolean,
 ): LatLng {
+  const arc = greatCircleArc(inside, outside);
   let low = 0;
   let high = 1;
   for (let step = 0; step < HORIZON_BISECTIONS; step += 1) {
     const middle = (low + high) / 2;
-    if (isVisible(greatCircleInterpolate(inside, outside, middle))) {
+    if (isVisible(arc.at(middle))) {
       low = middle;
     } else {
       high = middle;
     }
   }
-  const edge = greatCircleInterpolate(inside, outside, low);
+  const edge = arc.at(low);
   return { lat: edge.lat, lng: nearestLongitude(edge.lng, inside.lng) };
 }
 
@@ -129,29 +130,34 @@ export function placePath(
       : { positions, vertices: positions.map((_, index) => index) };
   const unwrapped = unwrapLongitudes(densified.positions, view.center.lng);
   const seen = unwrapped.map((position) => placement.isVisible(position));
-  const points: LatLng[] = [];
+  const pixels: PixelPoint[] = [];
   const visible: boolean[] = [];
   const moved: number[] = [];
+  let whole = true;
   const count = unwrapped.length;
   unwrapped.forEach((position, index) => {
-    moved.push(points.length);
-    points.push(position);
-    visible.push(seen[index] as boolean);
+    moved.push(pixels.length);
+    pixels.push(placement.project(position));
+    const isSeen = seen[index] as boolean;
+    visible.push(isSeen);
+    whole &&= isSeen;
     const next = followingIndex(index, count, closed);
-    if (next < 0 || next === index || seen[index] === seen[next]) {
+    if (next < 0 || next === index || isSeen === seen[next]) {
       return;
     }
     const nextPosition = unwrapped[next] as LatLng;
-    const [inside, outside] = seen[index]
+    const [inside, outside] = isSeen
       ? [position, nextPosition]
       : [nextPosition, position];
-    points.push(horizonPoint(inside, outside, placement.isVisible));
+    pixels.push(
+      placement.project(horizonPoint(inside, outside, placement.isVisible)),
+    );
     visible.push(true);
   });
   return {
-    pixels: points.map((position) => placement.project(position)),
+    pixels,
     visible,
-    whole: visible.every(Boolean),
+    whole,
     closed,
     vertices: densified.vertices.map((index) => moved[index] as number),
   };
