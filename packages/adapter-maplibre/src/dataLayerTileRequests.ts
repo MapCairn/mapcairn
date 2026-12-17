@@ -46,7 +46,6 @@ function matches(literals: readonly string[], url: string): boolean {
   return !SEPARATORS.test(url.slice(position, end));
 }
 
-/** What one registered source's tile requests are matched against, and how they are sent. */
 interface TileRequestRule {
   readonly literals: readonly string[];
   readonly cache: RequestCache | undefined;
