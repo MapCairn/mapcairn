@@ -234,7 +234,7 @@ test.describe("half-hourly rainfall with no imagery for the time shown", () => {
   test.use({ reducedMotion: "reduce" });
 
   const NO_IMAGERY =
-    "No imagery was found for 13:00 UTC on 11 November 2026. Try another.";
+    "No data was found for 13:00 UTC on 11 November 2026. Try another.";
 
   /** A half hour NASA has no tiles for: the provider answers 404 to each. */
   const missing = (url: string) => requestedTimes([url]).includes(NEWEST);

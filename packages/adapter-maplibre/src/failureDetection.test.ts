@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ENGINE_ID_PREFIX } from "./dataLayerPlan";
 import { FailureDetection } from "./failureDetection";
 import type { PendingLoad } from "./pendingLoad";
+import { TILE_LAYER_SLOW_MS } from "./tileLayerTraffic";
 
 const GRACE_MS = 200;
 const WORKER_ERROR = new Error(
@@ -48,6 +49,12 @@ function setUp(pending?: PendingLoad) {
     TILE_LAYER_SOURCE,
     "rain",
     "https://t/{z}",
+    "none",
+  );
+  detection.tileSources.register(
+    VECTOR_LAYER_SOURCE,
+    "roads",
+    VECTOR_TILES,
     "none",
   );
   detection.vectorSources.register(VECTOR_LAYER_SOURCE, "roads", VECTOR_TILES);
@@ -123,8 +130,9 @@ describe("FailureDetection.handleError", () => {
     expect(reports.wrongFormat).not.toHaveBeenCalled();
   });
 
-  it("leaves any other failure of a vector layer's tiles a tileError", () => {
+  it("reports a vector layer whose tiles fail for any other reason as unavailable, with no tileError", () => {
     const { detection, reports, map } = setUp();
+    detection.tileRequested({ tile: {}, sourceId: VECTOR_LAYER_SOURCE });
     detection.handleError(
       engineError({
         error: new Error("Failed to fetch"),
@@ -134,8 +142,40 @@ describe("FailureDetection.handleError", () => {
       map,
     );
     detection.settled();
-    expect(reports.tileError).toHaveBeenCalledOnce();
+    expect(reports.tileError).not.toHaveBeenCalled();
+    expect(reports.unavailable).toHaveBeenCalledExactlyOnceWith({
+      layerId: "roads",
+      tiles: VECTOR_TILES,
+    });
     expect(reports.wrongFormat).not.toHaveBeenCalled();
+  });
+
+  it("reports a vector layer slow when its tile has not answered, and recovered when one loads", () => {
+    const { detection, reports } = setUp();
+    detection.tileRequested({ tile: {}, sourceId: VECTOR_LAYER_SOURCE });
+    vi.advanceTimersByTime(TILE_LAYER_SLOW_MS);
+    expect(reports.slow).toHaveBeenCalledExactlyOnceWith({
+      layerId: "roads",
+      tiles: VECTOR_TILES,
+    });
+    detection.tileLoaded({ tile: {}, sourceId: VECTOR_LAYER_SOURCE });
+    expect(reports.recovered).toHaveBeenCalledOnce();
+  });
+
+  it("does not also report unavailable for tiles it reported as unreadable", () => {
+    const { detection, reports, map } = setUp();
+    detection.tileRequested({ tile: {}, sourceId: VECTOR_LAYER_SOURCE });
+    detection.handleError(
+      engineError({
+        error: UNREADABLE,
+        tile: {},
+        sourceId: VECTOR_LAYER_SOURCE,
+      }),
+      map,
+    );
+    detection.settled();
+    expect(reports.wrongFormat).toHaveBeenCalledOnce();
+    expect(reports.unavailable).not.toHaveBeenCalled();
   });
 
   it("leaves an unreadable tile of the basemap a tileError", () => {

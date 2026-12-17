@@ -485,13 +485,13 @@ describe("layer announcements", () => {
 
   it("says a tile layer found no imagery for the chosen time, or could not load", () => {
     expect(english(describeTilesUnavailable(WHEN))).toBe(
-      "No imagery was found for 13:00 UTC on 11 November 2026. Try another.",
+      "No data was found for 13:00 UTC on 11 November 2026. Try another.",
     );
     expect(english(describeTilesUnavailable(null))).toBe(
       "Could not load. Check your connection.",
     );
     expect(english(announceTilesUnavailable("Rainfall", WHEN))).toBe(
-      "Rainfall: No imagery was found for 13:00 UTC on 11 November 2026. Try another.",
+      "Rainfall: No data was found for 13:00 UTC on 11 November 2026. Try another.",
     );
     expect(english(announceTilesUnavailable("Rainfall", null))).toBe(
       "Rainfall: Could not load. Check your connection.",
@@ -500,10 +500,10 @@ describe("layer announcements", () => {
 
   it("says a tile layer is still waiting for imagery, in the status line and aloud", () => {
     expect(english(describeTilesSlow())).toBe(
-      "Still waiting for imagery. The provider may be slow.",
+      "Still loading. The provider may be slow.",
     );
     expect(english(announceTilesSlow("Rainfall"))).toBe(
-      "Rainfall: Still waiting for imagery. The provider may be slow.",
+      "Rainfall: Still loading. The provider may be slow.",
     );
   });
 
@@ -518,7 +518,7 @@ describe("layer announcements", () => {
 
   it("says a tile layer that had found no tiles is showing again", () => {
     expect(english(announceTilesRecovered("Rainfall"))).toBe(
-      "Rainfall: imagery is showing again.",
+      "Rainfall: tiles are showing again.",
     );
   });
 

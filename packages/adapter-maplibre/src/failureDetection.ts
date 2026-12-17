@@ -51,7 +51,8 @@ export interface FailureDetectionOptions {
  *     layer reports itself as `tileLayerWrongFormat` when the map settles (and
  *     as `tileLayerRecovered` when a tile loads later; see
  *     {@link TileFormatWatch});
- *   - one of a raster tile data layer, which that layer reports itself as
+ *   - one of any other tile data layer (raster, or vector for another reason
+ *     than its format), which that layer reports itself as
  *     `tileLayerUnavailable` when the map settles, or as `tileLayerSlow` when
  *     it has waited with nothing loaded (see {@link TileLayerTraffic});
  * - a source-less error before the pending style document has loaded
@@ -157,10 +158,14 @@ export class FailureDetection {
       const { sourceId } = event as { sourceId?: unknown };
       // A vector layer is judged on its own, when the map settles.
       if (this.formats.recordFailed(sourceId, event.error)) {
+        // Judged as unreadable, so it is not also a tile still outstanding or a failure.
+        this.traffic.recordAborted(
+          typeof sourceId === "string" ? sourceId : undefined,
+        );
         return;
       }
       this.basemapTiles.recordFailed(sourceId);
-      // A tile layer is judged on its own, when the map settles.
+      // A tile layer, vector or raster, is judged on its own, when the map settles.
       if (!this.traffic.has(sourceId)) {
         this.reports.tileError();
       }

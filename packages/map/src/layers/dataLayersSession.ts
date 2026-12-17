@@ -206,8 +206,13 @@ interface TilesReport {
   readonly options: AnnounceOptions;
 }
 
+/** Whether a layer draws tiles from a source of its own, raster or vector. */
+function isTileLayer(definition: LayerDefinition): boolean {
+  return isRasterTileLayer(definition) || isVectorTileLayer(definition);
+}
+
 const SLOW_REPORT: TilesReport = {
-  applies: isRasterTileLayer,
+  applies: isTileLayer,
   held: (state, id, tiles) =>
     state.tilesSlow[id] === tiles || state.tilesUnavailable[id] === tiles,
   record: (previous, id, tiles) => ({
@@ -219,7 +224,7 @@ const SLOW_REPORT: TilesReport = {
 };
 
 const UNAVAILABLE_REPORT: TilesReport = {
-  applies: isRasterTileLayer,
+  applies: isTileLayer,
   held: (state, id, tiles) => state.tilesUnavailable[id] === tiles,
   record: (previous, id, tiles) => ({
     ...previous,

@@ -58,9 +58,9 @@ const OPACITY_STEP = 0.05;
 export type StatusView =
   /** Plain words: loading, the update time, a zoom limit or an empty result. */
   | { readonly kind: "plain"; readonly text: string }
-  /** Still waiting for imagery, beside an hourglass. */
+  /** Still waiting for tiles, beside an hourglass. */
   | { readonly kind: "waiting"; readonly text: string }
-  /** Something is wrong with the imagery, beside a warning icon, with no way to retry. */
+  /** Something is wrong with the tiles, beside a warning icon, with no way to retry. */
   | { readonly kind: "problem"; readonly text: string }
   /** A failed load, beside a warning icon, with a Try again button. */
   | {

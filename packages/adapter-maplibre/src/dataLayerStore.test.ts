@@ -31,6 +31,37 @@ const SHAPES = {
 };
 
 /** A store over a fake engine map and a host that records what it is told. */
+const VECTOR_TILES = "https://v.test/{z}/{x}/{y}.pbf";
+
+/** A vector tile layer of roads. */
+const VECTOR_ROADS: Parameters<DataLayerStore["set"]>[1] = {
+  kind: "vector",
+  tiles: {
+    source: {
+      tiles: "https://v.test/{z}/{x}/{y}.pbf",
+      minzoom: 0,
+      maxzoom: 14,
+      encoding: "mlt",
+    },
+    layers: [
+      {
+        sourceLayer: "roads",
+        geometry: "line",
+        rule: {
+          kind: "fixed",
+          look: {
+            colour: "#0072b2",
+            fillOpacity: 0,
+            pattern: "solid",
+            dash: "solid",
+            width: 2,
+          },
+        },
+      },
+    ],
+  },
+};
+
 function setup(ready = true) {
   const engine = new FakeMapLibreMap({
     container: document.createElement("div"),
@@ -229,40 +260,29 @@ describe("DataLayerStore", () => {
 
   it("watches a drawn vector layer's source, and stops when the layer is removed", () => {
     const { store, registerVector, releaseVector } = setup();
-    store.set("roads", {
-      kind: "vector",
-      tiles: {
-        source: {
-          tiles: "https://v.test/{z}/{x}/{y}.pbf",
-          minzoom: 0,
-          maxzoom: 14,
-          encoding: "mlt",
-        },
-        layers: [
-          {
-            sourceLayer: "roads",
-            geometry: "line",
-            rule: {
-              kind: "fixed",
-              look: {
-                colour: "#0072b2",
-                fillOpacity: 0,
-                pattern: "solid",
-                dash: "solid",
-                width: 2,
-              },
-            },
-          },
-        ],
-      },
-    });
+    store.set("roads", VECTOR_ROADS);
     expect(registerVector).toHaveBeenCalledExactlyOnceWith(
       "mapcairn:roads",
       "roads",
-      "https://v.test/{z}/{x}/{y}.pbf",
+      VECTOR_TILES,
     );
     store.remove("roads");
     expect(releaseVector).toHaveBeenCalledWith("mapcairn:roads");
+  });
+
+  it("counts a drawn vector layer's tiles like a raster layer's, with the report it carried", () => {
+    const { store, carried, register, release } = setup();
+    carried.mockReturnValue("slow");
+    store.set("roads", VECTOR_ROADS);
+    expect(carried).toHaveBeenCalledWith("mapcairn:roads", VECTOR_TILES);
+    expect(register).toHaveBeenCalledExactlyOnceWith(
+      "mapcairn:roads",
+      "roads",
+      VECTOR_TILES,
+      "slow",
+    );
+    store.remove("roads");
+    expect(release).toHaveBeenCalledWith("mapcairn:roads");
   });
 
   it("watches no source of a raster layer or one that holds its own data", () => {

@@ -118,9 +118,9 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
     "Layers could not be updated. Showing the last list.",
   "describe.layersSkipped":
     "{count} layer could not be shown|{count} layers could not be shown",
-  "describe.tilesNoImagery": "No imagery was found for {when}. Try another.",
+  "describe.tilesNoImagery": "No data was found for {when}. Try another.",
   "describe.tilesUnavailable": "Could not load. Check your connection.",
-  "describe.tilesSlow": "Still waiting for imagery. The provider may be slow.",
+  "describe.tilesSlow": "Still loading. The provider may be slow.",
   "describe.tilesWrongFormat": "This layer's tiles are in another format.",
   // Announcements
   "announce.layerLoaded": "{name}: {count} shown on the map.",
@@ -145,7 +145,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
     "{name} could not load: the provider had a problem.",
   "announce.layerRateLimited":
     "{name} could not load: too many requests. Wait a moment.",
-  "announce.tilesRecovered": "{name}: imagery is showing again.",
+  "announce.tilesRecovered": "{name}: tiles are showing again.",
   "announce.imageSaved": "Map image saved.",
   "announce.imageFailed": "The map image could not be saved. Try again.",
   "announce.noFeaturesHere": "No features at the centre of the map.",
