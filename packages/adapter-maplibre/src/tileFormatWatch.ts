@@ -11,11 +11,11 @@ import type { MapTileLayerWrongFormat } from "@mapcairn/core";
  * message is the only way to tell it from a network failure. A tile the
  * server answers with 404 is an empty tile to the engine and raises none.
  *
- * It fires for any parse failure, an HTML error page or a corrupt tile as
- * much as the wrong encoding, so the report says only that the tiles could not
- * be read. The Playwright spec `layer-mlt.spec.ts` pins this message against
- * the real engine, in both directions, and must be run on every maplibre-gl
- * upgrade: a reworded message fails it.
+ * It fires for any parse failure (an HTML error page, a corrupt tile) as much
+ * as the wrong encoding, so the report says only that the tiles could not be
+ * read. The spec `layer-mlt.spec.ts` pins this message against the real
+ * engine and must be run on every maplibre-gl upgrade: a reworded message
+ * fails it.
  */
 const TILE_UNREADABLE_MESSAGE = "Unable to parse the tile at ";
 

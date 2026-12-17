@@ -74,39 +74,23 @@ const FULL_CIRCLE_RADIANS = 2 * Math.PI;
 
 /** What an export reads from the adapter that owns the map. */
 export interface MapImageExportHost {
-  /**
-   * The map while the adapter is mounted, and undefined before `mount`, after
-   * `destroy` or after a failed mount. Asked again at each step after an
-   * `await`, because the adapter can be destroyed while an export waits.
-   */
+  /** The map while mounted; undefined before `mount`, after `destroy` or a failed mount. Asked again after each `await`. */
   mountedMap(): MapLibreMap | undefined;
-  /**
-   * Whether a basemap swap is still loading, so the pixels would be of
-   * neither basemap alone. Asked again at each step, because a swap can start
-   * while an export is under way.
-   */
+  /** Whether a basemap swap is still loading, so the pixels would be of neither basemap alone. Asked again at each step. */
   isSwapPending(): boolean;
-  /**
-   * How the ui places its overlay marks on `map`, so the image agrees with
-   * what it draws: the map on screen, or the render map of a requested image.
-   */
+  /** How the ui places its overlay marks on `map` (on screen, or a render map), so the image agrees with what it draws. */
   placement(map: MapLibreMap): MapPlacement;
   /** The size and view of the map on screen, which a request falls back to. */
   visibleMap(): VisibleMap;
   /** Aborts when the adapter is destroyed, so an export waiting for tiles stops at once. */
   closed(): AbortSignal;
-  /**
-   * A number that changes whenever the map on screen's basemap, data layers
-   * or projection change, so an export that waited in the queue can tell the
-   * style it would draw is not the one its view and credits were read with.
-   */
+  /** A number that changes when the basemap, data layers or projection change, so an export that waited in the queue can tell its style changed. */
   styleVersion(): number;
   /**
-   * Starts a map of its own beside the one on screen, in `container`, that
-   * draws the style and data layers the map on screen has now at the view and
-   * pixel ratio asked for. It must not move, repaint or otherwise touch the
-   * map on screen, and it adds no source the map on screen does not have. The
-   * exporter removes the map and the container when it is done.
+   * Starts a map of its own in `container` that draws the style and data
+   * layers the map on screen has now, at the view and pixel ratio asked for.
+   * It must not touch the map on screen or add a source it lacks. The exporter
+   * removes the map and the container when done.
    * @throws MapEngineError when the engine cannot start, or the adapter is
    *   destroyed while it starts.
    */
@@ -127,10 +111,9 @@ export interface RenderMapRequest {
 export interface RenderMap {
   readonly map: MapLibreMap;
   /**
-   * Resolves when the map has loaded every tile its view needs and drawn
-   * them. It is listened for from the moment the map exists, so an `idle`
-   * before the exporter asks is not missed. It never rejects; a map that does
-   * not settle is cut off by the exporter's own timeout.
+   * Resolves when the map has loaded and drawn every tile its view needs.
+   * Listened for from creation, so an early `idle` is not missed. Never
+   * rejects; the exporter's timeout cuts off a map that does not settle.
    */
   readonly idle: Promise<void>;
 }
@@ -160,10 +143,9 @@ export class MapImageExporter {
   ) {}
 
   /**
-   * Runs a requested export once the ones asked for before it have finished,
-   * so only one render map, with its WebGL context and the largest canvas
-   * allowed, is open at a time. A failed export does not hold up
-   * the next. The queue has no cap and a caller cannot cancel an export in it.
+   * Runs a requested export once earlier ones have finished, so only one render
+   * map (a WebGL context and the largest canvas) is open at a time. A failed
+   * export does not hold up the next. The queue has no cap and cannot be cancelled.
    */
   private inTurn<T>(task: () => Promise<T>): Promise<T> {
     const run = this.turn.then(task);
@@ -176,15 +158,13 @@ export class MapImageExporter {
    * scale bar and a key on it when the options carry them: as it is on screen
    * when they name no size, pixel ratio or view, and otherwise as requested,
    * on a map of its own.
-   * @throws MapEngineError with kind `export-failed` for the failures that are not a size, view or tile fault:
-   *   the adapter is not mounted (or is destroyed while the export waits), a
-   *   swap is still loading, or the browser blocks reading or encoding the
-   *   canvas.
-   * @throws MapImageExportError (a `MapEngineError` with the image kind) of kind `invalid`
-   *   or `too-large` for a request the size limits refuse, or an `invalid`
-   *   one for a key colour that is not hex, which it does before drawing
-   *   anything, of kind `too-large` for an image the device
-   *   cannot draw, and of kind `timed-out` when the tiles do not load in time.
+   * @throws MapEngineError with kind `export-failed` when the adapter is not
+   *   mounted (or is destroyed while waiting), a swap is still loading, or the
+   *   browser blocks reading or encoding the canvas.
+   * @throws MapImageExportError of kind `invalid` or `too-large` for a request
+   *   the size limits refuse (or `invalid` for a key colour that is not hex,
+   *   before drawing), `too-large` for an image the device cannot draw, and
+   *   `timed-out` when the tiles do not load in time.
    */
   async toImage(options: MapImageOptions = {}): Promise<Blob> {
     const map = this.readyOrRefuse();
@@ -417,11 +397,7 @@ function untilMapEvent<T>(
   });
 }
 
-/**
- * Waits for the render map's tiles, and fails with a `timed-out` export error
- * when they have not loaded after `ms`, so a stuck tile cannot stall an
- * export or leave a gap in the image unreported.
- */
+/** Waits for the render map's tiles, and fails with a `timed-out` export error after `ms`, so a stuck tile cannot leave a gap unreported. */
 function untilTilesLoaded(
   idle: Promise<void>,
   ms: number,
@@ -464,9 +440,9 @@ export function notMounted(): MapEngineError {
 
 /**
  * Makes the element a render map is built in: attached and sized, so the
- * engine can measure it, but hidden from sight, from the pointer and from
- * assistive technology. It is sized through the style object, which the
- * production Content Security Policy allows, unlike a `style` attribute.
+ * engine can measure it, but hidden from sight, the pointer and assistive
+ * technology. It is sized through the style object, which the production
+ * Content Security Policy allows, unlike a `style` attribute.
  */
 function renderContainer({ width, height }: MapImageSize): HTMLElement {
   const container = document.createElement("div");
@@ -502,11 +478,7 @@ function checkFrameSize(
   }
 }
 
-/**
- * Copies a canvas, pixel for pixel, onto a new 2D canvas, which keeps its
- * pixels after the engine clears its own drawing buffer. Must run inside the
- * frame that drew the source.
- */
+/** Copies a canvas onto a new 2D canvas, which keeps its pixels after the engine clears its own. Must run in the frame that drew the source. */
 function copyCanvas(source: HTMLCanvasElement): Frame {
   const canvas = document.createElement("canvas");
   canvas.width = source.width;
@@ -549,11 +521,7 @@ function encodePng(canvas: HTMLCanvasElement): Promise<Blob> {
   });
 }
 
-/**
- * Turns whatever went wrong while saving into the port's error. A tainted
- * canvas throws a `SecurityError` when it is read, which means a layer on the
- * map came from a server that does not allow it to be copied.
- */
+/** Turns whatever went wrong while saving into the port's error. A tainted canvas throws a `SecurityError`: a layer came from a server that does not allow copying. */
 function toExportError(error: unknown): MapEngineError {
   if (error instanceof MapEngineError) {
     return error;
