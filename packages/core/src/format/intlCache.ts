@@ -1,0 +1,73 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright MapCairn contributors
+
+const formatters = new Map<string, unknown>();
+
+/**
+ * The formatter for `kind`, `locale` and `options`, built by `create` the
+ * first time and reused after. Constructing an `Intl` formatter costs far
+ * more than using one, and a scale bar or readout formats on every redraw.
+ * @remarks A host uses few locales and option sets, so the cache is not
+ *   bounded.
+ */
+function cached<T>(
+  kind: string,
+  locale: string,
+  options: object | undefined,
+  create: () => T,
+): T {
+  const key = `${kind}|${locale}|${JSON.stringify(options)}`;
+  if (!formatters.has(key)) {
+    formatters.set(key, create());
+  }
+  return formatters.get(key) as T;
+}
+
+/** An `Intl.NumberFormat` for `locale` and `options`, built once. */
+export function numberFormatter(
+  locale: string,
+  options?: Intl.NumberFormatOptions,
+): Intl.NumberFormat {
+  return cached(
+    "number",
+    locale,
+    options,
+    () => new Intl.NumberFormat(locale, options),
+  );
+}
+
+/** An `Intl.PluralRules` for `language`, built once. */
+export function pluralRules(language: string): Intl.PluralRules {
+  return cached(
+    "plural",
+    language,
+    undefined,
+    () => new Intl.PluralRules(language),
+  );
+}
+
+/** An `Intl.ListFormat` writing "a, b and c" for `language`, built once. */
+export function conjunctionFormatter(language: string): Intl.ListFormat {
+  return cached(
+    "list",
+    language,
+    undefined,
+    () => new Intl.ListFormat(language, { type: "conjunction" }),
+  );
+}
+
+/** An `Intl.DateTimeFormat` writing the UTC day in words for `locale`, built once. */
+export function dayFormatter(locale: string): Intl.DateTimeFormat {
+  return cached(
+    "day",
+    locale,
+    undefined,
+    () =>
+      new Intl.DateTimeFormat(locale, {
+        timeZone: "UTC",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      }),
+  );
+}
