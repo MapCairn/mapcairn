@@ -35,6 +35,7 @@ export const sheetPart: LeafPart<"sheet", SheetPartProps> = {
     element.onModalChange = props.onModalChange;
     element.restoreFocus = props.restoreFocus;
     element.publishSheetTop = props.publishSheetTop;
+    element.publishSheetDrag = props.publishSheetDrag;
     element.publishSheetDetent = props.publishSheetDetent;
     element.publishPanelEdge = props.publishPanelEdge;
   },

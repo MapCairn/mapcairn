@@ -67,6 +67,8 @@ export interface SheetProps {
   readonly viewportHeight: number;
   /** Publishes the sheet's top edge (px from the top of the chrome) so the bottom slots ride above it, and null when closed. */
   readonly publishSheetTop: (px: number | null) => void;
+  /** Publishes the top edge on a frame of a drag, which settles the bottom slots without measuring the layout again. */
+  readonly publishSheetDrag: (px: number) => void;
   /** Publishes the detent while open in the sheet layout, else null. */
   readonly publishSheetDetent: (detent: SheetDetent | null) => void;
   /** Publishes the panel's far edge while open in the panel layout, else null. */

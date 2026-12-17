@@ -629,3 +629,60 @@ describe("a chrome session and the credits popover", () => {
     detach = session.attach(root);
   });
 });
+
+describe("a chrome session while the sheet is dragged", () => {
+  it("does not measure the layout again for each frame of the drag", () => {
+    resize(390, 800);
+    session.publishSheetDetent("half");
+    const read = vi.spyOn(root, "getBoundingClientRect");
+    const heights = computeDetentHeights({
+      viewportHeight: 800,
+      insetBottom: 0,
+    });
+
+    session.publishSheetDrag(800 - heights.half);
+    const first = Number.parseFloat(cssVar(chromeVars.bottomLift));
+    for (let frame = 1; frame < 10; frame += 1) {
+      session.publishSheetDrag(800 - heights.half - frame * 8);
+    }
+
+    expect(read).not.toHaveBeenCalled();
+    // The bottom slots still ride above the sheet, frame by frame.
+    expect(Number.parseFloat(cssVar(chromeVars.bottomLift))).toBeLessThan(
+      first,
+    );
+  });
+
+  it("does not measure when the drag ends where it began", () => {
+    resize(390, 800);
+    session.publishSheetDetent("half");
+    const heights = computeDetentHeights({
+      viewportHeight: 800,
+      insetBottom: 0,
+    });
+    const start = 800 - heights.half;
+    session.publishSheetTop(start);
+    session.publishSheetDrag(start - 40);
+    const read = vi.spyOn(root, "getBoundingClientRect");
+
+    session.publishSheetTop(start);
+
+    expect(read).not.toHaveBeenCalled();
+  });
+
+  it("measures when the drag ends, even where it ends on the last frame's top", () => {
+    resize(390, 800);
+    session.publishSheetDetent("half");
+    const heights = computeDetentHeights({
+      viewportHeight: 800,
+      insetBottom: 0,
+    });
+    const top = 800 - heights.half - 40;
+    session.publishSheetDrag(top);
+    const read = vi.spyOn(root, "getBoundingClientRect");
+
+    session.publishSheetTop(top);
+
+    expect(read).toHaveBeenCalled();
+  });
+});
