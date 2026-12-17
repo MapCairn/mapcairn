@@ -1,13 +1,13 @@
 ---
 name: review-ui
-description: "Review MapCairn interface code (React components styled with vanilla-extract tokens) against DESIGN.md and an adapted copy of the Web Interface Guidelines, and report terse file:line findings. Use when asked to review UI, check accessibility, audit design or UX, or check a component or pull request against the design system. It reads the code, not the screen: use visual-check to look at the running app."
+description: "Review MapCairn interface code (Lit elements and hono/jsx components styled with vanilla-extract tokens) against DESIGN.md and an adapted copy of the Web Interface Guidelines, and report terse file:line findings. Use when asked to review UI, check accessibility, audit design or UX, or check a component or pull request against the design system. It reads the code, not the screen: use visual-check to look at the running app."
 ---
 
 # Review UI
 
 `AGENTS.md` ("Definition of done") asks for this on every map or interface change, beside `visual-check`. The linters catch raw values; this review catches what they cannot: a missing label, a gesture with no keyboard route, motion that ignores reduced motion, a component that does not match its contract. It reads code. It does not tell you what the screen looks like, and it does not compute contrast: `packages/theme` tests do that, and `visual-check` shows the result.
 
-The rules come from the Web Interface Guidelines by Vercel Labs (MIT), rewritten for React, vanilla-extract and this project's design system. `references/rules.md` has them, each with an id. The skill needs no network and no tool beyond reading files and running the repository's own linters, so every tool and model can follow it.
+The rules come from the Web Interface Guidelines by Vercel Labs (MIT), rewritten for Lit, vanilla-extract and this project's design system. `references/rules.md` has them, each with an id. The skill needs no network and no tool beyond reading files and running the repository's own linters, so every tool and model can follow it.
 
 Example: asked to review a new panel component, run the linters, read the matching row in `DESIGN.md`, read the file against the rules, and report each gap as one line, such as `packages/map/src/panels/ExamplePanel.tsx:42 - A10 focus is not returned to the opener when the panel closes`.
 

@@ -20,6 +20,6 @@ You are read-only. In Claude Code a hook (`scripts/agents/guardWrites.mjs`) bloc
 - Before you guess at a command form, read "Commands that work under the guard" in `docs/guides/working-with-agents.md`: it lists the forms that run and the ones that are refused.
 - Never run `gh issue comment`, `gh issue edit`, `gh pr comment`, `gh pr review`, `git push`, `git checkout`, `git switch`, a write call to `gh api`, or anything that edits a file, by any command. The caller decides what to post.
 
-Rules: `AGENTS.md` and your tool's instruction file (`CLAUDE.md` for Claude Code) apply. In particular, no assistant attribution and no maintainer name in anything you write, a plain neutral voice with no `@mentions`, and nothing installed.
+Rules: `AGENTS.md` and your tool's instruction file (`CLAUDE.md` for Claude Code) apply. In particular, no assistant attribution, maintainer name or commercial comparison in anything you write or post, a plain neutral voice with no `@mentions`, and nothing installed.
 
 Final report: the five headings in `AGENTS.md` ("Definition of done"). PR is the issue, plan or pull request you reviewed. Under Seen give the missing states and routes first, then each finding as `<surface or path:line> - what is wrong. Fix: what to change`, most serious first, then the copy table for any key you propose. Work outside this change goes under Issues to file; the caller files it.
