@@ -67,6 +67,10 @@
       "types": "./dist/styles.css.d.ts",
       "default": "./dist/styles.css"
     },
+    "./fonts.css": {
+      "types": "./dist/fonts.css.d.ts",
+      "default": "./dist/fonts.css"
+    },
     "./browser": {
       "@mapcairn/source": "./src/browser/index.ts",
       "types": "./dist/browser.d.ts",

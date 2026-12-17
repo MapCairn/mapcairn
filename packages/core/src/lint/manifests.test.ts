@@ -95,6 +95,11 @@ const BUILT_ENTRY_POINTS: Readonly<
     },
     // The design tokens file, committed and checked against the package's values.
     "./tokens.json": "./tokens.json",
+    // The opt-in IBM Plex Sans stylesheet: a committed file, with its own declaration.
+    "./fonts.css": {
+      types: "./fonts.css.d.ts",
+      default: "./fonts.css",
+    },
   },
   "adapter-maplibre": {
     ".": {
@@ -141,6 +146,10 @@ const BUILT_ENTRY_POINTS: Readonly<
     "./styles.css": {
       types: "./dist/styles.css.d.ts",
       default: "./dist/styles.css",
+    },
+    "./fonts.css": {
+      types: "./dist/fonts.css.d.ts",
+      default: "./dist/fonts.css",
     },
     "./browser": {
       [SOURCE_CONDITION]: "./src/browser/index.ts",
@@ -360,11 +369,21 @@ describe("SDK package manifests", () => {
       const manifest = manifestOf(name);
       expect(manifest.files).toEqual(
         // The umbrella's bundle and the icons map copies carry notices, and
-        // the theme package ships its design tokens file.
+        // the theme package ships its design tokens file and the IBM Plex Sans files.
         {
           sdk: ["dist", "!dist/.built", "NOTICE", "THIRD-PARTY-NOTICES.md"],
           map: ["dist", "!dist/.built", "NOTICE", "THIRD-PARTY-NOTICES.md"],
-          theme: ["dist", "!dist/.built", "NOTICE", "tokens.json"],
+          theme: [
+            "dist",
+            "!dist/.built",
+            "NOTICE",
+            "tokens.json",
+            "fonts.css",
+            "fonts.css.d.ts",
+            "fonts/ibm-plex-sans-latin-wght-normal.woff2",
+            "fonts/ibm-plex-sans-latin-ext-wght-normal.woff2",
+            "fonts/OFL.txt",
+          ],
         }[name] ?? ["dist", "!dist/.built", "NOTICE"],
       );
       expect(manifest.sideEffects).toEqual(SIDE_EFFECTS[name]);

@@ -14,6 +14,10 @@
     "EDL-1.0": "The Eclipse Distribution License has the wording of BSD-3-Clause. It is allowed on its own and as one side of an OR; the Eclipse Public License (EPL) is not on this list."
   },
   "packages": {
+    "@fontsource-variable/ibm-plex-sans": {
+      "licence": "OFL-1.1",
+      "reason": "The SIL Open Font Licence 1.1 allows the font files to be bundled and redistributed with software, unmodified, with the licence text and copyright. @mapcairn/theme ships two of its files as the opt-in fonts.css, with fonts/OFL.txt. The licence is allowed for these font files only, not as a general licence."
+    },
     "splaytree-ts": {
       "licence": "BDS-3-Clause",
       "reason": "The package.json field has a typo. The LICENSE file in the package is the BSD 3-Clause text."
