@@ -472,7 +472,7 @@ describe("Claude Code, .claude/settings.json", () => {
             {
               type: "command",
               command:
-                'node "$CLAUDE_PROJECT_DIR/scripts/agents/guardWrites.mjs"',
+                'node "$CLAUDE_PROJECT_DIR/scripts/agents/guardHook.mjs"',
             },
           ],
         },
