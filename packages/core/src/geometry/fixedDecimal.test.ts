@@ -6,6 +6,39 @@ import { cpuMillis } from "../propertyTesting/cpuMillis";
 import { PROPERTY_PARAMETERS } from "../propertyTesting/propertyParameters";
 import { fixedDecimal, withFixedDecimals } from "./fixedDecimal";
 
+/** The first version of `withFixedDecimals`: one character at a time, the shape a regular expression must reproduce. */
+function characterByCharacter(json: string): string {
+  const parts: string[] = [];
+  let index = 0;
+  while (index < json.length) {
+    const char = json.charAt(index);
+    let end = index + 1;
+    if (char === '"') {
+      end = index + 1;
+      while (end < json.length && json.charAt(end) !== '"') {
+        end += json.charAt(end) === "\\" ? 2 : 1;
+      }
+      end = Math.min(end + 1, json.length);
+      parts.push(json.slice(index, end));
+    } else if (char === "-" || (char >= "0" && char <= "9")) {
+      while (end < json.length && /[0-9+\-.eE]/.test(json.charAt(end))) {
+        end += 1;
+      }
+      const token = json.slice(index, end);
+      const value = Number(token);
+      parts.push(
+        /[eE]/.test(token) && Number.isFinite(value)
+          ? fixedDecimal(value)
+          : token,
+      );
+    } else {
+      parts.push(char);
+    }
+    index = end;
+  }
+  return parts.join("");
+}
+
 describe("fixedDecimal", () => {
   it("writes small numbers without an exponent", () => {
     expect(fixedDecimal(7.8e-7)).toBe("0.00000078");
@@ -117,6 +150,20 @@ describe("withFixedDecimals", () => {
         },
       ),
       PROPERTY_PARAMETERS,
+    );
+  });
+});
+
+describe("withFixedDecimals against the character-by-character reading", () => {
+  it("gives the same text for any run of JSON-like characters", () => {
+    fc.assert(
+      fc.property(
+        fc.string({ unit: fc.constantFrom(...'-+.eE0123456789"\\ ,[]{}:ab') }),
+        (json) => {
+          expect(withFixedDecimals(json)).toBe(characterByCharacter(json));
+        },
+      ),
+      { ...PROPERTY_PARAMETERS, numRuns: 2000 },
     );
   });
 });
