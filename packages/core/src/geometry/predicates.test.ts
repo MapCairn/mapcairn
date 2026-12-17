@@ -403,6 +403,95 @@ const TABLE: readonly Row[] = [
     point(1, 1),
     [false, false, false],
   ),
+  row(
+    "a multipolygon whose only polygon has no rings",
+    { type: "MultiPolygon", coordinates: [[]] },
+    SQUARE,
+    [false, false, false],
+  ),
+  row(
+    "a multipolygon with a ring-less polygon beside a real one",
+    { type: "MultiPolygon", coordinates: [[], SQUARE.coordinates] },
+    point(5, 5),
+    [true, true, false],
+  ),
+  row(
+    "an empty geometry collection and a polygon",
+    { type: "GeometryCollection", geometries: [] },
+    SQUARE,
+    [false, false, false],
+  ),
+  row(
+    "a polygon and a point with heights",
+    {
+      type: "Polygon",
+      coordinates: [
+        [
+          [0, 0, 5],
+          [10, 0, 5],
+          [10, 10, 5],
+          [0, 10, 5],
+          [0, 0, 5],
+        ],
+      ],
+    },
+    { type: "Point", coordinates: [5, 5, 100] },
+    [true, true, false],
+  ),
+  row(
+    "a multipolygon and a multipolygon inside its parts",
+    TWO_SQUARES,
+    multiPolygon(rectangle(0.5, 0.5, 1.5, 1.5), rectangle(8.5, 8.5, 9.5, 9.5)),
+    [true, true, false],
+  ),
+  row(
+    "a polygon and a multiline inside it",
+    SQUARE,
+    multiLine(
+      [
+        [1, 1],
+        [2, 2],
+      ],
+      [
+        [3, 3],
+        [4, 4],
+      ],
+    ),
+    [true, true, false],
+  ),
+  row(
+    "a polygon and a multiline with one part outside",
+    SQUARE,
+    multiLine(
+      [
+        [1, 1],
+        [2, 2],
+      ],
+      [
+        [20, 20],
+        [30, 30],
+      ],
+    ),
+    [true, false, false],
+  ),
+  row(
+    "a polygon east of the antimeridian and a point just across it",
+    rectangle(170, -10, 180, 10),
+    point(-180, 0),
+    [false, false, false],
+  ),
+  row(
+    "a line from 170 to -170 and a polygon on the short way round",
+    line([170, 0], [-170, 0]),
+    rectangle(175, -10, 180, 10),
+    [false, false, false],
+  ),
+  row(
+    "a line from 170 to -170 and a polygon on the long way round",
+    line([170, 0], [-170, 0]),
+    rectangle(-10, -10, 10, 10),
+    [true, false, false],
+  ),
 ];
 
 describe("geometryIntersects, geometryContains and geometryWithin", () => {
@@ -421,6 +510,13 @@ describe("geometryIntersects, geometryContains and geometryWithin", () => {
     );
     expect(geometryWithin(asFeature(point(5, 5)), SQUARE)).toBe(true);
     expect(geometryIntersects(SQUARE, asFeature(point(20, 20)))).toBe(false);
+  });
+
+  it("treats a feature with no geometry as empty", () => {
+    const bare = { type: "Feature", properties: {}, geometry: null } as const;
+    expect(geometryIntersects(bare, SQUARE)).toBe(false);
+    expect(geometryContains(SQUARE, bare)).toBe(false);
+    expect(geometryWithin(bare, SQUARE)).toBe(false);
   });
 
   it("does not change its input", () => {

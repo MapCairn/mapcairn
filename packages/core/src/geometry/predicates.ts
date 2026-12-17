@@ -45,13 +45,76 @@ function shapeOf(geometry: Geometry): Shape {
   }
 }
 
-/** The shape of a valid, non-empty input, or `null` for an empty one. */
+/** The geometry, or `null` for a feature that has none. */
+function geometryOf(input: GeometryInput): Geometry | null {
+  try {
+    return validateGeometry(input);
+  } catch (error) {
+    if (error instanceof GeometryError && error.kind === "empty") {
+      return null;
+    }
+    throw error;
+  }
+}
+
+/** Takes out the parts that hold no positions, such as a polygon with no rings. */
+function withoutEmptyParts(shape: Shape): Shape {
+  return {
+    points: shape.points.filter((point) => point.length > 0),
+    lines: shape.lines.filter((line) => line.length > 0),
+    polygons: shape.polygons
+      .map((polygon) => polygon.filter((ring) => ring.length > 0))
+      .filter((polygon) => polygon.length > 0),
+  };
+}
+
+/** The shape of a valid input, or `null` when it holds no position at all. */
 function read(input: GeometryInput): Shape | null {
-  const geometry = validateGeometry(input);
-  if (geometry.type !== "GeometryCollection" && isEmptyGeometry(geometry)) {
+  const geometry = geometryOf(input);
+  if (geometry === null || isEmptyGeometry(geometry)) {
     return null;
   }
-  return shapeOf(geometry);
+  const shape = withoutEmptyParts(shapeOf(geometry));
+  return dimension(shape) === 0 && shape.points.length === 0 ? null : shape;
+}
+
+/** `[west, south, east, north]`. */
+type Box = readonly [number, number, number, number];
+
+function positionsOf(shape: Shape): Position[] {
+  return [
+    ...shape.points,
+    ...shape.lines.flat(),
+    ...ringsOf(shape.polygons).flat(),
+  ];
+}
+
+/** The smallest box round a shape, found in one pass so a disjoint pair never costs more than that. */
+function boxOf(shape: Shape): Box {
+  let box: Box = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const position of positionsOf(shape)) {
+    const [x, y] = coordinates(position);
+    box = [
+      Math.min(box[0], x),
+      Math.min(box[1], y),
+      Math.max(box[2], x),
+      Math.max(box[3], y),
+    ];
+  }
+  return box;
+}
+
+function boxesOverlap(a: Box, b: Box): boolean {
+  return a[0] <= b[2] && b[0] <= a[2] && a[1] <= b[3] && b[1] <= a[3];
+}
+
+function boxHolds(outer: Box, inner: Box): boolean {
+  return (
+    outer[0] <= inner[0] &&
+    outer[1] <= inner[1] &&
+    inner[2] <= outer[2] &&
+    inner[3] <= outer[3]
+  );
 }
 
 function dimension(shape: Shape): number {
@@ -186,6 +249,9 @@ function orderedIntersect(first: Shape, second: Shape): boolean {
 }
 
 function intersectShapes(first: Shape, second: Shape): boolean {
+  if (!boxesOverlap(boxOf(first), boxOf(second))) {
+    return false;
+  }
   return dimension(first) <= dimension(second)
     ? orderedIntersect(first, second)
     : orderedIntersect(second, first);
@@ -242,6 +308,8 @@ function coversStretch(
   from: number,
   to: number,
 ): boolean {
+  // The cuts and the ends of an edge are all measured by `along` on the same
+  // segment, so a cut that falls on an end of the edge equals it exactly.
   const ends = [along(segment, edge[0]), along(segment, edge[1])];
   return (
     runsAlong(edge, segment) &&
@@ -345,16 +413,23 @@ function polygonsInArea(
   polygons: readonly Polygon[],
   area: readonly Polygon[],
 ): boolean {
+  const outer = areaOf(area);
   return polygons.every(
     (polygon) =>
       geometryDifference(
         { type: "Polygon", coordinates: polygon as Position[][] },
-        areaOf(area),
+        outer,
       ) === null,
   );
 }
 
 function containsShape(outer: Shape, inner: Shape): boolean {
+  return (
+    boxHolds(boxOf(outer), boxOf(inner)) && containsInsideBox(outer, inner)
+  );
+}
+
+function containsInsideBox(outer: Shape, inner: Shape): boolean {
   switch (dimension(outer)) {
     case 0:
       return (
@@ -392,16 +467,25 @@ function compare(
  * Whether two geometries share at least one position: they are not disjoint,
  * in the OGC Simple Features sense. Contact along a boundary, at a corner or
  * at a single point counts, and a point in a polygon's hole does not. The
- * answer is the same either way round. An empty geometry meets nothing.
+ * answer is the same either way round. A geometry with no positions (an empty
+ * shape, a feature with no geometry, an empty collection) meets nothing.
  *
- * The test is planar, on the longitude and latitude as given, and uses the
- * coordinates exactly: it does not allow for rounding, so two shapes that
- * touch only within a rounding error may answer either way. It is sound for
- * shapes that do not cross the antimeridian (GeoJSON splits those at 180
- * degrees, and each piece works). A geometry collection is not supported.
+ * The test is planar and exact on the coordinates as given, so two shapes
+ * that touch only within a rounding error may answer either way. Longitude is
+ * a flat axis, as in GeoJSON: a line is the straight segment between its
+ * positions on that plane, not a great circle, so a line from 170 to -170
+ * degrees runs across the whole map and not over the antimeridian. A shape
+ * that crosses 180 degrees must be split there first, and its pieces are not
+ * joined across it. A polygon that encloses a pole cannot be written, so it
+ * cannot be asked about. Heights are ignored.
  *
+ * Disjoint bounding boxes answer at once, in time proportional to the number
+ * of positions. Otherwise every segment of one shape is compared with every
+ * segment of the other, so the time grows with the product of their sizes.
+ *
+ * @see {@link geometryIntersect} for the shared area itself.
  * @throws `GeometryError` of kind `invalid` for a malformed geometry,
- *   `unsupported` for a geometry collection.
+ *   `unsupported` for a geometry collection that holds a position.
  */
 export function geometryIntersects(
   first: GeometryInput,
@@ -418,12 +502,18 @@ export function geometryIntersects(
  * polygon that shares part of its edge with the polygon around it is. A
  * polygon does not contain the ground inside its holes, and a polygon
  * contains an identical one. A line holds a point on it except at its two ends.
- * An empty geometry contains nothing and is contained by nothing.
+ * A geometry with no positions contains nothing and is contained by nothing.
  *
- * The test is planar, with the same limits as {@link geometryIntersects}.
+ * The test is planar, with the same limits as {@link geometryIntersects}
+ * (flat longitude, straight lines, split shapes, no rounding allowance). An
+ * inner shape outside the bounding box of the outer one answers at once.
+ * Otherwise a line is split at every edge it meets, and a polygon in a
+ * polygon is checked by {@link geometryDifference}, so the time grows with
+ * the product of the sizes of the two shapes, and more for a line in an area.
  *
+ * @see {@link geometryWithin} for the same question the other way round.
  * @throws `GeometryError` of kind `invalid` for a malformed geometry,
- *   `unsupported` for a geometry collection.
+ *   `unsupported` for a geometry collection that holds a position.
  */
 export function geometryContains(
   outer: GeometryInput,
@@ -434,10 +524,12 @@ export function geometryContains(
 
 /**
  * Whether `inner` is within `outer`: the same question as
- * `geometryContains(outer, inner)`, asked from the other side.
+ * `geometryContains(outer, inner)`, asked from the other side, with the same
+ * limits and cost.
  *
+ * @see {@link geometryContains}
  * @throws `GeometryError` of kind `invalid` for a malformed geometry,
- *   `unsupported` for a geometry collection.
+ *   `unsupported` for a geometry collection that holds a position.
  */
 export function geometryWithin(
   inner: GeometryInput,
