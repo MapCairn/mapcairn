@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { type BasemapDefinition, toEngineZoom } from "@mapcairn/core";
+import type { BasemapDefinition } from "@mapcairn/core";
 import type { Map as MapLibreMap, StyleSpecification } from "maplibre-gl";
+import { toEngineZoom } from "./engineZoom";
 
 /** The id of the source and layer of an inline raster style. */
 const RASTER_ID = "basemap";

@@ -3,28 +3,13 @@
 import { describe, expect, it } from "vitest";
 import {
   clampZoom,
-  ENGINE_ZOOM_OFFSET,
   MAX_MERCATOR_LATITUDE,
   mercatorProject,
   mercatorUnproject,
   metresPerPixel,
-  toEngineZoom,
-  toNormalisedZoom,
 } from "./zoom";
 
-describe("zoom normalisation", () => {
-  it("subtracts one for MapLibre because its zoom counts 512 px tiles", () => {
-    expect(ENGINE_ZOOM_OFFSET).toBe(-1);
-    expect(toEngineZoom(10)).toBe(9);
-    expect(toNormalisedZoom(9)).toBe(10);
-  });
-
-  it("round-trips", () => {
-    for (const zoom of [0, 3.25, 11, 18.5]) {
-      expect(toNormalisedZoom(toEngineZoom(zoom))).toBe(zoom);
-    }
-  });
-
+describe("zoom limits", () => {
   it("clamps to the given range", () => {
     expect(clampZoom(-3, 0, 18)).toBe(0);
     expect(clampZoom(25, 0, 18)).toBe(18);

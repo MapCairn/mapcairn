@@ -16,6 +16,7 @@ export * from "./layers";
 export * from "./layout";
 export * from "./messages";
 export * from "./ports";
+export * from "./request";
 export * from "./scale";
 export * from "./selection";
 export * from "./sheet";

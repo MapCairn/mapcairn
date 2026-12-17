@@ -140,7 +140,7 @@ export function runFeatureSelectionContract(
       expect(selection.getState()).toEqual([ref("a", "b:c"), ref("a", "c")]);
     });
 
-    it("works through references taken off the object, as React reads it", () => {
+    it("works through methods taken off the object", () => {
       const { selection } = subject();
       const { getState, subscribe } = selection;
       const calls = vi.fn();

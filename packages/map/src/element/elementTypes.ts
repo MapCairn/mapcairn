@@ -219,7 +219,7 @@ export interface MapCairnMapElement extends HTMLElement {
    *
    * @beta
    */
-  closeMeasurement?(): void;
+  closeMeasurement(): void;
   /**
    * Loads one layer again, as {@link MapHandle.refreshLayer} does: a feed or
    * query layer asks its source for fresh data, and a tile or vector tile layer
@@ -229,7 +229,7 @@ export interface MapCairnMapElement extends HTMLElement {
    *
    * @beta Added with the same method on the handle.
    */
-  refreshLayer?(id: string): void;
+  refreshLayer(id: string): void;
   /**
    * Draws shapes of the page's own in an overlay named `id`, as
    * {@link MapHandle.setOverlay} does. Does nothing while the element has no
@@ -240,14 +240,14 @@ export interface MapCairnMapElement extends HTMLElement {
    *
    * @beta Added with the same method on the handle.
    */
-  setOverlay?(id: string, overlay: MapOverlay): void;
+  setOverlay(id: string, overlay: MapOverlay): void;
   /**
    * Removes the overlay named `id`, as {@link MapHandle.clearOverlay} does.
    * Does nothing while the element has no map.
    *
    * @beta Added with the same method on the handle.
    */
-  clearOverlay?(id: string): void;
+  clearOverlay(id: string): void;
   /**
    * Shows a search result as the search box does: fits its `bounds` to at most
    * zoom 16, or moves to its `centre` at zoom 14 when it has none. Does nothing

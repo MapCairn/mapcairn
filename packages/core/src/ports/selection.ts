@@ -36,16 +36,15 @@ export const DEFAULT_SELECTION_LIMIT = 200;
  * memory, on a server or in its own state. Optional on `Services`: a host that
  * supplies none offers no selection, and the ui must not require it.
  *
- * The port is synchronous so that `useSyncExternalStore` can read it, which
- * needs a snapshot of stable identity, so it has no loading or failed state. A
+ * The port is synchronous so that a reader gets a snapshot of stable identity
+ * at once, so it has no loading or failed state. A
  * store that saves somewhere slow keeps a local copy, writes behind it and
  * calls its subscribers when the copy changes, when it hydrates, or when a
  * save fails and it restores the copy.
  *
  * Rules for every implementation:
  * - `getState()` returns the same array until a change, in selection order.
- *   `getState` and `subscribe` work when taken off the object, as React reads
- *   them.
+ *   `getState` and `subscribe` work when taken off the object.
  * - A duplicate is ignored, within a call and against what is already held.
  * - A call that changes the set tells every subscriber once. A call that
  *   changes nothing tells none.

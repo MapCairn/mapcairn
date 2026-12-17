@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { LineDash } from "@mapcairn/core";
-import { toEngineZoom } from "@mapcairn/core";
 import { tokenValues } from "@mapcairn/theme";
+import { toEngineZoom } from "./engineZoom";
 import type { EngineValue, LookExpressions } from "./lookExpressions";
 import { PATTERN_IMAGE_PREFIX } from "./patternImages";
 

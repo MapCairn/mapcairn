@@ -20,8 +20,9 @@ import type { UrlState } from "./url";
 
 /**
  * Everything the ui may use from outside itself. The composition root builds
- * one of these from real adapters (or fakes, in tests) and provides it through
- * React context. Components never import an adapter, and reach a browser service only through a port.
+ * one of these from real adapters (or fakes, in tests) and provides it to the
+ * ui. The ui never imports an adapter, and reaches a browser service only
+ * through a port.
  */
 export interface Services {
   /**

@@ -2,11 +2,8 @@
 // Copyright MapCairn contributors
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import {
-  failureKindForStatus,
-  isRequestFailureKind,
-  REQUEST_FAILURE_KINDS,
-} from "./errors";
+import { REQUEST_FAILURE_KINDS } from "../ports/errors";
+import { failureKindForStatus, isRequestFailureKind } from "./failureKind";
 
 describe("failureKindForStatus", () => {
   it.each([
