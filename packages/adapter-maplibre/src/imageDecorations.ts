@@ -55,7 +55,6 @@ export function pageFontFamily(): string {
   return getComputedStyle(document.body).fontFamily || "sans-serif";
 }
 
-/** Sets a font of `size` image pixels in the page's family. */
 function setFont(
   context: CanvasRenderingContext2D,
   size: number,
@@ -65,7 +64,6 @@ function setFont(
   context.font = `${prefix}${size}px ${pageFontFamily()}`;
 }
 
-/** Fills the translucent panel that keeps text readable over the map. */
 function fillPanel(
   context: CanvasRenderingContext2D,
   panel: { x: number; y: number; width: number; height: number },
@@ -153,7 +151,6 @@ type KeyLine =
       readonly colour: string;
     };
 
-/** The lines of a key: its heading, when it has one, then its entries. */
 function keyLines(legend: MapImageLegend): KeyLine[] {
   const heading = legend.title?.trim();
   const lines: KeyLine[] = heading ? [{ words: heading, heading: true }] : [];
@@ -232,7 +229,6 @@ function drawLegend(
   });
 }
 
-/** Draws a key's swatch: a square of the entry's colour inside a border in the ink colour. */
 function drawSwatch(
   context: CanvasRenderingContext2D,
   colour: string,

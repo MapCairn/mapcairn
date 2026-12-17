@@ -3,7 +3,6 @@
 import type { ExpressionSpecification } from "maplibre-gl";
 import type { EngineLayer } from "./shapeLayers";
 
-/** The engine paint properties that hold a layer's opacity. */
 type OpacityProperty =
   | "raster-opacity"
   | "line-opacity"

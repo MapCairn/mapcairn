@@ -4,19 +4,15 @@ import type { BasemapDefinition } from "@mapcairn/core";
 import type { Map as MapLibreMap, StyleSpecification } from "maplibre-gl";
 import { toEngineZoom } from "./engineZoom";
 
-/** The id of the source and layer of an inline raster style. */
 const RASTER_ID = "basemap";
 
 /** The id of the image source and layer under a hybrid basemap's labels. */
 export const IMAGERY_ID = "basemap-imagery";
 
-/** The id of the plain ground a hybrid basemap lays under its imagery. */
 const GROUND_ID = "basemap-ground";
 
-/** The kinds of layer a hybrid basemap keeps from its label style: lines and labels, never areas. */
 const LABEL_LAYER_TYPES: ReadonlySet<string> = new Set(["line", "symbol"]);
 
-/** The parts of a style layer the hybrid basemap reads. */
 interface StyleLayerLike {
   readonly id: string;
   readonly type?: string;
