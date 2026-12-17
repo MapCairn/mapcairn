@@ -72,14 +72,18 @@ const READ_PROGRAMS = new Set([
 const FILE_TOOLS_HINT =
   "To read a file use the Read tool, to list or find files the Glob tool, and to search contents the Grep tool";
 
+/** The refusal's closing words for a command that stays refused: report it, never reword or split it. */
+const REPORT_IT =
+  "If you need this exact command, name it under Deviations in your report; do not reword or split it to get round the refusal";
+
 /** What a refusal ends with when the command is shell syntax the strict reading refuses. */
-const SYNTAX_HINT = `Run each command as its own call, as plain words, with no pipe, redirection, \`;\`, \`&&\`, \`$\`, glob or substitution. ${FILE_TOOLS_HINT}`;
+const SYNTAX_HINT = `${FILE_TOOLS_HINT}; the strict reading refuses a pipe, redirection, \`;\`, \`&&\`, \`$\`, glob or substitution. ${REPORT_IT}`;
 
 /** What a refusal ends with when a program has a file tool in its place. */
-const READ_HINT = `${FILE_TOOLS_HINT}; they need no allowlist`;
+const READ_HINT = `${FILE_TOOLS_HINT}; they need no allowlist. ${REPORT_IT}`;
 
 /** What a refusal ends with when the command is not listed: how to ask for one. */
-const HOW_TO_ASK = `Reviewers may run only the commands listed in ${ALLOWLIST_FILE}. If you need another, name the exact command under Deviations in your report; the maintainer decides whether it joins the list. Do not reword the command to get round the refusal`;
+const HOW_TO_ASK = `Reviewers may run only the commands listed in ${ALLOWLIST_FILE}. If you need another, name the exact command under Deviations in your report; the maintainer decides whether it joins the list. Do not reword or split it to get round the refusal`;
 
 /**
  * What a refusal ends with when the program is listed but this option or
@@ -89,7 +93,7 @@ const HOW_TO_ASK = `Reviewers may run only the commands listed in ${ALLOWLIST_FI
  * @returns {string}
  */
 function formsHint(program) {
-  return `The allowed forms of ${program} are in "${FORMS_SECTION}" in docs/guides/working-with-agents.md and ${ALLOWLIST_FILE}; use one of them as written, or name the exact command you need under Deviations. Do not reword the command to get round the refusal`;
+  return `The allowed forms of ${program} are in "${FORMS_SECTION}" in docs/guides/working-with-agents.md and ${ALLOWLIST_FILE}; use one of them as written, or name the exact command you need under Deviations. Do not reword or split it to get round the refusal`;
 }
 
 /** Characters a word may hold outside quotes. */
@@ -482,7 +486,7 @@ function ghByNumber(name, flags, values) {
   );
   return (args, context) =>
     args.some((arg) => /^(?:--jq|-q)(?:=|$)/.test(arg))
-      ? `${name} --jq is refused because jq can read the environment, which holds a token; use --json <fields> and read or filter the output yourself`
+      ? `${name} --jq is refused because jq can read environment variables; use --json <fields> and read the output`
       : read(args, context);
 }
 
@@ -661,7 +665,10 @@ const ENTRIES = [
     check: withOptions(
       "git cat-file",
       { flags: ["-t", "-s", "-e", "-p"] },
-      each("git cat-file", isObject, { min: 1, max: 1 }),
+      (read) =>
+        read.options.size === 1
+          ? each("git cat-file", isObject, { min: 1, max: 1 })(read)
+          : "git cat-file takes one of -t, -s, -e or -p",
     ),
   },
   {

@@ -67,6 +67,28 @@ const API_RULE =
   "gh api is allowed only as gh api 'repos/MapCairn/mapcairn/contents/<path>?ref=<sha>', with no options";
 
 /**
+ * Names why an option makes a `gh api` call a write, so the refusal says more
+ * than the one allowed form.
+ *
+ * @param {string[]} args
+ * @returns {string | undefined}
+ */
+function apiWriteReason(args) {
+  const at = args.findIndex((arg) => /^(?:-X|--method)(?:=|$)|^-X./.test(arg));
+  if (at !== -1) {
+    const arg = args[at] ?? "";
+    const inline = /^--method=(.+)$|^-X(.+)$/.exec(arg);
+    const method = inline?.[1] ?? inline?.[2] ?? args[at + 1] ?? "";
+    return `gh api with the method ${method.toUpperCase()} can write to GitHub`;
+  }
+  return args.some((arg) =>
+    /^(?:-[fF]|--field|--raw-field|--input)(?:=|$)|^-[fF]./.test(arg),
+  )
+    ? "gh api with a field or input sends a POST, which writes to GitHub"
+    : undefined;
+}
+
+/**
  * `gh api` with a contents path and nothing else, so it stays a GET.
  *
  * @param {string[]} args The words after `api`.
@@ -79,5 +101,9 @@ export function checkApiArgs(args) {
     rest.length === 0 &&
     CONTENTS.test(endpoint ?? "") &&
     !path.split("/").includes("..");
-  return plain ? undefined : API_RULE;
+  if (plain) {
+    return undefined;
+  }
+  const why = apiWriteReason(args);
+  return why === undefined ? API_RULE : `${why}; ${API_RULE}`;
 }
