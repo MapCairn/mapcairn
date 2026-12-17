@@ -38,7 +38,7 @@ Write one text from the merged pull requests, to the style guide in `docs/guides
 
 The release commit and the pull request title are `chore(release): v<version>`. The `release` scope matters: `release:plan` leaves it out of the next release. The pull request carries the `release` label, which the workflow checks.
 
-`release:apply` does not remove `"private": true` from a manifest, and the step that built the workflow did not either. The `rc.1` Release pull request did it for the first four, together with each package README's `**Status:**` line, in the same pull request; a package that joins the release set later (the umbrella, then the adapter) has it removed in the pull request that registers it (`packages/core/src/lint/packageReadmes.test.ts` fails if only one changes). Until then `pnpm run release:check` reports the flag as expected at `0.0.0` and as a blocker for a prepared release.
+`release:apply` does not touch `"private"`, and no SDK manifest sets it: `pnpm run pack:check` fails on a packed manifest that does, because npm skips a private package.
 
 ## 4. Check
 
@@ -46,7 +46,7 @@ The release commit and the pull request title are `chore(release): v<version>`. 
 
 ## 5. Rehearse
 
-Push the branch, then start a rehearsal on `main`: `gh workflow run release.yml --ref main -f version=<version> -f mode=rehearse`. A rehearsal runs on `main`, and its first check is that every SDK manifest on `main` carries the version you give it. So before the Release pull request merges, a rehearsal can only test the version `main` has now, which proves the workflow and not this release. Say so in the pull request; do not imply otherwise. Poll with one-shot `gh run list --workflow release.yml --limit 3` and `gh run view <id>`, never a watcher. A rehearsal tags and releases nothing, and its `rehearse` job does a dry run of the publishing with no environment and no OIDC token, which proves less than it seems: it never tries trusted publishing, and a package already on npm is skipped, so it does not prove the trusted publisher is linked or allows `npm publish`. Say that in the pull request (`docs/guides/releasing.md`, "The release workflow"). It dry-runs nothing while a manifest is still private, and says so. A rehearsal never waits for an approval; a deployment waiting for approval is a real publish, named `Release publish ...` in the run list.
+Push the branch, then start a rehearsal on `main`: `gh workflow run release.yml --ref main -f version=<version> -f mode=rehearse`. A rehearsal runs on `main`, and its first check is that every SDK manifest on `main` carries the version you give it. So before the Release pull request merges, a rehearsal can only test the version `main` has now, which proves the workflow and not this release. Say so in the pull request; do not imply otherwise. Poll with one-shot `gh run list --workflow release.yml --limit 3` and `gh run view <id>`, never a watcher. A rehearsal tags and releases nothing, and its `rehearse` job does a dry run of the publishing with no environment and no OIDC token, which proves less than it seems: it never tries trusted publishing, and a package already on npm is skipped, so it does not prove the trusted publisher is linked or allows `npm publish`. Say that in the pull request (`docs/guides/releasing.md`, "The release workflow"). A rehearsal never waits for an approval; a deployment waiting for approval is a real publish, named `Release publish ...` in the run list.
 
 ## 6. Open the pull request
 

@@ -34,7 +34,6 @@ function manifest(overrides: Record<string, unknown> = {}) {
       "https://github.com/MapCairn/mapcairn/tree/main/packages/example#readme",
     bugs: { url: "https://github.com/MapCairn/mapcairn/issues" },
     keywords: ["mapcairn", "map"],
-    private: true,
     publishConfig: { access: "public" },
     types: "./dist/index.d.ts",
     exports: {
@@ -337,10 +336,6 @@ describe("checkPackage", () => {
       problems(GOOD_FILES, { main: "./dist/index.js" }).join("\n"),
     ).toMatch(/main/);
   });
-
-  it("does not mind that the package is private, since packing one is allowed", () => {
-    expect(problems(GOOD_FILES, { private: true })).toEqual([]);
-  });
 });
 
 describe("the files every tarball needs", () => {
@@ -420,6 +415,7 @@ describe("the metadata the npm page shows", () => {
     ["no keywords", { keywords: undefined }, /keywords/],
     ["empty keywords", { keywords: [] }, /keywords/],
     ["a keyword that is not text", { keywords: ["map", 3] }, /keywords/],
+    ["a private flag, which the registry skips", { private: true }, /private/],
   ])("fails on %s", (_label, overrides, pattern) => {
     expect(problems(GOOD_FILES, overrides).join("\n")).toMatch(pattern);
   });

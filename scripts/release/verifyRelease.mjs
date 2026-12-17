@@ -16,7 +16,7 @@
  * `workflow_dispatch`), `MODE` and `VERSION_INPUT` (the dispatch inputs),
  * `GITHUB_SHA`, `GITHUB_OUTPUT` (where the job outputs go) and `GH_TOKEN`
  * (to read the pull request). It writes the outputs `release`, `version`,
- * `prerelease`, `dist-tag` and `private`. Whether a package is on npm is read
+ * `prerelease` and `dist-tag`. Whether a package is on npm is read
  * per package, by the publishing loop, through `package-state`.
  *
  * Exit codes: 0 decided (a push that is not a release is a green run that
@@ -290,28 +290,6 @@ export function decideDispatch({ mode, version, manifestVersions, tags }) {
 }
 
 /**
- * The SDK manifests that set `private`, which npm refuses to publish. A
- * manifest that cannot be read counts as private.
- *
- * @param {Record<string, string | null>} texts Each manifest's text, null where it cannot be read.
- * @returns {string[]} The files.
- */
-export function privateSdkManifests(texts) {
-  return Object.entries(texts)
-    .filter(([, text]) => {
-      if (text === null) {
-        return true;
-      }
-      try {
-        return JSON.parse(text).private === true;
-      } catch {
-        return true;
-      }
-    })
-    .map(([file]) => file);
-}
-
-/**
  * What is wrong with a set of tarballs for a release.
  *
  * @param {string} version
@@ -517,18 +495,6 @@ function versionsAt(ref) {
   );
 }
 
-/** @returns {string[]} The SDK manifests on the commit being run that set `private`. */
-function privateAtHead() {
-  return privateSdkManifests(
-    Object.fromEntries(
-      SDK_MANIFEST_FILES.map((file) => {
-        const shown = git(["show", `HEAD:${file}`], ROOT);
-        return [file, shown.ok ? shown.stdout : null];
-      }),
-    ),
-  );
-}
-
 /** @returns {string[]} The names of the `v*` tags in this clone. */
 function tagsLocally() {
   return git(["tag", "--list", "v*"], ROOT)
@@ -656,7 +622,6 @@ function decideFromEnvironment() {
     version: decision.version ?? "",
     prerelease: String(decision.prerelease),
     "dist-tag": decision.distTag,
-    private: String(decision.release && privateAtHead().length > 0),
   });
 }
 

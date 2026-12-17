@@ -97,7 +97,6 @@ jobs:
       version: ${{ steps.decide.outputs.version }}
       prerelease: ${{ steps.decide.outputs.prerelease }}
       dist-tag: ${{ steps.decide.outputs.dist-tag }}
-      private: ${{ steps.decide.outputs.private }}
       digests: ${{ steps.record.outputs.digests }}
       notes-digest: ${{ steps.record.outputs.notes-digest }}
     steps:
@@ -350,11 +349,7 @@ jobs:
           fi
           npm --version
 
-      - name: Say why nothing is dry-run while the packages are private
-        if: needs.verify.outputs.private == 'true'
-        run: echo "::notice::An SDK manifest still sets private, so npm would skip it. Nothing is dry-run; the rc.1 Release pull request removes private."
       - name: Dry-run the publishing
-        if: needs.verify.outputs.private != 'true'
         env:
           VERSION: ${{ needs.verify.outputs.version }}
           DIST_TAG: ${{ needs.verify.outputs.dist-tag }}
@@ -442,11 +437,7 @@ jobs:
           fi
           npm --version
 
-      - name: Say why nothing is published while the packages are private
-        if: needs.verify.outputs.private == 'true'
-        run: echo "::notice::An SDK manifest still sets private, so npm would skip it. Nothing is published; the rc.1 Release pull request removes private."
       - name: Publish the packages
-        if: needs.verify.outputs.private != 'true'
         env:
           VERSION: ${{ needs.verify.outputs.version }}
           DIST_TAG: ${{ needs.verify.outputs.dist-tag }}

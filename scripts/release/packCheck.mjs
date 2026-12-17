@@ -7,8 +7,7 @@
  *   pnpm run pack:check
  *
  * It lists each package with `npm pack --dry-run --json`, so it writes no
- * tarball, and works on a private package (npm packs one; only `publish`
- * refuses). `consumerCheck.mjs` packs the real tarballs.
+ * tarball. `consumerCheck.mjs` packs the real tarballs.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -266,7 +265,8 @@ export const EXPECTED_BUGS_URL = "https://github.com/MapCairn/mapcairn/issues";
 /**
  * What is missing or wrong in the fields the npm page shows beside the
  * README: a repository with the package's own directory, a homepage, the
- * issue tracker, keywords and a description.
+ * issue tracker, keywords and a description. It also refuses `private`,
+ * which makes the registry skip the package.
  *
  * @param {Record<string, any>} manifest The package manifest.
  * @returns {string[]}
@@ -276,6 +276,11 @@ export function metadataProblems(manifest) {
   const problems = [];
   const directory = `packages/${String(manifest.name).replace(/^@[^/]+\//, "")}`;
   const repository = manifest.repository;
+  if (manifest.private === true) {
+    problems.push(
+      "private: must not be set, the registry would skip the package",
+    );
+  }
   if (typeof repository !== "object" || repository === null) {
     problems.push(
       `repository: must be an object with type, url and directory, found ${JSON.stringify(repository)}`,
