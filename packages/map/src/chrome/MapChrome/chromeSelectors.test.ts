@@ -122,6 +122,7 @@ describe("sheetFeedOf", () => {
       layout: "panel",
       viewportHeight: 600,
       publishSheetTop: session.publishSheetTop,
+      publishSheetDrag: session.publishSheetDrag,
       publishSheetDetent: session.publishSheetDetent,
       publishPanelEdge: session.publishPanelEdge,
     });

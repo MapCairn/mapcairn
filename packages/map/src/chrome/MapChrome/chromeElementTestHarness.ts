@@ -67,6 +67,7 @@ export function recordingSession(): Recording {
       drawnWith.push(state);
     },
     publishSheetTop: () => {},
+    publishSheetDrag: () => {},
     publishSheetDetent: () => {},
     publishPanelEdge: () => {},
   };
@@ -168,6 +169,7 @@ export const sheet: NonNullable<ChromePartProps["sheet"]> = {
   layout: "sheet",
   viewportHeight: 800,
   publishSheetTop: () => {},
+  publishSheetDrag: () => {},
   publishSheetDetent: () => {},
   publishPanelEdge: () => {},
 };

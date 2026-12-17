@@ -94,6 +94,7 @@ function setup(overrides: Partial<SheetProps> = {}): Setup {
       layout: "sheet",
       viewportHeight: VIEWPORT_HEIGHT,
       publishSheetTop: vi.fn(),
+      publishSheetDrag: vi.fn(),
       publishSheetDetent: vi.fn(),
       publishPanelEdge: vi.fn(),
       ...overrides,
@@ -228,7 +229,7 @@ describe("sheetPart", () => {
       // 20 px further up from half.
       expect(offset()).toBe(HEIGHTS.full - HEIGHTS.half - 20);
       flushFrames();
-      expect(state.props.publishSheetTop).toHaveBeenLastCalledWith(
+      expect(state.props.publishSheetDrag).toHaveBeenLastCalledWith(
         VIEWPORT_HEIGHT - HEIGHTS.half - 20,
       );
       move(120, 400);
@@ -244,19 +245,14 @@ describe("sheetPart", () => {
     it("throttles publishing to one per animation frame", () => {
       const state = setup({ detent: "half" });
       mount(state);
-      const calls = vi.mocked(state.props.publishSheetTop).mock.calls.length;
       press(handle(), 400);
       move(390);
       move(380);
       move(370);
-      expect(vi.mocked(state.props.publishSheetTop).mock.calls.length).toBe(
-        calls,
-      );
+      expect(state.props.publishSheetDrag).not.toHaveBeenCalled();
       flushFrames();
-      expect(vi.mocked(state.props.publishSheetTop).mock.calls.length).toBe(
-        calls + 1,
-      );
-      expect(state.props.publishSheetTop).toHaveBeenLastCalledWith(
+      expect(state.props.publishSheetDrag).toHaveBeenCalledOnce();
+      expect(state.props.publishSheetDrag).toHaveBeenLastCalledWith(
         VIEWPORT_HEIGHT - HEIGHTS.half - 30,
       );
     });
