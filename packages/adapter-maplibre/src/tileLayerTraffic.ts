@@ -53,7 +53,7 @@ function hasOutstandingTile({ requested, aborted, loaded }: TileLayerCount) {
 }
 
 /**
- * Counts the tiles of each raster tile data layer, by engine source id, and
+ * Counts the tiles of each raster or vector tile data layer, by engine source id, and
  * judges each layer by them: slow, unavailable or recovered. It is the
  * {@link TileSourceRegistry} the data layer store reports to, and keeps no
  * reference to the map.

@@ -20,6 +20,7 @@ import type { AnnounceOptions } from "../ui/LiveRegion";
 import { englishAnnounce } from "../ui/LiveRegion/englishAnnounce";
 import { NOW, settled } from "./dataLayersHarness";
 import { createDataLayersSession } from "./dataLayersSession";
+import { tilesOf } from "./dataLayersState";
 
 const FEED = SAMPLE_FEED_LAYER.id;
 const ALERTS = SAMPLE_ALERT_LAYER.id;
@@ -610,6 +611,22 @@ describe("createDataLayersSession", () => {
       expect(state().tilesUnavailable).toEqual({});
       session.reportTilesUnavailable(IMAGERY, IMAGERY_TILES);
       expect(state().tilesUnavailable[IMAGERY]).toBe(IMAGERY_TILES);
+    });
+
+    it("records slow, unavailable and recovered for a vector tile layer, and says each once", () => {
+      const { session, said, state } = setup([SAMPLE_VECTOR_LAYER]);
+      session.setEnabled(VECTOR, true);
+      const tiles = tilesOf(SAMPLE_VECTOR_LAYER, {}, 0) as string;
+      const before = said().length;
+      session.reportTilesSlow(VECTOR, tiles);
+      expect(state().tilesSlow[VECTOR]).toBe(tiles);
+      session.reportTilesUnavailable(VECTOR, tiles);
+      session.reportTilesUnavailable(VECTOR, tiles);
+      expect(state().tilesUnavailable[VECTOR]).toBe(tiles);
+      expect(state().tilesSlow[VECTOR]).toBeUndefined();
+      session.reportTilesRecovered(VECTOR, tiles);
+      expect(state().tilesUnavailable[VECTOR]).toBeUndefined();
+      expect(said()).toHaveLength(before + 3);
     });
 
     it("replaces slow with unavailable for the same tiles", () => {

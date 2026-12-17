@@ -500,10 +500,10 @@ describe("layer announcements", () => {
 
   it("says a tile layer is still waiting for imagery, in the status line and aloud", () => {
     expect(english(describeTilesSlow())).toBe(
-      "Still waiting for imagery. The provider may be slow.",
+      "Still loading. The provider may be slow.",
     );
     expect(english(announceTilesSlow("Rainfall"))).toBe(
-      "Rainfall: Still waiting for imagery. The provider may be slow.",
+      "Rainfall: Still loading. The provider may be slow.",
     );
   });
 

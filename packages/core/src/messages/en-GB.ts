@@ -120,7 +120,7 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string> = {
     "{count} layer could not be shown|{count} layers could not be shown",
   "describe.tilesNoImagery": "No imagery was found for {when}. Try another.",
   "describe.tilesUnavailable": "Could not load. Check your connection.",
-  "describe.tilesSlow": "Still waiting for imagery. The provider may be slow.",
+  "describe.tilesSlow": "Still loading. The provider may be slow.",
   "describe.tilesWrongFormat": "This layer's tiles are in another format.",
   // Announcements
   "announce.layerLoaded": "{name}: {count} shown on the map.",
