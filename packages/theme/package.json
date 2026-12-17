@@ -39,13 +39,22 @@
       "types": "./dist/tokens.css.d.ts",
       "default": "./dist/tokens.css"
     },
-    "./tokens.json": "./tokens.json"
+    "./tokens.json": "./tokens.json",
+    "./fonts.css": {
+      "types": "./fonts.css.d.ts",
+      "default": "./fonts.css"
+    }
   },
   "files": [
     "dist",
     "!dist/.built",
     "NOTICE",
-    "tokens.json"
+    "tokens.json",
+    "fonts.css",
+    "fonts.css.d.ts",
+    "fonts/ibm-plex-sans-latin-wght-normal.woff2",
+    "fonts/ibm-plex-sans-latin-ext-wght-normal.woff2",
+    "fonts/OFL.txt"
   ],
   "sideEffects": [
     "**/*.css"

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import "../fonts/fonts.css";
+import "@mapcairn/theme/fonts.css";
 import "../global.css";
 import "../app/ErrorPage.css";
 import "../parts/Button/Button.css";

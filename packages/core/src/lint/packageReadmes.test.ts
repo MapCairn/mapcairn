@@ -538,9 +538,9 @@ describe("the stylesheet imports in the README of @mapcairn/map and @mapcairn/th
     ]);
   });
 
-  it("theme shows its own, and no stylesheet of a package it does not install", () => {
+  it("theme shows its own, the opt-in font included, and no stylesheet of a package it does not install", () => {
     expect(new Set(stylesheetsOf("theme"))).toEqual(
-      new Set(["@mapcairn/theme/tokens.css"]),
+      new Set(["@mapcairn/theme/tokens.css", "@mapcairn/theme/fonts.css"]),
     );
   });
 });

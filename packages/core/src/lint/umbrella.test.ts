@@ -250,6 +250,7 @@ describe("@mapcairn/sdk manifest", () => {
       [
         ".",
         "./styles.css",
+        "./fonts.css",
         ...mirroredEntryPoints().keys(),
         ...BROWSER_SUBPATHS,
       ].sort(),
@@ -303,6 +304,10 @@ describe("@mapcairn/sdk manifest", () => {
     expect(manifest.exports["./styles.css"]).toEqual({
       types: "./dist/styles.css.d.ts",
       default: "./dist/styles.css",
+    });
+    expect(manifest.exports["./fonts.css"]).toEqual({
+      types: "./dist/fonts.css.d.ts",
+      default: "./dist/fonts.css",
     });
   });
 });
@@ -385,6 +390,14 @@ describe("@mapcairn/sdk source", () => {
   it("ships a three-line stylesheet that imports the tokens, then the map's styles, then the engine's", () => {
     expect(read(`${UMBRELLA}/src/styles.css`)).toBe(
       '@import "@mapcairn/theme/tokens.css";\n@import "@mapcairn/map/styles.css";\n@import "@mapcairn/adapter-maplibre/styles.css";\n',
+    );
+  });
+});
+
+describe("@mapcairn/sdk fonts", () => {
+  it("re-exports the theme's opt-in font stylesheet and nothing else, so the token stylesheet loads no font", () => {
+    expect(read(`${UMBRELLA}/src/fonts.css`)).toBe(
+      '@import "@mapcairn/theme/fonts.css";\n',
     );
   });
 });

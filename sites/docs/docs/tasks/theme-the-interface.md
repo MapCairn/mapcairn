@@ -61,7 +61,7 @@ The accent is never refused for being too light or too dark; it is refused only 
 
 Two more keys sit beside `accent` and `colour`. `fontFamily` is a list of plain family names and generic families, and the SDK's own stack follows it: `fontFamily: '"Brand Sans", system-ui, sans-serif'`. `shape` is `"square"`, `"default"` or `"round"` and sets the corners of the pill, sheet, controls and inner shapes: `shape: "square"`. Any other value is refused and listed in `invalid`.
 
-The SDK bundles no font. Your `fontFamily` names a face you supply: add your own `@font-face` (weights 400 and 600) and serve the file from your own origin or one your `font-src` allows. The SDK's own stack, with a metric-matched fallback, follows your list, and a font that is wider or narrower than IBM Plex Sans can shift the layout.
+The SDK's stylesheets load no font. IBM Plex Sans, the face the tokens name, is one import away (`@mapcairn/sdk/fonts.css`, [Get started](../get-started.md#add-the-font-optional)). Your `fontFamily` names a face you supply: add your own `@font-face` (weights 400 and 600) and serve the file from your own origin or one your `font-src` allows. The SDK's own stack, with a metric-matched fallback, follows your list, and a font that is wider or narrower than IBM Plex Sans can shift the layout.
 
 For two maps with different looks, make one stylesheet for each, with its own scope (`.brand-a`, `.brand-b` or `#id`), and put the class on an element around each map. The [Two themed maps](https://github.com/MapCairn/mapcairn/blob/main/examples/embed/README.md#two-themed-maps) section of the embed example shows it.
 

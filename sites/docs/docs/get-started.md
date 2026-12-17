@@ -122,18 +122,14 @@ The attributes set the starting view and name the tools to add: here only search
 
 ## Add the font (optional)
 
-The SDK's design uses IBM Plex Sans Variable. Without it the interface uses your system's font through the fallback stack, and that is a fine place to start. The SDK's `tokens.css` already declares a fallback face matched to Plex's metrics, so loading the font later moves the layout very little. To load Plex, add the font package and import its stylesheet in `src/main.ts`, above the SDK's:
-
-```bash
-npm install @fontsource-variable/ibm-plex-sans
-```
+The SDK's design uses IBM Plex Sans Variable. Without it the interface uses your system's font through the fallback stack, and that is a fine place to start. The SDK's `tokens.css` already declares a fallback face matched to Plex's metrics, so loading the font later moves the layout very little. To load Plex, import the SDK's font stylesheet in `src/main.ts`. It comes with the SDK, so there is nothing more to install:
 
 ```ts check
-import "@fontsource-variable/ibm-plex-sans/wght.css";
 import "@mapcairn/sdk/styles.css";
+import "@mapcairn/sdk/fonts.css";
 ```
 
-The design uses the Latin and Latin Extended subsets at weights 400 and 600. The package's `wght.css` declares more subsets and weights, and the browser fetches only the files a page's text needs. Vite copies the font files into your build with the rest of your assets and rewrites the stylesheet to point at them. If you serve the page with a strict Content Security Policy, the files must come from your own origin (`font-src 'self'`) or from an origin your `font-src` allows; [Embed a map](guides/embed-a-map.md) has a policy to start from. [Theme the interface](tasks/theme-the-interface.md) covers the rest of the theme.
+It declares the Latin and Latin Extended subsets at weights 400 to 600, which the design uses, and the browser fetches only the files a page's text needs. Vite copies the two font files into your build with the rest of your assets and rewrites the stylesheet to point at them. The files are IBM's, under the SIL Open Font Licence 1.1; the licence text is in the package. If you serve the page with a strict Content Security Policy, the files must come from your own origin (`font-src 'self'`) or from an origin your `font-src` allows; [Embed a map](guides/embed-a-map.md) has a policy to start from. [Theme the interface](tasks/theme-the-interface.md) covers the rest of the theme.
 
 ## Run it
 
