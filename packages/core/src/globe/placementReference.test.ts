@@ -245,4 +245,57 @@ describe("great circle and placement against the reference", () => {
       }
     }
   });
+
+  it("matches on the edge cases random input never reaches", () => {
+    const here = { lat: 10, lng: 20 };
+    const pairs: [LatLng, LatLng][] = [
+      [here, { ...here }],
+      [here, { lat: -10, lng: -160 }],
+      [here, { lat: -10, lng: -159.9999999 }],
+      [here, { lat: -9.9999999, lng: -160 }],
+      [
+        { lat: 0, lng: 179.9999999 },
+        { lat: 0, lng: -179.9999999 },
+      ],
+      [
+        { lat: 5, lng: 180 },
+        { lat: 5, lng: -180 },
+      ],
+      [
+        { lat: 89.9999999, lng: 0 },
+        { lat: 89.9999999, lng: 180 },
+      ],
+    ];
+    for (const [from, to] of pairs) {
+      for (const t of [0, 1, 0.5, 1e-9]) {
+        expect(greatCircleInterpolate(from, to, t)).toEqual(
+          referenceInterpolate(from, to, t),
+        );
+      }
+      for (const step of [0.0001, 0.01, 1]) {
+        expect(greatCirclePoints(from, to, step)).toEqual(
+          referencePoints(from, to, step),
+        );
+      }
+    }
+  });
+
+  it("matches when a segment starts exactly on the visibility boundary", () => {
+    const centre = { lat: 0, lng: 0 };
+    const placement = globePlacement(centre, 3);
+    const path = [
+      { lat: 0, lng: 90 },
+      { lat: 30, lng: 0 },
+      { lat: -20, lng: -90 },
+      { lat: 0, lng: 180 },
+    ];
+    for (const closed of [false, true]) {
+      expect(placePath(path, closed, placement)).toEqual(
+        referencePlacePath(path, closed, placement),
+      );
+      expect(placePath([...path].reverse(), closed, placement)).toEqual(
+        referencePlacePath([...path].reverse(), closed, placement),
+      );
+    }
+  });
 });
