@@ -61,7 +61,7 @@ function languageCatalogue() {
       { tag: "af", label: "Afrikaans" },
     ],
     "en-GB",
-    (tag) => createMessageCatalogue(tag, EN_GB_CATALOGUE, EN_GB_CATALOGUE),
+    (tag) => createMessageCatalogue(tag, EN_GB_CATALOGUE),
   );
 }
 

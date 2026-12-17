@@ -278,7 +278,7 @@ describe("FetchLayerSource", () => {
       "https://query.test/items?bbox=177,-19,180,-15&limit=4",
       "https://query.test/items?bbox=-180,-19,-177,-15&limit=4",
     ]);
-    expect(features.map((feature) => feature.id).sort()).toEqual([
+    expect(features.features.map((feature) => feature.id).sort()).toEqual([
       "a",
       "b",
       "edge",
@@ -368,7 +368,7 @@ describe("FetchLayerSource", () => {
       controls: {},
       now,
     });
-    expect(features.map((feature) => feature.id)).toEqual(["a"]);
+    expect(features.features.map((feature) => feature.id)).toEqual(["a"]);
   });
 
   it("reuses a response for its max-age, so layers over one feed cost one request", async () => {
@@ -524,9 +524,9 @@ describe("FetchLayerSource", () => {
       await source.load(request);
       net.reply(geojson([point("new")]), { "cache-control": "max-age=600" });
       const fresh = await source.load({ ...request, fresh: true });
-      expect(fresh.map((feature) => feature.id)).toEqual(["new"]);
+      expect(fresh.features.map((feature) => feature.id)).toEqual(["new"]);
       const later = await source.load(request);
-      expect(later.map((feature) => feature.id)).toEqual(["new"]);
+      expect(later.features.map((feature) => feature.id)).toEqual(["new"]);
       expect(net.urls).toHaveLength(2);
     });
 
@@ -890,7 +890,9 @@ describe("FetchLayerSource, the size of a feed or detail answer", () => {
     net.replyWith(async () =>
       streamedAnswerOfBytes(feedPoint, DEFAULT_MAX_RESPONSE_BYTES),
     );
-    await expect(loadFeed(net)).resolves.toHaveLength(1);
+    await expect(loadFeed(net)).resolves.toMatchObject({
+      features: [{ id: "a" }],
+    });
   });
 
   it("refuses a feed answer one byte over the default limit", async () => {
@@ -963,7 +965,7 @@ describe("FetchLayerSource, the size of a feed or detail answer", () => {
     );
     await expect(
       loadFeed(higher, DEFAULT_MAX_RESPONSE_BYTES + 1),
-    ).resolves.toHaveLength(1);
+    ).resolves.toMatchObject({ features: [{ id: "a" }] });
   });
 
   it("says how large the refused answer was allowed to be", async () => {
@@ -1020,7 +1022,7 @@ describe("FetchLayerSource, the size of a feed or detail answer", () => {
       big.load(request(SAMPLE_FEED_LAYER)),
       big.load(request(sibling)),
     ]);
-    expect(loaded.map((features) => features.length)).toEqual([1, 1]);
+    expect(loaded.map((result) => result.features.length)).toEqual([1, 1]);
     expect(kept.urls).toHaveLength(1);
   });
 

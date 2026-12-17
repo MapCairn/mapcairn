@@ -1,7 +1,7 @@
 /** @jsxImportSource hono/jsx */
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { createMessageCatalogue, EN_GB_CATALOGUE } from "@mapcairn/core";
+import { createMessageCatalogue } from "@mapcairn/core";
 import { afterEach, describe, expect, it } from "vitest";
 import type { ErrorPageKind } from "../../app/errorPageCopy";
 import { applyPageLanguage } from "../../host/pageLanguage";
@@ -17,11 +17,7 @@ async function errorPage(kind: ErrorPageKind): Promise<HTMLElement> {
   return container;
 }
 
-const PSEUDO = createMessageCatalogue(
-  PSEUDO_TAG,
-  PSEUDO_CATALOGUE,
-  EN_GB_CATALOGUE,
-);
+const PSEUDO = createMessageCatalogue(PSEUDO_TAG, PSEUDO_CATALOGUE);
 
 describe("the error page's cairn", () => {
   afterEach(() => {

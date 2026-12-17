@@ -298,7 +298,7 @@ import { resolveTheme, type Services } from "@mapcairn/sdk";
 export function readState(services: Services) {
   const settings = services.settings.get();
   return {
-    online: services.preferences.get().online !== false,
+    online: services.preferences.get().online,
     shownTheme: resolveTheme(settings.theme, services.theme.getSystemTheme()),
     selected: services.selection?.getState() ?? [],
   };

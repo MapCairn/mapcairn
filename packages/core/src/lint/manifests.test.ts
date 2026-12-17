@@ -128,11 +128,6 @@ const BUILT_ENTRY_POINTS: Readonly<
       types: "./dist/coreContracts.d.ts",
       default: "./dist/coreContracts.js",
     },
-    "./map": {
-      [SOURCE_CONDITION]: "./src/map.ts",
-      types: "./dist/map.d.ts",
-      default: "./dist/map.js",
-    },
     "./adapter-maplibre": {
       [SOURCE_CONDITION]: "./src/adapterMaplibre.ts",
       types: "./dist/adapterMaplibre.d.ts",

@@ -10,11 +10,7 @@ import { HOST_MESSAGES } from "../i18n/hostMessages";
 import { ROUTING_CREDITS } from "./routingCredits";
 
 const FIX_THE_MAP = "https://www.openstreetmap.org/fixthemap";
-const english = createMessageCatalogue(
-  "en-GB",
-  EN_GB_CATALOGUE,
-  EN_GB_CATALOGUE,
-);
+const english = createMessageCatalogue("en-GB", EN_GB_CATALOGUE);
 
 describe("ROUTING_CREDITS", () => {
   it("names OpenStreetMap and the service, and links to Fix the map", () => {

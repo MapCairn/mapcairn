@@ -11,7 +11,6 @@ import type { LitElement } from "lit";
 export const ENGLISH_MESSAGES: MessageCatalogue = createMessageCatalogue(
   "en-GB",
   EN_GB_CATALOGUE,
-  EN_GB_CATALOGUE,
 );
 
 const mounted: Element[] = [];

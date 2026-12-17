@@ -165,7 +165,7 @@ export const zoom = found?.view?.zoom;
 describe("the tag name map", { timeout: TSC_TIMEOUT_MS }, () => {
   const read = (file: string) => readFileSync(path.join(DIST, file), "utf8");
 
-  it.each(["browser.d.ts", "browser-element.d.ts", "index.d.ts", "map.d.ts"])(
+  it.each(["browser.d.ts", "browser-element.d.ts", "index.d.ts", "core.d.ts"])(
     "is not augmented by %s",
     (file) => {
       expect(read(file)).not.toMatch(

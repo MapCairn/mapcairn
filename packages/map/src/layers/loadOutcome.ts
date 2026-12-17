@@ -7,11 +7,11 @@ import {
   announceLayerLoaded,
   announceLayerOffline,
   isQueryLayer,
+  LayerError,
   type LayerFeature,
   type LayerLoadResult,
   type LayerSource,
   type Message,
-  readLoadResult,
   textOrMessage,
 } from "@mapcairn/core";
 import type { AnnouncePriority } from "../ui/LiveRegion";
@@ -63,10 +63,16 @@ function drawn(
 /** The outcome of a load that returned features, saying so when a query layer drew only the first. */
 export function outcomeOfFeatures(
   definition: LoadableLayer,
-  loaded: readonly LayerFeature[] | LayerLoadResult,
+  loaded: LayerLoadResult,
   now: number,
 ): LoadOutcome {
-  const { features: all, truncated } = readLoadResult(loaded);
+  if (Array.isArray(loaded)) {
+    throw new LayerError(
+      "invalid",
+      "A LayerSource load must resolve to { features, truncated? }, not a list.",
+    );
+  }
+  const { features: all, truncated = false } = loaded;
   const { features, capped } = drawn(definition, all, truncated);
   return {
     result: {

@@ -95,7 +95,6 @@ export class FakeMessageCatalogue implements MessageCatalogue {
     this.#inner = createMessageCatalogue(
       language,
       active as Record<MessageKey, string>,
-      EN_GB_CATALOGUE,
       {
         ...(options.numberingSystem === undefined
           ? {}

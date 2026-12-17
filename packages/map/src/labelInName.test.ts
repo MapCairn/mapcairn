@@ -21,7 +21,6 @@ function nameHoldsLabel(name: string, label: string): boolean {
 const MESSAGES: MessageCatalogue = createMessageCatalogue(
   "en-GB",
   EN_GB_CATALOGUE,
-  EN_GB_CATALOGUE,
 );
 
 describe("label in name", () => {

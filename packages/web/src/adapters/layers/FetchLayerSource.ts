@@ -15,6 +15,7 @@ import {
   type LayerFeature,
   type LayerIdentifyRequest,
   type LayerLoadRequest,
+  type LayerLoadResult,
   type LayerSource,
   loadsFeatures,
   maxAgeFromCacheControl,
@@ -148,7 +149,7 @@ export class FetchLayerSource implements LayerSource {
       options.maxResponseBytes ?? DEFAULT_MAX_RESPONSE_BYTES;
   }
 
-  async load(request: LayerLoadRequest): Promise<readonly LayerFeature[]> {
+  async load(request: LayerLoadRequest): Promise<LayerLoadResult> {
     const { definition, controls, now, signal, area, fresh } = request;
     const cacheSeconds =
       loadsFeatures(definition) && definition.source.kind === "feed"
@@ -159,7 +160,7 @@ export class FetchLayerSource implements LayerSource {
       signal,
       { minimumSeconds: cacheSeconds, fresh: fresh === true },
     );
-    return decodeFeeds(definition, raws, this.#decoders);
+    return { features: decodeFeeds(definition, raws, this.#decoders) };
   }
 
   /**

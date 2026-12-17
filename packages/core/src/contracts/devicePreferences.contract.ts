@@ -39,17 +39,16 @@ export function runDevicePreferencesContract(
       expect(typeof value.finePointer).toBe("boolean");
     });
 
-    it("reports whether the device is online, as a boolean or not at all", () => {
+    it("reports whether the device is online", () => {
       const { preferences } = create();
-      const { online } = preferences.get();
-      expect(online === undefined || typeof online === "boolean").toBe(true);
+      expect(typeof preferences.get().online).toBe("boolean");
     });
 
     it("notifies subscribers once when the device goes offline and once when it returns", () => {
       const { preferences, controls } = create();
       controls.set({ online: true });
       const seen: boolean[] = [];
-      preferences.subscribe((value) => seen.push(value.online !== false));
+      preferences.subscribe((value) => seen.push(value.online));
       controls.set({ online: false });
       expect(preferences.get().online).toBe(false);
       controls.set({ online: false });

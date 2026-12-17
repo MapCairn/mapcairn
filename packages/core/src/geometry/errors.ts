@@ -14,11 +14,7 @@ import type { Message } from "../ports/messages";
  */
 export type GeometryErrorKind = "invalid" | "empty" | "unsupported";
 
-const ENGLISH = createMessageCatalogue(
-  "en-GB",
-  EN_GB_CATALOGUE,
-  EN_GB_CATALOGUE,
-);
+const ENGLISH = createMessageCatalogue("en-GB", EN_GB_CATALOGUE);
 
 /** The only error the geometry helpers throw. */
 export class GeometryError extends Error {

@@ -21,9 +21,17 @@ const points = (count: number) =>
   Array.from({ length: count }, (_, index) => samplePoint(`p${index}`));
 
 describe("outcomeOfFeatures", () => {
+  it("refuses a bare list from a source, which must resolve to { features }", () => {
+    expect(() =>
+      outcomeOfFeatures(SAMPLE_FEED_LAYER, points(2) as never, NOW),
+    ).toThrow(LayerError);
+  });
+
   it("shows every feature of a feed, stamped, and says how many", () => {
     expect(
-      inEnglish(outcomeOfFeatures(SAMPLE_FEED_LAYER, points(5), NOW)),
+      inEnglish(
+        outcomeOfFeatures(SAMPLE_FEED_LAYER, { features: points(5) }, NOW),
+      ),
     ).toEqual({
       result: {
         status: { kind: "ready", count: 5, updatedAt: NOW },
@@ -40,7 +48,7 @@ describe("outcomeOfFeatures", () => {
   it("shows a query layer's features in full up to its cap", () => {
     const { result, spoken } = outcomeOfFeatures(
       SAMPLE_QUERY_LAYER,
-      points(3),
+      { features: points(3) },
       NOW,
     );
     expect(result.status).toEqual({ kind: "ready", count: 3, updatedAt: NOW });
@@ -50,7 +58,7 @@ describe("outcomeOfFeatures", () => {
   it("draws only the first features of a query layer over its cap, and says so", () => {
     const { result, spoken } = outcomeOfFeatures(
       SAMPLE_QUERY_LAYER,
-      points(4),
+      { features: points(4) },
       NOW,
     );
     expect(result.status).toEqual({
@@ -303,16 +311,16 @@ describe("loadOutcome", () => {
 
 describe("loadOutcome messages are keys and parameters", () => {
   it("names the layer and the count for the catalogue to word", () => {
-    expect(outcomeOfFeatures(SAMPLE_FEED_LAYER, points(5), NOW).spoken).toEqual(
-      {
-        state: "ready",
-        message: {
-          key: "announce.layerLoaded",
-          params: { name: "Sample points", count: 5 },
-        },
-        priority: "polite",
+    expect(
+      outcomeOfFeatures(SAMPLE_FEED_LAYER, { features: points(5) }, NOW).spoken,
+    ).toEqual({
+      state: "ready",
+      message: {
+        key: "announce.layerLoaded",
+        params: { name: "Sample points", count: 5 },
       },
-    );
+      priority: "polite",
+    });
     expect(
       outcomeOfFailure(SAMPLE_FEED_LAYER, new LayerError("network"), NOW)
         ?.spoken.message,

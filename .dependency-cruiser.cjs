@@ -63,7 +63,7 @@ const ADAPTER_ENTRY_POINTS =
  * the root and one for each subpath, and its compiled stylesheet.
  */
 const UMBRELLA_ENTRY_POINTS =
-  "sdk/src/(index|core|coreContracts|map|adapterMaplibre|theme)\\.ts|sdk/dist/styles\\.css";
+  "sdk/src/(index|core|coreContracts|adapterMaplibre|theme)\\.ts|sdk/dist/styles\\.css";
 
 /** Everything a site may import from `packages/`. */
 const SDK_ENTRY_POINTS = `^packages/(${THREE_PACKAGE_MODULES}|${THREE_PACKAGE_STYLESHEETS}|${UMBRELLA_ENTRY_POINTS})$`;

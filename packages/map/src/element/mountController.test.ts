@@ -516,7 +516,7 @@ describe("the pin on a mounted map", () => {
     await gone(element, MARKER);
     await vi.waitFor(() => expect(document.activeElement).toBe(map));
     const cleared = formatMessage(
-      createMessageCatalogue("en-GB", EN_GB_CATALOGUE, EN_GB_CATALOGUE),
+      createMessageCatalogue("en-GB", EN_GB_CATALOGUE),
       announcePinCleared(),
     );
     await vi.waitFor(() => expect(words(element)).toContain(cleared), {
@@ -581,7 +581,7 @@ describe("the pin on a mounted map", () => {
     const pressed = tools.adapters[0]?.unproject(point);
     expect(pressed).not.toEqual(tools.adapters[0]?.getView().center);
     const said = formatMessage(
-      createMessageCatalogue("en-GB", EN_GB_CATALOGUE, EN_GB_CATALOGUE),
+      createMessageCatalogue("en-GB", EN_GB_CATALOGUE),
       announcePinDropped(pressed as LatLng),
     );
     await vi.waitFor(() => expect(words(element)).toContain(said), {
@@ -630,7 +630,7 @@ describe("the sheet of a mounted map", () => {
     (await button(element, "Resize panel")).click();
 
     const said = formatMessage(
-      createMessageCatalogue("en-GB", EN_GB_CATALOGUE, EN_GB_CATALOGUE),
+      createMessageCatalogue("en-GB", EN_GB_CATALOGUE),
       announceDetent("full"),
     );
     await vi.waitFor(() =>

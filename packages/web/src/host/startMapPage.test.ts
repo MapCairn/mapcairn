@@ -180,11 +180,7 @@ describe("the playground's script", () => {
 
   it("reads the language from one message store, the one the page follows and the element reads", async () => {
     const services = createFakeServices({
-      messages: createMessageCatalogue(
-        PSEUDO_TAG,
-        PSEUDO_CATALOGUE,
-        EN_GB_CATALOGUE,
-      ),
+      messages: createMessageCatalogue(PSEUDO_TAG, PSEUDO_CATALOGUE),
     });
     const { element } = start(services);
 
@@ -240,7 +236,7 @@ describe("the playground's script", () => {
   ] as const)("mounts the map in %s", (language, catalogue) => {
     const { element } = start(
       createFakeServices({
-        messages: createMessageCatalogue(language, catalogue, EN_GB_CATALOGUE),
+        messages: createMessageCatalogue(language, catalogue),
       }),
     );
 
@@ -350,11 +346,7 @@ describe("a start-up failure after error reporting is installed", () => {
 
   it("speaks the visitor's language once the message store exists", () => {
     const services = createFakeServices({
-      messages: createMessageCatalogue(
-        PSEUDO_TAG,
-        PSEUDO_CATALOGUE,
-        EN_GB_CATALOGUE,
-      ),
+      messages: createMessageCatalogue(PSEUDO_TAG, PSEUDO_CATALOGUE),
     });
     document
       .querySelector("[data-map-stage]")

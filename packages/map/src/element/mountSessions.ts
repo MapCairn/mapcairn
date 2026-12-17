@@ -164,7 +164,7 @@ export function createMountSessions({
     initial: layersInputs.initial,
     now: () => Date.now(),
     announce: () => announce,
-    isOffline: () => services.preferences.get().online === false,
+    isOffline: () => !services.preferences.get().online,
   });
   const selection = createSelectionSession({
     store: services.selection ?? NO_SELECTION_STORE,
