@@ -14,10 +14,6 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
-  READ_ONLY_AGENTS,
-  // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
-} from "../../../../scripts/agents/guardAgents.mjs";
-import {
   checkAllowlist,
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
 } from "../../../../scripts/agents/guardAllowlist.mjs";
@@ -26,11 +22,6 @@ import {
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
 } from "../../../../scripts/agents/guardCommands.mjs";
 import {
-  decide,
-  runHook,
-  // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
-} from "../../../../scripts/agents/guardDecide.mjs";
-import {
   projectOf,
   resolvePath,
   show,
@@ -38,9 +29,10 @@ import {
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
 } from "../../../../scripts/agents/guardPaths.mjs";
 import {
-  main,
+  decide,
+  READ_ONLY_AGENTS,
   readInput,
-  runHookLazily,
+  runHook,
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
 } from "../../../../scripts/agents/guardWrites.mjs";
 
@@ -610,9 +602,9 @@ describe("Bash commands the shell rules refuse", () => {
     ["gh issue create --title x", /create/],
     ["gh run rerun 99", /rerun/],
     ["gh workflow run release.yml", /run/],
-    ["gh api -X POST repos/x/y/issues/3/comments", /allowed only/],
-    ["gh api --method=PATCH repos/x/y/issues/3", /allowed only/],
-    ["gh api repos/x/y/issues/3/comments -f body=x", /allowed only/],
+    ["gh api -X POST repos/x/y/issues/3/comments", /POST/],
+    ["gh api --method=PATCH repos/x/y/issues/3", /PATCH/],
+    ["gh api repos/x/y/issues/3/comments -f body=x", /field|POST|write/i],
     ["gh api repos/x/y/issues/3/comments --input body.json", /allowed only/],
   ])("blocks %s", (command, reason) => {
     const decision = shell(command);
@@ -645,77 +637,6 @@ describe("Bash commands the shell rules refuse", () => {
     expect(decision.reason).toContain("fresh-eyes-reviewer");
     expect(decision.reason).toMatch(/read-only/);
     expect(decision.reason).toMatch(/report/i);
-  });
-});
-
-describe("loading the decision code only for a guarded agent", () => {
-  const env = { CLAUDE_PROJECT_DIR: REPO };
-  const load = () => {
-    const calls: string[] = [];
-    return {
-      calls,
-      loader: async () => {
-        calls.push("loaded");
-        return { runHook };
-      },
-    };
-  };
-
-  it("does not load it for the main session or an unguarded agent", async () => {
-    const { calls, loader } = load();
-    for (const agent of [undefined, "implementer", "ui-verifier"]) {
-      const raw = JSON.stringify({
-        tool_name: "Bash",
-        tool_input: { command: "git push" },
-        agent_type: agent,
-      });
-      expect(await runHookLazily(raw, env, loader)).toEqual({ code: 0 });
-    }
-    expect(calls).toEqual([]);
-  });
-
-  it("loads it for a guarded agent and returns its decision", async () => {
-    const { calls, loader } = load();
-    const raw = JSON.stringify({
-      tool_name: "Bash",
-      tool_input: { command: "git push" },
-      cwd: REPO,
-      agent_type: "lean-reviewer",
-    });
-    expect((await runHookLazily(raw, env, loader)).code).toBe(2);
-    expect(calls).toEqual(["loaded"]);
-  });
-
-  it("loads the real decision code when no loader is given", async () => {
-    const raw = JSON.stringify({
-      tool_name: "Bash",
-      tool_input: { command: "git push" },
-      cwd: REPO,
-      agent_type: "lean-reviewer",
-    });
-    expect((await runHookLazily(raw, env)).code).toBe(2);
-  });
-
-  it("main writes the reason to the error output and returns the code", async () => {
-    const written: string[] = [];
-    const stdin = (async function* () {
-      yield Buffer.from("{not json");
-    })();
-    const code = await main(
-      stdin,
-      { write: (t: string) => written.push(t) },
-      env,
-    );
-    expect(code).toBe(0);
-    expect(written.join("")).toMatch(/could not read/i);
-  });
-
-  it("loads it for input it cannot read, so the warning stays the same", async () => {
-    const { calls, loader } = load();
-    const result = await runHookLazily("{not json", env, loader);
-    expect(result.code).toBe(0);
-    expect(result.message).toMatch(/could not read/i);
-    expect(calls).toEqual(["loaded"]);
   });
 });
 
@@ -1008,6 +929,12 @@ describe("one policy for git fetch and gh api", () => {
     ["git fetch --depth 1 origin", false],
     ["git fetch --depth=1 origin", false],
     ["git fetch --all", false],
+    ["git fetch --prune-tags origin", false],
+    ["git fetch --recurse-submodules origin", false],
+    ["git fetch --refetch origin", false],
+    ["git fetch --upload-pack x origin", false],
+    ["git fetch -- origin", false],
+    ["git fetch origin --", false],
     ["git fetch --unshallow", false],
     ["git fetch origin --prune", false],
     ["git fetch origin pull/12/head --force", false],
