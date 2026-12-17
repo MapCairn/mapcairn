@@ -468,7 +468,7 @@ function each(name, operand, count = {}) {
  * @returns {(args: string[], context: Context) => string | undefined}
  */
 function ghByNumber(name, flags, values) {
-  return withOptions(
+  const read = withOptions(
     name,
     { flags, values: { "--repo": isRepo, "-R": isRepo, ...values } },
     ({ options, operands }) => {
@@ -480,6 +480,10 @@ function ghByNumber(name, flags, values) {
         : `${name} takes one pull request or issue number`;
     },
   );
+  return (args, context) =>
+    args.some((arg) => /^(?:--jq|-q)(?:=|$)/.test(arg))
+      ? `${name} --jq is refused because jq can read the environment, which holds a token; use --json <fields> and read or filter the output yourself`
+      : read(args, context);
 }
 
 /**
@@ -569,7 +573,7 @@ const SCRIPTS = {
     (args[0] === "issue" || args[0] === "pr") &&
     isNumber(args[1] ?? "")
       ? undefined
-      : "thread.mjs takes issue or pr and a number",
+      : "thread.mjs takes issue or pr and a number, as in node scripts/agents/thread.mjs pr 1780 or node scripts/agents/thread.mjs issue 1780",
   "scripts/agents/port.mjs": (args) =>
     args.length === 1 && isNumber(args[0] ?? "")
       ? undefined
@@ -646,12 +650,24 @@ function checkVitest(args, context) {
   )(args, context);
 }
 
+/** The `--json` option of the gh commands that print JSON. `--jq` is not listed: see `ghByNumber`. */
+const GH_JSON_VALUES = { "--json": isFields };
+
 /** @type {Entry[]} */
 const ENTRIES = [
   {
+    words: ["git", "cat-file"],
+    where: "anywhere",
+    check: withOptions(
+      "git cat-file",
+      { flags: ["-t", "-s", "-e", "-p"] },
+      each("git cat-file", isObject, { min: 1, max: 1 }),
+    ),
+  },
+  {
     words: ["gh", "pr", "view"],
     where: "anywhere",
-    check: ghByNumber("gh pr view", ["--comments"], { "--json": isFields }),
+    check: ghByNumber("gh pr view", ["--comments"], GH_JSON_VALUES),
   },
   {
     words: ["gh", "pr", "diff"],
@@ -664,12 +680,12 @@ const ENTRIES = [
   {
     words: ["gh", "pr", "checks"],
     where: "anywhere",
-    check: ghByNumber("gh pr checks", ["--required"], { "--json": isFields }),
+    check: ghByNumber("gh pr checks", ["--required"], GH_JSON_VALUES),
   },
   {
     words: ["gh", "issue", "view"],
     where: "anywhere",
-    check: ghByNumber("gh issue view", ["--comments"], { "--json": isFields }),
+    check: ghByNumber("gh issue view", ["--comments"], GH_JSON_VALUES),
   },
   {
     words: ["git", "tag"],
