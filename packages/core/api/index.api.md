@@ -1839,6 +1839,16 @@ export const GLOBE_CHORD_TOLERANCE_PX = 0.5;
 export function globeRadiusPixels(normalisedZoom: number, centreLatitude: number): number;
 
 // @internal
+export interface GreatCircleArc {
+    readonly angle: number;
+    at(t: number): LatLng;
+    readonly unique: boolean;
+}
+
+// @internal
+export function greatCircleArc(from: LatLng, to: LatLng): GreatCircleArc;
+
+// @internal
 export function greatCircleInterpolate(from: LatLng, to: LatLng, t: number): LatLng;
 
 // @internal
