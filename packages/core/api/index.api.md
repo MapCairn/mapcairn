@@ -327,11 +327,6 @@ export function boundsOfPaths(paths: readonly (readonly LatLng[])[]): Bounds | u
 export function boundsOfPoints(points: readonly LatLng[]): Bounds | undefined;
 
 // @public
-export interface BufferOptions {
-    readonly steps?: number;
-}
-
-// @public
 export function buildAttribution(basemap: BasemapDefinition): readonly AttributionEntry[];
 
 // @public
@@ -1810,9 +1805,6 @@ export const geojsonDecoder: Decoder;
 export function geometryArea(input: GeometryInput): number;
 
 // @public
-export function geometryBuffer(input: GeometryInput, distance: number, options?: BufferOptions): PolygonalGeometry | null;
-
-// @public
 export function geometryCentroid(input: GeometryInput): LatLng;
 
 // @public
@@ -1835,19 +1827,10 @@ export type GeometryErrorKind = "invalid" | "empty" | "unsupported";
 export type GeometryInput = Geometry | Feature<Geometry | null>;
 
 // @public
-export function geometryIntersect(first: GeometryInput, second: GeometryInput): PolygonalGeometry | null;
-
-// @public
 export function geometryIntersects(first: GeometryInput, second: GeometryInput): boolean;
 
 // @public
 export function geometryLength(input: GeometryInput): number;
-
-// @public
-export function geometrySimplify(input: GeometryInput, tolerance: number): Geometry;
-
-// @public
-export function geometryUnion(geometries: readonly GeometryInput[]): PolygonalGeometry;
 
 // @public
 export function geometryWithin(inner: GeometryInput, outer: GeometryInput): boolean;
