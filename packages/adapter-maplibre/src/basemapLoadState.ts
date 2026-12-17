@@ -61,6 +61,15 @@ export class BasemapLoadState {
     return ids.every((id) => !map.getSource(id) || map.isSourceLoaded(id));
   }
 
+  /**
+   * Whether a source event can change the busy state, given whether the
+   * engine says its source has loaded (`undefined` if it does not say): a
+   * source still loading cannot end it, and one that has loaded cannot start it.
+   */
+  canChangeOn(sourceLoaded: boolean | undefined): boolean {
+    return sourceLoaded === undefined || sourceLoaded === this.busy;
+  }
+
   /** Whether the busy state last published is on. */
   get loading(): boolean {
     return this.busy;

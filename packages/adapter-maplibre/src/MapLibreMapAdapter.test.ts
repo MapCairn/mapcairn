@@ -981,6 +981,47 @@ describe("MapLibreMapAdapter", () => {
         map.fire("sourcedata", { sourceId: id, tile: {} });
       }
 
+      it("asks the engine again only for a source event that can change the busy state", async () => {
+        const { loading, map, mounting } =
+          await mountedWithStyleSources("openmaptiles");
+        map.fire("style.load");
+        const asked = vi.spyOn(map, "isSourceLoaded");
+        asked.mockClear();
+        for (let tile = 0; tile < 20; tile++) {
+          map.fire("sourcedata", {
+            sourceId: "openmaptiles",
+            tile: {},
+            isSourceLoaded: false,
+          });
+        }
+        expect(asked).not.toHaveBeenCalled();
+        expect(loading.mock.calls).toEqual([[true]]);
+        map.unloadedSources.delete("openmaptiles");
+        map.fire("sourcedata", {
+          sourceId: "openmaptiles",
+          tile: {},
+          isSourceLoaded: true,
+        });
+        expect(loading.mock.calls).toEqual([[true], [false]]);
+        asked.mockClear();
+        for (let tile = 0; tile < 20; tile++) {
+          map.fire("sourcedata", {
+            sourceId: "openmaptiles",
+            tile: {},
+            isSourceLoaded: true,
+          });
+        }
+        expect(asked).not.toHaveBeenCalled();
+        map.unloadedSources.add("openmaptiles");
+        map.fire("sourcedataloading", {
+          sourceId: "openmaptiles",
+          tile: {},
+          isSourceLoaded: false,
+        });
+        expect(loading.mock.calls).toEqual([[true], [false], [true]]);
+        await mounting;
+      });
+
       it("is not held by a data layer's tile that never arrives", async () => {
         const { loading, map, mounting } =
           await mountedWithStyleSources("openmaptiles");
