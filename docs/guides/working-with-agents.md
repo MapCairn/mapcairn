@@ -223,7 +223,7 @@ In a partial clone, `git grep <revision>` and `git ls-tree -l` can fetch missing
 
 A node script runs only when its path resolves to the project's own copy: `scripts/agents/<name>.mjs` from the project folder, or its absolute path from anywhere. A pull request's copy in a worktree never runs. `docs-refs.mjs` takes `--ref` only as a revision, because it passes it to `git ls-tree` and `git show`, where a word that starts with `-` would be read as an option.
 
-The older shell rules (`guardCommands.mjs`, with `guardGit.mjs` and `guardGh.mjs`) still read every command the allowlist lets through, as a second layer that can only add a refusal; their own headers list what they refuse.
+The older shell rules (`guardCommands.mjs`, with `guardGit.mjs` and `guardGh.mjs`) still read every command the allowlist lets through, as a second layer that can only add a refusal; their own headers list what they refuse. The two commands that reach the network, `git fetch` and `gh api`, are decided by one policy in `scripts/agents/guardRemote.mjs`, which the allowlist and those rules both call, so the layers cannot disagree about them.
 
 ### Asking for a command
 

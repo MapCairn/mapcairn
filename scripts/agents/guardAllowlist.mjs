@@ -35,6 +35,11 @@ import {
   resolvePath,
   show,
 } from "./guardPaths.mjs";
+import {
+  checkApiArgs,
+  checkFetchOperands,
+  FETCH_FLAGS,
+} from "./guardRemote.mjs";
 
 /** Where the list lives, as the refusal names it. */
 export const ALLOWLIST_FILE = "scripts/agents/guardAllowlist.mjs";
@@ -477,28 +482,6 @@ function ghByNumber(name, flags, values) {
   );
 }
 
-/** The one `gh api` read the reviewers use: a file at a commit. */
-const CONTENTS =
-  /^repos\/MapCairn\/mapcairn\/contents\/[A-Za-z0-9_./-]+\?ref=[A-Za-z0-9_./-]+$/;
-
-/**
- * `gh api` with a contents path and nothing else, so it stays a GET.
- *
- * @param {string[]} args
- * @returns {string | undefined}
- */
-function checkGhApi(args) {
-  const [endpoint, ...rest] = args;
-  const path = (endpoint ?? "").split("?")[0] ?? "";
-  const plain =
-    rest.length === 0 &&
-    CONTENTS.test(endpoint ?? "") &&
-    !path.split("/").includes("..");
-  return plain
-    ? undefined
-    : "gh api is allowed only as gh api 'repos/MapCairn/mapcairn/contents/<path>?ref=<sha>', with no options";
-}
-
 /**
  * A `git grep` pattern, revision or path: not an option, not `(` or `)` (which
  * git reads as grouping options without a dash) and not a reflog revision.
@@ -543,26 +526,6 @@ const GIT_PRINT_VALUES = {
   "--diff-filter": isLetters,
   "--word-diff": isWordDiff,
 };
-
-/**
- * `git fetch` from `origin` or `upstream`, of nothing, a pull request head or
- * a plain branch name: never a URL, a `:` refspec or a forced one.
- *
- * @param {{ operands: string[] }} read
- * @returns {string | undefined}
- */
-function checkFetch({ operands }) {
-  const [remote, refspec, ...rest] = operands;
-  const remoteOk = remote === "origin" || remote === "upstream";
-  const refspecOk =
-    refspec === undefined ||
-    (refspec.startsWith("pull/")
-      ? /^pull\/[1-9][0-9]{0,6}\/head$/.test(refspec)
-      : /^[A-Za-z0-9][A-Za-z0-9_./-]*$/.test(refspec));
-  return remoteOk && refspecOk && rest.length === 0 && !refspec?.includes("..")
-    ? undefined
-    : "git fetch takes origin or upstream and at most a pull/<n>/head or a plain branch name";
-}
 
 /**
  * Whether a path is a worktree folder itself: one segment below
@@ -729,7 +692,7 @@ const ENTRIES = [
           : "git tag lists only: add -l or --list, because a bare name would create a tag",
     ),
   },
-  { words: ["gh", "api"], where: "anywhere", check: checkGhApi },
+  { words: ["gh", "api"], where: "anywhere", check: checkApiArgs },
   {
     words: ["git", "show"],
     where: "anywhere",
@@ -796,10 +759,8 @@ const ENTRIES = [
   {
     words: ["git", "fetch"],
     where: "anywhere",
-    check: withOptions(
-      "git fetch",
-      { flags: ["-q", "--quiet", "--no-tags"] },
-      checkFetch,
+    check: withOptions("git fetch", { flags: FETCH_FLAGS }, ({ operands }) =>
+      checkFetchOperands(operands),
     ),
   },
   {
