@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { FakeMessageCatalogue } from "../fakes/FakeMessageCatalogue";
 import {
   BUILT_IN_FORMATTERS,
@@ -164,5 +164,17 @@ describe("createFormatterRegistry", () => {
   it("knows nothing about an unregistered name", () => {
     expect(createFormatterRegistry().has("missing")).toBe(false);
     expect(createFormatterRegistry().get("missing")).toBeUndefined();
+  });
+});
+
+describe("the date formatter builds its Intl formatters once", () => {
+  it("gives the same text and constructs no formatter on a repeat", () => {
+    const time = Date.UTC(2026, 10, 8, 14, 5);
+    const first = format("date", time);
+    const build = vi.spyOn(Intl, "DateTimeFormat");
+    expect(format("date", time)).toBe(first);
+    expect(format("date", time + 3_600_000)).not.toBe(first);
+    expect(build).not.toHaveBeenCalled();
+    build.mockRestore();
   });
 });

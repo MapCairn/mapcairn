@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { formatLocale, formatNumber } from "../format/format";
+import { clockFormatter, shortDateFormatter } from "../format/intlCache";
 import type { FieldValue } from "../ports/layers";
 import type { MessageCatalogue, MessageKey } from "../ports/messages";
 import { createNamedRegistry, type NamedRegistry } from "./registry";
@@ -101,18 +102,8 @@ function date(value: FieldValue, { catalogue }: FormatContext): string | null {
     return null;
   }
   const locale = formatLocale(catalogue);
-  const day = new Intl.DateTimeFormat(locale, {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(time);
-  const clock = new Intl.DateTimeFormat(locale, {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-    timeZone: "UTC",
-  }).format(time);
+  const day = shortDateFormatter(locale).format(time);
+  const clock = clockFormatter(locale).format(time);
   return catalogue.t("format.utcTime", {
     time: catalogue.t("common.commaJoined", { first: day, second: clock }),
   });
