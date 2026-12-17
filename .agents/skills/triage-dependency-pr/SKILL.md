@@ -1,6 +1,6 @@
 ---
 name: triage-dependency-pr
-description: "Take a dependency pull request (Dependabot or any other) to a green, mergeable state: read the manifest and lockfile diff, check the minimum release age and the vulnerability exception, restore peer ranges Dependabot raised, run the SDK licence check and a real `pnpm install --frozen-lockfile --ignore-scripts`, read the changelogs of what the SDK packages expose, update the branch when it is behind, and merge only with authority naming the pull request, on a green head. Use when a dependency pull request is open, when asked to review, fix or merge Dependabot, and for any pull request that changes a `package.json` range or `pnpm-lock.yaml`."
+description: "Take a dependency pull request (Dependabot or any other) to a green, mergeable state: read the manifest and lockfile diff, restore peer ranges Dependabot raised, run the SDK licence check and a real `pnpm install --frozen-lockfile --ignore-scripts`, read the changelogs of what the SDK packages expose, update the branch when it is behind, and merge only with authority naming the pull request, on a green head. Use when a dependency pull request is open, when asked to review, fix or merge Dependabot, and for any pull request that changes a `package.json` range or `pnpm-lock.yaml`."
 ---
 
 # Triage a dependency pull request
