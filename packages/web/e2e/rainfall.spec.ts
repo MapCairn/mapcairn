@@ -69,7 +69,7 @@ test.describe("rainfall layer", () => {
     await mapPage.openMapOptions();
     const status = page.getByTestId("layer-status-rainfall");
     await expect(status).toHaveText(
-      "No imagery was found for 15 June 2026. Try another.",
+      "No data was found for 15 June 2026. Try another.",
     );
     await expect(page.getByTestId("tile-error")).toHaveCount(0);
     await mapPage.openLayerDetails("rainfall");
@@ -93,7 +93,7 @@ test.describe("rainfall layer", () => {
       await mapPage.goto("#layers=rainfall&rainfall.date=2026-06-15");
       await mapPage.openMapOptions();
       await expect(page.getByTestId("layer-status-rainfall")).toHaveText(
-        "No imagery was found for 15 June 2026. Try another.",
+        "No data was found for 15 June 2026. Try another.",
       );
       await expect(page.getByTestId("tile-error")).toHaveCount(0);
     });
@@ -126,7 +126,7 @@ test.describe("rainfall layer", () => {
     await expect(status).toHaveCount(0);
     await expect
       .poll(() => mapPage.announcements())
-      .toContain("Rainfall: imagery is showing again.");
+      .toContain("Rainfall: tiles are showing again.");
   });
 
   test("says what it is, names its colour scale in words and carries the credits", async ({
