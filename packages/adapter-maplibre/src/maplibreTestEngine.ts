@@ -432,6 +432,7 @@ export class FakeMapLibreMap {
     return this.styleLoaded;
   }
   addSource(id: string, spec: Record<string, unknown>): void {
+    this.record("addSource", [id]);
     this.checkLoaded();
     if (this.sources.has(id)) {
       throw new Error(`There is already a source with ID "${id}".`);
@@ -441,12 +442,14 @@ export class FakeMapLibreMap {
   isSourceLoaded(id: string): boolean {
     return !this.unloadedSources.has(id);
   }
-  getSource(id: string): { setData(data: unknown): void } | undefined {
+  getSource(id: string): { setData(data: unknown): Promise<void> } | undefined {
     const source = this.sources.get(id) ?? this.styleSources.get(id);
     return (
       source && {
         setData: (data: unknown) => {
+          this.record("setData", [id]);
           source.data = data;
+          return Promise.resolve();
         },
       }
     );
@@ -489,6 +492,7 @@ export class FakeMapLibreMap {
     this.styleLayers = this.styleLayers.filter((layer) => layer.id !== id);
   }
   moveLayer(id: string): void {
+    this.record("moveLayer", [id]);
     const layer = this.getLayer(id);
     if (!layer) {
       // MapLibre throws this for a layer that is not in the style.

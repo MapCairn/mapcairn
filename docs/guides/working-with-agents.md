@@ -223,11 +223,11 @@ In a partial clone, `git grep <revision>` and `git ls-tree -l` can fetch missing
 
 A node script runs only when its path resolves to the project's own copy: `scripts/agents/<name>.mjs` from the project folder, or its absolute path from anywhere. A pull request's copy in a worktree never runs. `docs-refs.mjs` takes `--ref` only as a revision, because it passes it to `git ls-tree` and `git show`, where a word that starts with `-` would be read as an option.
 
-The older shell rules (`guardCommands.mjs`, with `guardGit.mjs` and `guardGh.mjs`) still read every command the allowlist lets through, as a second layer that can only add a refusal; their own headers list what they refuse.
+The older shell rules (`guardCommands.mjs`, with `guardGit.mjs` and `guardGh.mjs`) still read every command the allowlist lets through, as a second layer that can only add a refusal; their own headers list what they refuse. The two commands that reach the network, `git fetch` and `gh api`, are decided by one policy in `scripts/agents/guardRemote.mjs`, which the allowlist and those rules both call, so the layers cannot disagree about them.
 
 ### Asking for a command
 
-A refused command gets a message that names `scripts/agents/guardAllowlist.mjs` and tells the reviewer to name the exact command under Deviations in its report, without rewording it. The maintainer decides whether it joins the list. A new entry names the command, its options with a check on each value, where it may run and whether only `test-reviewer` may run it, and comes with a test in `packages/core/src/lint/guardAllowlist.test.ts` that it is allowed and that its risky neighbours are not.
+A refused command gets a message that says what to do instead: for `cat`, `head`, `tail`, `ls`, `find`, `sed`, a pipe, `&&`, a redirection, `$` or a glob, to use the Read, Glob and Grep tools; for a listed program with an option or operand that is not allowed, to use one of the forms in "Commands that work under the guard" below. Every message ends with the request to name the exact command under Deviations in the report, and not to reword or split it; the message for a command that is not listed names `scripts/agents/guardAllowlist.mjs`. A command refusal does not repeat the write scope, which only a refused file write explains. The maintainer decides whether it joins the list. A new entry names the command, its options with a check on each value, where it may run and whether only `test-reviewer` may run it, and comes with a test in `packages/core/src/lint/guardAllowlist.test.ts` that it is allowed and that its risky neighbours are not.
 
 ### Commands that work under the guard
 
@@ -236,20 +236,20 @@ Each form below is read from `guardAllowlist.mjs` (the first layer; the second l
 Allowed:
 
 - `git grep -n -F <string> <sha>` (the pattern first, then the revision; add `-- <path>` to narrow it)
-- `git show <sha>:<path>`
+- `git show <sha>:<path>`, and `git cat-file -t`, `-s`, `-e` or `-p` with one revision or `<sha>:<path>`
 - `git tag -l 'v0.*'`, `git diff --word-diff <sha> <sha> -- <one path>`
 - `git diff <sha> <sha> -- <one path>`
 - `git ls-tree -r --name-only <sha> -- <path>`
 - `gh pr diff <n> --repo MapCairn/mapcairn` (also `--name-only`, `--patch`, `--exclude <pattern>`), and `gh pr view`, `gh issue view` (also `--json <fields>`, `--comments`) and `gh pr checks` (also `--json <fields>`, `--required`) in the same form; `--repo` is required
-- `node scripts/agents/thread.mjs pr <n>`
+- `node scripts/agents/thread.mjs pr <n>` or `issue <n>` (the word is required)
 - `grep -rn <pattern> <path>` and `rg <pattern> <path>`, with the pattern and at least one path
 - `test-reviewer` only, in its worktree: `cd .claude/worktrees/review-<n> && pnpm exec vitest run <file>`, after `pnpm install --frozen-lockfile --ignore-scripts` there
 
 Refused, so do not try them:
 
 - `git -C <folder>`, `git grep -P`, `git tag` without `-l`, `git ls-tree` with two revisions (one revision, then paths after `--`), and every other option the allowlist does not name.
-- `gh` with `--jq` or `-q` (use `--json <fields>` and read the JSON), `gh pr view` without `--repo MapCairn/mapcairn`, and `gh api` other than the contents read.
-- A backslash outside single quotes, and `*`, `?`, `[`, `~`, `^`, `$`, `;`, `|`, `<`, `>` and a backtick outside quotes. Write a revision as a full sha instead of `HEAD~1` or `main^`. Single-quoted text is read as plain text, but the second layer can still refuse it.
+- `gh` with `--jq` or `-q`, because jq can read environment variables (use `--json <fields>` and read the JSON), `gh pr view` without `--repo MapCairn/mapcairn`, and `gh api` other than the contents read.
+- A backslash or `!` inside double quotes, and a pathspec that needs one (search for such text with the Grep tool). A backslash outside single quotes, and `*`, `?`, `[`, `~`, `^`, `$`, `;`, `|`, `<`, `>` and a backtick outside quotes. Write a revision as a full sha instead of `HEAD~1` or `main^`. Single-quoted text is read as plain text, but the second layer can still refuse it.
 - `rm`, `npm run`, `npm exec`, `bun run` (other than the two forms `test-reviewer` has in its worktree), `bun x`, `bunx`, `pnpm install` and `npx` outside `test-reviewer`'s worktree.
 
 Only `test-reviewer` edits code, and only inside its worktree. It puts any temporary test in one clearly named file (`tmpKill.test.ts`) and gives the file's path in its report, so that its caller removes it; `git worktree remove` refuses a worktree that holds an untracked file, and no reviewer runs `rm`. A reviewer whose command is refused stops that line of work and names the command under Deviations.

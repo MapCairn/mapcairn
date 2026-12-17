@@ -13,7 +13,6 @@ import { ownSourceIds } from "./basemapTiles";
  *   in as the engine counts it.
  */
 export class BasemapLoadState {
-  /** Whether the style, or the style of a requested basemap still arriving, is loading. */
   private styleLoading = false;
   /**
    * The ids of the loaded style's own sources (the basemap's, and the imagery
@@ -59,6 +58,15 @@ export class BasemapLoadState {
       return this.idleSinceStyle;
     }
     return ids.every((id) => !map.getSource(id) || map.isSourceLoaded(id));
+  }
+
+  /**
+   * Whether a source event can change the busy state, given whether the
+   * engine says its source has loaded (`undefined` if it does not say): a
+   * source still loading cannot end it, and one that has loaded cannot start it.
+   */
+  canChangeOn(sourceLoaded: boolean | undefined): boolean {
+    return sourceLoaded === undefined || sourceLoaded === this.busy;
   }
 
   /** Whether the busy state last published is on. */

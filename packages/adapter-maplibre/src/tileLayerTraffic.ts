@@ -10,12 +10,10 @@ import type { TileLayerReport, TileSourceRegistry } from "./dataLayerStore";
 /**
  * How long, in milliseconds, a tile data layer may have tiles asked for and
  * none loaded before the adapter reports it as slow (`tileLayerSlow`). It runs
- * from the first tile asked for and is not pushed back by later ones, so it
- * measures how long the layer has had nothing to show. It is a judgement, not a
- * measured figure: long enough that a provider that is merely slow to render
- * a tile is not flagged. A tile answered late with a 404 can still turn the
- * report into `tileLayerUnavailable`, because the engine goes idle when the
- * last tile is in.
+ * from the first tile asked for and is not pushed back by later ones. It is a
+ * judgement, not a measured figure: long enough that a provider that is merely
+ * slow to render a tile is not flagged. A late 404 can still turn the report
+ * into `tileLayerUnavailable`.
  *
  * @internal
  */
@@ -47,7 +45,6 @@ interface TileLayerCount {
   slowTimer?: ReturnType<typeof setTimeout>;
 }
 
-/** Whether a tile layer has asked for a tile that has neither loaded nor been given up on. */
 function hasOutstandingTile({ requested, aborted, loaded }: TileLayerCount) {
   return requested > aborted + loaded;
 }
@@ -126,10 +123,9 @@ export class TileLayerTraffic implements TileSourceRegistry {
   }
 
   /**
-   * Counts one tile that loaded for a tile data layer's source (any other
-   * source is not counted), and reports `tileLayerRecovered` if it is the
-   * first since the layer reported `tileLayerSlow` or `tileLayerUnavailable`.
-   * The recovery is decided from the counters before the tile is added to them.
+   * Counts one tile that loaded for a tile data layer's source, and reports
+   * `tileLayerRecovered` if it is the first since the layer reported
+   * `tileLayerSlow` or `tileLayerUnavailable`. Decided before the tile is counted.
    */
   recordLoaded(sourceId: string): void {
     const layer = this.layers.get(sourceId);
@@ -147,10 +143,9 @@ export class TileLayerTraffic implements TileSourceRegistry {
 
   /**
    * Reports `tileLayerUnavailable` once for each tile data layer the map has
-   * settled on with tiles asked for and none loaded, including one already
-   * reported slow. A tile given up on (the view moved on) does not count as
-   * asked for, and a layer that has drawn any tile is not reported, however
-   * many fail afterwards.
+   * settled on with tiles asked for and none loaded, even one reported slow.
+   * A tile given up on does not count as asked for, and a layer that has drawn
+   * any tile is not reported, however many fail afterwards.
    */
   reportUnavailable(): void {
     for (const layer of this.layers.values()) {
@@ -177,11 +172,10 @@ export class TileLayerTraffic implements TileSourceRegistry {
   }
 
   /**
-   * Starts the wait of {@link TILE_LAYER_SLOW_MS} for a layer that has had a
-   * tile asked for, if it has none running and has nothing to show: no tile
-   * loaded and nothing reported yet. Later tiles asked for do not restart it.
-   * When it ends, the layer is reported slow if a tile is still outstanding;
-   * otherwise nothing is outstanding and the next tile asked for starts it again.
+   * Starts the {@link TILE_LAYER_SLOW_MS} wait for a layer that has had a tile
+   * asked for, if none is running and it has nothing to show. Later tiles do
+   * not restart it. When it ends, the layer is reported slow if a tile is
+   * still outstanding; otherwise the next tile asked for starts it again.
    */
   private watchForSlowTiles(layer: TileLayerCount): void {
     if (

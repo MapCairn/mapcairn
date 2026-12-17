@@ -331,7 +331,6 @@ export class MapLibreMapAdapter implements MapAdapter {
     return this.viewOf(this.map);
   }
 
-  /** The view of `map`, or the view it mounted with when there is no map. */
   private viewOf(map: MapLibreMap | undefined): ViewState {
     if (!map) {
       return (
@@ -549,7 +548,6 @@ export class MapLibreMapAdapter implements MapAdapter {
     this.placements.apply(map);
   }
 
-  /** The map, when its style can take sources and layers; otherwise undefined. */
   private readyMap(): MapLibreMap | undefined {
     return this.styleReady ? this.map : undefined;
   }
@@ -660,12 +658,14 @@ export class MapLibreMapAdapter implements MapAdapter {
     listen("error", (event) => {
       // Listening to "error" silences MapLibre's own console logging.
       console.error("MapLibre basemap error", event.error);
-      this.trackBasemapSource(event);
+      // An error says nothing of whether its source loaded, so it always re-reads.
+      this.trackBasemapSource({
+        sourceId: (event as { sourceId?: unknown }).sourceId,
+      });
       this.failure.handleError(event, map);
     });
   }
 
-  /** Sets a basemap's zoom limits and style on the engine. */
   private drawBasemap(map: MapLibreMap, basemap: BasemapDefinition): void {
     this.basemap = basemap;
     applyZoomLimits(map, basemap);
@@ -701,7 +701,6 @@ export class MapLibreMapAdapter implements MapAdapter {
     );
   }
 
-  /** Plain property bags of every rendered feature at a pixel, for the click event. */
   private renderedProperties(x: number, y: number): Record<string, unknown>[] {
     try {
       return (this.map?.queryRenderedFeatures([x, y]) ?? []).map((feature) =>
@@ -723,10 +722,17 @@ export class MapLibreMapAdapter implements MapAdapter {
 
   /**
    * Re-reads the busy state when a source event is about one of the basemap's
-   * own sources; a data layer's sources are ignored.
+   * own sources and can change it; a data layer's sources are ignored.
    */
   private trackBasemapSource(event: object): void {
-    if (isBasemapSource((event as { sourceId?: unknown }).sourceId)) {
+    const { sourceId, isSourceLoaded } = event as {
+      sourceId?: unknown;
+      isSourceLoaded?: boolean;
+    };
+    if (
+      isBasemapSource(sourceId) &&
+      this.loadState.canChangeOn(isSourceLoaded)
+    ) {
       this.updateLoading();
     }
   }

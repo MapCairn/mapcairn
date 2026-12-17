@@ -10,6 +10,7 @@
  * `GIT_DIR`, `--ext-diff`, `--upload-pack`, a fetch that updates a branch).
  */
 import { isInside, resolvePath, show } from "./guardPaths.mjs";
+import { checkFetchArgs } from "./guardRemote.mjs";
 
 /**
  * @typedef {import("./guardCommands.mjs").Walk} Walk
@@ -170,32 +171,6 @@ function checkBranch(rest) {
 }
 
 /**
- * Decides on `git fetch`, which a reviewer uses to get a pull request's head
- * (`git fetch origin pull/<n>/head`): no pruning, no tags, no forcing, and no
- * refspec that names a destination, because that can move a branch.
- *
- * @param {string[]} rest
- * @returns {string | undefined}
- */
-function checkFetch(rest) {
-  const clustered = (/** @type {string} */ arg) =>
-    /^-[a-zA-Z]+$/.test(arg) && /[ptPfu]/.test(arg);
-  const writes = rest.some(
-    (arg) =>
-      /^(--prune|--tags|--force|--update-head-ok|--set-upstream|--refmap|--multiple)/.test(
-        arg,
-      ) || clustered(arg),
-  );
-  if (writes) {
-    return "git fetch with --prune, --tags, --force or -u can move a branch or a tag; fetch only pull/<n>/head";
-  }
-  const refspecs = rest.filter((arg) => !arg.startsWith("-")).slice(1);
-  return refspecs.some((spec) => spec.startsWith("+") || spec.includes(":"))
-    ? "git fetch with a refspec that names a destination can move a branch; fetch only pull/<n>/head"
-    : undefined;
-}
-
-/**
  * Decides on a command that writes to the working tree: only in a worktree
  * under `.claude/worktrees/`, and `checkout` and `switch` only to restore
  * files or check out a detached commit, never to create or move a branch.
@@ -267,7 +242,7 @@ function checkWorktree(args, walk, cwd) {
  */
 const GIT_CHECKS = new Map([
   ["branch", checkBranch],
-  ["fetch", checkFetch],
+  ["fetch", checkFetchArgs],
   [
     "tag",
     (rest) =>

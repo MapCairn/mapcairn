@@ -87,6 +87,21 @@ function refuse(agent, what) {
 }
 
 /**
+ * The refusal of a command. The reason already says what to do instead, and a
+ * read command has no write scope to explain.
+ *
+ * @param {string} agent
+ * @param {string} reason
+ * @returns {Decision}
+ */
+function refuseCommand(agent, reason) {
+  return {
+    allow: false,
+    reason: `${agent} is a read-only reviewer: ${reason}`,
+  };
+}
+
+/**
  * @returns {import("./guardPaths.mjs").Platform}
  */
 function thisPlatform() {
@@ -163,9 +178,14 @@ function decideCommand(agent, command, cwd, context) {
     depth: 0,
   });
   const text = typeof command === "string" ? command : "";
-  const reason =
-    checkAllowlist(text, agent, walk()) ?? checkCommand(text, walk());
-  return reason === undefined ? { allow: true } : refuse(agent, reason);
+  const listed = checkAllowlist(text, agent, walk());
+  if (listed !== undefined) {
+    return refuseCommand(agent, listed);
+  }
+  const shell = checkCommand(text, walk());
+  return shell === undefined
+    ? { allow: true }
+    : refuseCommand(agent, `${shell}. ${INSTEAD}`);
 }
 
 /**

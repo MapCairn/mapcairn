@@ -16,7 +16,6 @@ import { PATTERN_IMAGE_PREFIX } from "./patternImages";
  */
 export const FIT_TOLERANCE_DEGREES = 0.0001;
 
-/** The bounds of a map, as MapLibre's `getBounds()` gives them. */
 interface ShownBounds {
   getWest(): number;
   getSouth(): number;
