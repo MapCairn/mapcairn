@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
+import type { Page } from "@playwright/test";
 
 /**
  * The key combination that moves focus to the next (or, with `backward`, the
@@ -15,4 +16,13 @@ export function tabKey(browserName: string, backward = false): string {
     return `Alt+${tab}`;
   }
   return tab;
+}
+
+/**
+ * `tabKey` for the browser that runs `page`, for a helper that is given a page
+ * and not the `browserName` fixture.
+ */
+export function pageTabKey(page: Page, backward = false): string {
+  const browserName = page.context().browser()?.browserType().name() ?? "";
+  return tabKey(browserName, backward);
 }

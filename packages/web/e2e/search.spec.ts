@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import type { Locator } from "@playwright/test";
 import { expect, test } from "./fixtures";
+import { tabKey } from "./support/keys";
 import { GEOCODER_SEARCH_PATTERN } from "./support/network";
 import {
   SAMPLE_RESULTS,
@@ -205,6 +206,7 @@ test.describe("search", () => {
   });
 
   test("the Search button is reachable from the box with Tab", async ({
+    browserName,
     page,
     mapPage,
   }) => {
@@ -212,11 +214,11 @@ test.describe("search", () => {
     await mapPage.goto();
     await mapPage.searchInput.fill("cape");
     // The Clear button comes first, then Commands, then Search.
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(browserName));
     await expect(mapPage.searchClear).toBeFocused();
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(browserName));
     await expect(mapPage.commandsButton).toBeFocused();
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(browserName));
     await expect(mapPage.searchSubmit).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(mapPage.searchOptions).toHaveCount(3);

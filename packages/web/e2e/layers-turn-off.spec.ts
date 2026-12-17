@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { expect, test } from "./fixtures";
+import { tabKey } from "./support/keys";
 import { mockLayerProviders } from "./support/layers";
 
 /** A permalink with two layers on, in different groups. */
@@ -120,6 +121,7 @@ test.describe("turning layers off at once", () => {
   });
 
   test("works from the keyboard: Enter turns them off, Tab reaches Undo, Enter undoes", async ({
+    browserName,
     page,
     mapPage,
   }) => {
@@ -129,7 +131,7 @@ test.describe("turning layers off at once", () => {
     await mapPage.turnOffAllButton.focus();
     await page.keyboard.press("Enter");
     await expect(mapPage.turnOffAllButton).toBeFocused();
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(browserName));
     await expect(mapPage.undoTurnOffButton).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(mapPage.turnOffAllButton).toBeFocused();
