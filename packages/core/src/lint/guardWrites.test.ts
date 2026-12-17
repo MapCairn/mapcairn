@@ -14,6 +14,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
+  checkAllowlist,
+  // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
+} from "../../../../scripts/agents/guardAllowlist.mjs";
+import {
   checkCommand,
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
 } from "../../../../scripts/agents/guardCommands.mjs";
@@ -419,8 +423,6 @@ describe("Bash commands the shell rules let through", () => {
     "gh run view 99 --log-failed",
     "gh auth status",
     "gh repo view MapCairn/mapcairn --json viewerPermission",
-    "gh api repos/MapCairn/mapcairn/pulls/12",
-    "gh api -X GET repos/MapCairn/mapcairn/pulls/12 -f state=open",
     "node scripts/agents/thread.mjs pr 12",
     "npx --no-install vitest run packages/core/src/a.test.ts",
     "pnpm run port 4173",
@@ -603,10 +605,7 @@ describe("Bash commands the shell rules refuse", () => {
     ["gh api -X POST repos/x/y/issues/3/comments", /POST/],
     ["gh api --method=PATCH repos/x/y/issues/3", /PATCH/],
     ["gh api repos/x/y/issues/3/comments -f body=x", /field|POST|write/i],
-    [
-      "gh api repos/x/y/issues/3/comments --input body.json",
-      /field|POST|write/i,
-    ],
+    ["gh api repos/x/y/issues/3/comments --input body.json", /allowed only/],
   ])("blocks %s", (command, reason) => {
     const decision = shell(command);
     expect(decision.allow).toBe(false);
@@ -880,6 +879,121 @@ describe("the committed hook configuration", () => {
   });
 });
 
+/**
+ * `git fetch` and `gh api` have one policy, read by the allowlist and by the
+ * older shell rules. Each probe lists whether both layers allow it. The
+ * refused probes include every form the allowlist refused or the shell rules
+ * refused before the two were joined, so no command was loosened.
+ */
+describe("one policy for git fetch and gh api", () => {
+  const CONTENTS = "'repos/MapCairn/mapcairn/contents/README.md?ref=abc123'";
+  const PROBES: [string, boolean][] = [
+    ["git fetch origin", true],
+    ["git fetch upstream", true],
+    ["git fetch -q origin", true],
+    ["git fetch --quiet origin", true],
+    ["git fetch --no-tags origin", true],
+    ["git fetch origin pull/12/head", true],
+    ["git fetch upstream pull/12/head", true],
+    ["git fetch origin main", true],
+    ["git fetch origin feature/x-1", true],
+    [`gh api ${CONTENTS}`, true],
+    ["git fetch", false],
+    ["git fetch origin pull/0/head", false],
+    ["git fetch origin pull/12/merge", false],
+    ["git fetch origin pull/12/head extra", false],
+    ["git fetch git@example.test:a/b.git pull/12/head", false],
+    ["git fetch https://example.test/a.git", false],
+    ["git fetch evil", false],
+    ["git fetch origin ..main", false],
+    ["git fetch origin +main", false],
+    ["git fetch origin main:main", false],
+    ["git fetch origin +main:refs/heads/x", false],
+    ["git fetch origin refs/heads/x:refs/tags/y", false],
+    ["git fetch origin +pull/1/head", false],
+    ["git fetch --prune origin", false],
+    ["git fetch -p origin", false],
+    ["git fetch --tags origin", false],
+    ["git fetch -t origin", false],
+    ["git fetch -f origin", false],
+    ["git fetch --force origin", false],
+    ["git fetch -u origin", false],
+    ["git fetch -pt origin", false],
+    ["git fetch -P origin", false],
+    ["git fetch --update-head-ok origin", false],
+    ["git fetch --set-upstream origin", false],
+    ["git fetch --refmap=x origin", false],
+    ["git fetch --multiple origin upstream", false],
+    ["git fetch --upload-pack=x origin", false],
+    ["git fetch --receive-pack=x origin", false],
+    ["git fetch --depth 1 origin", false],
+    ["git fetch --depth=1 origin", false],
+    ["git fetch --all", false],
+    ["git fetch --prune-tags origin", false],
+    ["git fetch --recurse-submodules origin", false],
+    ["git fetch --refetch origin", false],
+    ["git fetch --upload-pack x origin", false],
+    ["git fetch -- origin", false],
+    ["git fetch origin --", false],
+    ["git fetch --unshallow", false],
+    ["git fetch origin --prune", false],
+    ["git fetch origin pull/12/head --force", false],
+    ["gh api 'repos/MapCairn/mapcairn/contents/../x?ref=main'", false],
+    ["gh api repos/MapCairn/mapcairn/pulls/12", false],
+    ["gh api repos/MapCairn/mapcairn/issues", false],
+    ["gh api -X GET repos/MapCairn/mapcairn/pulls/12", false],
+    ["gh api -X POST repos/MapCairn/mapcairn/issues/3/comments", false],
+    ["gh api -XPOST repos/a/b/issues", false],
+    ["gh api --method=PATCH repos/x/y/issues/3", false],
+    ["gh api repos/x/y/issues/3/comments -f body=x", false],
+    ["gh api repos/x/y/issues/3/comments -F body=x", false],
+    ["gh api repos/x/y/issues/3/comments --input body.json", false],
+    ["gh api repos/x/y/issues/3/comments --raw-field a=b", false],
+    ["gh api graphql", false],
+    ["gh api /graphql", false],
+    ["gh api graphql -f query=x", false],
+    ["gh api -X GET graphql -f query=x", false],
+    ["gh api -X GET -X POST repos/a/b/issues/1/comments -f body=x", false],
+    ["gh api -H 'X-HTTP-Method-Override: DELETE' repos/a/b", false],
+    ["gh api --header=X-HTTP-Method-Override:PUT repos/a/b", false],
+    ["gh api --paginate repos/MapCairn/mapcairn/pulls", false],
+    ["gh api --jq .x repos/MapCairn/mapcairn/pulls/12", false],
+    ["gh api", false],
+    ["gh api user", false],
+    ["gh api -i repos/MapCairn/mapcairn/pulls/12", false],
+    ["gh api repos/MapCairn/mapcairn/actions/runs/1/rerun", false],
+  ];
+
+  function walk() {
+    const here = resolvePath(LINUX.root, null, "linux");
+    const project = projectOf(LINUX.root, LINUX.root, "linux");
+    return {
+      cwd: show(here),
+      context: {
+        platform: "linux",
+        realpath: (p: string) => p,
+        tempDirs: ["/tmp"],
+        readText: () => undefined,
+        zone: { root: project.root, segments: [...project.segments, ...ZONE] },
+      },
+      depth: 0,
+    };
+  }
+
+  it.each(PROBES)(
+    "the allowlist, the shell rules and the guard agree on %s",
+    (command, allowed) => {
+      const listed = checkAllowlist(command, "fresh-eyes-reviewer", walk());
+      const shellRules = checkCommand(command, walk());
+      expect(listed === undefined, `allowlist: ${listed}`).toBe(allowed);
+      expect(shellRules === undefined, `shell rules: ${shellRules}`).toBe(
+        allowed,
+      );
+      expect(bash(command).allow).toBe(allowed);
+    },
+  );
+});
+
 describe("holes a review found", () => {
   const w = ".claude/worktrees/review-12";
   const root = LINUX.root;
@@ -1058,8 +1172,6 @@ describe("holes a review found", () => {
   it.each([
     "git fetch origin pull/12/head",
     "git fetch upstream pull/12/head",
-    "git fetch git@example.test:a/b.git pull/12/head",
-    "git fetch",
     "git log -c",
   ])("allows %s", (command) => {
     expect(shell(command).allow).toBe(true);
@@ -1118,7 +1230,6 @@ describe("holes a review found", () => {
     "gh pr view 12 -R MapCairn/mapcairn",
     "gh run view 99 --repo MapCairn/mapcairn --log-failed",
     "gh issue --repo MapCairn/mapcairn list",
-    "gh api -X GET repos/a/b/pulls/12",
   ])("allows %s", (command) => {
     expect(shell(command).allow).toBe(true);
   });

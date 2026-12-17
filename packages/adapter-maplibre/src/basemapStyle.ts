@@ -59,10 +59,9 @@ function removeStyleLayers(
  * less any named in `labelOmitLayers`, so no area of the style (land, water,
  * buildings, road areas) covers the imagery. It then adds the imagery as a
  * raster source and layer under them, and under that a plain ground in the
- * basemap's `swatch` colour, if it has one, so a dark map is not pale before
- * its imagery draws. The imagery's `maxzoom` is the deepest tile level with
- * real detail, so MapLibre enlarges those tiles further in and requests
- * nothing deeper. Does nothing for another basemap.
+ * basemap's `swatch` colour, if any, so a dark map is not pale before its
+ * imagery draws. The imagery's `maxzoom` is the deepest tile level with real
+ * detail; MapLibre enlarges tiles beyond it. Does nothing for another basemap.
  */
 export function composeHybrid(
   map: MapLibreMap,

@@ -8,6 +8,7 @@
  * reading verbs. Any other word, such as a user-defined alias or an
  * extension, is refused because what it runs cannot be known.
  */
+import { checkApiArgs } from "./guardRemote.mjs";
 
 /** The command groups a reviewer may use. */
 const GH_NOUNS = new Set([
@@ -51,62 +52,6 @@ function positionalWords(args) {
 }
 
 /**
- * Collects the HTTP methods, headers and whether fields were sent in a
- * `gh api` command.
- *
- * @param {string[]} args
- * @returns {{ methods: string[], headers: string[], fields: boolean }}
- */
-function readApiOptions(args) {
-  /** @type {string[]} */
-  const methods = [];
-  /** @type {string[]} */
-  const headers = [];
-  let fields = false;
-  args.forEach((arg, index) => {
-    const next = args[index + 1] ?? "";
-    const inlineMethod = /^(?:-X|--method=)(.+)$/.exec(arg);
-    const inlineHeader = /^(?:-H|--header=)(.+)$/.exec(arg);
-    if (arg === "-X" || arg === "--method") {
-      methods.push(next);
-    } else if (inlineMethod) {
-      methods.push(inlineMethod[1] ?? "");
-    } else if (arg === "-H" || arg === "--header") {
-      headers.push(next);
-    } else if (inlineHeader) {
-      headers.push(inlineHeader[1] ?? "");
-    }
-    fields ||= /^(-[fF]|--field|--raw-field|--input)(=|$)|^-[fF]./.test(arg);
-  });
-  return { methods, headers, fields };
-}
-
-/**
- * Decides on `gh api`, which reads unless it uses a method other than GET, a
- * header that overrides the method, sends fields (which makes it a POST) or
- * calls the GraphQL endpoint, which can run a mutation.
- *
- * @param {string[]} args The words after `api`.
- * @returns {string | undefined}
- */
-function checkApi(args) {
-  const { methods, headers, fields } = readApiOptions(args);
-  const bad = methods.find((method) => method.toUpperCase() !== "GET");
-  if (bad !== undefined) {
-    return `gh api with the method ${bad.toUpperCase()} writes to GitHub`;
-  }
-  if (headers.some((header) => /override/i.test(header))) {
-    return "gh api with a method-override header writes to GitHub";
-  }
-  if (args.some((arg) => arg.replace(/^\//, "") === "graphql")) {
-    return "gh api graphql can run a mutation, so a reviewer reads with gh pr view or gh api on a REST path";
-  }
-  return fields && methods.length === 0
-    ? "gh api with a field or input sends a POST, which writes to GitHub; add -X GET to read"
-    : undefined;
-}
-
-/**
  * Decides on a `gh` command.
  *
  * @param {string[]} args The words after `gh`.
@@ -128,7 +73,7 @@ export function checkGh(args) {
     return undefined;
   }
   if (noun === "api") {
-    return checkApi(args.slice(args.indexOf("api") + 1));
+    return checkApiArgs(args.slice(args.indexOf("api") + 1));
   }
   return GH_READ_VERBS.has(verb)
     ? undefined

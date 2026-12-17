@@ -223,11 +223,11 @@ In a partial clone, `git grep <revision>` and `git ls-tree -l` can fetch missing
 
 A node script runs only when its path resolves to the project's own copy: `scripts/agents/<name>.mjs` from the project folder, or its absolute path from anywhere. A pull request's copy in a worktree never runs. `docs-refs.mjs` takes `--ref` only as a revision, because it passes it to `git ls-tree` and `git show`, where a word that starts with `-` would be read as an option.
 
-The older shell rules (`guardCommands.mjs`, with `guardGit.mjs` and `guardGh.mjs`) still read every command the allowlist lets through, as a second layer that can only add a refusal; their own headers list what they refuse.
+The older shell rules (`guardCommands.mjs`, with `guardGit.mjs` and `guardGh.mjs`) still read every command the allowlist lets through, as a second layer that can only add a refusal; their own headers list what they refuse. The two commands that reach the network, `git fetch` and `gh api`, are decided by one policy in `scripts/agents/guardRemote.mjs`, which the allowlist and those rules both call, so the layers cannot disagree about them.
 
 ### Asking for a command
 
-A refused command gets a message that names `scripts/agents/guardAllowlist.mjs` and tells the reviewer to name the exact command under Deviations in its report, without rewording it. The maintainer decides whether it joins the list. A new entry names the command, its options with a check on each value, where it may run and whether only `test-reviewer` may run it, and comes with a test in `packages/core/src/lint/guardAllowlist.test.ts` that it is allowed and that its risky neighbours are not.
+A refused command gets a message that says what to do instead: for `cat`, `head`, `tail`, `ls`, `find`, `sed`, a pipe, `&&`, a redirection, `$` or a glob, to use the Read, Glob and Grep tools; for a listed program with an option or operand that is not allowed, to use one of the forms in "Commands that work under the guard" below. Every message ends with the request to name the exact command under Deviations in the report, and not to reword or split it; the message for a command that is not listed names `scripts/agents/guardAllowlist.mjs`. A command refusal does not repeat the write scope, which only a refused file write explains. The maintainer decides whether it joins the list. A new entry names the command, its options with a check on each value, where it may run and whether only `test-reviewer` may run it, and comes with a test in `packages/core/src/lint/guardAllowlist.test.ts` that it is allowed and that its risky neighbours are not.
 
 ### Commands that work under the guard
 

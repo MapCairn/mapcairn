@@ -7,6 +7,7 @@ import type {
   MapTileOverlay,
 } from "@mapcairn/core";
 import type {
+  GeoJSONSource,
   LayerSpecification,
   Map as MapLibreMap,
   SourceSpecification,
@@ -14,6 +15,7 @@ import type {
 import {
   basemapFont,
   type DataLayer,
+  type DrawPlan,
   dataLayerEngineIds,
   planDataLayer,
   tileTemplateOf,
@@ -94,6 +96,8 @@ const TAP_TOLERANCE_PX = 16;
  */
 interface DrawnEngineLayers {
   readonly source: string;
+  /** Whether new data can replace the old in place depends on it. */
+  readonly sourceType: unknown;
   readonly layers: string[];
   /** The style layers as planned, which opacity is applied on top of. */
   readonly planned: readonly EngineLayer[];
@@ -434,16 +438,12 @@ export class DataLayerStore {
     }
   }
 
-  /** Draws one data layer afresh from what the store keeps, in its place in the stack. */
-  private draw(map: MapLibreMap, id: string): void {
-    const layer = this.layers.get(id) as DataLayer;
-    const source = dataLayerEngineIds(id).source;
-    const plan = planDataLayer(id, layer, () => this.labelFont(map));
-    const template = tileTemplateOf(plan.source);
-    const carried = template
-      ? this.host.tileSources.carriedReport(source, template)
-      : "none";
-    this.erase(map, id);
+  /** Adds the images a layer's engine layers draw with, which the style may not have yet. */
+  private ensureImages(
+    map: MapLibreMap,
+    layer: DataLayer,
+    plan: DrawPlan,
+  ): void {
     if (layer.kind === "features") {
       this.ensureMarkerImages(map, layer.features);
     }
@@ -452,9 +452,58 @@ export class DataLayerStore {
     ) {
       this.ensurePatternImages(map);
     }
+  }
+
+  /**
+   * Replaces the data of a drawn GeoJSON layer through `setData`, which keeps
+   * its style layers, stacking and opacity, when only the data differs.
+   * Returns false, having done nothing, otherwise.
+   * @remarks Only the planned style layers and the source type are compared
+   *   with what is drawn, so a future GeoJSON source option (clustering, a
+   *   tolerance) must be compared here too, or it would be ignored on a re-set.
+   */
+  private updateInPlace(map: MapLibreMap, id: string, plan: DrawPlan): boolean {
+    const drawn = this.drawn.get(id);
+    if (
+      !drawn ||
+      plan.source.type !== "geojson" ||
+      drawn.sourceType !== "geojson" ||
+      JSON.stringify(drawn.planned) !== JSON.stringify(plan.layers) ||
+      !drawn.layers.every((layerId) => map.getLayer(layerId))
+    ) {
+      return false;
+    }
+    const source = map.getSource<GeoJSONSource>(drawn.source);
+    if (!source) {
+      return false;
+    }
+    this.ensureImages(map, this.layers.get(id) as DataLayer, plan);
+    source
+      .setData(plan.source.data as Parameters<GeoJSONSource["setData"]>[0])
+      .catch((error: unknown) => {
+        console.error(`Data layer "${id}" could not be updated`, error);
+      });
+    return true;
+  }
+
+  /** Draws one data layer afresh from what the store keeps, in its place in the stack. */
+  private draw(map: MapLibreMap, id: string): void {
+    const layer = this.layers.get(id) as DataLayer;
+    const source = dataLayerEngineIds(id).source;
+    const plan = planDataLayer(id, layer, () => this.labelFont(map));
+    if (this.updateInPlace(map, id, plan)) {
+      return;
+    }
+    const template = tileTemplateOf(plan.source);
+    const carried = template
+      ? this.host.tileSources.carriedReport(source, template)
+      : "none";
+    this.erase(map, id);
+    this.ensureImages(map, layer, plan);
     // Tracked before the first engine call, so a failure part way is still erased next time.
     const drawn: DrawnEngineLayers = {
       source,
+      sourceType: plan.source.type,
       layers: [],
       planned: plan.layers,
       points: plan.points ?? [],
