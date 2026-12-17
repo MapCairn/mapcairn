@@ -246,6 +246,74 @@ describe("the reviewer allowlist", () => {
   });
 });
 
+describe("what a refusal tells the reviewer to do", () => {
+  it.each([
+    "cat README.md",
+    "head -n 5 README.md",
+    "tail README.md",
+    "ls packages",
+    "find . -name x",
+    "sed -n 1,5p README.md",
+  ])("sends %s to the Read, Glob and Grep tools", (command) => {
+    const { allow, reason } = bash(command);
+    expect(allow).toBe(false);
+    expect(reason).toContain("Read tool");
+    expect(reason).toContain("Glob");
+    expect(reason).toContain("Grep");
+    expect(reason).toMatch(/do not reword or split/i);
+  });
+
+  it.each([
+    "git log | head",
+    "git status; git log",
+    "git log > out.txt",
+    "git status && git log",
+    "git log $(pwd)",
+  ])(
+    "sends %s to the file tools and says to report it, not split it",
+    (command) => {
+      const { allow, reason } = bash(command);
+      expect(allow).toBe(false);
+      expect(reason).toContain("Read tool");
+      expect(reason).toContain("Deviations");
+      expect(reason).toMatch(/do not reword or split/i);
+      expect(reason).not.toMatch(/own call/);
+    },
+  );
+
+  it("points an option that is not allowed to the allowed forms", () => {
+    const { allow, reason } = bash("git log --bogus");
+    expect(allow).toBe(false);
+    expect(reason).toContain("Commands that work under the guard");
+    expect(reason).toContain("git log");
+  });
+
+  it("keeps the request-and-do-not-reword step for a command that is not listed", () => {
+    const { reason } = bash("git push");
+    expect(reason).toContain("Deviations");
+    expect(reason).toMatch(/do not reword or split/i);
+  });
+
+  it("leaves the write-scope sentence out of a command refusal", () => {
+    for (const command of ["cat README.md", "git push", "git log | head"]) {
+      expect(bash(command).reason, command).not.toMatch(/may write only/);
+    }
+  });
+
+  it("still names the write scope when a file write is refused", () => {
+    const decision = decide(
+      {
+        tool_name: "Write",
+        tool_input: { file_path: "/etc/passwd" },
+        cwd: "/Users/dev/mapcairn",
+        agent_type: "lean-reviewer",
+      },
+      { projectDir: "/Users/dev/mapcairn", platform: "darwin" },
+    );
+    expect(decision.reason).toMatch(/may write only/);
+  });
+});
+
 /** Refused for every reviewer, test-reviewer included. */
 const REFUSED: [string, string[]][] = [
   [

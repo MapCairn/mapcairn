@@ -45,8 +45,51 @@ const MAX_ALLOWED_LENGTH = 2000;
 /** The reviewer that may change a worktree of its own. */
 const TEST_REVIEWER = "test-reviewer";
 
-/** What a refusal ends with: how to ask for a command. */
-const HOW_TO_ASK = `Reviewers may run only the commands listed in ${ALLOWLIST_FILE}. If you need another, name the exact command under Deviations in your report; the maintainer decides whether it joins the list`;
+/** The guide section that lists the allowed forms of every command. */
+const FORMS_SECTION = "Commands that work under the guard";
+
+/** The programs a reviewer reaches for to read files, which the file tools replace. */
+const READ_PROGRAMS = new Set([
+  "cat",
+  "head",
+  "tail",
+  "less",
+  "more",
+  "ls",
+  "find",
+  "sed",
+  "awk",
+  "tree",
+  "wc",
+]);
+
+/** The file tools that replace the shell for reading. */
+const FILE_TOOLS_HINT =
+  "To read a file use the Read tool, to list or find files the Glob tool, and to search contents the Grep tool";
+
+/** The refusal's closing words for a command that stays refused: report it, never reword or split it. */
+const REPORT_IT =
+  "If you need this exact command, name it under Deviations in your report; do not reword or split it to get round the refusal";
+
+/** What a refusal ends with when the command is shell syntax the strict reading refuses. */
+const SYNTAX_HINT = `${FILE_TOOLS_HINT}; the strict reading refuses a pipe, redirection, \`;\`, \`&&\`, \`$\`, glob or substitution. ${REPORT_IT}`;
+
+/** What a refusal ends with when a program has a file tool in its place. */
+const READ_HINT = `${FILE_TOOLS_HINT}; they need no allowlist. ${REPORT_IT}`;
+
+/** What a refusal ends with when the command is not listed: how to ask for one. */
+const HOW_TO_ASK = `Reviewers may run only the commands listed in ${ALLOWLIST_FILE}. If you need another, name the exact command under Deviations in your report; the maintainer decides whether it joins the list. Do not reword or split it to get round the refusal`;
+
+/**
+ * What a refusal ends with when the program is listed but this option or
+ * operand is not.
+ *
+ * @param {string} program The listed command, such as `git log`.
+ * @returns {string}
+ */
+function formsHint(program) {
+  return `The allowed forms of ${program} are in "${FORMS_SECTION}" in docs/guides/working-with-agents.md and ${ALLOWLIST_FILE}; use one of them as written, or name the exact command you need under Deviations. Do not reword or split it to get round the refusal`;
+}
 
 /** Characters a word may hold outside quotes. */
 const BARE = /^[A-Za-z0-9_./:@%+,=-]$/;
@@ -1032,7 +1075,7 @@ function placeProblem(entry, walk) {
  * @param {Lexeme[]} lexemes
  * @param {string} agent
  * @param {Walk} walk
- * @returns {{ words: string[] } | { reason: string }}
+ * @returns {{ words: string[] } | { reason: string, hint?: string }}
  */
 function takeCd(lexemes, agent, walk) {
   const ops = lexemes.filter((lexeme) => "op" in lexeme).length;
@@ -1049,6 +1092,7 @@ function takeCd(lexemes, agent, walk) {
     return {
       reason:
         "`&&` is allowed only once, as cd <worktree> && <command>; any other way of joining commands is refused",
+      hint: SYNTAX_HINT,
     };
   }
   if (agent !== TEST_REVIEWER) {
@@ -1078,38 +1122,45 @@ function takeCd(lexemes, agent, walk) {
  * @returns {string | undefined} Why it is refused, or nothing.
  */
 export function checkAllowlist(command, agent, walk) {
-  const reason = allowlistProblem(command, agent, walk);
-  return reason === undefined ? undefined : `${reason}. ${HOW_TO_ASK}`;
+  const problem = allowlistProblem(command, agent, walk);
+  return problem === undefined
+    ? undefined
+    : `${problem.reason}. ${problem.hint ?? HOW_TO_ASK}`;
 }
 
 /**
  * @param {string} command
  * @param {string} agent
  * @param {Walk} walk
- * @returns {string | undefined}
+ * @returns {{ reason: string, hint?: string } | undefined} Why it is refused and what to do instead; the default hint is how to ask.
  */
 function allowlistProblem(command, agent, walk) {
   const lexed = lex(command);
   if ("reason" in lexed) {
-    return lexed.reason;
+    return { reason: lexed.reason, hint: SYNTAX_HINT };
   }
   const taken = takeCd(lexed.lexemes, agent, walk);
   if ("reason" in taken) {
-    return taken.reason;
+    return taken;
   }
   const { words } = taken;
   if (words.length === 0) {
-    return "the command is empty";
+    return { reason: "the command is empty" };
   }
   const entry = findEntry(words);
   if (entry === undefined) {
-    return `${words.slice(0, 2).join(" ")} is not on the list`;
+    return {
+      reason: `${words.slice(0, 2).join(" ")} is not on the list`,
+      ...(READ_PROGRAMS.has(words[0] ?? "") && { hint: READ_HINT }),
+    };
   }
   if (entry.testReviewer && agent !== TEST_REVIEWER) {
-    return `${entry.words.join(" ")} is only for test-reviewer`;
+    return { reason: `${entry.words.join(" ")} is only for test-reviewer` };
   }
-  return (
+  const reason =
     placeProblem(entry, walk) ??
-    entry.check(words.slice(entry.words.length), { walk })
-  );
+    entry.check(words.slice(entry.words.length), { walk });
+  return reason === undefined
+    ? undefined
+    : { reason, hint: formsHint(entry.words.join(" ")) };
 }
