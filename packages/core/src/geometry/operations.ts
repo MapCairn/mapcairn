@@ -189,6 +189,9 @@ export function geometryUnion(
  * The area two polygons share, or `null` when they share none. Polygons that
  * only touch along an edge or at a point share no area.
  *
+ * For the yes-or-no question of whether two geometries meet, use
+ * {@link geometryIntersects}, which is not the same function.
+ *
  * @throws `GeometryError` of kind `invalid` for a malformed geometry, `empty` for an
  *   empty polygon, `unsupported` for anything but a `Polygon` or
  *   `MultiPolygon`.

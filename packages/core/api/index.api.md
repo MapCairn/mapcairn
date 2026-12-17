@@ -1816,6 +1816,9 @@ export function geometryBuffer(input: GeometryInput, distance: number, options?:
 export function geometryCentroid(input: GeometryInput): LatLng;
 
 // @public
+export function geometryContains(outer: GeometryInput, inner: GeometryInput): boolean;
+
+// @public
 export function geometryDifference(first: GeometryInput, second: GeometryInput): PolygonalGeometry | null;
 
 // @public
@@ -1835,6 +1838,9 @@ export type GeometryInput = Geometry | Feature<Geometry | null>;
 export function geometryIntersect(first: GeometryInput, second: GeometryInput): PolygonalGeometry | null;
 
 // @public
+export function geometryIntersects(first: GeometryInput, second: GeometryInput): boolean;
+
+// @public
 export function geometryLength(input: GeometryInput): number;
 
 // @public
@@ -1842,6 +1848,9 @@ export function geometrySimplify(input: GeometryInput, tolerance: number): Geome
 
 // @public
 export function geometryUnion(geometries: readonly GeometryInput[]): PolygonalGeometry;
+
+// @public
+export function geometryWithin(inner: GeometryInput, outer: GeometryInput): boolean;
 
 // @public
 export function getBasemap(id: string): BasemapDefinition | undefined;
