@@ -45,46 +45,55 @@ import { defineStatusMessage } from "../ui/StatusMessage/StatusMessageElement";
 import { defineSwitch } from "../ui/Switch/SwitchElement";
 import type { PrivateElementTags } from "./privateElements";
 
+/**
+ * Every private element's definition, by its key. The names the elements are
+ * defined under (`PrivateElementTags`) take their keys from here, so a new
+ * element is one line.
+ */
+export const ELEMENT_DEFINITIONS = {
+  basemap: defineBasemapPicker,
+  catalogueStatus: defineCatalogueStatus,
+  chrome: defineChrome,
+  credits: defineCredits,
+  directionsPanel: defineDirectionsPanel,
+  directionsResult: defineDirectionsResult,
+  directionsStops: defineDirectionsStops,
+  dateTime: defineDateTimeControl,
+  draw: defineDrawToolbar,
+  endStack: defineEndStack,
+  export: defineExportSection,
+  featureCard: defineFeatureCard,
+  featureChoices: defineFeatureChoices,
+  found: defineFound,
+  help: defineHelpSection,
+  layerItem: defineLayerItem,
+  layerOrder: defineLayerOrder,
+  layersSection: defineLayersSection,
+  mapKey: defineMapKey,
+  overlays: defineOverlays,
+  palette: definePalette,
+  pin: definePinSection,
+  pinCard: definePinCard,
+  placeSearch: definePlaceSearch,
+  readout: defineReadout,
+  saveFeatures: defineSaveFeatures,
+  search: defineSearchPill,
+  segmented: defineSegmentedControl,
+  settings: defineSettingsSection,
+  shapes: defineShapesSection,
+  sheet: defineSheet,
+  sheetContent: defineSheetContent,
+  sheetTakeover: defineSheetTakeover,
+  slider: defineSlider,
+  status: defineStatusMessage,
+  switch: defineSwitch,
+  toolBar: defineToolBar,
+  turnOffRow: defineTurnOffRow,
+} satisfies Record<string, () => string>;
+
 /** Defines the private elements and gives the names they were defined under. */
 export function definePrivateElements(): PrivateElementTags {
-  return {
-    basemap: defineBasemapPicker(),
-    catalogueStatus: defineCatalogueStatus(),
-    chrome: defineChrome(),
-    credits: defineCredits(),
-    directionsPanel: defineDirectionsPanel(),
-    directionsResult: defineDirectionsResult(),
-    directionsStops: defineDirectionsStops(),
-    dateTime: defineDateTimeControl(),
-    draw: defineDrawToolbar(),
-    endStack: defineEndStack(),
-    export: defineExportSection(),
-    featureCard: defineFeatureCard(),
-    featureChoices: defineFeatureChoices(),
-    found: defineFound(),
-    help: defineHelpSection(),
-    layerItem: defineLayerItem(),
-    layerOrder: defineLayerOrder(),
-    layersSection: defineLayersSection(),
-    mapKey: defineMapKey(),
-    overlays: defineOverlays(),
-    palette: definePalette(),
-    pin: definePinSection(),
-    pinCard: definePinCard(),
-    placeSearch: definePlaceSearch(),
-    readout: defineReadout(),
-    saveFeatures: defineSaveFeatures(),
-    search: defineSearchPill(),
-    segmented: defineSegmentedControl(),
-    settings: defineSettingsSection(),
-    shapes: defineShapesSection(),
-    sheet: defineSheet(),
-    sheetContent: defineSheetContent(),
-    sheetTakeover: defineSheetTakeover(),
-    slider: defineSlider(),
-    status: defineStatusMessage(),
-    switch: defineSwitch(),
-    toolBar: defineToolBar(),
-    turnOffRow: defineTurnOffRow(),
-  };
+  return Object.fromEntries(
+    Object.entries(ELEMENT_DEFINITIONS).map(([key, define]) => [key, define()]),
+  ) as PrivateElementTags;
 }
