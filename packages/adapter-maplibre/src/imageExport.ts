@@ -142,11 +142,7 @@ export class MapImageExporter {
     private readonly tilesWaitMs = IMAGE_TILES_WAIT_MS,
   ) {}
 
-  /**
-   * Runs a requested export once earlier ones have finished, so only one render
-   * map (a WebGL context and the largest canvas) is open at a time. A failed
-   * export does not hold up the next. The queue has no cap and cannot be cancelled.
-   */
+  /** Runs a requested export after earlier ones, so one render map (a WebGL context and canvas) is open at a time; a failure does not block the next. */
   private inTurn<T>(task: () => Promise<T>): Promise<T> {
     const run = this.turn.then(task);
     this.turn = run.catch(() => undefined);
@@ -184,7 +180,6 @@ export class MapImageExporter {
     }
   }
 
-  /** Saves the map on screen as it is, going on with what has loaded if a tile is stuck. */
   private async saveVisible(
     map: MapLibreMap,
     options: MapImageOptions,
@@ -238,10 +233,6 @@ export class MapImageExporter {
     }
   }
 
-  /**
-   * Puts the drawn shapes and the credit text on a copied frame, `scale`
-   * image pixels to a CSS pixel, and encodes it.
-   */
   private async finish(
     frame: Frame,
     map: MapLibreMap,
@@ -266,10 +257,6 @@ export class MapImageExporter {
     return encodePng(frame.canvas);
   }
 
-  /**
-   * The scale bar for the view `map` shows, at its centre (the one scale a
-   * globe has), or undefined when none was asked for.
-   */
   private scaleBarOf(
     map: MapLibreMap,
     request: MapImageScaleBar | undefined,
@@ -291,7 +278,6 @@ export class MapImageExporter {
     });
   }
 
-  /** The map, or an `export-failed` error when the adapter is not mounted. */
   private mountedOrRefuse(): MapLibreMap {
     const map = this.host.mountedMap();
     if (!map) {
@@ -300,7 +286,6 @@ export class MapImageExporter {
     return map;
   }
 
-  /** The map, or an `export-failed` error when the adapter is not mounted or a swap is loading. */
   private readyOrRefuse(): MapLibreMap {
     const map = this.mountedOrRefuse();
     if (this.host.isSwapPending()) {
@@ -503,7 +488,6 @@ async function fontsReady(): Promise<void> {
   }
 }
 
-/** Encodes a canvas as a PNG, or fails with `export-failed` when the browser cannot. */
 function encodePng(canvas: HTMLCanvasElement): Promise<Blob> {
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
@@ -538,10 +522,6 @@ function toExportError(error: unknown): MapEngineError {
   );
 }
 
-/**
- * How many image pixels one CSS pixel of the map is: the image is as wide as
- * the canvas, which is the map's CSS width times the device pixel ratio.
- */
 function imageScale({ canvas }: Frame, map: MapLibreMap): number {
   const cssWidth =
     map.getCanvas().clientWidth ||
@@ -549,10 +529,6 @@ function imageScale({ canvas }: Frame, map: MapLibreMap): number {
   return cssWidth > 0 ? canvas.width / cssWidth : 1;
 }
 
-/**
- * Draws the ui's own marks (drawn shapes) over the copied map, at the image's
- * scale: translucent fills, a halo under each outline and dots.
- */
 function drawMarks(
   { context }: Frame,
   placement: MapPlacement,
@@ -593,7 +569,6 @@ function drawMarks(
   context.setLineDash([]);
 }
 
-/** Starts a canvas path through the points; the caller fills or strokes it. */
 function traceOpenPath(
   context: CanvasRenderingContext2D,
   points: readonly PixelPoint[],
@@ -608,7 +583,6 @@ function traceOpenPath(
   });
 }
 
-/** Starts a closed canvas path through the points; the caller fills or strokes it. */
 function traceRing(
   context: CanvasRenderingContext2D,
   points: readonly PixelPoint[],
@@ -617,7 +591,6 @@ function traceRing(
   context.closePath();
 }
 
-/** Draws a dot mark: a filled circle with a halo around it. */
 function drawDot(
   context: CanvasRenderingContext2D,
   at: PixelPoint,
@@ -645,7 +618,6 @@ interface OutlineStyle {
   readonly drawing: MapImageDrawing;
 }
 
-/** Draws a line or shape mark: an optional translucent fill, then each line with a halo under it. */
 function drawOutline(
   context: CanvasRenderingContext2D,
   lines: readonly (readonly PixelPoint[])[],
@@ -672,11 +644,7 @@ function drawOutline(
   }
 }
 
-/**
- * Splits credit text into lines no wider than `room` at the context's current
- * font, breaking only between words. A single word wider than `room` stays on
- * its own line, and the caller shrinks the text to fit it.
- */
+/** Splits credit text into lines no wider than `room`, breaking only between words; a longer single word keeps its own line. */
 function wrapLines(
   context: CanvasRenderingContext2D,
   text: string,

@@ -549,7 +549,6 @@ export class MapLibreMapAdapter implements MapAdapter {
     this.placements.apply(map);
   }
 
-  /** The map, when its style can take sources and layers; otherwise undefined. */
   private readyMap(): MapLibreMap | undefined {
     return this.styleReady ? this.map : undefined;
   }
@@ -665,7 +664,6 @@ export class MapLibreMapAdapter implements MapAdapter {
     });
   }
 
-  /** Sets a basemap's zoom limits and style on the engine. */
   private drawBasemap(map: MapLibreMap, basemap: BasemapDefinition): void {
     this.basemap = basemap;
     applyZoomLimits(map, basemap);
@@ -701,7 +699,6 @@ export class MapLibreMapAdapter implements MapAdapter {
     );
   }
 
-  /** Plain property bags of every rendered feature at a pixel, for the click event. */
   private renderedProperties(x: number, y: number): Record<string, unknown>[] {
     try {
       return (this.map?.queryRenderedFeatures([x, y]) ?? []).map((feature) =>
