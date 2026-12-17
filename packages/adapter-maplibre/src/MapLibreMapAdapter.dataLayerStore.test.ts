@@ -374,13 +374,13 @@ describe("MapLibreMapAdapter data layer store", () => {
       ]);
     });
 
-    it("erases a layer's own layers, then its source, before it draws it again", async () => {
+    it("erases a layer's own layers, then its source, before it draws it again with a new look", async () => {
       const { adapter, map, log } = await mountedWithLog();
       map.fire("style.load");
       adapter.setShapeLayer("area", SHAPES);
       const layers = map.styleLayers.map((layer) => String(layer.id));
       log.length = 0;
-      adapter.setShapeLayer("area", SHAPES);
+      adapter.setShapeLayer("area", { ...SHAPES, colour: "#0072b2" });
       expect(log).toEqual([
         ...layers.map((id) => `removeLayer ${id}`),
         "removeSource mapcairn:area",
