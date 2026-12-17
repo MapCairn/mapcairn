@@ -279,9 +279,11 @@ export class DataLayerStore {
   }
 
   /**
-   * Draws every kept layer again, bottom first, so each lands above the last.
-   * A layer removed while the style was swapping is erased here, which
-   * releases what the store and the tile traffic still hold for it.
+   * Draws every kept layer again, in stack order. Each goes under the lowest
+   * layer already drawn above it, so a new style, which starts with none,
+   * needs no ordering pass. A layer removed while the style was swapping is
+   * erased here, which releases what the store and the tile traffic still
+   * hold for it.
    */
   restore(map: MapLibreMap): void {
     for (const id of [...this.drawn.keys()]) {

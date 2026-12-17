@@ -474,6 +474,10 @@ export class FakeMapLibreMap {
     const index = beforeId
       ? this.styleLayers.findIndex((item) => item.id === beforeId)
       : -1;
+    if (beforeId && index < 0) {
+      // MapLibre reports an error event and adds nothing; this records it, so a test can assert none.
+      this.record("addLayerBeforeMissing", [spec.id, beforeId]);
+    }
     if (index < 0) {
       this.styleLayers.push(layer);
     } else {

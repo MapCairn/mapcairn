@@ -161,9 +161,11 @@ describe("DataLayerStore", () => {
       kind: "shapes" as const,
       shapes: { ...SHAPES, colour },
     });
-    const dataSources = (engine: FakeMapLibreMap) => [
-      ...new Set(engine.styleLayers.map((layer) => String(layer.source))),
-    ];
+    /** The source of each engine layer, bottom first, neighbours that share one collapsed, so a layer split around another shows. */
+    const dataSources = (engine: FakeMapLibreMap) =>
+      engine.styleLayers
+        .map((layer) => String(layer.source))
+        .filter((source, index, all) => source !== all[index - 1]);
 
     it("places each layer as it is drawn, without moving any engine layer, however many are set", () => {
       const { engine, store } = setup();
@@ -173,6 +175,19 @@ describe("DataLayerStore", () => {
       }
       expect(engine.callsOf("moveLayer")).toHaveLength(0);
       expect(dataSources(engine)).toEqual(ids.map((id) => `mapcairn:${id}`));
+      expect(engine.styleLayers).toHaveLength(ids.length * 2);
+    });
+
+    it("never places a layer before one the engine no longer has, as after a style swap", () => {
+      const { engine, map, store } = setup();
+      for (const id of ["a", "b"]) {
+        store.set(id, shapes("#d55e00"));
+      }
+      engine.styleLayers = [];
+      engine.calls.length = 0;
+      store.restore(map);
+      expect(engine.callsOf("addLayerBeforeMissing")).toHaveLength(0);
+      expect(dataSources(engine)).toEqual(["mapcairn:a", "mapcairn:b"]);
     });
 
     it("keeps a layer where the stack puts it when it is drawn again with a new look", () => {
