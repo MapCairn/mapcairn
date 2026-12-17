@@ -4,7 +4,6 @@ import {
   createLanguageCatalogue,
   createMessageCatalogue,
   createRuntimeLayerCatalogue,
-  EN_GB_CATALOGUE,
   type LanguageCatalogue,
   type LanguageOption,
   type LayerCatalogue,
@@ -234,7 +233,7 @@ function scriptedLanguages(): LanguageCatalogue | undefined {
       const sample = samples.get(tag);
       return sample === undefined
         ? load(tag)
-        : createMessageCatalogue(tag, sample.messages, EN_GB_CATALOGUE);
+        : createMessageCatalogue(tag, sample.messages);
     },
   );
 }

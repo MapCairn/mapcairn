@@ -75,11 +75,7 @@ export function testDefaults({
         fileSaver: new FakeFileSaver(),
         url: new MemoryUrlState(),
         theme: new FakeThemeSource(),
-        messages: createMessageCatalogue(
-          "en-GB",
-          EN_GB_CATALOGUE,
-          EN_GB_CATALOGUE,
-        ),
+        messages: createMessageCatalogue("en-GB", EN_GB_CATALOGUE),
         preferences: new FakeDevicePreferences(),
         layers,
         ...(languages === undefined ? {} : { languages }),

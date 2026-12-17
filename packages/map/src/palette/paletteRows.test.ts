@@ -16,11 +16,7 @@ import {
 } from "./paletteRows";
 import { SEARCH_ROW_ID, searchRowOf } from "./paletteSearch";
 
-const messages = createMessageCatalogue(
-  "en-GB",
-  EN_GB_CATALOGUE,
-  EN_GB_CATALOGUE,
-);
+const messages = createMessageCatalogue("en-GB", EN_GB_CATALOGUE);
 
 const TOOLS: PaletteGroup = { id: "tools", title: "Tools", order: 0 };
 const STYLE: PaletteGroup = { id: "style", title: "Map style", order: 1 };
@@ -198,11 +194,10 @@ describe("the Search row in the groups", () => {
   });
 
   it("is worded in the language in use", () => {
-    const afrikaans = createMessageCatalogue(
-      "af",
-      { ...EN_GB_CATALOGUE, "palette.search": "Soek na {query}" },
-      EN_GB_CATALOGUE,
-    );
+    const afrikaans = createMessageCatalogue("af", {
+      ...EN_GB_CATALOGUE,
+      "palette.search": "Soek na {query}",
+    });
 
     expect(searchRowOf("Parys", afrikaans, searchFor)?.command.title).toBe(
       "Soek na Parys",

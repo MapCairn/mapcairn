@@ -10,7 +10,6 @@ import * as sdkAdapter from "./adapterMaplibre";
 import * as sdkCore from "./core";
 import * as sdkContracts from "./coreContracts";
 import * as sdk from "./index";
-import * as sdkMap from "./map";
 import * as sdkTheme from "./theme";
 
 /**
@@ -62,7 +61,6 @@ describe("the umbrella root", () => {
 describe.each([
   ["@mapcairn/sdk/core", sdkCore, core],
   ["@mapcairn/sdk/core/contracts", sdkContracts, contracts],
-  ["@mapcairn/sdk/map", sdkMap, map],
   ["@mapcairn/sdk/adapter-maplibre", sdkAdapter, adapter],
   ["@mapcairn/sdk/theme", sdkTheme, theme],
 ] as const)("%s", (_name, subpath, original) => {

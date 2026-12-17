@@ -4,11 +4,10 @@ import { createMessageCatalogue, EN_GB_CATALOGUE } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
 import { routeCredits } from "./routeCredits";
 
-const MESSAGES = createMessageCatalogue(
-  "af",
-  { ...EN_GB_CATALOGUE, "tools.done": "Maak die kaart reg" },
-  EN_GB_CATALOGUE,
-);
+const MESSAGES = createMessageCatalogue("af", {
+  ...EN_GB_CATALOGUE,
+  "tools.done": "Maak die kaart reg",
+});
 
 describe("the credits while a route is drawn", () => {
   it("are the layers' alone when the provider asks for none", () => {

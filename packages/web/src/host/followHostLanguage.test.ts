@@ -14,16 +14,8 @@ import { MAP_TITLE } from "../i18n/pageTitle";
 import { PSEUDO_CATALOGUE, PSEUDO_TAG } from "../testing/pseudoLocale";
 import { followHostLanguage } from "./followHostLanguage";
 
-const PSEUDO = createMessageCatalogue(
-  PSEUDO_TAG,
-  PSEUDO_CATALOGUE,
-  EN_GB_CATALOGUE,
-);
-const ENGLISH = createMessageCatalogue(
-  "en-GB",
-  EN_GB_CATALOGUE,
-  EN_GB_CATALOGUE,
-);
+const PSEUDO = createMessageCatalogue(PSEUDO_TAG, PSEUDO_CATALOGUE);
+const ENGLISH = createMessageCatalogue("en-GB", EN_GB_CATALOGUE);
 
 function offering(load: (tag: string) => Promise<MessageCatalogue>) {
   return createFakeServices({

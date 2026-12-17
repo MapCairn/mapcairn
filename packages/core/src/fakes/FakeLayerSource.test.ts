@@ -125,7 +125,7 @@ describe("FakeLayerSource", () => {
     source.setFeatures(SAMPLE_FEED_LAYER.id, [samplePoint("a")]);
     await expect(
       source.load({ definition: SAMPLE_FEED_LAYER, controls: {}, now }),
-    ).resolves.toHaveLength(1);
+    ).resolves.toHaveProperty("features.length", 1);
   });
 
   it("refuses an oversize detail as invalid while the features still load", async () => {
@@ -135,7 +135,7 @@ describe("FakeLayerSource", () => {
     source.setOversizeAnswer(SAMPLE_ALERT_LAYER.id, "detail");
     await expect(
       source.load({ definition: SAMPLE_ALERT_LAYER, controls: {}, now }),
-    ).resolves.toHaveLength(1);
+    ).resolves.toHaveProperty("features.length", 1);
     await expect(
       source.loadDetail({
         definition: SAMPLE_ALERT_LAYER,
@@ -232,7 +232,7 @@ describe("FakeLayerSource", () => {
       source.setFeatures(SAMPLE_FEED_LAYER.id, [samplePoint("a")]);
       await expect(
         source.load({ definition: SAMPLE_FEED_LAYER, controls: {}, now }),
-      ).resolves.toHaveLength(1);
+      ).resolves.toHaveProperty("features.length", 1);
     });
 
     it("refuses, as a real source does, a tap it cannot build a URL for or a URL that is not https, and records neither", async () => {

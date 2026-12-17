@@ -42,11 +42,7 @@ export const SHEET = CONTOUR_VIEW_BOX;
 export const LANGUAGE = "en-GB";
 
 /** The catalogue that writes the page's measured figures, in {@link LANGUAGE}. */
-const FIGURE_MESSAGES = createMessageCatalogue(
-  LANGUAGE,
-  EN_GB_CATALOGUE,
-  EN_GB_CATALOGUE,
-);
+const FIGURE_MESSAGES = createMessageCatalogue(LANGUAGE, EN_GB_CATALOGUE);
 
 /** View box units in one kilometre on the ground. */
 export const UNITS_PER_KM = 160;

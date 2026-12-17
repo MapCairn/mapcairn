@@ -29,11 +29,7 @@ const CATALOGUES: ReadonlyArray<{
   {
     language: "English",
     strings: { ...EN_GB_CATALOGUE, ...HOST_MESSAGES },
-    catalogue: createMessageCatalogue(
-      "en-GB",
-      EN_GB_CATALOGUE,
-      EN_GB_CATALOGUE,
-    ),
+    catalogue: createMessageCatalogue("en-GB", EN_GB_CATALOGUE),
     rainfallKey: [
       /up to about 1 mm per hour: green/,
       /1 to 4: yellow and orange/,

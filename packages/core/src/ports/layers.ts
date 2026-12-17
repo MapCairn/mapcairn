@@ -144,11 +144,11 @@ export interface LayerDetailRequest {
 }
 
 /**
- * What a source's `load` may resolve to besides the bare list of features: the
- * features, and whether the provider holds more than it sent.
+ * What a source's `load` resolves to: the features, and whether the provider
+ * holds more than it sent.
  */
 export interface LayerLoadResult {
-  /** The features, as a bare list would give them. */
+  /** The features the provider sent. */
   readonly features: readonly LayerFeature[];
   /**
    * True when more exist than `features` holds, without the extra feature a
@@ -158,19 +158,6 @@ export interface LayerLoadResult {
    * ignore it.
    */
   readonly truncated?: boolean;
-}
-
-/**
- * Reads what `load` resolved to as one shape: the features, and whether more
- * exist than were sent. A bare list is not truncated.
- */
-export function readLoadResult(
-  result: readonly LayerFeature[] | LayerLoadResult,
-): { readonly features: readonly LayerFeature[]; readonly truncated: boolean } {
-  if ("features" in result) {
-    return { features: result.features, truncated: result.truncated === true };
-  }
-  return { features: result, truncated: false };
 }
 
 /**
@@ -199,16 +186,10 @@ export function readLoadResult(
  */
 export interface LayerSource {
   /**
-   * Loads a feed, query or heatmap layer's features: the list itself, or a
-   * {@link LayerLoadResult} when the source can say that more exist.
-   *
-   * @remarks Both forms are permanent. A source that has nothing to add to
-   *   the features resolves to the bare list, and every `1.x` release accepts
-   *   it. `readLoadResult` reads either form for a caller of `load`.
+   * Loads a feed, query or heatmap layer's features, and says when the
+   * provider holds more than it sent.
    */
-  load(
-    request: LayerLoadRequest,
-  ): Promise<readonly LayerFeature[] | LayerLoadResult>;
+  load(request: LayerLoadRequest): Promise<LayerLoadResult>;
   /** Loads the detail shapes of one feature, such as an affected area. */
   loadDetail(request: LayerDetailRequest): Promise<readonly LayerFeature[]>;
   /** Asks a tile layer's service what is at a tapped place. It resolves to an empty list, not an error, when nothing is there. */

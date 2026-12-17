@@ -87,11 +87,7 @@ export function bundleDefaults(
         fileSaver,
         url: new MemoryUrlState(),
         theme: new BrowserThemeSource(element),
-        messages: createMessageCatalogue(
-          "en-GB",
-          EN_GB_CATALOGUE,
-          EN_GB_CATALOGUE,
-        ),
+        messages: createMessageCatalogue("en-GB", EN_GB_CATALOGUE),
         preferences: new BrowserDevicePreferences(),
         layers,
         ...(languages === undefined ? {} : { languages }),

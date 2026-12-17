@@ -93,7 +93,6 @@ describe("the public surface the API reports freeze", () => {
       "buildThemeBootstrapScript",
       "resolveLayerTemplate",
       "coordinateSearchResult",
-      "readLoadResult",
       // The paired query of the public encodeShapes: which shapes it leaves out.
       "unsharableShapes",
       // What a host copies from the reference host's adapters, or reads

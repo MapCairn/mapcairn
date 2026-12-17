@@ -18,11 +18,7 @@ import {
 
 const VIEW = { center: { lat: 0, lng: 0 }, zoom: 3, bearing: 0 };
 const HELP_ID = "help";
-const messages = createMessageCatalogue(
-  "en-GB",
-  EN_GB_CATALOGUE,
-  EN_GB_CATALOGUE,
-);
+const messages = createMessageCatalogue("en-GB", EN_GB_CATALOGUE);
 
 afterEach(() => {
   document.body.replaceChildren();
@@ -526,15 +522,11 @@ describe("a map region's words and pointer", () => {
     region.mount(container);
     const section = container.querySelector("section") as HTMLElement;
     const before = section.className;
-    const other = createMessageCatalogue(
-      "af",
-      {
-        ...EN_GB_CATALOGUE,
-        "host.map.label": "Kaart",
-        "host.map.roleDescription": "kaartstreek",
-      },
-      EN_GB_CATALOGUE,
-    );
+    const other = createMessageCatalogue("af", {
+      ...EN_GB_CATALOGUE,
+      "host.map.label": "Kaart",
+      "host.map.roleDescription": "kaartstreek",
+    });
 
     region.update({ ...inputs(), messages: other, cursor: "crosshair" });
 

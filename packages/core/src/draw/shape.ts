@@ -50,7 +50,6 @@ const SHAPE_LABEL_KEYS = {
 const ENGLISH_LABELS: Pick<MessageCatalogue, "t"> = createMessageCatalogue(
   "en-GB",
   EN_GB_CATALOGUE,
-  EN_GB_CATALOGUE,
 );
 
 /**

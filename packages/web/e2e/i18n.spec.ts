@@ -55,7 +55,7 @@ test("a stored sample right-to-left language is marked before app scripts run", 
       { tag: "ar", label: "Arabic" },
     ],
     "en-GB",
-    (tag) => createMessageCatalogue(tag, EN_GB_CATALOGUE, EN_GB_CATALOGUE),
+    (tag) => createMessageCatalogue(tag, EN_GB_CATALOGUE),
   );
   expect((await sample.load("ar")).language).toBe("ar");
   const bootstrap = buildThemeBootstrapScript(sample.languages);

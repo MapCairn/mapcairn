@@ -54,9 +54,6 @@ export interface CreateMessageCatalogueOptions {
   readonly isolateParameters?: boolean;
 }
 
-/** A record of text by key that may leave keys out. */
-type FallbackRecord = Readonly<Partial<Record<MessageKey, string>>>;
-
 /** Matches a `{name}` placeholder in a catalogue string. */
 const PLACEHOLDER = /\{(\w+)\}/g;
 
@@ -141,31 +138,6 @@ function usableNumberingSystem(
 const SDK_LANGUAGE = "en-GB";
 
 /**
- * Whether the third argument is a fallback record and not an options bag.
- * Every `MessageKey` contains a dot and no option name does, so one dotted key
- * marks a record. A fourth argument also marks it positional (see the caller).
- */
-function isFallbackRecord(
-  value: CreateMessageCatalogueOptions | FallbackRecord,
-): value is FallbackRecord {
-  return Object.keys(value).some((key) => key.includes("."));
-}
-
-/** The fallback record and the options, read from the third and fourth arguments. */
-function readArguments(
-  third: CreateMessageCatalogueOptions | FallbackRecord,
-  fourth: CreateMessageCatalogueOptions | undefined,
-): {
-  readonly options: CreateMessageCatalogueOptions;
-  readonly fallback: FallbackRecord | undefined;
-} {
-  if (fourth !== undefined || isFallbackRecord(third)) {
-    return { options: fourth ?? {}, fallback: third as FallbackRecord };
-  }
-  return { options: third, fallback: third.fallback };
-}
-
-/**
  * Builds the dependency-free default {@link MessageCatalogue}: a plain
  * `Record<MessageKey, string>` of resolved text (partial, for a translation
  * in progress), formatted with `Intl.PluralRules` and `Intl.ListFormat`. A key
@@ -177,27 +149,9 @@ function readArguments(
 export function createMessageCatalogue(
   language: string,
   catalogue: Readonly<Partial<Record<MessageKey, string>>>,
-  options?: CreateMessageCatalogueOptions,
-): MessageCatalogue;
-/**
- * The positional form, which keeps working. New code passes `fallback` in the
- * options bag instead, as in
- * `createMessageCatalogue(language, catalogue, { fallback })`, where it may
- * hold only some keys.
- */
-export function createMessageCatalogue(
-  language: string,
-  catalogue: Readonly<Partial<Record<MessageKey, string>>>,
-  fallback: Readonly<Record<MessageKey, string>>,
-  options?: CreateMessageCatalogueOptions,
-): MessageCatalogue;
-export function createMessageCatalogue(
-  language: string,
-  catalogue: Readonly<Partial<Record<MessageKey, string>>>,
-  third: CreateMessageCatalogueOptions | FallbackRecord = {},
-  fourth?: CreateMessageCatalogueOptions,
+  options: CreateMessageCatalogueOptions = {},
 ): MessageCatalogue {
-  const { options, fallback } = readArguments(third, fourth);
+  const { fallback } = options;
   const warned = new Set<MessageKey>();
   const fallbackLanguage = options.fallbackLanguage ?? SDK_LANGUAGE;
   const numberingSystem = usableNumberingSystem(

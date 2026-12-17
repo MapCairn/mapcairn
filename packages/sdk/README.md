@@ -80,10 +80,9 @@ Neither `@mapcairn/sdk` nor `@mapcairn/sdk/browser` adds `mapcairn-map` to `HTML
 
 | Entry point                        | Same as                                                          |
 | ---------------------------------- | ---------------------------------------------------------------- |
-| `@mapcairn/sdk`                    | every export of the three packages below, from one flat list     |
+| `@mapcairn/sdk`                    | every export of the three packages, from one flat list           |
 | `@mapcairn/sdk/core`               | `@mapcairn/core`                                                 |
 | `@mapcairn/sdk/core/contracts`     | `@mapcairn/core/contracts`                                       |
-| `@mapcairn/sdk/map`                | `@mapcairn/map`                                                  |
 | `@mapcairn/sdk/adapter-maplibre`   | `@mapcairn/adapter-maplibre`, only at this subpath               |
 | `@mapcairn/sdk/theme`              | `@mapcairn/theme`                                                |
 | `@mapcairn/sdk/styles.css`         | the three stylesheets, in order                                  |

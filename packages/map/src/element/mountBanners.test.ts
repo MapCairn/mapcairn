@@ -34,11 +34,7 @@ afterEach(() => {
   destroyMounted();
 });
 
-const english = createMessageCatalogue(
-  "en-GB",
-  EN_GB_CATALOGUE,
-  EN_GB_CATALOGUE,
-);
+const english = createMessageCatalogue("en-GB", EN_GB_CATALOGUE);
 /** How long a message that dismisses itself stays, as the host's does. */
 const AUTO_DISMISS_MS = 6000;
 

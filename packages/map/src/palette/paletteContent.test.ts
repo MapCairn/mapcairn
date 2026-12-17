@@ -5,11 +5,7 @@ import { describe, expect, it } from "vitest";
 import { paletteContent, paletteCountText } from "./paletteContent";
 import { paletteShortcutOf } from "./paletteShortcut";
 
-const messages = createMessageCatalogue(
-  "en-GB",
-  EN_GB_CATALOGUE,
-  EN_GB_CATALOGUE,
-);
+const messages = createMessageCatalogue("en-GB", EN_GB_CATALOGUE);
 
 describe("paletteContent", () => {
   it("words the dialog from the catalogue, reusing Close and No results", () => {

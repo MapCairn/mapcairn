@@ -48,11 +48,6 @@
       "types": "./dist/coreContracts.d.ts",
       "default": "./dist/coreContracts.js"
     },
-    "./map": {
-      "@mapcairn/source": "./src/map.ts",
-      "types": "./dist/map.d.ts",
-      "default": "./dist/map.js"
-    },
     "./adapter-maplibre": {
       "@mapcairn/source": "./src/adapterMaplibre.ts",
       "types": "./dist/adapterMaplibre.d.ts",
