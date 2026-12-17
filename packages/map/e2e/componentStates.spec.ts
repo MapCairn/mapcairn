@@ -7,6 +7,7 @@ import {
   findMissingFocusRings,
   inspectControls,
 } from "../../web/e2e/support/a11y";
+import { pageTabKey } from "../../web/e2e/support/keys";
 import { COMPONENT_NAMES } from "./fixture/componentNames";
 import { FixturePage } from "./pages/FixturePage";
 import { viewportDetails } from "./pages/viewportDetails";
@@ -374,7 +375,7 @@ test.describe("component states fixture", () => {
     // its checked item, so focus inside a stop counts as reaching it.
     const reached = new Set<string>();
     for (let press = 0; press < stops.length + 40; press += 1) {
-      await page.keyboard.press("Tab");
+      await page.keyboard.press(pageTabKey(page));
       const focused = await page.evaluate(() => {
         const found: string[] = [];
         for (

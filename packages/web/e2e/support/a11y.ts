@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
+import { pageTabKey } from "./keys";
 
 /** The axe rule tags every page must pass: WCAG 2.0, 2.1 and 2.2 A and AA, plus best practice. */
 export const AXE_TAGS = [
@@ -205,7 +206,7 @@ export async function findMissingFocusRings(
   const seen = new Set<string>();
   let visited = 0;
   for (let press = 0; press < limit; press += 1) {
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(pageTabKey(page));
     const focused = await page.evaluate(() => {
       const element = document.activeElement as HTMLElement | null;
       if (!element || element === document.body) {

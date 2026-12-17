@@ -438,15 +438,15 @@ export class DataLayerStore {
   private draw(map: MapLibreMap, id: string, order = true): void {
     const layer = this.layers.get(id) as DataLayer;
     const source = dataLayerEngineIds(id).source;
-    const carried =
-      layer.kind === "tiles"
-        ? this.host.tileSources.carriedReport(source, layer.overlay.tiles)
-        : undefined;
+    const plan = planDataLayer(id, layer, () => this.labelFont(map));
+    const template = tileTemplateOf(plan.source);
+    const carried = template
+      ? this.host.tileSources.carriedReport(source, template)
+      : "none";
     this.erase(map, id);
     if (layer.kind === "features") {
       this.ensureMarkerImages(map, layer.features);
     }
-    const plan = planDataLayer(id, layer, () => this.labelFont(map));
     if (
       plan.layers.some((engineLayer) => engineLayer.id.endsWith("-pattern"))
     ) {
@@ -462,16 +462,8 @@ export class DataLayerStore {
       polygons: plan.polygons ?? [],
     };
     this.drawn.set(id, drawn);
-    if (layer.kind === "tiles") {
-      this.host.tileSources.register(
-        source,
-        id,
-        layer.overlay.tiles,
-        carried ?? "none",
-      );
-    }
-    const template = tileTemplateOf(plan.source);
     if (template) {
+      this.host.tileSources.register(source, id, template, carried);
       this.host.tileRequests.register(
         source,
         template,

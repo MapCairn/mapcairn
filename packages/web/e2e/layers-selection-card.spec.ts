@@ -3,6 +3,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { axeViolations } from "./support/a11y";
+import { tabKey } from "./support/keys";
 import { mockLayerProviders } from "./support/layers";
 import { scriptSelection, selectedRefs } from "./support/services";
 import { collapseCredits, waitForStableLayout } from "./support/states";
@@ -29,6 +30,7 @@ test.describe("the Select toggle on the feature card", () => {
   test.use({ reducedMotion: "reduce" });
 
   test("is reached from the I key by Tab, pressed with Space and Enter, and announced", async ({
+    browserName,
     page,
     mapPage,
   }) => {
@@ -46,7 +48,7 @@ test.describe("the Select toggle on the feature card", () => {
       presses < TABS_TO_TOGGLE && !(await toggle.evaluate(isFocused));
       presses += 1
     ) {
-      await page.keyboard.press("Tab");
+      await page.keyboard.press(tabKey(browserName));
     }
     await expect(toggle).toBeFocused();
 
