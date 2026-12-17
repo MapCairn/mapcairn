@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import type { LatLng } from "../ports/geometry";
 import type { MessageCatalogue } from "../ports/messages";
+import { dayFormatter, numberFormatter } from "./intlCache";
 
 const DECIMAL_PLACES = 5;
 
@@ -160,7 +161,7 @@ export function formatNumber(
   locale: string,
   options?: Intl.NumberFormatOptions,
 ): string {
-  return new Intl.NumberFormat(locale, options).format(value);
+  return numberFormatter(locale, options).format(value);
 }
 
 /**
@@ -179,10 +180,5 @@ export function formatZoom(zoom: number, locale: string): string {
  * @internal
  */
 export function formatDay(date: Date, locale: string): string {
-  return new Intl.DateTimeFormat(locale, {
-    timeZone: "UTC",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(date);
+  return dayFormatter(locale).format(date);
 }
