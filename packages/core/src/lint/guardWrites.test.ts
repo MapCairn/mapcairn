@@ -18,6 +18,12 @@ import {
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
 } from "../../../../scripts/agents/guardCommands.mjs";
 import {
+  main,
+  readInput,
+  runHookSafely,
+  // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
+} from "../../../../scripts/agents/guardHook.mjs";
+import {
   projectOf,
   resolvePath,
   show,
@@ -27,7 +33,6 @@ import {
 import {
   decide,
   READ_ONLY_AGENTS,
-  readInput,
   runHook,
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
 } from "../../../../scripts/agents/guardWrites.mjs";
@@ -641,8 +646,90 @@ describe("Bash commands the shell rules refuse", () => {
   });
 });
 
+describe("the hook entry fails closed for a guarded agent", () => {
+  const env = { CLAUDE_PROJECT_DIR: REPO };
+  const payload = (agent?: string) =>
+    JSON.stringify({
+      tool_name: "Bash",
+      tool_input: { command: "git push" },
+      cwd: REPO,
+      agent_type: agent,
+    });
+  const failing = (calls: string[]) => async () => {
+    calls.push("load");
+    throw new Error("Cannot find module './guardAllowlist.mjs'");
+  };
+
+  it("blocks a guarded agent when the decision code cannot be loaded", async () => {
+    const calls: string[] = [];
+    const result = await runHookSafely(
+      payload("lean-reviewer"),
+      env,
+      failing(calls),
+    );
+    expect(result.code).toBe(2);
+    expect(result.message).toMatch(/lean-reviewer/);
+    expect(result.message).toMatch(/could not load/i);
+    expect(result.message).toMatch(/guardAllowlist/);
+    expect(calls).toEqual(["load"]);
+  });
+
+  it("does not load it, or block, for the main session or an unguarded agent", async () => {
+    const calls: string[] = [];
+    for (const agent of [undefined, "implementer", "ui-verifier"]) {
+      expect(await runHookSafely(payload(agent), env, failing(calls))).toEqual({
+        code: 0,
+      });
+    }
+    expect(calls).toEqual([]);
+  });
+
+  it("keeps the warning and the pass for input it cannot read", async () => {
+    const calls: string[] = [];
+    const result = await runHookSafely("{not json", env, failing(calls));
+    expect(result.code).toBe(0);
+    expect(result.message).toMatch(/could not read the hook input/);
+    expect(calls).toEqual([]);
+  });
+
+  it("returns the decision of the loaded code for a guarded agent", async () => {
+    const result = await runHookSafely(payload("lean-reviewer"), env);
+    expect(result.code).toBe(2);
+    expect(result.message).toMatch(/push/);
+  });
+
+  it("main writes the message to the error output and returns the code", async () => {
+    const written: string[] = [];
+    const stdin = (async function* () {
+      yield Buffer.from(payload("lean-reviewer"));
+    })();
+    const code = await main(
+      stdin,
+      { write: (t: string) => written.push(t) },
+      env,
+    );
+    expect(code).toBe(2);
+    expect(written.join("")).toMatch(/push/);
+  });
+
+  it("blocks when run exactly as .claude/settings.json runs it", () => {
+    const settings = JSON.parse(
+      readFileSync(path.join(REPO, ".claude/settings.json"), "utf8"),
+    ) as { hooks: { PreToolUse: { hooks: { command: string }[] }[] } };
+    const command = settings.hooks.PreToolUse[0]?.hooks[0]?.command ?? "";
+    const result = spawnSync("sh", ["-c", command], {
+      input: payload("lean-reviewer"),
+      encoding: "utf8",
+      cwd: REPO,
+      env: { ...process.env, CLAUDE_PROJECT_DIR: REPO },
+      timeout: CHILD_TIMEOUT_MS,
+    });
+    expect(result.status).toBe(2);
+  });
+});
+
 describe("running the script as a hook", () => {
-  const SCRIPT = path.join(REPO, "scripts/agents/guardWrites.mjs");
+  const SCRIPT = path.join(REPO, "scripts/agents/guardHook.mjs");
 
   function hook(input: unknown, raw?: string) {
     return spawnSync(process.execPath, [SCRIPT], {
@@ -836,8 +923,7 @@ describe("the hook entry point", () => {
 });
 
 /** The committed command: a path from the project folder, so it runs from any folder. */
-const HOOK_COMMAND =
-  'node "$CLAUDE_PROJECT_DIR/scripts/agents/guardWrites.mjs"';
+const HOOK_COMMAND = 'node "$CLAUDE_PROJECT_DIR/scripts/agents/guardHook.mjs"';
 
 describe("the committed hook configuration", () => {
   const settings = JSON.parse(
