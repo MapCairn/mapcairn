@@ -223,6 +223,78 @@ describe("DataLayerStore", () => {
       ]);
     });
 
+    describe("setOrder moves only the layers out of place", () => {
+      const names = ["a", "b", "c", "d", "e"];
+      const filled = () => {
+        const made = setup();
+        for (const id of names) {
+          made.store.set(id, shapes("#d55e00"));
+        }
+        made.engine.calls.length = 0;
+        return made;
+      };
+      const moves = (engine: FakeMapLibreMap) =>
+        engine.callsOf("moveLayer").length;
+
+      it("moves nothing when the order names the stack as it already is", () => {
+        const { engine, store } = filled();
+        store.setOrder(names);
+        expect(moves(engine)).toBe(0);
+      });
+
+      it("moves one layer, two engine layers, to take the top layer to the bottom", () => {
+        const { engine, store } = filled();
+        store.setOrder(["e", "a", "b", "c", "d"]);
+        expect(moves(engine)).toBe(2);
+        expect(dataSources(engine)).toEqual(
+          ["e", "a", "b", "c", "d"].map((id) => `mapcairn:${id}`),
+        );
+      });
+
+      it("moves one layer to swap two neighbours", () => {
+        const { engine, store } = filled();
+        store.setOrder(["b", "a", "c", "d", "e"]);
+        expect(moves(engine)).toBe(2);
+      });
+
+      it("moves all but one layer when the order is reversed", () => {
+        const { engine, store } = filled();
+        store.setOrder([...names].reverse());
+        expect(moves(engine)).toBe(8);
+      });
+
+      it("ends in the named order, with each layer's engine layers together, for every order of four layers", () => {
+        const permute = (items: string[]): string[][] =>
+          items.length < 2
+            ? [items]
+            : items.flatMap((item, index) =>
+                permute([
+                  ...items.slice(0, index),
+                  ...items.slice(index + 1),
+                ]).map((rest) => [item, ...rest]),
+              );
+        for (const order of permute(["a", "b", "c", "d"])) {
+          const { engine, store } = setup();
+          for (const id of ["a", "b", "c", "d"]) {
+            store.set(id, shapes("#d55e00"));
+          }
+          store.setOrder(order);
+          expect(dataSources(engine)).toEqual(
+            order.map((id) => `mapcairn:${id}`),
+          );
+          expect(engine.styleLayers).toHaveLength(8);
+        }
+      });
+
+      it("leaves a layer the order does not name above the named ones", () => {
+        const { engine, store } = filled();
+        store.setOrder(["c", "b"]);
+        expect(dataSources(engine)).toEqual(
+          ["c", "b", "a", "d", "e"].map((id) => `mapcairn:${id}`),
+        );
+      });
+    });
+
     it("moves layers only when the order itself changes", () => {
       const { engine, store } = setup();
       for (const id of ["a", "b"]) {

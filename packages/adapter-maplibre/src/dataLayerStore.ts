@@ -153,6 +153,24 @@ function sameTiles(a: MapTileOverlay, b: MapTileOverlay): boolean {
   );
 }
 
+/** The indexes of a longest strictly increasing run of `values`. */
+function longestIncreasingRun(values: readonly number[]): Set<number> {
+  const endingAt: number[][] = [];
+  values.forEach((value, index) => {
+    let run: number[] = [];
+    for (let before = 0; before < index; before++) {
+      const shorter = endingAt[before] as number[];
+      if ((values[before] as number) < value && shorter.length > run.length) {
+        run = shorter;
+      }
+    }
+    endingAt[index] = [...run, index];
+  });
+  return new Set(
+    endingAt.reduce((best, run) => (run.length > best.length ? run : best), []),
+  );
+}
+
 /**
  * The data layers the ui has set, and what the engine holds for each. It
  * draws, erases, stacks and redraws them, and answers which are under a tap.
@@ -565,14 +583,31 @@ export class DataLayerStore {
     return undefined;
   }
 
-  /** Moves every data layer to the top in the order of the stack, so each layer's engine layers stay together. */
+  /**
+   * Puts the data layers in stack order, moving only those out of place: the
+   * longest run already in order stays, and each other layer's engine layers
+   * go directly under the layer above it.
+   */
   private order(map: MapLibreMap): void {
-    for (const id of this.stacked()) {
-      for (const layerId of this.drawn.get(id)?.layers ?? []) {
-        if (map.getLayer(layerId)) {
-          map.moveLayer(layerId);
+    const place = new Map(map.getLayersOrder().map((id, index) => [id, index]));
+    const units = this.stacked().flatMap((id) => {
+      const layers = (this.drawn.get(id)?.layers ?? []).filter((layerId) =>
+        place.has(layerId),
+      );
+      return layers.length > 0 ? [layers] : [];
+    });
+    const stay = longestIncreasingRun(
+      units.map((layers) => place.get(layers[0] as string) as number),
+    );
+    let above: string | undefined;
+    for (let index = units.length - 1; index >= 0; index--) {
+      const layers = units[index] as string[];
+      if (!stay.has(index)) {
+        for (const layerId of layers) {
+          map.moveLayer(layerId, above);
         }
       }
+      above = layers[0];
     }
   }
 

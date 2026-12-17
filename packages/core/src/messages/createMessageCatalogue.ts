@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { formatDay, formatLocale, formatNumber } from "../format/format";
+import { conjunctionFormatter, pluralRules } from "../format/intlCache";
 import type { MessageCatalogue, MessageKey } from "../ports/messages";
 import { EN_GB_CATALOGUE } from "./en-GB";
 import { isolate } from "./isolate";
@@ -84,7 +85,7 @@ function substitute(
       return formatDay(value, locale);
     }
     if (Array.isArray(value)) {
-      return new Intl.ListFormat(language, { type: "conjunction" }).format(
+      return conjunctionFormatter(language).format(
         value.map((item) => wrap(String(item))),
       );
     }
@@ -106,7 +107,7 @@ function selectPluralForm(
   if (!forms) {
     return template;
   }
-  const category = new Intl.PluralRules(language).select(count);
+  const category = pluralRules(language).select(count);
   return forms.get(category) ?? forms.get("other") ?? template;
 }
 

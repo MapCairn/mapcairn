@@ -68,20 +68,27 @@ function numberText(token: string): string {
  */
 export function withFixedDecimals(json: string): string {
   const parts: string[] = [];
+  // The start of the text not yet copied: what lies between two rewritten
+  // numbers is copied once, as a slice, not a character at a time.
+  let copied = 0;
   let index = 0;
   while (index < json.length) {
     const char = json.charAt(index);
-    let end = index + 1;
     if (char === '"') {
-      end = endOfString(json, index);
-      parts.push(json.slice(index, end));
+      index = endOfString(json, index);
     } else if (char === "-" || (char >= "0" && char <= "9")) {
-      end = endOfNumber(json, index);
-      parts.push(numberText(json.slice(index, end)));
+      const end = endOfNumber(json, index);
+      const token = json.slice(index, end);
+      const text = numberText(token);
+      if (text !== token) {
+        parts.push(json.slice(copied, index), text);
+        copied = end;
+      }
+      index = end;
     } else {
-      parts.push(char);
+      index += 1;
     }
-    index = end;
   }
+  parts.push(json.slice(copied));
   return parts.join("");
 }
