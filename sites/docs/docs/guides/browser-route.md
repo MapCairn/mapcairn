@@ -146,18 +146,20 @@ The map's engine runs in a worker that starts from a `blob:` URL made by your ow
 
 ## Fonts and colours
 
-The files hold no IBM Plex Sans. The stylesheet asks for `"IBM Plex Sans Variable"` and falls back to a metric-matched local face, then the system's. To use Plex, serve the font file yourself and declare it under that name. The `@fontsource-variable/ibm-plex-sans` package has the file (its licence is the SIL Open Font Licence 1.1):
+The map's files hold no IBM Plex Sans, so the page loads none unless you add it. The stylesheet asks for `"IBM Plex Sans Variable"` and falls back to a metric-matched local face, then the system's. The font ships in `@mapcairn/theme`, which `@mapcairn/sdk` installs: copy its `fonts.css` and its `fonts` folder (two `.woff2` files and the licence text) into the folder that holds `browser.css`, and link the stylesheet after it. Install `@mapcairn/theme` yourself, at the version of `@mapcairn/sdk`, so the files are at `node_modules/@mapcairn/theme` whichever package manager you use (pnpm keeps a dependency of a dependency out of reach):
 
-```css
-@font-face {
-  font-family: "IBM Plex Sans Variable";
-  src: url("/fonts/ibm-plex-sans-latin-wght-normal.woff2") format("woff2");
-  font-weight: 100 700;
-  font-display: swap;
-}
+```bash
+npm install @mapcairn/theme
+cp node_modules/@mapcairn/theme/fonts.css public/mapcairn/
+cp -r node_modules/@mapcairn/theme/fonts public/mapcairn/
 ```
 
-That file covers Latin; add the package's other subsets if your text needs them. A font from another origin needs that origin in `font-src`, and a stylesheet from one needs it in `style-src`.
+```html
+<link rel="stylesheet" href="./mapcairn/browser.css" />
+<link rel="stylesheet" href="./mapcairn/fonts.css" />
+```
+
+The files are IBM's, unchanged, under the SIL Open Font Licence 1.1. `fonts.css` declares the Latin and Latin Extended subsets at weights 400 to 600, and the browser fetches only the files the page's text needs. A font from another origin needs that origin in `font-src`, and a stylesheet from one needs it in `style-src`.
 
 For your own colours or another typeface, see the [theming guide](theming.md#with-no-build-step), which has a Node script for a page with no build step, and [Theme a mounted map](extending.md#theme-a-mounted-map).
 

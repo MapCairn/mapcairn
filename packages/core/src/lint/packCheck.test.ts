@@ -229,7 +229,17 @@ describe("exportTargetsOf", () => {
   });
 });
 
-describe("the token file of the theme package", () => {
+/** The files the theme package ships at its root besides `dist`. */
+const THEME_DATA_FILES = [
+  "tokens.json",
+  "fonts.css",
+  "fonts.css.d.ts",
+  "fonts/ibm-plex-sans-latin-wght-normal.woff2",
+  "fonts/ibm-plex-sans-latin-ext-wght-normal.woff2",
+  "fonts/OFL.txt",
+];
+
+describe("the data files of the theme package", () => {
   const themeManifest = () =>
     manifest({
       name: "@mapcairn/theme",
@@ -241,8 +251,12 @@ describe("the token file of the theme package", () => {
       exports: {
         ...manifest().exports,
         "./tokens.json": "./tokens.json",
+        "./fonts.css": {
+          types: "./fonts.css.d.ts",
+          default: "./fonts.css",
+        },
       },
-      files: ["dist", "!dist/.built", "NOTICE", "tokens.json"],
+      files: ["dist", "!dist/.built", "NOTICE", ...THEME_DATA_FILES],
     });
   const check = (files: readonly string[], overrides = {}) =>
     checkPackage({
@@ -258,27 +272,44 @@ describe("the token file of the theme package", () => {
       sourceExists: () => true,
     }) as string[];
 
-  it("passes a tarball that holds tokens.json, listed in files and exported", () => {
-    expect(check([...GOOD_FILES, "tokens.json"])).toEqual([]);
+  it("passes a tarball that holds every data file, listed in files and exported", () => {
+    expect(check([...GOOD_FILES, ...THEME_DATA_FILES])).toEqual([]);
   });
 
-  it("fails a tarball that lacks it, and says how to make it", () => {
-    const found = check(GOOD_FILES);
+  it("fails a tarball that lacks tokens.json, and says how to make it", () => {
+    const found = check([
+      ...GOOD_FILES,
+      ...THEME_DATA_FILES.filter((file) => file !== "tokens.json"),
+    ]);
     expect(found.join("\n")).toContain("tokens.json: missing from the tarball");
     expect(found.join("\n")).toContain("pnpm run tokens:update");
   });
 
-  it("fails a manifest whose files list leaves it out", () => {
-    const found = check([...GOOD_FILES, "tokens.json"], {
-      files: ["dist", "!dist/.built", "NOTICE"],
+  it.each(THEME_DATA_FILES.filter((file) => file !== "tokens.json"))(
+    "fails a tarball that lacks %s",
+    (missing) => {
+      const found = check([
+        ...GOOD_FILES,
+        ...THEME_DATA_FILES.filter((file) => file !== missing),
+      ]);
+      expect(found.join("\n")).toContain(
+        `${missing}: missing from the tarball`,
+      );
+    },
+  );
+
+  it("fails a manifest whose files list leaves the fonts out", () => {
+    const found = check([...GOOD_FILES, ...THEME_DATA_FILES], {
+      files: ["dist", "!dist/.built", "NOTICE", "tokens.json"],
     });
     expect(found.join("\n")).toContain("files: must be");
   });
 
-  it("allows the file in no other package", () => {
-    expect(problems([...GOOD_FILES, "tokens.json"]).join("\n")).toContain(
-      "tokens.json: outside the allowed set",
-    );
+  it("allows the files in no other package", () => {
+    const found = problems([...GOOD_FILES, ...THEME_DATA_FILES]).join("\n");
+    for (const file of THEME_DATA_FILES) {
+      expect(found).toContain(`${file}: outside the allowed set`);
+    }
   });
 });
 
@@ -651,7 +682,7 @@ describe("SIZE_CEILINGS", () => {
     // `.tgz`); a ceiling above the rounded 1% mark has crept up.
     const measured = {
       core: 480_602,
-      theme: 64_765,
+      theme: 146_146,
       map: 455_510,
       "adapter-maplibre": 67_524,
     };

@@ -21,6 +21,7 @@ import {
 import {
   builtFileName,
   entryPointsOf,
+  handWrittenStylesheetsOf,
   inlinedPackagesOf,
   isExternal,
   stylesheetOf,
@@ -340,6 +341,40 @@ describe("stylesheetOf", () => {
     expect(stylesheetOf({ ".": { default: "./dist/index.js" } })).toBe(
       undefined,
     );
+  });
+});
+
+describe("handWrittenStylesheetsOf", () => {
+  const exportsField = {
+    "./styles.css": {
+      types: "./dist/styles.css.d.ts",
+      default: "./dist/styles.css",
+    },
+    "./fonts.css": {
+      types: "./dist/fonts.css.d.ts",
+      default: "./dist/fonts.css",
+    },
+    "./browser/styles.css": {
+      types: "./dist/browser.css.d.ts",
+      default: "./dist/browser.css",
+    },
+    "./tokens.json": "./tokens.json",
+  };
+
+  it("lists each stylesheet export that has a source of the same name, in order", () => {
+    mkdirSync(path.join(scratch, "src"), { recursive: true });
+    writeFileSync(path.join(scratch, "src", "styles.css"), "");
+    writeFileSync(path.join(scratch, "src", "fonts.css"), "");
+    expect(handWrittenStylesheetsOf(scratch, exportsField)).toEqual([
+      "styles",
+      "fonts",
+    ]);
+  });
+
+  it("leaves out a stylesheet with no source, which is compiled or built elsewhere", () => {
+    mkdirSync(path.join(scratch, "src"), { recursive: true });
+    writeFileSync(path.join(scratch, "src", "fonts.css"), "");
+    expect(handWrittenStylesheetsOf(scratch, exportsField)).toEqual(["fonts"]);
   });
 });
 

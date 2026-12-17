@@ -114,20 +114,32 @@ export function stylesheetOf(exportsField) {
 }
 
 /**
- * The stylesheet a package writes by hand: an export whose `default` is a
- * `.css` file with a source of the same name in `src`. The build copies it
- * as it is; a package whose stylesheet is compiled from `.css.ts` files has
- * no such source.
+ * The stylesheets a package writes by hand: each export whose `default` is a
+ * `.css` file with a source of the same name in `src`. The build copies them
+ * as they are; a stylesheet compiled from `.css.ts` files, or built by a
+ * bundle, has no such source.
  *
  * @param {string} folder The package folder.
- * @param {string | undefined} stylesheet The name `stylesheetOf` found.
- * @returns {boolean}
+ * @param {Record<string, unknown>} exportsField The manifest `exports`.
+ * @returns {string[]} The file names without their extension, in export order.
  */
-export function hasHandWrittenStylesheet(folder, stylesheet) {
-  return (
-    stylesheet !== undefined &&
-    existsSync(path.join(folder, "src", `${stylesheet}.css`))
-  );
+export function handWrittenStylesheetsOf(folder, exportsField) {
+  /** @type {string[]} */
+  const names = [];
+  for (const target of Object.values(exportsField)) {
+    const built =
+      typeof target === "object" && target !== null
+        ? Reflect.get(target, "default")
+        : undefined;
+    if (typeof built !== "string" || !built.endsWith(".css")) {
+      continue;
+    }
+    const name = path.basename(built, ".css");
+    if (existsSync(path.join(folder, "src", `${name}.css`))) {
+      names.push(name);
+    }
+  }
+  return names;
 }
 
 export { inlinedPackagesOf };
@@ -404,7 +416,12 @@ export async function buildPackage(folder) {
   const bundleEntries = entriesWhere((name) => bundleNames.has(name));
   const entries = entriesWhere((name) => !bundleNames.has(name));
   const stylesheet = stylesheetOf(manifest.exports ?? {});
-  const handWritten = hasHandWrittenStylesheet(folder, stylesheet);
+  const handWrittenStylesheets = handWrittenStylesheetsOf(
+    folder,
+    manifest.exports ?? {},
+  );
+  const handWritten =
+    stylesheet !== undefined && handWrittenStylesheets.includes(stylesheet);
   const dist = path.join(folder, "dist");
   rmSync(dist, { recursive: true, force: true });
   mkdirSync(dist, { recursive: true });
@@ -423,10 +440,13 @@ export async function buildPackage(folder) {
     // (`noUncheckedSideEffectImports`) fails on an import it cannot resolve.
     writeFileSync(path.join(dist, `${stylesheet}.css.d.ts`), "export {};\n");
   }
-  if (stylesheet !== undefined && handWritten) {
+  for (const name of handWrittenStylesheets) {
+    if (name !== stylesheet) {
+      writeFileSync(path.join(dist, `${name}.css.d.ts`), "export {};\n");
+    }
     copyFileSync(
-      path.join(folder, "src", `${stylesheet}.css`),
-      path.join(dist, `${stylesheet}.css`),
+      path.join(folder, "src", `${name}.css`),
+      path.join(dist, `${name}.css`),
     );
   }
   if (bundle !== undefined) {

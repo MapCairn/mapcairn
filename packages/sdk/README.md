@@ -78,18 +78,19 @@ Neither `@mapcairn/sdk` nor `@mapcairn/sdk/browser` adds `mapcairn-map` to `HTML
 
 ## What it exports
 
-| Entry point                        | Same as                                                      |
-| ---------------------------------- | ------------------------------------------------------------ |
-| `@mapcairn/sdk`                    | every export of the three packages below, from one flat list |
-| `@mapcairn/sdk/core`               | `@mapcairn/core`                                             |
-| `@mapcairn/sdk/core/contracts`     | `@mapcairn/core/contracts`                                   |
-| `@mapcairn/sdk/map`                | `@mapcairn/map`                                              |
-| `@mapcairn/sdk/adapter-maplibre`   | `@mapcairn/adapter-maplibre`, only at this subpath           |
-| `@mapcairn/sdk/theme`              | `@mapcairn/theme`                                            |
-| `@mapcairn/sdk/styles.css`         | the three stylesheets, in order                              |
-| `@mapcairn/sdk/browser`            | `mountMap(element)`, a map for a page with no React          |
-| `@mapcairn/sdk/browser/styles.css` | that map's stylesheet, `browser.css`                         |
-| `@mapcairn/sdk/browser/element`    | registers `<mapcairn-map>` when it is imported               |
+| Entry point                        | Same as                                                          |
+| ---------------------------------- | ---------------------------------------------------------------- |
+| `@mapcairn/sdk`                    | every export of the three packages below, from one flat list     |
+| `@mapcairn/sdk/core`               | `@mapcairn/core`                                                 |
+| `@mapcairn/sdk/core/contracts`     | `@mapcairn/core/contracts`                                       |
+| `@mapcairn/sdk/map`                | `@mapcairn/map`                                                  |
+| `@mapcairn/sdk/adapter-maplibre`   | `@mapcairn/adapter-maplibre`, only at this subpath               |
+| `@mapcairn/sdk/theme`              | `@mapcairn/theme`                                                |
+| `@mapcairn/sdk/styles.css`         | the three stylesheets, in order                                  |
+| `@mapcairn/sdk/fonts.css`          | the opt-in IBM Plex Sans stylesheet, `@mapcairn/theme/fonts.css` |
+| `@mapcairn/sdk/browser`            | `mountMap(element)`, a map for a page with no React              |
+| `@mapcairn/sdk/browser/styles.css` | that map's stylesheet, `browser.css`                             |
+| `@mapcairn/sdk/browser/element`    | registers `<mapcairn-map>` when it is imported                   |
 
 Each entry point that stands for a package is an `export * from` it in the source, so a type from the umbrella is the same type as the package's own. The contract suites are not in the root, because they import a test runner.
 

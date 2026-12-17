@@ -42,7 +42,7 @@ export const PACKAGES = SDK_PACKAGES;
 
 /**
  * The most a tarball may weigh, in bytes of the packed `.tgz`. `core`, `theme`,
- * `map` and `adapter-maplibre` are set at the size each has (480,602, 64,765,
+ * `map` and `adapter-maplibre` are set at the size each has (480,602, 146,146,
  * 455,510 and 67,524 bytes) plus 1%, rounded up to the next 1,000, so a bundled
  * dependency, a stray data file or a source text in a source map fails. `core`
  * was raised for the request error family (`ServiceError`,
@@ -57,14 +57,17 @@ export const PACKAGES = SDK_PACKAGES;
  * (`--mapcairn-colour-surface` in place of `--rogqo00`), which their
  * stylesheets repeat at each use. `sdk`
  * keeps the earlier rule, about one and a half times the size of what it holds
- * outside the bundle (see `BUNDLE_CEILINGS`). Raising one is a deliberate edit
+ * outside the bundle (see `BUNDLE_CEILINGS`). `theme` was raised from 66,000
+ * by the opt-in IBM Plex Sans files it ships (`fonts.css` and two woff2 files,
+ * 76,676 bytes, which do not compress further, and the licence text); the
+ * rest of the package is the size it was. Raising one is a deliberate edit
  * in a pull request.
  *
  * @type {Record<string, number>}
  */
 export const SIZE_CEILINGS = {
   core: 486_000,
-  theme: 66_000,
+  theme: 148_000,
   map: 461_000,
   "adapter-maplibre": 68_000,
   sdk: 25_000,
@@ -120,12 +123,21 @@ export const EXPECTED_FILES_FIELD = ["dist", "!dist/.built", "NOTICE"];
 /**
  * The committed data files a package ships at its root, beside `dist`, by
  * package name. The theme package ships its design tokens
- * (`scripts/designTokens.mjs` writes and checks the file).
+ * (`scripts/designTokens.mjs` writes and checks the file) and the opt-in
+ * IBM Plex Sans stylesheet with its font files and licence text
+ * (`fontFiles.test.ts` checks the files against the font package).
  *
  * @type {Record<string, string[]>}
  */
 export const DATA_FILES = {
-  "@mapcairn/theme": ["tokens.json"],
+  "@mapcairn/theme": [
+    "tokens.json",
+    "fonts.css",
+    "fonts.css.d.ts",
+    "fonts/ibm-plex-sans-latin-wght-normal.woff2",
+    "fonts/ibm-plex-sans-latin-ext-wght-normal.woff2",
+    "fonts/OFL.txt",
+  ],
 };
 
 /**

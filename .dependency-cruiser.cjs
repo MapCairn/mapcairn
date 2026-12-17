@@ -42,9 +42,9 @@ const ENGINE_ADAPTERS =
 const THREE_PACKAGE_MODULES =
   "(core|map|theme)/src/index\\.ts|core/src/contracts/index\\.ts";
 
-/** The two stylesheets of the three packages, as compiled (`@mapcairn/theme/tokens.css`, `@mapcairn/map/styles.css`). */
+/** The stylesheets of the three packages (`@mapcairn/theme/tokens.css` and its opt-in `fonts.css`, `@mapcairn/map/styles.css`), the first and last as compiled. */
 const THREE_PACKAGE_STYLESHEETS =
-  "theme/dist/tokens\\.css|map/dist/styles\\.css";
+  "theme/dist/tokens\\.css|theme/fonts\\.css|map/dist/styles\\.css";
 
 /**
  * The files the three SDK packages' `package.json` entry points resolve to: the

@@ -28,8 +28,8 @@ Any bundler that follows the `exports` map and handles a CSS import works; `exam
 The entry file below mounts the element into a container the Razor page provides. [Extending MapCairn](extending.md#embed-the-sdk-in-an-app-of-your-own) lists the base styles a page sets itself.
 
 ```ts no-check
-import "@fontsource-variable/ibm-plex-sans/wght.css";
 import "@mapcairn/sdk/styles.css";
+import "@mapcairn/sdk/fonts.css";
 import { defineMapCairnElement, type MapCairnMapElement } from "@mapcairn/sdk";
 import { services } from "./services";
 
