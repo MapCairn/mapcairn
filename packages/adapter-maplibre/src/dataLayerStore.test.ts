@@ -229,6 +229,69 @@ describe("DataLayerStore", () => {
       });
     });
 
+    it("tells the host once for each set, whether the layer is updated in place or not", () => {
+      const { store, changed } = setup();
+      store.set("pins", { kind: "features", features: [feature("a")] });
+      store.set("pins", { kind: "features", features: [feature("b")] });
+      expect(changed).toHaveBeenCalledTimes(2);
+    });
+
+    it("still finds the features of an updated layer under a tap", () => {
+      const { engine, store } = setup();
+      store.set("pins", { kind: "features", features: [feature("a")] });
+      store.set("pins", { kind: "features", features: [feature("b")] });
+      engine.features = [
+        {
+          layer: { id: "mapcairn:pins:points" },
+          properties: { "mapcairn:layer": "pins", "mapcairn:id": "b" },
+        },
+      ];
+      expect(store.hitsAt(5, 5)).toEqual([{ layerId: "pins", featureId: "b" }]);
+    });
+
+    it("updates styled shapes and a heatmap of points in place too", () => {
+      const { engine, store } = setup();
+      const look = {
+        colour: "#0072b2",
+        fillOpacity: 0.2,
+        pattern: "solid" as const,
+        dash: "solid" as const,
+        width: 2,
+      };
+      const area = (id: string) => ({
+        kind: "styled" as const,
+        layer: {
+          geometry: "area" as const,
+          shapes: [
+            {
+              id,
+              geometry: SHAPES
+                .geometries[0] as (typeof SHAPES.geometries)[number],
+              look,
+            },
+          ],
+        },
+      });
+      const heat = (weight: number) => ({
+        kind: "heatmap" as const,
+        heatmap: {
+          source: {
+            kind: "points" as const,
+            points: [{ position: { lat: 1, lng: 2 }, weight }],
+          },
+          style: { ramp: ["#fee8c8", "#e34a33"], radius: 20, intensity: 1 },
+        },
+      });
+      store.set("regions", area("a"));
+      store.set("density", heat(1));
+      engine.calls.length = 0;
+      store.set("regions", area("b"));
+      store.set("density", heat(3));
+      expect(engine.callsOf("setData")).toHaveLength(2);
+      expect(engine.callsOf("addSource")).toHaveLength(0);
+      expect(engine.callsOf("removeLayer")).toHaveLength(0);
+    });
+
     it("draws a layer afresh when its kind changes the source type", () => {
       const { engine, store } = setup();
       store.set("layer", { kind: "shapes", shapes: SHAPES });
