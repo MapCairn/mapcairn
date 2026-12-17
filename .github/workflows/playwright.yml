@@ -82,7 +82,9 @@ jobs:
       - name: Run Playwright tests (shard ${{ matrix.shard }} of 4)
         env:
           SHARD: ${{ matrix.shard }}
-        run: pnpm --filter @mapcairn/web run test:e2e --shard="${SHARD}/4"
+        # xvfb-run gives the Firefox project a display: it runs headed, because
+        # headless Firefox has no WebGL in this image (packages/web/playwright.config.ts).
+        run: xvfb-run -a pnpm --filter @mapcairn/web run test:e2e --shard="${SHARD}/4"
 
       - name: Upload Playwright test results
         if: failure()
