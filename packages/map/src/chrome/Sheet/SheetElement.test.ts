@@ -812,6 +812,62 @@ describe("the private sheet element", () => {
       expect(calls.publishSheetTop.mock.calls.length).toBe(published + 1);
     });
 
+    it("ends the drag of a sheet that closes while it is held, and puts the sheet back at its detent", async () => {
+      const { element, calls } = await mountSheet({ detent: "half" });
+      for (let round = 0; round < 3; round += 1) {
+        for (const frame of frames.splice(0)) {
+          frame(0);
+        }
+      }
+      const resting = surface().style.getPropertyValue("--sheet-offset");
+      press(handle(), 400);
+      fireEvent.pointerMove(handle(), { pointerId: 1, clientY: 360 });
+      expect(surface().style.getPropertyValue("--sheet-offset")).not.toBe(
+        resting,
+      );
+      await set(element, { open: false });
+      for (const frame of frames.splice(0)) {
+        frame(0);
+      }
+      fireEvent.pointerMove(handle(), { pointerId: 1, clientY: 340 });
+      for (const frame of frames.splice(0)) {
+        frame(0);
+      }
+      fireEvent.pointerUp(handle(), { pointerId: 1, clientY: 340 });
+      fireEvent.pointerCancel(handle(), { pointerId: 1 });
+
+      expect(surface()).not.toHaveAttribute("data-dragging");
+      expect(calls.publishSheetDrag).not.toHaveBeenCalled();
+      expect(calls.publishSheetTop).toHaveBeenLastCalledWith(null);
+      expect(calls.onDetentChange).not.toHaveBeenCalled();
+
+      await set(element, { open: true });
+      expect(surface().style.getPropertyValue("--sheet-offset")).toBe(resting);
+      press(handle(), 400);
+      expect(surface()).toHaveAttribute("data-dragging", "true");
+    });
+
+    it("ends the drag when the layout leaves the sheet layout while it is held", async () => {
+      const { element, calls } = await mountSheet({ detent: "half" });
+      for (let round = 0; round < 3; round += 1) {
+        for (const frame of frames.splice(0)) {
+          frame(0);
+        }
+      }
+      const grip = handle();
+      press(grip, 400);
+      fireEvent.pointerMove(grip, { pointerId: 1, clientY: 360 });
+      await set(element, { layout: "panel" });
+      for (const frame of frames.splice(0)) {
+        frame(0);
+      }
+      fireEvent.pointerUp(grip, { pointerId: 1, clientY: 360 });
+
+      expect(surface()).not.toHaveAttribute("data-dragging");
+      expect(calls.publishSheetDrag).not.toHaveBeenCalled();
+      expect(calls.onDetentChange).not.toHaveBeenCalled();
+    });
+
     it("is over when the sheet leaves the page: it is not left dragging, and a press that follows starts a new one", async () => {
       const { element } = await mountSheet({ detent: "half" });
       press(handle(), 400);

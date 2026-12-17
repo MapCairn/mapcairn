@@ -476,6 +476,7 @@ export class SheetElement extends PrivateElement {
       this.#release();
       return;
     }
+    this.#dropDragWhenShut();
     this.#place(surface);
     this.#publish();
     this.#watchPanelEdge(surface);
@@ -767,6 +768,23 @@ export class SheetElement extends PrivateElement {
         }
       };
     });
+  }
+
+  /**
+   * Ends a drag held on a sheet that has closed or left the sheet layout, so
+   * its later frames and its release publish no top, and puts the sheet back
+   * where its detent says, which the next placing does once the memo is reset.
+   */
+  #dropDragWhenShut(): void {
+    if ((this.open && this.#isSheet) || this.#drag === null) {
+      return;
+    }
+    if (this.#frame !== null) {
+      cancelAnimationFrame(this.#frame);
+      this.#frame = null;
+    }
+    this.#endDrag(this.#drag);
+    this.#placed([], () => true);
   }
 
   /** Lets go of everything the sheet published and every watch, when it leaves the page. */
