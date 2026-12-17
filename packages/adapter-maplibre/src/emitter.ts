@@ -23,18 +23,20 @@ export class Emitter<Events extends object> {
     }
     return () => {
       const now = this.handlers.get(event);
-      if (now) {
-        this.handlers.set(
-          event,
-          now.filter((item) => item !== stored),
-        );
+      const kept = now?.filter((item) => item !== stored);
+      if (kept && kept.length !== now?.length) {
+        this.handlers.set(event, kept);
       }
     };
   }
 
   /** Calls every handler subscribed to `event`. */
   emit<K extends keyof Events>(event: K, payload: Events[K]): void {
-    for (const handler of this.handlers.get(event) ?? []) {
+    const handlers = this.handlers.get(event);
+    if (!handlers) {
+      return;
+    }
+    for (const handler of handlers) {
       try {
         (handler as (value: Events[K]) => void)(payload);
       } catch (error) {

@@ -73,6 +73,19 @@ describe("Emitter", () => {
     expect(ping).toHaveBeenCalledTimes(1);
   });
 
+  it("keeps the other handlers when one unsubscribes twice", () => {
+    const emitter = new Emitter<Events>();
+    const first = vi.fn();
+    const second = vi.fn();
+    const off = emitter.on("ping", first);
+    emitter.on("ping", second);
+    off();
+    off();
+    emitter.emit("ping", 1);
+    expect(first).not.toHaveBeenCalled();
+    expect(second).toHaveBeenCalledWith(1);
+  });
+
   it("ignores events with no subscribers and clears all handlers", () => {
     const emitter = new Emitter<Events>();
     expect(() => emitter.emit("done", undefined)).not.toThrow();
