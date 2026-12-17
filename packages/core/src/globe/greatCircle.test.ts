@@ -7,6 +7,7 @@ import {
   densifyAlongGreatCircles,
   GLOBE_CHORD_TOLERANCE_PX,
   globeRadiusPixels,
+  greatCircleArc,
   greatCircleInterpolate,
   greatCircleMidpoint,
   greatCirclePoints,
@@ -152,6 +153,25 @@ describe("greatCircleInterpolate", () => {
     expect(greatCircleInterpolate(from, { lat: -10, lng: -160 }, 0.5)).toBe(
       from,
     );
+  });
+});
+
+describe("greatCircleArc", () => {
+  it("gives the angle and the same positions as interpolating", () => {
+    const arc = greatCircleArc(LONDON, NEW_YORK);
+    expect(arc.unique).toBe(true);
+    expect(arc.angle).toBe(centralAngle(LONDON, NEW_YORK));
+    expect(arc.at(0.3)).toEqual(greatCircleInterpolate(LONDON, NEW_YORK, 0.3));
+  });
+
+  it("is not unique, and stays at the start, for the same or opposite positions", () => {
+    const same = greatCircleArc(LONDON, LONDON);
+    expect(same.unique).toBe(false);
+    expect(same.at(0.5)).toBe(LONDON);
+    const from = { lat: 10, lng: 20 };
+    const opposite = greatCircleArc(from, { lat: -10, lng: -160 });
+    expect(opposite.unique).toBe(false);
+    expect(opposite.at(0.5)).toBe(from);
   });
 });
 
