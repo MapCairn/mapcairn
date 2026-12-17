@@ -38,7 +38,6 @@ export interface RenderMapOpenerHost {
   readonly transformRequest: RequestTransformFunction;
 }
 
-/** A box and the options to fit it with, never past `maxZoom`. */
 function fitOf(
   { west, south, east, north }: Bounds,
   maxZoom: number,
@@ -116,7 +115,6 @@ export class RenderMapOpener {
     return { map, idle: untilSettled(map) };
   }
 
-  /** The engine's camera options for a requested view, north-up. */
   private camera(view: MapImageView, maxZoom: number): Partial<MapOptions> {
     if ("bounds" in view) {
       return fitOf(view.bounds, toEngineZoom(maxZoom));

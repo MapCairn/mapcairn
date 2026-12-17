@@ -30,12 +30,9 @@ export function patternImageName(pattern: FillPattern): string {
 
 /** Spacing of the diagonal lines, in device pixels. It divides {@link PATTERN_SIZE}, so the lines meet across tiles. */
 const LINE_SPACING = 8;
-/** Thickness of a diagonal line, in device pixels. */
 const LINE_THICKNESS = 2;
-/** Radius of a dot, in device pixels. */
 const DOT_RADIUS = 1.6;
 
-/** Distance from `value` to the nearest multiple of `period`, wrapping. */
 function wrapped(value: number, period: number): number {
   const rest = ((value % period) + period) % period;
   return Math.min(rest, period - rest);
