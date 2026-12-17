@@ -35,6 +35,11 @@ import {
   resolvePath,
   show,
 } from "./guardPaths.mjs";
+import {
+  checkApiArgs,
+  checkFetchOperands,
+  FETCH_FLAGS,
+} from "./guardRemote.mjs";
 
 /** Where the list lives, as the refusal names it. */
 export const ALLOWLIST_FILE = "scripts/agents/guardAllowlist.mjs";
@@ -45,8 +50,51 @@ const MAX_ALLOWED_LENGTH = 2000;
 /** The reviewer that may change a worktree of its own. */
 const TEST_REVIEWER = "test-reviewer";
 
-/** What a refusal ends with: how to ask for a command. */
-const HOW_TO_ASK = `Reviewers may run only the commands listed in ${ALLOWLIST_FILE}. If you need another, name the exact command under Deviations in your report; the maintainer decides whether it joins the list`;
+/** The guide section that lists the allowed forms of every command. */
+const FORMS_SECTION = "Commands that work under the guard";
+
+/** The programs a reviewer reaches for to read files, which the file tools replace. */
+const READ_PROGRAMS = new Set([
+  "cat",
+  "head",
+  "tail",
+  "less",
+  "more",
+  "ls",
+  "find",
+  "sed",
+  "awk",
+  "tree",
+  "wc",
+]);
+
+/** The file tools that replace the shell for reading. */
+const FILE_TOOLS_HINT =
+  "To read a file use the Read tool, to list or find files the Glob tool, and to search contents the Grep tool";
+
+/** The refusal's closing words for a command that stays refused: report it, never reword or split it. */
+const REPORT_IT =
+  "If you need this exact command, name it under Deviations in your report; do not reword or split it to get round the refusal";
+
+/** What a refusal ends with when the command is shell syntax the strict reading refuses. */
+const SYNTAX_HINT = `${FILE_TOOLS_HINT}; the strict reading refuses a pipe, redirection, \`;\`, \`&&\`, \`$\`, glob or substitution. ${REPORT_IT}`;
+
+/** What a refusal ends with when a program has a file tool in its place. */
+const READ_HINT = `${FILE_TOOLS_HINT}; they need no allowlist. ${REPORT_IT}`;
+
+/** What a refusal ends with when the command is not listed: how to ask for one. */
+const HOW_TO_ASK = `Reviewers may run only the commands listed in ${ALLOWLIST_FILE}. If you need another, name the exact command under Deviations in your report; the maintainer decides whether it joins the list. Do not reword or split it to get round the refusal`;
+
+/**
+ * What a refusal ends with when the program is listed but this option or
+ * operand is not.
+ *
+ * @param {string} program The listed command, such as `git log`.
+ * @returns {string}
+ */
+function formsHint(program) {
+  return `The allowed forms of ${program} are in "${FORMS_SECTION}" in docs/guides/working-with-agents.md and ${ALLOWLIST_FILE}; use one of them as written, or name the exact command you need under Deviations. Do not reword or split it to get round the refusal`;
+}
 
 /** Characters a word may hold outside quotes. */
 const BARE = /^[A-Za-z0-9_./:@%+,=-]$/;
@@ -424,7 +472,7 @@ function each(name, operand, count = {}) {
  * @returns {(args: string[], context: Context) => string | undefined}
  */
 function ghByNumber(name, flags, values) {
-  return withOptions(
+  const read = withOptions(
     name,
     { flags, values: { "--repo": isRepo, "-R": isRepo, ...values } },
     ({ options, operands }) => {
@@ -436,28 +484,10 @@ function ghByNumber(name, flags, values) {
         : `${name} takes one pull request or issue number`;
     },
   );
-}
-
-/** The one `gh api` read the reviewers use: a file at a commit. */
-const CONTENTS =
-  /^repos\/MapCairn\/mapcairn\/contents\/[A-Za-z0-9_./-]+\?ref=[A-Za-z0-9_./-]+$/;
-
-/**
- * `gh api` with a contents path and nothing else, so it stays a GET.
- *
- * @param {string[]} args
- * @returns {string | undefined}
- */
-function checkGhApi(args) {
-  const [endpoint, ...rest] = args;
-  const path = (endpoint ?? "").split("?")[0] ?? "";
-  const plain =
-    rest.length === 0 &&
-    CONTENTS.test(endpoint ?? "") &&
-    !path.split("/").includes("..");
-  return plain
-    ? undefined
-    : "gh api is allowed only as gh api 'repos/MapCairn/mapcairn/contents/<path>?ref=<sha>', with no options";
+  return (args, context) =>
+    args.some((arg) => /^(?:--jq|-q)(?:=|$)/.test(arg))
+      ? `${name} --jq is refused because jq can read environment variables; use --json <fields> and read the output`
+      : read(args, context);
 }
 
 /**
@@ -506,26 +536,6 @@ const GIT_PRINT_VALUES = {
 };
 
 /**
- * `git fetch` from `origin` or `upstream`, of nothing, a pull request head or
- * a plain branch name: never a URL, a `:` refspec or a forced one.
- *
- * @param {{ operands: string[] }} read
- * @returns {string | undefined}
- */
-function checkFetch({ operands }) {
-  const [remote, refspec, ...rest] = operands;
-  const remoteOk = remote === "origin" || remote === "upstream";
-  const refspecOk =
-    refspec === undefined ||
-    (refspec.startsWith("pull/")
-      ? /^pull\/[1-9][0-9]{0,6}\/head$/.test(refspec)
-      : /^[A-Za-z0-9][A-Za-z0-9_./-]*$/.test(refspec));
-  return remoteOk && refspecOk && rest.length === 0 && !refspec?.includes("..")
-    ? undefined
-    : "git fetch takes origin or upstream and at most a pull/<n>/head or a plain branch name";
-}
-
-/**
  * Whether a path is a worktree folder itself: one segment below
  * `.claude/worktrees`.
  *
@@ -567,7 +577,7 @@ const SCRIPTS = {
     (args[0] === "issue" || args[0] === "pr") &&
     isNumber(args[1] ?? "")
       ? undefined
-      : "thread.mjs takes issue or pr and a number",
+      : "thread.mjs takes issue or pr and a number, as in node scripts/agents/thread.mjs pr 1780 or node scripts/agents/thread.mjs issue 1780",
   "scripts/agents/port.mjs": (args) =>
     args.length === 1 && isNumber(args[0] ?? "")
       ? undefined
@@ -644,12 +654,27 @@ function checkVitest(args, context) {
   )(args, context);
 }
 
+/** The `--json` option of the gh commands that print JSON. `--jq` is not listed: see `ghByNumber`. */
+const GH_JSON_VALUES = { "--json": isFields };
+
 /** @type {Entry[]} */
 const ENTRIES = [
   {
+    words: ["git", "cat-file"],
+    where: "anywhere",
+    check: withOptions(
+      "git cat-file",
+      { flags: ["-t", "-s", "-e", "-p"] },
+      (read) =>
+        read.options.size === 1
+          ? each("git cat-file", isObject, { min: 1, max: 1 })(read)
+          : "git cat-file takes one of -t, -s, -e or -p",
+    ),
+  },
+  {
     words: ["gh", "pr", "view"],
     where: "anywhere",
-    check: ghByNumber("gh pr view", ["--comments"], { "--json": isFields }),
+    check: ghByNumber("gh pr view", ["--comments"], GH_JSON_VALUES),
   },
   {
     words: ["gh", "pr", "diff"],
@@ -662,12 +687,12 @@ const ENTRIES = [
   {
     words: ["gh", "pr", "checks"],
     where: "anywhere",
-    check: ghByNumber("gh pr checks", ["--required"], { "--json": isFields }),
+    check: ghByNumber("gh pr checks", ["--required"], GH_JSON_VALUES),
   },
   {
     words: ["gh", "issue", "view"],
     where: "anywhere",
-    check: ghByNumber("gh issue view", ["--comments"], { "--json": isFields }),
+    check: ghByNumber("gh issue view", ["--comments"], GH_JSON_VALUES),
   },
   {
     words: ["git", "tag"],
@@ -690,7 +715,7 @@ const ENTRIES = [
           : "git tag lists only: add -l or --list, because a bare name would create a tag",
     ),
   },
-  { words: ["gh", "api"], where: "anywhere", check: checkGhApi },
+  { words: ["gh", "api"], where: "anywhere", check: checkApiArgs },
   {
     words: ["git", "show"],
     where: "anywhere",
@@ -757,10 +782,8 @@ const ENTRIES = [
   {
     words: ["git", "fetch"],
     where: "anywhere",
-    check: withOptions(
-      "git fetch",
-      { flags: ["-q", "--quiet", "--no-tags"] },
-      checkFetch,
+    check: withOptions("git fetch", { flags: FETCH_FLAGS }, ({ operands }) =>
+      checkFetchOperands(operands),
     ),
   },
   {
@@ -1032,7 +1055,7 @@ function placeProblem(entry, walk) {
  * @param {Lexeme[]} lexemes
  * @param {string} agent
  * @param {Walk} walk
- * @returns {{ words: string[] } | { reason: string }}
+ * @returns {{ words: string[] } | { reason: string, hint?: string }}
  */
 function takeCd(lexemes, agent, walk) {
   const ops = lexemes.filter((lexeme) => "op" in lexeme).length;
@@ -1049,6 +1072,7 @@ function takeCd(lexemes, agent, walk) {
     return {
       reason:
         "`&&` is allowed only once, as cd <worktree> && <command>; any other way of joining commands is refused",
+      hint: SYNTAX_HINT,
     };
   }
   if (agent !== TEST_REVIEWER) {
@@ -1078,38 +1102,45 @@ function takeCd(lexemes, agent, walk) {
  * @returns {string | undefined} Why it is refused, or nothing.
  */
 export function checkAllowlist(command, agent, walk) {
-  const reason = allowlistProblem(command, agent, walk);
-  return reason === undefined ? undefined : `${reason}. ${HOW_TO_ASK}`;
+  const problem = allowlistProblem(command, agent, walk);
+  return problem === undefined
+    ? undefined
+    : `${problem.reason}. ${problem.hint ?? HOW_TO_ASK}`;
 }
 
 /**
  * @param {string} command
  * @param {string} agent
  * @param {Walk} walk
- * @returns {string | undefined}
+ * @returns {{ reason: string, hint?: string } | undefined} Why it is refused and what to do instead; the default hint is how to ask.
  */
 function allowlistProblem(command, agent, walk) {
   const lexed = lex(command);
   if ("reason" in lexed) {
-    return lexed.reason;
+    return { reason: lexed.reason, hint: SYNTAX_HINT };
   }
   const taken = takeCd(lexed.lexemes, agent, walk);
   if ("reason" in taken) {
-    return taken.reason;
+    return taken;
   }
   const { words } = taken;
   if (words.length === 0) {
-    return "the command is empty";
+    return { reason: "the command is empty" };
   }
   const entry = findEntry(words);
   if (entry === undefined) {
-    return `${words.slice(0, 2).join(" ")} is not on the list`;
+    return {
+      reason: `${words.slice(0, 2).join(" ")} is not on the list`,
+      ...(READ_PROGRAMS.has(words[0] ?? "") && { hint: READ_HINT }),
+    };
   }
   if (entry.testReviewer && agent !== TEST_REVIEWER) {
-    return `${entry.words.join(" ")} is only for test-reviewer`;
+    return { reason: `${entry.words.join(" ")} is only for test-reviewer` };
   }
-  return (
+  const reason =
     placeProblem(entry, walk) ??
-    entry.check(words.slice(entry.words.length), { walk })
-  );
+    entry.check(words.slice(entry.words.length), { walk });
+  return reason === undefined
+    ? undefined
+    : { reason, hint: formsHint(entry.words.join(" ")) };
 }
