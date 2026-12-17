@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { circleRing } from "../draw/geo";
+import { circleRing, EARTH_RADIUS_METRES } from "../draw/geo";
+import { DEGREES_TO_RADIANS } from "../numbers/angles";
 import { RoutingError, type RoutingErrorKind } from "../ports/errors";
 import type { LatLng } from "../ports/geometry";
 import type {
@@ -292,6 +293,13 @@ function defaultArea(
   mode: TravelMode,
 ): ReachableAreaResult {
   const reach = SPEEDS[mode] * minutes * 60;
+  if (
+    reach >
+    EARTH_RADIUS_METRES *
+      (Math.PI / 2 - Math.abs(origin.lat) * DEGREES_TO_RADIANS)
+  ) {
+    throw new RoutingError("unsupported", "The area would enclose a pole.");
+  }
   const ring = circleRing(origin, reach, AREA_RING_STEPS);
   if (ring.every((point) => samePlace(point, origin))) {
     throw new RoutingError("no-route", "Nothing is reachable.");

@@ -52,7 +52,7 @@ Paths are relative to the repository root. A row describes the SDK unless it nam
 | A map projection other than flat Web Mercator or a globe           | lacks   | `MapProjection` is `"flat"` or `"globe"`                                                                                             | none, out of scope with one engine                    |
 | Shapes that cross the antimeridian                                 | partial | see the note below the table                                                                                                         | none, a documented limit in `packages/core/README.md` |
 
-Shapes across the antimeridian: a buffer that would cross it is refused, a shape that crosses it must be split first, and image export refuses a box across it. Fitting the map to points or a feature on both sides of the line is not limited. `boundsOfPoints` returns the short box, with `east` past 180, and `boundsOfPaths` (used for a polygon or line feature) takes every edge the short way. A shape that covers every longitude gets the whole circle (-180 to 180).
+Shapes across the antimeridian: a shape that crosses it must be split first, and image export refuses a box across it. Fitting the map to points or a feature on both sides of the line is not limited. `boundsOfPoints` returns the short box, with `east` past 180, and `boundsOfPaths` (used for a polygon or line feature) takes every edge the short way. A shape that covers every longitude gets the whole circle (-180 to 180).
 
 ## Rendering and styling
 
