@@ -86,6 +86,10 @@ const OTHER_REVIEWERS = (READ_ONLY_AGENTS as string[]).filter(
 
 /** Commands every guarded reviewer may run, from the project folder. */
 const FOR_EVERY_REVIEWER = [
+  "git cat-file -t abc123",
+  "git cat-file -s HEAD",
+  "git cat-file -e abc123",
+  "git cat-file -p HEAD:README.md",
   `gh pr view 12 ${REPO_OPTION}`,
   `gh pr view 12 ${REPO_OPTION} --comments --json title,body,files`,
   `gh pr view 12 -R MapCairn/mapcairn`,
@@ -243,6 +247,64 @@ describe("the reviewer allowlist", () => {
     expect(reason).toContain(ALLOWLIST_FILE);
     expect(reason).toContain("the maintainer decides");
     expect(reason).toContain("Deviations");
+  });
+});
+
+describe("git cat-file, and gh --jq which stays refused", () => {
+  it.each([
+    "git cat-file",
+    "git cat-file -p",
+    "git cat-file HEAD",
+    "git cat-file abc123",
+    "git cat-file -tp HEAD",
+    "git cat-file -p HEAD:-x",
+    "git cat-file -p --batch",
+    "git cat-file --batch",
+    "git cat-file --batch-check",
+    "git cat-file --textconv HEAD:a.ts",
+    "git cat-file --filters HEAD:a.ts",
+    "git cat-file --follow-symlinks -p HEAD",
+    "git cat-file -t abc123 def456",
+    "git cat-file blob HEAD",
+    "git cat-file -p HEAD@{1}",
+    "git cat-file -p --allow-unknown-type HEAD",
+    `gh pr diff 12 ${REPO_OPTION} --jq .x`,
+    `gh pr view 12 ${REPO_OPTION} --template x`,
+  ])("still refuses %s", (command) => {
+    expect(bash(command).allow).toBe(false);
+  });
+
+  it.each([
+    `gh pr view 12 ${REPO_OPTION} --json title --jq .title`,
+    `gh pr view 12 ${REPO_OPTION} --json title -q .title`,
+    `gh issue view 3 ${REPO_OPTION} --json body --jq env.NAME`,
+    `gh pr checks 12 ${REPO_OPTION} --json state --jq .state`,
+  ])("keeps --jq refused, and says why and what to use: %s", (command) => {
+    const { allow, reason } = bash(command);
+    expect(allow).toBe(false);
+    expect(reason).toContain("jq can read environment variables");
+    expect(reason).not.toContain("token");
+    expect(reason).toContain("--json");
+  });
+});
+
+describe("what a refusal says about forms that stay refused", () => {
+  it("sends text with a backslash or ! in quotes to the Grep tool", () => {
+    for (const command of [
+      'git grep -n "a!b" -- docs',
+      'git grep -n "a\\b" -- docs',
+    ]) {
+      const { allow, reason } = bash(command);
+      expect(allow, command).toBe(false);
+      expect(reason, command).toContain("Grep tool");
+    }
+  });
+
+  it("shows the exact form of the thread script", () => {
+    const { allow, reason } = bash("node scripts/agents/thread.mjs 1780");
+    expect(allow).toBe(false);
+    expect(reason).toContain("node scripts/agents/thread.mjs pr 1780");
+    expect(reason).toContain("issue 1780");
   });
 });
 
