@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { expect, test } from "@playwright/test";
+import { pageTabKey } from "../support/keys";
 import { CONNECTION_SETTLE_MS, TIMER_SLACK_MS } from "../support/timers";
 import { openRoute, ROUTE_VIEWPORTS, type RouteLanguage } from "./route";
 
@@ -117,7 +118,7 @@ for (const theme of ["light", "dark"] as const) {
       ) {
         break;
       }
-      await page.keyboard.press("Tab");
+      await page.keyboard.press(pageTabKey(page));
     }
     await expect(mapPage.zoomInButton).toBeFocused();
     const stackBox = await stack.boundingBox();

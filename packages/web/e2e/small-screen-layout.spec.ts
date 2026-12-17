@@ -3,6 +3,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import type { MapPage } from "./pages/MapPage";
+import { pageTabKey } from "./support/keys";
 import { scriptMemorySettings, scriptSearch } from "./support/services";
 import { collapseCredits, setTextSize } from "./support/states";
 
@@ -134,7 +135,7 @@ async function expectTabbedControlClearOfCue(
     ) {
       break;
     }
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(pageTabKey(page));
   }
   await expect(target).toBeFocused();
   await expect(target).toBeInViewport({ ratio: 1 });

@@ -10,6 +10,7 @@ import {
   findMissingFocusRings,
   inspectControls,
 } from "./support/a11y";
+import { pageTabKey } from "./support/keys";
 
 /*
  * The product page at `/`: no map code, no third-party request, the old map
@@ -857,9 +858,9 @@ test.describe("the product page", () => {
       expect(copy?.height ?? 0).toBeGreaterThanOrEqual(44);
       await product.installChoice("pnpm").click();
       await product.installChoice("pnpm").focus();
-      await page.keyboard.press("Tab");
+      await page.keyboard.press(pageTabKey(page));
       await expect(product.installCommand("pnpm")).toBeFocused();
-      await page.keyboard.press("Tab");
+      await page.keyboard.press(pageTabKey(page));
       await expect(product.installCopy("pnpm")).toBeFocused();
     });
 

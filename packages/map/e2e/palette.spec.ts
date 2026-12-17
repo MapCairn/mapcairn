@@ -7,6 +7,7 @@ import {
   findMissingFocusRings,
   inspectControls,
 } from "../../web/e2e/support/a11y";
+import { pageTabKey } from "../../web/e2e/support/keys";
 import type { MapCairnMapElement } from "../src";
 import { PalettePage } from "./pages/PalettePage";
 import { viewportDetails } from "./pages/viewportDetails";
@@ -77,7 +78,7 @@ test.describe("command palette dialog", () => {
     // interface, so focus is in the dialog or on nothing, never on the page.
     let reachedClose = false;
     for (let press = 0; press < 12; press += 1) {
-      await page.keyboard.press("Tab");
+      await page.keyboard.press(pageTabKey(page));
       reachedClose ||= await palette.close.evaluate(
         (button) => document.activeElement === button,
       );
@@ -171,7 +172,7 @@ test.describe("command palette dialog", () => {
 
     let reachedClose = false;
     for (let press = 0; press < 6; press += 1) {
-      await page.keyboard.press("Shift+Tab");
+      await page.keyboard.press(pageTabKey(page, true));
       reachedClose ||= await palette.close.evaluate(
         (button) => document.activeElement === button,
       );

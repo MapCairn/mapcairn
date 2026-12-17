@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
+import { pageTabKey } from "./support/keys";
 import { mockLayerProviders } from "./support/layers";
 import { viewportDetails } from "./support/states";
 
@@ -66,14 +67,14 @@ test.describe("a control below the fold of the Layers sheet", () => {
 
     await page.getByTestId("sheet-title").focus();
     for (let stop = 0; stop < TAB_STOP_COUNT; stop += 1) {
-      await page.keyboard.press("Tab");
+      await page.keyboard.press(pageTabKey(page));
       expect(await focusIsSeen(page), `Tab stop ${stop + 1}`).toBe("seen");
     }
     await expect(mapPage.turnOffAllButton).toBeFocused();
 
     // Back up the same stops.
     for (let stop = TAB_STOP_COUNT - 1; stop > 0; stop -= 1) {
-      await page.keyboard.press("Shift+Tab");
+      await page.keyboard.press(pageTabKey(page, true));
       expect(await focusIsSeen(page), `Shift+Tab to stop ${stop}`).toBe("seen");
     }
   });
@@ -116,7 +117,7 @@ test.describe("the Layers sheet opens at its top", () => {
         }
 
         for (let stop = 0; stop < TAB_STOP_COUNT; stop += 1) {
-          await page.keyboard.press("Tab");
+          await page.keyboard.press(pageTabKey(page));
           expect(await focusIsSeen(page), `Tab stop ${stop + 1}`).toBe("seen");
         }
         await expect(mapPage.turnOffAllButton).toBeFocused();

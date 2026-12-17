@@ -5,6 +5,7 @@ import { BOTTOM_ROW_MAX_SCREEN_SHARE } from "../../map/src/chrome/bottomRowCap";
 import { expect, test } from "./fixtures";
 import type { MapPage } from "./pages/MapPage";
 import { axeViolations, inspectControls } from "./support/a11y";
+import { pageTabKey } from "./support/keys";
 import { inspectChromeLayout } from "./support/layout";
 import { scriptSearch } from "./support/services";
 import {
@@ -193,7 +194,7 @@ async function tabThrough(
   });
   for (let index = 0; index < count; index += 1) {
     if (index > 0) {
-      await page.keyboard.press("Tab");
+      await page.keyboard.press(pageTabKey(page));
     }
     expect(
       await focusState(container, index),
@@ -630,7 +631,7 @@ for (const language of [null, "en-XA"] as const) {
         // By keyboard: the sheet brings a control into sight only for focus a keyboard moved.
         await page.getByTestId("sheet-title").focus();
         for (let tab = 0; tab < controlCount; tab += 1) {
-          await page.keyboard.press("Tab");
+          await page.keyboard.press(pageTabKey(page));
           if (await page.locator("[data-last-control]:focus").count()) {
             break;
           }
