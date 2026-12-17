@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import "@fontsource-variable/ibm-plex-sans/wght.css";
 import "@mapcairn/theme/tokens.css";
+import "@mapcairn/theme/fonts.css";
 import "@mapcairn/map/styles.css";
 import "./page.css";
 import { tokens } from "@mapcairn/theme";

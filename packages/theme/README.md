@@ -60,7 +60,7 @@ import "@mapcairn/theme/tokens.css";
 import "@mapcairn/theme/fonts.css";
 ```
 
-`fonts.css` declares the Latin and Latin Extended subsets of the variable face, weights 400 to 600 (the two the interface uses), and points at the two `.woff2` files in the package's `fonts` folder (31 and 46 kilobytes; the browser fetches a file only when the page holds a character in its range). A bundler copies them with your assets; with no bundler, serve the folder next to the stylesheet. Allow your own origin in `font-src`. The files are IBM's, unchanged, under the SIL Open Font Licence 1.1, which is in `fonts/OFL.txt` and does not change the licence of the package's code.
+`fonts.css` declares the Latin and Latin Extended subsets of the variable face, weights 400 to 600 (the two the interface uses), and points at the two `.woff2` files in the package's `fonts` folder (the browser fetches a file only when the page holds a character in its range). A bundler copies them with your assets; with no bundler, serve the folder next to the stylesheet. Allow your own origin in `font-src`. The files are IBM's, unchanged, under the SIL Open Font Licence 1.1, which is in `fonts/OFL.txt` and does not change the licence of the package's code.
 
 `@mapcairn/theme/tokens.json` is the design tokens file: every token in the [Design Tokens Community Group](https://www.designtokens.org/) format (`$type` and `$value`), in a `light`, a `dark` and a `global` set, for a design tool or a build script. A token's path in its set is its path in `tokens`, and each colour role carries the contrast it measures. It is generated from `tokenValues` and checked in CI. [Design tokens file](https://docs.mapcairn.org/guides/extending/#design-tokens-file) says what it holds and leaves out.
 

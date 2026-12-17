@@ -146,7 +146,13 @@ The map's engine runs in a worker that starts from a `blob:` URL made by your ow
 
 ## Fonts and colours
 
-The map's files hold no IBM Plex Sans, so the page loads none unless you add it. The stylesheet asks for `"IBM Plex Sans Variable"` and falls back to a metric-matched local face, then the system's. The font ships in `@mapcairn/theme`, which `@mapcairn/sdk` installs: copy its `fonts.css` and its `fonts` folder (two `.woff2` files and the licence text) into the folder that holds `browser.css`, and link the stylesheet after it. Install `@mapcairn/theme` yourself if your package manager does not put it where you can reach it.
+The map's files hold no IBM Plex Sans, so the page loads none unless you add it. The stylesheet asks for `"IBM Plex Sans Variable"` and falls back to a metric-matched local face, then the system's. The font ships in `@mapcairn/theme`, which `@mapcairn/sdk` installs: copy its `fonts.css` and its `fonts` folder (two `.woff2` files and the licence text) into the folder that holds `browser.css`, and link the stylesheet after it. Install `@mapcairn/theme` yourself, at the version of `@mapcairn/sdk`, so the files are at `node_modules/@mapcairn/theme` whichever package manager you use (pnpm keeps a dependency of a dependency out of reach):
+
+```bash
+npm install @mapcairn/theme
+cp node_modules/@mapcairn/theme/fonts.css public/mapcairn/
+cp -r node_modules/@mapcairn/theme/fonts public/mapcairn/
+```
 
 ```html
 <link rel="stylesheet" href="./mapcairn/browser.css" />
