@@ -194,6 +194,8 @@ describe("the coverage floors", () => {
     expect(listed).toEqual(
       [
         "agents/docs-refs",
+        "agents/guardAgents",
+        "agents/guardDecide",
         "agents/guardWrites",
         "agents/port",
         "agents/scratchDir",

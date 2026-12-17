@@ -13,15 +13,18 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
+  READ_ONLY_AGENTS,
+  // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
+} from "../../../../scripts/agents/guardAgents.mjs";
+import {
   ALLOWLIST_FILE,
   lex,
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
 } from "../../../../scripts/agents/guardAllowlist.mjs";
 import {
   decide,
-  READ_ONLY_AGENTS,
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
-} from "../../../../scripts/agents/guardWrites.mjs";
+} from "../../../../scripts/agents/guardDecide.mjs";
 
 const REPO = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
