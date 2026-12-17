@@ -323,7 +323,6 @@ export class MapImageExporter {
   }
 }
 
-/** Resolves once the map has loaded everything, after {@link IMAGE_WAIT_MS} so a stuck tile cannot stall an export, or rejects at once when `closed` aborts. */
 function untilLoaded(map: MapLibreMap, closed: AbortSignal): Promise<void> {
   if (map.loaded()) {
     return Promise.resolve();
@@ -382,7 +381,6 @@ function untilMapEvent<T>(
   });
 }
 
-/** Waits for the render map's tiles, and fails with a `timed-out` export error after `ms`, so a stuck tile cannot leave a gap unreported. */
 function untilTilesLoaded(
   idle: Promise<void>,
   ms: number,
@@ -479,7 +477,6 @@ function copyCanvas(source: HTMLCanvasElement): Frame {
   return { canvas, context };
 }
 
-/** Waits for the page's fonts, so credit text is drawn in the right one. A font set that fails only costs the web font. */
 async function fontsReady(): Promise<void> {
   try {
     await document.fonts?.ready;

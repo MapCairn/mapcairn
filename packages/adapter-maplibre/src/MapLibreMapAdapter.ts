@@ -331,7 +331,6 @@ export class MapLibreMapAdapter implements MapAdapter {
     return this.viewOf(this.map);
   }
 
-  /** The view of `map`, or the view it mounted with when there is no map. */
   private viewOf(map: MapLibreMap | undefined): ViewState {
     if (!map) {
       return (

@@ -17,7 +17,6 @@ export interface ZoomWindow {
   readonly maxzoom?: number;
 }
 
-/** The highest zoom an engine layer's `maxzoom` can be. */
 const ENGINE_MAX_ZOOM = 24;
 
 /**
@@ -68,10 +67,8 @@ export function dashPaint(dash: LineDash): { "line-dasharray"?: number[] } {
 /** How much wider than the line a casing is, in CSS pixels. */
 const CASING_EXTRA = 2 * tokenValues.dataMarker.haloWidth;
 
-/** The size of a data layer's label text, in CSS pixels. */
 const LABEL_TEXT_SIZE_PX = 12;
 
-/** How wide a label may be before it wraps, in ems. */
 const LABEL_MAX_WIDTH_EMS = 8;
 
 /** What every layer of one data source layer shares. */
@@ -95,7 +92,6 @@ const GEOMETRY_TYPES = {
   line: ["LineString", "MultiLineString"],
 } as const;
 
-/** One layer's `filter`, or none when every condition is absent. */
 function allOf(...filters: readonly (EngineValue | undefined)[]): unknown {
   const present = filters.filter((filter) => filter !== undefined);
   if (present.length === 0) {

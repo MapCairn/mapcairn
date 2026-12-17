@@ -47,7 +47,6 @@ interface TileLayerCount {
   slowTimer?: ReturnType<typeof setTimeout>;
 }
 
-/** Whether a tile layer has asked for a tile that has neither loaded nor been given up on. */
 function hasOutstandingTile({ requested, aborted, loaded }: TileLayerCount) {
   return requested > aborted + loaded;
 }

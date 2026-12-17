@@ -27,7 +27,6 @@ export interface TileFormatReports {
   recovered(report: MapTileLayerWrongFormat): void;
 }
 
-/** What one watched vector source has had so far since it was last drawn. */
 interface WatchedSource {
   readonly layerId: string;
   readonly tiles: string;

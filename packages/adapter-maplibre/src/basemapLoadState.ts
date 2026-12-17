@@ -13,7 +13,6 @@ import { ownSourceIds } from "./basemapTiles";
  *   in as the engine counts it.
  */
 export class BasemapLoadState {
-  /** Whether the style, or the style of a requested basemap still arriving, is loading. */
   private styleLoading = false;
   /**
    * The ids of the loaded style's own sources (the basemap's, and the imagery

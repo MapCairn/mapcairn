@@ -40,9 +40,7 @@ export interface EditHandleHost {
  * start a pan or rotate for it, and the click that follows is dropped.
  */
 export class EditHandleController {
-  /** The edit handles the ui last set. */
   private handles: readonly MapEditHandle[] = [];
-  /** The press on an edit handle that has not been released. */
   private gesture: HandleGesture | null = null;
   private hovered: string | null = null;
   /** True after a press on a handle ends, until the next press: the click that follows it is dropped. */

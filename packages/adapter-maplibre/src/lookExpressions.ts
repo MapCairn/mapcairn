@@ -42,7 +42,6 @@ export function propertyLook(): LookExpressions {
   };
 }
 
-/** Reads one attribute of a look. */
 type Attribute<T> = (look: MapShapeLook) => T;
 
 /**
