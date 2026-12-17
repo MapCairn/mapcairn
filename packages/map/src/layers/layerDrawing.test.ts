@@ -7,7 +7,6 @@ import {
   FakeMessageCatalogue,
   type LayerDefinition,
   type LayerFeature,
-  type MapAdapter,
   SAMPLE_ALERT_LAYER,
   SAMPLE_AREA_LAYER,
   SAMPLE_FEED_LAYER,
@@ -311,22 +310,6 @@ describe("drawLayers: a refresh", () => {
     expect(spies.vector).toHaveBeenCalledTimes(1);
   });
 
-  it("does nothing for an adapter that has no refreshLayer", () => {
-    const spies = adapterWithSpies();
-    const bare = Object.assign(spies.adapter, { refreshLayer: undefined });
-    const state = layer(SAMPLE_TILE_LAYER);
-    const first = drawLayers(bare, [state], null, NOTHING, context());
-    expect(() =>
-      drawLayers(
-        bare,
-        [state],
-        null,
-        first,
-        context({ refreshes: { [SAMPLE_TILE_LAYER.id]: 1 } }),
-      ),
-    ).not.toThrow();
-  });
-
   it("does not ask for the refresh of a feed layer: its features are loaded again instead", () => {
     const spies = adapterWithSpies();
     const state = layer(SAMPLE_FEED_LAYER, { features: POINTS });
@@ -510,20 +493,6 @@ describe("drawLayers: opacity", () => {
       context(),
     );
     expect(spies.opacity).not.toHaveBeenCalled();
-  });
-
-  it("draws every layer opaque on an adapter without setLayerOpacity", () => {
-    const bare: MapAdapter = new FakeMapAdapter();
-    bare.setLayerOpacity = undefined;
-    expect(() =>
-      drawLayers(
-        bare,
-        [layer(SAMPLE_TILE_LAYER, { controls: faded("0.5") })],
-        null,
-        NOTHING,
-        context(),
-      ),
-    ).not.toThrow();
   });
 });
 
@@ -850,14 +819,6 @@ describe("drawLayers: the order of the layers", () => {
     expect(spies.order).toHaveBeenLastCalledWith([SAMPLE_FEED_LAYER.id]);
     drawLayers(spies.adapter, [], null, one, context());
     expect(spies.order).toHaveBeenLastCalledWith([]);
-  });
-
-  it("asks nothing of an adapter that has no setLayerOrder", () => {
-    const spies = adapterWithSpies();
-    const bare = Object.assign(spies.adapter, { setLayerOrder: undefined });
-    expect(() =>
-      drawLayers(bare, [points, tiles], null, NOTHING, context()),
-    ).not.toThrow();
   });
 });
 

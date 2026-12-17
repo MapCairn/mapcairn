@@ -1154,9 +1154,6 @@ export function encodeShapes(shapes: readonly DrawShape[]): string | null;
 export const ENGINE_PLACEHOLDERS: readonly string[];
 
 // @internal
-export const ENGINE_ZOOM_OFFSET = -1;
-
-// @internal
 export const EQUATOR_METRES_PER_PIXEL_AT_ZOOM_0 = 156543.03392804097;
 
 // @internal
@@ -2346,7 +2343,7 @@ export interface MapAdapter {
     on<K extends keyof MapEvents>(event: K, handler: (payload: MapEvents[K]) => void): () => void;
     panBy(dx: number, dy: number, options?: MapMoveOptions): void;
     project(latlng: LatLng): PixelPoint;
-    refreshLayer?(id: string): void;
+    refreshLayer(id: string): void;
     removeLayer(id: string): void;
     resetBearing(options?: MapMoveOptions): void;
     rotateBy(degrees: number, options?: MapMoveOptions): void;
@@ -2356,8 +2353,8 @@ export interface MapAdapter {
     setFeatureLayer(id: string, features: readonly MapFeature[]): void;
     setHeatmapLayer(id: string, heatmap: MapHeatmap): void;
     setKeyboardEnabled(enabled: boolean): void;
-    setLayerOpacity?(id: string, opacity: number): void;
-    setLayerOrder?(ids: readonly string[]): void;
+    setLayerOpacity(id: string, opacity: number): void;
+    setLayerOrder(ids: readonly string[]): void;
     setProjection(projection: MapProjection): void;
     setShapeLayer(id: string, shapes: MapShapes): void;
     setStyledShapes(id: string, layer: MapStyledShapes): void;
@@ -4853,12 +4850,6 @@ export interface TileSource {
 
 // @public
 export function tileUrl(definition: LayerDefinition, controls: ControlValues, now: number): string;
-
-// @internal
-export function toEngineZoom(normalisedZoom: number): number;
-
-// @internal
-export function toNormalisedZoom(engineZoom: number): number;
 
 // @internal
 export const TRAVEL_MODES: readonly TravelMode[];

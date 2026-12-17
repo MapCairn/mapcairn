@@ -1,11 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
-import {
-  type RequestHook,
-  RequestHookError,
-  resolveRequestHook,
-} from "./requestHook";
+import { type RequestHook, RequestHookError } from "../ports/requestHook";
+import { resolveRequestHook } from "./resolveRequestHook";
 
 describe("resolveRequestHook", () => {
   it("returns nothing to add when there is no hook", async () => {

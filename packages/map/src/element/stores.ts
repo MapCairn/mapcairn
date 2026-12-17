@@ -5,7 +5,7 @@
  * `getState` returns the same object until the state changes, and `subscribe`
  * calls the listener after each change, never from inside `subscribe`, and
  * returns the function that stops it. No method uses `this`, so both can be
- * passed on as they are, to React's `useSyncExternalStore` for one.
+ * passed on as they are.
  */
 export interface MapStore<State> {
   /** The state now. */

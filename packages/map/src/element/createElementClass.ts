@@ -428,19 +428,19 @@ export function createElementClass(
     }
 
     closeMeasurement() {
-      this.#report(() => this.#handle?.closeMeasurement?.());
+      this.#report(() => this.#handle?.closeMeasurement());
     }
 
     refreshLayer(id: string) {
-      this.#report(() => this.#handle?.refreshLayer?.(id));
+      this.#report(() => this.#handle?.refreshLayer(id));
     }
 
     setOverlay(id: string, overlay: MapOverlay) {
-      this.#report(() => this.#handle?.setOverlay?.(id, overlay));
+      this.#report(() => this.#handle?.setOverlay(id, overlay));
     }
 
     clearOverlay(id: string) {
-      this.#report(() => this.#handle?.clearOverlay?.(id));
+      this.#report(() => this.#handle?.clearOverlay(id));
     }
 
     showResult(result: Pick<SearchResult, "centre" | "bounds">) {

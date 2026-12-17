@@ -191,16 +191,14 @@ export function runMapAdapterContract(
       };
     }
 
-    /** Sets a layer's opacity, which an adapter under test must offer. */
+    /** Sets a layer's opacity. */
     function fade(adapter: MapAdapter, id: string, opacity: number): void {
-      expect(adapter.setLayerOpacity).toBeTypeOf("function");
-      adapter.setLayerOpacity?.(id, opacity);
+      adapter.setLayerOpacity(id, opacity);
     }
 
-    /** Sets the stacking order, which an adapter under test must offer. */
+    /** Sets the stacking order. */
     function stackLayers(adapter: MapAdapter, ids: readonly string[]): void {
-      expect(adapter.setLayerOrder).toBeTypeOf("function");
-      adapter.setLayerOrder?.(ids);
+      adapter.setLayerOrder(ids);
     }
 
     async function mounted(): Promise<
@@ -1216,8 +1214,7 @@ export function runMapAdapterContract(
 
       describe("refreshLayer", () => {
         const refresh = (adapter: MapAdapter, id: string) => {
-          expect(adapter.refreshLayer).toBeTypeOf("function");
-          adapter.refreshLayer?.(id);
+          adapter.refreshLayer(id);
         };
 
         it("keeps a tile layer drawn as it was, and every other layer with it", async () => {

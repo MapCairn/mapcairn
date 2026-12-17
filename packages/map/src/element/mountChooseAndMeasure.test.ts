@@ -352,7 +352,7 @@ describe("closeMeasurement on the handle", () => {
     handle.showMeasurement("distance", LINE);
     await shows(element, /km/);
 
-    handle.closeMeasurement?.();
+    handle.closeMeasurement();
 
     await vi.waitFor(() => expect(element.querySelector(TOOLBAR)).toBeNull());
     expect(element.querySelector('[data-testid="draw-overlay"]')).toBeNull();
@@ -376,7 +376,7 @@ describe("closeMeasurement on the handle", () => {
       ).not.toBeNull(),
     );
 
-    handle.closeMeasurement?.();
+    handle.closeMeasurement();
 
     await vi.waitFor(() => expect(element.querySelector(TOOLBAR)).toBeNull());
     expect(
@@ -407,7 +407,7 @@ describe("closeMeasurement on the handle", () => {
       ).toBe("true"),
     );
 
-    handle.closeMeasurement?.();
+    handle.closeMeasurement();
     await drawn(handle);
 
     expect(buttonIn(element, LAYERS_BUTTON).getAttribute("aria-expanded")).toBe(
@@ -423,7 +423,7 @@ describe("closeMeasurement on the handle", () => {
       expect(element.contains(document.activeElement)).toBe(true),
     );
 
-    handle.closeMeasurement?.();
+    handle.closeMeasurement();
 
     await vi.waitFor(() => expect(element.querySelector(TOOLBAR)).toBeNull());
     expect(document.activeElement).toBe(buttonIn(element, DRAW_BUTTON));
@@ -437,7 +437,7 @@ describe("closeMeasurement on the handle", () => {
     await shows(element, /km/);
     own.focus();
 
-    handle.closeMeasurement?.();
+    handle.closeMeasurement();
 
     await vi.waitFor(() => expect(element.querySelector(TOOLBAR)).toBeNull());
     expect(document.activeElement).toBe(own);

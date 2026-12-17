@@ -86,7 +86,7 @@ function refreshTiles(
   refreshes: number,
 ): void {
   if ((before?.refreshes ?? 0) !== refreshes) {
-    adapter.refreshLayer?.(id);
+    adapter.refreshLayer(id);
   }
 }
 
@@ -118,7 +118,7 @@ function fade(
   opacity: number,
 ): number {
   if ((before?.opacity ?? 1) !== opacity) {
-    adapter.setLayerOpacity?.(id, opacity);
+    adapter.setLayerOpacity(id, opacity);
   }
   return opacity;
 }
@@ -313,7 +313,7 @@ export function drawLayers(
   }
   const stacked = new Map(entries);
   if (!sameOrder([...previous.keys()], [...stacked.keys()])) {
-    adapter.setLayerOrder?.([...stacked.keys()]);
+    adapter.setLayerOrder([...stacked.keys()]);
   }
   return stacked;
 }

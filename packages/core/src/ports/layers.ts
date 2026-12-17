@@ -78,7 +78,7 @@ export type ControlValues = Readonly<Record<string, string>>;
 export interface IdentifyTarget {
   /** The tapped place, with longitude wrapped to -180 up to 180. */
   readonly latlng: LatLng;
-  /** The normalised zoom the map was at (see `toNormalisedZoom`). */
+  /** The normalised zoom the map was at: the 256 px tile convention of the URL and the saved view. */
   readonly zoom: number;
 }
 

@@ -849,7 +849,7 @@ export function createDrawReducer(
 
 /**
  * Applies an action to the drawing. Pure: an action that changes nothing
- * returns the same state object, so React can skip re-rendering. Shapes are
+ * returns the same state object, so a caller can tell nothing changed by comparing references. Shapes are
  * named in English; see {@link createDrawReducer} for another language.
  *
  * @remarks Every edit goes on the undo stack as the shapes and selection
