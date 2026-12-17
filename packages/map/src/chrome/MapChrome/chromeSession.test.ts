@@ -653,7 +653,24 @@ describe("a chrome session while the sheet is dragged", () => {
     );
   });
 
-  it("measures once when the drag ends, even where it ends on the last frame's top", () => {
+  it("does not measure when the drag ends where it began", () => {
+    resize(390, 800);
+    session.publishSheetDetent("half");
+    const heights = computeDetentHeights({
+      viewportHeight: 800,
+      insetBottom: 0,
+    });
+    const start = 800 - heights.half;
+    session.publishSheetTop(start);
+    session.publishSheetDrag(start - 40);
+    const read = vi.spyOn(root, "getBoundingClientRect");
+
+    session.publishSheetTop(start);
+
+    expect(read).not.toHaveBeenCalled();
+  });
+
+  it("measures when the drag ends, even where it ends on the last frame's top", () => {
     resize(390, 800);
     session.publishSheetDetent("half");
     const heights = computeDetentHeights({

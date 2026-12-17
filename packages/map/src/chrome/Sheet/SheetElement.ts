@@ -188,7 +188,7 @@ export class SheetElement extends PrivateElement {
   restoreFocus: (() => void) | undefined = undefined;
   /** Publishes the top edge, px from the top of the chrome container, or null when closed. */
   publishSheetTop: ((px: number | null) => void) | undefined = undefined;
-  /** Publishes the top edge on a frame of a drag, as `publishSheetTop` does without a measurement, which the end of the drag does. */
+  /** Publishes the top edge on a frame of a drag, as `publishSheetTop` does but without a measurement; the end of the drag publishes through `publishSheetTop`, which measures if the lifts moved. */
   publishSheetDrag: ((px: number) => void) | undefined = undefined;
   /** Publishes the detent while open in the sheet layout, else null. */
   publishSheetDetent: ((detent: SheetDetent | null) => void) | undefined =

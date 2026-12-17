@@ -151,7 +151,10 @@ export interface ChromeSession {
   /**
    * The sheet's top edge on one frame of a drag. It settles and writes what
    * follows, but does not measure the layout again, which would force a layout
-   * on every frame. The `publishSheetTop` that ends the drag measures once.
+   * on every frame. The `publishSheetTop` that ends the drag measures if a lift
+   * then differs from the one last measured; a drag that ends where it began
+   * (a cancel, a tap, a snap back) measures nothing, as measurements ignore
+   * transforms.
    */
   publishSheetDrag(px: number): void;
   /** The sheet's detent while open in the sheet layout, else null. */
