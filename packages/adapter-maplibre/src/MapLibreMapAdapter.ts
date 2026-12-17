@@ -658,7 +658,10 @@ export class MapLibreMapAdapter implements MapAdapter {
     listen("error", (event) => {
       // Listening to "error" silences MapLibre's own console logging.
       console.error("MapLibre basemap error", event.error);
-      this.trackBasemapSource(event);
+      // An error says nothing of whether its source loaded, so it always re-reads.
+      this.trackBasemapSource({
+        sourceId: (event as { sourceId?: unknown }).sourceId,
+      });
       this.failure.handleError(event, map);
     });
   }
@@ -719,10 +722,17 @@ export class MapLibreMapAdapter implements MapAdapter {
 
   /**
    * Re-reads the busy state when a source event is about one of the basemap's
-   * own sources; a data layer's sources are ignored.
+   * own sources and can change it; a data layer's sources are ignored.
    */
   private trackBasemapSource(event: object): void {
-    if (isBasemapSource((event as { sourceId?: unknown }).sourceId)) {
+    const { sourceId, isSourceLoaded } = event as {
+      sourceId?: unknown;
+      isSourceLoaded?: boolean;
+    };
+    if (
+      isBasemapSource(sourceId) &&
+      this.loadState.canChangeOn(isSourceLoaded)
+    ) {
       this.updateLoading();
     }
   }
