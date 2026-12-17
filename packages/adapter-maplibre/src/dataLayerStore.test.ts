@@ -119,7 +119,7 @@ describe("DataLayerStore", () => {
     expect([...engine.sources.keys()]).toEqual(["mapcairn:area"]);
   });
 
-  it("draws the layers after one the engine refuses, and still orders them, when restoring", () => {
+  it("draws the layers after one the engine refuses when restoring", () => {
     const { engine, map, state, store } = setup(false);
     for (const id of ["first", "refused", "last"]) {
       store.set(id, { kind: "shapes", shapes: SHAPES });
@@ -133,16 +133,11 @@ describe("DataLayerStore", () => {
       addSource(id, spec);
     });
     const logged = vi.spyOn(console, "error").mockImplementation(() => {});
-    const order = vi.spyOn(
-      store as unknown as { order(map: MapLibreMap): void },
-      "order",
-    );
     expect(() => store.restore(map)).not.toThrow();
     expect([...engine.sources.keys()]).toEqual([
       "mapcairn:first",
       "mapcairn:last",
     ]);
-    expect(order).toHaveBeenCalledTimes(1);
     expect(logged).toHaveBeenCalledTimes(1);
   });
 
@@ -159,6 +154,86 @@ describe("DataLayerStore", () => {
     expect(changed).toHaveBeenCalledTimes(2);
     store.remove("missing");
     expect(changed).toHaveBeenCalledTimes(2);
+  });
+
+  describe("stacking", () => {
+    const shapes = (colour: string) => ({
+      kind: "shapes" as const,
+      shapes: { ...SHAPES, colour },
+    });
+    const dataSources = (engine: FakeMapLibreMap) => [
+      ...new Set(engine.styleLayers.map((layer) => String(layer.source))),
+    ];
+
+    it("places each layer as it is drawn, without moving any engine layer, however many are set", () => {
+      const { engine, store } = setup();
+      const ids = Array.from({ length: 8 }, (_, index) => `layer-${index}`);
+      for (const id of ids) {
+        store.set(id, shapes("#d55e00"));
+      }
+      expect(engine.callsOf("moveLayer")).toHaveLength(0);
+      expect(dataSources(engine)).toEqual(ids.map((id) => `mapcairn:${id}`));
+    });
+
+    it("keeps a layer where the stack puts it when it is drawn again with a new look", () => {
+      const { engine, store } = setup();
+      for (const id of ["a", "b", "c"]) {
+        store.set(id, shapes("#d55e00"));
+      }
+      store.set("b", shapes("#0072b2"));
+      expect(dataSources(engine)).toEqual([
+        "mapcairn:a",
+        "mapcairn:b",
+        "mapcairn:c",
+      ]);
+      expect(engine.callsOf("moveLayer")).toHaveLength(0);
+    });
+
+    it("draws a layer under the ones the order names above it, in one pass", () => {
+      const { engine, store } = setup();
+      store.setOrder(["c", "b", "a"]);
+      for (const id of ["a", "b", "c"]) {
+        store.set(id, shapes("#d55e00"));
+      }
+      expect(dataSources(engine)).toEqual([
+        "mapcairn:c",
+        "mapcairn:b",
+        "mapcairn:a",
+      ]);
+      store.set("b", shapes("#0072b2"));
+      expect(dataSources(engine)).toEqual([
+        "mapcairn:c",
+        "mapcairn:b",
+        "mapcairn:a",
+      ]);
+    });
+
+    it("moves layers only when the order itself changes", () => {
+      const { engine, store } = setup();
+      for (const id of ["a", "b"]) {
+        store.set(id, shapes("#d55e00"));
+      }
+      store.setOrder(["b", "a"]);
+      expect(engine.callsOf("moveLayer").length).toBeGreaterThan(0);
+      expect(dataSources(engine)).toEqual(["mapcairn:b", "mapcairn:a"]);
+    });
+
+    it("restores the layers of a new style in stack order without moving any", () => {
+      const { engine, map, store } = setup();
+      store.setOrder(["b", "a", "c"]);
+      for (const id of ["a", "b", "c"]) {
+        store.set(id, shapes("#d55e00"));
+      }
+      engine.styleLayers = [];
+      engine.calls.length = 0;
+      store.restore(map);
+      expect(engine.callsOf("moveLayer")).toHaveLength(0);
+      expect(dataSources(engine)).toEqual([
+        "mapcairn:b",
+        "mapcairn:a",
+        "mapcairn:c",
+      ]);
+    });
   });
 
   describe("setOpacity", () => {

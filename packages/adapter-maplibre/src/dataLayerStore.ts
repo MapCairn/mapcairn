@@ -279,10 +279,9 @@ export class DataLayerStore {
   }
 
   /**
-   * Draws every kept layer again, then orders them once; a new style
-   * starts with none, so ordering after each one would move layers that are
-   * not back yet. A layer removed while the style was swapping is erased
-   * here, which releases what the store and the tile traffic still hold for it.
+   * Draws every kept layer again, bottom first, so each lands above the last.
+   * A layer removed while the style was swapping is erased here, which
+   * releases what the store and the tile traffic still hold for it.
    */
   restore(map: MapLibreMap): void {
     for (const id of [...this.drawn.keys()]) {
@@ -290,16 +289,15 @@ export class DataLayerStore {
         this.erase(map, id);
       }
     }
-    for (const id of this.layers.keys()) {
+    for (const id of this.stacked()) {
       this.drawAgain(map, id);
     }
-    this.order(map);
   }
 
   /** Draws one kept layer again; one the engine refuses is logged and does not stop the others. */
   private drawAgain(map: MapLibreMap, id: string): void {
     try {
-      this.draw(map, id, false);
+      this.draw(map, id);
     } catch (error) {
       console.error(`Data layer "${id}" could not be drawn again`, error);
     }
@@ -434,8 +432,8 @@ export class DataLayerStore {
     }
   }
 
-  /** Draws one data layer afresh from what the store keeps, then restores the stacking order. */
-  private draw(map: MapLibreMap, id: string, order = true): void {
+  /** Draws one data layer afresh from what the store keeps, in its place in the stack. */
+  private draw(map: MapLibreMap, id: string): void {
     const layer = this.layers.get(id) as DataLayer;
     const source = dataLayerEngineIds(id).source;
     const plan = planDataLayer(id, layer, () => this.labelFont(map));
@@ -474,14 +472,12 @@ export class DataLayerStore {
       }
     }
     map.addSource(source, plan.source as unknown as SourceSpecification);
+    const above = this.layerAbove(map, id);
     for (const engineLayer of plan.layers) {
       drawn.layers.push(engineLayer.id);
-      map.addLayer(engineLayer as unknown as LayerSpecification);
+      map.addLayer(engineLayer as unknown as LayerSpecification, above);
     }
     this.applyOpacity(map, id);
-    if (order) {
-      this.order(map);
-    }
   }
 
   /** Paints the engine layers of a drawn layer at the opacity set for it, if any. */
@@ -504,6 +500,18 @@ export class DataLayerStore {
       ...this.stack.filter((id) => this.layers.has(id)),
       ...[...this.layers.keys()].filter((id) => !named.has(id)),
     ];
+  }
+
+  /** The engine layer the layers of `id` go under: the lowest drawn one of the layers stacked above it, or none to go on top. */
+  private layerAbove(map: MapLibreMap, id: string): string | undefined {
+    const stacked = this.stacked();
+    for (const other of stacked.slice(stacked.indexOf(id) + 1)) {
+      const first = this.drawn.get(other)?.layers[0];
+      if (first && map.getLayer(first)) {
+        return first;
+      }
+    }
+    return undefined;
   }
 
   /** Moves every data layer to the top in the order of the stack, so each layer's engine layers stay together. */

@@ -489,6 +489,7 @@ export class FakeMapLibreMap {
     this.styleLayers = this.styleLayers.filter((layer) => layer.id !== id);
   }
   moveLayer(id: string): void {
+    this.record("moveLayer", [id]);
     const layer = this.getLayer(id);
     if (!layer) {
       // MapLibre throws this for a layer that is not in the style.

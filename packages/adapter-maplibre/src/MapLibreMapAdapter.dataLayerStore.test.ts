@@ -362,7 +362,7 @@ describe("MapLibreMapAdapter data layer store", () => {
   });
 
   describe("drawing and erasing", () => {
-    it("draws a layer as its source, then its layers bottom first, then orders", async () => {
+    it("draws a layer as its source, then its layers bottom first, with no move", async () => {
       const { adapter, map, log } = await mountedWithLog();
       map.fire("style.load");
       adapter.setShapeLayer("area", SHAPES);
@@ -370,7 +370,6 @@ describe("MapLibreMapAdapter data layer store", () => {
       expect(log).toEqual([
         "addSource mapcairn:area",
         ...layers.map((id) => `addLayer ${id}`),
-        ...layers.map((id) => `moveLayer ${id}`),
       ]);
     });
 
@@ -386,7 +385,6 @@ describe("MapLibreMapAdapter data layer store", () => {
         "removeSource mapcairn:area",
         "addSource mapcairn:area",
         ...layers.map((id) => `addLayer ${id}`),
-        ...layers.map((id) => `moveLayer ${id}`),
       ]);
     });
 
@@ -551,18 +549,13 @@ describe("MapLibreMapAdapter data layer store", () => {
   });
 
   describe("before the style is ready", () => {
-    it("keeps a layer set before the style loads and draws it from style.load, with one ordering pass after every layer", async () => {
+    it("keeps a layer set before the style loads and draws it from style.load, in the order it was set, with no move", async () => {
       const { adapter, map, log } = await mountedWithLog();
       adapter.setShapeLayer("area", SHAPES);
       adapter.setFeatureLayer("pts", [POINT]);
       expect(log).toEqual([]);
       map.fire("style.load");
-      const firstMove = log.findIndex((entry) => entry.startsWith("moveLayer"));
-      const lastAdd = log.reduce(
-        (last, entry, index) => (entry.startsWith("add") ? index : last),
-        -1,
-      );
-      expect(firstMove).toBeGreaterThan(lastAdd);
+      expect(log.some((entry) => entry.startsWith("moveLayer"))).toBe(false);
       expect(log.indexOf("addSource mapcairn:area")).toBeLessThan(
         log.indexOf("addSource mapcairn:pts"),
       );
