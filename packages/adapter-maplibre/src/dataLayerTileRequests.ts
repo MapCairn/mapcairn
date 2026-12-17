@@ -56,9 +56,9 @@ interface TileRequestRule {
  * Keeps the tile requests of the data layers apart from the basemap's, so the
  * engine can send the layers' requests with no referrer. A layer provider does
  * not need to know which site a visitor is on, while a basemap provider's terms
- * may ask for it. The engine makes the tile requests itself, so this is its
- * request transform: it matches a request's URL against the template of each
- * data layer source that is drawn, and knows nothing of any provider.
+ * may ask for it. It is the engine's request transform: it matches a request's
+ * URL against the template of each drawn data layer source, and knows nothing
+ * of any provider.
  */
 export class DataLayerTileRequests {
   private readonly templates = new Map<string, TileRequestRule>();

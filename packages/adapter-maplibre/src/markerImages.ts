@@ -104,8 +104,7 @@ function coverage(signedDistance: number): number {
  * off by a dark edge and then a white halo, so it reads on a pale map (the
  * edge shows yellow) and over imagery or a dark map (the halo shows the
  * darkest colours), antialiased, at {@link MARKER_PIXEL_RATIO}. The edge and
- * halo are the same width at every radius. Pure, so it runs in tests without
- * a canvas.
+ * halo are the same width at every radius. Pure: no canvas needed.
  */
 export function markerImage(
   shape: MarkerShape,

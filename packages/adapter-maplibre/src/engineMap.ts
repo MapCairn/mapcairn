@@ -26,12 +26,10 @@ export interface EngineMapSettings {
  * gesture, pitch is locked at 0 (the app is a flat 2D map; rotation is
  * supported) and the adapter adds no controls, markers or popups.
  * @remarks It passes no MapLibre `locale`: the only strings MapLibre supplies
- *   belong to controls the adapter does not add (the attribution and logo
- *   controls are off), to the canvas label that
+ *   belong to controls the adapter does not add, to the canvas label that
  *   `neutraliseEngineAccessibility` removes, to the cooperative-gesture help
- *   text (cooperative gestures are off), and to MapLibre markers and popups
- *   that the interface does not use. So no MapLibre-supplied string is shown,
- *   and there is none to translate.
+ *   text (off), and to markers and popups the interface does not use, so none
+ *   is shown and there is none to translate.
  */
 export function engineMapOptions({
   container,
@@ -79,9 +77,8 @@ export function engineMapOptions({
  * @remarks MapLibre sets `role="region"`, `aria-label="Map"` and
  *   `tabindex="0"` on its `<canvas>` (not the canvas container) once, when the
  *   map is built. This removes all three and sets `aria-hidden="true"` on the
- *   canvas. Without a `tabindex` the canvas is not focusable, so clicking it
- *   focuses the host. MapLibre's keyboard handler listens on the canvas
- *   container, so it can only receive keys while focus is inside it.
+ *   canvas, so clicking it focuses the host. MapLibre's keyboard handler
+ *   listens on the canvas container, so it only gets keys while focus is inside.
  */
 export function neutraliseEngineAccessibility(map: MapLibreMap): void {
   const canvas = map.getCanvas();

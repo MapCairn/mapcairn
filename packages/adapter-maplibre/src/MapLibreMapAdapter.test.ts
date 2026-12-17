@@ -1022,6 +1022,25 @@ describe("MapLibreMapAdapter", () => {
         await mounting;
       });
 
+      it("re-reads the busy state on an error event of a basemap source, which says nothing of whether it loaded", async () => {
+        const { loading, map, mounting } =
+          await mountedWithStyleSources("openmaptiles");
+        map.fire("style.load");
+        const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+        const asked = vi.spyOn(map, "isSourceLoaded");
+        asked.mockClear();
+        map.unloadedSources.delete("openmaptiles");
+        map.fire("error", {
+          error: new Error("Tile could not be loaded"),
+          sourceId: "openmaptiles",
+          tile: {},
+        });
+        expect(asked).toHaveBeenCalled();
+        expect(loading.mock.calls).toEqual([[true], [false]]);
+        logged.mockRestore();
+        await mounting;
+      });
+
       it("is not held by a data layer's tile that never arrives", async () => {
         const { loading, map, mounting } =
           await mountedWithStyleSources("openmaptiles");

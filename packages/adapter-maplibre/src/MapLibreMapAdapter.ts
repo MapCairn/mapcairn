@@ -104,16 +104,22 @@ function isElement(host: MapHostElement): host is MapHostElement & HTMLElement {
  * raster basemaps are drawn from an inline raster style.
  * @remarks The class keeps the map and the lifecycle (`mount`, `destroy`, the
  *   pending style load and `style.load`) and hands each other job to a module
- *   it holds: the camera, data layers, edit handles, image export, the busy
- *   state and failure detection. Of these only the engine loader and the
- *   type-only imports reach `maplibre-gl`, which, with its stylesheet, is
- *   imported the first time `mount` runs.
+ *   it holds: the camera (`camera.ts`), data layers (`dataLayerStore.ts`), edit
+ *   handles (`editHandles.ts`), image export (`imageExport.ts` and
+ *   `renderMapOpener.ts`), the busy state (`basemapLoadState.ts`) and failure
+ *   detection (`failureDetection.ts`). Of these only the engine loader and the
+ *   type-only imports reach `maplibre-gl`.
  *
  *   The port speaks normalised (256 px tile) zoom, and MapLibre counts
  *   512 px tiles, so every zoom crossing the boundary goes through
  *   `toEngineZoom` and `toNormalisedZoom`. The adapter adds no controls,
- *   markers or popups: the ui draws its overlays from `project()`. Data
- *   layers are the exception and are drawn again after every `style.load`.
+ *   markers or popups: the pin, measure line and other overlays are drawn by
+ *   the ui from `project()`. Data layers (feed points, tile overlays, detail
+ *   shapes) are the exception, because hundreds of points or a tiled image
+ *   belong in the engine: each is kept by id, drawn as `mapcairn:<id>` sources
+ *   and layers above the basemap (tiles, then shapes, then points), and drawn
+ *   again after every `style.load`, because a full style swap drops them.
+ *   `maplibre-gl` and its stylesheet are imported the first time `mount` runs.
  *
  *   MapLibre's `transformStyle` option is avoided on purpose: with it set, a style swap
  *   waits for the current style to load, so after a failed swap the last good
@@ -654,7 +660,10 @@ export class MapLibreMapAdapter implements MapAdapter {
     listen("error", (event) => {
       // Listening to "error" silences MapLibre's own console logging.
       console.error("MapLibre basemap error", event.error);
-      this.trackBasemapSource(event);
+      // An error says nothing of whether its source loaded, so it always re-reads.
+      this.trackBasemapSource({
+        sourceId: (event as { sourceId?: unknown }).sourceId,
+      });
       this.failure.handleError(event, map);
     });
   }
