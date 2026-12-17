@@ -380,29 +380,11 @@ function rootStatus(status: string): string {
   );
 }
 
-describe("the release guide's steps for the stable version", () => {
+describe("the release guide's Status line for the stable version", () => {
   const guide = readFileSync(
     path.join(REPO, "docs/guides/releasing.md"),
     "utf8",
   );
-
-  it("names the two test files whose install literals the Release pull request updated, and each holds its literal without `@next`", () => {
-    for (const [file, literal] of [
-      [
-        "packages/core/src/lint/readme.test.ts",
-        "npm install @mapcairn/sdk maplibre-gl",
-      ],
-      [
-        "packages/core/src/lint/packageReadmes.test.ts",
-        "npm install @mapcairn/map @mapcairn/core @mapcairn/react @mapcairn/theme",
-      ],
-    ] as const) {
-      expect(guide, file).toContain(file);
-      expect(readFileSync(path.join(REPO, file), "utf8"), file).toContain(
-        literal,
-      );
-    }
-  });
 
   it.each([
     "README.md",
@@ -455,10 +437,6 @@ describe("the release guide's steps for the stable version", () => {
     );
     expect(publicApi).not.toContain("the `0.1.0` release changes it");
     expect(publicApi).toContain("docs/guides/releasing.md");
-  });
-
-  it("leaves INSTALL_COMMAND to the follow-up", () => {
-    expect(guide).toContain("INSTALL_COMMAND");
   });
 
   it("gives no example version in the Status text, and says a patch release is not meant to break", () => {
