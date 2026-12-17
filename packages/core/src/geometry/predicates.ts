@@ -2,8 +2,8 @@
 // Copyright MapCairn contributors
 import { booleanPointInPolygon } from "@turf/boolean-point-in-polygon";
 import type { Geometry, MultiPolygon, Position } from "geojson";
+import { geometryDifference } from "./difference";
 import { GeometryError } from "./errors";
-import { geometryDifference } from "./operations";
 import type { GeometryInput } from "./types";
 import { isEmptyGeometry, validateGeometry } from "./validate";
 
@@ -483,7 +483,6 @@ function compare(
  * of positions. Otherwise every segment of one shape is compared with every
  * segment of the other, so the time grows with the product of their sizes.
  *
- * @see {@link geometryIntersect} for the shared area itself.
  * @throws `GeometryError` of kind `invalid` for a malformed geometry,
  *   `unsupported` for a geometry collection that holds a position.
  */
