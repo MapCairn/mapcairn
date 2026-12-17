@@ -143,7 +143,7 @@ export class DirectionsPanelElement extends PrivateElement {
   /** The provider of the place search. */
   declare searchProvider: SearchProvider;
   /** Whether the device says it is online, which words a place search that got no answer. */
-  online: boolean | undefined = undefined;
+  online = true;
   /** The catalogue the place search words each place with. */
   declare messages: MessageCatalogue;
   /** Speaks the place search's outcomes. */

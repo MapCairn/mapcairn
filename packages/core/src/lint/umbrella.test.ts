@@ -24,6 +24,12 @@ const PACKAGES = ["core", "map", "theme"] as const;
 /** The package the umbrella carries at a subpath only, never at its root, so the root holds no map engine. */
 const ADAPTER = "adapter-maplibre";
 const SUBPATH_ONLY = [ADAPTER] as const;
+/**
+ * The package whose main entry the umbrella offers at the root only. Core and
+ * theme have a subpath each, for a script or a server that needs no map
+ * package; every name of `map` is at the root, and nothing needs less.
+ */
+const ROOT_ONLY = "map";
 const SOURCE_CONDITION = "@mapcairn/source";
 /** The umbrella's own code: a folder of source, built as a bundle, with its stylesheet. */
 const BROWSER_SOURCE_FOLDER = "browser";
@@ -77,6 +83,9 @@ function mirroredEntryPoints(): Map<string, string> {
     for (const [key, target] of Object.entries(
       manifestAt(`packages/${name}`).exports,
     )) {
+      if (key === "." && name === ROOT_ONLY) {
+        continue;
+      }
       // A string target is a data file, such as the theme's tokens.json: the
       // umbrella mirrors code entry points only.
       if (typeof target !== "string" && SOURCE_CONDITION in target) {
@@ -255,6 +264,10 @@ describe("@mapcairn/sdk manifest", () => {
         ...BROWSER_SUBPATHS,
       ].sort(),
     );
+  });
+
+  it("has no ./map subpath, because every name of the map package is at the root", () => {
+    expect(Object.keys(manifest.exports)).not.toContain("./map");
   });
 
   it("points the browser subpath at its own source folder and the stylesheet at a file the build writes", () => {

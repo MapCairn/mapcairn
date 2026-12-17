@@ -115,7 +115,6 @@ function messagesFor(language: MapCairnLanguage): MessageCatalogue {
   return createMessageCatalogue(
     language.tag,
     overEnglish(language) as Record<MessageKey, string>,
-    EN_GB_CATALOGUE,
     {
       ...(language.direction === undefined
         ? {}
@@ -158,11 +157,7 @@ export function buildLanguages(
   if (offered.length === 0) {
     return { catalogue, initial };
   }
-  const english = createMessageCatalogue(
-    ENGLISH_TAG,
-    EN_GB_CATALOGUE,
-    EN_GB_CATALOGUE,
-  );
+  const english = createMessageCatalogue(ENGLISH_TAG, EN_GB_CATALOGUE);
   const loaded = new Map<string, MessageCatalogue>([[ENGLISH_TAG, english]]);
   for (const entry of offered) {
     loaded.set(entry.tag, messagesFor(entry));

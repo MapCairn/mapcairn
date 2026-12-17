@@ -29,11 +29,7 @@ import { isNotFound, REGISTRY_READ_FLAGS, runNpm } from "./npm.mjs";
 import { packResults } from "./packCheck.mjs";
 import { readmeLinks } from "./readmeLinksCheck.mjs";
 import { git, REPOSITORY, run } from "./tools.mjs";
-import {
-  readSdkState,
-  readWorkspaceManifests,
-  SDK_NAMES,
-} from "./workspaces.mjs";
+import { readSdkState, SDK_NAMES } from "./workspaces.mjs";
 
 const ROOT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -60,7 +56,6 @@ const BYTES_PER_KB = 1000;
 /**
  * @typedef {object} Facts
  * @property {{ versions: Record<string, string>, consistent: boolean, version: string | null, rangeProblems: string[] }} sdk
- * @property {string[]} privatePackages The SDK packages whose manifest sets `private`.
  * @property {{ hasSection: boolean, findings: string[] }} changelog
  * @property {string[]} tags The release tags, such as `v0.1.0-rc.1`.
  * @property {boolean} releasedAsTagged Whether the current version's tag is an ancestor of HEAD and CHANGELOG.md is as it was at the tag, which is the state between releases and not a Release branch.
@@ -128,7 +123,6 @@ export function buildReport(facts) {
   }
 
   versionLines({ sdk, line, blocker });
-  privateLines({ facts, prepared, line, blocker });
   readmeLinkLines({ facts, line, blocker });
   if (prepared) {
     notesLines({ facts, line, blocker });
@@ -191,32 +185,6 @@ function versionLines({ sdk, line, blocker }) {
   line(
     "Versions",
     `${SDK_PACKAGES.slice(0, -1).join(", ")} and ${SDK_PACKAGES.at(-1)} are all ${sdk.version}; internal ranges match.`,
-  );
-}
-
-/**
- * @param {object} input
- * @param {Facts} input.facts
- * @param {boolean} input.prepared
- * @param {(label: string, text: string) => void} input.line
- * @param {(label: string, text: string) => void} input.blocker
- */
-function privateLines({ facts, prepared, line, blocker }) {
-  const names = facts.privatePackages.map(short).join(", ");
-  if (facts.privatePackages.length === 0) {
-    line("Private flags", "none of the SDK packages is private.");
-    return;
-  }
-  if (prepared) {
-    blocker(
-      "Private flags",
-      `${names} still private. npm skips a private package, so nothing would publish. The rc.1 Release pull request removes \`private\` and changes each package README's Status line in the same pull request.`,
-    );
-    return;
-  }
-  line(
-    "Private flags",
-    `${names} private, as expected until the rc.1 Release pull request removes it (with each package README's Status line).`,
   );
 }
 
@@ -765,13 +733,6 @@ export function readReleasedAsTagged({ root, version, tags, runGit = git }) {
  */
 function readFacts(root) {
   const sdk = readSdkState(root);
-  const manifests = readWorkspaceManifests(root);
-  const privatePackages = manifests
-    .filter(
-      ({ manifest }) =>
-        SDK_NAMES.includes(manifest.name) && manifest.private === true,
-    )
-    .map(({ manifest }) => String(manifest.name));
   const prepared = sdk.consistent && sdk.version !== UNRELEASED_VERSION;
 
   const answers = SDK_NAMES.map((name) => [
@@ -794,7 +755,6 @@ function readFacts(root) {
     .filter(Boolean);
   return {
     sdk,
-    privatePackages,
     readmeLinks: readmeLinks(root),
     changelog: readChangelog(root, sdk.version),
     tags,

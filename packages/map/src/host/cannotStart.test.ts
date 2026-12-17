@@ -9,19 +9,11 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type CannotStartInputs, createCannotStart } from "./cannotStart";
 
-const english = createMessageCatalogue(
-  "en-GB",
-  EN_GB_CATALOGUE,
-  EN_GB_CATALOGUE,
-);
-const afrikaans = createMessageCatalogue(
-  "af",
-  {
-    ...EN_GB_CATALOGUE,
-    "app.banner.engineFailed": "Die kaart kon nie begin nie.",
-  },
-  EN_GB_CATALOGUE,
-);
+const english = createMessageCatalogue("en-GB", EN_GB_CATALOGUE);
+const afrikaans = createMessageCatalogue("af", {
+  ...EN_GB_CATALOGUE,
+  "app.banner.engineFailed": "Die kaart kon nie begin nie.",
+});
 const NOTICE = EN_GB_CATALOGUE["app.banner.engineFailed"];
 
 afterEach(() => {

@@ -45,7 +45,6 @@ function directionOf(tag: string): "ltr" | "rtl" {
 export const ENGLISH = createMessageCatalogue(
   DEFAULT_LANGUAGE,
   EN_GB_CATALOGUE,
-  EN_GB_CATALOGUE,
   { direction: directionOf(DEFAULT_LANGUAGE) },
 );
 

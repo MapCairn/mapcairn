@@ -31,11 +31,7 @@ const modules = import.meta.glob<LayerDefinition>("./definitions/*.ts", {
 });
 
 /** The words the host's catalogue order is judged by, so it is the same in every language. */
-const ENGLISH = createMessageCatalogue(
-  "en-GB",
-  EN_GB_CATALOGUE,
-  EN_GB_CATALOGUE,
-);
+const ENGLISH = createMessageCatalogue("en-GB", EN_GB_CATALOGUE);
 
 /** A definition's group and name in English, joined so groups sort before names. */
 function sortKey(definition: LayerDefinition): string {

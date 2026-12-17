@@ -93,8 +93,8 @@ export class PlaceSearchElement extends SectionElement {
   /** Called with the centre and the label of the place a person chose. */
   addStop: ((centre: LatLng, label: string) => void) | undefined = undefined;
 
-  /** Whether the device says it is online, read when a search gets no answer. Undefined is online. */
-  online: boolean | undefined = undefined;
+  /** Whether the device says it is online, read when a search gets no answer. */
+  online = true;
 
   readonly #search: SearchSession = createSearchSession({
     provider: () => this.searchProvider,
@@ -102,7 +102,7 @@ export class PlaceSearchElement extends SectionElement {
     messages: () => this.messages,
     getBias: () => this.getBias?.(),
     onPick: () => undefined,
-    isOffline: () => this.online === false,
+    isOffline: () => !this.online,
   });
 
   #stopListening: (() => void) | undefined = undefined;

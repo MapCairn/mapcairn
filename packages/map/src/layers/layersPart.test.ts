@@ -11,6 +11,7 @@ const LAYERS = {} as DataLayers;
 function values(extra: Partial<LayersPartValues> = {}): LayersPartValues {
   return {
     layers: LAYERS,
+    online: true,
     map: null,
     saver: new FakeFileSaver(),
     geometry: {
@@ -34,11 +35,5 @@ describe("the Layers part", () => {
     expect(layersPart(values({ showTurnOffAll: false }))?.showTurnOffAll).toBe(
       false,
     );
-  });
-
-  it("counts the device as online unless it says it is not", () => {
-    expect(layersPart(values({ online: undefined }))?.online).toBe(true);
-    expect(layersPart(values({ online: true }))?.online).toBe(true);
-    expect(layersPart(values({ online: false }))?.online).toBe(false);
   });
 });

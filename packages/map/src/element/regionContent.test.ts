@@ -542,11 +542,10 @@ describe("createRegionContent: a map without WebGL", () => {
     const first = inputsFor({});
     const content = createRegionContent(region, tags, first);
     change({ error: new MapEngineError("webgl-unavailable") });
-    const other = createMessageCatalogue(
-      "af",
-      { ...EN_GB_CATALOGUE, "app.webgl.title": "Ander titel" },
-      EN_GB_CATALOGUE,
-    );
+    const other = createMessageCatalogue("af", {
+      ...EN_GB_CATALOGUE,
+      "app.webgl.title": "Ander titel",
+    });
 
     content.update({ ...first, messages: other });
 

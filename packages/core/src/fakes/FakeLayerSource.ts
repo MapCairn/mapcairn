@@ -8,6 +8,7 @@ import type {
   LayerFeature,
   LayerIdentifyRequest,
   LayerLoadRequest,
+  LayerLoadResult,
   LayerSource,
 } from "../ports/layers";
 
@@ -170,7 +171,7 @@ export class FakeLayerSource implements LayerSource {
   }
 
   /** Answers from `setFeatures`, or rejects as `fail` or `hold` scripts. A layer with no features scripted rejects as `empty`. */
-  async load(request: LayerLoadRequest): Promise<readonly LayerFeature[]> {
+  async load(request: LayerLoadRequest): Promise<LayerLoadResult> {
     const { definition, controls, now, signal, area } = request;
     for (const url of feedUrls(definition, controls, now, area)) {
       this.requests.push({ ...request, url });
@@ -184,7 +185,7 @@ export class FakeLayerSource implements LayerSource {
     if (!outcome || outcome.features.length === 0) {
       throw new LayerError("empty");
     }
-    return outcome.features;
+    return { features: outcome.features };
   }
 
   /** Answers from `setDetail`. A detail URL outside the definition's declared origins is refused as `invalid`. */

@@ -11,6 +11,7 @@ describe("directionsPart", () => {
     centre: () => null,
     direction: "ltr",
     reducedMotion: false,
+    online: true,
     searchProvider: new FakeSearchProvider(),
     hasPlaceSearch: true,
   } as const;

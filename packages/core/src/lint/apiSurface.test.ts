@@ -93,7 +93,6 @@ describe("the public surface the API reports freeze", () => {
       "buildThemeBootstrapScript",
       "resolveLayerTemplate",
       "coordinateSearchResult",
-      "readLoadResult",
       // The paired query of the public encodeShapes: which shapes it leaves out.
       "unsharableShapes",
       // What a host copies from the reference host's adapters, or reads
@@ -166,24 +165,10 @@ describe("the public surface the API reports freeze", () => {
 
   it("gives the geometry helpers a prefix, as geometryArea and geometryLength have", () => {
     const core = report("packages/core/api/index.api.md");
-    for (const name of [
-      "geometryBuffer",
-      "geometryUnion",
-      "geometryIntersect",
-      "geometryDifference",
-      "geometrySimplify",
-      "geometryCentroid",
-    ]) {
+    for (const name of ["geometryDifference", "geometryCentroid"]) {
       expect(tagOf(core, name), name).toBe("public");
     }
-    for (const name of [
-      "buffer",
-      "union",
-      "intersect",
-      "difference",
-      "simplify",
-      "centroid",
-    ]) {
+    for (const name of ["difference", "centroid"]) {
       expect(
         new RegExp(`^export (?:function|const) ${name}\\b`, "m").test(core),
         name,

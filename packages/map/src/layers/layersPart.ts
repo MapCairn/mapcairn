@@ -18,8 +18,8 @@ export interface LayersPartValues
     Partial<Pick<LayersInputs, "formatters" | "showTurnOffAll">> {
   /** The layers state, from `createDataLayersReader`. Without it there is no part. */
   readonly layers?: DataLayers;
-  /** Whether the device says it is online. Anything but false counts as online. */
-  readonly online?: boolean;
+  /** Whether the device says it is online. */
+  readonly online: boolean;
   /** Where the chrome covers the map, and the page's reading direction. */
   readonly geometry: LayersInputs["geometry"];
 }
@@ -40,7 +40,7 @@ export function layersPart({
     layers && {
       ...rest,
       layers,
-      online: online !== false,
+      online,
       formatters,
       showTurnOffAll,
     }

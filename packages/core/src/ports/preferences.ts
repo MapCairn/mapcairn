@@ -17,11 +17,9 @@ export interface DevicePreferencesValue {
   /**
    * Whether the browser says the device has a connection. A hint only: a
    * device can report online with no route, and no request is made to check.
-   * Undefined, and so treated as online, where an adapter has no signal (the
-   * server, or a host that does not report it), so read it as
-   * `online !== false`.
+   * True where an adapter has no signal, as on the server.
    */
-  readonly online?: boolean;
+  readonly online: boolean;
 }
 
 /**

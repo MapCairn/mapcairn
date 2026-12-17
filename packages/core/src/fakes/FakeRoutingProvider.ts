@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { GeometryError } from "../geometry";
+import { circleRing, EARTH_RADIUS_METRES } from "../draw/geo";
+import { DEGREES_TO_RADIANS } from "../numbers/angles";
 import { RoutingError, type RoutingErrorKind } from "../ports/errors";
 import type { LatLng } from "../ports/geometry";
 import type {
@@ -43,6 +44,12 @@ const SPEEDS: Readonly<Record<TravelMode, number>> = {
   cycle: 15 / 3.6,
   walk: 5 / 3.6,
 };
+
+/** How many corners the fake's reachable-area ring has. */
+const AREA_RING_STEPS = 64;
+
+/** Half a turn of longitude, the widest span a ring can cover in GeoJSON. */
+const HALF_TURN = 180;
 
 const ALL_MODES = Object.keys(SPEEDS) as TravelMode[];
 
@@ -280,42 +287,43 @@ function defaultRoute(stops: readonly LatLng[], mode: TravelMode): RouteResult {
   };
 }
 
-async function loadOperations(): Promise<
-  typeof import("../geometry/operations")
-> {
-  try {
-    return await import("../geometry/operations");
-  } catch {
-    // A chunk that cannot be fetched is a failed request, as for a real provider.
-    throw new RoutingError("network", "The geometry code could not be loaded.");
-  }
-}
-
-async function defaultArea(
+function defaultArea(
   origin: LatLng,
   minutes: number,
   mode: TravelMode,
-): Promise<ReachableAreaResult> {
-  // Loaded on first use, so an app that composes the fakes but never asks for
-  // a reachable area does not carry the geometry library behind `geometryBuffer`.
-  const operations = await loadOperations();
-  const geometryBuffer = operations.geometryBuffer;
+): ReachableAreaResult {
   const reach = SPEEDS[mode] * minutes * 60;
-  let ring: ReturnType<typeof geometryBuffer>;
-  try {
-    ring = geometryBuffer(
-      { type: "Point", coordinates: [origin.lng, origin.lat] },
-      reach,
-    );
-  } catch (error) {
-    // The only way the ring fails is a reach the geometry helpers refuse,
-    // such as an origin whose ring would cross the antimeridian.
-    throw new RoutingError("unsupported", (error as GeometryError).message);
+  if (
+    reach >
+    EARTH_RADIUS_METRES *
+      (Math.PI / 2 - Math.abs(origin.lat) * DEGREES_TO_RADIANS)
+  ) {
+    throw new RoutingError("unsupported", "The area would enclose a pole.");
   }
-  if (ring === null) {
+  const ring = circleRing(origin, reach, AREA_RING_STEPS);
+  if (ring.every((point) => samePlace(point, origin))) {
     throw new RoutingError("no-route", "Nothing is reachable.");
   }
+  if (ring.some((point) => Math.abs(point.lng - origin.lng) > HALF_TURN)) {
+    throw new RoutingError(
+      "unsupported",
+      "The area would cross the antimeridian.",
+    );
+  }
+  const coordinates = [...ring, ring[0] as LatLng].map(
+    (point) => [point.lng, point.lat] as [number, number],
+  );
   return {
-    features: [{ type: "Feature", geometry: ring, properties: { minutes } }],
+    features: [
+      {
+        type: "Feature",
+        geometry: { type: "Polygon", coordinates: [coordinates] },
+        properties: { minutes },
+      },
+    ],
   };
+}
+
+function samePlace(first: LatLng, second: LatLng): boolean {
+  return first.lat === second.lat && first.lng === second.lng;
 }

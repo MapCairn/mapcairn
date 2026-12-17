@@ -71,7 +71,7 @@ export interface SheetInputs {
   /** What the Layers and Shapes sections reach the page with. */
   readonly sheetServices: SheetServices;
   /** Whether the device says it is online, which words a failed layer load. */
-  readonly online: boolean | undefined;
+  readonly online: boolean;
   /** The catalogue the sheet words itself and its announcements from. */
   readonly messages: MessageCatalogue;
   /** Speaks the sheet's announcements. */

@@ -58,7 +58,7 @@ describe("isPublicExport", () => {
 
   it("takes an umbrella subpath for the package it mirrors only", () => {
     expect(
-      isPublicExport(read, "@mapcairn/sdk/map", "defineMapCairnElement"),
+      isPublicExport(read, "@mapcairn/sdk/theme", "createThemeStylesheet"),
     ).toBe(true);
     expect(
       isPublicExport(read, "@mapcairn/sdk/core", "defineMapCairnElement"),

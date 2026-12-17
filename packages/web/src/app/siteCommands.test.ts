@@ -49,27 +49,18 @@ describe("the reference site's commands", () => {
 
   it("have very short titles, and the source command says it opens GitHub, in English, and read from the host's own translations when it has them", () => {
     const { list } = commands();
-    const english = createMessageCatalogue(
-      "en-GB",
-      EN_GB_CATALOGUE,
-      EN_GB_CATALOGUE,
-    );
+    const english = createMessageCatalogue("en-GB", EN_GB_CATALOGUE);
     const hostKeys = [
       "host.about.heading",
       "host.credits.about",
       "palette.site.source",
       "palette.site.sourceDetail",
     ] as const;
-    const pseudo = createMessageCatalogue(
-      PSEUDO_TAG,
-      PSEUDO_CATALOGUE,
-      EN_GB_CATALOGUE,
-      {
-        definitionTexts: Object.fromEntries(
-          hostKeys.map((key) => [key, `\u2039${HOST_MESSAGES[key]}\u203a`]),
-        ),
-      },
-    );
+    const pseudo = createMessageCatalogue(PSEUDO_TAG, PSEUDO_CATALOGUE, {
+      definitionTexts: Object.fromEntries(
+        hostKeys.map((key) => [key, `\u2039${HOST_MESSAGES[key]}\u203a`]),
+      ),
+    });
     const titles = (messages: typeof english) =>
       list.map((command) => resolveText(messages, command.title));
 
@@ -99,11 +90,7 @@ describe("the reference site's commands", () => {
 
   it("are found by the words a person types", () => {
     const { list } = commands();
-    const english = createMessageCatalogue(
-      "en-GB",
-      EN_GB_CATALOGUE,
-      EN_GB_CATALOGUE,
-    );
+    const english = createMessageCatalogue("en-GB", EN_GB_CATALOGUE);
     const found = (query: string) =>
       matchPalette(
         query,

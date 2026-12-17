@@ -327,11 +327,6 @@ export function boundsOfPaths(paths: readonly (readonly LatLng[])[]): Bounds | u
 export function boundsOfPoints(points: readonly LatLng[]): Bounds | undefined;
 
 // @public
-export interface BufferOptions {
-    readonly steps?: number;
-}
-
-// @public
 export function buildAttribution(basemap: BasemapDefinition): readonly AttributionEntry[];
 
 // @public
@@ -578,9 +573,6 @@ export function createMemoryFeatureSelection(options?: MemoryFeatureSelectionOpt
 
 // @public
 export function createMessageCatalogue(language: string, catalogue: Readonly<Partial<Record<MessageKey, string>>>, options?: CreateMessageCatalogueOptions): MessageCatalogue;
-
-// @public
-export function createMessageCatalogue(language: string, catalogue: Readonly<Partial<Record<MessageKey, string>>>, fallback: Readonly<Record<MessageKey, string>>, options?: CreateMessageCatalogueOptions): MessageCatalogue;
 
 // @public
 export interface CreateMessageCatalogueOptions {
@@ -860,7 +852,7 @@ export interface DevicePreferences {
 export interface DevicePreferencesValue {
     readonly finePointer: boolean;
     readonly languages: readonly string[];
-    readonly online?: boolean;
+    readonly online: boolean;
     readonly reducedMotion: boolean;
 }
 
@@ -1287,7 +1279,7 @@ export class FakeLayerSource implements LayerSource {
     identify(request: LayerIdentifyRequest): Promise<readonly LayerFeature[]>;
     // @beta
     readonly identifyRequests: RecordedLayerRequest<LayerIdentifyRequest>[];
-    load(request: LayerLoadRequest): Promise<readonly LayerFeature[]>;
+    load(request: LayerLoadRequest): Promise<LayerLoadResult>;
     loadDetail(request: LayerDetailRequest): Promise<readonly LayerFeature[]>;
     // @beta
     readonly requests: RecordedLayerRequest<LayerLoadRequest>[];
@@ -1807,9 +1799,6 @@ export const geojsonDecoder: Decoder;
 export function geometryArea(input: GeometryInput): number;
 
 // @public
-export function geometryBuffer(input: GeometryInput, distance: number, options?: BufferOptions): PolygonalGeometry | null;
-
-// @public
 export function geometryCentroid(input: GeometryInput): LatLng;
 
 // @public
@@ -1832,19 +1821,10 @@ export type GeometryErrorKind = "invalid" | "empty" | "unsupported";
 export type GeometryInput = Geometry | Feature<Geometry | null>;
 
 // @public
-export function geometryIntersect(first: GeometryInput, second: GeometryInput): PolygonalGeometry | null;
-
-// @public
 export function geometryIntersects(first: GeometryInput, second: GeometryInput): boolean;
 
 // @public
 export function geometryLength(input: GeometryInput): number;
-
-// @public
-export function geometrySimplify(input: GeometryInput, tolerance: number): Geometry;
-
-// @public
-export function geometryUnion(geometries: readonly GeometryInput[]): PolygonalGeometry;
 
 // @public
 export function geometryWithin(inner: GeometryInput, outer: GeometryInput): boolean;
@@ -2245,7 +2225,7 @@ export type LayersLoader = (context: LayersLoadContext) => Promise<readonly Laye
 // @public
 export interface LayerSource {
     identify(request: LayerIdentifyRequest): Promise<readonly LayerFeature[]>;
-    load(request: LayerLoadRequest): Promise<readonly LayerFeature[] | LayerLoadResult>;
+    load(request: LayerLoadRequest): Promise<LayerLoadResult>;
     loadDetail(request: LayerDetailRequest): Promise<readonly LayerFeature[]>;
 }
 
@@ -4039,12 +4019,6 @@ export function readDistance(metres: number, units: UnitSystem): MeasurementRead
 
 // @public
 export type ReadingDirection = "ltr" | "rtl";
-
-// @public
-export function readLoadResult(result: readonly LayerFeature[] | LayerLoadResult): {
-    readonly features: readonly LayerFeature[];
-    readonly truncated: boolean;
-};
 
 // @internal
 export function readPath(value: unknown, path: string): unknown;

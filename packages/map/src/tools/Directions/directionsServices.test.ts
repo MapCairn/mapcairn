@@ -12,7 +12,7 @@ const searchProvider = new FakeSearchProvider();
 function inputs(searchIsStandIn: boolean, reducedMotion = false) {
   return {
     settings: { units: "imperial" },
-    preferences: { reducedMotion },
+    preferences: { reducedMotion, online: true },
     searchProvider,
     searchIsStandIn,
   } as const;
@@ -23,6 +23,7 @@ describe("directionsServiceReadsOf", () => {
     expect(directionsServiceReadsOf(inputs(false, true))).toEqual({
       units: "imperial",
       reducedMotion: true,
+      online: true,
       searchProvider,
       hasPlaceSearch: true,
     });

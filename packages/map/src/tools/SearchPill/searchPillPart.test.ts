@@ -47,6 +47,7 @@ async function draw(
   const all = (next: Partial<SearchPillProps>): SearchPillProps => ({
     content: searchPillContent(messages, "Search"),
     messages,
+    online: true,
     announce,
     searchProvider: services.search,
     suggestionProvider: services.suggestions,

@@ -12,7 +12,6 @@ import {
   internalDependencies,
   packagePublishState,
   packageState,
-  privateSdkManifests,
   ReleaseRefused,
   readVersionDocument,
   tarballVersionProblems,
@@ -755,24 +754,5 @@ describe("a release older than an existing tag", () => {
         tags: () => ["v0.1.1", "v0.2.0"],
       }),
     ).toMatchObject({ distTag: "previous" });
-  });
-});
-
-describe("privateSdkManifests", () => {
-  it("names the manifests that set private", () => {
-    expect(
-      privateSdkManifests({
-        "packages/core/package.json":
-          '{ "name": "@mapcairn/core", "private": true }',
-        "packages/map/package.json": '{ "name": "@mapcairn/map" }',
-        "packages/theme/package.json": '{ "private": false }',
-      }),
-    ).toEqual(["packages/core/package.json"]);
-  });
-
-  it("counts a manifest it cannot read as private, so nothing is published on a guess", () => {
-    expect(
-      privateSdkManifests({ "packages/core/package.json": "{ not json" }),
-    ).toEqual(["packages/core/package.json"]);
   });
 });

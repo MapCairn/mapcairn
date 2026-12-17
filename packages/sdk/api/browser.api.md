@@ -374,7 +374,7 @@ export type LayersLoader = (context: LayersLoadContext) => Promise<readonly Laye
 // @public
 export interface LayerSource {
     identify(request: LayerIdentifyRequest): Promise<readonly LayerFeature[]>;
-    load(request: LayerLoadRequest): Promise<readonly LayerFeature[] | LayerLoadResult>;
+    load(request: LayerLoadRequest): Promise<LayerLoadResult>;
     loadDetail(request: LayerDetailRequest): Promise<readonly LayerFeature[]>;
 }
 

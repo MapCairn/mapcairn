@@ -19,11 +19,7 @@ beforeAll(() => {
   tags = definePrivateElements();
 });
 
-const messages = createMessageCatalogue(
-  "en-GB",
-  EN_GB_CATALOGUE,
-  EN_GB_CATALOGUE,
-);
+const messages = createMessageCatalogue("en-GB", EN_GB_CATALOGUE);
 
 /**
  * The stack's properties as the chrome builds them: a fine pointer and no

@@ -422,7 +422,24 @@ describe("FakeRoutingProvider reachableArea", () => {
         minutes: 5,
         mode: "walk",
       }),
-    ).rejects.toMatchObject({ kind: "unsupported" });
+    ).rejects.toMatchObject({
+      kind: "unsupported",
+      message: expect.stringContaining("antimeridian"),
+    });
+  });
+
+  it("refuses an origin whose ring would enclose a pole", async () => {
+    const provider = new FakeRoutingProvider();
+    await expect(
+      findArea(provider)({
+        origin: { lat: 89.99, lng: 10 },
+        minutes: 60,
+        mode: "drive",
+      }),
+    ).rejects.toMatchObject({
+      kind: "unsupported",
+      message: expect.stringContaining("pole"),
+    });
   });
 
   it("says nothing is reachable when the ring collapses to nothing", async () => {

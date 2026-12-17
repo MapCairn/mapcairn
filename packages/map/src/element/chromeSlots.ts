@@ -166,7 +166,7 @@ export interface ChromeSlotInputs {
   readonly routingCredits: unknown;
   readonly searchProvider: SearchProvider;
   /** Whether the device says it is online, which words a search that got no answer. */
-  readonly online?: boolean;
+  readonly online: boolean;
   readonly suggestionProvider: SuggestionProvider | undefined;
   readonly focus: FocusTargets;
   readonly layers: DataLayers;

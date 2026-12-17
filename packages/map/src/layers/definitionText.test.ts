@@ -43,8 +43,16 @@ const say = (message: Message) => formatMessage(scripted, message);
 
 describe("definition text in pure helpers", () => {
   it("names a loaded layer in the language, from a key, and leaves a plain name alone", () => {
-    const keyedOutcome = outcomeOfFeatures(keyed(SAMPLE_FEED_LAYER), [], 1);
-    const plainOutcome = outcomeOfFeatures(SAMPLE_FEED_LAYER, [], 1);
+    const keyedOutcome = outcomeOfFeatures(
+      keyed(SAMPLE_FEED_LAYER),
+      { features: [] },
+      1,
+    );
+    const plainOutcome = outcomeOfFeatures(
+      SAMPLE_FEED_LAYER,
+      { features: [] },
+      1,
+    );
     expect(say(keyedOutcome.spoken.message)).toBe(
       "Aardbewings: 0 shown on the map.",
     );
