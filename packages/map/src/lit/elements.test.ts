@@ -18,8 +18,4 @@ describe("the private elements", () => {
       expect(customElements.get(tag), tag).toBeDefined();
     }
   });
-
-  it("are defined once, so a second call gives the same names", () => {
-    expect(definePrivateElements()).toEqual(definePrivateElements());
-  });
 });

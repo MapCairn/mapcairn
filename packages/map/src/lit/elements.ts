@@ -89,7 +89,7 @@ export const ELEMENT_DEFINITIONS = {
   switch: defineSwitch,
   toolBar: defineToolBar,
   turnOffRow: defineTurnOffRow,
-} as const;
+} satisfies Record<string, () => string>;
 
 /** Defines the private elements and gives the names they were defined under. */
 export function definePrivateElements(): PrivateElementTags {
