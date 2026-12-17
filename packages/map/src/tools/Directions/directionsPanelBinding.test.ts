@@ -43,6 +43,7 @@ function inputs(
 ): DirectionsPanelInputs {
   return {
     directions: fakeDirections(),
+    online: true,
     pin: null,
     headingLevel: 3,
     units: "metric",

@@ -21,6 +21,12 @@ const points = (count: number) =>
   Array.from({ length: count }, (_, index) => samplePoint(`p${index}`));
 
 describe("outcomeOfFeatures", () => {
+  it("refuses a bare list from a source, which must resolve to { features }", () => {
+    expect(() =>
+      outcomeOfFeatures(SAMPLE_FEED_LAYER, points(2) as never, NOW),
+    ).toThrow(LayerError);
+  });
+
   it("shows every feature of a feed, stamped, and says how many", () => {
     expect(
       inEnglish(

@@ -7,6 +7,7 @@ import {
   announceLayerLoaded,
   announceLayerOffline,
   isQueryLayer,
+  LayerError,
   type LayerFeature,
   type LayerLoadResult,
   type LayerSource,
@@ -65,6 +66,12 @@ export function outcomeOfFeatures(
   loaded: LayerLoadResult,
   now: number,
 ): LoadOutcome {
+  if (Array.isArray(loaded)) {
+    throw new LayerError(
+      "invalid",
+      "A LayerSource load must resolve to { features, truncated? }, not a list.",
+    );
+  }
   const { features: all, truncated = false } = loaded;
   const { features, capped } = drawn(definition, all, truncated);
   return {

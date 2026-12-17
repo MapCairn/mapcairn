@@ -65,6 +65,7 @@ function inputs(more: Partial<ChromeSlotInputs> = {}): ChromeSlotInputs {
   return {
     controller: CONTROLLER,
     state: CONTROLLER_STATE,
+    online: true,
     basemaps: undefined as never,
     tools: new Set(["search", "draw", "directions", "settings"]),
     hasLayers: true,

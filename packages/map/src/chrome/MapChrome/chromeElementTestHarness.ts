@@ -127,6 +127,7 @@ export const search: NonNullable<ChromePartProps["topStart"]> = {
   focus,
   content: searchPillContent(messages, "Search"),
   messages,
+  online: true,
   announce: () => {},
   searchProvider: createFakeServices().search,
   onSelect: () => {},

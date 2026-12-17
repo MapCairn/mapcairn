@@ -266,6 +266,10 @@ describe("@mapcairn/sdk manifest", () => {
     );
   });
 
+  it("has no ./map subpath, because every name of the map package is at the root", () => {
+    expect(Object.keys(manifest.exports)).not.toContain("./map");
+  });
+
   it("points the browser subpath at its own source folder and the stylesheet at a file the build writes", () => {
     expect(manifest.exports["./browser"]).toEqual({
       [SOURCE_CONDITION]: "./src/browser/index.ts",

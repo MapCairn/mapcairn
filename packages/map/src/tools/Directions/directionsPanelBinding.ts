@@ -58,7 +58,7 @@ export interface DirectionsPanelInputs {
   /** What the place search asks. */
   readonly searchProvider: SearchProvider;
   /** Whether the device says it is online, which words a place search that got no answer. */
-  readonly online?: boolean;
+  readonly online: boolean;
   /** Whether the search provider is more than a stand-in. Without one there is no place search. */
   readonly hasPlaceSearch: boolean;
 }
