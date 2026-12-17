@@ -474,6 +474,7 @@ export class SheetElement extends PrivateElement {
       this.#release();
       return;
     }
+    this.#dropDragWhenShut();
     this.#place(surface);
     this.#publish();
     this.#watchPanelEdge(surface);
@@ -765,6 +766,18 @@ export class SheetElement extends PrivateElement {
         }
       };
     });
+  }
+
+  /** Ends a drag held on a sheet that has closed, so its later frames and its release publish no top for a shut sheet. */
+  #dropDragWhenShut(): void {
+    if (this.open || this.#drag === null) {
+      return;
+    }
+    if (this.#frame !== null) {
+      cancelAnimationFrame(this.#frame);
+      this.#frame = null;
+    }
+    this.#endDrag(this.#drag);
   }
 
   /** Lets go of everything the sheet published and every watch, when it leaves the page. */

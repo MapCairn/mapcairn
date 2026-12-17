@@ -811,6 +811,29 @@ describe("the private sheet element", () => {
       expect(calls.publishSheetTop.mock.calls.length).toBe(published + 1);
     });
 
+    it("publishes nothing more for a sheet that closes while it is held", async () => {
+      const { element, calls } = await mountSheet({ detent: "half" });
+      for (let round = 0; round < 3; round += 1) {
+        for (const frame of frames.splice(0)) {
+          frame(0);
+        }
+      }
+      press(handle(), 400);
+      fireEvent.pointerMove(handle(), { pointerId: 1, clientY: 360 });
+      await set(element, { open: false });
+      for (const frame of frames.splice(0)) {
+        frame(0);
+      }
+      fireEvent.pointerMove(handle(), { pointerId: 1, clientY: 340 });
+      for (const frame of frames.splice(0)) {
+        frame(0);
+      }
+      fireEvent.pointerUp(handle(), { pointerId: 1, clientY: 340 });
+
+      // Nothing that follows the close puts a top back for a sheet that is shut.
+      expect(calls.publishSheetTop).toHaveBeenLastCalledWith(null);
+    });
+
     it("is over when the sheet leaves the page: it is not left dragging, and a press that follows starts a new one", async () => {
       const { element } = await mountSheet({ detent: "half" });
       press(handle(), 400);
