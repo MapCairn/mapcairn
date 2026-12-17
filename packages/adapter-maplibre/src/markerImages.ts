@@ -45,7 +45,6 @@ export function rgbaColour(hex: string, alpha: number): string {
   return `rgba(${red}, ${green}, ${blue}, ${alpha})`;
 }
 
-/** The radius, in whole CSS pixels, a marker image is drawn at. */
 function wholeRadius(radius: number): number {
   return Math.max(1, Math.round(radius));
 }
