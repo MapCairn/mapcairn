@@ -710,3 +710,67 @@ describe("the English message catalogue", () => {
     }
   });
 });
+
+/**
+ * People do not read long interface text, so a message is one short line and
+ * detail goes behind a link (`design-ux` skill, "Copy").
+ */
+const MAX_MESSAGE_WORDS = 20;
+
+/**
+ * Values allowed to run longer, each held at its present length so it cannot
+ * grow, with the reason it cannot be cut without losing a fact a person needs.
+ */
+const LONG_MESSAGES: Partial<
+  Record<MessageKey, { words: number; reason: string }>
+> = {
+  "draw.import.refusal.not-recognised": {
+    words: 27,
+    reason: "names every format the import reads and the one step a KMZ needs",
+  },
+  "panels.shapes.storageNote": {
+    words: 28,
+    reason:
+      "the privacy statement for drawn shapes: what is kept, and what a shared link exposes",
+  },
+  "panels.help.searchDescription": {
+    words: 49,
+    reason:
+      "the only place the coordinate formats search reads are explained, and that they stay on the device",
+  },
+};
+
+/** The words in one form of a value, a placeholder counting as one word. */
+function wordCount(form: string): number {
+  return form.split(/\s+/).filter((word) => word.length > 0).length;
+}
+
+describe("the length of the English messages", () => {
+  it(`keeps every form of every value to ${MAX_MESSAGE_WORDS} words, or its listed length`, () => {
+    const tooLong = Object.entries(EN_GB_CATALOGUE).flatMap(([key, value]) => {
+      const forms = [...(pluralFormsOf(value)?.values() ?? [value])];
+      return forms
+        .filter(
+          (form) =>
+            wordCount(form) >
+            (LONG_MESSAGES[key as MessageKey]?.words ?? MAX_MESSAGE_WORDS),
+        )
+        .map((form) => `${key}: ${wordCount(form)} words`);
+    });
+    expect(tooLong).toEqual([]);
+  });
+
+  it("lists as long only values that need the room", () => {
+    const notLong = Object.entries(LONG_MESSAGES)
+      .filter(
+        ([key]) =>
+          wordCount(EN_GB_CATALOGUE[key as MessageKey]) <= MAX_MESSAGE_WORDS,
+      )
+      .map(([key]) => key);
+    expect(notLong).toEqual([]);
+  });
+
+  it("counts a placeholder as one word and ignores extra spaces", () => {
+    expect(wordCount("  Could not load {name}.  Try again. ")).toBe(6);
+  });
+});
