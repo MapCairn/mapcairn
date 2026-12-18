@@ -226,7 +226,7 @@ describe("violations", () => {
   });
 
   it("reports an inline script whose text differs from the one hashed", () => {
-    const changed = "(function resolveTheme$1(){})()";
+    const changed = "(function changedScript(){})()";
     expect(violations(`<script>${changed}</script>`, policy)).toEqual([
       cspHash(changed),
     ]);
@@ -401,10 +401,9 @@ describe("reusedNonces", () => {
 
 /**
  * Renders pages through the built Worker entry in Node and checks the policy it sends
- * against the scripts it renders. The theme script is made at run time from
- * `Function.toString()` of core functions, so the bundler decides its text (it
- * may rename a function to `resolveTheme$1`); only the built bundle shows the
- * text the browser receives (issue #479). Skipped where there is no build
+ * against the scripts it renders. The theme script holds literal copies of
+ * the core functions it needs; this test checks the built output, the text
+ * the browser receives, against the policy (issue #479). Skipped where there is no build
  * output (a plain `npm test`, or the coverage run, which comes before the
  * build), unless `MAPCAIRN_REQUIRE_BUILD_OUTPUT=1` is set, as the CI step after the
  * build does: there a missing output means the path moved, and the test fails.

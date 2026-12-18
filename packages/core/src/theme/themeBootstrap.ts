@@ -39,8 +39,8 @@ const RESOLVE_THEME_SOURCE =
  * @remarks The script holds literal copies of `parseThemeChoice` and
  *   `resolveTheme`, which a test evaluates against the real functions so they
  *   cannot drift, and interpolates the shared constants. Because the text is
- *   written out, no bundler or minifier can change it or its hash. Storage, `matchMedia` and the document
- *   are each guarded on their own, so a blocked one never stops the others
+ *   written out, no bundler or minifier can change it or its hash. Storage,
+ *   `matchMedia` and the document are each guarded on their own, so a blocked one never stops the others
  *   and the script never throws. It rewrites every `theme-color` tag, because
  *   a page may carry one per `prefers-color-scheme` media query and the
  *   browser uses the tag whose media matches the OS, not the chosen theme.
