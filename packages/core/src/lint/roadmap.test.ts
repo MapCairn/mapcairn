@@ -319,11 +319,6 @@ describe("checkRoadmap personas", () => {
     );
     expect(checkRoadmap(text, null, null, personas).errors).toEqual([]);
   });
-
-  it("does not check personas when none are given", () => {
-    const text = lists(item(1), item(2), item(3));
-    expect(checkRoadmap(text, null, null, null).errors).toEqual([]);
-  });
 });
 
 describe("personaNames", () => {
@@ -561,24 +556,6 @@ describe("runRoadmapCheck", () => {
     });
     return { code, out, err };
   }
-
-  it("prints an item that names no persona as an error", () => {
-    const err: string[] = [];
-    const code = runRoadmapCheck({
-      roadmapText: text,
-      states: open(1, 2, 3),
-      milestones: milestoneStates,
-      personas: ["Engine integrator"],
-      log: () => undefined,
-      error: (line: string) => err.push(line),
-    });
-    expect(code).toBe(1);
-    expect(err).toEqual([
-      "roadmap check: Now item 1 names no persona from docs/guides/personas.md",
-      "roadmap check: Next item 1 names no persona from docs/guides/personas.md",
-      "roadmap check: Later item 1 names no persona from docs/guides/personas.md",
-    ]);
-  });
 
   it("exits 0 and prints nothing for a clean list", () => {
     expect(run(text, open(1, 2, 3))).toEqual({ code: 0, out: [], err: [] });

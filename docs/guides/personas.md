@@ -10,11 +10,11 @@ Who MapCairn is for, so that planning, design and triage have a person to point 
 
 **Top tasks.** Judge whether MapCairn fits before committing; put a map on a page with no build step; pass a strict Content Security Policy; set the view, basemap and layers from the server; upgrade without the page breaking.
 
-**Needs.** A standard element that works wherever HTML and JavaScript run. A documented, working Content Security Policy (`content-security-policy.md`). No accounts and no tracking, so there is nothing to approve. Upgrade notes that say what a release breaks, and a public API that stops changing at 1.0.0 (`ROADMAP.md`, "Direction"; `public-api.md`; #1599, #1443).
+**Needs.** A standard element that works wherever HTML and JavaScript run. A documented, working Content Security Policy (`content-security-policy.md`). No accounts and no tracking, so there is nothing to approve. Upgrade notes that say what a release breaks, and a public API that stops changing at 1.0.0, with the rules for 1.x written down (`ROADMAP.md`, "Direction"; `public-api.md`).
 
 **Would leave if.** An upgrade breaks the page without a note. A policy needs `unsafe-inline`. The only supported route needs a bundler or a package manager on the server. A documented claim turns out to be untested on their platform (the IIS guide says what was not run).
 
-**Not for them.** A NuGet package or a Blazor component wrapper (`blazor.md`: none exists). A server product: any server code here is recipes (`ROADMAP.md`). Support for a platform nothing tests.
+**Not for them.** A server product: any server code here is recipes (`ROADMAP.md`). Support for a platform nothing tests, such as Blazor, which no workflow builds (`blazor.md`).
 
 ## Front-end product developer
 
@@ -24,11 +24,11 @@ Who MapCairn is for, so that planning, design and triage have a person to point 
 
 **Top tasks.** Install and draw a first map; match their product's look with tokens; add a layer and react to a tap; put their own content in a slot; upgrade on a minor release.
 
-**Needs.** The element to behave in each framework (#1207), a small and stable set of properties and events (#1698, #1706, #1707), token names that hold (#1697), a bundle that does not grow release by release (#1752, #1431), and accessibility they do not have to rebuild.
+**Needs.** The element to behave in each framework, a small and settled set of properties, events and token names (`public-api.md`), a bundle that does not grow release by release (the size ceilings in `scripts/release/packCheck.mjs`), and accessibility they do not have to rebuild.
 
 **Would leave if.** A minor release renames something they use without a migration note. The element fights their framework's rendering. They need to fork to change a colour.
 
-**Not for them.** A component library for each framework, or a React API (the React package was removed). A second map engine (`ROADMAP.md`, "Non-goals").
+**Not for them.** A React API: the React package was removed in favour of the element.
 
 ## Engine integrator
 
@@ -38,7 +38,7 @@ Who MapCairn is for, so that planning, design and triage have a person to point 
 
 **Top tasks.** Draw a map through `core` and the adapter alone; write an adapter or a fake against a port; test their code with the contract suites; upgrade without a port changing shape.
 
-**Needs.** Ports that stay stable (#1695, #1755), fakes and contract suites to test against, and an adapter that is the only code touching the engine.
+**Needs.** Ports whose shapes are settled for 1.0.0 (`public-api.md`), fakes and contract suites to test against, and an adapter that is the only code touching the engine.
 
 **Would leave if.** The ports change shape every minor release, or `core` starts to need a browser global or another package.
 
@@ -52,7 +52,7 @@ Who MapCairn is for, so that planning, design and triage have a person to point 
 
 **Top tasks.** Serve a layer from their own server and show it; send their own credentials or headers with each request; show a clear message when a request fails or is refused; keep their layer definitions working across releases.
 
-**Needs.** Layers defined as data, error kinds that cover a host behind a login (#1600), a way to save edited shapes back (#1507), and later a short written server contract that builds on OGC API (#1622, #1623, #1597).
+**Needs.** Layers defined as data, error kinds that cover a host behind a login (settled for 1.0.0), a way to save edited shapes back (#1507), and later a short written server contract that builds on OGC API (#1622, #1623).
 
 **Would leave if.** A layer needs a code change in the SDK. The contract turns into a product they must adopt.
 
@@ -64,13 +64,13 @@ Who MapCairn is for, so that planning, design and triage have a person to point 
 
 **Trying to do.** Use the map on a phone or a desktop, with a keyboard or a screen reader, in either theme (`using-the-reference-site.md`).
 
-**Top tasks.** Find a place; turn a layer on and read its key; draw or measure a shape; get directions; share a link to the view. Each works on a phone, with the keyboard alone and with a screen reader.
+**Top tasks.** Find a place; turn a layer on and read its key; draw or measure a shape; get directions; share a link to the view. Each is meant to work on a phone, with the keyboard alone and with a screen reader; confirming the announcements with a screen reader is still to be done (`ROADMAP.md`, "Direction").
 
 **Needs.** A fast, accessible map in English, no sign-in, and a privacy position that holds (`PRIVACY.md`).
 
 **Would leave if.** It is slow on a phone, a control is not reachable by keyboard, or the credit wording is wrong.
 
-**Not for them.** Accounts, tracking, saved data, bundled datasets, proxying, polling and a language switcher (`ROADMAP.md`, "Non-goals"; #1608). The site does not adopt a capability just because the SDK offers it.
+**Not for them.** Accounts, tracking, saved data, bundled datasets, proxying and polling (`ROADMAP.md`, "Non-goals"). The site does not adopt a capability just because the SDK offers it.
 
 ## Contributor
 
@@ -96,43 +96,35 @@ Who MapCairn is for, so that planning, design and triage have a person to point 
 
 ## Journeys
 
-How each persona who builds on the SDK adopts it, stage by stage: the document that serves the stage and the check that proves the document still works. Installing is part of the first map. A stage with no check names the open issue that covers the gap. The `adopter-check` skill follows these rows as a newcomer; the reference-site visitor's top tasks are covered by the browser tests instead.
+How each persona who builds on the SDK adopts it: the document that serves each stage and the check that proves it still works. Installing is part of the first map. A manual proof is a skill someone runs, such as `adopter-check` after a release; a stage with no proof names the issue that covers the gap. No check yet proves the documents a team reads when evaluating (`sites/docs/docs/guides/capability-matrix.md`, `sites/docs/docs/guides/serving-from-iis.md`, `sites/docs/docs/guides/content-security-policy.md`, `sites/docs/docs/guides/without-react.md`, `sites/docs/docs/guides/serving-layers.md`): #1832. The reference-site visitor's top tasks are proved by the browser tests in `packages/web/e2e`.
 
-| Persona                     | Stage     | Served by                                                                                         | Proved by                                            |
-| --------------------------- | --------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| Front-end product developer | Evaluate  | `sites/docs/docs/guides/capability-matrix.md`                                                     | none, #624                                           |
-| Front-end product developer | First map | `sites/docs/docs/get-started.md`                                                                  | `scripts/release/quickstartLeg.mjs`                  |
-| Front-end product developer | Customise | `sites/docs/docs/guides/theming.md`, `sites/docs/docs/tasks/add-a-layer.md`                       | `examples/embed`                                     |
-| Front-end product developer | Upgrade   | `sites/docs/docs/guides/public-api.md`                                                            | `scripts/release/upgradeLeg.mjs`                     |
-| Server-side host developer  | Evaluate  | `sites/docs/docs/guides/serving-from-iis.md`, `sites/docs/docs/guides/content-security-policy.md` | none, #624                                           |
-| Server-side host developer  | First map | `sites/docs/docs/tasks/host-on-a-server-rendered-page.md`, `sites/docs/docs/guides/blazor.md`     | `scripts/release/browserLeg.mjs`                     |
-| Server-side host developer  | Customise | `sites/docs/docs/guides/browser-route.md`                                                         | `packages/web/e2e/browser-route`                     |
-| Server-side host developer  | Upgrade   | `sites/docs/docs/guides/public-api.md`, `sites/docs/docs/guides/supported-versions.md`            | `scripts/apiBreakingCheck.mjs`                       |
-| Engine integrator           | Evaluate  | `sites/docs/docs/guides/without-react.md`                                                         | none, #624                                           |
-| Engine integrator           | First map | `sites/docs/docs/guides/without-react.md`                                                         | `scripts/release/headlessLeg.mjs`                    |
-| Engine integrator           | Customise | `sites/docs/docs/guides/extending.md`                                                             | `packages/core/src/contracts`                        |
-| Engine integrator           | Upgrade   | `sites/docs/docs/guides/public-api.md`                                                            | `scripts/apiBreakingCheck.mjs`                       |
-| Host with its own data      | Evaluate  | `sites/docs/docs/guides/serving-layers.md`                                                        | none, #624                                           |
-| Host with its own data      | First map | `sites/docs/docs/guides/layer-definitions.md`                                                     | `.claude/skills/adopter-check/SKILL.md`              |
-| Host with its own data      | Customise | `sites/docs/docs/guides/extending.md`                                                             | `.claude/skills/adopter-check/SKILL.md`              |
-| Host with its own data      | Upgrade   | `sites/docs/docs/guides/layer-definitions.md`                                                     | `packages/core/src/layers/legacyDefinitions.test.ts` |
+| Persona                     | Stage     | Served by                                                                                                                                | Proved by                                                                                                                            |
+| --------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Front-end product developer | First map | `README.md` ("Embed a map"), `sites/docs/docs/get-started.md`                                                                            | `scripts/release/quickstartLeg.mjs` (the README section); manual: `.claude/skills/adopter-check/SKILL.md` (the page)                 |
+| Front-end product developer | Customise | `sites/docs/docs/guides/theming.md`, `sites/docs/docs/tasks/add-a-layer.md`                                                              | `examples/embed` (built in CI)                                                                                                       |
+| Front-end product developer | Upgrade   | `sites/docs/docs/guides/public-api.md`                                                                                                   | `scripts/release/upgradeLeg.mjs`                                                                                                     |
+| Server-side host developer  | First map | `sites/docs/docs/guides/browser-route.md`, `sites/docs/docs/tasks/host-on-a-server-rendered-page.md`, `sites/docs/docs/guides/blazor.md` | `scripts/release/browserLeg.mjs` (the `@mapcairn/sdk/browser` route under a strict policy, not the pages; no workflow builds Blazor) |
+| Server-side host developer  | Customise | `sites/docs/docs/guides/browser-route.md`                                                                                                | `packages/web/e2e/browser-route`                                                                                                     |
+| Server-side host developer  | Upgrade   | `sites/docs/docs/guides/public-api.md`                                                                                                   | `scripts/apiBreakingCheck.mjs` (the `browser` API reports)                                                                           |
+| Engine integrator           | First map | `sites/docs/docs/guides/without-react.md`                                                                                                | `scripts/release/headlessLeg.mjs`                                                                                                    |
+| Engine integrator           | Customise | `sites/docs/docs/guides/extending.md`                                                                                                    | `packages/core/src/contracts`                                                                                                        |
+| Engine integrator           | Upgrade   | `sites/docs/docs/guides/public-api.md`                                                                                                   | `scripts/apiBreakingCheck.mjs`                                                                                                       |
+| Host with its own data      | First map | `sites/docs/docs/guides/layer-definitions.md`                                                                                            | manual: `.claude/skills/adopter-check/SKILL.md`                                                                                      |
+| Host with its own data      | Customise | `sites/docs/docs/guides/extending.md`                                                                                                    | manual: `.claude/skills/adopter-check/SKILL.md`                                                                                      |
+| Host with its own data      | Upgrade   | `sites/docs/docs/guides/layer-definitions.md`                                                                                            | `packages/core/src/layers/legacyDefinitions.test.ts`                                                                                 |
 
 ## Evidence and signals
 
-Evidence says how sure a claim about a persona is. Grade each source when you shape work:
+Grade each source of evidence when you shape work:
 
-- **Observed.** Someone outside the project hit it: an issue, a discussion or a question in GitHub Discussions, a finding from `adopter-check` or `pnpm run consumer:check`, a failing check.
-- **Inferred.** The repository shows it: a capability matrix row marked lacks or partial, a journey step with no check, a document that does not match the code.
+- **Observed.** Someone outside the project hit it: an issue, a discussion or a question in GitHub Discussions, a finding from `adopter-check` or `pnpm run consumer:check`, a failing check, or an evaluation by a team, recorded as the generic needs it showed with nothing named.
+- **Inferred.** The repository shows it: a capability matrix row marked lacks or partial, a journey stage with no proof, a document that does not match the code.
 - **Assumed.** Nobody has shown it yet. An idea with only assumed evidence is a proposal and ranks below an observed need.
 
-Signals are what the direction review reads to see whether MapCairn serves these people. Only public sources are used: download counts on the npm registry, issues, discussions and questions on GitHub, the results of `adopter-check` and the consumer check, and page views on the documentation site only while `PRIVACY.md` says they are collected. The documentation's agent server is not counted. Readings go in the review's report, never in this file. An evaluation by a team counts as observed evidence for the persona it fits, recorded as the generic needs it showed, with no team, organisation or product named.
+The signals the direction review in `shape-work` reads come from public sources only: download counts on the npm registry, issues and discussions on GitHub, and the results of `adopter-check` and the consumer check. Page views on the documentation site count only while `PRIVACY.md` says they are collected.
 
 ## How to use these
 
-- **Shaping.** Name the persona an issue serves, and one of its top tasks, in the "Who, and the job" step of `shape-work`, with the evidence graded. An issue that names none is a proposal; say so.
+- **Shaping.** `shape-work` names the persona and top task an issue serves, with the evidence graded. An issue that names none is a proposal; say so.
 - **UX design.** Design for the persona's constraints: a strict policy, a keyboard, a phone, no build step. `design-ux` walks the persona's top task.
-- **Deleting.** A change that serves no persona is a candidate to drop. A feature that only a "Not for them" line would ask for is declined.
-- **Triage.** The feature request form asks who the request is for. Rank first what several personas need.
-- **Roadmap.** Each milestone in `ROADMAP.md` names the personas it serves, and `pnpm run roadmap:check` fails on one that names none.
-- **Direction review.** With each review of `ROADMAP.md`, `shape-work` reads the signals, checks each journey step, and proposes changes here and to the roadmap. The order of the roadmap stays the maintainer's call.
-- **Keeping it true.** Change a persona in the same pull request as a decision that changes it, and replace an assumption with evidence when you find it. Delete a persona nobody serves. `packages/core/src/lint/personas.test.ts` checks that each persona has every part, that each path here exists and that each journey step has a check or an open issue.
+- **Keeping it true.** Change a persona in the same pull request as a decision that changes it, and replace an assumption with evidence when you find it. Delete a persona nobody serves. `packages/core/src/lint/personas.test.ts` checks the parts other files read, that each path here exists, that each journey stage names a proof or an issue, and that the feature request form lists these personas.

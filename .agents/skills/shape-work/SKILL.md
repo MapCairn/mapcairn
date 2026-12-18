@@ -27,7 +27,7 @@ Example: an issue asks for "richer layer filters" and lists five capabilities. S
 Write each of these in plain words:
 
 - **Who, and the job.** The persona from `docs/guides/personas.md`, by its heading, and the task in their terms: "a host with its own data whose layer has forty attributes wants a visitor to narrow it to one district without a new request", not "users want better filters". Name one of the persona's top tasks, or say the task is new. The persona sets the track: the reference-site visitor is Site, the contributor is process work, the others are SDK. An SDK capability does not change the reference site unless the maintainer decides so in the open (`ROADMAP.md`, "Intentions").
-- **Evidence.** Each source, linked and graded as `personas.md` ("Evidence and signals") says: observed, inferred or assumed. With only assumed evidence, say it is a proposal; it ranks below an observed need.
+- **Evidence.** Each source, linked and graded as `personas.md` ("Evidence and signals") says.
 - **What exists**, with paths, and what is half built.
 - **The problem**, in one or two sentences that state the outcome, not the solution.
 
@@ -79,12 +79,7 @@ Hand over: the person files with `create-issue`, or edits an existing body from 
 
 ## 7. Review direction
 
-Run with each review of `ROADMAP.md` and after a minor or major release. It changes nothing and posts nothing.
-
-1. Read the signals `docs/guides/personas.md` lists, from public sources only. Readings go in your report, never in a committed file.
-2. Check each row of "Journeys": the document still says what the step needs, the check still runs, and an issue named for a gap is still open.
-3. List each persona and top task with no observed evidence, each open milestone whose personas have no observed need, and each observed need with no issue.
-4. Propose: changes to `personas.md` as a pull request, new or reshaped issues through `create-issue`, and changes to the order of `ROADMAP.md` as a question for the maintainer, with the evidence.
+Run with each review of `ROADMAP.md`; it changes nothing and posts nothing. Read the signals `docs/guides/personas.md` lists, and report only what would change a decision: a milestone whose personas show no observed need, an observed need with no issue, and a journey stage whose proof no longer runs. Propose each change as a `personas.md` pull request, an issue through `create-issue`, or a question to the maintainer about the order of the roadmap, with the evidence. Readings go in the report, never in a committed file.
 
 ## Do not
 

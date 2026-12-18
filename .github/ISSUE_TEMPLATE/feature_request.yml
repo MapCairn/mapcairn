@@ -29,11 +29,6 @@ body:
     validations:
       required: true
   - type: textarea
-    id: evidence
-    attributes:
-      label: How you know
-      description: What you tried, where it failed, or a link to a discussion or issue where others asked for it.
-  - type: textarea
     id: access
     attributes:
       label: Accessibility and data use

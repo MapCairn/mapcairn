@@ -30,7 +30,7 @@ Keep it readable in a few minutes. Every heading below is required; write "None"
 Status: proposed. Tracking issue: #<n>.
 
 ## Goal
-What changes for a user or a host, in two or three sentences, naming the persona from `docs/guides/personas.md`, its task and the evidence.
+What changes for a user or a host, in two or three sentences.
 ## Ground rules
 Constraints from AGENTS.md and the issue that shape the design.
 ## Design

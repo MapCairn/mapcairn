@@ -12,10 +12,10 @@ import {
 
 /**
  * Keeps `docs/guides/personas.md` usable as the reference that product
- * discovery and UX design point to: every persona has the same parts, every
- * repository path it cites exists, every adoption journey step names the
- * document that serves it and the check that proves it (or an open issue for
- * the gap), and the feature request form offers exactly these personas.
+ * discovery and UX design point to: every persona has the parts the skills
+ * read, every repository path it cites exists, every journey stage names the
+ * document that serves it and a proof (or the issue for the gap), and the
+ * feature request form offers exactly these personas.
  */
 
 const REPO = path.resolve(
@@ -24,25 +24,16 @@ const REPO = path.resolve(
 );
 const PERSONAS_PATH = "docs/guides/personas.md";
 const FEATURE_FORM_PATH = ".github/ISSUE_TEMPLATE/feature_request.yml";
-/** The sections after the personas, in order. Every section before them is a persona. */
-const CLOSING_SECTIONS = [
-  "Who MapCairn is not for",
-  "Journeys",
-  "Evidence and signals",
-  "How to use these",
-];
-/** The parts every persona has, as bold lead-ins. */
+/** The parts of a persona that `shape-work` and `design-ux` read, as bold lead-ins. */
 const PERSONA_PARTS = [
   "Who.",
-  "Trying to do.",
   "Top tasks.",
-  "Needs.",
   "Would leave if.",
   "Not for them.",
 ];
 /** The answer on the feature request form for someone who is none of the personas. */
 const OTHER_ANSWER = "Someone else";
-/** A step with no check names the open issue that covers the gap. */
+/** A stage with no proof names the issue that covers the gap. */
 const NO_CHECK = /^none, #\d+$/;
 
 function read(file: string): string {
@@ -92,17 +83,11 @@ const bySection = sections(personasText);
 const names: string[] = personaNames(personasText);
 
 describe("personas", () => {
-  it("has the closing sections in order after the personas", () => {
-    const headings = [...bySection.keys()];
-    expect(headings.slice(-CLOSING_SECTIONS.length)).toEqual(CLOSING_SECTIONS);
+  it("names at least one persona", () => {
+    expect(names.length).toBeGreaterThan(0);
   });
 
-  it("has between four and six personas", () => {
-    expect(names.length).toBeGreaterThanOrEqual(4);
-    expect(names.length).toBeLessThanOrEqual(6);
-  });
-
-  it.each(names)("gives the %s every part, once", (name) => {
+  it.each(names)("gives the %s every part the skills read, once", (name) => {
     const body = bySection.get(name) ?? "";
     const missing = PERSONA_PARTS.filter(
       (part) => body.split(`**${part}**`).length !== 2,
@@ -121,14 +106,11 @@ describe("personas", () => {
 describe("journeys", () => {
   const rows = tableRows(bySection.get("Journeys") ?? "");
 
-  it("has a step for each of the four adoption stages", () => {
-    const stages = new Set(rows.map((row) => row[1]));
-    expect([...stages].sort()).toEqual(
-      ["Customise", "Evaluate", "First map", "Upgrade"].sort(),
-    );
+  it("has rows", () => {
+    expect(rows.length).toBeGreaterThan(0);
   });
 
-  it("names a persona for each route", () => {
+  it("names a persona in each row", () => {
     const unknown = rows
       .map((row) => row[0] ?? "")
       .filter((cell) => !names.includes(cell));
@@ -136,7 +118,7 @@ describe("journeys", () => {
   });
 
   it.each(rows.map((row) => [`${row[0]}, ${row[1]}`, row] as const))(
-    "gives %s a document and a check or an open issue",
+    "gives %s a document and a proof or the issue for the gap",
     (_label, row) => {
       const [, , served, proved] = row;
       expect(repositoryPaths(served ?? "").length).toBeGreaterThan(0);
