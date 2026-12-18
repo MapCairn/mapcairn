@@ -4,6 +4,189 @@ What changed in each release of the SDK packages: `@mapcairn/core`, `@mapcairn/m
 
 Each entry says what you can now do and what to change when you upgrade, grouped by what it means for someone using the SDK. The same text is the body of the GitHub Release. The style guide is in `docs/guides/releasing.md`.
 
+## 0.8.0 (2026-12-18)
+
+### What is new
+
+**IBM Plex Sans, if you want it.** `@mapcairn/theme/fonts.css` (and `@mapcairn/sdk/fonts.css`) declares the Latin and Latin Extended subsets of the typeface the tokens name, with the font files and the licence beside it. It is opt-in: import it and the font loads, leave it out and nothing changes, and the token stylesheet keeps its fallback font. ([#1780](https://github.com/MapCairn/mapcairn/pull/1780))
+
+**Yes-or-no geometry checks.** `geometryIntersects`, `geometryContains` and `geometryWithin` in `@mapcairn/core` answer whether one geometry meets, holds or lies inside another, with the usual Simple Features meanings. You no longer have to intersect two shapes and test for an empty result. ([#1778](https://github.com/MapCairn/mapcairn/pull/1778))
+
+**Vector tile layers report slow and unavailable tiles.** A vector tile layer whose tiles are slow or fail now shows the same per-layer status a raster tile layer does, announced once, and again when it recovers. A vector tile that answers 404 counts as an empty tile, so a sparse tileset is not reported. ([#1777](https://github.com/MapCairn/mapcairn/pull/1777))
+
+**An adapter says what it credits and which URL names it fills.** `MapAdapter` has `credits` and `urlPlaceholders`, both readable before `mount`. The map element builds the adapter it will draw with once, reads them and hands the same adapter to the first draw. ([#1815](https://github.com/MapCairn/mapcairn/pull/1815), [#1818](https://github.com/MapCairn/mapcairn/pull/1818))
+
+### What got better
+
+- Panning and zooming do less work: the MapLibre adapter updates a drawn GeoJSON layer in place when only its data changed, places a layer at its position in the stack instead of moving every layer, moves only the layers that are out of place when the order changes, emits events without copying its handler list, and re-reads the basemap busy state only for source events that can change it. ([#1792](https://github.com/MapCairn/mapcairn/pull/1792), [#1796](https://github.com/MapCairn/mapcairn/pull/1796), [#1797](https://github.com/MapCairn/mapcairn/pull/1797), [#1798](https://github.com/MapCairn/mapcairn/pull/1798), [#1801](https://github.com/MapCairn/mapcairn/pull/1801))
+- A globe path computes its great circle once and is placed in fewer passes. ([#1802](https://github.com/MapCairn/mapcairn/pull/1802))
+- Number, date and list formatting builds each `Intl` formatter once per locale and reuses it, with the cache bounded, and `withFixedDecimals` copies unchanged JSON text in slices. ([#1804](https://github.com/MapCairn/mapcairn/pull/1804), [#1805](https://github.com/MapCairn/mapcairn/pull/1805), [#1808](https://github.com/MapCairn/mapcairn/pull/1808))
+- A sheet drag no longer re-measures the chrome layout on every frame, the command palette is drawn once for each key press, and a drag that is still held when the sheet closes ends cleanly. ([#1806](https://github.com/MapCairn/mapcairn/pull/1806), [#1803](https://github.com/MapCairn/mapcairn/pull/1803), [#1809](https://github.com/MapCairn/mapcairn/pull/1809))
+- Four `@turf` dependencies and their tree leave `@mapcairn/core`, which makes installs smaller. ([#1783](https://github.com/MapCairn/mapcairn/pull/1783))
+- Three message strings no longer say "imagery", because a vector layer can show them. The keys are unchanged: `describe.tilesSlow` now reads "Still loading. The provider may be slow.", `describe.tilesNoImagery` reads "No data was found for {when}. Try another." and `announce.tilesRecovered` reads "{name}: tiles are showing again." A host that translates these should update its copies. No message key is added or removed.
+
+### What to change when you upgrade
+
+This release removes things that had a second way to be done, and moves engine details out of `@mapcairn/core` and into the adapter. There are no deprecation aliases. Most hosts need only a few of the entries below. No stored format changed.
+
+**An adapter implements the members that were optional.** `MapAdapter.refreshLayer`, `setLayerOrder` and `setLayerOpacity` are required, and so are `closeMeasurement`, `refreshLayer`, `setOverlay` and `clearOverlay` on the map handle and the element. The contract suite `runMapAdapterContract` asks for all of them. ([#1786](https://github.com/MapCairn/mapcairn/pull/1786))
+
+Before:
+
+```ts
+adapter.setLayerOpacity?.(id, 0.6);
+handle.refreshLayer?.(id);
+```
+
+After:
+
+```ts
+adapter.setLayerOpacity(id, 0.6);
+handle.refreshLayer(id);
+```
+
+**An adapter declares its credit.** `MapAdapter` has a required `credits` member, `MAPLIBRE_CREDIT` is removed, and `buildAttribution` and `creditsLine` take the engine credits as an argument. ([#1815](https://github.com/MapCairn/mapcairn/pull/1815))
+
+Before:
+
+```ts
+import { buildAttribution } from "@mapcairn/core";
+page.setCredits(buildAttribution(basemap));
+```
+
+After:
+
+```ts
+import { buildAttribution } from "@mapcairn/core";
+page.setCredits(buildAttribution(basemap, adapter.credits));
+```
+
+**An adapter declares the URL placeholders it fills.** `MapAdapter` has a required `urlPlaceholders` member, `ENGINE_PLACEHOLDERS` is removed, and `createStaticLayerCatalogue` and `validateLayerDefinition` take a required `urlPlaceholders` option in `ValidationOptions`, which a host reads from the adapter it draws with. `fillUrlTemplate` no longer takes a list of names to leave alone; `fillTileUrlTemplate` fills the values it has and leaves the rest for the engine. A control or variable may not use an id the adapter fills. Existing layer definitions keep working with the MapLibre adapter, which declares `z`, `x`, `y` and `bbox-epsg-3857`. ([#1818](https://github.com/MapCairn/mapcairn/pull/1818))
+
+Before:
+
+```ts
+createStaticLayerCatalogue(definitions, { decoders, formatters });
+```
+
+After:
+
+```ts
+createStaticLayerCatalogue(definitions, {
+  decoders,
+  formatters,
+  urlPlaceholders: adapter.urlPlaceholders,
+});
+```
+
+**Engine zoom helpers leave `@mapcairn/core`.** `ENGINE_ZOOM_OFFSET`, `toEngineZoom` and `toNormalisedZoom` are removed from `@mapcairn/core`. An adapter that needs them writes the offset itself: MapLibre's zoom is the normalised zoom minus one. ([#1786](https://github.com/MapCairn/mapcairn/pull/1786))
+
+Before:
+
+```ts
+import { toEngineZoom } from "@mapcairn/core";
+const zoom = toEngineZoom(normalised);
+```
+
+After:
+
+```ts
+const zoom = normalised - 1;
+```
+
+**Two small helpers are gone.** `greatCircleMidpoint` is removed; call `greatCircleInterpolate` at one half. The `clampZoom` alias is removed; clamp inline. ([#1813](https://github.com/MapCairn/mapcairn/pull/1813))
+
+Before:
+
+```ts
+const middle = greatCircleMidpoint(a, b);
+const zoom = clampZoom(value, min, max);
+```
+
+After:
+
+```ts
+const middle = greatCircleInterpolate(a, b, 0.5);
+const zoom = Math.min(max, Math.max(min, value));
+```
+
+**The geometry operations nothing used are deleted.** `geometryBuffer`, `geometryUnion`, `geometryIntersect`, `geometrySimplify` and `BufferOptions` are no longer exported from `@mapcairn/core` or `@mapcairn/sdk`. To test whether two shapes meet, use `geometryIntersects`. If you need one of the others, depend on the matching `@turf` package yourself, and note that it differs from the removed helper: distances are in kilometres, not metres, the simplify tolerance is in degrees, it takes GeoJSON features rather than `GeometryInput`, and it throws no `GeometryError`. ([#1783](https://github.com/MapCairn/mapcairn/pull/1783))
+
+Before:
+
+```ts
+import { geometryIntersect } from "@mapcairn/core";
+const meets = !isEmpty(geometryIntersect(a, b));
+```
+
+After:
+
+```ts
+import { geometryIntersects } from "@mapcairn/core";
+const meets = geometryIntersects(a, b);
+```
+
+**`createMessageCatalogue` takes its fallback in the options.** The positional fallback record is removed. A record passed as the third argument is now read as the options and silently ignored, so move it. Leave it out to fall back to the shipped English. ([#1785](https://github.com/MapCairn/mapcairn/pull/1785))
+
+Before:
+
+```ts
+createMessageCatalogue("fr", french, EN_GB_CATALOGUE);
+```
+
+After:
+
+```ts
+createMessageCatalogue("fr", french);
+createMessageCatalogue("fr", french, { fallback: myFallback });
+```
+
+**`LayerSource.load` resolves to an object.** A `LayerSource` must resolve to `{ features, truncated? }`, not a bare list, and sets `truncated: true` when the server cut its answer at a limit. `readLoadResult` is removed. A plain JavaScript source that still returns an array gets a `LayerError` of kind `invalid`. ([#1785](https://github.com/MapCairn/mapcairn/pull/1785))
+
+Before:
+
+```ts
+async load(request) {
+  return await fetchFeatures(request);
+}
+```
+
+After:
+
+```ts
+async load(request) {
+  return { features: await fetchFeatures(request) };
+}
+```
+
+**`DevicePreferencesValue.online` is required.** A `DevicePreferences` adapter must report `online` as a boolean, `true` where it has no signal. The contract suite fails an adapter that does not. ([#1785](https://github.com/MapCairn/mapcairn/pull/1785))
+
+Before:
+
+```ts
+return { reducedMotion, finePointer, languages };
+```
+
+After:
+
+```ts
+return { reducedMotion, finePointer, languages, online: true };
+```
+
+**`@mapcairn/sdk/map` is removed.** Every name it held is at the root of `@mapcairn/sdk`. ([#1785](https://github.com/MapCairn/mapcairn/pull/1785))
+
+Before:
+
+```ts
+import { defineMapCairnElement } from "@mapcairn/sdk/map";
+```
+
+After:
+
+```ts
+import { defineMapCairnElement } from "@mapcairn/sdk";
+```
+
 ## 0.7.0 (2026-12-14)
 
 ### What to change when you upgrade
