@@ -2,6 +2,10 @@
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
 import {
+  personaNames,
+  // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
+} from "../../../../scripts/personas.mjs";
+import {
   checkRoadmap,
   parseIssueStates,
   parseMilestoneStates,
@@ -286,6 +290,53 @@ describe("checkRoadmap items", () => {
     const wrapped = `1. **SDK.** An outcome\n   [M](${MILESTONE_URL}/1).`;
     const text = withLists(wrapped, bullet("#2"), bullet("#3"));
     expect(checkRoadmap(text, null).errors).toEqual([]);
+  });
+});
+
+describe("checkRoadmap personas", () => {
+  const personas = ["Engine integrator", "Host with its own data"];
+  const lists = (now: string, next: string, later: string) =>
+    roadmap([now], [next], [later]);
+
+  it("reports each item that names no persona", () => {
+    const text = lists(
+      `${item(1)} For the engine integrator.`,
+      item(2),
+      `${item(3)} For nobody in particular.`,
+    );
+    expect(checkRoadmap(text, null, null, personas).errors).toEqual([
+      "Next item 1 names no persona from docs/guides/personas.md",
+      "Later item 1 names no persona from docs/guides/personas.md",
+    ]);
+  });
+
+  it("finds a persona in any case, on a wrapped line", () => {
+    const wrapped = `${item(1)} An outcome,\n   for the Host With Its Own Data.`;
+    const text = lists(
+      wrapped,
+      `${item(2)} For the engine integrator.`,
+      `${item(3)} For the engine integrator.`,
+    );
+    expect(checkRoadmap(text, null, null, personas).errors).toEqual([]);
+  });
+});
+
+describe("personaNames", () => {
+  it("reads the headings before the closing sections", () => {
+    const text = [
+      "# Personas",
+      "Intro.",
+      "## Engine integrator",
+      "### Not a persona",
+      "## Contributor",
+      "## Who MapCairn is not for",
+      "## Journeys",
+    ].join("\n");
+    expect(personaNames(text)).toEqual(["Engine integrator", "Contributor"]);
+  });
+
+  it("reads none from a text without the closing section", () => {
+    expect(personaNames("# Personas\n## Engine integrator\n")).toEqual([]);
   });
 });
 

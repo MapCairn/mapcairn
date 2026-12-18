@@ -24,7 +24,7 @@ Use the install line in `sites/docs/docs/get-started.md` ("Install"): `npm insta
 
 ## 3. The four tasks
 
-Do them in order, each from the document named, using only what it and the pages it links say. After each, build and type-check as the guide does (`pnpm run build` in your project, and `pnpm exec tsc --noEmit` if it has a `tsconfig.json`). Look at the map in a browser only if your caller gave you one; otherwise say "not drawn".
+These cover the "First map" and "Customise" steps of "Journeys" in `docs/guides/personas.md`. When your caller names a persona, follow that persona's rows instead, from the documents they name. Do them in order, each from the document named, using only what it and the pages it links say. After each, build and type-check as the guide does (`pnpm run build` in your project, and `pnpm exec tsc --noEmit` if it has a `tsconfig.json`). Look at the map in a browser only if your caller gave you one; otherwise say "not drawn".
 
 1. Render a map: `sites/docs/docs/get-started.md`, "Write the three files", then the README of `packages/sdk` for the install block.
 2. Add a data layer: `sites/docs/docs/guides/layer-definitions.md`.
@@ -35,4 +35,4 @@ A place where you are stuck is one where the document's text, followed literally
 
 ## 4. Report
 
-Use the five headings in `AGENTS.md`. Under **Seen**, one line for each task: `done`, `done with workarounds` or `stuck`, then one line per place you got stuck, in the form `path` plus the heading - what the text says, what happened (the error message, trimmed to the line that matters), what you tried, the workaround. Add the installed version, the commit read, the package manager, and whether the map was drawn in a browser. Copy no token, address, account or path of the machine into it. The caller files each gap as an issue (`create-issue`); under **Issues to file** list them. A document with no stuck place says `pass`.
+Use the five headings in `AGENTS.md`. Under **Seen**, one line for each task: `done`, `done with workarounds` or `stuck`, then one line per place you got stuck, in the form `path` plus the heading - what the text says, what happened (the error message, trimmed to the line that matters), what you tried, the workaround. Add the installed version, the commit read, the package manager, and whether the map was drawn in a browser. Copy no token, address, account or path of the machine into it. The caller files each gap as an issue (`create-issue`); under **Issues to file** list them. A document with no stuck place says `pass`. Name the journey row (persona and stage) each stuck place belongs to.

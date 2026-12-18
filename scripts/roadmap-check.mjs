@@ -11,7 +11,8 @@
  * Errors (exit code 1): a linked milestone or issue that does not exist, one
  * listed more than once, more than three items under "Now" or more than six
  * under "Next" (a numbered item or a `-` bullet), an item that does not link
- * exactly one milestone, or a missing section. Later has no cap. A linked
+ * exactly one milestone, an item that names none of the personas in
+ * `docs/guides/personas.md`, or a missing section. Later has no cap. A linked
  * milestone or issue that is closed is only a warning, so one closing never
  * fails an unrelated pull request. So is a "Last reviewed" date more than 60
  * days old.
@@ -25,6 +26,7 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { isEntryPoint } from "./entryPoint.mjs";
+import { personaNames } from "./personas.mjs";
 
 const REPO = "MapCairn/mapcairn";
 const MAX_ITEMS = new Map([
@@ -38,6 +40,7 @@ const MS_PER_DAY = 86_400_000;
 /** The roadmap is reviewed at least yearly; a review older than this earns a warning so it is not forgotten. */
 const STALE_REVIEW_DAYS = 60;
 const ROADMAP_PATH = new URL("../ROADMAP.md", import.meta.url);
+const PERSONAS_PATH = new URL("../docs/guides/personas.md", import.meta.url);
 const SECTIONS = ["Now", "Next", "Later"];
 /** An issue reference, but not part of a longer word, a path, an HTML entity such as `&#39;` or a longer number. */
 const ISSUE_REFERENCE = /(?<![\w/&])#(\d+)(?!\d)/g;
@@ -114,9 +117,15 @@ function repeatedProblems(numbers, label) {
  * @param {string} markdown The text of `ROADMAP.md`.
  * @param {Map<number, string> | null} states Upper-case issue state by number, or null when the states were not read (the checks that need them are skipped). A number above the highest one in the map is unknown, not missing: the list may have been cut at the `gh` limit, or the issue may be newer than the list.
  * @param {Map<number, string> | null} [milestones] Upper-case milestone state by number, or null when the milestones were not read (the existence check is skipped). The list is complete, so a number missing from it does not exist.
+ * @param {string[] | null} [personas] The persona names each item must name at least one of, in any case, or null to skip that check.
  * @returns {{ errors: string[], warnings: string[] }}
  */
-export function checkRoadmap(markdown, states, milestones = null) {
+export function checkRoadmap(
+  markdown,
+  states,
+  milestones = null,
+  personas = null,
+) {
   const lines = markdown.split(/\r?\n/);
   const priorities = sectionLines(lines, "## Priorities");
   if (priorities === null) {
@@ -143,6 +152,9 @@ export function checkRoadmap(markdown, states, milestones = null) {
     ...repeatedProblems(numbers, "#"),
   );
   errors.push(...itemProblems(sections));
+  if (personas !== null) {
+    errors.push(...personaProblems(sections, personas));
+  }
   const milestoneResult = milestoneProblems(milestoneList, milestones);
   const issueResult = issueProblems(numbers, states);
   return {
@@ -273,6 +285,27 @@ function itemProblems(sections) {
       if (links !== 1) {
         problems.push(
           `${name} item ${index + 1} links ${links} milestones, exactly 1 is required`,
+        );
+      }
+    });
+  }
+  return problems;
+}
+
+/**
+ * @param {Map<string, string[]>} sections The lines of each list by name.
+ * @param {string[]} personas See `checkRoadmap`.
+ * @returns {string[]} One message for each item that names no persona.
+ */
+function personaProblems(sections, personas) {
+  const names = personas.map((name) => name.toLowerCase());
+  const problems = [];
+  for (const [name, lines] of sections) {
+    itemsOf(lines).forEach((item, index) => {
+      const text = item.replace(/\s+/g, " ").toLowerCase();
+      if (!names.some((persona) => text.includes(persona))) {
+        problems.push(
+          `${name} item ${index + 1} names no persona from docs/guides/personas.md`,
         );
       }
     });
@@ -418,6 +451,7 @@ export function readMilestoneStates(runGh) {
  * @param {string} input.roadmapText The text of `ROADMAP.md`.
  * @param {Map<number, string> | null} input.states The issue states, or null when they could not be read.
  * @param {Map<number, string> | null} input.milestones The milestone states, or null when they could not be read.
+ * @param {string[] | null} [input.personas] The persona names each item must name, or null or left out to skip that check.
  * @param {Date} [input.today] The day to measure the age of the review from; the review age is not checked when it is left out.
  * @param {(line: string) => void} input.log Receives the notices and the warnings.
  * @param {(line: string) => void} input.error Receives the errors.
@@ -427,6 +461,7 @@ export function runRoadmapCheck({
   roadmapText,
   states,
   milestones,
+  personas = null,
   today,
   log,
   error,
@@ -441,7 +476,7 @@ export function runRoadmapCheck({
       "roadmap check: milestones were not checked (gh is missing, not signed in, offline or rate limited); the list itself was checked",
     );
   }
-  const result = checkRoadmap(roadmapText, states, milestones);
+  const result = checkRoadmap(roadmapText, states, milestones, personas);
   const stale = today && staleReviewWarning(roadmapText, today);
   if (stale) {
     result.warnings.push(stale);
@@ -469,6 +504,7 @@ if (isEntryPoint(import.meta.url)) {
       roadmapText: readFileSync(ROADMAP_PATH, "utf8"),
       states,
       milestones,
+      personas: personaNames(readFileSync(PERSONAS_PATH, "utf8")),
       today: new Date(),
       log: console.log,
       error: console.error,
