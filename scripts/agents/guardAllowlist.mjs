@@ -2,10 +2,9 @@
 // Copyright MapCairn contributors
 /**
  * The commands a read-only reviewer may run in Bash, as a default-deny
- * allowlist. `guardWrites.mjs` asks this module first: a command that is not
- * on the list is refused, whatever it does. A command that is on it is then
- * read by the older shell rules in `guardCommands.mjs`, which can only add a
- * refusal.
+ * allowlist. `guardWrites.mjs` asks this module about every Bash call: a
+ * command that is not on the list is refused, whatever it does, and nothing
+ * else reads a command that is on it.
  *
  * A command is read with a strict lexer, not as a shell would read it. It
  * accepts plain words, single-quoted text and double-quoted text with no `$`,
@@ -35,11 +34,6 @@ import {
   resolvePath,
   show,
 } from "./guardPaths.mjs";
-import {
-  checkApiArgs,
-  checkFetchOperands,
-  FETCH_FLAGS,
-} from "./guardRemote.mjs";
 
 /** Where the list lives, as the refusal names it. */
 export const ALLOWLIST_FILE = "scripts/agents/guardAllowlist.mjs";
@@ -108,7 +102,15 @@ const IN_SINGLE = /^[\x20-\x7e]$/;
 
 /**
  * @typedef {{ word: string } | { op: "&&" }} Lexeme
- * @typedef {import("./guardCommands.mjs").Walk} Walk
+ */
+
+/**
+ * Where a command runs: the folder (`null` when it is not known), moved by a
+ * leading `cd`, and what the path checks need to know.
+ *
+ * @typedef {object} Walk
+ * @property {string | null} cwd
+ * @property {import("./guardPaths.mjs").Context} context
  */
 
 /**
@@ -545,7 +547,7 @@ const GIT_PRINT_VALUES = {
  */
 function isWorktreeFolder(raw, context) {
   const { walk } = context;
-  const place = resolvePath(raw, walk.cwd, walk.context.platform, true);
+  const place = resolvePath(raw, walk.cwd, walk.context.platform);
   return isInside(place, walk.context, 1) && !isInside(place, walk.context, 2);
 }
 
@@ -560,7 +562,7 @@ function isWorktreeFolder(raw, context) {
  */
 function isInWorktree(raw, context) {
   const { walk } = context;
-  const place = resolvePath(raw, walk.cwd, walk.context.platform, true);
+  const place = resolvePath(raw, walk.cwd, walk.context.platform);
   return !raw.startsWith(":") && isRegisteredWorktree(place, walk.context);
 }
 
@@ -599,7 +601,7 @@ const SCRIPTS = {
  * @returns {string | undefined}
  */
 function projectScript(word, walk) {
-  const place = resolvePath(word, walk.cwd, walk.context.platform, true);
+  const place = resolvePath(word, walk.cwd, walk.context.platform);
   if (place === undefined) {
     return undefined;
   }
@@ -652,6 +654,76 @@ function checkVitest(args, context) {
     },
     each("vitest run", isOperand),
   )(args, context);
+}
+
+/** The one `gh api` read the reviewers use: a file at a commit. */
+const CONTENTS =
+  /^repos\/MapCairn\/mapcairn\/contents\/[A-Za-z0-9_./-]+\?ref=[A-Za-z0-9_./-]+$/;
+
+/**
+ * `gh api` with a contents path and nothing else, so it stays a GET.
+ *
+ * @param {string[]} args
+ * @returns {string | undefined}
+ */
+function checkGhApi(args) {
+  const [endpoint, ...rest] = args;
+  const path = (endpoint ?? "").split("?")[0] ?? "";
+  const plain =
+    rest.length === 0 &&
+    CONTENTS.test(endpoint ?? "") &&
+    !path.split("/").includes("..");
+  return plain
+    ? undefined
+    : "gh api is allowed only as gh api 'repos/MapCairn/mapcairn/contents/<path>?ref=<sha>', with no options";
+}
+
+/**
+ * Whether a path stays inside the repository by its text alone: not absolute,
+ * no drive letter and no `..` segment, in `/` or `\\` form.
+ *
+ * @param {string} v
+ * @returns {boolean}
+ */
+function staysInRepository(v) {
+  return !/^[\\/]|^[A-Za-z]:/.test(v) && !v.split(/[\\/]/).includes("..");
+}
+
+/**
+ * `git diff` operands and paths. git reads a path outside the repository as
+ * if `--no-index` were given and prints that file, whatever it is, so every
+ * operand and path must stay inside the repository.
+ *
+ * @param {{ operands: string[], paths: string[] | undefined }} read
+ * @returns {string | undefined}
+ */
+function checkDiff(read) {
+  const outside = [...read.operands, ...(read.paths ?? [])].find(
+    (value) => !staysInRepository(value),
+  );
+  return outside === undefined
+    ? each("git diff", isRevision)(read)
+    : `git diff does not take ${outside}: git would read a path outside the repository as a file to compare`;
+}
+
+/**
+ * `git fetch` from `origin` or `upstream`, of nothing, a pull request head or
+ * a plain branch name: never a URL, a `:` refspec or a forced one.
+ *
+ * @param {{ operands: string[] }} read
+ * @returns {string | undefined}
+ */
+function checkFetch({ operands }) {
+  const [remote, refspec, ...rest] = operands;
+  const remoteOk = remote === "origin" || remote === "upstream";
+  const refspecOk =
+    refspec === undefined ||
+    (refspec.startsWith("pull/")
+      ? /^pull\/[1-9][0-9]{0,6}\/head$/.test(refspec)
+      : /^[A-Za-z0-9][A-Za-z0-9_./-]*$/.test(refspec));
+  return remoteOk && refspecOk && rest.length === 0 && !refspec?.includes("..")
+    ? undefined
+    : "git fetch takes origin or upstream and at most a pull/<n>/head or a plain branch name";
 }
 
 /** The `--json` option of the gh commands that print JSON. `--jq` is not listed: see `ghByNumber`. */
@@ -715,7 +787,7 @@ const ENTRIES = [
           : "git tag lists only: add -l or --list, because a bare name would create a tag",
     ),
   },
-  { words: ["gh", "api"], where: "anywhere", check: checkApiArgs },
+  { words: ["gh", "api"], where: "anywhere", check: checkGhApi },
   {
     words: ["git", "show"],
     where: "anywhere",
@@ -776,14 +848,16 @@ const ENTRIES = [
         inlineOnly: GIT_INLINE_ONLY,
         dashes: true,
       },
-      each("git diff", isRevision),
+      checkDiff,
     ),
   },
   {
     words: ["git", "fetch"],
     where: "anywhere",
-    check: withOptions("git fetch", { flags: FETCH_FLAGS }, ({ operands }) =>
-      checkFetchOperands(operands),
+    check: withOptions(
+      "git fetch",
+      { flags: ["-q", "--quiet", "--no-tags"] },
+      checkFetch,
     ),
   },
   {
@@ -1078,12 +1152,7 @@ function takeCd(lexemes, agent, walk) {
   if (agent !== TEST_REVIEWER) {
     return { reason: "cd <worktree> && is only for test-reviewer" };
   }
-  const place = resolvePath(
-    words[1] ?? "",
-    walk.cwd,
-    walk.context.platform,
-    true,
-  );
+  const place = resolvePath(words[1] ?? "", walk.cwd, walk.context.platform);
   if (place === undefined || !isRegisteredWorktree(place, walk.context)) {
     return {
       reason: `cd ${words[1]} is not a folder inside a worktree under .claude/worktrees/<name>/`,
