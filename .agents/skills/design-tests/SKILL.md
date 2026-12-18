@@ -39,9 +39,9 @@ Use the lowest level that can fail for the right reason, and one browser case pe
 
 The component tests run in happy-dom, which has no layout, no real focus order across the page and no map canvas, so a claim about where something sits, what Tab reaches or what the map draws is a browser test. A browser test that only checks a pure result is a unit test in the wrong place.
 
-A build-output test runs in CI only where a step runs it. Before a test depends on CI or on a file another step writes, read the job in `.github/workflows/` and check the order: on #481 a rule keyed on `CI` failed the build job, because the coverage run, where `CI` is already set, comes before the build. Name the step that runs the test in the plan.
+A build-output test runs in CI only where a step runs it. Before a test depends on CI or on a file another step writes, read the job in `.github/workflows/` and check the order: a rule keyed on `CI` once failed the build job, because the coverage run, where `CI` is already set, comes before the build. Name the step that runs the test in the plan.
 
-A check that is itself the test (a release script leg, a lint script, a CI step) is unit-tested in its pure helpers with Vitest, and its own failure path is shown once by hand: break its input, see the named failure, restore, and record it in the pull request, as #481 did with a renamed function in a copy of the built chunk. A leg that skips when its tool is missing is not a pass: say where a skip is a warning and where it must fail. A check that starts a server or process stops it on failure too, and the plan names the port or process check that proves it.
+A check that is itself the test (a release script leg, a lint script, a CI step) is unit-tested in its pure helpers with Vitest, and its own failure path is shown once by hand: break its input, see the named failure, restore, and record it in the pull request, as one change did with a renamed function in a copy of the built chunk. A leg that skips when its tool is missing is not a pass: say where a skip is a warning and where it must fail. A check that starts a server or process stops it on failure too, and the plan names the port or process check that proves it.
 
 ## 4. Substitutes
 
@@ -52,7 +52,7 @@ A check that is itself the test (a release script leg, a lint script, a CI step)
 ## 5. Time, events and order
 
 - No sleeps. In Vitest use `vi.useFakeTimers()` and advance by the named constant from the code. In Playwright use `fastCredits` and `collapseCredits` (`e2e/support/states.ts`), or `page.clock.install()` and `page.clock.runFor(<constant> + TIMER_SLACK_MS)` with the constants in `e2e/support/timers.ts`. A new app timer gets a constant there, kept equal to the app's by a unit test.
-- Wait for the page to have handled an event before you step past it: after `context.setOffline`, wait for `navigator.onLine` to change (#447). To show something did not happen, step the clock past it and wait two frames with `settleFrames`.
+- Wait for the page to have handled an event before you step past it: after `context.setOffline`, wait for `navigator.onLine` to change. To show something did not happen, step the clock past it and wait two frames with `settleFrames`.
 - Each test builds its own state. None depends on another test running first, on shared module state left by one, or on a fixed port.
 
 ## 6. Make each test able to fail
@@ -61,13 +61,13 @@ For each test, write the wrong implementation it rejects. If you cannot name one
 
 - Thresholds and limits: one case on each side of every boundary, as close as the values allow, and the exact boundary where the code says "at least" or "more than".
 - Weights and factors: a case where dropping one (an alpha, a scale, a unit factor) changes the result.
-- Branches: one case per branch that only that branch passes. A test whose starting state equals the fallback's result cannot tell the two apart: on #449 focus started on the map region, which was also where the fallback sent it.
+- Branches: one case per branch that only that branch passes. A test whose starting state equals the fallback's result cannot tell the two apart: if focus starts on the map region, which is also where the fallback sends it, the test passes either way.
 - Ordering: a case where swapping two steps changes the output.
 - Source: where the same result could come from somewhere else (a registry copy instead of the packed tarball, a cached file, a default), check where it came from.
-- "Does nothing" cases are paired with a positive control through the same helpers, so a helper that never fires the event fails the pair (#447).
-- Accessibility: run `axeViolations` (`e2e/support/a11y.ts`) while the state under test is on screen, not after it has gone (#449). Name the keyboard route and the announcement each flow is tested for.
-- Hostile input, for anything that parses text from outside: empty, whitespace, wrong case, extra or missing arguments, out-of-range numbers, `NaN` and infinities, very long input, objects of the wrong shape or that throw when read. Valid input written every way the format's specification allows (spaces or none, case, percentages, every unit, keywords, legacy and modern syntax) needs cases too, and so does invalid input the parser might accept rather than refuse: #463 misread valid CSS colours and accepted invalid ones.
-- A regular expression on input from outside runs in linear time, and HTML is parsed rather than matched by a hand-rolled tag pattern, which CodeQL flags as `js/bad-tag-filter` (#481).
+- "Does nothing" cases are paired with a positive control through the same helpers, so a helper that never fires the event fails the pair.
+- Accessibility: run `axeViolations` (`e2e/support/a11y.ts`) while the state under test is on screen, not after it has gone. Name the keyboard route and the announcement each flow is tested for.
+- Hostile input, for anything that parses text from outside: empty, whitespace, wrong case, extra or missing arguments, out-of-range numbers, `NaN` and infinities, very long input, objects of the wrong shape or that throw when read. Valid input written every way the format's specification allows (spaces or none, case, percentages, every unit, keywords, legacy and modern syntax) needs cases too, and so does invalid input the parser might accept rather than refuse, as a CSS colour parser can.
+- A regular expression on input from outside runs in linear time, and HTML is parsed rather than matched by a hand-rolled tag pattern, which CodeQL flags as `js/bad-tag-filter`.
 
 ## 7. The failing-first test
 
