@@ -22,6 +22,7 @@ export const HOST_DEFAULTS: MapDefaults = {
     layers: layers === emptyLayerCatalogue ? undefined : layers,
     languages,
   }),
+  adapterFactory: (provided) => requireServices(provided).createMapAdapter,
   buildServices: ({
     provided,
     basemaps,

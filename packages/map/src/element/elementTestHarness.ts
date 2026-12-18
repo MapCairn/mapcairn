@@ -49,6 +49,7 @@ export function testDefaults({
     definition: "a test",
     waitsForServices: false,
     offeredBy: () => ({}),
+    adapterFactory: () => createMapAdapter,
     buildServices: ({
       provided,
       basemaps,

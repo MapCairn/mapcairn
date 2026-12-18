@@ -3,12 +3,7 @@
 import type { DecoderRegistry } from "./decoders";
 import type { FormatterRegistry } from "./formatters";
 import { isCategoricalSlot, isOrdinalSlot, isPaletteSlot } from "./palette";
-import {
-  ENGINE_PLACEHOLDERS,
-  parseTemplate,
-  QUERY_BOX,
-  QUERY_PLACEHOLDERS,
-} from "./template";
+import { parseTemplate, QUERY_BOX, QUERY_PLACEHOLDERS } from "./template";
 
 /**
  * What validation checks names against.
@@ -18,6 +13,12 @@ export interface ValidationOptions {
   readonly decoders: DecoderRegistry;
   /** The formatters a definition's templates may name. */
   readonly formatters: FormatterRegistry;
+  /**
+   * The placeholders the map adapter fills in a tile URL, which a tile layer
+   * may use and no control or variable may share. Read it from
+   * `MapAdapter.urlPlaceholders`.
+   */
+  readonly urlPlaceholders: readonly string[];
 }
 
 /** An untrusted JSON object, read field by field. */
@@ -132,17 +133,31 @@ export class Problems {
 
 /** What a URL template may use beyond control values and derived variables. */
 export interface UrlAllowances {
-  /** The engine's own placeholders (`{z}`, `{x}`, `{y}`, `{bbox-epsg-3857}`). */
-  readonly engine?: boolean;
   /**
-   * The names the map engine fills, which `engine` then allows and which
-   * are refused otherwise. Defaults to `ENGINE_PLACEHOLDERS`. A URL the
-   * engine does not request, such as an identify URL, passes none, so its
-   * `{x}` and `{y}` are ordinary variables.
+   * The placeholders the map adapter fills, which a tile URL may use. A URL
+   * the engine does not request, such as a feed or an identify URL, passes
+   * none, so its `{x}` and `{y}` are ordinary variables or refused.
    */
-  readonly engineNames?: readonly string[];
+  readonly engine?: readonly string[];
   /** A query layer's box and limit; all four box edges are then required. */
   readonly query?: boolean;
+}
+
+/** Whether a placeholder in a URL has a control, a variable or an allowance behind it. */
+function placeholderProblem(
+  name: string,
+  known: readonly string[],
+  allow: UrlAllowances,
+): string | null {
+  if (QUERY_PLACEHOLDERS.includes(name)) {
+    return allow.query === true ? null : `{${name}} has no control or variable`;
+  }
+  if (allow.engine?.includes(name)) {
+    return known.includes(name)
+      ? `{${name}} is filled by the map adapter, so no control or variable may use that id`
+      : null;
+  }
+  return known.includes(name) ? null : `{${name}} has no control or variable`;
 }
 
 /** Checks a URL template: https, and every placeholder known. */
@@ -158,16 +173,10 @@ export function checkUrl(
     return;
   }
   const names = parseTemplate(url).map((placeholder) => placeholder.name);
-  const engineNames = allow.engineNames ?? ENGINE_PLACEHOLDERS;
   for (const name of names) {
-    let allowed = known.includes(name);
-    if (engineNames.includes(name)) {
-      allowed = allow.engine === true;
-    } else if (QUERY_PLACEHOLDERS.includes(name)) {
-      allowed = allow.query === true;
-    }
-    if (!allowed) {
-      problems.add(path, `{${name}} has no control or variable`);
+    const problem = placeholderProblem(name, known, allow);
+    if (problem !== null) {
+      problems.add(path, problem);
     }
   }
   if (allow.query) {

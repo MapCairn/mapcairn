@@ -246,8 +246,8 @@ export interface TileSource {
   /** Tells a raster tile source from the other source kinds. */
   readonly kind: "tiles";
   /**
-   * A URL template over control values. `{z}`, `{x}`, `{y}` and
-   * `{bbox-epsg-3857}` are left for the map engine to fill.
+   * A URL template over control values. The placeholders the map adapter
+   * declares (`MapAdapter.urlPlaceholders`) are left for the engine to fill.
    */
   readonly tiles: string;
   /** The tiles' size in pixels, 256 or 512. */

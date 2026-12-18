@@ -18,6 +18,7 @@ import { assertValidDefinitions, validateLayerDefinition } from "./validate";
 
 const options = {
   decoders: createDecoderRegistry(),
+  urlPlaceholders: ["z", "x", "y"],
   formatters: createFormatterRegistry(),
 };
 
@@ -1353,5 +1354,57 @@ describe("saveFeatures", () => {
     const definition = copy(SAMPLE_TILE_LAYER);
     definition.saveFeatures = false;
     expect(problems(definition)).toEqual([]);
+  });
+});
+
+describe("the placeholders the adapter declares", () => {
+  function tileProblems(
+    tiles: string,
+    urlPlaceholders: readonly string[],
+    mutate: (definition: Json) => void = () => {},
+  ): string[] {
+    const definition = copy(SAMPLE_TILE_LAYER);
+    (definition.source as Json).tiles = tiles;
+    mutate(definition);
+    return validateLayerDefinition(definition, { ...options, urlPlaceholders });
+  }
+
+  it("lets a tile URL use a name the adapter declares, and no other", () => {
+    const url = "https://t.test/{z}/{x}/{y}/{tint}";
+    expect(tileProblems(url, ["z", "x", "y", "tint"])).toEqual([]);
+    expect(tileProblems(url, ["z", "x", "y"])).toEqual([
+      "source.tiles: {tint} has no control or variable",
+    ]);
+  });
+
+  it("holds no placeholder of its own when the adapter declares none", () => {
+    expect(tileProblems("https://t.test/{z}", [])).toEqual([
+      "source.tiles: {z} has no control or variable",
+    ]);
+  });
+
+  it("refuses a control whose id is a name the adapter fills, which would shadow the engine's", () => {
+    const refused = tileProblems("https://t.test/{z}", ["z"], (definition) => {
+      (definition.controls as Json[]).push({
+        kind: "switch",
+        id: "z",
+        label: "Zoom",
+        default: false,
+      });
+    });
+    expect(refused).toEqual([
+      "source.tiles: {z} is filled by the map adapter, so no control or variable may use that id",
+    ]);
+  });
+
+  it("refuses the adapter's name in a feed URL, where the engine fills nothing", () => {
+    const definition = copy(SAMPLE_FEED_LAYER);
+    (definition.source as Json).url = "https://sample.test/{tint}";
+    expect(
+      validateLayerDefinition(definition, {
+        ...options,
+        urlPlaceholders: ["tint"],
+      }),
+    ).toEqual(["source.url: {tint} has no control or variable"]);
   });
 });

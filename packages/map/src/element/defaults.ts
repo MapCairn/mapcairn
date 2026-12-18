@@ -4,6 +4,7 @@ import type {
   BasemapCatalogue,
   LanguageCatalogue,
   LayerCatalogue,
+  MapAdapterFactory,
   Services,
   ThemeChoice,
 } from "@mapcairn/core";
@@ -72,6 +73,13 @@ export interface MapDefaults {
   readonly standIns?: (
     provided: Partial<Services>,
   ) => ReadonlySet<keyof Services>;
+  /**
+   * The factory for the map adapters the map will run on, which a map reads
+   * the tile placeholders from before it builds its services, so it can
+   * check the layers it was given. It is the factory `buildServices` puts in
+   * the services.
+   */
+  adapterFactory(provided: Partial<Services>): MapAdapterFactory;
   /** Builds the services one map runs on. `dispose` lets go of what they hold when the map is destroyed. */
   buildServices(input: MapServicesInput): {
     readonly services: Services;

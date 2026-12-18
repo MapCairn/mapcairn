@@ -205,6 +205,8 @@ function firstPosition(
 export class FakeMapAdapter implements MapAdapter {
   /** The credit the fake's imaginary engine declares. */
   readonly credits: readonly AttributionEntry[] = [FAKE_ENGINE_CREDIT];
+  /** The tile placeholders the fake's imaginary engine fills: the tile's zoom, column and row. */
+  readonly urlPlaceholders: readonly string[] = ["z", "x", "y"];
   /** How many times `mount` has succeeded. */
   mountCount = 0;
   /** How many times `focus` has been called. */

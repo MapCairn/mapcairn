@@ -59,6 +59,7 @@ export function bundleDefaults(
           (port) => provided[port] === undefined,
         ),
       ]),
+    adapterFactory: () => createMapAdapter,
     buildServices: ({
       element,
       provided,

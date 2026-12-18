@@ -20,6 +20,11 @@ import { MapCairnError } from "./MapCairnError";
 export interface LayersInput {
   /** The page's layer source, when it wrote one. */
   readonly layerSource: LayerSource | undefined;
+  /**
+   * The placeholders the map adapter fills in a tile URL, which validation
+   * reads. Asked only when the page gave layers to check.
+   */
+  readonly urlPlaceholders: () => readonly string[];
   /** The catalogue the page's services offer, when they offer one. */
   readonly offered?: LayerCatalogue | undefined;
   /** Hands the mount a problem found after the map is drawing. */
@@ -45,10 +50,11 @@ function needsLayerSource(definition: LayerDefinition): boolean {
   return loadsFeatures(definition) || isIdentifiable(definition);
 }
 
-function registries() {
+function registries({ urlPlaceholders }: LayersInput) {
   return {
     decoders: createDecoderRegistry(),
     formatters: createFormatterRegistry(),
+    urlPlaceholders: urlPlaceholders(),
   };
 }
 
@@ -61,18 +67,18 @@ function missingSource(
 
 function buildStatic(
   definitions: readonly LayerDefinition[],
-  layerSource: LayerSource | undefined,
+  input: LayersInput,
 ): BuiltLayers {
   let catalogue: LayerCatalogue;
   try {
-    catalogue = createStaticLayerCatalogue(definitions, registries());
+    catalogue = createStaticLayerCatalogue(definitions, registries(input));
   } catch (error) {
     // The static catalogue throws one `Error` that lists every problem.
     return invalid(
       `layers: ${(error as Error).message}\nFix each one, or remove it from layers.`,
     );
   }
-  const lacking = missingSource(definitions, layerSource);
+  const lacking = missingSource(definitions, input.layerSource);
   if (lacking.length > 0) {
     const ids = lacking.map(({ id }) => id).join(", ");
     invalid(
@@ -162,7 +168,7 @@ function buildRuntime(load: LayersLoader, input: LayersInput): BuiltLayers {
   const catalogue = createRuntimeLayerCatalogue({
     load: async (signal) =>
       withoutLacking(await loaded(load, signal, input), signal, input),
-    options: registries(),
+    options: registries(input),
     onSkipped: (skipped) => {
       for (const entry of skipped) {
         input.report(skippedMessage(entry));
@@ -198,5 +204,5 @@ export function buildLayers(layers: unknown, input: LayersInput): BuiltLayers {
       "layers must be a list of layer definitions, or a function that returns one.",
     );
   }
-  return buildStatic(layers as readonly LayerDefinition[], input.layerSource);
+  return buildStatic(layers as readonly LayerDefinition[], input);
 }

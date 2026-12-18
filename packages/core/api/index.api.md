@@ -1148,9 +1148,6 @@ export const EN_GB_CATALOGUE: Record<MessageKey, string>;
 export function encodeShapes(shapes: readonly DrawShape[]): string | null;
 
 // @internal
-export const ENGINE_PLACEHOLDERS: readonly string[];
-
-// @internal
 export const EQUATOR_METRES_PER_PIXEL_AT_ZOOM_0 = 156543.03392804097;
 
 // @internal
@@ -1392,6 +1389,7 @@ export class FakeMapAdapter implements MapAdapter {
     styledShapesOf(id: string): MapStyledShapes | undefined;
     toImage(options?: MapImageOptions): Promise<Blob>;
     unproject(point: PixelPoint): LatLng;
+    readonly urlPlaceholders: readonly string[];
     vectorLayerOf(id: string): MapVectorTiles | undefined;
     zoomIn(): void;
     zoomOut(): void;
@@ -1710,7 +1708,10 @@ export type FileSaveResult = {
 export type FillPattern = "solid" | "stripes" | "dots" | "crosshatch";
 
 // @internal
-export function fillUrlTemplate(template: string, values: Readonly<Record<string, string>>, leftAlone?: readonly string[]): string;
+export function fillTileUrlTemplate(template: string, values: Readonly<Record<string, string>>): string;
+
+// @internal
+export function fillUrlTemplate(template: string, values: Readonly<Record<string, string>>): string;
 
 // @public
 export interface FixedColour {
@@ -2369,6 +2370,7 @@ export interface MapAdapter {
     setView(view: Partial<ViewState>, options?: MapMoveOptions): void;
     toImage(options?: MapImageOptions): Promise<Blob>;
     unproject(point: PixelPoint): LatLng;
+    readonly urlPlaceholders: readonly string[];
     zoomIn(options?: MapMoveOptions): void;
     zoomOut(options?: MapMoveOptions): void;
 }
@@ -4914,6 +4916,7 @@ export function validateShape(shape: DrawShape): DrawIssue | null;
 export interface ValidationOptions {
     readonly decoders: DecoderRegistry;
     readonly formatters: FormatterRegistry;
+    readonly urlPlaceholders: readonly string[];
 }
 
 // @internal

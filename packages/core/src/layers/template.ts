@@ -5,19 +5,6 @@ import type { MessageCatalogue } from "../ports/messages";
 import type { FormatContext, FormatterRegistry } from "./formatters";
 
 /**
- * Placeholders the map engine fills itself in a tile URL. Templates leave
- * them in place, and validation does not ask for a control for them.
- *
- * @internal
- */
-export const ENGINE_PLACEHOLDERS: readonly string[] = [
-  "z",
-  "x",
-  "y",
-  "bbox-epsg-3857",
-];
-
-/**
  * The four edges of the box a query layer's URL asks for.
  *
  * @internal
@@ -136,11 +123,9 @@ export function resolveLayerTemplate(
 }
 
 /**
- * Fills a URL template from string values, encoding each one. The
- * placeholders named in `leftAlone` are left for the map engine, which are
- * its own (`{z}`, `{x}`, `{y}`, `{bbox-epsg-3857}`) unless a caller says
- * otherwise. A request the engine does not make, such as an identify URL,
- * passes none, so it can fill `{x}` and `{y}` itself.
+ * Fills a URL template from string values, encoding each one. Every
+ * placeholder needs a value, which is how a request this library makes itself
+ * (a feed, a query or an identify URL) stays free of the adapter's placeholders.
  *
  * @throws When a variable has no value: a definition that passed validation
  *   never does this, so it is a programming error, not a runtime condition.
@@ -150,18 +135,33 @@ export function resolveLayerTemplate(
 export function fillUrlTemplate(
   template: string,
   values: Readonly<Record<string, string>>,
-  leftAlone: readonly string[] = ENGINE_PLACEHOLDERS,
 ): string {
-  return template.replace(PLACEHOLDER, (whole, name: string) => {
-    if (leftAlone.includes(name)) {
-      return whole;
-    }
+  return template.replace(PLACEHOLDER, (_whole, name: string) => {
     const value = Object.hasOwn(values, name) ? values[name] : undefined;
     if (value === undefined) {
       throw new Error(`The URL template has no value for {${name}}.`);
     }
     return encodeURIComponent(value);
   });
+}
+
+/**
+ * Fills a tile URL template from string values, encoding each one, and leaves
+ * every placeholder that has no value in place for the map engine, which fills
+ * it per tile (the names `MapAdapter.urlPlaceholders` declares). Validation
+ * has already refused a name that is neither a value nor the adapter's.
+ *
+ * @internal
+ */
+export function fillTileUrlTemplate(
+  template: string,
+  values: Readonly<Record<string, string>>,
+): string {
+  return template.replace(PLACEHOLDER, (whole, name: string) =>
+    Object.hasOwn(values, name)
+      ? encodeURIComponent(values[name] as string)
+      : whole,
+  );
 }
 
 /**

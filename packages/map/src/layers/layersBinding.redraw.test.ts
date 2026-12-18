@@ -95,6 +95,7 @@ function copyingCatalogue(definitions: readonly LayerDefinition[]) {
       load,
       options: {
         decoders: createDecoderRegistry(),
+        urlPlaceholders: ["z", "x", "y"],
         formatters: createFormatterRegistry(),
       },
     }),

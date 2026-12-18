@@ -29,6 +29,7 @@ function layerElement(): MapCairnMapElement {
   element.services = createFakeServices({
     layers: createStaticLayerCatalogue([SAMPLE_TILE_LAYER], {
       decoders: createDecoderRegistry(),
+      urlPlaceholders: ["z", "x", "y"],
       formatters: createFormatterRegistry(),
     }),
     createMapAdapter: harness().dependencies.createMapAdapter,

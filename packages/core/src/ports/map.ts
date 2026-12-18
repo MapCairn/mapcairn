@@ -120,8 +120,8 @@ export interface MapFeature {
  */
 export interface MapTileOverlay {
   /**
-   * The tile URL template. The adapter fills `{z}`, `{x}` and `{y}`, or
-   * `{bbox-epsg-3857}` for a WMS GetMap URL.
+   * The tile URL template. The adapter fills the placeholders it declares in
+   * `MapAdapter.urlPlaceholders`, such as the tile's column, row and zoom.
    */
   readonly tiles: string;
   /** The tiles' size in pixels, 256 or 512. */
@@ -744,6 +744,14 @@ export interface MapAdapter {
    * `mount`.
    */
   readonly credits: readonly AttributionEntry[];
+  /**
+   * The placeholders the engine fills in a tile URL, by name without the
+   * braces. A layer definition's tile URL may use them, and layer validation
+   * refuses any other name that has no control or variable. They are fixed for
+   * the adapter's life and available before `mount`, and they must not repeat
+   * the box edges or `limit`, which a query layer's request fills.
+   */
+  readonly urlPlaceholders: readonly string[];
   /**
    * Creates the engine inside `host`. Rejects with a `MapEngineError` when the
    * engine cannot start (for example, no WebGL).

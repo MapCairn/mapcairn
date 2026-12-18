@@ -141,14 +141,10 @@ export function identifyUrl(
   const { url, tolerance = DEFAULT_IDENTIFY_TOLERANCE_PX } =
     definition.identify;
   const values = resolveControlValues(definition, controls, now);
-  return fillUrlTemplate(
-    url,
-    {
-      ...templateValues(definition, values),
-      ...identifyValues(at, tolerance),
-    },
-    [],
-  );
+  return fillUrlTemplate(url, {
+    ...templateValues(definition, values),
+    ...identifyValues(at, tolerance),
+  });
 }
 
 /**

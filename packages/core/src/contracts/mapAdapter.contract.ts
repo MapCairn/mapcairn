@@ -6,6 +6,7 @@ import { FakeMessageCatalogue } from "../fakes/FakeMessageCatalogue";
 import { readPngSize } from "../fakes/pngHeader";
 import { wrapLongitude } from "../globe/longitude";
 import { MAX_IMAGE_SIDE_PX } from "../imageExport/plan";
+import { QUERY_PLACEHOLDERS } from "../layers/template";
 import type { BasemapDefinition } from "../ports/basemap";
 import { MapEngineError, MapImageExportError } from "../ports/errors";
 import type { LatLng } from "../ports/geometry";
@@ -222,6 +223,18 @@ export function runMapAdapterContract(
       expect(credits.length).toBeGreaterThan(0);
       for (const credit of credits) {
         expect(credit.text.trim()).not.toBe("");
+      }
+    });
+
+    it("declares the placeholders its engine fills in a tile URL before it mounts, none of them one a query layer fills", () => {
+      const subject = create();
+      live.push(subject.adapter);
+      const { urlPlaceholders } = subject.adapter;
+      expect(urlPlaceholders.length).toBeGreaterThan(0);
+      expect(new Set(urlPlaceholders).size).toBe(urlPlaceholders.length);
+      for (const placeholder of urlPlaceholders) {
+        expect(placeholder).toMatch(/^[a-zA-Z0-9_-]+$/);
+        expect(QUERY_PLACEHOLDERS).not.toContain(placeholder);
       }
     });
 
