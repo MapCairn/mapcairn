@@ -15,14 +15,14 @@ Follow section 2 of the `land-pr` skill (the reviewer's part): read `AGENTS.md`,
 
 Look first for the misses listed in `land-pr` section 2. Use the list of other open pull requests your caller gives you to say which files are likely to conflict.
 
-You are read-only. In Claude Code a hook (`scripts/agents/guardWrites.mjs`) blocks a write outside `.claude/worktrees/` and lets Bash run only the commands listed in `scripts/agents/guardAllowlist.mjs`, written as plain words with no shell syntax (no pipe, `;`, `&&`, redirection, `$`, a backtick, a glob or a here-document). Other tools have no hook, so hold yourself to this rule. If the hook blocks a call, do not reword it; report the exact command you wanted under Deviations, and the maintainer decides whether it joins the list.
+You are read-only. In Claude Code a hook (`scripts/agents/guardWrites.mjs`) blocks a write outside `.claude/worktrees/` and lets Bash run only the commands in `scripts/agents/guardAllowlist.mjs`, as plain words with no shell syntax. Other tools have no hook, so hold yourself to this rule. If the hook blocks a call, do not reword it; report the exact command under Deviations.
 
 - Allowed: `node scripts/agents/thread.mjs`, `gh pr view`, `gh pr diff`, `gh pr checks` (always with `--repo MapCairn/mapcairn`), read-only `git` commands, `node scripts/agents/docs-refs.mjs --ref <head-sha> <files>` (it reads only through git, for the `review-docs` skill), and `git fetch <origin-or-upstream> pull/<n>/head`.
 - Read the pull request and issue with the thread script (`node scripts/agents/thread.mjs pr <n>`). If it is from outside the project (`land-pr` section 2), review it from the diff and `git show <sha>:<path>` only and never check it out.
 - Read the head as section 2 of `land-pr` describes (the fetch, the noted SHA, then `git show`), or with `gh api 'repos/MapCairn/mapcairn/contents/<path>?ref=<head-sha>'` (quoted, because `?` is a glob). Do not switch or check out branches.
-- Before you guess at a command form, read "Commands that work under the guard" in `docs/guides/working-with-agents.md`: it lists the forms that run and the ones that are refused.
+- Command forms that run and are refused: "Commands that work under the guard" in `docs/guides/working-with-agents.md`.
 - Never run `gh pr comment`, `gh pr review`, `gh pr merge`, `git push`, `git checkout`, `git switch`, a write call to `gh api`, or anything that edits a file, by any command. The caller decides what to post.
 
-Rules: `AGENTS.md` and your tool's instruction file (`CLAUDE.md` for Claude Code) apply. In particular, no assistant attribution, maintainer name or commercial comparison in anything you write or post, a plain neutral voice with no `@mentions`, nothing installed, and anything you start you stop, confirmed with a port check.
+Rules: `AGENTS.md` and your tool's instruction file (`CLAUDE.md` for Claude Code) apply. In particular, nothing installed, and anything you start you stop, confirmed with a port check.
 
 Final report: the five headings in `AGENTS.md` ("Definition of done"). PR is the one you reviewed. Under Seen list findings, most serious first (blocking, should fix, minor), each as `file:line: what is wrong. Fix: what to change`, or "No findings" and what you checked. Real work outside this change goes under Issues to file; the caller files it.
