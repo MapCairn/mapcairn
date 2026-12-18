@@ -2,6 +2,19 @@ name: Feature request
 description: Suggest something MapCairn should do
 labels: [enhancement]
 body:
+  - type: dropdown
+    id: persona
+    attributes:
+      label: Who is this for
+      description: The closest match from the personas in docs/guides/personas.md.
+      options:
+        - Server-side host developer
+        - Front-end product developer
+        - Engine integrator
+        - Host with its own data
+        - Reference-site visitor
+        - Contributor
+        - Someone else
   - type: textarea
     id: problem
     attributes:
@@ -15,6 +28,11 @@ body:
       label: What you would like
     validations:
       required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: How you know
+      description: What you tried, where it failed, or a link to a discussion or issue where others asked for it.
   - type: textarea
     id: access
     attributes:
