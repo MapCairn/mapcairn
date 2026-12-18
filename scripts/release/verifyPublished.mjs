@@ -5,30 +5,52 @@
  * packages from the registry into a throwaway app outside the repository,
  * renders the chrome there, verifies the registry signatures and the
  * provenance attestations of what was installed with `npm audit signatures`,
- * and says for each package whether it was published with provenance.
+ * and says for each package whether the registry lists a provenance
+ * attestation for it.
  *
  *   pnpm run release:verify-published <version> [<tarball-folder>] [--no-provenance]
  *
- * A package without provenance fails the check, because the workflow publishes
- * through trusted publishing and npm then records provenance. `--no-provenance`
- * says the version was published another way (the hand-published `0.1.0-rc.1`
- * has none): a package without provenance is then reported and does not fail.
+ * It executes the published packages: it installs them, builds an app on them
+ * and draws a page in a browser. Every child runs with an allowlisted
+ * environment (no token, no `NODE_OPTIONS`) and a `HOME` that is a throwaway
+ * folder with empty npm configuration files (`runInSandbox`). That only keeps
+ * environment tokens and npm's user configuration away from the children. It
+ * is NOT a filesystem or network sandbox: code that runs can read any file the
+ * user can, such as the real `~/.npmrc`. The protection is the gates before
+ * anything runs. The check stops before it installs anything when a digest
+ * comparison or a required provenance check fails, and, after every install
+ * and before anything installed is built or run, when `npm audit signatures`
+ * fails or an installed package is not exactly the published version from the
+ * public registry with the registry's digest. (`--ignore-scripts` keeps the
+ * install itself from running package scripts.)
  *
- * With the folder of the release's downloaded tarballs (the one
- * `verifyRelease.mjs tarballs` checks), it also compares each package's
- * registry `dist.integrity` and `dist.shasum` with the digests of the attested
- * tarball in that folder, so a version uploaded by hand is shown to be the
- * attested bytes. Without the folder it says plainly that this was not
+ * A package without a provenance attestation in the registry's metadata fails
+ * the check, because the workflow publishes through trusted publishing and npm
+ * then records one. That test only reads that the attestation exists; the
+ * verification is `npm audit signatures`, which checks the registry signatures
+ * and that the attestations are validly signed. It does not check that an
+ * attestation came from this repository's `release.yml`: the folder
+ * comparison below, after `gh attestation verify`, is what ties the bytes to
+ * the repository. `--no-provenance` says the
+ * version was published another way (the hand-published `0.1.0-rc.1` has
+ * none): a package without one is then reported and does not fail.
+ *
+ * With the folder of the release's downloaded tarballs, it also compares each
+ * package's registry `dist.integrity` and `dist.shasum` with the digests of the
+ * tarballs in that folder. That shows the registry holds the bytes of the
+ * folder, and so of the attested tarballs only if `gh attestation verify` and
+ * `verifyRelease.mjs tarballs` were run on that same folder first, as the
+ * release skill does. Without the folder it says plainly that this was not
  * compared.
  *
  * It also downloads the published tarballs and runs `publint` and `attw` on
  * what the registry serves, with the same arguments as `pnpm run pack:check`.
  *
- * Run it after the workflow's `npm` job has published. It only
- * reads the registry. The five SDK packages are exempted from the repository's
- * three-day minimum release age for this install, because a version that was
- * published a moment ago would otherwise not install; third-party packages
- * keep the rule.
+ * Run it after the workflow's `npm` job has published. It reads the registry,
+ * pinned to `https://registry.npmjs.org/`. The five SDK packages are exempted
+ * from the repository's three-day minimum release age for this install,
+ * because a version that was published a moment ago would otherwise not
+ * install; third-party packages keep the rule.
  *
  * It needs a network and Node. Through the consumer check it also starts one
  * static server on 127.0.0.1 and the repository's Chromium for the real-map
@@ -48,7 +70,13 @@ import { fileURLToPath } from "node:url";
 import { isEntryPoint } from "../entryPoint.mjs";
 import { parseRegistryAnswer } from "./check.mjs";
 import { auditProblems, runConsumerCheck } from "./consumerCheck.mjs";
-import { isNotFound, REGISTRY_READ_FLAGS, runNpm } from "./npm.mjs";
+import {
+  isNotFound,
+  REGISTRY_READ_FLAGS,
+  REMOVE_OPTIONS,
+  runInSandbox,
+  runNpm,
+} from "./npm.mjs";
 import { runPackTypes } from "./packTypes.mjs";
 import { parseVersion } from "./semver.mjs";
 import { git } from "./tools.mjs";
@@ -112,6 +140,14 @@ export function parseRegistryDist(result) {
   } catch {
     return null;
   }
+}
+
+/**
+ * @param {ReturnType<typeof parseRegistryDist>} answer
+ * @returns {string | undefined} The `dist.integrity`, undefined when the registry gave none.
+ */
+function registryIntegrity(answer) {
+  return answer?.exists === true ? answer.integrity : undefined;
 }
 
 /**
@@ -194,8 +230,9 @@ export function integrityReport({ version, folder, answers, files, digestOf }) {
 }
 
 /**
- * Says for each package whether the registry holds an attestation for the
- * published version.
+ * Says for each package whether the registry's metadata lists a provenance
+ * attestation for the published version. That is existence only: the
+ * attestation is verified by `npm audit signatures`, not here.
  *
  * @param {Record<string, { exists: boolean, provenance?: boolean } | null>} answers What the registry said about each package, null where it gave no usable answer.
  * @param {boolean} requireProvenance Whether a package without provenance is a problem.
@@ -213,7 +250,9 @@ export function provenanceReport(answers, requireProvenance) {
     } else if (!answer.exists) {
       problems.push(`${name} is not on the registry`);
     } else if (answer.provenance === true) {
-      lines.push(`${name}: published with provenance`);
+      lines.push(
+        `${name}: the registry lists a provenance attestation (existence only; npm audit signatures verifies it)`,
+      );
     } else {
       lines.push(`${name}: no provenance`);
       if (requireProvenance) {
@@ -346,27 +385,6 @@ export function distTagReport({ version, expected, answers }) {
 }
 
 /**
- * Reads the registry's answer for each package at one version.
- *
- * @param {string} version
- */
-function readAnswers(version) {
-  return Object.fromEntries(
-    SDK_NAMES.map((name) => [
-      name,
-      parseRegistryAnswer(
-        runNpm([
-          "view",
-          `${name}@${version}`,
-          "--json",
-          ...REGISTRY_READ_FLAGS,
-        ]),
-      ),
-    ]),
-  );
-}
-
-/**
  * Reads the registry's `dist` of each package and the tarballs in a folder,
  * and compares them. Only regular files count (a symbolic link is not
  * followed), and the registry is read only when a folder is given.
@@ -456,81 +474,123 @@ export function publishedTypeProblems({
     download(version, folder);
     return typeCheck(folder);
   } finally {
-    rmSync(folder, { recursive: true, force: true });
+    rmSync(folder, REMOVE_OPTIONS);
   }
 }
 
 /**
- * Runs the install check. If it throws (a package is not on npm yet, say), the
- * integrity problems found before it are added to the error, so a mismatch is
- * not hidden behind the install failure.
+ * Runs the whole check. The checks that need no downloaded code come first, and
+ * a failure in them (a digest that differs from the tarball folder's, a
+ * required provenance attestation that is missing) returns before anything is
+ * installed or run. The install runs `npm audit signatures` before any
+ * installed code, and throws when it fails.
  *
- * @param {string} version
- * @param {string[]} integrityProblems
- * @returns {string[]}
+ * @param {object} input
+ * @param {string} input.version
+ * @param {boolean} input.requireProvenance
+ * @param {string | undefined} input.folder The folder of the release's tarballs, undefined when none was given.
+ * @param {object} steps What the check does, replaced in tests.
+ * @param {(args: string[]) => { status: number | null, stdout: string, stderr: string }} steps.view Runs `npm view` with the arguments.
+ * @param {(version: string, integrities: Record<string, string | undefined>) => string[]} steps.install Installs and checks the published packages, given the registry's integrity of each; one line for each check.
+ * @param {(version: string) => string[]} steps.typeCheck One entry for each failed `publint` or `attw` run on the published tarballs.
+ * @param {() => string[]} steps.releaseTags The release tags of the repository.
+ * @returns {{ lines: string[], problems: string[] }}
  */
-function installLines(version, integrityProblems) {
-  try {
-    return runConsumerCheck({ published: version });
-  } catch (error) {
-    throw new Error(
-      [
-        error instanceof Error ? error.message : String(error),
-        ...integrityProblems,
-      ].join("\n"),
-    );
+export function verifyPublished(
+  { version, requireProvenance, folder },
+  { view, install, typeCheck, releaseTags },
+) {
+  const integrity = compareWithTarballs({ version, folder, view });
+  const provenance = provenanceReport(
+    Object.fromEntries(
+      SDK_NAMES.map((name) => [
+        name,
+        parseRegistryAnswer(view([`${name}@${version}`, "--json"])),
+      ]),
+    ),
+    requireProvenance,
+  );
+  const before = [...integrity.problems, ...provenance.problems];
+  if (before.length > 0) {
+    return {
+      lines: [...provenance.lines, ...integrity.lines],
+      problems: before,
+    };
   }
+  const lines = install(
+    version,
+    Object.fromEntries(
+      SDK_NAMES.map((name) => [
+        name,
+        registryIntegrity(
+          parseRegistryDist(view([`${name}@${version}`, "dist", "--json"])),
+        ),
+      ]),
+    ),
+  );
+  const expected = distTagFor(version, releaseTags());
+  const tags = distTagReport({
+    version,
+    expected,
+    answers: Object.fromEntries(
+      SDK_NAMES.map((name) => [
+        name,
+        parsePackageTags({
+          expected,
+          expectedResult: view([`${name}@${expected}`, "version"]),
+          latestResult: view([`${name}@latest`, "version"]),
+          versionsResult: view([name, "versions", "--json"]),
+        }),
+      ]),
+    ),
+  });
+  const typeProblems = typeCheck(version);
+  return {
+    lines: [
+      ...lines,
+      ...provenance.lines,
+      ...tags.lines,
+      ...integrity.lines,
+      ...(typeProblems.length === 0
+        ? ["ok   publint and attw: no problem in any published tarball"]
+        : []),
+    ],
+    problems: [...tags.problems, ...typeProblems],
+  };
 }
 
 if (isEntryPoint(import.meta.url)) {
+  const home = mkdtempSync(path.join(tmpdir(), "mapcairn-home-"));
   try {
     const { version, requireProvenance, folder } = parsePublishedArguments(
       process.argv.slice(2),
     );
-    const view = (/** @type {string[]} */ args) =>
-      runNpm(["view", ...args, ...REGISTRY_READ_FLAGS]);
-    const integrity = compareWithTarballs({ version, folder, view });
-    for (const line of installLines(version, integrity.problems)) {
-      console.log(line);
-    }
-    const report = provenanceReport(readAnswers(version), requireProvenance);
-    const expected = distTagFor(
-      version,
-      git(["tag", "--list", "v*"], ROOT).stdout.split(/\r?\n/).filter(Boolean),
-    );
-    const tags = distTagReport({
-      version,
-      expected,
-      answers: Object.fromEntries(
-        SDK_NAMES.map((name) => [
-          name,
-          parsePackageTags({
-            expected,
-            expectedResult: view([`${name}@${expected}`, "version"]),
-            latestResult: view([`${name}@latest`, "version"]),
-            versionsResult: view([name, "versions", "--json"]),
-          }),
-        ]),
+    const { lines, problems } = runInSandbox(home, () =>
+      verifyPublished(
+        { version, requireProvenance, folder },
+        {
+          view: (args) => runNpm(["view", ...args, ...REGISTRY_READ_FLAGS]),
+          install: (published, integrities) =>
+            runConsumerCheck({ published, integrities }),
+          typeCheck: (published) =>
+            publishedTypeProblems({ version: published }),
+          releaseTags: () =>
+            git(["tag", "--list", "v*"], ROOT)
+              .stdout.split(/\r?\n/)
+              .filter(Boolean),
+        },
       ),
-    });
-    for (const line of [...report.lines, ...tags.lines, ...integrity.lines]) {
+    );
+    for (const line of lines) {
       console.log(line);
     }
-    const typeProblems = publishedTypeProblems({ version });
-    if (typeProblems.length === 0) {
-      console.log("ok   publint and attw: no problem in any published tarball");
-    }
-    const problems = [
-      ...report.problems,
-      ...tags.problems,
-      ...integrity.problems,
-      ...typeProblems,
-    ];
     if (problems.length > 0) {
       throw new Error(problems.join("\n"));
     }
   } catch (error) {
     console.error(error instanceof Error ? error.message : error);
     process.exitCode = 1;
+  } finally {
+    rmSync(home, REMOVE_OPTIONS);
   }
 }

@@ -21,10 +21,10 @@
  * Linux and Windows (backslashes, drive letters, Git Bash `/c/` paths, `\\?\`
  * prefixes, `.` and `..`, case-insensitive file systems, symbolic links).
  *
- * A Bash command must first be on the default-deny allowlist in
+ * A Bash command must be on the default-deny allowlist in
  * `guardAllowlist.mjs`: plain words with no shell syntax, matching one of the
- * listed commands and its options. A command that is on it is then read by the
- * older shell rules in `guardCommands.mjs`, which can only add a refusal.
+ * listed commands and its options. Nothing else reads the command, so the list
+ * is the whole rule.
  *
  * It is a tripwire, not a sandbox. The allowed commands run with the agent's
  * own permissions, `git fetch` and `gh` reach the network, and the guard sees
@@ -40,13 +40,13 @@
 import { readFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import {
+  describeError,
   isReviewerCall,
   parseHookInput,
   READ_ONLY_AGENTS,
   UNREADABLE_MESSAGE,
 } from "./guardAgents.mjs";
 import { checkAllowlist } from "./guardAllowlist.mjs";
-import { checkCommand } from "./guardCommands.mjs";
 import {
   canWrite,
   projectOf,
@@ -83,21 +83,6 @@ function refuse(agent, what) {
   return {
     allow: false,
     reason: `${agent} is a read-only reviewer: ${what}. It may write only inside a worktree it made under .claude/worktrees/<name>/ or the session scratchpad. ${INSTEAD}`,
-  };
-}
-
-/**
- * The refusal of a command. The reason already says what to do instead, and a
- * read command has no write scope to explain.
- *
- * @param {string} agent
- * @param {string} reason
- * @returns {Decision}
- */
-function refuseCommand(agent, reason) {
-  return {
-    allow: false,
-    reason: `${agent} is a read-only reviewer: ${reason}`,
   };
 }
 
@@ -162,7 +147,7 @@ function decideFile(agent, raw, cwd, context) {
 }
 
 /**
- * Decides on a Bash command.
+ * Decides on a Bash command: it runs only if it is on the allowlist.
  *
  * @param {string} agent
  * @param {unknown} command
@@ -172,20 +157,14 @@ function decideFile(agent, raw, cwd, context) {
  */
 function decideCommand(agent, command, cwd, context) {
   const here = resolvePath(cwd, null, context.platform);
-  const walk = () => ({
-    cwd: here === undefined ? null : show(here),
-    context,
-    depth: 0,
-  });
-  const text = typeof command === "string" ? command : "";
-  const listed = checkAllowlist(text, agent, walk());
-  if (listed !== undefined) {
-    return refuseCommand(agent, listed);
-  }
-  const shell = checkCommand(text, walk());
-  return shell === undefined
+  const reason = checkAllowlist(
+    typeof command === "string" ? command : "",
+    agent,
+    { cwd: here === undefined ? null : show(here), context },
+  );
+  return reason === undefined
     ? { allow: true }
-    : refuseCommand(agent, `${shell}. ${INSTEAD}`);
+    : { allow: false, reason: `${agent} is a read-only reviewer: ${reason}` };
 }
 
 /**
@@ -266,7 +245,7 @@ export function runHook(raw, env = {}, options = {}) {
       ? { code: 2, message: decision.reason }
       : { code: 0 };
   } catch (error) {
-    const why = error instanceof Error ? error.message : String(error);
+    const why = describeError(error);
     return {
       code: 2,
       message: `guardWrites could not decide on this call by ${input.agent_type} (${why}), so it blocked the call. ${INSTEAD}`,

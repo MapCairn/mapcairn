@@ -18,6 +18,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { isEntryPoint } from "../entryPoint.mjs";
+import { isolatedEnvironment, REMOVE_OPTIONS } from "./npm.mjs";
 import { findTarballs, packTarballs } from "./packCheck.mjs";
 
 const REPO = path.resolve(
@@ -118,7 +119,7 @@ function runTool(name, args) {
   const result = spawnSync(
     process.execPath,
     [toolBinary(tool.packageName), ...args],
-    { encoding: "utf8", maxBuffer: MAX_OUTPUT },
+    { encoding: "utf8", maxBuffer: MAX_OUTPUT, env: isolatedEnvironment() },
   );
   return {
     status: result.status,
@@ -166,7 +167,7 @@ export function runPackTypes(folder = null) {
       withFolder(destination, packTarballs(destination, REPO)),
     );
   } finally {
-    rmSync(destination, { recursive: true, force: true });
+    rmSync(destination, REMOVE_OPTIONS);
   }
 }
 
