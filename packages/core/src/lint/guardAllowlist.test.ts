@@ -192,6 +192,9 @@ const FOR_TEST_REVIEWER: [string, string][] = [
   [`cd ${WORKTREE} && git restore -- packages/core/src/a.ts`, ROOT],
   [`cd ${WORKTREE} && git status`, ROOT],
   [`cd ${WORKTREE} && git diff --stat`, ROOT],
+  [`cd ${WORKTREE}/examples/embed && pnpm exec vitest run`, ROOT],
+  [`cd ${WORKTREE}/sites/docs && pnpm exec vitest run`, ROOT],
+  ["git restore -- packages/core/src/a.ts", WORKTREE],
 ];
 
 describe("the reviewer allowlist", () => {

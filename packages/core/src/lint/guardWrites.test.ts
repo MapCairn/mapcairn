@@ -15,6 +15,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
+  describeError,
+  // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
+} from "../../../../scripts/agents/guardAgents.mjs";
+import {
   checkAllowlist,
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
 } from "../../../../scripts/agents/guardAllowlist.mjs";
@@ -40,6 +44,7 @@ import {
 import {
   FROM_PROJECT,
   FROM_WORKTREE,
+  FROM_WORKTREE_PACKAGE,
   WINDOWS_FROM_PROJECT,
   WINDOWS_FROM_WORKTREE,
 } from "./guardRefusals";
@@ -386,6 +391,11 @@ describe("the shell attacks the older rules refused, refused by the allowlist al
     ["from the project folder", FROM_PROJECT, {}],
     ["from a registered worktree", FROM_WORKTREE, { cwd: worktree(LINUX) }],
     [
+      "from a package folder of a registered worktree",
+      FROM_WORKTREE_PACKAGE,
+      { cwd: `${worktree(LINUX)}/packages/core` },
+    ],
+    [
       "from the project folder on Windows",
       WINDOWS_FROM_PROJECT,
       { place: WINDOWS },
@@ -457,6 +467,68 @@ describe("the hook entry fails closed for a guarded agent", () => {
     expect(result.message).toMatch(/could not load/i);
     expect(result.message).toMatch(/guardAllowlist/);
     expect(calls).toEqual(["load"]);
+  });
+
+  const hostile: [string, () => unknown][] = [
+    ["a value with no prototype", () => Object.create(null)],
+    [
+      "a value whose toString throws",
+      () => ({
+        toString() {
+          throw new Error("no");
+        },
+      }),
+    ],
+    [
+      "an Error whose message getter throws",
+      () => {
+        const error = new Error("x");
+        Object.defineProperty(error, "message", {
+          get() {
+            throw new Error("no");
+          },
+        });
+        return error;
+      },
+    ],
+  ];
+
+  it.each(hostile)(
+    "still blocks, with a message, when the load fails with %s",
+    async (_name, make) => {
+      const result = await runHookSafely(payload("lean-reviewer"), env, () =>
+        Promise.reject(make()),
+      );
+      expect(result.code).toBe(2);
+      expect(result.message).toMatch(/could not load/);
+    },
+  );
+
+  it.each(hostile)(
+    "still blocks, with a message, when the decision fails with %s",
+    (_name, make) => {
+      const raw = JSON.stringify({
+        agent_type: "lean-reviewer",
+        tool_name: "Write",
+        tool_input: { file_path: `${REPO}/.claude/worktrees/a/b` },
+        cwd: REPO,
+      });
+      const result = runHook(raw, env, {
+        realpath: () => {
+          throw make();
+        },
+      });
+      expect(result.code).toBe(2);
+      expect(result.message).toMatch(/could not decide/);
+    },
+  );
+
+  it.each([
+    ["an Error", new Error("boom"), "boom"],
+    ["a string", "boom", "boom"],
+    ["a value with no prototype", Object.create(null), "unknown error"],
+  ])("describes %s", (_name, value, text) => {
+    expect(describeError(value)).toBe(text);
   });
 
   it("does not load it, or block, for the main session or an unguarded agent", async () => {

@@ -537,6 +537,23 @@ export const FROM_PROJECT: string[] = [
 
 /** Refused from inside the worktree `review-12`, on Linux. */
 export const FROM_WORKTREE: string[] = [
+  // A cd that is not to the worktree root, or to a package folder for Vitest:
+  // the shell reads `-`, `-P`, `-L`, `+1` and `-1` as options or the
+  // directory stack, and git run in a subfolder can find a repository a pull
+  // request put there.
+  "cd - && git restore -- packages/web/src/app.ts",
+  "cd -P && pnpm install --frozen-lockfile --ignore-scripts",
+  "cd -L && pnpm exec vitest run src/a.test.ts",
+  "cd +1 && git restore -- a.ts",
+  "cd -1 && git restore -- a.ts",
+  "cd -P . && git restore -- a.ts",
+  "cd -- packages && git restore -- a.ts",
+  "cd packages/core && git restore -- a.ts",
+  "cd packages/core && pnpm install --frozen-lockfile --ignore-scripts",
+  "cd packages/core && git status",
+  "cd packages/core/src && pnpm exec vitest run a.test.ts",
+  "cd evil && git restore -- a.ts",
+  "cd scripts/agents && pnpm exec vitest run a.test.ts",
   "GIT_WORK_TREE=/home/dev/mapcairn git checkout -- .",
   "GIT_DIR=/home/dev/mapcairn/.git git checkout main",
   "GIT_INDEX_FILE=/home/dev/mapcairn/.git/index git restore .",
@@ -576,10 +593,30 @@ export const WINDOWS_FROM_PROJECT: string[] = [
 
 /** Refused from inside the worktree `x`, on Windows. */
 export const WINDOWS_FROM_WORKTREE: string[] = [
+  "cd - && git restore -- a.ts",
+  "cd -P && pnpm install --frozen-lockfile --ignore-scripts",
+  "cd +1 && git restore -- a.ts",
+  "cd 'packages\\core' && git restore -- a.ts",
+  "cd packages/core && pnpm install --frozen-lockfile --ignore-scripts",
+  "cd 'packages\\core\\src' && pnpm exec vitest run a.test.ts",
   'rm "\\\\?\\UNC\\server\\share\\evil.txt"',
   'rm "\\\\.\\pipe\\x"',
   'rm "D:foo.txt"',
   'rm "C:..\\..\\..\\AGENTS.md"',
   'rm "C:\\Users\\dev\\MAPCAI~1\\AGENTS.md"',
   'rm "C:\\Users\\dev\\mapcairn\\.claude\\worktrees.\\x\\a"',
+];
+
+/**
+ * Refused with the working folder already in a package folder of the
+ * worktree (`packages/core`), on Linux: only Vitest runs there.
+ */
+export const FROM_WORKTREE_PACKAGE: string[] = [
+  "git restore -- src/a.ts",
+  "git status",
+  "git log -n 1",
+  "pnpm install --frozen-lockfile --ignore-scripts",
+  "cd - && pnpm exec vitest run src/a.test.ts",
+  "cd .. && git restore -- a.ts",
+  "cd src && pnpm exec vitest run a.test.ts",
 ];

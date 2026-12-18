@@ -19,6 +19,7 @@
  */
 import { isEntryPoint } from "../entryPoint.mjs";
 import {
+  describeError,
   isReviewerCall,
   parseHookInput,
   UNREADABLE_MESSAGE,
@@ -58,9 +59,9 @@ export async function runHookSafely(raw, env = {}, load = loadDecisions) {
   }
   try {
     const { runHook } = await load();
-    return runHook(raw, env);
+    return await runHook(raw, env);
   } catch (error) {
-    const why = error instanceof Error ? error.message : String(error);
+    const why = describeError(error);
     return {
       code: 2,
       message: `guardWrites could not load its decision code (${why}), so it blocked this call by ${input.agent_type}. Report the change you wanted in your findings instead; the caller decides.`,

@@ -40,6 +40,7 @@
 import { readFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import {
+  describeError,
   isReviewerCall,
   parseHookInput,
   READ_ONLY_AGENTS,
@@ -244,7 +245,7 @@ export function runHook(raw, env = {}, options = {}) {
       ? { code: 2, message: decision.reason }
       : { code: 0 };
   } catch (error) {
-    const why = error instanceof Error ? error.message : String(error);
+    const why = describeError(error);
     return {
       code: 2,
       message: `guardWrites could not decide on this call by ${input.agent_type} (${why}), so it blocked the call. ${INSTEAD}`,

@@ -9,7 +9,8 @@
  * A command is read with a strict lexer, not as a shell would read it. It
  * accepts plain words, single-quoted text and double-quoted text with no `$`,
  * backtick, backslash or `!`, separated by spaces, and one `cd <folder> &&`
- * in front for `test-reviewer`. Anything else (`;`, `|`, `&`, a redirection,
+ * in front for `test-reviewer`, to a worktree's root (or, for Vitest only, a
+ * package folder in it; see `isRunFolder`). Anything else (`;`, `|`, `&`, a redirection,
  * a here-document, `$`, a backtick, a glob, a brace, `~`, `#`, a tab or a
  * newline, a character outside printable ASCII, empty quotes) is refused
  * before any word is matched, so the list never has to agree with bash or zsh
@@ -17,8 +18,8 @@
  *
  * Each entry names the program and its subcommand, the options it accepts
  * (with a check on each value), the operands it accepts, where it may run
- * (anywhere, the project folder only, or inside a worktree under
- * `.claude/worktrees/<name>/` that git registered, see `isRegisteredWorktree`)
+ * (anywhere, the project folder only, or the root of a worktree under
+ * `.claude/worktrees/<name>/` that git registered, see `isRunFolder`)
  * and whether only `test-reviewer` may run it.
  * An option that is not listed is refused, so a new option of git, gh, grep or
  * rg that runs a program is refused until someone adds it on purpose.
@@ -28,6 +29,7 @@
  * read-only" in `docs/guides/working-with-agents.md`.
  */
 import {
+  belowZone,
   isInside,
   isProjectRoot,
   isRegisteredWorktree,
@@ -421,7 +423,9 @@ function readOptions(name, args, spec) {
 /**
  * @typedef {object} Entry
  * @property {string[]} words The program and its subcommands.
- * @property {"anywhere" | "project" | "worktree"} where Where it may run.
+ * @property {"anywhere" | "project" | "worktree" | "package"} where Where it
+ *   may run: a worktree means its root, and a package means its root or one
+ *   of its package folders (see `isRunFolder`).
  * @property {boolean} [testReviewer] Whether only `test-reviewer` may run it.
  * @property {(args: string[], context: Context) => string | undefined} check
  *   Why the rest of the words are refused, or nothing.
@@ -1009,7 +1013,7 @@ const ENTRIES = [
   },
   {
     words: ["pnpm", "exec", "vitest", "run"],
-    where: "worktree",
+    where: "package",
     testReviewer: true,
     check: checkVitest,
   },
@@ -1101,6 +1105,31 @@ function findEntry(words) {
   ).sort((a, b) => b.words.length - a.words.length)[0];
 }
 
+/** The folders of a worktree that hold packages Vitest can run from. */
+const PACKAGE_GROUPS = ["packages", "examples", "sites"];
+
+/**
+ * Whether a folder is the root of a worktree git registered for the project,
+ * or, when `packages` is set, a package folder directly in it
+ * (`packages/<name>`, `examples/<name>`, `sites/<name>`). Never another folder
+ * below the root: a pull request controls those, and git run there could find
+ * a repository and a configuration the pull request put there.
+ *
+ * @param {import("./guardPaths.mjs").Resolved | undefined} place
+ * @param {Walk} walk
+ * @param {boolean} packages
+ * @returns {boolean}
+ */
+function isRunFolder(place, walk, packages) {
+  const below = belowZone(place, walk.context);
+  if (below === undefined || !isRegisteredWorktree(place, walk.context)) {
+    return false;
+  }
+  const inPackage =
+    packages && below.length === 3 && PACKAGE_GROUPS.includes(below[1] ?? "");
+  return below.length === 1 || inPackage;
+}
+
 /**
  * Why a command may not run in the folder it runs in.
  *
@@ -1113,18 +1142,31 @@ function placeProblem(entry, walk) {
     walk.cwd === null
       ? undefined
       : resolvePath(walk.cwd, null, walk.context.platform);
+  const name = entry.words.join(" ");
   if (entry.where === "project" && !isProjectRoot(here, walk.context)) {
-    return `${entry.words.join(" ")} runs only from the project folder, so the project's own copy runs`;
+    return `${name} runs only from the project folder, so the project's own copy runs`;
   }
-  if (entry.where === "worktree" && !isRegisteredWorktree(here, walk.context)) {
-    return `${entry.words.join(" ")} runs only inside a worktree under .claude/worktrees/<name>/ (use cd <worktree> && ...)`;
+  const inZone = belowZone(here, walk.context) !== undefined;
+  if (inZone && entry.where !== "package" && !isRunFolder(here, walk, false)) {
+    return `${name} does not run from a folder below a worktree's root, where git could find a repository a pull request put there`;
+  }
+  if (entry.where === "worktree" && !isRunFolder(here, walk, false)) {
+    return `${name} runs only from the root of a worktree under .claude/worktrees/<name> (use cd <worktree> && ...)`;
+  }
+  if (entry.where === "package" && !isRunFolder(here, walk, true)) {
+    return `${name} runs only from the root of a worktree under .claude/worktrees/<name>, or from a folder such as packages/<name> in it`;
   }
   return undefined;
 }
 
 /**
  * Takes a leading `cd <folder> &&` off the command, for `test-reviewer`, and
- * moves the walk there. The folder must be inside a worktree.
+ * moves the walk there. The folder must be a worktree's root or one of its
+ * package folders (see `isRunFolder`), never a word that starts with `-`
+ * or `+`, which the shell reads as an option or a place in its folder stack.
+ * A package folder is only for `pnpm exec vitest run`, so git never runs in a
+ * folder below the root, where it could find a repository and configuration
+ * a pull request or the reviewer put there.
  *
  * @param {Lexeme[]} lexemes
  * @param {string} agent
@@ -1152,10 +1194,23 @@ function takeCd(lexemes, agent, walk) {
   if (agent !== TEST_REVIEWER) {
     return { reason: "cd <worktree> && is only for test-reviewer" };
   }
-  const place = resolvePath(words[1] ?? "", walk.cwd, walk.context.platform);
-  if (place === undefined || !isRegisteredWorktree(place, walk.context)) {
+  const target = words[1] ?? "";
+  const place = /^[-+]/.test(target)
+    ? undefined
+    : resolvePath(target, walk.cwd, walk.context.platform);
+  if (place === undefined || !isRunFolder(place, walk, true)) {
     return {
-      reason: `cd ${words[1]} is not a folder inside a worktree under .claude/worktrees/<name>/`,
+      reason: `cd ${target} is not the root of a worktree under .claude/worktrees/<name>, or a folder such as packages/<name> in it`,
+    };
+  }
+  const rest = words.slice(3);
+  const vitest = ["pnpm", "exec", "vitest", "run"];
+  if (
+    !isRunFolder(place, walk, false) &&
+    !vitest.every((word, index) => rest[index] === word)
+  ) {
+    return {
+      reason: `cd ${target} && is only for pnpm exec vitest run; run other commands from the worktree's root, where git cannot find a repository a pull request put in a subfolder`,
     };
   }
   walk.cwd = show(place);

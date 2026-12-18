@@ -274,6 +274,22 @@ export function isProjectRoot(resolved, context) {
 }
 
 /**
+ * The segments of a path below the worktree folder (`.claude/worktrees`),
+ * after symbolic links are followed and in lower case where the file system
+ * ignores case: the worktree's name first. Gives nothing for a path outside it.
+ *
+ * @param {Resolved | undefined} resolved
+ * @param {Context} context
+ * @returns {string[] | undefined}
+ */
+export function belowZone(resolved, context) {
+  if (!isInside(resolved, context, 1) || resolved === undefined) {
+    return undefined;
+  }
+  return keyOf(resolved, context).slice(context.zoneKey?.length ?? 0);
+}
+
+/**
  * Whether a path is in a worktree that git registered for this project: the
  * folder one level below `.claude/worktrees` holds a `.git` file (a gitfile,
  * not a folder) whose `gitdir:` names a folder directly below the project's

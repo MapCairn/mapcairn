@@ -50,3 +50,20 @@ export function isReviewerCall(input) {
 /** What the hook says when it cannot read its input, and so did not check the call. */
 export const UNREADABLE_MESSAGE =
   "guardWrites could not read the hook input, so it did not check this call.";
+
+/**
+ * Says what went wrong, for a refusal. It never throws: a thrown value can be
+ * anything, including one with no prototype, a `toString` that throws or an
+ * `Error` whose `message` getter throws, and a throw here would crash the hook,
+ * which Claude Code reports as a hook error and then lets the call go ahead.
+ *
+ * @param {unknown} error
+ * @returns {string}
+ */
+export function describeError(error) {
+  try {
+    return error instanceof Error ? String(error.message) : String(error);
+  } catch {
+    return "unknown error";
+  }
+}
