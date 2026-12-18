@@ -327,7 +327,7 @@ export function boundsOfPaths(paths: readonly (readonly LatLng[])[]): Bounds | u
 export function boundsOfPoints(points: readonly LatLng[]): Bounds | undefined;
 
 // @public
-export function buildAttribution(basemap: BasemapDefinition): readonly AttributionEntry[];
+export function buildAttribution(basemap: BasemapDefinition, engineCredits: readonly AttributionEntry[]): readonly AttributionEntry[];
 
 // @public
 export function buildThemeBootstrapScript(offeredLanguages?: readonly (string | LanguageOption)[]): string;
@@ -604,7 +604,7 @@ export function createStaticLayerCatalogue(definitions: readonly LayerDefinition
 export function creditLines(attribution: readonly AttributionEntry[], year: string): string[];
 
 // @internal
-export function creditsLine(basemap: BasemapDefinition, layerCredits?: readonly {
+export function creditsLine(basemap: BasemapDefinition, engineCredits: readonly AttributionEntry[], layerCredits?: readonly {
     readonly text: string;
 }[]): string;
 
@@ -1325,6 +1325,7 @@ export interface FakeLocationProviderOptions {
 export class FakeMapAdapter implements MapAdapter {
     constructor(options?: FakeMapAdapterOptions);
     animationEnabled: boolean;
+    readonly credits: readonly AttributionEntry[];
     deferNextBasemap(): {
         readonly resolve: () => void;
         readonly reject: () => void;
@@ -2339,6 +2340,7 @@ export const MAP_SHAPE_ATTRIBUTE = "data-map-shape";
 
 // @beta
 export interface MapAdapter {
+    readonly credits: readonly AttributionEntry[];
     destroy(): void;
     featuresAt(point: PixelPoint): readonly MapFeatureHit[];
     fitBounds(bounds: Bounds, options?: MapFitOptions): void;
@@ -2632,9 +2634,6 @@ export interface MapKeyOptions {
     readonly identify?: boolean;
     readonly pin?: boolean;
 }
-
-// @internal
-export const MAPLIBRE_CREDIT: AttributionEntry;
 
 // @beta
 export type MapLookRule = {

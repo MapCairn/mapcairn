@@ -215,6 +215,16 @@ export function runMapAdapterContract(
       return { ...subject, zoom };
     }
 
+    it("declares the credits of its engine before it mounts, each with words to show", () => {
+      const subject = create();
+      live.push(subject.adapter);
+      const { credits } = subject.adapter;
+      expect(credits.length).toBeGreaterThan(0);
+      for (const credit of credits) {
+        expect(credit.text.trim()).not.toBe("");
+      }
+    });
+
     it("mounts into the host with the requested view and valid zoom limits", async () => {
       const { adapter, zoom } = await mounted();
       const view = adapter.getView();

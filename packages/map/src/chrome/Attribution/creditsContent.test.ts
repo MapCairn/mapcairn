@@ -17,9 +17,14 @@ const BASEMAP: BasemapDefinition = {
   ],
 };
 
+const ENGINE_CREDITS = [
+  { text: "Sample engine", href: "https://engine.example" },
+];
+
 function content(inputs: Partial<CreditsContentInputs> = {}) {
   return creditsContent({
     basemap: BASEMAP,
+    engineCredits: ENGINE_CREDITS,
     layerCredits: [],
     aboutLink: undefined,
     messages: new FakeMessageCatalogue(),
@@ -51,11 +56,11 @@ describe("creditsContent", () => {
     });
 
     expect(entries.map((entry) => entry.text)).toEqual([
-      ...buildAttribution(BASEMAP).map((entry) => entry.text),
+      ...buildAttribution(BASEMAP, ENGINE_CREDITS).map((entry) => entry.text),
       "Credit: Sample provider",
       "Plain layer credit",
     ]);
-    expect(entries.map((entry) => entry.text)).toContain("MapLibre");
+    expect(entries.map((entry) => entry.text)).toContain("Sample engine");
     expect(entries.at(-2)).toEqual({
       text: "Credit: Sample provider",
       href: "https://sample.test/",

@@ -239,7 +239,7 @@ export async function showMap({
     throw error;
   }
   adapter.setFeatureLayer(PLACES_LAYER_ID, placeFeatures());
-  page.setCredits(buildAttribution(basemap));
+  page.setCredits(buildAttribution(basemap, adapter.credits));
   let latestSwap = 0;
   return {
     async switchBasemap(id) {
@@ -258,7 +258,7 @@ export async function showMap({
         return;
       }
       if (thisSwap === latestSwap) {
-        page.setCredits(buildAttribution(next));
+        page.setCredits(buildAttribution(next, adapter.credits));
       }
     },
     handleKey(press) {
@@ -409,7 +409,7 @@ None of this is done for you when you leave the SDK's interface out.
 | Size and focus                  | Give the map region a height. Make it focusable, name it, and handle keys, as above, leaving keys with ctrl, meta or alt held to the browser. Give it `aria-describedby` for a line that says which keys work.                                                                                                                                                                                                                                                                                                                                         |
 | A keyboard route to features    | A tap on a feature has no keyboard equivalent in the adapter. Give one, as the example does with Enter and `featuresAt`, or a list of the features the person can choose from.                                                                                                                                                                                                                                                                                                                                                                         |
 | Say what happens                | Report the view, a selection, a busy map and a failure in text a screen reader reads. The example writes to one `output` element, which a screen reader announces as a status; `aria-busy` on the region follows `loading`.                                                                                                                                                                                                                                                                                                                            |
-| Show the credits                | The adapter draws none. `buildAttribution(basemap)` returns the basemap provider's credits followed by MapLibre's, each with a text and, usually, an address. Show them where the map is, and show the new ones after a basemap swap, because a provider's terms ask for them.                                                                                                                                                                                                                                                                         |
+| Show the credits                | The adapter draws none. `buildAttribution(basemap, adapter.credits)` returns the basemap provider's credits followed by the engine's, which the adapter declares in `credits` (MapLibre's, for the MapLibre adapter), each with a text and, usually, an address. Show them where the map is, and show the new ones after a basemap swap, because a provider's terms ask for them.                                                                                                                                                                      |
 | Respect reduced motion          | Pass `reducedMotion: true` when the person has asked their system for less motion. The example also listens to the media query's `change` event and calls `setAnimationEnabled`, which changes the map's own animation while the page is open. The engine's gesture inertia is fixed when the map is created, so it follows the setting at the time of the mount.                                                                                                                                                                                      |
 | Handle failure                  | Handle the rejected `mount` and `setBasemap`, `fatalError` and `basemapUnavailable`, which the example turns into a message.                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | Write your own text             | The example writes its English in the code. `core` has a message catalogue port, `MessageCatalogue`, for an app that translates. A basemap's `name` is a catalogue key, so the example labels its basemap choice with each basemap's `id`.                                                                                                                                                                                                                                                                                                             |

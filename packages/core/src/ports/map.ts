@@ -6,7 +6,7 @@ import type {
   MarkerShape,
   VectorTileEncoding,
 } from "../layers/definition";
-import type { BasemapDefinition } from "./basemap";
+import type { AttributionEntry, BasemapDefinition } from "./basemap";
 import type { MapEngineError, MapImageExportError } from "./errors";
 import type { Bounds, LatLng, PixelPoint, ViewState } from "./geometry";
 import type { LayerGeometry } from "./layers";
@@ -738,6 +738,12 @@ export interface MapEvents {
  *   both `@beta`.
  */
 export interface MapAdapter {
+  /**
+   * The credits for the engine that draws the map, which the interface shows
+   * after the basemap's own. Fixed for the adapter's life and available before
+   * `mount`.
+   */
+  readonly credits: readonly AttributionEntry[];
   /**
    * Creates the engine inside `host`. Rejects with a `MapEngineError` when the
    * engine cannot start (for example, no WebGL).

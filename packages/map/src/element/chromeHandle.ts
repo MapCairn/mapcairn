@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
+  type AttributionEntry,
   type BasemapCatalogue,
   creditsLine,
   type DevicePreferencesValue,
@@ -96,6 +97,8 @@ export interface MountedChromeLive {
   /** The preferences the chrome reads. */
   readonly preferences: DevicePreferencesValue;
   readonly routingCredits: ChromeSlotInputs["routingCredits"];
+  /** The credits the map adapter declares for its engine. */
+  readonly engineCredits: readonly AttributionEntry[];
   readonly searchProvider: ChromeSlotInputs["searchProvider"];
   readonly suggestionProvider: ChromeSlotInputs["suggestionProvider"];
   readonly ids: ReturnType<typeof chromeIdsOf>;
@@ -323,6 +326,7 @@ export function createMountedChrome(
         messages,
         label: map.label,
         basemap,
+        engineCredits: live.engineCredits,
         credits,
         creditsLink: text.creditsLink,
         layers: layers.order,
@@ -353,7 +357,7 @@ export function createMountedChrome(
             reducedMotion,
             units: settings.units,
             text,
-            imageCredits: creditsLine(basemap, credits),
+            imageCredits: creditsLine(basemap, live.engineCredits, credits),
             brand: fixed.brand,
             restoreFocus: returnFocus,
             shortcut: fixed.shortcut,

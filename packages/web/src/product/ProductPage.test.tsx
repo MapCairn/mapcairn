@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { createMapLibreMapAdapter } from "@mapcairn/adapter-maplibre";
 import { compositeOver, contrastRatio, tokenValues } from "@mapcairn/theme";
 import { describe, expect, it } from "vitest";
 import { COPY_CODE_SCRIPT } from "../app/copyCodeScript";
@@ -26,6 +27,7 @@ import {
   lineToText,
   NPM_PACKAGE_URL,
   PLATE_CREDITS_LEAD,
+  PLATE_ENGINE_CREDITS,
   PLATES,
   PUBLIC_SERVICES_NOTE,
   plateAlt,
@@ -915,6 +917,13 @@ describe("the picture of the playground", () => {
       expect(alt).toContain("3.35 km");
       expect(alt).not.toMatch(/theme|basemap/i);
     }
+  });
+
+  it("names the engine's credit as the map adapter declares it", () => {
+    const adapter = createMapLibreMapAdapter({
+      loadWorkerUrl: () => Promise.resolve(""),
+    });
+    expect(PLATE_ENGINE_CREDITS).toEqual(adapter.credits);
   });
 
   it("credits the map under the picture, in the words and links of the basemap's own definition", () => {

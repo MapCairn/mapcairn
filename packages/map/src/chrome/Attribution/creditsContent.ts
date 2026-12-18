@@ -30,6 +30,8 @@ export interface CreditsContent {
 /** What {@link creditsContent} reads. */
 export interface CreditsContentInputs {
   readonly basemap: BasemapDefinition;
+  /** What the map adapter declares for its engine (`MapAdapter.credits`). */
+  readonly engineCredits: readonly AttributionEntry[];
   readonly layerCredits: readonly AttributionEntry[];
   /**
    * A link to the host's About page, listed after the credits, so a visitor
@@ -49,12 +51,13 @@ export interface CreditsContentInputs {
  */
 export function creditsContent({
   basemap,
+  engineCredits,
   layerCredits,
   aboutLink,
   messages,
   regionName,
 }: CreditsContentInputs): CreditsContent {
-  const mapEntries = buildAttribution(basemap);
+  const mapEntries = buildAttribution(basemap, engineCredits);
   const given = new Set(mapEntries.map((entry) => entry.text));
   return {
     buttonLabel: messages.t("chrome.attribution.label", {}),

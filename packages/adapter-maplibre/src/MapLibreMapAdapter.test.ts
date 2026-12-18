@@ -180,6 +180,12 @@ describe("MapLibreMapAdapter", () => {
     expect(createMapLibreMapAdapter(TEST_ADAPTER_OPTIONS)).not.toBe(adapter);
   });
 
+  it("declares MapLibre's credit before it mounts", () => {
+    expect(createMapLibreMapAdapter(TEST_ADAPTER_OPTIONS).credits).toEqual([
+      { text: "MapLibre", href: "https://maplibre.org" },
+    ]);
+  });
+
   describe("mount", () => {
     it("points MapLibre at the worker URL the host's loader gives, before creating the map", async () => {
       await mounted();
