@@ -18,7 +18,7 @@ Example: a plan adds eight small release scripts. The question in section 1 is w
 
 Answer each in a sentence or two, with a path for anything you say exists. "Do not know" means look, not guess.
 
-1. **Does it need to exist?** Which acceptance criterion fails without it? A piece that serves no criterion, or serves a case nobody has, is cut. Write who uses it today.
+1. **Does it need to exist?** Which acceptance criterion fails without it? A piece that serves no criterion, or serves a case nobody has, is cut. Name the persona from `docs/guides/personas.md` and the task it serves; with neither, cut it.
 2. **What already does this?** Search the repository first (`Grep` for the verb and the noun, the helpers in `packages/core`, the scripts in `scripts/`), then the platform (the native HTML, CSS or browser API), then a dependency the package already has, then a tool the workflow already runs. Prefer one that needs no new dependency; a new one follows the rules in `AGENTS.md`.
 3. **What can be deleted instead?** A change that removes code, a branch, an option or a document and meets the criteria beats one that adds. When the fix is a deletion, it is its own change with its own issue and tests (`AGENTS.md`, "Own the code"): say so and do not fold it into a change about something else.
 4. **What is the smallest change that meets the criteria?** Describe it and compare it with what is planned. List what the larger version adds and who needs that.

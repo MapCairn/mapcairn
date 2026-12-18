@@ -27,6 +27,7 @@ Issues are how MapCairn tracks work. They are public, so write plain project fac
 ## Write the body
 
 - A one-line title in sentence case that says the outcome or the fault, not "Improve X".
+- A **Who** line: the persona from `docs/guides/personas.md` it serves, the task, and the evidence links (`shape-work` section 2).
 - Context first (what exists now, with file paths in backticks), then the proposal or the fault, then constraints, then a **task list** of small checkboxes the person who picks it up can tick as they go. Put the test the work starts with as the first task.
 - Say which documents the work will update (`ARCHITECTURE.md`, `DESIGN.md`, guides, READMEs, `PRIVACY.md`).
 - For a large change that crosses several packages or decides a public API, add a task "Plan in `docs/plans/`" (see the `plan-change` skill) and link the plan from the issue when it exists. Everything else keeps its design notes in the issue.
@@ -50,7 +51,7 @@ On a fork, or without write access to the repository, labels and milestones may 
 
 ## Afterwards
 
-- `ROADMAP.md` ranks milestones, so an issue is never added to it. Only an outcome a release note could carry becomes a new milestone, and then it goes into the "Priorities" list last in its section (a small documents pull request, or the pull request that is already open) with a one-sentence outcome, its track and a link to the milestone and its tracker. Do not reorder the other items: the order is the maintainer's call, so if the new milestone should go ahead of others, say so in the issue. `pnpm run roadmap:check` reports a linked milestone that does not exist.
+- `ROADMAP.md` ranks milestones, so an issue is never added to it. Only an outcome a release note could carry becomes a new milestone, and then it goes into the "Priorities" list last in its section (a small documents pull request, or the pull request that is already open) with a one-sentence outcome, its track, the personas it serves ("For the ...", which `pnpm run roadmap:check` requires) and a link to the milestone and its tracker. Do not reorder the other items: the order is the maintainer's call, so if the new milestone should go ahead of others, say so in the issue. `pnpm run roadmap:check` reports a linked milestone that does not exist.
 - If the issue is a child of a tracking issue, tick or add it in the tracker's task list: start from the current body (`node scripts/agents/issue-body.mjs <n> <file>` (the exact body, saved outside the repository as `pick-up-issue` section 4 says)), change only that line, and save it with `gh issue edit <n> --repo MapCairn/mapcairn --body-file <file>`. Without triage rights, post the child's number as a comment on the tracker and leave the editing, closing and labels to the maintainer.
 - If the work is queued for you or another agent, say so in your reply and, if the person asked, start it with the `pick-up-issue` skill.
 - Hand off with the report in `AGENTS.md` ("Definition of done"): the issue URL goes under **PR**, a duplicate found or a label refused under **Deviations**.

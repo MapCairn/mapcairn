@@ -60,7 +60,7 @@ Read each image; do not assume it is right because it was produced.
 
 ## 3. Judge and fix
 
-Look for: overlap or clipping (especially the bottom row at 390 wide), text or icons with weak contrast, touch targets that are too small, controls hidden under the sheet or the credits, a layout that differs between themes, a map that is empty or still loading, and anything that breaks the harmony of the design in `DESIGN.md`. Write down each problem with its image name. Fix what is in scope, take the affected images again, and repeat until none remain. A problem outside the change becomes an issue (`create-issue` skill).
+Look for: overlap or clipping (especially the bottom row at 390 wide), text or icons with weak contrast, touch targets that are too small, controls hidden under the sheet or the credits, a layout that differs between themes, a map that is empty or still loading, and anything that breaks the harmony of the design in `DESIGN.md`. At phone size, walk the top task the change touches (`docs/guides/personas.md`) and say where a first-time person would get stuck. Write down each problem with its image name. Fix what is in scope, take the affected images again, and repeat until none remain. A problem outside the change becomes an issue (`create-issue` skill).
 
 ## 4. Clean up and report
 

@@ -12,13 +12,13 @@ Example: an issue asks for one announcement when the device goes offline. Walkin
 ## Inputs
 
 - The shaped issue or plan (`shape-work`), and the surfaces it changes.
-- The people and jobs it names. If it names none, ask, or run `shape-work` first.
+- The persona and top task it names, from `docs/guides/personas.md`. If it names none, ask, or run `shape-work` first.
 
 ## 1. Read
 
 1. `DESIGN.md`: "Principles", "Layout and slots", the "Components and accessibility contracts" row of every component involved, and the `LiveRegion` row.
 2. The current flow in code: the components and hooks, the existing words in `packages/core/src/messages/en-GB.ts` and the message builders in `packages/core/src/announce`, and the Playwright specs for the area. Reuse a component, a key or a builder before adding one; search for an unused one too.
-3. Walk the current flow in the running app where the change is visible (`visual-check` section 1 says how to start it on a free port, section 4 how to stop it and check the port is free). A read-only reviewer does not start the app: it works from the code and asks the caller to run `visual-check`.
+3. Walk the persona's top task in the running app, from where they start, not only the changed screen (`visual-check` section 1 says how to start it on a free port, section 4 how to stop it and check the port is free). A read-only reviewer does not start the app: it works from the code and asks the caller to run `visual-check`.
 
 ## 2. Flows
 
@@ -34,6 +34,10 @@ Then place it on the map:
 - The sheet detent it opens at, and what the bottom slots do above it. Which surface it is: one tool is open at a time.
 - Camera moves that fit content clear of the sheet, the side panel and the key, and stop when reduced motion is on.
 - Targets of at least 44px and controls of 48px, with 8px between neighbours. Pinch zoom is never blocked.
+
+### Walk the task
+
+As the named persona, from a cold start, on a phone and on a desktop, with the keyboard alone and by accessible name: count the steps, scrolls and dead ends to finish the task, and note what is unlabelled, found only by hover or gesture, or moved from where the person last found it. A design that adds steps to a top task says why.
 
 ## 3. States
 
@@ -61,6 +65,7 @@ Recovery: what is kept after a failure, how the person retries (only when they a
 
 A table: key, English (en-GB), where it shows, placeholders. A new key goes into the `MessageKey` union and `en-GB.ts` in the same pull request. English is the only language the project supports, so no translation is written.
 
+- People do not read long text. A label is three words or fewer; a message is one short line, at most 20 words (a test in `packages/core/src/lint/messages.test.ts` holds the catalogue to it); detail goes behind a link. Say each fact once, where it is used.
 - British English, sentence case, plain. Say what happened, then what to do: "Could not load. Check your connection." No blame, no jokes, no exclamation marks.
 - Buttons are verbs, and a visible label is contained in the accessible name.
 - Numbers, units, dates and lists through the catalogue's formatters, never joined by hand; counts through `plural`.
@@ -69,14 +74,16 @@ A table: key, English (en-GB), where it shows, placeholders. A new key goes into
 
 ## 5. Check the design
 
-One line per problem found, with the state or step it affects:
+One line per problem found, naming the heuristic and the state or step it affects:
 
-- Is the system's state visible and current, on screen and to a screen reader?
-- Can the person cancel, undo and leave with Escape, and is focus returned?
-- Does it match how the map's existing controls behave, and reuse their components?
-- Does it prevent the error (a control disabled with a reason, not hidden, as `DESIGN.md` does) rather than report it?
-- Is anything needed only on hover, only by gesture, or only in colour?
-- What does it cost in requests and data?
+- **Visible state.** The system's state is visible and current, on screen and to a screen reader.
+- **Control.** The person can cancel, undo and leave with Escape, and focus is returned.
+- **Consistency.** It behaves like the map's existing controls, uses their words and reuses their components.
+- **Prevention.** It prevents the error (a control disabled with a reason, not hidden, as `DESIGN.md` does) rather than report it.
+- **Recognition.** Nothing is needed only on hover, only by gesture, only in colour or only from memory.
+- **Brevity.** No text a person must read to finish the task that a label or the layout could carry.
+- **Recovery.** A failure says what happened and what to do, and keeps the person's work.
+- **Cost.** What it costs in requests and data.
 
 ## 6. Output and hand-over
 
@@ -84,6 +91,7 @@ Into the issue or plan: the flows, the state tables, the announcements, the copy
 
 - `playwright-tests` for the keyboard route, the failure states (the test seam scripts them) and the `@a11y` test.
 - After the code: `review-ui` on the files, `visual-check` on the screens.
+- A problem outside the change goes under **Issues to file**, with the persona, the task and the heuristic in its body, labelled `a11y` or `design-system` plus `bug` or `enhancement`.
 - A changed component contract updates its `DESIGN.md` row in the same pull request.
 
 ## Do not
