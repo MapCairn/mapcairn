@@ -134,3 +134,27 @@ jobs:
       - run: pnpm exec vitest run packages/web/src/workerBundle.test.ts packages/web/src/deployConfig.test.ts packages/web/src/inlineScriptsBuild.test.ts
         env:
           MAPCAIRN_REQUIRE_BUILD_OUTPUT: "1"
+
+  # The build job runs the Node line in `.node-version`. This one runs the unit
+  # tests on Node 26 as well, so a change that works on one line and breaks on
+  # the other fails here (it builds the SDK and the API reference first).
+  node-26:
+    name: node 26
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build:sdk
+      # The documentation site's tests read the generated API reference, which
+      # the build job writes in its own steps.
+      - run: pnpm --filter @mapcairn/docs run generate
+      - run: pnpm exec vitest run

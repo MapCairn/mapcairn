@@ -42,8 +42,8 @@ This is what an app can rely on across every 1.x release. It promises only what 
 
 **Node.** An app needs Node only to build with a bundler or to render the element on a server; in the browser the SDK needs none.
 
-- Promised: Node 24, the line in `.node-version` and the root `engines` (`>=24`), which is the only one the checks run.
-- Best effort: later even-numbered LTS lines are expected to work. A line becomes promised once CI runs it.
+- Promised: Node 24, the line in `.node-version` and the root `engines` (`>=24`), the line the required checks run. CI also runs the unit tests on Node 26; it is best effort until that check is required.
+- Best effort: Node 26 and later even-numbered LTS lines are expected to work. A line becomes promised once a required check runs it.
 - A promised Node line is dropped only after Node itself has ended its life, in a minor release, and the release notes of the minor before it say so. An app on a line Node no longer maintains already gets no security fixes from Node, so this is not a breaking change.
 - The SDK packages declare no `engines`: the packages run in the browser, so a field would make a strict installer refuse an install for a Node the SDK never runs on. `engines` is a rule for working on the repository.
 
