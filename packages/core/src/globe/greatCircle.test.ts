@@ -9,7 +9,6 @@ import {
   globeRadiusPixels,
   greatCircleArc,
   greatCircleInterpolate,
-  greatCircleMidpoint,
   greatCirclePoints,
   greatCircleStepRadians,
   MAX_GREAT_CIRCLE_STEPS,
@@ -175,25 +174,21 @@ describe("greatCircleArc", () => {
   });
 });
 
-describe("greatCircleMidpoint", () => {
+describe("greatCircleInterpolate halfway", () => {
   it("lies on the great circle, north of both ends between London and New York", () => {
-    const middle = greatCircleMidpoint(LONDON, NEW_YORK);
+    const middle = greatCircleInterpolate(LONDON, NEW_YORK, 0.5);
     expect(middle.lat).toBeCloseTo(52.36255, 5);
     expect(middle.lng).toBeCloseTo(-41.27571, 5);
   });
 
   it("crosses the antimeridian the short way", () => {
-    const middle = greatCircleMidpoint(
+    const middle = greatCircleInterpolate(
       { lat: 10, lng: 170 },
       { lat: 10, lng: -170 },
+      0.5,
     );
     expect(Math.abs(middle.lng)).toBeCloseTo(180, 9);
     expect(middle.lat).toBeGreaterThan(10);
-  });
-
-  it("falls back to the first of two opposite positions", () => {
-    const from = { lat: 10, lng: 20 };
-    expect(greatCircleMidpoint(from, { lat: -10, lng: -160 })).toBe(from);
   });
 });
 

@@ -212,21 +212,6 @@ export function greatCircleInterpolate(
 }
 
 /**
- * The point halfway along the great circle between two positions.
- *
- * @internal
- */
-export function greatCircleMidpoint(from: LatLng, to: LatLng): LatLng {
-  const a = toVector(from);
-  const b = toVector(to);
-  const sum: Vector = [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
-  if (Math.hypot(...sum) < 1e-12) {
-    return from;
-  }
-  return toPosition(sum);
-}
-
-/**
  * A path cut into short pieces, and where each given position ended up in it.
  *
  * @internal

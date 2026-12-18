@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { greatCircleMidpoint } from "../globe/greatCircle";
+import { greatCircleInterpolate } from "../globe/greatCircle";
 import { nearestLongitude, wrapLongitude } from "../globe/longitude";
 import type { LatLng } from "../ports/geometry";
 import type {
@@ -11,6 +11,9 @@ import type {
 import { destinationPoint } from "./geo";
 import type { DrawSelection, DrawShape } from "./types";
 
+/** The fraction of the way along an edge that its handle sits at. */
+const HALFWAY = 0.5;
+
 /**
  * Halfway along an edge as it is drawn: on a globe the middle of its great
  * circle, on a flat map the average of its ends, taken the short way across
@@ -18,7 +21,7 @@ import type { DrawSelection, DrawShape } from "./types";
  */
 function midpoint(a: LatLng, b: LatLng, projection: MapProjection): LatLng {
   if (projection === "globe") {
-    return greatCircleMidpoint(a, b);
+    return greatCircleInterpolate(a, b, HALFWAY);
   }
   const lng = (a.lng + nearestLongitude(b.lng, a.lng)) / 2;
   return { lat: (a.lat + b.lat) / 2, lng: wrapLongitude(lng) };

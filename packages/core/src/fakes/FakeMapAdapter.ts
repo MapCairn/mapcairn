@@ -43,7 +43,6 @@ import type {
   MapVectorTiles,
 } from "../ports/map";
 import {
-  clampZoom,
   MAX_MERCATOR_LATITUDE,
   mercatorProject,
   mercatorUnproject,
@@ -1066,7 +1065,7 @@ export class FakeMapAdapter implements MapAdapter {
         ),
         lng: wrapLongitude(view.center.lng),
       },
-      zoom: clampZoom(view.zoom, this.getMinZoom(), this.getMaxZoom()),
+      zoom: clamp(view.zoom, this.getMinZoom(), this.getMaxZoom()),
       bearing: wrapBearing(view.bearing),
     };
   }

@@ -446,9 +446,6 @@ export function circleRing(centre: LatLng, radiusMetres: number, steps: number):
 export function clampHeight(height: number, heights: DetentHeights): number;
 
 // @internal
-export function clampZoom(zoom: number, min: number, max: number): number;
-
-// @internal
 export function clearPin(): SurfaceAction;
 
 // @internal
@@ -1850,9 +1847,6 @@ export function greatCircleArc(from: LatLng, to: LatLng): GreatCircleArc;
 
 // @internal
 export function greatCircleInterpolate(from: LatLng, to: LatLng, t: number): LatLng;
-
-// @internal
-export function greatCircleMidpoint(from: LatLng, to: LatLng): LatLng;
 
 // @internal
 export function greatCirclePoints(from: LatLng, to: LatLng, maxStepRadians: number): LatLng[];
