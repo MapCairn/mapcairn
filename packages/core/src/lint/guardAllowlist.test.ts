@@ -175,7 +175,7 @@ const FOR_TEST_REVIEWER: [string, string][] = [
   ["git worktree remove .claude/worktrees/review-12", ROOT],
   [`cd ${WORKTREE} && pnpm install --frozen-lockfile --ignore-scripts`, ROOT],
   [
-    "cd .claude/worktrees/review-12 && pnpm install --frozen-lockfile --ignore-scripts",
+    "cd ./.claude/worktrees/review-12 && pnpm install --frozen-lockfile --ignore-scripts",
     ROOT,
   ],
   ["pnpm install --frozen-lockfile --ignore-scripts", WORKTREE],
@@ -192,6 +192,10 @@ const FOR_TEST_REVIEWER: [string, string][] = [
   [`cd ${WORKTREE} && git restore -- packages/core/src/a.ts`, ROOT],
   [`cd ${WORKTREE} && git status`, ROOT],
   [`cd ${WORKTREE} && git diff --stat`, ROOT],
+  [`cd ${WORKTREE}/examples/embed && pnpm exec vitest run`, ROOT],
+  [`cd ${WORKTREE}/sites/docs && pnpm exec vitest run`, ROOT],
+  ["git restore -- packages/core/src/a.ts", WORKTREE],
+  ["cd ./packages/core && pnpm exec vitest run src/a.test.ts", WORKTREE],
 ];
 
 describe("the reviewer allowlist", () => {
@@ -226,14 +230,11 @@ describe("the reviewer allowlist", () => {
     "git grep -P x",
     "git grep -f patterns x",
     "git diff --word-diff-regex=x",
-  ])(
-    "refuses %s in the allowlist itself, not only in the older shell rules",
-    (command) => {
-      const decision = bash(command);
-      expect(decision.allow).toBe(false);
-      expect(decision.reason).toContain(ALLOWLIST_FILE);
-    },
-  );
+  ])("refuses %s, naming the allowlist", (command) => {
+    const decision = bash(command);
+    expect(decision.allow).toBe(false);
+    expect(decision.reason).toContain(ALLOWLIST_FILE);
+  });
 
   it("never blocks an agent the guard does not cover", () => {
     for (const agent of ["implementer", "ui-verifier"]) {
@@ -811,6 +812,22 @@ describe("what the allowlist refuses", () => {
   ])("refuses %s for the stated reason", (command, reason) => {
     expect(bash(command).reason).toContain(reason);
   });
+
+  it.each([
+    "git diff -- /etc/hosts /dev/null",
+    "git diff /etc/hosts /dev/null",
+    "git diff -- ../../x ../../y",
+    "git diff HEAD -- ../outside",
+    "git diff -- 'C:/Windows/win.ini' x",
+    "git diff -- '..\\x' y",
+  ])(
+    "refuses a git diff that names a path outside the repository: %s",
+    (command) => {
+      for (const agent of READ_ONLY_AGENTS as string[]) {
+        expect(bash(command, agent).allow, agent).toBe(false);
+      }
+    },
+  );
 
   it.each([
     ["the cd form for another reviewer", `cd ${WORKTREE} && git status`],

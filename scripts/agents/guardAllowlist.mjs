@@ -2,15 +2,15 @@
 // Copyright MapCairn contributors
 /**
  * The commands a read-only reviewer may run in Bash, as a default-deny
- * allowlist. `guardWrites.mjs` asks this module first: a command that is not
- * on the list is refused, whatever it does. A command that is on it is then
- * read by the older shell rules in `guardCommands.mjs`, which can only add a
- * refusal.
+ * allowlist. `guardWrites.mjs` asks this module about every Bash call: a
+ * command that is not on the list is refused, whatever it does, and nothing
+ * else reads a command that is on it.
  *
  * A command is read with a strict lexer, not as a shell would read it. It
  * accepts plain words, single-quoted text and double-quoted text with no `$`,
  * backtick, backslash or `!`, separated by spaces, and one `cd <folder> &&`
- * in front for `test-reviewer`. Anything else (`;`, `|`, `&`, a redirection,
+ * in front for `test-reviewer`, to a worktree's root (or, for Vitest only, a
+ * package folder in it; see `isRunFolder`). Anything else (`;`, `|`, `&`, a redirection,
  * a here-document, `$`, a backtick, a glob, a brace, `~`, `#`, a tab or a
  * newline, a character outside printable ASCII, empty quotes) is refused
  * before any word is matched, so the list never has to agree with bash or zsh
@@ -18,8 +18,8 @@
  *
  * Each entry names the program and its subcommand, the options it accepts
  * (with a check on each value), the operands it accepts, where it may run
- * (anywhere, the project folder only, or inside a worktree under
- * `.claude/worktrees/<name>/` that git registered, see `isRegisteredWorktree`)
+ * (anywhere, the project folder only, or the root of a worktree under
+ * `.claude/worktrees/<name>/` that git registered, see `isRunFolder`)
  * and whether only `test-reviewer` may run it.
  * An option that is not listed is refused, so a new option of git, gh, grep or
  * rg that runs a program is refused until someone adds it on purpose.
@@ -29,17 +29,13 @@
  * read-only" in `docs/guides/working-with-agents.md`.
  */
 import {
+  belowZone,
   isInside,
   isProjectRoot,
   isRegisteredWorktree,
   resolvePath,
   show,
 } from "./guardPaths.mjs";
-import {
-  checkApiArgs,
-  checkFetchOperands,
-  FETCH_FLAGS,
-} from "./guardRemote.mjs";
 
 /** Where the list lives, as the refusal names it. */
 export const ALLOWLIST_FILE = "scripts/agents/guardAllowlist.mjs";
@@ -108,7 +104,15 @@ const IN_SINGLE = /^[\x20-\x7e]$/;
 
 /**
  * @typedef {{ word: string } | { op: "&&" }} Lexeme
- * @typedef {import("./guardCommands.mjs").Walk} Walk
+ */
+
+/**
+ * Where a command runs: the folder (`null` when it is not known), moved by a
+ * leading `cd`, and what the path checks need to know.
+ *
+ * @typedef {object} Walk
+ * @property {string | null} cwd
+ * @property {import("./guardPaths.mjs").Context} context
  */
 
 /**
@@ -419,7 +423,9 @@ function readOptions(name, args, spec) {
 /**
  * @typedef {object} Entry
  * @property {string[]} words The program and its subcommands.
- * @property {"anywhere" | "project" | "worktree"} where Where it may run.
+ * @property {"anywhere" | "project" | "worktree" | "package"} where Where it
+ *   may run: a worktree means its root, and a package means its root or one
+ *   of its package folders (see `isRunFolder`).
  * @property {boolean} [testReviewer] Whether only `test-reviewer` may run it.
  * @property {(args: string[], context: Context) => string | undefined} check
  *   Why the rest of the words are refused, or nothing.
@@ -545,7 +551,7 @@ const GIT_PRINT_VALUES = {
  */
 function isWorktreeFolder(raw, context) {
   const { walk } = context;
-  const place = resolvePath(raw, walk.cwd, walk.context.platform, true);
+  const place = resolvePath(raw, walk.cwd, walk.context.platform);
   return isInside(place, walk.context, 1) && !isInside(place, walk.context, 2);
 }
 
@@ -560,7 +566,7 @@ function isWorktreeFolder(raw, context) {
  */
 function isInWorktree(raw, context) {
   const { walk } = context;
-  const place = resolvePath(raw, walk.cwd, walk.context.platform, true);
+  const place = resolvePath(raw, walk.cwd, walk.context.platform);
   return !raw.startsWith(":") && isRegisteredWorktree(place, walk.context);
 }
 
@@ -599,7 +605,7 @@ const SCRIPTS = {
  * @returns {string | undefined}
  */
 function projectScript(word, walk) {
-  const place = resolvePath(word, walk.cwd, walk.context.platform, true);
+  const place = resolvePath(word, walk.cwd, walk.context.platform);
   if (place === undefined) {
     return undefined;
   }
@@ -652,6 +658,76 @@ function checkVitest(args, context) {
     },
     each("vitest run", isOperand),
   )(args, context);
+}
+
+/** The one `gh api` read the reviewers use: a file at a commit. */
+const CONTENTS =
+  /^repos\/MapCairn\/mapcairn\/contents\/[A-Za-z0-9_./-]+\?ref=[A-Za-z0-9_./-]+$/;
+
+/**
+ * `gh api` with a contents path and nothing else, so it stays a GET.
+ *
+ * @param {string[]} args
+ * @returns {string | undefined}
+ */
+function checkGhApi(args) {
+  const [endpoint, ...rest] = args;
+  const path = (endpoint ?? "").split("?")[0] ?? "";
+  const plain =
+    rest.length === 0 &&
+    CONTENTS.test(endpoint ?? "") &&
+    !path.split("/").includes("..");
+  return plain
+    ? undefined
+    : "gh api is allowed only as gh api 'repos/MapCairn/mapcairn/contents/<path>?ref=<sha>', with no options";
+}
+
+/**
+ * Whether a path stays inside the repository by its text alone: not absolute,
+ * no drive letter and no `..` segment, in `/` or `\\` form.
+ *
+ * @param {string} v
+ * @returns {boolean}
+ */
+function staysInRepository(v) {
+  return !/^[\\/]|^[A-Za-z]:/.test(v) && !v.split(/[\\/]/).includes("..");
+}
+
+/**
+ * `git diff` operands and paths. git reads a path outside the repository as
+ * if `--no-index` were given and prints that file, whatever it is, so every
+ * operand and path must stay inside the repository.
+ *
+ * @param {{ operands: string[], paths: string[] | undefined }} read
+ * @returns {string | undefined}
+ */
+function checkDiff(read) {
+  const outside = [...read.operands, ...(read.paths ?? [])].find(
+    (value) => !staysInRepository(value),
+  );
+  return outside === undefined
+    ? each("git diff", isRevision)(read)
+    : `git diff does not take ${outside}: git would read a path outside the repository as a file to compare`;
+}
+
+/**
+ * `git fetch` from `origin` or `upstream`, of nothing, a pull request head or
+ * a plain branch name: never a URL, a `:` refspec or a forced one.
+ *
+ * @param {{ operands: string[] }} read
+ * @returns {string | undefined}
+ */
+function checkFetch({ operands }) {
+  const [remote, refspec, ...rest] = operands;
+  const remoteOk = remote === "origin" || remote === "upstream";
+  const refspecOk =
+    refspec === undefined ||
+    (refspec.startsWith("pull/")
+      ? /^pull\/[1-9][0-9]{0,6}\/head$/.test(refspec)
+      : /^[A-Za-z0-9][A-Za-z0-9_./-]*$/.test(refspec));
+  return remoteOk && refspecOk && rest.length === 0 && !refspec?.includes("..")
+    ? undefined
+    : "git fetch takes origin or upstream and at most a pull/<n>/head or a plain branch name";
 }
 
 /** The `--json` option of the gh commands that print JSON. `--jq` is not listed: see `ghByNumber`. */
@@ -715,7 +791,7 @@ const ENTRIES = [
           : "git tag lists only: add -l or --list, because a bare name would create a tag",
     ),
   },
-  { words: ["gh", "api"], where: "anywhere", check: checkApiArgs },
+  { words: ["gh", "api"], where: "anywhere", check: checkGhApi },
   {
     words: ["git", "show"],
     where: "anywhere",
@@ -776,14 +852,16 @@ const ENTRIES = [
         inlineOnly: GIT_INLINE_ONLY,
         dashes: true,
       },
-      each("git diff", isRevision),
+      checkDiff,
     ),
   },
   {
     words: ["git", "fetch"],
     where: "anywhere",
-    check: withOptions("git fetch", { flags: FETCH_FLAGS }, ({ operands }) =>
-      checkFetchOperands(operands),
+    check: withOptions(
+      "git fetch",
+      { flags: ["-q", "--quiet", "--no-tags"] },
+      checkFetch,
     ),
   },
   {
@@ -935,7 +1013,7 @@ const ENTRIES = [
   },
   {
     words: ["pnpm", "exec", "vitest", "run"],
-    where: "worktree",
+    where: "package",
     testReviewer: true,
     check: checkVitest,
   },
@@ -1027,6 +1105,31 @@ function findEntry(words) {
   ).sort((a, b) => b.words.length - a.words.length)[0];
 }
 
+/** The folders of a worktree that hold packages Vitest can run from. */
+const PACKAGE_GROUPS = ["packages", "examples", "sites"];
+
+/**
+ * Whether a folder is the root of a worktree git registered for the project,
+ * or, when `packages` is set, a package folder directly in it
+ * (`packages/<name>`, `examples/<name>`, `sites/<name>`). Never another folder
+ * below the root: a pull request controls those, and git run there could find
+ * a repository and a configuration the pull request put there.
+ *
+ * @param {import("./guardPaths.mjs").Resolved | undefined} place
+ * @param {Walk} walk
+ * @param {boolean} packages
+ * @returns {boolean}
+ */
+function isRunFolder(place, walk, packages) {
+  const below = belowZone(place, walk.context);
+  if (below === undefined || !isRegisteredWorktree(place, walk.context)) {
+    return false;
+  }
+  const inPackage =
+    packages && below.length === 3 && PACKAGE_GROUPS.includes(below[1] ?? "");
+  return below.length === 1 || inPackage;
+}
+
 /**
  * Why a command may not run in the folder it runs in.
  *
@@ -1039,18 +1142,38 @@ function placeProblem(entry, walk) {
     walk.cwd === null
       ? undefined
       : resolvePath(walk.cwd, null, walk.context.platform);
+  const name = entry.words.join(" ");
   if (entry.where === "project" && !isProjectRoot(here, walk.context)) {
-    return `${entry.words.join(" ")} runs only from the project folder, so the project's own copy runs`;
+    return `${name} runs only from the project folder, so the project's own copy runs`;
   }
-  if (entry.where === "worktree" && !isRegisteredWorktree(here, walk.context)) {
-    return `${entry.words.join(" ")} runs only inside a worktree under .claude/worktrees/<name>/ (use cd <worktree> && ...)`;
+  const inZone = belowZone(here, walk.context) !== undefined;
+  if (inZone && entry.where !== "package" && !isRunFolder(here, walk, false)) {
+    return `${name} does not run from a folder below a worktree's root, where git could find a repository a pull request put there`;
+  }
+  if (entry.where === "worktree" && !isRunFolder(here, walk, false)) {
+    return `${name} runs only from the root of a worktree under .claude/worktrees/<name> (use cd <worktree> && ...)`;
+  }
+  if (entry.where === "package" && !isRunFolder(here, walk, true)) {
+    return `${name} runs only from the root of a worktree under .claude/worktrees/<name>, or from a folder such as packages/<name> in it`;
   }
   return undefined;
 }
 
 /**
+ * A `cd` target the shell takes as written: an absolute path (`/`, or a drive
+ * and a slash) or one that starts with `./`. bash and zsh look any other
+ * relative name up in `CDPATH` first, and read a word that starts with `-` or
+ * `+` as an option or a place in the folder stack.
+ */
+const CD_TARGET = /^(?:\/|[A-Za-z]:[\\/]|\.\/)/;
+
+/**
  * Takes a leading `cd <folder> &&` off the command, for `test-reviewer`, and
- * moves the walk there. The folder must be inside a worktree.
+ * moves the walk there. The folder must be a worktree's root or one of its
+ * package folders (see `isRunFolder`), written as `CD_TARGET` allows.
+ * A package folder is only for `pnpm exec vitest run`, so git never runs in a
+ * folder below the root, where it could find a repository and configuration
+ * a pull request or the reviewer put there.
  *
  * @param {Lexeme[]} lexemes
  * @param {string} agent
@@ -1078,19 +1201,42 @@ function takeCd(lexemes, agent, walk) {
   if (agent !== TEST_REVIEWER) {
     return { reason: "cd <worktree> && is only for test-reviewer" };
   }
-  const place = resolvePath(
-    words[1] ?? "",
-    walk.cwd,
-    walk.context.platform,
-    true,
-  );
-  if (place === undefined || !isRegisteredWorktree(place, walk.context)) {
+  const target = words[1] ?? "";
+  const place = CD_TARGET.test(target)
+    ? resolvePath(target, walk.cwd, walk.context.platform)
+    : undefined;
+  if (place === undefined || !isRunFolder(place, walk, true)) {
     return {
-      reason: `cd ${words[1]} is not a folder inside a worktree under .claude/worktrees/<name>/`,
+      reason: `cd ${target} is not the root of a worktree under .claude/worktrees/<name>, or a folder such as packages/<name> in it, written as an absolute path or starting with ./`,
+    };
+  }
+  const rest = words.slice(3);
+  const vitest = ["pnpm", "exec", "vitest", "run"];
+  if (
+    !isRunFolder(place, walk, false) &&
+    !vitest.every((word, index) => rest[index] === word)
+  ) {
+    return {
+      reason: `cd ${target} && is only for pnpm exec vitest run; run other commands from the worktree's root, where git cannot find a repository a pull request put in a subfolder`,
     };
   }
   walk.cwd = show(place);
   return { words: words.slice(3) };
+}
+
+/**
+ * Whether the command starts in `.claude/worktrees` itself, the folder that
+ * holds the worktrees and is none of them.
+ *
+ * @param {Walk} walk
+ * @returns {boolean}
+ */
+function isWorktreesFolder(walk) {
+  const here =
+    walk.cwd === null
+      ? undefined
+      : resolvePath(walk.cwd, null, walk.context.platform);
+  return isInside(here, walk.context, 0) && !isInside(here, walk.context, 1);
 }
 
 /**
@@ -1118,6 +1264,12 @@ function allowlistProblem(command, agent, walk) {
   const lexed = lex(command);
   if ("reason" in lexed) {
     return { reason: lexed.reason, hint: SYNTAX_HINT };
+  }
+  if (isWorktreesFolder(walk)) {
+    return {
+      reason:
+        "no command runs from .claude/worktrees itself; run it from the project folder or a worktree's root",
+    };
   }
   const taken = takeCd(lexed.lexemes, agent, walk);
   if ("reason" in taken) {

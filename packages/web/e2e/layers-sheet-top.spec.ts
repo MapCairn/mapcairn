@@ -4,12 +4,17 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { pageTabKey } from "./support/keys";
 import { mockLayerProviders } from "./support/layers";
-import { viewportDetails } from "./support/states";
+import { viewportDetails, waitForStableLayout } from "./support/states";
 
 /*
  * The Layers sheet opens at its top, so the first things in it (the Map style
  * row, Map shape and Turn off all layers) are on screen, uncovered, and the first Tab
  * stops after Close land on controls a person can see.
+ *
+ * Every test waits for the sheet's slide to end before it reads a box: the
+ * sheet is open as soon as `data-state` says so, but it still moves from below
+ * the screen to its detent, and a read before the browser draws that frame
+ * finds Close under the viewport.
  */
 
 test.use({ reducedMotion: "reduce", fastCredits: true });
@@ -64,6 +69,7 @@ test.describe("a control below the fold of the Layers sheet", () => {
       document.documentElement.style.fontSize = "200%";
     });
     await mapPage.openLayers();
+    await waitForStableLayout(page);
 
     await page.getByTestId("sheet-title").focus();
     for (let stop = 0; stop < TAB_STOP_COUNT; stop += 1) {
@@ -90,6 +96,7 @@ test.describe("the Layers sheet opens at its top", () => {
         await page.setViewportSize(viewport);
         await mapPage.goto();
         await mapPage.openLayers();
+        await waitForStableLayout(page);
 
         const scrolled = await page
           .getByTestId("sheet-content")
