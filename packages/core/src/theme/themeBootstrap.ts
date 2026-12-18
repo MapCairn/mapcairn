@@ -2,8 +2,6 @@
 // Copyright MapCairn contributors
 import type { LanguageOption } from "../messages/languageCatalogue";
 import { languageDirection } from "../messages/languageDirection";
-import { embeddedFunction } from "./embeddedFunction";
-import { parseThemeChoice, resolveTheme } from "./theme";
 import {
   LANGUAGE_STORAGE_KEY,
   MAP_SHAPE_ATTRIBUTE,
@@ -13,6 +11,18 @@ import {
   THEME_COLOR_META_NAME,
   THEME_STORAGE_KEY,
 } from "./themeConstants";
+
+/**
+ * A literal copy of `parseThemeChoice`, written out so the script text, and
+ * with it the content security policy hash, never depends on how a bundler or
+ * minifier rewrites a function. A test evaluates it against the real function.
+ */
+const PARSE_THEME_CHOICE_SOURCE =
+  'function parseThemeChoice(raw) { return raw === "light" || raw === "dark" ? raw : "system"; }';
+
+/** A literal copy of `resolveTheme`, kept in step with it by a test. */
+const RESOLVE_THEME_SOURCE =
+  'function resolveTheme(choice, systemTheme) { return choice === "system" ? systemTheme : choice; }';
 
 /**
  * Builds the inline script that sets the theme before first paint, so a dark
@@ -26,12 +36,11 @@ import {
  * @param offeredLanguages - The host's tags or language options. Without
  *   them the script leaves `lang` and `dir` as the server rendered them.
  *
- * @remarks The script embeds the real `parseThemeChoice` and `resolveTheme`
- *   through `Function.prototype.toString`, so it cannot drift from them, and
- *   interpolates the shared constants. `embeddedFunction` writes each
- *   function under its own name, so a bundler that renames a same-named
- *   function in another package does not change the text or its hash. Storage, `matchMedia` and the document
- *   are each guarded on their own, so a blocked one never stops the others
+ * @remarks The script holds literal copies of `parseThemeChoice` and
+ *   `resolveTheme`, which a test evaluates against the real functions so they
+ *   cannot drift, and interpolates the shared constants. Because the text is
+ *   written out, no bundler or minifier can change it or its hash. Storage,
+ *   `matchMedia` and the document are each guarded on their own, so a blocked one never stops the others
  *   and the script never throws. It rewrites every `theme-color` tag, because
  *   a page may carry one per `prefers-color-scheme` media query and the
  *   browser uses the tag whose media matches the OS, not the chosen theme.
@@ -71,8 +80,8 @@ export function buildThemeBootstrapScript(
       : `
 try{if(!root.dataset.fixedLanguage){var tag=JSON.parse(localStorage.getItem(${JSON.stringify(LANGUAGE_STORAGE_KEY)}));var i=${tags}.indexOf(tag);if(i>-1){root.lang=tag;root.dir=${directions}[i]}}}catch(e){}`;
   const source = `(function(){
-var parse=${embeddedFunction(parseThemeChoice, "parseThemeChoice")};
-var resolve=${embeddedFunction(resolveTheme, "resolveTheme")};
+var parse=${PARSE_THEME_CHOICE_SOURCE};
+var resolve=${RESOLVE_THEME_SOURCE};
 var colors=${JSON.stringify(THEME_COLOR_META)};
 var stored,dark;
 try{stored=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)})}catch(e){}

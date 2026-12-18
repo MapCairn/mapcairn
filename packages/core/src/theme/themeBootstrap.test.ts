@@ -324,4 +324,41 @@ describe("buildThemeBootstrapScript", () => {
     expect(buildThemeBootstrapScript(["af"])).toContain(LANGUAGE_STORAGE_KEY);
     expect(script).toContain(MAP_SHAPE_ATTRIBUTE);
   });
+
+  it("embeds a literal copy of the two theme functions that behaves like the real ones", () => {
+    const script = buildThemeBootstrapScript();
+    const match = script.match(
+      /var parse=(function parseThemeChoice\(.*?\}); var resolve=(function resolveTheme\(.*?\}); var colors/,
+    );
+    expect(match).not.toBeNull();
+    const [, parseSource, resolveSource] = match as RegExpMatchArray;
+    const parse = runInNewContext(
+      `(${parseSource})`,
+    ) as typeof parseThemeChoice;
+    const resolve = runInNewContext(
+      `(${resolveSource})`,
+    ) as typeof resolveTheme;
+    const raws = [
+      "system",
+      "light",
+      "dark",
+      "",
+      "Dark",
+      "sepia",
+      null,
+      undefined,
+      1,
+      {},
+    ];
+    for (const raw of raws) {
+      expect(parse(raw)).toBe(parseThemeChoice(raw));
+    }
+    for (const choice of ["system", "light", "dark"] as const) {
+      for (const systemTheme of ["light", "dark"] as const) {
+        expect(resolve(choice, systemTheme)).toBe(
+          resolveTheme(choice, systemTheme),
+        );
+      }
+    }
+  });
 });
