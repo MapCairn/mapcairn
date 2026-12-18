@@ -45,6 +45,7 @@ import {
   FROM_PROJECT,
   FROM_WORKTREE,
   FROM_WORKTREE_PACKAGE,
+  FROM_WORKTREES_FOLDER,
   WINDOWS_FROM_PROJECT,
   WINDOWS_FROM_WORKTREE,
 } from "./guardRefusals";
@@ -390,6 +391,11 @@ describe("the shell attacks the older rules refused, refused by the allowlist al
   const lists: [string, string[], Options][] = [
     ["from the project folder", FROM_PROJECT, {}],
     ["from a registered worktree", FROM_WORKTREE, { cwd: worktree(LINUX) }],
+    [
+      "from the folder that holds the worktrees",
+      FROM_WORKTREES_FOLDER,
+      { cwd: `${LINUX.root}/.claude/worktrees` },
+    ],
     [
       "from a package folder of a registered worktree",
       FROM_WORKTREE_PACKAGE,

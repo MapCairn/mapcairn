@@ -175,7 +175,7 @@ const FOR_TEST_REVIEWER: [string, string][] = [
   ["git worktree remove .claude/worktrees/review-12", ROOT],
   [`cd ${WORKTREE} && pnpm install --frozen-lockfile --ignore-scripts`, ROOT],
   [
-    "cd .claude/worktrees/review-12 && pnpm install --frozen-lockfile --ignore-scripts",
+    "cd ./.claude/worktrees/review-12 && pnpm install --frozen-lockfile --ignore-scripts",
     ROOT,
   ],
   ["pnpm install --frozen-lockfile --ignore-scripts", WORKTREE],
@@ -195,6 +195,7 @@ const FOR_TEST_REVIEWER: [string, string][] = [
   [`cd ${WORKTREE}/examples/embed && pnpm exec vitest run`, ROOT],
   [`cd ${WORKTREE}/sites/docs && pnpm exec vitest run`, ROOT],
   ["git restore -- packages/core/src/a.ts", WORKTREE],
+  ["cd ./packages/core && pnpm exec vitest run src/a.test.ts", WORKTREE],
 ];
 
 describe("the reviewer allowlist", () => {

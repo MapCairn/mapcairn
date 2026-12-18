@@ -1160,10 +1160,17 @@ function placeProblem(entry, walk) {
 }
 
 /**
+ * A `cd` target the shell takes as written: an absolute path (`/`, or a drive
+ * and a slash) or one that starts with `./`. bash and zsh look any other
+ * relative name up in `CDPATH` first, and read a word that starts with `-` or
+ * `+` as an option or a place in the folder stack.
+ */
+const CD_TARGET = /^(?:\/|[A-Za-z]:[\\/]|\.\/)/;
+
+/**
  * Takes a leading `cd <folder> &&` off the command, for `test-reviewer`, and
  * moves the walk there. The folder must be a worktree's root or one of its
- * package folders (see `isRunFolder`), never a word that starts with `-`
- * or `+`, which the shell reads as an option or a place in its folder stack.
+ * package folders (see `isRunFolder`), written as `CD_TARGET` allows.
  * A package folder is only for `pnpm exec vitest run`, so git never runs in a
  * folder below the root, where it could find a repository and configuration
  * a pull request or the reviewer put there.
@@ -1195,12 +1202,12 @@ function takeCd(lexemes, agent, walk) {
     return { reason: "cd <worktree> && is only for test-reviewer" };
   }
   const target = words[1] ?? "";
-  const place = /^[-+]/.test(target)
-    ? undefined
-    : resolvePath(target, walk.cwd, walk.context.platform);
+  const place = CD_TARGET.test(target)
+    ? resolvePath(target, walk.cwd, walk.context.platform)
+    : undefined;
   if (place === undefined || !isRunFolder(place, walk, true)) {
     return {
-      reason: `cd ${target} is not the root of a worktree under .claude/worktrees/<name>, or a folder such as packages/<name> in it`,
+      reason: `cd ${target} is not the root of a worktree under .claude/worktrees/<name>, or a folder such as packages/<name> in it, written as an absolute path or starting with ./`,
     };
   }
   const rest = words.slice(3);
@@ -1215,6 +1222,21 @@ function takeCd(lexemes, agent, walk) {
   }
   walk.cwd = show(place);
   return { words: words.slice(3) };
+}
+
+/**
+ * Whether the command starts in `.claude/worktrees` itself, the folder that
+ * holds the worktrees and is none of them.
+ *
+ * @param {Walk} walk
+ * @returns {boolean}
+ */
+function isWorktreesFolder(walk) {
+  const here =
+    walk.cwd === null
+      ? undefined
+      : resolvePath(walk.cwd, null, walk.context.platform);
+  return isInside(here, walk.context, 0) && !isInside(here, walk.context, 1);
 }
 
 /**
@@ -1242,6 +1264,12 @@ function allowlistProblem(command, agent, walk) {
   const lexed = lex(command);
   if ("reason" in lexed) {
     return { reason: lexed.reason, hint: SYNTAX_HINT };
+  }
+  if (isWorktreesFolder(walk)) {
+    return {
+      reason:
+        "no command runs from .claude/worktrees itself; run it from the project folder or a worktree's root",
+    };
   }
   const taken = takeCd(lexed.lexemes, agent, walk);
   if ("reason" in taken) {

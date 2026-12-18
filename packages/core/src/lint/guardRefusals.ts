@@ -15,6 +15,11 @@
 
 /** Refused from the project folder, on Linux. */
 export const FROM_PROJECT: string[] = [
+  // A cd target that is neither absolute nor starts with ./: bash and zsh
+  // look a bare relative name up in CDPATH first.
+  "cd .claude/worktrees/review-12 && git status",
+  "cd .claude/worktrees/review-12 && pnpm install --frozen-lockfile --ignore-scripts",
+  "cd .claude/worktrees/review-12/packages/core && pnpm exec vitest run src/a.test.ts",
   "git stash",
   "git stash list",
   "git stash pop",
@@ -548,6 +553,8 @@ export const FROM_WORKTREE: string[] = [
   "cd -1 && git restore -- a.ts",
   "cd -P . && git restore -- a.ts",
   "cd -- packages && git restore -- a.ts",
+  "cd packages/core && pnpm exec vitest run src/a.test.ts",
+  "cd examples/embed && pnpm exec vitest run",
   "cd packages/core && git restore -- a.ts",
   "cd packages/core && pnpm install --frozen-lockfile --ignore-scripts",
   "cd packages/core && git status",
@@ -619,4 +626,18 @@ export const FROM_WORKTREE_PACKAGE: string[] = [
   "cd - && pnpm exec vitest run src/a.test.ts",
   "cd .. && git restore -- a.ts",
   "cd src && pnpm exec vitest run a.test.ts",
+];
+
+/**
+ * Refused with the working folder at `.claude/worktrees` itself, on Linux:
+ * no command runs from the folder that holds the worktrees.
+ */
+export const FROM_WORKTREES_FOLDER: string[] = [
+  "git status",
+  "git log -n 1",
+  "git worktree list",
+  "grep -rn x review-12",
+  "gh pr view 12 --repo MapCairn/mapcairn",
+  "pnpm exec vitest run",
+  "cd ./review-12 && pnpm exec vitest run",
 ];
