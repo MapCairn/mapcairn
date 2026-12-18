@@ -2,6 +2,10 @@
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
 import {
+  personaNames,
+  // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
+} from "../../../../scripts/personas.mjs";
+import {
   checkRoadmap,
   parseIssueStates,
   parseMilestoneStates,
@@ -289,6 +293,58 @@ describe("checkRoadmap items", () => {
   });
 });
 
+describe("checkRoadmap personas", () => {
+  const personas = ["Engine integrator", "Host with its own data"];
+  const lists = (now: string, next: string, later: string) =>
+    roadmap([now], [next], [later]);
+
+  it("reports each item that names no persona", () => {
+    const text = lists(
+      `${item(1)} For the engine integrator.`,
+      item(2),
+      `${item(3)} For nobody in particular.`,
+    );
+    expect(checkRoadmap(text, null, null, personas).errors).toEqual([
+      "Next item 1 names no persona from docs/guides/personas.md",
+      "Later item 1 names no persona from docs/guides/personas.md",
+    ]);
+  });
+
+  it("finds a persona in any case, on a wrapped line", () => {
+    const wrapped = `${item(1)} An outcome,\n   for the Host With Its Own Data.`;
+    const text = lists(
+      wrapped,
+      `${item(2)} For the engine integrator.`,
+      `${item(3)} For the engine integrator.`,
+    );
+    expect(checkRoadmap(text, null, null, personas).errors).toEqual([]);
+  });
+
+  it("does not check personas when none are given", () => {
+    const text = lists(item(1), item(2), item(3));
+    expect(checkRoadmap(text, null, null, null).errors).toEqual([]);
+  });
+});
+
+describe("personaNames", () => {
+  it("reads the headings before the closing sections", () => {
+    const text = [
+      "# Personas",
+      "Intro.",
+      "## Engine integrator",
+      "### Not a persona",
+      "## Contributor",
+      "## Who MapCairn is not for",
+      "## Journeys",
+    ].join("\n");
+    expect(personaNames(text)).toEqual(["Engine integrator", "Contributor"]);
+  });
+
+  it("reads none from a text without the closing section", () => {
+    expect(personaNames("# Personas\n## Engine integrator\n")).toEqual([]);
+  });
+});
+
 describe("checkRoadmap milestones", () => {
   const text = roadmap([item(1)], [item(2)], [item(3)]);
   const milestones = (...entries: Array<[number, string]>) =>
@@ -505,6 +561,24 @@ describe("runRoadmapCheck", () => {
     });
     return { code, out, err };
   }
+
+  it("prints an item that names no persona as an error", () => {
+    const err: string[] = [];
+    const code = runRoadmapCheck({
+      roadmapText: text,
+      states: open(1, 2, 3),
+      milestones: milestoneStates,
+      personas: ["Engine integrator"],
+      log: () => undefined,
+      error: (line: string) => err.push(line),
+    });
+    expect(code).toBe(1);
+    expect(err).toEqual([
+      "roadmap check: Now item 1 names no persona from docs/guides/personas.md",
+      "roadmap check: Next item 1 names no persona from docs/guides/personas.md",
+      "roadmap check: Later item 1 names no persona from docs/guides/personas.md",
+    ]);
+  });
 
   it("exits 0 and prints nothing for a clean list", () => {
     expect(run(text, open(1, 2, 3))).toEqual({ code: 0, out: [], err: [] });

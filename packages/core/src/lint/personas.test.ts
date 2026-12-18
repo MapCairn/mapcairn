@@ -5,6 +5,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
+import {
+  personaNames,
+  // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
+} from "../../../../scripts/personas.mjs";
 
 /**
  * Keeps `docs/guides/personas.md` usable as the reference that product
@@ -20,7 +24,7 @@ const REPO = path.resolve(
 );
 const PERSONAS_PATH = "docs/guides/personas.md";
 const FEATURE_FORM_PATH = ".github/ISSUE_TEMPLATE/feature_request.yml";
-/** The sections after the personas, in order. Everything before them is a persona. */
+/** The sections after the personas, in order. Every section before them is a persona. */
 const CLOSING_SECTIONS = [
   "Who MapCairn is not for",
   "Journeys",
@@ -56,11 +60,6 @@ function sections(markdown: string): Map<string, string> {
   return result;
 }
 
-/** The headings of the persona sections: every section before the closing ones. */
-function personaNames(all: Map<string, string>): string[] {
-  return [...all.keys()].filter((name) => !CLOSING_SECTIONS.includes(name));
-}
-
 /** Code spans that look like a path in the repository: a slash, no spaces, no scope, no URL. */
 function repositoryPaths(markdown: string): string[] {
   const spans = [...markdown.matchAll(/`([^`\s]+)`/g)].map((m) => m[1] ?? "");
@@ -90,7 +89,7 @@ function tableRows(section: string): string[][] {
 
 const personasText = read(PERSONAS_PATH);
 const bySection = sections(personasText);
-const names = personaNames(bySection);
+const names: string[] = personaNames(personasText);
 
 describe("personas", () => {
   it("has the closing sections in order after the personas", () => {
