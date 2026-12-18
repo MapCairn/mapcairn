@@ -21,6 +21,9 @@ function read(text: string): {
   return { result, geometries };
 }
 
+/** How many times each size is timed; the fastest counts. */
+const TIMING_RUNS = 7;
+
 const kml = (body: string) =>
   `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2">${body}</kml>`;
 
@@ -432,10 +435,14 @@ describe("readKml", () => {
       (count) =>
         `<kml><Placemark><Polygon>${"<innerBoundaryIs/>".repeat(count)}</Polygon></Placemark></kml>`,
     ];
-    /** The fastest of a few runs, in processor time so a busy machine does not count. */
+    /**
+     * The fastest of several runs, in processor time so a busy machine does not
+     * count. Load only makes a run slower, so more runs bring the best one
+     * closer to the real cost.
+     */
     const fastest = (text: string) => {
       let best = Number.POSITIVE_INFINITY;
-      for (let run = 0; run < 3; run += 1) {
+      for (let run = 0; run < TIMING_RUNS; run += 1) {
         best = Math.min(
           best,
           cpuMillis(() => readKml(text, () => true)),
