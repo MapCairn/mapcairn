@@ -24,20 +24,20 @@ Example: on #463 the contrast check flattened a translucent text colour over its
 
 ## 2. Read the claims and the assertions
 
-List every behaviour the change claims: the issue's acceptance criteria, the pull request description, changed documents and TSDoc. Next to each, write the test that proves it, or "none". A claim with no test, or a test looser than the sentence that describes it (#455), is a finding.
+List every behaviour the change claims: the issue's acceptance criteria, the pull request description, changed documents and TSDoc. Next to each, write the test that proves it, or "none". A claim with no test, or a test looser than the sentence that describes it, is a finding.
 
 Then read each new or changed test for these. The first three apply to any test; the next three mostly to components and browser specs.
 
 - **Tautology**: the expected value comes from the code under test, from a copy of its formula, or from a list the module exports, so the test compares the code with itself.
-- **Inputs off the boundary**: work out the inputs of a case whose name states a boundary ("closer than a gap", "just below the limit") and check they land there. On #488 a case named "closer than a gap" used boxes that overlapped, so the gap was never needed.
+- **Inputs off the boundary**: work out the inputs of a case whose name states a boundary ("closer than a gap", "just below the limit") and check they land there. A case named "closer than a gap" that uses overlapping boxes never needs the gap.
 - **Weak matcher**: `toBeTruthy`, `toBeDefined`, `toContain`, `some(...)`, a length above zero, a wide `toBeCloseTo`, or `not.toThrow` alone, where the exact value is known.
 - **Assertion that may not run**: `expect` inside a callback, loop or `if` that can be skipped, an empty case table, a `catch` that swallows.
-- **Start equals end**: the state before the action already satisfies the assertion, so the action is not tested. On #449 focus started on the map region, which was also the fallback's answer.
-- **Negative only**: "nothing happens" with no positive control through the same helper, so a helper that never fires the event passes (#447).
-- **Wrong moment**: an accessibility scan or an assertion run after the state under test has gone (#449), or before an async step finished.
+- **Start equals end**: the state before the action already satisfies the assertion, so the action is not tested. If focus starts on the map region and the fallback also answers with it, the test passes either way.
+- **Negative only**: "nothing happens" with no positive control through the same helper, so a helper that never fires the event passes.
+- **Wrong moment**: an accessibility scan or an assertion run after the state under test has gone, or before an async step finished.
 - **Mock instead of result**: a call count or a `vi.mock` of the project's own module, where a fake and an observable result exist (`design-tests` section 4).
-- **Parser cases**: for code that reads text from outside, list from the format's own specification the valid forms it allows (spacing, case, legacy and modern syntax, every unit, percentages, keywords such as `none`, optional and clamped parts) and the invalid ones (`design-tests` section 6). Then run each form no case covers through the parser in a temporary test (section 4 says how) and report what it returns: a valid form misread, and an invalid form accepted, are both findings. On #463 this found `rgb()` channel percentages read as 0 to 100, hue units other than degrees ignored and `none` giving `NaN`.
-- **Hand-rolled HTML or tag patterns** in a test or a check: CodeQL flags them as `js/bad-tag-filter` (#481). Parse, or match case-insensitively with tolerant whitespace.
+- **Parser cases**: for code that reads text from outside, list from the format's own specification the valid forms it allows (spacing, case, legacy and modern syntax, every unit, percentages, keywords such as `none`, optional and clamped parts) and the invalid ones (`design-tests` section 6). Then run each form no case covers through the parser in a temporary test (section 4 says how) and report what it returns: a valid form misread, and an invalid form accepted, are both findings. On a colour parser this found `rgb()` channel percentages read as 0 to 100, hue units other than degrees ignored and `none` giving `NaN`.
+- **Hand-rolled HTML or tag patterns** in a test or a check: CodeQL flags them as `js/bad-tag-filter`. Parse, or match case-insensitively with tolerant whitespace.
 
 ## 3. Without the change
 
@@ -71,9 +71,9 @@ Browser specs are slow and share a machine. First reason from the spec whether t
 Look for each of these in the new and changed tests:
 
 - a fixed wait (`waitForTimeout`, a sleep, `setTimeout` in a test), `networkidle`, or real timers where the code has a delay (`design-tests` section 5 has the clock helpers);
-- an event triggered without waiting for the page to have handled it (#447);
+- an event triggered without waiting for the page to have handled it;
 - a test that relies on another test's state, on module state that is not reset, on a stubbed global that is not restored (`vi.unstubAllGlobals`, `vi.useRealTimers`), on the order of network requests, on `Date.now()` or randomness without a fixed value, or on a fixed port;
-- a CI-only condition: a test that depends on `CI` or on a file another step writes, checked against the job order in `.github/workflows/` (#481, where the coverage run comes before the build).
+- a CI-only condition: a test that depends on `CI` or on a file another step writes, checked against the job order in `.github/workflows/`.
 
 ## 6. A flaky test
 
