@@ -26,15 +26,6 @@ export const EQUATOR_METRES_PER_PIXEL_AT_ZOOM_0 = 156_543.033_928_040_97;
 export const MAX_MERCATOR_LATITUDE = 85.051_128_779_806_59;
 
 /**
- * Limits `zoom` to the range `[min, max]`.
- *
- * @internal
- */
-export function clampZoom(zoom: number, min: number, max: number): number {
-  return clamp(zoom, min, max);
-}
-
-/**
  * Ground resolution at a latitude and normalised zoom, in metres per pixel.
  * The single implementation used by the scale bar, the accuracy circle and
  * measurement, on every engine.

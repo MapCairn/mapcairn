@@ -2,20 +2,11 @@
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
 import {
-  clampZoom,
   MAX_MERCATOR_LATITUDE,
   mercatorProject,
   mercatorUnproject,
   metresPerPixel,
 } from "./zoom";
-
-describe("zoom limits", () => {
-  it("clamps to the given range", () => {
-    expect(clampZoom(-3, 0, 18)).toBe(0);
-    expect(clampZoom(25, 0, 18)).toBe(18);
-    expect(clampZoom(7.5, 0, 18)).toBe(7.5);
-  });
-});
 
 describe("metresPerPixel", () => {
   it("is about 156.5 km per pixel at zoom 0 on the equator", () => {

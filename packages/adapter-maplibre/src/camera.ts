@@ -1,13 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import {
-  type Bounds,
-  clampZoom,
-  type LatLng,
-  type MapFitOptions,
-  type MapMoveOptions,
-  type PixelPoint,
-  type ViewState,
+import type {
+  Bounds,
+  LatLng,
+  MapFitOptions,
+  MapMoveOptions,
+  PixelPoint,
+  ViewState,
 } from "@mapcairn/core";
 import type { AnimationOptions, Map as MapLibreMap } from "maplibre-gl";
 import { toEngineZoom, toNormalisedZoom } from "./engineZoom";
@@ -68,7 +67,7 @@ export class Camera {
   /** The engine's zoom for a normalised zoom, held within the basemap's limits. */
   engineZoom(normalisedZoom: number): number {
     const { min, max } = this.host.zoomLimits();
-    return toEngineZoom(clampZoom(normalisedZoom, min, max));
+    return toEngineZoom(Math.min(max, Math.max(min, normalisedZoom)));
   }
 
   /**
