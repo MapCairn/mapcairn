@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type {
+  AttributionEntry,
   BasemapDefinition,
   Bounds,
   LatLng,
@@ -129,6 +130,10 @@ function isElement(host: MapHostElement): host is MapHostElement & HTMLElement {
  *   {@link FailureDetection}.
  */
 export class MapLibreMapAdapter implements MapAdapter {
+  /** The credit MapLibre GL JS asks for. */
+  readonly credits: readonly AttributionEntry[] = [
+    { text: "MapLibre", href: "https://maplibre.org" },
+  ];
   private readonly emitter = new Emitter<MapEvents>();
   /** The edit handles live here, not in the style, so a basemap swap keeps them. */
   private readonly editHandles = new EditHandleController({

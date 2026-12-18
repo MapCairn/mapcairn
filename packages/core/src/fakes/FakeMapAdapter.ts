@@ -16,7 +16,7 @@ import { planRequestedImage, refuseBoxOnGlobe } from "../imageExport/plan";
 import type { VectorTileEncoding } from "../layers/definition";
 import { wrapBearing } from "../numbers/angles";
 import { clamp } from "../numbers/clamp";
-import type { BasemapDefinition } from "../ports/basemap";
+import type { AttributionEntry, BasemapDefinition } from "../ports/basemap";
 import {
   MapEngineError,
   type MapEngineErrorReason,
@@ -48,6 +48,11 @@ import {
   mercatorUnproject,
 } from "../zoom/zoom";
 import { pngHeader } from "./pngHeader";
+
+const FAKE_ENGINE_CREDIT: AttributionEntry = {
+  text: "Fake engine",
+  href: "https://fake-engine.invalid",
+};
 
 /**
  * The view a {@link FakeMapAdapter} starts with before it is mounted.
@@ -198,6 +203,8 @@ function firstPosition(
  * @beta See {@link MapAdapter}.
  */
 export class FakeMapAdapter implements MapAdapter {
+  /** The credit the fake's imaginary engine declares. */
+  readonly credits: readonly AttributionEntry[] = [FAKE_ENGINE_CREDIT];
   /** How many times `mount` has succeeded. */
   mountCount = 0;
   /** How many times `focus` has been called. */

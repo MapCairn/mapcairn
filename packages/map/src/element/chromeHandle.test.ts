@@ -28,7 +28,9 @@ const wordsInputs = vi.hoisted(() => ({
   last: undefined as { layers: unknown } | undefined,
 }));
 const sheetInputs = vi.hoisted(() => ({
-  last: undefined as { restoreFocus: () => void } | undefined,
+  last: undefined as
+    | { restoreFocus: () => void; imageCredits: string }
+    | undefined,
 }));
 
 // The slots and the sheet have their own tests; here they only
@@ -177,6 +179,7 @@ function liveOf(options: LiveOptions = {}): MountedChromeLive {
     settings: { zoomButtons: null, units: "metric" },
     preferences: { reducedMotion: false, finePointer: true, online: true },
     routingCredits: undefined,
+    engineCredits: [{ text: "Sample engine" }],
     searchProvider: {},
     suggestionProvider: undefined,
     ids: {},
@@ -433,6 +436,16 @@ describe("createMountedChrome", () => {
     chrome.update(liveOf());
 
     expect(sheetInputs.last).toBeDefined();
+  });
+
+  it("puts the engine's credits in the credits of a saved image", () => {
+    const chrome = createMountedChrome(
+      fixedOf(region(), controller(), {}, ["layers"]),
+    );
+
+    chrome.update(liveOf());
+
+    expect(sheetInputs.last?.imageCredits).toContain("Sample engine");
   });
 
   it("zooms through the adapter, and announces the zoom that follows a press", () => {

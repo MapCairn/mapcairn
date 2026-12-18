@@ -35,6 +35,7 @@ const MOVED = { ...DEFAULT_FAKE_VIEW, zoom: 5 };
 
 const CONTENT = creditsContent({
   basemap: BASEMAP,
+  engineCredits: [],
   layerCredits: [],
   aboutLink: { href: "/about", label: "About MapCairn" },
   messages: new FakeMessageCatalogue(),

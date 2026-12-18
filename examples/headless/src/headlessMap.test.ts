@@ -79,7 +79,7 @@ describe("showMap", () => {
   it("shows the credits of the basemap, with the engine's own", async () => {
     const { credits } = await start();
     expect(credits().map((entry) => entry.text)).toEqual(
-      expect.arrayContaining(["MapLibre"]),
+      expect.arrayContaining(["Fake engine"]),
     );
     expect(credits().length).toBeGreaterThan(1);
   });
@@ -127,7 +127,9 @@ describe("showMap", () => {
     const { adapter, map, credits } = await start();
     await map.switchBasemap("osm");
     expect(drawnBasemapId(adapter)).toBe("osm");
-    expect(credits()).toEqual(buildAttribution(getBasemap("osm") ?? BRIGHT));
+    expect(credits()).toEqual(
+      buildAttribution(getBasemap("osm") ?? BRIGHT, adapter.credits),
+    );
   });
 
   it("says when the swap fails, and keeps the credits of the basemap still shown", async () => {
@@ -135,7 +137,7 @@ describe("showMap", () => {
     adapter.failNextBasemap();
     await map.switchBasemap("osm");
     expect(statuses.at(-1)).toMatch(/could not load/);
-    expect(credits()).toEqual(buildAttribution(BRIGHT));
+    expect(credits()).toEqual(buildAttribution(BRIGHT, adapter.credits));
   });
 
   it("refuses a basemap id it does not know and keeps the map as it was", async () => {
@@ -256,7 +258,7 @@ describe("showMap", () => {
     first.resolve();
     await slow;
     expect(credits()).toEqual(
-      buildAttribution(getBasemap("positron") ?? BRIGHT),
+      buildAttribution(getBasemap("positron") ?? BRIGHT, adapter.credits),
     );
   });
 });

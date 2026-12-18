@@ -48,6 +48,7 @@ function props({
   return {
     content: creditsContent({
       basemap,
+      engineCredits: [{ text: "MapLibre", href: "https://maplibre.org" }],
       layerCredits,
       aboutLink,
       messages,

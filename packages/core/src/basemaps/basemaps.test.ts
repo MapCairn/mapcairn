@@ -21,7 +21,6 @@ import {
   DEFAULT_DARK_BASEMAP_ID,
   defaultBasemapFor,
   getBasemap,
-  MAPLIBRE_CREDIT,
   resolveBasemapFor,
 } from "./basemaps";
 
@@ -320,38 +319,54 @@ describe("DEFAULT_BASEMAP_BACKGROUND", () => {
   });
 });
 
+const ENGINE_CREDIT = { text: "Sample engine", href: "https://engine.example" };
+
 describe("creditsLine", () => {
-  it("joins the basemap's credits, MapLibre's and the layers' on one line", () => {
+  it("joins the basemap's credits, the engine's and the layers' on one line", () => {
     const osm = BUILT_IN_BASEMAP_CATALOGUE.resolve("osm");
-    expect(creditsLine(osm, [{ text: "Sample provider" }])).toBe(
-      "© OpenStreetMap contributors | MapLibre | Sample provider",
+    expect(
+      creditsLine(osm, [ENGINE_CREDIT], [{ text: "Sample provider" }]),
+    ).toBe("© OpenStreetMap contributors | Sample engine | Sample provider");
+    expect(creditsLine(osm, [ENGINE_CREDIT])).toBe(
+      "© OpenStreetMap contributors | Sample engine",
     );
-    expect(creditsLine(osm)).toBe("© OpenStreetMap contributors | MapLibre");
+    expect(creditsLine(osm, [])).toBe("© OpenStreetMap contributors");
   });
 
   it("names the same words once, as the on-screen credits do", () => {
     const osm = BUILT_IN_BASEMAP_CATALOGUE.resolve("osm");
     expect(
-      creditsLine(osm, [
-        { text: "© OpenStreetMap contributors" },
-        { text: "Routes by Example" },
-      ]),
-    ).toBe("© OpenStreetMap contributors | MapLibre | Routes by Example");
+      creditsLine(
+        osm,
+        [ENGINE_CREDIT],
+        [
+          { text: "© OpenStreetMap contributors" },
+          { text: "Routes by Example" },
+        ],
+      ),
+    ).toBe("© OpenStreetMap contributors | Sample engine | Routes by Example");
   });
 });
 
 describe("buildAttribution", () => {
-  it("lists the provider credits, then MapLibre, for every basemap", () => {
+  it("lists the provider credits, then the engine's, for every basemap", () => {
     for (const basemap of BASEMAPS) {
-      expect(buildAttribution(basemap)).toEqual([
+      expect(buildAttribution(basemap, [ENGINE_CREDIT])).toEqual([
         ...basemap.attribution,
-        MAPLIBRE_CREDIT,
+        ENGINE_CREDIT,
       ]);
+      expect(buildAttribution(basemap, [])).toEqual(basemap.attribution);
     }
-    expect(MAPLIBRE_CREDIT).toEqual({
-      text: "MapLibre",
-      href: "https://maplibre.org",
-    });
+  });
+
+  it("names no engine of its own", () => {
+    for (const basemap of BASEMAPS) {
+      expect(
+        buildAttribution(basemap, []).some((credit) =>
+          /maplibre/i.test(credit.text),
+        ),
+      ).toBe(false);
+    }
   });
 
   it("never mutates the basemap's own list", () => {
@@ -360,7 +375,7 @@ describe("buildAttribution", () => {
       throw new Error("missing basemap positron");
     }
     const before = positron.attribution.length;
-    buildAttribution(positron);
+    buildAttribution(positron, [ENGINE_CREDIT]);
     expect(positron.attribution.length).toBe(before);
   });
 });

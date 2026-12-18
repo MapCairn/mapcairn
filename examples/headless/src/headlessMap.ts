@@ -173,7 +173,7 @@ export async function showMap({
     throw error;
   }
   adapter.setFeatureLayer(PLACES_LAYER_ID, placeFeatures());
-  page.setCredits(buildAttribution(basemap));
+  page.setCredits(buildAttribution(basemap, adapter.credits));
   let latestSwap = 0;
   return {
     async switchBasemap(id) {
@@ -192,7 +192,7 @@ export async function showMap({
         return;
       }
       if (thisSwap === latestSwap) {
-        page.setCredits(buildAttribution(next));
+        page.setCredits(buildAttribution(next, adapter.credits));
       }
     },
     handleKey(press) {

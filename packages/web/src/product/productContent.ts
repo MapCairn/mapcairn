@@ -413,6 +413,15 @@ export function plateAlt(id: CaptureSubjectId): string {
 }
 
 /**
+ * What the engine behind the reference site's map asks to be credited as. The
+ * page is rendered where the engine cannot load, so the words are written here
+ * and a test holds them equal to what the adapter declares.
+ */
+export const PLATE_ENGINE_CREDITS: readonly AttributionEntry[] = [
+  { text: "MapLibre", href: "https://maplibre.org" },
+];
+
+/**
  * The credits that go with a picture: those the map itself shows for each
  * basemap it is drawn over, from the basemap's definition in the SDK, so they
  * cannot differ from the playground's own. Each credit appears once.
@@ -426,7 +435,7 @@ export function plateCredits(
       if (basemap === undefined) {
         throw new Error(`No basemap ${basemapId}.`);
       }
-      return buildAttribution(basemap);
+      return buildAttribution(basemap, PLATE_ENGINE_CREDITS);
     },
   );
   return credits.filter(

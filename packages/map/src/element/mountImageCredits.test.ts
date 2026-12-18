@@ -65,7 +65,7 @@ describe("the credits in a saved image of a mounted map", () => {
     const mounted = await drawnMap({ tools: ["layers"] });
     const credits = await savedCredits(mounted);
     expect(credits).toContain("OpenStreetMap contributors");
-    expect(credits).toContain("MapLibre");
+    expect(credits).toContain("Fake engine");
   });
 
   it("add those of the layers that are on, and only those", async () => {

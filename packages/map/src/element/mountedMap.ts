@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
+  type AttributionEntry,
   type BasemapCatalogue,
   type BasemapDefinition,
   type Bounds,
@@ -9,6 +10,7 @@ import {
   DRAW_KEY_HELP,
   isPaletteKey,
   type LatLng,
+  type MapAdapter,
   type MapClickEvent,
   type MapEngineError,
   type MapFeatureTap,
@@ -222,6 +224,18 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
   let destroyed = false;
   let cursor: LatLng | null = null;
   let region: MapRegion | undefined;
+  /**
+   * The adapter built when the interface is drawn, so its credits show from the
+   * first frame. The engine's first mount takes it, so no adapter is built
+   * for the credits alone.
+   */
+  let spareAdapter: MapAdapter | undefined;
+  let engineCredits: readonly AttributionEntry[] = [];
+  const nextAdapter = (): MapAdapter => {
+    const adapter = spareAdapter ?? services.createMapAdapter();
+    spareAdapter = undefined;
+    return adapter;
+  };
   let chrome: MountedChromeHandle | undefined;
   let regionContent: RegionContent | undefined;
   let cannotStart: CannotStart | undefined;
@@ -282,7 +296,7 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
       draw: drawn,
       region: {
         engine: {
-          createAdapter: services.createMapAdapter,
+          createAdapter: nextAdapter,
           reducedMotion: services.preferences.get().reducedMotion,
           projection: services.settings.get().projection,
           basemap: basemaps.resolve(state.basemapId),
@@ -370,6 +384,7 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
       settings,
       preferences,
       routingCredits: services.routing?.credits,
+      engineCredits,
       searchProvider: services.search,
       suggestionProvider: services.suggestions,
       ids: chromeIds,
@@ -687,6 +702,8 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
       shortcut,
       onOpenCommands: () => palette?.open(),
     });
+    spareAdapter = services.createMapAdapter();
+    engineCredits = spareAdapter.credits;
     stopEngine = region.session.subscribe(refreshView);
     chromeHost = document.createElement("span");
     chromeHost.className = elementHost;
@@ -776,6 +793,8 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
   function dropInterface(): void {
     stopEngine?.();
     stopEngine = undefined;
+    spareAdapter?.destroy();
+    spareAdapter = undefined;
     cancelChromeFrame();
     settledFit.cancel();
     chrome?.destroy();

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type {
+  AttributionEntry,
   BasemapCatalogue,
   LatLng,
   MessageCatalogue,
@@ -78,6 +79,8 @@ export interface WordsInputs {
   /** The map's label, which names each landmark. */
   readonly label: string | undefined;
   readonly basemap: ReturnType<BasemapCatalogue["resolve"]>;
+  /** The credits the map adapter declares for its engine. */
+  readonly engineCredits: readonly AttributionEntry[];
   readonly credits: DataLayers["credits"];
   readonly creditsLink: HostText["creditsLink"];
   /** The layers that are on, top of the map first, which the map key lists in that order. */
@@ -109,10 +112,18 @@ export function createChromeWords(): ChromeWordsMemo {
           ),
         ),
         credits: credits(
-          [inputs.basemap, inputs.credits, inputs.creditsLink, messages, label],
+          [
+            inputs.basemap,
+            inputs.engineCredits,
+            inputs.credits,
+            inputs.creditsLink,
+            messages,
+            label,
+          ],
           () =>
             creditsContent({
               basemap: inputs.basemap,
+              engineCredits: inputs.engineCredits,
               layerCredits: inputs.credits,
               aboutLink: inputs.creditsLink,
               messages,

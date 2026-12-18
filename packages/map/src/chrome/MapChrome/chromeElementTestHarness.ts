@@ -137,6 +137,7 @@ export const search: NonNullable<ChromePartProps["topStart"]> = {
 export const credits: NonNullable<ChromePartProps["bottomEnd"]> = {
   content: creditsContent({
     basemap: BUILT_IN_BASEMAP_CATALOGUE.resolve("liberty"),
+    engineCredits: [{ text: "MapLibre", href: "https://maplibre.org" }],
     layerCredits: [],
     aboutLink: undefined,
     messages,
