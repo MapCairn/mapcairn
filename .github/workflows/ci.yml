@@ -137,7 +137,7 @@ jobs:
 
   # The build job runs the Node line in `.node-version`. This one runs the unit
   # tests on Node 26 as well, so a change that works on one line and breaks on
-  # the other fails here (`pnpm run test` builds the SDK first).
+  # the other fails here (it builds the SDK and the API reference first).
   node-26:
     name: node 26
     runs-on: ubuntu-latest
@@ -153,4 +153,8 @@ jobs:
           cache: pnpm
           cache-dependency-path: pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
-      - run: pnpm run test
+      - run: pnpm run build:sdk
+      # The documentation site's tests read the generated API reference, which
+      # the build job writes in its own steps.
+      - run: pnpm --filter @mapcairn/docs run generate
+      - run: pnpm exec vitest run
