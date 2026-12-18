@@ -97,6 +97,35 @@ function readValue(key, raw) {
   return reason === undefined ? { value: raw } : invalid(reason);
 }
 
+/** A header's `name:` line; in a body, with a `description:` line after it, it opens a second header. */
+const NAME_LINE = /^name:(?: |$)/;
+const DESCRIPTION_LINE = /^description:(?: |$)/;
+
+/**
+ * The problem for each second frontmatter block in a body: a `name:` line
+ * directly followed by a `description:` line, which is what a file that was
+ * pasted into itself holds, with or without its `---` line on a line of its
+ * own. A horizontal rule or an ordinary `name:` line is not one.
+ *
+ * @param {string[]} lines Every line of the file.
+ * @param {number} from The index of the first body line.
+ * @returns {string[]}
+ */
+function repeatedBlockProblems(lines, from) {
+  return lines
+    .map((line, index) => ({ line, index }))
+    .filter(
+      ({ line, index }) =>
+        index >= from &&
+        NAME_LINE.test(line) &&
+        DESCRIPTION_LINE.test(lines[index + 1] ?? ""),
+    )
+    .map(
+      ({ index }) =>
+        `the body holds a second frontmatter block (line ${index + 1})`,
+    );
+}
+
 /**
  * Parses the frontmatter block of a skill or agent file. Only one `key: value`
  * per line is supported, which every tool reads the same way; a value that
@@ -125,7 +154,7 @@ export function parseFrontmatter(text) {
   }
   /** @type {Record<string, string>} */
   const fields = {};
-  const problems = [];
+  const problems = repeatedBlockProblems(lines, end + 1);
   for (const line of lines.slice(1, end)) {
     if (line.trim() === "") {
       continue;

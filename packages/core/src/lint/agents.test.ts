@@ -105,6 +105,38 @@ describe("parseFrontmatter", () => {
     ]);
   });
 
+  it("reports a second frontmatter block inside the body", () => {
+    const once = skill("name: a\ndescription: x", "Body.\n");
+    const twice = `${once}${once}`;
+    expect(parseFrontmatter(twice).problems).toEqual([
+      "the body holds a second frontmatter block (line 8)",
+    ]);
+    expect(checkSkill("a", twice)).toEqual([
+      "the body holds a second frontmatter block (line 8)",
+    ]);
+    expect(() => parseAgent("a.md", twice)).toThrow(
+      "a.md: the body holds a second frontmatter block (line 8)",
+    );
+  });
+
+  it("reports a second block whose opening line is joined to the text before it", () => {
+    const text = skill(
+      "name: a\ndescription: x",
+      "Body, then `---\nname: a\ndescription: x\n---\n\nBody.\n",
+    );
+    expect(parseFrontmatter(text).problems).toEqual([
+      "the body holds a second frontmatter block (line 7)",
+    ]);
+  });
+
+  it("allows a horizontal rule and a lone name line in the body", () => {
+    const text = skill(
+      "name: a\ndescription: x",
+      "One.\n\n---\n\nTwo.\n\n---\nname: a place\nnot a header\n",
+    );
+    expect(parseFrontmatter(text).problems).toEqual([]);
+  });
+
   it("reports a broken double-quoted value", () => {
     const parsed = parseFrontmatter(skill('name: a\ndescription: "unclosed'));
     expect(parsed.problems).toEqual([
