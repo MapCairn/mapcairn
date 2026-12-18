@@ -111,9 +111,15 @@ import {
   headlessManifest,
   isHeadlessAppFile,
 } from "./headlessLeg.mjs";
-import { isolatedEnvironment, runNpm } from "./npm.mjs";
+import {
+  isolatedEnvironment,
+  REGISTRY_FLAG,
+  REMOVE_OPTIONS,
+  runNpm,
+} from "./npm.mjs";
 import { findTarballs, packTarballs, readTarballFile } from "./packCheck.mjs";
 import {
+  installedVersionProblems,
   mismatchManifest,
   otherCoreManifest,
   ownPackageCopies,
@@ -281,15 +287,19 @@ export const RELEASE_AGE_EXCLUSIONS = SDK_NAMES.map(
 );
 
 /**
- * The npm options for an install: the minimum release age is lifted for the
- * six SDK packages only when a published version is installed, so every
- * other install keeps the repository's rule.
+ * The npm options for an install: when a published version is installed, the
+ * registry is named (no configuration can point npm elsewhere) and the minimum
+ * release age is lifted for the SDK packages only, so every other install
+ * keeps the repository's rule.
  *
  * @param {{ published: string | null, extra?: string[] }} input `extra` are options that apply either way.
  * @returns {string[]}
  */
 export function installFlags({ published, extra = [] }) {
-  return [...extra, ...(published === null ? [] : RELEASE_AGE_EXCLUSIONS)];
+  return [
+    ...extra,
+    ...(published === null ? [] : [...RELEASE_AGE_EXCLUSIONS, REGISTRY_FLAG]),
+  ];
 }
 
 /**
@@ -1160,7 +1170,7 @@ export function auditProblems(result) {
  * @returns {string} The audit's own summary.
  */
 function auditSignatures(app) {
-  const result = runNpm(["audit", "signatures"], { cwd: app });
+  const result = runNpm(["audit", "signatures", REGISTRY_FLAG], { cwd: app });
   const problems = auditProblems({
     status: result.status,
     stdout: result.stdout ?? "",
@@ -1170,6 +1180,24 @@ function auditSignatures(app) {
     throw new Error(problems.join("\n"));
   }
   return `npm audit signatures: ${(result.stdout ?? "").trim().replace(/\s*\n+\s*/g, "; ")}`;
+}
+
+/**
+ * Fails unless every SDK package the app installed is exactly the published
+ * version, before any installed code runs.
+ *
+ * @param {string} app The installed app.
+ * @param {string} version The published version.
+ * @returns {void}
+ */
+function assertInstalledVersion(app, version) {
+  const installed = JSON.parse(
+    readFileSync(path.join(app, "node_modules", ".package-lock.json"), "utf8"),
+  );
+  const problems = installedVersionProblems(installed.packages, version);
+  if (problems.length > 0) {
+    throw new Error(problems.join("\n"));
+  }
 }
 
 /**
@@ -2336,6 +2364,7 @@ export function runConsumerCheck({
     );
     if (published !== null) {
       report.push(auditSignatures(app));
+      assertInstalledVersion(app, published);
     }
 
     report.push(...checkApp(app));
@@ -2388,7 +2417,7 @@ export function runConsumerCheck({
       report.push(...runUpgradeLeg({ root, packed, versions, upgradeFrom }));
     }
   } finally {
-    rmSync(root, { recursive: true, force: true });
+    rmSync(root, REMOVE_OPTIONS);
   }
   return report;
 }

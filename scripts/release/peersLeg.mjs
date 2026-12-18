@@ -8,6 +8,7 @@
  * lists `core` at another version beside the adapter must be refused. Kept
  * apart so unit tests can cover them without an install.
  */
+import { SDK_NAMES } from "./workspaces.mjs";
 
 /** The packages the mismatch app lists besides the engine, by folder name. */
 const MISMATCH_TARBALLS = ["adapter-maplibre", "theme"];
@@ -124,6 +125,36 @@ export function ownPackageCopies(packages) {
   return [...places]
     .filter(([, keys]) => keys.length > 1)
     .map(([name, keys]) => `${name} is installed twice: ${keys.join(", ")}`);
+}
+
+/**
+ * Each MapCairn package an install holds at a version other than the expected
+ * one, compared exactly (a range or a prefix does not count), and each of the
+ * five SDK packages the install lacks.
+ *
+ * @param {Record<string, { version?: string } | undefined>} packages The `packages` map of the app's `node_modules/.package-lock.json`.
+ * @param {string} version The published version.
+ * @returns {string[]} One line for each problem.
+ */
+export function installedVersionProblems(packages, version) {
+  const found = new Map();
+  for (const [key, entry] of Object.entries(packages)) {
+    const match = /(?:^|\/)node_modules\/(@mapcairn\/[^/]+)$/.exec(key);
+    if (match !== null) {
+      found.set(match[1], [...(found.get(match[1]) ?? []), entry?.version]);
+    }
+  }
+  return SDK_NAMES.flatMap((name) => {
+    const versions = found.get(name) ?? [];
+    if (versions.length === 0) {
+      return [`${name} is not installed`];
+    }
+    return versions
+      .filter((installed) => installed !== version)
+      .map(
+        (installed) => `${name} is installed at ${installed}, not ${version}`,
+      );
+  });
 }
 
 /**

@@ -19,6 +19,19 @@ import {
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
 } from "../../../../scripts/release/consumerCheck.mjs";
 import {
+  isolatedEnvironment,
+  REGISTRY_FLAG,
+  REGISTRY_READ_FLAGS,
+  REMOVE_OPTIONS,
+  runInSandbox,
+  sandboxedEnvironment,
+  // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
+} from "../../../../scripts/release/npm.mjs";
+import {
+  installedVersionProblems,
+  // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
+} from "../../../../scripts/release/peersLeg.mjs";
+import {
   auditProblems,
   compareWithTarballs,
   distTagReport,
@@ -29,6 +42,7 @@ import {
   provenanceReport,
   publishedTypeProblems,
   tarballDigests,
+  verifyPublished,
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
 } from "../../../../scripts/release/verifyPublished.mjs";
 import {
@@ -89,9 +103,10 @@ describe("RELEASE_AGE_EXCLUSIONS", () => {
 describe("installFlags", () => {
   it("exempts the SDK packages from the release age only when installing a published version", () => {
     expect(installFlags({ published: null })).toEqual([]);
-    expect(installFlags({ published: "0.1.0" })).toEqual(
-      RELEASE_AGE_EXCLUSIONS,
-    );
+    expect(installFlags({ published: "0.1.0" })).toEqual([
+      ...RELEASE_AGE_EXCLUSIONS,
+      REGISTRY_FLAG,
+    ]);
   });
 
   it("adds the extra flags after the exemptions, and keeps them when nothing is exempt", () => {
@@ -100,7 +115,7 @@ describe("installFlags", () => {
     ).toEqual(["--legacy-peer-deps"]);
     expect(
       installFlags({ published: "0.1.0", extra: ["--legacy-peer-deps"] }),
-    ).toEqual(["--legacy-peer-deps", ...RELEASE_AGE_EXCLUSIONS]);
+    ).toEqual(["--legacy-peer-deps", ...RELEASE_AGE_EXCLUSIONS, REGISTRY_FLAG]);
   });
 });
 
@@ -526,7 +541,9 @@ describe("provenanceReport", () => {
       false,
     );
     expect(report.problems).toEqual([]);
-    expect(report.lines).toContain("@mapcairn/core: published with provenance");
+    expect(report.lines).toContain(
+      "@mapcairn/core: the registry lists a provenance attestation (existence only; npm audit signatures verifies it)",
+    );
     expect(report.lines).toContain("@mapcairn/map: no provenance");
   });
 
@@ -788,5 +805,200 @@ describe("publishedTypeProblems", () => {
         typeCheck: () => [],
       }),
     ).toThrow("npm pack failed");
+  });
+});
+
+describe("the registry flags", () => {
+  it("name the public registry and revalidate the cache on every read", () => {
+    expect(REGISTRY_FLAG).toBe("--registry=https://registry.npmjs.org/");
+    expect(REGISTRY_READ_FLAGS).toEqual(
+      expect.arrayContaining([REGISTRY_FLAG, "--prefer-online"]),
+    );
+  });
+});
+
+describe("sandboxedEnvironment", () => {
+  const env = {
+    PATH: "/bin",
+    Path: "C:\\bin",
+    SystemRoot: "C:\\Windows",
+    TEMP: "/t",
+    TMP: "/t",
+    LANG: "en_GB.UTF-8",
+    HOME: "/real",
+    USERPROFILE: "C:\\Users\\real",
+    NODE_AUTH_TOKEN: "a",
+    NPM_TOKEN: "b",
+    GH_TOKEN: "c",
+    GITHUB_TOKEN: "d",
+    NODE_OPTIONS: "--require /evil.js",
+    npm_config_userconfig: "/real/.npmrc",
+    HTTPS_PROXY: "http://user:secret@proxy",
+  };
+  const sandbox = sandboxedEnvironment("/throwaway", env, {
+    realHome: "/real",
+    platform: "darwin",
+  });
+
+  it("keeps the allowlist, whatever the case of the name", () => {
+    expect(sandbox).toMatchObject({
+      PATH: "/bin",
+      Path: "C:\\bin",
+      SystemRoot: "C:\\Windows",
+      TEMP: "/t",
+      TMP: "/t",
+      LANG: "en_GB.UTF-8",
+    });
+  });
+
+  it("leaves out tokens, NODE_OPTIONS, npm configuration and proxy addresses", () => {
+    for (const name of [
+      "NODE_AUTH_TOKEN",
+      "NPM_TOKEN",
+      "GH_TOKEN",
+      "GITHUB_TOKEN",
+      "NODE_OPTIONS",
+      "npm_config_userconfig",
+      "HTTPS_PROXY",
+    ]) {
+      expect(sandbox).not.toHaveProperty(name);
+    }
+  });
+
+  it("points the home folders at the throwaway folder and keeps the real Playwright browsers reachable", () => {
+    expect(sandbox.HOME).toBe("/throwaway");
+    expect(sandbox.USERPROFILE).toBe("/throwaway");
+    expect(sandbox.PLAYWRIGHT_BROWSERS_PATH).toBe(
+      "/real/Library/Caches/ms-playwright",
+    );
+  });
+
+  it("applies to isolatedEnvironment only inside runInSandbox", () => {
+    const outside = isolatedEnvironment({ GH_TOKEN: "x", HOME: "/real" });
+    expect(outside).toEqual({ GH_TOKEN: "x", HOME: "/real" });
+    const inside = runInSandbox("/throwaway", () =>
+      isolatedEnvironment({ GH_TOKEN: "x", HOME: "/real", PATH: "/bin" }),
+    );
+    expect(inside).not.toHaveProperty("GH_TOKEN");
+    expect(inside.HOME).toBe("/throwaway");
+    expect(isolatedEnvironment({ HOME: "/real" })).toEqual({ HOME: "/real" });
+  });
+});
+
+describe("REMOVE_OPTIONS", () => {
+  it("retries a removal Windows refuses while a file is still open", () => {
+    expect(REMOVE_OPTIONS).toMatchObject({ recursive: true, force: true });
+    expect(REMOVE_OPTIONS.maxRetries).toBeGreaterThan(0);
+    expect(REMOVE_OPTIONS.retryDelay).toBeGreaterThan(0);
+  });
+});
+
+describe("installedVersionProblems", () => {
+  const packages = (versions: Record<string, string>) =>
+    Object.fromEntries(
+      Object.entries(versions).map(([name, version]) => [
+        `node_modules/${name}`,
+        { version },
+      ]),
+    );
+  const all = Object.fromEntries(
+    SDK_PACKAGES.map((name: string) => [`@mapcairn/${name}`, "0.8.0"]),
+  );
+
+  it("passes when every SDK package is exactly the published version", () => {
+    expect(installedVersionProblems(packages(all), "0.8.0")).toEqual([]);
+  });
+
+  it("fails on another version, even one that shares a prefix", () => {
+    const problems = installedVersionProblems(
+      packages({ ...all, "@mapcairn/core": "0.8.0-rc.1" }),
+      "0.8.0",
+    );
+    expect(problems).toEqual([
+      "@mapcairn/core is installed at 0.8.0-rc.1, not 0.8.0",
+    ]);
+  });
+
+  it("fails on a package that is not installed", () => {
+    const { "@mapcairn/theme": _theme, ...rest } = all;
+    expect(installedVersionProblems(packages(rest), "0.8.0")).toEqual([
+      "@mapcairn/theme is not installed",
+    ]);
+  });
+});
+
+describe("verifyPublished", () => {
+  const view = (args: string[]) => {
+    const hasProvenance = args.includes("--json") && !args.includes("dist");
+    return {
+      status: 0,
+      stderr: "",
+      stdout: hasProvenance
+        ? JSON.stringify({
+            version: "0.8.0",
+            dist: {
+              attestations: {
+                provenance: { predicateType: "https://slsa.dev/provenance/v1" },
+              },
+            },
+          })
+        : JSON.stringify({ integrity: "sha512-x", shasum: "y" }),
+    };
+  };
+  const steps = (calls: string[]) => ({
+    view,
+    install: () => {
+      calls.push("install");
+      return [];
+    },
+    typeCheck: () => {
+      calls.push("typeCheck");
+      return [];
+    },
+    releaseTags: () => ["v0.8.0"],
+  });
+
+  it("installs and runs nothing when the registry digests differ from the tarball folder", () => {
+    const folder = mkdtempSync(path.join(tmpdir(), "mapcairn-vp-"));
+    try {
+      for (const name of SDK_PACKAGES) {
+        writeFileSync(path.join(folder, `mapcairn-${name}-0.8.0.tgz`), "bytes");
+      }
+      const calls: string[] = [];
+      const result = verifyPublished(
+        { version: "0.8.0", requireProvenance: true, folder },
+        steps(calls),
+      );
+      expect(result.problems.join("\n")).toMatch(/differs from the attested/);
+      expect(calls).toEqual([]);
+    } finally {
+      rmSync(folder, REMOVE_OPTIONS);
+    }
+  });
+
+  it("installs and runs nothing when required provenance is missing", () => {
+    const calls: string[] = [];
+    const result = verifyPublished(
+      { version: "0.8.0", requireProvenance: true, folder: undefined },
+      {
+        ...steps(calls),
+        view: () => ({
+          status: 0,
+          stderr: "",
+          stdout: JSON.stringify({ version: "0.8.0", dist: {} }),
+        }),
+      },
+    );
+    expect(result.problems[0]).toMatch(/has no provenance, and it is required/);
+    expect(calls).toEqual([]);
+  });
+
+  it("installs once the digest and provenance checks pass", () => {
+    const calls: string[] = [];
+    verifyPublished(
+      { version: "0.8.0", requireProvenance: true, folder: undefined },
+      steps(calls),
+    );
+    expect(calls).toEqual(["install", "typeCheck"]);
   });
 });
