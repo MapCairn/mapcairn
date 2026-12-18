@@ -195,8 +195,9 @@ describe("the coverage floors", () => {
       [
         "agents/docs-refs",
         "agents/guardAgents",
+        "agents/guardAllowlist",
         "agents/guardHook",
-        "agents/guardRemote",
+        "agents/guardPaths",
         "agents/guardWrites",
         "agents/port",
         "agents/scratchDir",
