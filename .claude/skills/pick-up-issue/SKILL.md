@@ -84,7 +84,7 @@ Follow the `pick-up-issue` skill, then `land-pr`. Read AGENTS.md and the documen
 Checks: lint, typecheck, coverage and build, and targeted specs only, on your own port <port>. Leave the full e2e and a11y runs to CI. Report each check you did not run.
 UI work: run the review-ui skill, then the visual-check skill, and describe what they found and what you saw in the pull request.
 Other work in flight on <module>: <issue or pull request>. Keep your change additive; when the project's main moves, merge it into your branch, resolve and `git push`, and avoid a force-push.
-Work only in your own worktree, never the main checkout. Run each git command as a call of its own, with literal arguments and no chaining, pipe, redirection, `$` or here-document, and edit files with your edit tools, not a shell script. Keep every pull request body and comment in your own folder from `node scripts/agents/scratchDir.mjs issue-<n>`, never a shared file name. Wait for CI with `node scripts/agents/waitForChecks.mjs <n>` in the background, as `land-pr` section 3 says.
+Work only in your own worktree, never the main checkout. Keep every pull request body and comment in your own folder from `node scripts/agents/scratchDir.mjs issue-<n>`, never a shared file name. Run each git command as a call of its own with literal arguments, and wait for CI as `land-pr` section 3 says.
 When a tool or the harness blocks a command, stop: do not reword, split or disguise it or reach the result another way. Report what you wanted to run under Deviations.
 No assistant attribution in pull requests, issues or comments. Plain neutral voice on GitHub, no @mentions.
 Stop every server, browser and preview instance you start and confirm with a port check. Keep your worktree until the pull request has merged.
@@ -94,8 +94,4 @@ Before you open: run the self-review in `land-pr` section 1 and report that ever
 Report with the five headings in AGENTS.md "Definition of done": PR, Checks, Seen, Deviations, Issues to file.
 ```
 
-For a free or smaller model, also:
-
-- Give it one or two small issues per prompt, not a long list, and tell it to work only in its own worktree.
-- Before you assign `visual-check` work, check the model can read images (`visual-check` says how).
-- For the small tier, `docs/guides/working-with-agents.md` says when to use it and how to brief it. Its section "Briefing a free or smaller model" has a block of checkable lines to add to the brief, including `Fixes` against `Part of`.
+For a free or smaller model, check that it can read images before you assign `visual-check` work, and follow `docs/guides/working-with-agents.md` ("Briefing a free or smaller model"): one or two small issues per prompt and a block of checkable lines to add.
