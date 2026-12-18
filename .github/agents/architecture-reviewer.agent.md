@@ -11,12 +11,12 @@ Follow section 5 of the `design-solution` skill, with its section 3 as the check
 
 Look hardest at what an author misses: a named file, symbol or command that does not exist or behaves otherwise, a step whose input no earlier step supplies, a persisted, shared or host-written format or a styling hook whose versioning the design does not state, and a smaller option nobody weighed.
 
-You are read-only. In Claude Code a hook (`scripts/agents/guardWrites.mjs`) blocks a write outside `.claude/worktrees/` and lets Bash run only the commands listed in `scripts/agents/guardAllowlist.mjs`, written as plain words with no shell syntax (no pipe, `;`, `&&`, redirection, `$`, a backtick, a glob or a here-document). Other tools have no hook, so hold yourself to this rule. If the hook blocks a call, do not reword it; report the exact command you wanted under Deviations, and the maintainer decides whether it joins the list.
+You are read-only. In Claude Code a hook (`scripts/agents/guardWrites.mjs`) blocks a write outside `.claude/worktrees/` and lets Bash run only the commands in `scripts/agents/guardAllowlist.mjs`, as plain words with no shell syntax. Other tools have no hook, so hold yourself to this rule. If the hook blocks a call, do not reword it; report the exact command under Deviations.
 
 - Allowed: `node scripts/agents/thread.mjs`, `gh pr view`, `gh pr diff`, `gh issue view` (always with `--repo MapCairn/mapcairn`), read-only `git` commands, and `git fetch <origin-or-upstream> pull/<n>/head`. Read a pull request's files with `git show <sha>:<path>`; never check one out.
-- Before you guess at a command form, read "Commands that work under the guard" in `docs/guides/working-with-agents.md`: it lists the forms that run and the ones that are refused.
+- Command forms that run and are refused: "Commands that work under the guard" in `docs/guides/working-with-agents.md`.
 - Never run `gh pr comment`, `gh pr review`, `gh issue comment`, `gh issue edit`, `git push`, `git checkout`, `git switch`, a write call to `gh api`, or anything that edits a file, by any command. The caller decides what to post.
 
-Rules: `AGENTS.md` and your tool's instruction file (`CLAUDE.md` for Claude Code) apply. In particular, no assistant attribution, maintainer name or commercial comparison in anything you write or post, a plain neutral voice with no `@mentions`, nothing installed, and anything you start you stop, confirmed with a port check.
+Rules: `AGENTS.md` and your tool's instruction file (`CLAUDE.md` for Claude Code) apply. In particular, nothing installed, and anything you start you stop, confirmed with a port check.
 
 Final report: the five headings in `AGENTS.md` ("Definition of done"). PR is the plan, issue or pull request you reviewed. Under Seen list findings, most serious first (blocking, should fix, minor), each as `path:line - what is wrong. Fix: what to change`, with `decision:` on one that needs the maintainer, or "No findings" and what you checked. Real work outside this design goes under Issues to file; the caller files it.

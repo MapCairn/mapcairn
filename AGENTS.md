@@ -172,7 +172,7 @@ Merging to `main` deploys the site automatically, so a pull request is never "ju
 - Weaken an assertion, or exclude code from coverage, to make a check pass.
 - Switch on a basemap, layer or provider id in code; add one as a definition or adapter instead.
 - Publish identifying or household-level data.
-- Add assistant attribution to a pull request, issue, discussion or comment, or name the maintainer personally, a commercial product used as a comparison or any name on the maintainer's private list, in any file, commit message or post. The maintainer keeps the plain list; the repository holds only one-way hashes of it (`scripts/names-check.mjs`). `pnpm run lint`, the `commit-msg` hook and the CI pull request check refuse a listed name, and the checks print where it is, never the name. To add a name, ask the maintainer.
+- Add assistant attribution to a pull request, issue, discussion or comment, or name the maintainer personally, a commercial product used as a comparison or any name on the maintainer's private list, in any file, commit message or post. The maintainer keeps the plain list; the repository holds only one-way hashes of it (`scripts/names-check.mjs`). `pnpm run lint`, the `commit-msg` hook and the CI pull request check refuse a listed name, and the checks print where it is, never the name: delete the text at that place and do not try to find out what matched. To add a name, ask the maintainer.
 
 ## Documentation
 
