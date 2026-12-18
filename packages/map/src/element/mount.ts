@@ -161,15 +161,24 @@ export function mountMapCairnWith(
     throw error;
   }
 
-  const built = defaults.buildServices({
-    element,
-    provided,
-    basemaps: valid.basemaps,
-    layers: valid.tools.has("layers") ? layers.catalogue : emptyLayerCatalogue,
-    languages: valid.languages.catalogue,
-    theme: options.theme,
-    language: valid.languages.initial,
-  });
+  let built: ReturnType<MapDefaults["buildServices"]>;
+  try {
+    built = defaults.buildServices({
+      element,
+      provided,
+      basemaps: valid.basemaps,
+      layers: valid.tools.has("layers")
+        ? layers.catalogue
+        : emptyLayerCatalogue,
+      languages: valid.languages.catalogue,
+      theme: options.theme,
+      language: valid.languages.initial,
+    });
+  } catch (error) {
+    asked.dispose();
+    layers.dispose();
+    throw error;
+  }
   const commands = slots.commands ?? createPaletteRegistry();
   const bridge = createInterfaceBridge();
   const tap = createAdapterTap(valid.view);

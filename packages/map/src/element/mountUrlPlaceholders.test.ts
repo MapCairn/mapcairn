@@ -12,6 +12,7 @@ import {
   destroyMounted,
   drawn,
   harness,
+  mount,
   mountOn,
 } from "./elementTestHarness";
 import { MapCairnError } from "./MapCairnError";
@@ -70,6 +71,24 @@ describe("layers checked against the adapter's tile placeholders", () => {
     expect(() =>
       mountOn(container(), tools, { layers: [withTint], tools: ["layers"] }),
     ).toThrow(MapCairnError);
+    expect(tools.adapters[0]?.destroyed).toBe(true);
+  });
+
+  it("lets go of the adapter it asked when the services cannot be built", () => {
+    const tools = harness();
+    const broken = new Error("services refused");
+    expect(() =>
+      mount(
+        container(),
+        { layers: [SAMPLE_TILE_LAYER], tools: ["layers"] },
+        {
+          ...tools.dependencies,
+          decorateServices: () => {
+            throw broken;
+          },
+        },
+      ),
+    ).toThrow(broken);
     expect(tools.adapters[0]?.destroyed).toBe(true);
   });
 });
