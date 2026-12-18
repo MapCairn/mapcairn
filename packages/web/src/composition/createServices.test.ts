@@ -30,7 +30,10 @@ import { LAYER_DEFINITIONS } from "../layers";
 import { createServices } from "./createServices";
 
 vi.mock("@mapcairn/adapter-maplibre", () => ({
-  createMapLibreMapAdapter: vi.fn(() => ({})),
+  createMapLibreMapAdapter: vi.fn(() => ({
+    urlPlaceholders: ["z", "x", "y", "bbox-epsg-3857"],
+    destroy: () => undefined,
+  })),
 }));
 vi.mock("maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url", () => ({
   default: "/assets/maplibre-gl-worker-HASH.js",
@@ -131,12 +134,13 @@ describe("createServices", () => {
 
   it("builds a new MapLibre adapter on every call, giving it the host's worker URL", async () => {
     const created = vi.mocked(createMapLibreMapAdapter);
-    created.mockClear();
     const firstBuilt = {} as ReturnType<typeof createMapLibreMapAdapter>;
     const secondBuilt = {} as ReturnType<typeof createMapLibreMapAdapter>;
-    created.mockReturnValueOnce(firstBuilt).mockReturnValueOnce(secondBuilt);
     const { createMapAdapter } = createServices();
-    expect(created).not.toHaveBeenCalled();
+    // The layer catalogue asks one adapter for its placeholders, which is let go; none is kept for a map.
+    expect(created).toHaveBeenCalledTimes(1);
+    created.mockClear();
+    created.mockReturnValueOnce(firstBuilt).mockReturnValueOnce(secondBuilt);
 
     expect(createMapAdapter()).toBe(firstBuilt);
     expect(createMapAdapter()).toBe(secondBuilt);

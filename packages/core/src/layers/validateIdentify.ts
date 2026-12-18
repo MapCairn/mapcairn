@@ -39,9 +39,7 @@ function checkIdentifyUrl(
   known: readonly string[],
 ): void {
   const path = "identify.url";
-  checkUrl(problems, url, path, [...known, ...IDENTIFY_VARIABLES], {
-    engineNames: [],
-  });
+  checkUrl(problems, url, path, [...known, ...IDENTIFY_VARIABLES]);
   if (!isText(url) || !isHttpsUrl(url.replace(/[{}]/g, ""))) {
     return;
   }
@@ -96,7 +94,7 @@ function checkIdentifyNames(problems: Problems, definition: Json): void {
  * Checks a definition's optional `identify` block, with every path prefixed
  * `identify.`. The block is for a raster tile layer only. Its URL knows the
  * layer's controls and variables and {@link IDENTIFY_VARIABLES}, and nothing
- * else, so it never names the engine's own placeholders.
+ * else, so it never names the adapter's placeholders.
  */
 export function checkIdentify(
   problems: Problems,

@@ -12,6 +12,7 @@ import { validateLayerDefinition } from "./validate";
 
 const options = {
   decoders: createDecoderRegistry(),
+  urlPlaceholders: ["z", "x", "y"],
   formatters: createFormatterRegistry(),
 };
 

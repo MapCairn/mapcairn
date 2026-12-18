@@ -3,6 +3,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createMapLibreMapAdapter } from "@mapcairn/adapter-maplibre";
 import {
   type ControlValues,
   decodeDetail,
@@ -36,6 +37,11 @@ import {
   LAYER_DEFINITIONS,
   LAYER_FORMATTERS,
 } from "./index";
+
+/** What the host's map adapter fills in a tile URL, which the definitions are checked against. */
+const URL_PLACEHOLDERS = createMapLibreMapAdapter({
+  loadWorkerUrl: () => Promise.resolve(""),
+}).urlPlaceholders;
 
 const here = dirname(fileURLToPath(import.meta.url));
 const FIXTURES = resolve(here, "fixtures");
@@ -300,9 +306,9 @@ describe("the host's layer definitions", () => {
   });
 
   it("builds a catalogue that lists them all", () => {
-    expect(readyLayers(createHostLayerCatalogue().getState())).toEqual(
-      LAYER_DEFINITIONS,
-    );
+    expect(
+      readyLayers(createHostLayerCatalogue(URL_PLACEHOLDERS).getState()),
+    ).toEqual(LAYER_DEFINITIONS);
   });
 
   describe("the origin check for a layer that identifies", () => {
@@ -365,6 +371,7 @@ describe("the host's layer definitions", () => {
         validateLayerDefinition(definition, {
           decoders: LAYER_DECODERS,
           formatters: LAYER_FORMATTERS,
+          urlPlaceholders: URL_PLACEHOLDERS,
         }),
       ).toEqual([]);
     });

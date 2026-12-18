@@ -22,7 +22,7 @@ The first question is how much geometry there is. Tiles suit a layer whose geome
 
 ## Raster tiles for dense drawings
 
-A `tiles` source names a URL template with `{z}`, `{x}`, `{y}` and, for a WMS, `{bbox-epsg-3857}`, a tile size of 256 or 512 px, and the deepest level the service has. A provider that holds one image a tile, or draws the map on demand and caches it, is served well by tiles, because the image is cheap for a cache to hold.
+A `tiles` source names a URL template, a tile size of 256 or 512 px, and the deepest level the service has. The template may use the placeholders the map adapter fills: for the MapLibre adapter, `{z}`, `{x}`, `{y}` and, for a WMS, `{bbox-epsg-3857}`. Validation refuses any other name that has no control or variable. A provider that holds one image a tile, or draws the map on demand and caches it, is served well by tiles, because the image is cheap for a cache to hold.
 
 - How many tiles a screen asks for depends on the screen size, the zoom and the tile size: 512 px tiles need about a quarter as many as 256 px, and the engine also loads a buffer around the view. The levels people look at most are the ones your server serves most.
 - Set `maxzoom` to the deepest level you hold and let the engine stretch it beyond that, rather than answering 404 for a level that does not exist.
@@ -156,7 +156,7 @@ const roads: IdentifiableLayerDefinition = {
 };
 ```
 
-The engine fills `{bbox-epsg-3857}` with `minx,miny,maxx,maxy` in metres for each tile, so every tile is one `GetMap` for a square picture of that box. `WIDTH` and `HEIGHT` must equal `tileSize`. For a tap, `{bbox}` is a small square of `2 × tolerance + 1` pixels centred on the tap, `{width}` and `{height}` are its size, and `{x}` and `{y}` are the tolerance, so `I` and `J` name the middle pixel. See [identify features on a raster layer](layer-definitions.md#identify-features-on-a-raster-layer) for the placeholders.
+The MapLibre adapter fills `{bbox-epsg-3857}` with `minx,miny,maxx,maxy` in metres for each tile, so every tile is one `GetMap` for a square picture of that box. `WIDTH` and `HEIGHT` must equal `tileSize`. For a tap, `{bbox}` is a small square of `2 × tolerance + 1` pixels centred on the tap, `{width}` and `{height}` are its size, and `{x}` and `{y}` are the tolerance, so `I` and `J` name the middle pixel. See [identify features on a raster layer](layer-definitions.md#identify-features-on-a-raster-layer) for the placeholders.
 
 | Topic                     | What to know                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

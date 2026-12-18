@@ -12,6 +12,7 @@ import type { LayerCatalogue } from '@mapcairn/core';
 import type { LayerDefinition } from '@mapcairn/core';
 import type { LayerGeometry } from '@mapcairn/core';
 import type { LayersLoader } from '@mapcairn/core';
+import type { MapAdapterFactory } from '@mapcairn/core';
 import type { MapEngineError } from '@mapcairn/core';
 import type { MapFeatureTap } from '@mapcairn/core';
 import type { MessageCatalogue } from '@mapcairn/core';
@@ -219,6 +220,7 @@ export interface MapCairnOptions {
 
 // @internal
 export interface MapDefaults {
+    adapterFactory(provided: Partial<Services>): MapAdapterFactory;
     buildServices(input: MapServicesInput): {
         readonly services: Services;
         readonly dispose: () => void;

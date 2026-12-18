@@ -5,7 +5,7 @@ import { FakeMessageCatalogue } from "../fakes/FakeMessageCatalogue";
 import { createFormatterRegistry } from "./formatters";
 import { readPath } from "./paths";
 import {
-  ENGINE_PLACEHOLDERS,
+  fillTileUrlTemplate,
   fillUrlTemplate,
   formatTemplate,
   parseTemplate,
@@ -62,31 +62,10 @@ describe("fillUrlTemplate", () => {
     ).toBe("https://a.test/2.5_day.geojson?q=a%20b%26c");
   });
 
-  it("leaves the map engine's own placeholders for the engine", () => {
-    expect(ENGINE_PLACEHOLDERS).toEqual(["z", "x", "y", "bbox-epsg-3857"]);
+  it("fills {x} and {y} as ordinary variables, as an identify URL needs", () => {
     expect(
-      fillUrlTemplate(
-        "https://t.test/{date}/{z}/{y}/{x}.jpg?b={bbox-epsg-3857}",
-        {
-          date: "2026-11-08",
-        },
-      ),
-    ).toBe("https://t.test/2026-11-08/{z}/{y}/{x}.jpg?b={bbox-epsg-3857}");
-  });
-
-  it("fills {x} and {y} when told the engine leaves nothing alone, as an identify URL needs", () => {
-    expect(
-      fillUrlTemplate("https://a.test/?i={x}&j={y}", { x: "12", y: "13" }, []),
+      fillUrlTemplate("https://a.test/?i={x}&j={y}", { x: "12", y: "13" }),
     ).toBe("https://a.test/?i=12&j=13");
-  });
-
-  it("leaves only the placeholders it is told to leave", () => {
-    expect(fillUrlTemplate("https://a.test/{z}/{x}", { x: "5" }, ["z"])).toBe(
-      "https://a.test/{z}/5",
-    );
-    expect(() => fillUrlTemplate("https://a.test/{y}", {}, ["z"])).toThrow(
-      /\{y\}/,
-    );
   });
 
   it("throws on a variable with no value, so a broken definition fails loudly", () => {
@@ -297,6 +276,29 @@ describe("formatTemplate", () => {
   it("falls back to text when a formatter is not registered", () => {
     expect(formatTemplate("{a|unknown}", { a: 3 }, formatters, context)).toBe(
       "3",
+    );
+  });
+});
+
+describe("fillTileUrlTemplate", () => {
+  it("fills the variables it has values for and leaves every other placeholder for the engine", () => {
+    expect(
+      fillTileUrlTemplate(
+        "https://t.test/{date}/{z}/{y}/{x}.jpg?b={bbox-epsg-3857}",
+        { date: "2026-11-08" },
+      ),
+    ).toBe("https://t.test/2026-11-08/{z}/{y}/{x}.jpg?b={bbox-epsg-3857}");
+  });
+
+  it("encodes each value it fills", () => {
+    expect(fillTileUrlTemplate("https://t.test/{q}/{z}", { q: "a b&c" })).toBe(
+      "https://t.test/a%20b%26c/{z}",
+    );
+  });
+
+  it("does not take a value from what every object inherits", () => {
+    expect(fillTileUrlTemplate("https://t.test/{constructor}", {})).toBe(
+      "https://t.test/{constructor}",
     );
   });
 });

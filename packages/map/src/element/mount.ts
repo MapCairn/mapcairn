@@ -18,13 +18,14 @@ import { activeMessages } from "../services/activeMessageSource";
 import { createBasemapAvailabilityStore } from "../services/basemapAvailabilityStore";
 import { startTheme } from "../services/startTheme";
 import { createAdapterTap } from "./adapterTap";
+import { createAskedAdapter } from "./askedAdapter";
 import { closeOnEscape } from "./closeOnEscape";
 import { keepContainerLanguage } from "./containerLanguage";
 import type { MapDefaults } from "./defaults";
 import { createHostOverlays } from "./hostOverlays";
 import { createInterfaceBridge } from "./interfaceBridge";
 import { READ_LANGUAGE, wireInterface } from "./interfaceWiring";
-import { buildLayers } from "./layers";
+import { type BuiltLayers, buildLayers } from "./layers";
 import { MapCairnError } from "./MapCairnError";
 import { createMountedMap } from "./mountedMap";
 import { createMountSessions } from "./mountSessions";
@@ -146,11 +147,19 @@ export function mountMapCairnWith(
       listener(event);
     }
   }
-  const layers = buildLayers(options.layers, {
-    layerSource: provided.layerSource,
-    offered: offered.layers,
-    report: (problem) => emit("error", problem),
-  });
+  const asked = createAskedAdapter(() => defaults.adapterFactory(provided)());
+  let layers: BuiltLayers;
+  try {
+    layers = buildLayers(options.layers, {
+      layerSource: provided.layerSource,
+      urlPlaceholders: asked.urlPlaceholders,
+      offered: offered.layers,
+      report: (problem) => emit("error", problem),
+    });
+  } catch (error) {
+    asked.dispose();
+    throw error;
+  }
 
   const built = defaults.buildServices({
     element,
@@ -174,7 +183,9 @@ export function mountMapCairnWith(
   tap.rememberView(controller.initialView);
   const services = {
     ...built.services,
-    createMapAdapter: tap.wrap(built.services.createMapAdapter),
+    createMapAdapter: tap.wrap(() =>
+      asked.next(built.services.createMapAdapter),
+    ),
   };
   const messageStore = options.messageStore ?? createMessageStore(services);
   const sessions = createMountSessions({
@@ -213,6 +224,7 @@ export function mountMapCairnWith(
     basemapAvailability.dispose();
     sessions.dispose();
     controller.dispose();
+    asked.dispose();
     layers.dispose();
     built.dispose();
     element.removeAttribute(MARKER);

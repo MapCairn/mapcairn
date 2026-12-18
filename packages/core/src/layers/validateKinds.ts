@@ -207,7 +207,9 @@ export function checkVectorTiles(
   controls: readonly Json[],
   options: ValidationOptions,
 ): void {
-  checkUrl(problems, source.tiles, "source.tiles", known, { engine: true });
+  checkUrl(problems, source.tiles, "source.tiles", known, {
+    engine: options.urlPlaceholders,
+  });
   if (
     source.encoding !== undefined &&
     !VECTOR_TILE_ENCODINGS.includes(source.encoding as VectorTileEncoding)

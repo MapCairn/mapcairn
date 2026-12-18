@@ -168,14 +168,20 @@ function loadFromScript(script: ScriptedCatalogue): () => Promise<unknown> {
  * real ones, or undefined when there is no usable script. It is also put on
  * `window.__mapcairnCatalogue`, so a test can call `refresh()` as a host does.
  */
-function scriptedCatalogue(): LayerCatalogue | undefined {
+function scriptedCatalogue(
+  urlPlaceholders: readonly string[],
+): LayerCatalogue | undefined {
   const script = readScript();
   if (!script) {
     return undefined;
   }
   const catalogue = createRuntimeLayerCatalogue({
     load: loadFromScript(script),
-    options: { decoders: LAYER_DECODERS, formatters: LAYER_FORMATTERS },
+    options: {
+      decoders: LAYER_DECODERS,
+      formatters: LAYER_FORMATTERS,
+      urlPlaceholders,
+    },
   });
   window.__mapcairnCatalogue = catalogue;
   return catalogue;
@@ -252,12 +258,15 @@ function scriptedLanguages(): LanguageCatalogue | undefined {
  *   stands in for `layers` unless the test supplied a `layers` service itself.
  *   Returns undefined when there is nothing usable.
  */
-export function readTestOverrides(): Partial<Services> | undefined {
+export function readTestOverrides(
+  urlPlaceholders: readonly string[],
+): Partial<Services> | undefined {
   if (typeof window === "undefined") {
     return undefined;
   }
   const accepted = acceptedServices();
-  const scripted = "layers" in accepted ? undefined : scriptedCatalogue();
+  const scripted =
+    "layers" in accepted ? undefined : scriptedCatalogue(urlPlaceholders);
   if (scripted) {
     accepted.layers = scripted;
   }

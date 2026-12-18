@@ -86,6 +86,7 @@ describe("layer definitions a host has already written", () => {
     expect(
       validateLayerDefinition(fixture(file), {
         decoders: createDecoderRegistry(),
+        urlPlaceholders: ["z", "x", "y"],
         formatters: createFormatterRegistry(),
       }),
     ).toEqual([]);

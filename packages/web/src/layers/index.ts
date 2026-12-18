@@ -50,13 +50,17 @@ export const LAYER_DEFINITIONS: readonly LayerDefinition[] = Object.values(
 ).sort((a, b) => ENGLISH_ORDER.compare(sortKey(a), sortKey(b)));
 
 /**
- * The catalogue the composition root hands the ui. It validates every
+ * The catalogue the composition root hands the ui, checked against the tile
+ * placeholders the map adapter fills (`MapAdapter.urlPlaceholders`). It validates every
  * definition once, so a broken one stops the app at start-up in development
  * and in tests rather than when someone turns it on.
  */
-export function createHostLayerCatalogue(): LayerCatalogue {
+export function createHostLayerCatalogue(
+  urlPlaceholders: readonly string[],
+): LayerCatalogue {
   return createStaticLayerCatalogue(LAYER_DEFINITIONS, {
     decoders: LAYER_DECODERS,
     formatters: LAYER_FORMATTERS,
+    urlPlaceholders,
   });
 }

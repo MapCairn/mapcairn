@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { createMapLibreMapAdapter } from "@mapcairn/adapter-maplibre";
-import type { Services } from "@mapcairn/core";
+import type { MapAdapter, Services } from "@mapcairn/core";
 import { BrowserClipboard } from "../adapters/clipboard/BrowserClipboard";
 import { BrowserFileOpener } from "../adapters/files/BrowserFileOpener";
 import { BrowserFileSaver } from "../adapters/files/BrowserFileSaver";
@@ -38,6 +38,20 @@ function definedEntries(
 }
 
 /**
+ * The tile placeholders the map adapter fills, which the layer catalogue is
+ * checked against. The catalogue exists before the first map mounts, so one
+ * adapter is built to ask and let go.
+ */
+function tilePlaceholders(
+  createMapAdapter: () => MapAdapter,
+): readonly string[] {
+  const adapter = createMapAdapter();
+  const { urlPlaceholders } = adapter;
+  adapter.destroy();
+  return urlPlaceholders;
+}
+
+/**
  * The one composition root. Builds every real adapter and returns them as a
  * {@link Services}; nothing else in the app constructs an adapter.
  *
@@ -59,10 +73,12 @@ function definedEntries(
  *   Precedence, lowest first: real adapters, the test seam, `options.overrides`.
  */
 export function createServices(options: CreateServicesOptions = {}): Services {
+  // The adapter loads MapLibre lazily, so building one costs nothing
+  // until it mounts.
+  const createMapAdapter = () => createMapLibreMapAdapter({ loadWorkerUrl });
+  const urlPlaceholders = tilePlaceholders(createMapAdapter);
   const real: Services = {
-    // The adapter loads MapLibre lazily, so building one costs nothing
-    // until it mounts.
-    createMapAdapter: () => createMapLibreMapAdapter({ loadWorkerUrl }),
+    createMapAdapter,
     search: new NominatimSearchProvider(),
     suggestions: new PhotonSuggestionProvider(),
     location: new BrowserLocationProvider(),
@@ -77,7 +93,7 @@ export function createServices(options: CreateServicesOptions = {}): Services {
     // language the person's setting or browser resolves to, through `languages`.
     messages: ENGLISH,
     preferences: new BrowserDevicePreferences(),
-    layers: createHostLayerCatalogue(),
+    layers: createHostLayerCatalogue(urlPlaceholders),
     layerSource: new FetchLayerSource(),
     routing: new ValhallaRoutingProvider(),
     // A subset of the SDK's built-in basemaps, not the whole list.
@@ -85,7 +101,9 @@ export function createServices(options: CreateServicesOptions = {}): Services {
     languages: HOST_LANGUAGE_CATALOGUE,
   };
   const seam =
-    import.meta.env.MODE !== "production" ? readTestOverrides() : undefined;
+    import.meta.env.MODE !== "production"
+      ? readTestOverrides(urlPlaceholders)
+      : undefined;
   const services: Services = {
     ...real,
     ...seam,

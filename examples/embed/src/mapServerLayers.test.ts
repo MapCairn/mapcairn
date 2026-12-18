@@ -13,6 +13,7 @@ import {
   type ShapeStyle,
 } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
+import { EXAMPLE_URL_PLACEHOLDERS } from "./exampleServices";
 import { mapServerLayers } from "./mapServerLayers";
 import { SAMPLE_SERVER_LAYERS } from "./sampleServerLayers";
 import type { ServerLayer } from "./serverMetadata";
@@ -21,6 +22,7 @@ const catalogue = new FakeMessageCatalogue();
 
 const OPTIONS = {
   decoders: createDecoderRegistry(),
+  urlPlaceholders: EXAMPLE_URL_PLACEHOLDERS,
   formatters: createFormatterRegistry(),
 };
 

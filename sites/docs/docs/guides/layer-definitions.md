@@ -71,7 +71,7 @@ The layers that are on are drawn in a stack, and the order of `#layers=` in a li
 
 ## Check a definition
 
-`validateLayerDefinition(definition, { decoders: createDecoderRegistry(), formatters: createFormatterRegistry() })` from `@mapcairn/core` takes the registries your host uses. It returns a list of problems, empty when the definition is valid, and each names its path, such as `identify.fields.id`. A layer a catalogue loads goes through the same check, and is skipped with its problems when it fails.
+`validateLayerDefinition(definition, { decoders: createDecoderRegistry(), formatters: createFormatterRegistry(), urlPlaceholders: adapter.urlPlaceholders })` from `@mapcairn/core` takes the registries your host uses and the tile URL placeholders of the map adapter it draws with (the MapLibre adapter fills `{z}`, `{x}`, `{y}` and `{bbox-epsg-3857}`). It returns a list of problems, empty when the definition is valid, and each names its path, such as `identify.fields.id`. A layer a catalogue loads goes through the same check, and is skipped with its problems when it fails.
 
 ## The words in a definition
 

@@ -30,6 +30,7 @@ const GUIDE = readFileSync(
 
 const options = {
   decoders: createDecoderRegistry(),
+  urlPlaceholders: ["z", "x", "y"],
   formatters: createFormatterRegistry(),
 };
 const NOW = Date.UTC(2026, 0, 1);

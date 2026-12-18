@@ -13,6 +13,7 @@ import { createStaticLayerCatalogue } from "./staticLayerCatalogue";
 
 const options = {
   decoders: createDecoderRegistry(),
+  urlPlaceholders: ["z", "x", "y"],
   formatters: createFormatterRegistry(),
 };
 

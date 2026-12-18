@@ -134,6 +134,13 @@ export class MapLibreMapAdapter implements MapAdapter {
   readonly credits: readonly AttributionEntry[] = [
     { text: "MapLibre", href: "https://maplibre.org" },
   ];
+  /** The tile URL placeholders MapLibre fills. */
+  readonly urlPlaceholders: readonly string[] = [
+    "z",
+    "x",
+    "y",
+    "bbox-epsg-3857",
+  ];
   private readonly emitter = new Emitter<MapEvents>();
   /** The edit handles live here, not in the style, so a basemap swap keeps them. */
   private readonly editHandles = new EditHandleController({

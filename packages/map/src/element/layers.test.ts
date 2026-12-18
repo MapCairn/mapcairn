@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
+  FakeMapAdapter,
   type LayerDefinition,
   type LayersLoadContext,
   readyLayers,
@@ -26,6 +27,8 @@ function problem(run: () => unknown): string {
   throw new Error("It did not throw.");
 }
 
+const FAKE_PLACEHOLDERS = () => new FakeMapAdapter().urlPlaceholders;
+
 function reported() {
   const errors: MapCairnError[] = [];
   return { errors, report: (error: MapCairnError) => errors.push(error) };
@@ -35,6 +38,7 @@ describe("buildLayers with definitions", () => {
   it("has none when left out", () => {
     const { catalogue, present } = buildLayers(undefined, {
       layerSource: undefined,
+      urlPlaceholders: FAKE_PLACEHOLDERS,
       report: () => {},
     });
     expect(present).toBe(false);
@@ -44,6 +48,7 @@ describe("buildLayers with definitions", () => {
   it("holds valid definitions", () => {
     const { catalogue, present } = buildLayers([SAMPLE_TILE_LAYER], {
       layerSource: undefined,
+      urlPlaceholders: FAKE_PLACEHOLDERS,
       report: () => {},
     });
     expect(present).toBe(true);
@@ -58,6 +63,7 @@ describe("buildLayers with definitions", () => {
     const message = problem(() =>
       buildLayers([broken, ...twice], {
         layerSource: undefined,
+        urlPlaceholders: FAKE_PLACEHOLDERS,
         report: () => {},
       }),
     );
@@ -69,7 +75,11 @@ describe("buildLayers with definitions", () => {
   it("refuses what is neither a list nor a function", () => {
     expect(
       problem(() =>
-        buildLayers("layers", { layerSource: undefined, report: () => {} }),
+        buildLayers("layers", {
+          layerSource: undefined,
+          urlPlaceholders: FAKE_PLACEHOLDERS,
+          report: () => {},
+        }),
       ),
     ).toBe(
       "layers must be a list of layer definitions, or a function that returns one.",
@@ -85,7 +95,11 @@ describe("buildLayers with definitions", () => {
           SAMPLE_HEATMAP_LAYER,
           SAMPLE_IDENTIFY_LAYER,
         ],
-        { layerSource: undefined, report: () => {} },
+        {
+          layerSource: undefined,
+          urlPlaceholders: FAKE_PLACEHOLDERS,
+          report: () => {},
+        },
       ),
     );
     expect(message).toBe(
@@ -97,6 +111,7 @@ describe("buildLayers with definitions", () => {
     expect(() =>
       buildLayers([SAMPLE_FEED_LAYER], {
         layerSource: SOURCE,
+        urlPlaceholders: FAKE_PLACEHOLDERS,
         report: () => {},
       }),
     ).not.toThrow();
@@ -106,6 +121,7 @@ describe("buildLayers with definitions", () => {
 describe("buildLayers with a function", () => {
   const options = (layerSource?: typeof SOURCE) => ({
     layerSource,
+    urlPlaceholders: FAKE_PLACEHOLDERS,
     ...reported(),
   });
 

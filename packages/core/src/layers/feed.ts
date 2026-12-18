@@ -15,7 +15,7 @@ import { joinedId } from "./featureIds";
 import { matchesFilter } from "./filter";
 import { jsonEqual } from "./jsonEqual";
 import { queryBoxes } from "./query";
-import { fillUrlTemplate } from "./template";
+import { fillTileUrlTemplate, fillUrlTemplate } from "./template";
 
 const GEOMETRIES: Readonly<
   Record<"points" | "area" | "line", readonly string[]>
@@ -228,7 +228,8 @@ export function feedUrls(
 
 /**
  * The tile URL template for a raster or vector tile layer's controls, with
- * the engine's own placeholders (`{z}`, `{bbox-epsg-3857}`) left in.
+ * the placeholders the map adapter fills (`MapAdapter.urlPlaceholders`) left
+ * in.
  */
 export function tileUrl(
   definition: LayerDefinition,
@@ -239,7 +240,7 @@ export function tileUrl(
     throw new Error(`${definition.id} is not a tile layer.`);
   }
   const values = resolveControlValues(definition, controls, now);
-  return fillUrlTemplate(
+  return fillTileUrlTemplate(
     definition.source.tiles,
     templateValues(definition, values),
   );

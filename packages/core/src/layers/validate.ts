@@ -668,8 +668,11 @@ function checkTiles(
   definition: Json,
   source: Json,
   known: readonly string[],
+  options: ValidationOptions,
 ): void {
-  checkUrl(problems, source.tiles, "source.tiles", known, { engine: true });
+  checkUrl(problems, source.tiles, "source.tiles", known, {
+    engine: options.urlPlaceholders,
+  });
   if (source.tileSize !== 256 && source.tileSize !== 512) {
     problems.add("source.tileSize", "must be 256 or 512");
   }
@@ -706,7 +709,7 @@ function checkTiles(
  *
  * Beyond shape, it checks what keeps layers data-driven and safe: every URL
  * is `https` and every template variable has a control, a derived variable
- * or is the engine's own; decoders and formatters are registered; derived
+ * or is one the map adapter fills in a tile URL; decoders and formatters are registered; derived
  * tables cover every combination; detail origins are declared; and colour is
  * never the only signal (categories need distinct shapes, sizes on the same
  * field, or the card naming the field).
@@ -780,7 +783,7 @@ export function validateLayerDefinition(
   } else if (feeds) {
     checkFeed(problems, value, source, known, options);
   } else if (source.kind === "tiles") {
-    checkTiles(problems, value, source, known);
+    checkTiles(problems, value, source, known, options);
   } else if (source.kind === "vector-tiles") {
     checkVectorTiles(problems, value, source, known, controls, options);
   } else {

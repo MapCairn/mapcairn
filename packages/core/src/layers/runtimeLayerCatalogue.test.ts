@@ -16,6 +16,7 @@ import { createRuntimeLayerCatalogue } from "./runtimeLayerCatalogue";
 
 const options = {
   decoders: createDecoderRegistry(),
+  urlPlaceholders: ["z", "x", "y"],
   formatters: createFormatterRegistry(),
 };
 

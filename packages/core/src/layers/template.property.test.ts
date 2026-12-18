@@ -11,7 +11,7 @@ import {
 } from "../propertyTesting/textArbitraries";
 import { createFormatterRegistry } from "./formatters";
 import {
-  ENGINE_PLACEHOLDERS,
+  fillTileUrlTemplate,
   fillUrlTemplate,
   formatTemplate,
   parseTemplate,
@@ -37,10 +37,7 @@ const TEMPLATE_FRAGMENTS = [
 
 const PLACEHOLDER_NAME = /^[a-zA-Z0-9_-]+$/;
 
-/** Names a template may ask for that the engine does not fill itself. */
-const placeholderNames = fc
-  .stringMatching(PLACEHOLDER_NAME)
-  .filter((name) => !ENGINE_PLACEHOLDERS.includes(name));
+const placeholderNames = fc.stringMatching(PLACEHOLDER_NAME);
 
 const formatters = createFormatterRegistry();
 const catalogue = new FakeMessageCatalogue();
@@ -83,16 +80,16 @@ describe("fillUrlTemplate", () => {
     );
   });
 
-  it("fills each of the engine's placeholders from a value when told to leave none", () => {
+  it("fills a tile template's placeholders from values and leaves the rest, for any template", () => {
     fc.assert(
       fc.property(
-        fc.constantFrom(...ENGINE_PLACEHOLDERS),
+        placeholderNames,
         fc.string({ unit: "grapheme" }),
         (name, value) => {
-          expect(fillUrlTemplate(`{${name}}`, { [name]: value }, [])).toBe(
+          expect(fillTileUrlTemplate(`{${name}}`, { [name]: value })).toBe(
             encodeURIComponent(value),
           );
-          expect(fillUrlTemplate(`{${name}}`, {})).toBe(`{${name}}`);
+          expect(fillTileUrlTemplate(`{${name}}`, {})).toBe(`{${name}}`);
         },
       ),
       PROPERTY_PARAMETERS,

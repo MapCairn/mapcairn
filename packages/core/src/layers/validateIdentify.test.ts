@@ -13,6 +13,7 @@ import { validateLayerDefinition } from "./validate";
 
 const options = {
   decoders: createDecoderRegistry(),
+  urlPlaceholders: ["z", "x", "y"],
   formatters: createFormatterRegistry(),
 };
 
@@ -248,7 +249,14 @@ describe("control ids next to an identify block", () => {
   it.each(["lng", "lat", "bbox", "width", "height", "x", "y", "zoom"])(
     "refuses a control called %s, so a template name is never ambiguous",
     (id) => {
+      // The tile URL also uses {x} and {y}, which the adapter fills.
+      const shadowed = ["x", "y"].includes(id)
+        ? [
+            `source.tiles: {${id}} is filled by the map adapter, so no control or variable may use that id`,
+          ]
+        : [];
       expect(collision(id)).toEqual([
+        ...shadowed,
         `controls[0].id: ${id} is a name the identify URL fills itself`,
       ]);
     },

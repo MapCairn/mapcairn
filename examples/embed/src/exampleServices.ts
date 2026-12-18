@@ -59,6 +59,19 @@ export function logSkippedLayers(skipped: readonly SkippedDefinition[]): void {
 }
 
 /**
+ * The tile placeholders the layers of this page are written for: a tile's
+ * zoom, column and row, and its box for a WMS. A host reads them from the map
+ * adapter it draws with (`MapAdapter.urlPlaceholders`). This page draws with
+ * the SDK's fakes, which fill fewer, so it names the MapLibre adapter's four.
+ */
+export const EXAMPLE_URL_PLACEHOLDERS: readonly string[] = [
+  "z",
+  "x",
+  "y",
+  "bbox-epsg-3857",
+];
+
+/**
  * The example's layers, supplied as a host with a server of its own would
  * supply them: a runtime catalogue whose `load` returns one layer written
  * by hand and the layers `mapServerLayers` makes from what the sample server
@@ -75,6 +88,7 @@ export function createExampleCatalogue(
     options: {
       decoders: createDecoderRegistry(),
       formatters: createFormatterRegistry(),
+      urlPlaceholders: EXAMPLE_URL_PLACEHOLDERS,
     },
     onSkipped,
   });

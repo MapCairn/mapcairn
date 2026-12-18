@@ -50,6 +50,7 @@ function hostServices(overrides: Partial<Services> = {}): FakeServices {
 function layerCatalogue() {
   return createStaticLayerCatalogue([SAMPLE_TILE_LAYER], {
     decoders: createDecoderRegistry(),
+    urlPlaceholders: ["z", "x", "y"],
     formatters: createFormatterRegistry(),
   });
 }

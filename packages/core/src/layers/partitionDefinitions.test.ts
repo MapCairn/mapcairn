@@ -18,6 +18,7 @@ import { partitionDefinitions } from "./partitionDefinitions";
 
 const options = {
   decoders: createDecoderRegistry(),
+  urlPlaceholders: ["z", "x", "y"],
   formatters: createFormatterRegistry(),
 };
 
