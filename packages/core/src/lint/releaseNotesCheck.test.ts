@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { Worker } from "node:worker_threads";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   parseChangelog,
@@ -21,12 +22,13 @@ import {
 const PREAMBLE = "# Changelog\n\nWhat changed in each release.\n\n";
 
 /**
- * Milliseconds of CPU time the process has used. Unlike a wall clock it does
- * not count the time the process waits for a core, so a busy machine does not
- * stretch a timing.
+ * Milliseconds of CPU time this thread has used. Unlike a wall clock it does
+ * not count the time the thread waits for a core, and unlike the whole
+ * process it leaves out the garbage collector's helper threads, whose share
+ * grows with the heap and would stretch the larger run of a growth check.
  */
 function cpuMs(): number {
-  const { user, system } = process.cpuUsage();
+  const { user, system } = process.threadCpuUsage();
   return (user + system) / 1000;
 }
 
@@ -1188,6 +1190,17 @@ describe("published text", () => {
           factor: CONTROL_FACTOR,
         }),
       ).toThrow(/\d+ units took [\d.]+ ms and \d+ took [\d.]+ ms of CPU time/);
+    });
+
+    it("does not count the processor time of another thread", async () => {
+      const BUSY_MS = 200;
+      const started = cpuMs();
+      const worker = new Worker(
+        `const end = Date.now() + ${BUSY_MS}; while (Date.now() < end) {}`,
+        { eval: true },
+      );
+      await new Promise((resolve) => worker.once("exit", resolve));
+      expect(cpuMs() - started).toBeLessThan(BUSY_MS / 2);
     });
 
     it("does not fail when a coarse clock reads 0 for the small run", () => {
