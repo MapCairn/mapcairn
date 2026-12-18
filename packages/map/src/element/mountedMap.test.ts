@@ -5,7 +5,7 @@
  * frame later and before that frame paints, one pass at a time, and nothing
  * after the map is gone.
  */
-import { EN_GB_CATALOGUE, type Services } from "@mapcairn/core";
+import { EN_GB_CATALOGUE, FakeMapAdapter, type Services } from "@mapcairn/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   mockRect,
@@ -15,6 +15,7 @@ import {
   container,
   destroyMounted,
   drawn,
+  type Harness,
   harness,
   mountOn,
 } from "./elementTestHarness";
@@ -26,6 +27,7 @@ const parts = vi.hoisted(() => ({
   deepest: 0,
   inUpdate: undefined as (() => void) | undefined,
   failNextChrome: false,
+  failNextPalette: false,
 }));
 
 vi.mock("./regionContent", async (original) => {
@@ -47,6 +49,22 @@ vi.mock("./regionContent", async (original) => {
           parts.depth -= 1;
         },
       };
+    },
+  };
+});
+
+vi.mock("../palette/mountedPalette", async (original) => {
+  const actual = await original<typeof import("../palette/mountedPalette")>();
+  return {
+    ...actual,
+    createMountedPalette: (
+      ...given: Parameters<typeof actual.createMountedPalette>
+    ) => {
+      if (parts.failNextPalette) {
+        parts.failNextPalette = false;
+        throw new Error("The palette could not be built.");
+      }
+      return actual.createMountedPalette(...given);
     },
   };
 });
@@ -85,6 +103,7 @@ afterEach(() => {
   parts.deepest = 0;
   parts.inUpdate = undefined;
   parts.failNextChrome = false;
+  parts.failNextPalette = false;
 });
 
 /** A map, the services it draws with, and a way to report that its chrome was resized. */
@@ -238,5 +257,59 @@ describe("an interface that cannot be built", () => {
     expect(second.querySelector("[data-chrome-root]")).not.toBeNull();
     expect(tools.adapters).toHaveLength(1);
     expect(said).toHaveBeenCalledWith(expect.any(Error));
+  });
+});
+
+describe("the adapter a mounted map reads its credits from", () => {
+  /** An engine that fails its first mount, and a counter of every adapter built. */
+  function failsOnce(): Harness {
+    const adapters: FakeMapAdapter[] = [];
+    return {
+      adapters,
+      dependencies: {
+        createMapAdapter: () => {
+          const adapter = new FakeMapAdapter(
+            adapters.length === 0 ? { failMount: "load-failed" } : {},
+          );
+          vi.spyOn(adapter, "mount");
+          adapters.push(adapter);
+          return adapter;
+        },
+      },
+    };
+  }
+
+  it("is the one adapter built when the interface is drawn, and the engine's first mount takes it", async () => {
+    const tools = harness();
+    const handle = mountOn(container(), tools, {});
+    await drawn(handle);
+
+    expect(tools.adapters).toHaveLength(1);
+    expect(tools.adapters[0]?.mount).toHaveBeenCalledTimes(1);
+    expect(tools.adapters[0]?.destroyed).toBe(false);
+  });
+
+  it("is followed by a fresh adapter when the engine mounts again", async () => {
+    const tools = failsOnce();
+    const handle = mountOn(container(), tools, { basemap: "liberty" });
+    await handle.ready.catch(() => {});
+
+    await vi.waitFor(() => expect(tools.adapters).toHaveLength(2));
+    expect(tools.adapters[0]?.mount).toHaveBeenCalledTimes(1);
+    expect(tools.adapters[1]).not.toBe(tools.adapters[0]);
+    expect(tools.adapters[1]?.mount).toHaveBeenCalledTimes(1);
+  });
+
+  it("is destroyed when the interface is dropped before the engine has mounted", async () => {
+    const said = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    parts.failNextPalette = true;
+    const tools = harness();
+    const handle = mountOn(container(), tools, {});
+    handle.ready.catch(() => undefined);
+    await vi.waitFor(() => expect(said).toHaveBeenCalled());
+
+    expect(tools.adapters).toHaveLength(1);
+    expect(tools.adapters[0]?.mount).not.toHaveBeenCalled();
+    expect(tools.adapters[0]?.destroyed).toBe(true);
   });
 });
