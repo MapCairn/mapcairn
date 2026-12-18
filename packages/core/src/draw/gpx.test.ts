@@ -4,6 +4,9 @@ import { describe, expect, it } from "vitest";
 import { cpuMillis } from "../propertyTesting/cpuMillis";
 import { type GpxGeometry, type GpxReading, readGpx } from "./gpx";
 
+/** How many times each size is timed; the fastest counts. */
+const TIMING_RUNS = 7;
+
 function read(text: string): {
   result: GpxReading;
   geometries: GpxGeometry[];
@@ -254,10 +257,14 @@ describe("readGpx", () => {
       (count) => `<gpx><wpt ${'a="1" '.repeat(count)}/></gpx>`,
       (count) => `<gpx>${"<a>".repeat(30)}${"<b/>".repeat(count)}</gpx>`,
     ];
-    /** The fastest of a few runs, in processor time so a busy machine does not count. */
+    /**
+     * The fastest of several runs, in processor time so a busy machine does not
+     * count. Load only makes a run slower, so more runs bring the best one
+     * closer to the real cost.
+     */
     const fastest = (text: string) => {
       let best = Number.POSITIVE_INFINITY;
-      for (let run = 0; run < 3; run += 1) {
+      for (let run = 0; run < TIMING_RUNS; run += 1) {
         best = Math.min(
           best,
           cpuMillis(() => readGpx(text, () => true)),
