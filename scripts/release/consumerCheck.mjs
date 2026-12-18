@@ -817,11 +817,55 @@ function prepareApp(app, manifest, { umbrella = false } = {}) {
 }
 
 /**
- * Installs with npm. `extra` adds flags, such as `--legacy-peer-deps`.
+ * Installs with npm, and when a published version is under check runs the
+ * gate (`npm audit signatures` and the installed-version check) on the result,
+ * so no app that holds registry code is ever built or run before it passed.
+ * `extra` adds flags, such as `--legacy-peer-deps`.
  *
  * @returns {string} What npm printed, standard output and error together.
  */
 function install(app, extra) {
+  return installThenGate({
+    app,
+    flags: extra,
+    install: npmInstall,
+    gate: publishedGate,
+  });
+}
+
+/**
+ * Runs an install and then, when there is a gate, the gate on the same app.
+ * The gate throws to stop the check.
+ *
+ * @param {object} input
+ * @param {string} input.app
+ * @param {string[]} input.flags
+ * @param {(app: string, flags: string[]) => string} input.install
+ * @param {((app: string) => void) | null} input.gate
+ * @returns {string} What the install printed.
+ */
+export function installThenGate({ app, flags, install: run, gate }) {
+  const output = run(app, flags);
+  if (gate !== null) {
+    gate(app);
+  }
+  return output;
+}
+
+/**
+ * The gate of the published check, or null for the packed packages: set for the
+ * length of `runConsumerCheck`.
+ *
+ * @type {((app: string) => void) | null}
+ */
+let publishedGate = null;
+
+/**
+ * @param {string} app
+ * @param {string[]} extra
+ * @returns {string}
+ */
+function npmInstall(app, extra) {
   const result = runNpm(
     ["install", "--no-audit", "--no-fund", "--ignore-scripts", ...extra],
     { cwd: app },
@@ -1184,17 +1228,28 @@ function auditSignatures(app) {
 
 /**
  * Fails unless every SDK package the app installed is exactly the published
- * version, before any installed code runs.
+ * version, from the public registry, with the digest the registry gives.
  *
  * @param {string} app The installed app.
  * @param {string} version The published version.
+ * @param {Record<string, string | undefined>} integrities The registry's `dist.integrity` of each SDK package.
  * @returns {void}
  */
-function assertInstalledVersion(app, version) {
+function assertInstalledVersion(app, version, integrities) {
   const installed = JSON.parse(
     readFileSync(path.join(app, "node_modules", ".package-lock.json"), "utf8"),
   );
-  const problems = installedVersionProblems(installed.packages, version);
+  const listed = JSON.parse(
+    readFileSync(path.join(app, "package.json"), "utf8"),
+  );
+  const problems = installedVersionProblems(
+    installed.packages,
+    version,
+    integrities,
+    Object.keys(listed.dependencies ?? {}).filter((name) =>
+      SDK_NAMES.includes(name),
+    ),
+  );
   if (problems.length > 0) {
     throw new Error(problems.join("\n"));
   }
@@ -2315,15 +2370,30 @@ function runUpgradeLeg({ root, packed, versions, upgradeFrom }) {
  * for the published packages too, because their three-day release age would
  * refuse a release made today; with `tarballs` they run on the tarballs.
  *
- * @param {{ published?: string | null, tarballs?: string | null, upgradeFrom?: string | null }} [options] `tarballs` is a folder of the four packed tarballs to check, copied so the originals are untouched; without it the packages are packed here. `upgradeFrom` is the published version the upgrade leg starts from, instead of the latest release, and runs it even when the packed version is not newer.
+ * @param {{ published?: string | null, tarballs?: string | null, upgradeFrom?: string | null, integrities?: Record<string, string | undefined> }} [options] `integrities` is the registry's `dist.integrity` of each SDK package, required with `published`. `tarballs` is a folder of the four packed tarballs to check, copied so the originals are untouched; without it the packages are packed here. `upgradeFrom` is the published version the upgrade leg starts from, instead of the latest release, and runs it even when the packed version is not newer.
  * @returns {string[]} What was checked, and what was skipped and why.
  */
 export function runConsumerCheck({
   published = null,
   tarballs = null,
   upgradeFrom = null,
+  integrities = {},
 } = {}) {
+  if (published !== null && Object.keys(integrities).length === 0) {
+    throw new Error(
+      "A published check needs the registry's integrity of each package.",
+    );
+  }
   const report = [];
+  /** @type {string[]} */
+  const auditLines = [];
+  publishedGate =
+    published === null
+      ? null
+      : (checked) => {
+          auditLines.push(auditSignatures(checked));
+          assertInstalledVersion(checked, published, integrities);
+        };
   const root = mkdtempSync(path.join(tmpdir(), "mapcairn-consumer-"));
   if (realpathSync(root).startsWith(realpathSync(REPO) + path.sep)) {
     throw new Error("The temporary folder is inside the repository.");
@@ -2363,8 +2433,7 @@ export function runConsumerCheck({
         : `npm install of the published ${published}: ok`,
     );
     if (published !== null) {
-      report.push(auditSignatures(app));
-      assertInstalledVersion(app, published);
+      report.push(auditLines[0]);
     }
 
     report.push(...checkApp(app));
@@ -2417,6 +2486,7 @@ export function runConsumerCheck({
       report.push(...runUpgradeLeg({ root, packed, versions, upgradeFrom }));
     }
   } finally {
+    publishedGate = null;
     rmSync(root, REMOVE_OPTIONS);
   }
   return report;

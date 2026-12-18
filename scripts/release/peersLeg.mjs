@@ -127,33 +127,62 @@ export function ownPackageCopies(packages) {
     .map(([name, keys]) => `${name} is installed twice: ${keys.join(", ")}`);
 }
 
+/** Where an SDK package must have been fetched from. */
+const REGISTRY_SCOPE_URL = "https://registry.npmjs.org/@mapcairn/";
+
 /**
- * Each MapCairn package an install holds at a version other than the expected
- * one, compared exactly (a range or a prefix does not count), and each of the
- * five SDK packages the install lacks.
+ * Each SDK package an install lacks, holds at a version other than the
+ * expected one (compared exactly, so a range or a prefix does not count), did
+ * not fetch from the public registry's `@mapcairn` scope, or holds with a
+ * digest other than the registry's.
  *
- * @param {Record<string, { version?: string } | undefined>} packages The `packages` map of the app's `node_modules/.package-lock.json`.
+ * @param {Record<string, { version?: string, resolved?: string, integrity?: string } | undefined>} packages The `packages` map of the app's `node_modules/.package-lock.json`.
  * @param {string} version The published version.
+ * @param {Record<string, string | undefined>} integrities The registry's `dist.integrity` of each SDK package.
+ * @param {string[]} [required] The packages the app must hold; every SDK package by default. A copy of any other SDK package that is installed is checked too.
  * @returns {string[]} One line for each problem.
  */
-export function installedVersionProblems(packages, version) {
+export function installedVersionProblems(
+  packages,
+  version,
+  integrities,
+  required = SDK_NAMES,
+) {
+  /** @type {Map<string, NonNullable<(typeof packages)[string]>[]>} */
   const found = new Map();
   for (const [key, entry] of Object.entries(packages)) {
     const match = /(?:^|\/)node_modules\/(@mapcairn\/[^/]+)$/.exec(key);
     if (match !== null) {
-      found.set(match[1], [...(found.get(match[1]) ?? []), entry?.version]);
+      found.set(match[1], [...(found.get(match[1]) ?? []), entry ?? {}]);
     }
   }
   return SDK_NAMES.flatMap((name) => {
-    const versions = found.get(name) ?? [];
-    if (versions.length === 0) {
-      return [`${name} is not installed`];
+    const copies = found.get(name) ?? [];
+    if (copies.length === 0) {
+      return required.includes(name) ? [`${name} is not installed`] : [];
     }
-    return versions
-      .filter((installed) => installed !== version)
-      .map(
-        (installed) => `${name} is installed at ${installed}, not ${version}`,
-      );
+    return copies.flatMap((copy) => {
+      const problems = [];
+      if (copy.version !== version) {
+        problems.push(
+          `${name} is installed at ${copy.version}, not ${version}`,
+        );
+      }
+      if (!copy.resolved?.startsWith(REGISTRY_SCOPE_URL)) {
+        problems.push(
+          `${name} was fetched from ${copy.resolved}, not from ${REGISTRY_SCOPE_URL}`,
+        );
+      }
+      if (
+        copy.integrity === undefined ||
+        copy.integrity !== integrities[name]
+      ) {
+        problems.push(
+          `${name} has the integrity ${copy.integrity}, not the registry's ${integrities[name]}`,
+        );
+      }
+      return problems;
+    });
   });
 }
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
 
@@ -33,6 +33,13 @@ export function npmCliPath(env = process.env, execPath = process.execPath) {
   }
   return found;
 }
+
+const USER_CONFIG = "npmrc-user";
+const GLOBAL_CONFIG = "npmrc-global";
+
+/** Names the public registry for the `@mapcairn` scope, which a configuration could otherwise point elsewhere. */
+export const SCOPE_REGISTRY_FLAG =
+  "--@mapcairn:registry=https://registry.npmjs.org/";
 
 /** The throwaway home while `runInSandbox` runs, otherwise null. */
 /** @type {string | null} */
@@ -123,8 +130,12 @@ function playwrightBrowsersPath(env, home, platform) {
 /**
  * The environment for code that comes from the registry (an install, a build,
  * a browser run): only the allowlisted variables, with every home folder
- * pointed at the throwaway `home`, so `~/.npmrc` and the real user's
- * configuration are out of reach.
+ * pointed at the throwaway `home`. That keeps environment tokens, `NODE_OPTIONS`
+ * and npm's user configuration away from the children. It filters the
+ * environment only: it is not a filesystem or network sandbox, and code that
+ * runs can still read any file the user can, such as the real `~/.npmrc`. The
+ * protection that matters is the checks before anything runs (the digest
+ * comparison, the provenance listing and `npm audit signatures`).
  *
  * @param {string} home The throwaway home folder.
  * @param {NodeJS.ProcessEnv} [env] The environment to read.
@@ -154,7 +165,10 @@ export function sandboxedEnvironment(
 
 /**
  * Runs a function with every child process of this module's helpers
- * (`runNpm` and `isolatedEnvironment`) given the sandboxed environment.
+ * (`runNpm` and `isolatedEnvironment`) given the sandboxed environment, and
+ * every npm call given empty user and global configuration files in `home` and
+ * the public registry for the default and the `@mapcairn` scope (an environment
+ * filter, not a sandbox: see `sandboxedEnvironment`).
  *
  * @template T
  * @param {string} home The throwaway home folder.
@@ -163,6 +177,8 @@ export function sandboxedEnvironment(
  */
 export function runInSandbox(home, run) {
   const before = sandboxHome;
+  writeFileSync(path.join(home, USER_CONFIG), "");
+  writeFileSync(path.join(home, GLOBAL_CONFIG), "");
   sandboxHome = home;
   try {
     return run();
@@ -184,6 +200,23 @@ export const REMOVE_OPTIONS = {
 };
 
 /**
+ * The options every sandboxed npm call gets: the public registry for the
+ * default and the `@mapcairn` scope, and the empty configuration files of the
+ * throwaway home as the user and global configuration.
+ *
+ * @param {string} home The throwaway home folder.
+ * @returns {string[]}
+ */
+export function sandboxNpmPins(home) {
+  return [
+    REGISTRY_FLAG,
+    SCOPE_REGISTRY_FLAG,
+    `--userconfig=${path.join(home, USER_CONFIG)}`,
+    `--globalconfig=${path.join(home, GLOBAL_CONFIG)}`,
+  ];
+}
+
+/**
  * Runs npm with an argument array and no shell, so it behaves the same on
  * every system, and with none of the `npm run` variables.
  *
@@ -192,8 +225,9 @@ export const REMOVE_OPTIONS = {
  * @returns {import("node:child_process").SpawnSyncReturns<string>}
  */
 export function runNpm(args, options = {}) {
+  const pins = sandboxHome === null ? [] : sandboxNpmPins(sandboxHome);
   return /** @type {import("node:child_process").SpawnSyncReturns<string>} */ (
-    spawnSync(process.execPath, [npmCliPath(), ...args], {
+    spawnSync(process.execPath, [npmCliPath(), ...pins, ...args], {
       encoding: "utf8",
       env: isolatedEnvironment(),
       ...options,
@@ -216,7 +250,7 @@ export function parsePackListing(output) {
   return listing;
 }
 
-/** The public registry, named on every command that reads or installs from it, so no configuration can point npm at another. */
+/** The public registry, named on every command that reads or installs from it, so a configuration cannot point the default registry elsewhere (the `@mapcairn` scope has its own flag, `SCOPE_REGISTRY_FLAG`, added to every sandboxed call). */
 export const REGISTRY_FLAG = "--registry=https://registry.npmjs.org/";
 
 /**
@@ -240,4 +274,13 @@ export const REGISTRY_READ_FLAGS = [
  */
 export function isNotFound(stderr) {
   return /E404|404 Not Found/.test(stderr);
+}
+
+/**
+ * Whether children currently run in the sandbox (`runInSandbox`).
+ *
+ * @returns {boolean}
+ */
+export function inSandbox() {
+  return sandboxHome !== null;
 }

@@ -11,19 +11,27 @@
  *   pnpm run release:verify-published <version> [<tarball-folder>] [--no-provenance]
  *
  * It executes the published packages: it installs them, builds an app on them
- * and draws a page in a browser. That code is not trusted, so every child runs
- * with an allowlisted environment (no token, no `NODE_OPTIONS`) and a `HOME`
- * that is a throwaway folder (`runInSandbox`), and the check stops before it
- * installs anything when a digest comparison or a required provenance check
- * fails, and before it runs anything it installed when `npm audit signatures`
- * fails (`--ignore-scripts` keeps the install itself from running package
- * scripts).
+ * and draws a page in a browser. Every child runs with an allowlisted
+ * environment (no token, no `NODE_OPTIONS`) and a `HOME` that is a throwaway
+ * folder with empty npm configuration files (`runInSandbox`). That only keeps
+ * environment tokens and npm's user configuration away from the children. It
+ * is NOT a filesystem or network sandbox: code that runs can read any file the
+ * user can, such as the real `~/.npmrc`. The protection is the gates before
+ * anything runs. The check stops before it installs anything when a digest
+ * comparison or a required provenance check fails, and, after every install
+ * and before anything installed is built or run, when `npm audit signatures`
+ * fails or an installed package is not exactly the published version from the
+ * public registry with the registry's digest. (`--ignore-scripts` keeps the
+ * install itself from running package scripts.)
  *
  * A package without a provenance attestation in the registry's metadata fails
  * the check, because the workflow publishes through trusted publishing and npm
  * then records one. That test only reads that the attestation exists; the
  * verification is `npm audit signatures`, which checks the registry signatures
- * and the attestations of everything installed. `--no-provenance` says the
+ * and that the attestations are validly signed. It does not check that an
+ * attestation came from this repository's `release.yml`: the folder
+ * comparison below, after `gh attestation verify`, is what ties the bytes to
+ * the repository. `--no-provenance` says the
  * version was published another way (the hand-published `0.1.0-rc.1` has
  * none): a package without one is then reported and does not fail.
  *
@@ -132,6 +140,14 @@ export function parseRegistryDist(result) {
   } catch {
     return null;
   }
+}
+
+/**
+ * @param {ReturnType<typeof parseRegistryDist>} answer
+ * @returns {string | undefined} The `dist.integrity`, undefined when the registry gave none.
+ */
+function registryIntegrity(answer) {
+  return answer?.exists === true ? answer.integrity : undefined;
 }
 
 /**
@@ -475,7 +491,7 @@ export function publishedTypeProblems({
  * @param {string | undefined} input.folder The folder of the release's tarballs, undefined when none was given.
  * @param {object} steps What the check does, replaced in tests.
  * @param {(args: string[]) => { status: number | null, stdout: string, stderr: string }} steps.view Runs `npm view` with the arguments.
- * @param {(version: string) => string[]} steps.install Installs and checks the published packages; one line for each check.
+ * @param {(version: string, integrities: Record<string, string | undefined>) => string[]} steps.install Installs and checks the published packages, given the registry's integrity of each; one line for each check.
  * @param {(version: string) => string[]} steps.typeCheck One entry for each failed `publint` or `attw` run on the published tarballs.
  * @param {() => string[]} steps.releaseTags The release tags of the repository.
  * @returns {{ lines: string[], problems: string[] }}
@@ -501,7 +517,17 @@ export function verifyPublished(
       problems: before,
     };
   }
-  const lines = install(version);
+  const lines = install(
+    version,
+    Object.fromEntries(
+      SDK_NAMES.map((name) => [
+        name,
+        registryIntegrity(
+          parseRegistryDist(view([`${name}@${version}`, "dist", "--json"])),
+        ),
+      ]),
+    ),
+  );
   const expected = distTagFor(version, releaseTags());
   const tags = distTagReport({
     version,
@@ -544,7 +570,8 @@ if (isEntryPoint(import.meta.url)) {
         { version, requireProvenance, folder },
         {
           view: (args) => runNpm(["view", ...args, ...REGISTRY_READ_FLAGS]),
-          install: (published) => runConsumerCheck({ published }),
+          install: (published, integrities) =>
+            runConsumerCheck({ published, integrities }),
           typeCheck: (published) =>
             publishedTypeProblems({ version: published }),
           releaseTags: () =>

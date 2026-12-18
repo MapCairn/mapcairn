@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import {
   existsSync,
   mkdtempSync,
+  readFileSync,
   rmSync,
   symlinkSync,
   unlinkSync,
@@ -14,6 +15,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   installFlags,
+  installThenGate,
   publishedManifest,
   RELEASE_AGE_EXCLUSIONS,
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
@@ -24,13 +26,19 @@ import {
   REGISTRY_READ_FLAGS,
   REMOVE_OPTIONS,
   runInSandbox,
+  SCOPE_REGISTRY_FLAG,
   sandboxedEnvironment,
+  sandboxNpmPins,
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
 } from "../../../../scripts/release/npm.mjs";
 import {
   installedVersionProblems,
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
 } from "../../../../scripts/release/peersLeg.mjs";
+import {
+  run as runTool,
+  // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
+} from "../../../../scripts/release/tools.mjs";
 import {
   auditProblems,
   compareWithTarballs,
@@ -876,11 +884,13 @@ describe("sandboxedEnvironment", () => {
   it("applies to isolatedEnvironment only inside runInSandbox", () => {
     const outside = isolatedEnvironment({ GH_TOKEN: "x", HOME: "/real" });
     expect(outside).toEqual({ GH_TOKEN: "x", HOME: "/real" });
-    const inside = runInSandbox("/throwaway", () =>
+    const home = mkdtempSync(path.join(tmpdir(), "mapcairn-sb-"));
+    const inside = runInSandbox(home, () =>
       isolatedEnvironment({ GH_TOKEN: "x", HOME: "/real", PATH: "/bin" }),
     );
     expect(inside).not.toHaveProperty("GH_TOKEN");
-    expect(inside.HOME).toBe("/throwaway");
+    expect(inside.HOME).toBe(home);
+    rmSync(home, REMOVE_OPTIONS);
     expect(isolatedEnvironment({ HOME: "/real" })).toEqual({ HOME: "/real" });
   });
 });
@@ -894,36 +904,187 @@ describe("REMOVE_OPTIONS", () => {
 });
 
 describe("installedVersionProblems", () => {
-  const packages = (versions: Record<string, string>) =>
-    Object.fromEntries(
-      Object.entries(versions).map(([name, version]) => [
-        `node_modules/${name}`,
-        { version },
-      ]),
-    );
-  const all = Object.fromEntries(
-    SDK_PACKAGES.map((name: string) => [`@mapcairn/${name}`, "0.8.0"]),
+  const REGISTRY = "https://registry.npmjs.org/@mapcairn/";
+  const names = SDK_PACKAGES.map((name: string) => `@mapcairn/${name}`);
+  const integrities = Object.fromEntries(
+    names.map((name: string) => [name, `sha512-${name}`]),
   );
+  const entry = (name: string, extra: Record<string, string> = {}) => ({
+    version: "0.8.0",
+    resolved: `${REGISTRY}${name.slice(9)}/-/${name.slice(9)}-0.8.0.tgz`,
+    integrity: integrities[name],
+    ...extra,
+  });
+  const packages = (
+    overrides: Record<string, Record<string, string>> = {},
+    omit: string[] = [],
+  ) =>
+    Object.fromEntries(
+      names
+        .filter((name: string) => !omit.includes(name))
+        .map((name: string) => [
+          `node_modules/${name}`,
+          entry(name, overrides[name]),
+        ]),
+    );
 
-  it("passes when every SDK package is exactly the published version", () => {
-    expect(installedVersionProblems(packages(all), "0.8.0")).toEqual([]);
+  it("passes when every SDK package is exactly the published version, from the registry, with its digest", () => {
+    expect(installedVersionProblems(packages(), "0.8.0", integrities)).toEqual(
+      [],
+    );
   });
 
   it("fails on another version, even one that shares a prefix", () => {
-    const problems = installedVersionProblems(
-      packages({ ...all, "@mapcairn/core": "0.8.0-rc.1" }),
-      "0.8.0",
-    );
-    expect(problems).toEqual([
-      "@mapcairn/core is installed at 0.8.0-rc.1, not 0.8.0",
-    ]);
+    expect(
+      installedVersionProblems(
+        packages({ "@mapcairn/core": { version: "0.8.0-rc.1" } }),
+        "0.8.0",
+        integrities,
+      ),
+    ).toEqual(["@mapcairn/core is installed at 0.8.0-rc.1, not 0.8.0"]);
   });
 
   it("fails on a package that is not installed", () => {
-    const { "@mapcairn/theme": _theme, ...rest } = all;
-    expect(installedVersionProblems(packages(rest), "0.8.0")).toEqual([
-      "@mapcairn/theme is not installed",
+    expect(
+      installedVersionProblems(
+        packages({}, ["@mapcairn/theme"]),
+        "0.8.0",
+        integrities,
+      ),
+    ).toEqual(["@mapcairn/theme is not installed"]);
+  });
+
+  it("needs only the packages an app lists, and still checks any other that is installed", () => {
+    const some = packages({}, ["@mapcairn/map", "@mapcairn/sdk"]);
+    expect(
+      installedVersionProblems(some, "0.8.0", integrities, ["@mapcairn/core"]),
+    ).toEqual([]);
+    expect(
+      installedVersionProblems(some, "0.8.0", integrities, ["@mapcairn/map"]),
+    ).toEqual(["@mapcairn/map is not installed"]);
+  });
+
+  it("fails on a package fetched from another place", () => {
+    const [problem] = installedVersionProblems(
+      packages({
+        "@mapcairn/map": { resolved: "https://evil.example/map-0.8.0.tgz" },
+      }),
+      "0.8.0",
+      integrities,
+    );
+    expect(problem).toMatch(/@mapcairn\/map was fetched from https:\/\/evil/);
+  });
+
+  it("fails on a digest other than the registry's, or none", () => {
+    const wrong = installedVersionProblems(
+      packages({ "@mapcairn/core": { integrity: "sha512-other" } }),
+      "0.8.0",
+      integrities,
+    );
+    expect(wrong[0]).toMatch(/@mapcairn\/core has the integrity sha512-other/);
+    expect(
+      installedVersionProblems(packages(), "0.8.0", {
+        ...integrities,
+        "@mapcairn/core": undefined,
+      }),
+    ).toHaveLength(1);
+  });
+});
+
+describe("installThenGate", () => {
+  it("runs the gate on the installed app, and stops the check when the gate throws", () => {
+    const calls: string[] = [];
+    const output = installThenGate({
+      app: "/app",
+      flags: ["--x"],
+      install: (app: string, flags: string[]) => {
+        calls.push(`install ${app} ${flags.join(",")}`);
+        return "out";
+      },
+      gate: (app: string) => calls.push(`gate ${app}`),
+    });
+    expect(output).toBe("out");
+    expect(calls).toEqual(["install /app --x", "gate /app"]);
+
+    let checkApp = false;
+    expect(() => {
+      installThenGate({
+        app: "/app",
+        flags: [],
+        install: () => "out",
+        gate: () => {
+          throw new Error("npm audit signatures failed");
+        },
+      });
+      checkApp = true;
+    }).toThrow(/audit signatures failed/);
+    expect(checkApp).toBe(false);
+  });
+
+  it("only installs when there is no gate", () => {
+    expect(
+      installThenGate({
+        app: "/app",
+        flags: [],
+        install: () => "out",
+        gate: null,
+      }),
+    ).toBe("out");
+  });
+});
+
+describe("the sandbox's npm pins", () => {
+  it("gives every npm call empty configuration files and the registry for both scopes", () => {
+    expect(sandboxNpmPins("/home")).toEqual([
+      REGISTRY_FLAG,
+      SCOPE_REGISTRY_FLAG,
+      `--userconfig=${path.join("/home", "npmrc-user")}`,
+      `--globalconfig=${path.join("/home", "npmrc-global")}`,
     ]);
+    expect(SCOPE_REGISTRY_FLAG).toBe(
+      "--@mapcairn:registry=https://registry.npmjs.org/",
+    );
+  });
+
+  it("writes the configuration files empty when the sandbox starts", () => {
+    const home = mkdtempSync(path.join(tmpdir(), "mapcairn-sb-"));
+    try {
+      runInSandbox(home, () => undefined);
+      expect(readFileSync(path.join(home, "npmrc-user"), "utf8")).toBe("");
+      expect(readFileSync(path.join(home, "npmrc-global"), "utf8")).toBe("");
+    } finally {
+      rmSync(home, REMOVE_OPTIONS);
+    }
+  });
+
+  it("gives git and other tools the sandboxed environment too", () => {
+    const home = mkdtempSync(path.join(tmpdir(), "mapcairn-sb-"));
+    const before = process.env.GH_TOKEN;
+    process.env.GH_TOKEN = "secret";
+    try {
+      const out = runInSandbox(home, () =>
+        runTool(
+          process.execPath,
+          ["-p", "process.env.GH_TOKEN ?? 'none'"],
+          home,
+        ),
+      );
+      expect(out.stdout.trim()).toBe("none");
+      expect(
+        runTool(
+          process.execPath,
+          ["-p", "process.env.GH_TOKEN ?? 'none'"],
+          home,
+        ).stdout.trim(),
+      ).toBe("secret");
+    } finally {
+      if (before === undefined) {
+        delete process.env.GH_TOKEN;
+      } else {
+        process.env.GH_TOKEN = before;
+      }
+      rmSync(home, REMOVE_OPTIONS);
+    }
   });
 });
 
