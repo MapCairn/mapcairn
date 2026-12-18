@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { spawnSync } from "node:child_process";
-import { runNpm } from "./npm.mjs";
+import { inSandbox, isolatedEnvironment, runNpm } from "./npm.mjs";
 
 /** The repository the releases belong to. */
 export const REPOSITORY = "MapCairn/mapcairn";
@@ -11,6 +11,7 @@ const LARGE_OUTPUT = 64 * 1024 * 1024;
 /**
  * Runs a program with an argument array and no shell, so nothing in an
  * argument is read as shell syntax and the call works the same on every system.
+ * Inside `runInSandbox` it gets the sandboxed environment, as every child does.
  *
  * @param {string} command
  * @param {string[]} args
@@ -22,6 +23,7 @@ export function run(command, args, cwd) {
     cwd,
     encoding: "utf8",
     maxBuffer: LARGE_OUTPUT,
+    ...(inSandbox() ? { env: isolatedEnvironment() } : {}),
   });
   return {
     ok: result.status === 0,
