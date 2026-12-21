@@ -393,8 +393,11 @@ describe("a part page", () => {
     );
     const second = cut.files.get("architecture/big-part-2.md") ?? "";
     expect(second).toContain("| N | W |\n| - | - |\n| `r");
-    expect(second).toContain('title: "Big (part 2 of ');
-    expect(second).toContain('sidebar_label: "Big (2 of ');
+    expect(second).toMatch(/title: "Big: r\d+ to r\d+"\n/);
+    expect(second).toMatch(/sidebar_label: "Big: r\d+ to r\d+"\n/);
+    expect(second).toMatch(
+      /description: "Big, in Architecture: covers r\d+(, r\d+)*( and \d+ more)?\."\n/,
+    );
   });
 });
 
@@ -421,7 +424,12 @@ describe("the sidebar entries", () => {
   });
 });
 
+/** The parts of the real documents that hold only prose, so only their place can name them. */
+const MOST_NUMBERED_PAGES = 1;
+
 describe("the documents rendered on the site", () => {
+  const folderOf = (doc: RepositoryDoc): string =>
+    doc.output.replace(/\.md$/, "");
   const root = fileURLToPath(new URL("../../..", import.meta.url));
   const real = buildRepositoryPages(
     new Map(
@@ -441,6 +449,25 @@ describe("the documents rendered on the site", () => {
       expect(doc.title.length).toBeGreaterThan(0);
       expect(doc.description.length).toBeGreaterThan(0);
       expect(doc.intro).not.toMatch(/^This page is for |By the end you/);
+    }
+  });
+
+  it("give every page of a document its own title, sidebar label and description, with at most the prose-only parts named by their number", () => {
+    for (const doc of REPOSITORY_DOCS) {
+      const docPages = [...real.files].filter(([name]) =>
+        name.startsWith(`${folderOf(doc)}/`),
+      );
+      for (const field of ["title", "sidebar_label", "description"]) {
+        const values = docPages.map(
+          ([, text]) => new RegExp(`^${field}: (.+)$`, "m").exec(text)?.[1],
+        );
+        expect(values.every((value) => value !== undefined)).toBe(true);
+        expect(new Set(values).size).toBe(values.length);
+        const numbered = values.filter((value) =>
+          /part \d+ of \d+|\(\d+ of \d+\)/.test(value ?? ""),
+        );
+        expect(numbered.length).toBeLessThanOrEqual(MOST_NUMBERED_PAGES);
+      }
     }
   });
 

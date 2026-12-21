@@ -11,6 +11,7 @@ import {
   slugifyHeading,
   splitDocument,
   splitPreamble,
+  TITLE_MAX_LENGTH,
 } from "./repositoryDocParts";
 
 const SOURCE = [
@@ -114,6 +115,89 @@ describe("splitDocument", () => {
   });
 });
 
+describe("the title and topics of a part of a split section", () => {
+  const row = (name: string): string => `| \`${name}\` | ${"x".repeat(60)} |`;
+  const table = (names: string[]): string[] => [
+    "| Name | What |",
+    "| ---- | ---- |",
+    ...names.map(row),
+  ];
+  const source = [
+    "# T",
+    "",
+    "## Big",
+    "",
+    "Opening prose.",
+    "",
+    ...table(["Alpha", "Beta", "Gamma", "Delta", "Epsilon", "Zeta"]),
+    "",
+    "### A subsection",
+    "",
+    "**Lead-in.** Some prose.",
+    "",
+    "Plain paragraph.",
+    "",
+  ].join("\n");
+  const parts = splitDocument(source, 250).parts;
+
+  it("names the first and last topic of the part, taking a table row by its first cell and never its header", () => {
+    expect(parts[0]?.title).toBe("Big: Alpha to Beta");
+    expect(parts[1]?.topics.at(0)).toBe("Gamma");
+    for (const part of parts) {
+      expect(part.topics).not.toContain("Name");
+    }
+  });
+
+  it("reads a heading and a bold lead-in as topics beside table rows", () => {
+    expect(parts[2]?.topics).toEqual([
+      "Epsilon",
+      "Zeta",
+      "A subsection",
+      "Lead-in",
+    ]);
+    expect(parts[2]?.title).toBe("Big: Epsilon to Lead-in");
+  });
+
+  it("falls back to the part's place when it has no topic, and keeps no two titles alike", () => {
+    const bare = splitDocument(
+      `# T\n\n## Big\n\n${Array.from({ length: 12 }, (_, i) => `Paragraph ${i} ${"z".repeat(60)}.\n`).join("\n")}`,
+      300,
+    ).parts;
+    expect(bare.length).toBeGreaterThan(2);
+    expect(bare.every((part) => part.topics.length === 0)).toBe(true);
+    expect(new Set(bare.map((part) => part.title)).size).toBe(bare.length);
+    expect(bare[1]?.title).toBe(`Big (part 2 of ${bare.length})`);
+  });
+
+  it("does not change a part's address", () => {
+    expect(parts.map((part) => part.stem)).toEqual(
+      parts.map((_, index) => `big-part-${index + 1}`),
+    );
+  });
+
+  it("is deterministic", () => {
+    expect(splitDocument(source, 250)).toEqual(splitDocument(source, 250));
+  });
+});
+
+describe("the real documents' parts", () => {
+  for (const file of ["ARCHITECTURE.md", "DESIGN.md"]) {
+    const split = splitDocument(
+      readFileSync(
+        fileURLToPath(new URL(`../../../${file}`, import.meta.url)),
+        "utf8",
+      ),
+    );
+    it(`${file}: no two parts share a title, and each is short enough for a sidebar`, () => {
+      const titles = split.parts.map((part) => part.title);
+      expect(new Set(titles).size).toBe(titles.length);
+      for (const title of titles) {
+        expect(title.length).toBeLessThanOrEqual(TITLE_MAX_LENGTH);
+      }
+    });
+  }
+});
+
 describe("splitDocument, over the ceiling", () => {
   const rows = Array.from(
     { length: 30 },
@@ -141,12 +225,12 @@ describe("splitDocument, over the ceiling", () => {
   ].join("\n");
   const ceiling = 600;
   const split = splitDocument(source, ceiling);
-  const big = split.parts.filter((part) => part.title.startsWith("Big"));
+  const big = split.parts.filter((part) => part.sectionTitle === "Big");
 
   it("splits the section into numbered parts and leaves a section under the ceiling whole", () => {
     expect(big.length).toBeGreaterThan(2);
-    expect(big.map((part) => part.title)).toEqual(
-      big.map((_, index) => `Big (part ${index + 1} of ${big.length})`),
+    expect(big.map((part) => part.part)).toEqual(
+      big.map((_, index) => index + 1),
     );
     expect(big.map((part) => part.stem)).toEqual(
       big.map((_, index) => `big-part-${index + 1}`),
