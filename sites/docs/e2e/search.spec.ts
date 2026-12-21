@@ -43,3 +43,26 @@ test("Escape closes the search dialog and focus returns to the Search button", a
   await expect(dialog).toBeHidden();
   await expect(button).toBeFocused();
 });
+
+test("search still finds an API symbol whose page search engines are asked to skip", async ({
+  page,
+}) => {
+  await open(page, "/");
+  await page.keyboard.press("/");
+  const dialog = page.getByRole("dialog", { name: "Search the documentation" });
+  await dialog
+    .getByRole("searchbox", { name: "Search the documentation" })
+    .fill("parseCoordinates");
+  const result = dialog.getByRole("link").first();
+  await expect(result).toBeVisible();
+  await expect(result).toHaveAttribute(
+    "href",
+    /^\/api\/core\/parseCoordinates/,
+  );
+
+  await result.click();
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+    "content",
+    "noindex, follow",
+  );
+});

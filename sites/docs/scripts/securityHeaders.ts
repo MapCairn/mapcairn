@@ -94,9 +94,19 @@ export const MCP_RESPONSE_HEADERS: Readonly<Record<string, string>> = {
 };
 
 /**
+ * The `_headers` rule for the Markdown copies. Each page has one beside it
+ * (`/guides/theming.md`), so a search engine could index it as a duplicate of
+ * the page. The header keeps it out, and `robots.txt` still allows the file,
+ * because a crawler has to fetch it to see the header. A splat matches across
+ * folders, so one rule covers every copy; `verifyBuild.ts` checks it is in the
+ * built file.
+ */
+export const MARKDOWN_COPY_HEADER_RULE = `${BASE_URL}*.md\n  X-Robots-Tag: noindex`;
+
+/**
  * The text of the `_headers` file for the built site: the reference site's
  * security headers with the policy above, and a long cache for the hashed
- * build assets, and for `/health` a JSON type (the file has no extension to give
+ * build assets, noindex for the Markdown copies, and for `/health` a JSON type (the file has no extension to give
  * one) that is never cached. Paths are the public ones, so they include the base path.
  * @param scriptHashes - Hashes of the inline scripts the pages carry.
  */
@@ -110,6 +120,8 @@ ${lines.join("\n")}
 
 ${BASE_URL}assets/*
   Cache-Control: public, max-age=${IMMUTABLE_SECONDS}, immutable
+
+${MARKDOWN_COPY_HEADER_RULE}
 
 ${BASE_URL}health
   Content-Type: application/json

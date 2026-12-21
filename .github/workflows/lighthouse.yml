@@ -70,8 +70,9 @@ jobs:
 
   # The documentation site, on a guide page and an API page, served from its
   # build by sites/docs/scripts/serve.ts. Advisory: it is not in the required
-  # checks. Performance only warns at 0.95; accessibility, best practices and
-  # SEO fail it below 1.
+  # checks. Performance only warns at 0.95; accessibility and best practices
+  # fail it below 1, as does SEO on the guide. The API page is noindex on
+  # purpose, so it is held to SEO's other checks one by one.
   lighthouse-docs:
     name: lighthouse docs
     runs-on: ubuntu-latest

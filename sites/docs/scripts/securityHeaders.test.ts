@@ -102,6 +102,17 @@ describe("buildHeadersFile", () => {
     );
   });
 
+  it("keeps every Markdown copy, at any depth, out of search engines with one rule", () => {
+    expect(file).toContain("\n/*.md\n  X-Robots-Tag: noindex\n");
+  });
+
+  it("stays inside the limits for static asset header rules", () => {
+    const rules = file.split("\n\n").length;
+    const longest = Math.max(...file.split("\n").map((line) => line.length));
+    expect(rules).toBeLessThanOrEqual(100);
+    expect(longest).toBeLessThanOrEqual(2000);
+  });
+
   it("serves /health as JSON that is never cached, with the page's headers kept", () => {
     expect(file).toContain(
       "/health\n  Content-Type: application/json\n  Cache-Control: no-store\n",

@@ -94,14 +94,30 @@ export function firstSentence(
   return `${cut.slice(0, cut.lastIndexOf(" ")).trimEnd()}…`;
 }
 
-/** Front matter for a page: a title, a description and no edit link, since the file is generated. */
-export function frontMatter(title: string, description: string): string {
+/**
+ * The front matter line of a single-symbol page. The theme turns it into a
+ * robots tag (`src/theme/DocItem/index.tsx`), so the page stays out of search
+ * engines and of `sitemap.xml`.
+ */
+export const NOINDEX_FRONT_MATTER = "noindex: true";
+
+/**
+ * Front matter for a page: a title, a description and no edit link, since the
+ * file is generated.
+ * @param extra - Further front matter lines.
+ */
+export function frontMatter(
+  title: string,
+  description: string,
+  extra: readonly string[] = [],
+): string {
   return [
     "---",
     `title: ${JSON.stringify(title)}`,
     `sidebar_label: ${JSON.stringify(title)}`,
     `description: ${JSON.stringify(description)}`,
     "custom_edit_url: null",
+    ...extra,
     "---",
   ].join("\n");
 }
@@ -199,7 +215,7 @@ export function renderExportPage(context: ExportPageContext): string {
   const { item, source } = context;
   const { lead, rest } = splitLead(item.summary);
   const body = [
-    frontMatter(item.name, firstSentence(item.summary)),
+    frontMatter(item.name, firstSentence(item.summary), [NOINDEX_FRONT_MATTER]),
     `# ${item.name}`,
     lead,
     factsLine(context),
