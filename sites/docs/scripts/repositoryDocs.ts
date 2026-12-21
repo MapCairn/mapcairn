@@ -276,6 +276,31 @@ function summaryOf(part: DocPart): string {
   return part.part === 1 ? leadOf(part.markdown) : "";
 }
 
+/** The most topics a part's description names before it counts the rest. */
+const DESCRIPTION_TOPICS = 3;
+
+/**
+ * What a page of a part says about itself: for a part of a section that was
+ * cut, the section and document it belongs to and the first topics it covers;
+ * otherwise the section's lead, or its place in the document.
+ */
+function descriptionOf(doc: RepositoryDoc, part: DocPart): string {
+  if (part.parts === 1) {
+    return summaryOf(part) || `${part.sectionTitle}, in ${doc.title}.`;
+  }
+  const named = part.topics.slice(0, DESCRIPTION_TOPICS);
+  if (named.length === 0) {
+    return (
+      leadOf(part.markdown) ||
+      `${part.sectionTitle}, in ${doc.title} (part ${part.part} of ${part.parts}).`
+    );
+  }
+  const more = part.topics.length - named.length;
+  const list =
+    more > 0 ? `${named.join(", ")} and ${more} more` : named.join(", ");
+  return `${part.sectionTitle}, in ${doc.title}: covers ${list}.`;
+}
+
 /** The parts of each section, in order. */
 function sectionsOf(parts: readonly DocPart[]): DocPart[][] {
   const sections: DocPart[][] = [];
@@ -393,11 +418,8 @@ function partPage(
     doc,
     {
       title: part.title,
-      label:
-        part.parts === 1
-          ? part.title
-          : `${part.sectionTitle} (${part.part} of ${part.parts})`,
-      description: summaryOf(part) || `${part.sectionTitle}, in ${doc.title}.`,
+      label: part.title,
+      description: descriptionOf(doc, part),
       stem: part.stem,
       markdown: part.tableHeader + part.markdown,
       titleLevel: 2,
