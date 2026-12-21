@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Plugin } from "@docusaurus/types";
 import { htmlFiles } from "../scripts/builtSite";
+import { hidesFromSiteSearch } from "../scripts/indexingChecks";
 import { extractRecords, pagePathToUrl } from "../scripts/searchRecords";
 import { BASE_URL } from "../src/siteConfig";
 
@@ -13,13 +14,11 @@ export const SEARCH_INDEX_FILE = "search-index.json";
 /** Pages that have an article but are not worth finding. */
 const UNSEARCHED_PAGES = new Set(["404.html"]);
 
-/** The tag the framework writes in a page it builds but does not list, such as an unlisted post. */
-const NOINDEX = /<meta\s+name="robots"\s+content="[^"]*noindex/i;
-
 /**
  * Writes the search index: the sections of every built page, read back from
  * the finished HTML so every page is covered whatever made it, except a page
- * that asks not to be indexed. No third party
+ * that asks to be left out entirely, as an unlisted post does. A single-symbol
+ * API page only asks search engines not to index it, so it stays. No third party
  * is involved, and the browser fetches the file from this origin when the
  * search box is first opened.
  * @param outDir - The build folder.
@@ -31,7 +30,7 @@ export function writeSearchIndex(outDir: string, baseUrl: string): number {
     .filter((file) => !UNSEARCHED_PAGES.has(file))
     .flatMap((file) => {
       const html = readFileSync(join(outDir, file), "utf8");
-      return NOINDEX.test(html)
+      return hidesFromSiteSearch(html)
         ? []
         : extractRecords(html, pagePathToUrl(file, baseUrl));
     });

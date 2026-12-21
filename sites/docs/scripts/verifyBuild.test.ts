@@ -27,6 +27,7 @@ import { parseDocSource } from "./markdownCopies";
 import { MCP_INDEX_FILE } from "./mcpIndex";
 import { PRIORITY_NOT_SCHEDULE } from "./roadmapPage";
 import { SDK_VERSION } from "./sdkVersion";
+import { pagePathToUrl } from "./searchRecords";
 import { buildHeadersFile, HEALTH_BODY } from "./securityHeaders";
 import { TARGETED_CLASSES } from "./targetedClasses";
 import {
@@ -68,7 +69,7 @@ const SHARE_IMAGE_TAGS = [
   .map(([kind, key, value]) => `<meta ${kind}="${key}" content="${value}">`)
   .join("");
 
-/** Writes a small built site: the pages, any files, and the `_headers` its inline scripts need. */
+/** Writes a small built site: the pages, any files, a sitemap listing every page, and the `_headers` its inline scripts need. */
 function builtSite(
   pages: string,
   files: Record<string, string | Buffer> = {},
@@ -87,7 +88,6 @@ function builtSite(
       sections: [{ page: 0, heading: "", anchor: "", text: "Home." }],
     }),
   );
-  writeFileSync(join(root, "sitemap.xml"), "<urlset></urlset>");
   writeMarkdownFiles(root, [], CONTEXT);
   writeFileSync(
     join(root, "pages.json"),
@@ -125,6 +125,13 @@ function builtSite(
     mkdirSync(join(root, path, ".."), { recursive: true });
     writeFileSync(join(root, path), body);
   }
+  writeFileSync(
+    join(root, "sitemap.xml"),
+    `<urlset>${htmlFiles(root)
+      .map((page) => pagePathToUrl(page, BASE_URL))
+      .map((path) => `<url><loc>${SITE_ORIGIN}${path}</loc></url>`)
+      .join("")}</urlset>`,
+  );
   if (withShareImage) {
     for (const page of htmlFiles(root)) {
       appendFileSync(join(root, page), SHARE_IMAGE_TAGS);
@@ -161,6 +168,15 @@ describe("verifyBuild", () => {
     const root = builtSite("<script>one()</script>", {}, false);
     expect(verifyBuild(root, [ONE], []).join("\n")).toContain(
       "index.html has no og:image tag.",
+    );
+  });
+
+  it("reports a page the sitemap lists although it asks not to be indexed", () => {
+    const root = builtSite("<script>one()</script>", {
+      "roadmap/index.html": `<meta name="robots" content="noindex">${SHARE_IMAGE_TAGS}${PRIORITY_NOT_SCHEDULE}${'<section class="roadmap__lane"></section>'.repeat(3)}`,
+    });
+    expect(verifyBuild(root, [ONE], []).join("\n")).toContain(
+      "The sitemap lists the noindex page roadmap/index.html.",
     );
   });
 

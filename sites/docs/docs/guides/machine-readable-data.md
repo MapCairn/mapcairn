@@ -132,3 +132,7 @@ One entry:
 ## search-index.json
 
 A list of records, one for each page introduction and each `h1` to `h3` section. A record has `id` (unique in the list), `url` (the section's address, with its anchor, as an absolute path on the site, such as `/guides/extending/#install`), `page` (the page's title), `heading` (empty for a page's introduction) and `text` (the section's plain text).
+
+## What search engines index
+
+The site asks search engines to index the guides, not their copies or every symbol. Every Markdown copy is served with `X-Robots-Tag: noindex`, and `robots.txt` still allows the files, because a crawler has to fetch a file to see the header. The API reference has a page for each export, and each of those carries a `noindex` robots tag and is left out of `sitemap.xml`. The API front page, the package pages and the entry-point pages (such as `/api/core/contracts/`) stay indexable and listed. Nothing is hidden from a visitor or an agent: the site's search, the MCP index, `llms.txt`, `api.json`, the Markdown copies and the links between pages keep every export. The build fails if the sitemap and the robots tags disagree.

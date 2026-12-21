@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { anExport } from "./fixtures";
 import {
   firstSentence,
+  NOINDEX_FRONT_MATTER,
   plainText,
   renderExportPage,
   renderOverview,
@@ -60,6 +61,15 @@ describe("renderExportPage", () => {
     expect(body).toContain("## Description\n\nThe rest of the story.");
     expect(page).toContain('description: "Adds two numbers."');
     expect(page).toContain("custom_edit_url: null");
+  });
+
+  it("asks search engines not to index a single-symbol page, in its front matter", () => {
+    const page = renderExportPage({
+      ...CONTEXT,
+      item: anExport({ name: "add" }),
+    });
+    const frontMatter = page.slice(0, page.indexOf("\n---\n", 4));
+    expect(frontMatter).toContain(`\n${NOINDEX_FRONT_MATTER}`);
   });
 
   it("shows the import and the signature, using a type import for a type", () => {
@@ -196,5 +206,6 @@ describe("renderOverview", () => {
     expect(page).toContain(
       "# @fixture/pkg\n\nA package.\n\nChecked against version 1.2.3.",
     );
+    expect(page).not.toContain(NOINDEX_FRONT_MATTER);
   });
 });

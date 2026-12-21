@@ -23,6 +23,7 @@ import {
   EXPECTED_INLINE_SCRIPTS,
   type ExpectedInlineScript,
 } from "./expectedInlineScripts";
+import { indexingFindings } from "./indexingChecks";
 import { machineDataFindings } from "./machineDataChecks";
 import { markdownFindings } from "./markdownChecks";
 import type { DocPage } from "./markdownCopies";
@@ -144,7 +145,9 @@ function searchIndexSize(build: string): number {
  * section, a roadmap page that is missing or incomplete
  * (`roadmapChecks.ts`), a visual design page that is missing or shows one
  * theme (`designTokensChecks.ts`), `pages.json` or `api.json` missing or without a
- * page of the sidebar (`machineDataChecks.ts`), and a page over the script
+ * page of the sidebar (`machineDataChecks.ts`), a Markdown copy without its
+ * noindex rule, a single-symbol API page that is not marked noindex or a
+ * marked page the sitemap lists (`indexingChecks.ts`), and a page over the script
  * budget, and a bundler that writes licence notice files or an
  * `ATTRIBUTIONS.md` that lacks a bundled notice (`noticeChecks.ts`).
  * @param build - The build folder.
@@ -227,6 +230,9 @@ export function verifyBuild(
     }),
   );
   findings.push(...machineDataFindings(build, pages, SITE_ORIGIN, BASE_URL));
+  findings.push(
+    ...indexingFindings(build, { origin: SITE_ORIGIN, baseUrl: BASE_URL }),
+  );
   findings.push(...missingApiSections(build, apiSections));
   findings.push(...roadmapFindings(build));
   findings.push(...designTokensFindings(build));

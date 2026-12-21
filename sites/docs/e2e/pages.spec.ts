@@ -202,3 +202,17 @@ test("every page of the site reaches the product page, the playground, the docs 
     }
   }
 });
+
+test("the sitemap lists the API overview and package pages but no single-symbol page", async ({
+  request,
+}) => {
+  const xml = await (await request.get("/sitemap.xml")).text();
+  expect(xml).toContain("/api/core/</loc>");
+  expect(xml).toContain("/api/core/contracts/</loc>");
+  expect(xml).not.toContain("/api/core/parseCoordinates/");
+});
+
+test("an API package page stays open to search engines", async ({ page }) => {
+  await open(page, "/api/core/");
+  await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+});
