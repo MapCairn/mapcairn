@@ -96,7 +96,7 @@ export function firstSentence(
 
 /**
  * The front matter line of a single-symbol page. The theme turns it into a
- * robots tag (`src/theme/DocItem/Content`), so the page stays out of search
+ * robots tag (`src/theme/DocItem/index.tsx`), so the page stays out of search
  * engines and of `sitemap.xml`.
  */
 export const NOINDEX_FRONT_MATTER = "noindex: true";
