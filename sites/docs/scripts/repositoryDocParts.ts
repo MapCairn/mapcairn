@@ -21,6 +21,15 @@ const MARKDOWN_LINK = /\[([^\]]+)\]\([^)]*\)/g;
 const MARKDOWN_MARKS = /[`*]/g;
 const NOT_IN_AN_ID = /[^\p{L}\p{M}\p{N}\p{Pc} -]/gu;
 
+const SUBHEADING = /^#{3,6} (.+?)\s*$/;
+const TABLE_ROW = /^\|\s*(.+?)\s*\|/;
+const TABLE_SEPARATOR = /^\|[\s:|-]+$/;
+const LEAD_IN = /^(?:(?:[-*]|\d+\.) )?\*\*(.+?)\*\*/;
+const TRAILING_STOP = /[.:]$/;
+
+/** The longest title that also names its section, which a sidebar and a search result show whole. */
+export const TITLE_MAX_LENGTH = 60;
+
 const textEncoder = new TextEncoder();
 
 /** The size of a text in bytes, as a file or a download counts it. */
@@ -93,6 +102,12 @@ export interface DocPart {
   readonly part: number;
   /** How many parts the section has. */
   readonly parts: number;
+  /**
+   * What the part covers, in order: its subsection headings, the first cell of
+   * each table row and the bold lead-in of each paragraph or list item. Empty
+   * for a part that is only prose.
+   */
+  readonly topics: readonly string[];
   /** The source text of the part, verbatim, from its own heading line when it has one. */
   readonly markdown: string;
   /** The header a part that starts inside a table repeats, or an empty string. */
@@ -315,6 +330,66 @@ function chunksOf(units: readonly Unit[], ceiling: number): Chunk[] {
   return chunks;
 }
 
+/**
+ * What a part covers: see {@link DocPart.topics}. A table's header row is not
+ * a topic, and nothing inside a code block is.
+ */
+export function topicsOf(markdown: string): string[] {
+  const topics: string[] = [];
+  const lines = markdown.split("\n");
+  let inFence = false;
+  lines.forEach((line, index) => {
+    if (FENCE.test(line)) {
+      inFence = !inFence;
+      return;
+    }
+    if (inFence) {
+      return;
+    }
+    const topic =
+      SUBHEADING.exec(line)?.[1] ??
+      rowName(line, lines[index + 1]) ??
+      LEAD_IN.exec(line)?.[1];
+    const plain = plainHeading(topic ?? "").replace(TRAILING_STOP, "");
+    if (plain !== "") {
+      topics.push(plain);
+    }
+  });
+  return topics;
+}
+
+/** The first cell of a table row, or nothing for a line that is not a row or is a table's header. */
+function rowName(line: string, next = ""): string | undefined {
+  if (TABLE_SEPARATOR.test(next.trim())) {
+    return undefined;
+  }
+  return TABLE_LINE.test(line) && !TABLE_SEPARATOR.test(line.trim())
+    ? TABLE_ROW.exec(line.trim())?.[1]
+    : undefined;
+}
+
+/**
+ * The title of one part of a section that was cut: the range of topics the
+ * part covers, after the section's title when both fit in
+ * {@link TITLE_MAX_LENGTH}, or the part's place when it has no topic. The
+ * description of the page always names the section.
+ */
+function titleOfPart(
+  sectionTitle: string,
+  topics: readonly string[],
+  run: number,
+  runs: number,
+): string {
+  const [first, ...rest] = topics;
+  if (first === undefined) {
+    return `${sectionTitle} (part ${run} of ${runs})`;
+  }
+  const last = rest.at(-1);
+  const range = last === undefined ? first : `${first} to ${last}`;
+  const title = `${sectionTitle}: ${range}`;
+  return title.length <= TITLE_MAX_LENGTH ? title : range;
+}
+
 /** The lines of a document from its title on: where its title and each section start, outside code blocks. */
 function outline(lines: readonly string[]): {
   title: number;
@@ -373,6 +448,14 @@ export function splitDocument(
     );
   }
   const used = new Set<string>();
+  const titles = new Set<string>();
+  const titleFor = (wanted: string, run: number, runs: number): string => {
+    const unique = titles.has(wanted)
+      ? `${wanted} (part ${run} of ${runs})`
+      : wanted;
+    titles.add(unique);
+    return unique;
+  };
   const stemFor = (wanted: string): string => {
     let stem = wanted;
     for (let number = 2; used.has(stem); number += 1) {
@@ -392,14 +475,15 @@ export function splitDocument(
     const chunks = chunksOf(unitsOf(sectionLines), ceiling);
     return chunks.map((chunk, run): DocPart => {
       const split = chunks.length > 1;
+      const topics = topicsOf(chunk.text);
+      const named = titleOfPart(sectionTitle, topics, run + 1, chunks.length);
       return {
         stem: stemFor(split ? `${slug}-part-${run + 1}` : slug),
-        title: split
-          ? `${sectionTitle} (part ${run + 1} of ${chunks.length})`
-          : sectionTitle,
+        title: !split ? sectionTitle : titleFor(named, run + 1, chunks.length),
         sectionTitle,
         part: run + 1,
         parts: chunks.length,
+        topics,
         markdown: chunk.text,
         tableHeader: chunk.tableHeader,
         bytes: byteLength(chunk.tableHeader + chunk.text),
