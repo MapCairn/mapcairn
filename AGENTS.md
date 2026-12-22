@@ -34,6 +34,7 @@ The root scripts are `pnpm run dev`, `test`, `test:coverage`, `typecheck`, `lint
 
 Each command and its flags are explained in `docs/guides/repository-reference.md` ("Commands in detail"). The ones agents trip over:
 
+- For a fast check before you hand off, run `pnpm run lint && pnpm run typecheck && pnpm run test`; build, e2e and a11y stay with `pnpm run check` and CI.
 - `build:sdk` builds the five SDK packages into `dist`. Run `pnpm run build:sdk` once before a single-file `vitest` run or a bare `playwright test`, which bypass the scripts that run it first.
 - Run one test file with `pnpm exec vitest run path/to/file.test.ts`.
 - `test:coverage` enforces 95% for statements, branches, functions and lines in `core`, `map`, `theme`, `sdk` and `adapter-maplibre`; `packages/web` has 95% for statements, functions and lines and 90% for branches; `scripts` has 80% for statements, branches, functions and lines overall and at least 80% of lines in each guard script named in `vitest.config.ts`, with each excluded script listed beside its reason in `vitest.config.ts`. Aim for 100% behavioural coverage.
