@@ -63,9 +63,8 @@ function healthFindings(build: string, headers: string): Finding[] {
 
 /**
  * The most gzip-compressed script, in bytes, a documentation page may load
- * before it is readable, for a site with no generated pages. Plan 0017 gives
- * the figure and how it was chosen; lower it when the measure falls, and raise
- * it only with a reason in the plan.
+ * before it is readable, for a site with no generated pages. Lower it when the
+ * measure falls, and raise it only with the reason in the pull request.
  */
 export const SCRIPT_BUDGET_BYTES = 164_500;
 
@@ -74,7 +73,7 @@ export const SCRIPT_BUDGET_BYTES = 164_500;
  * lists every page's route, its content chunk and its metadata in the script
  * every page loads (about 97 bytes of gzip for each, measured on the API
  * reference), so the script grows with the page count however small the pages
- * are. Plan 0017 ("API reference generator") records the measure.
+ * are.
  */
 export const API_PAGE_ALLOWANCE_BYTES = 98;
 

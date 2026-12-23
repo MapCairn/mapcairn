@@ -102,7 +102,7 @@ import { mountMap } from "@mapcairn/sdk/browser";
 mountMap(element, { languages: [FRENCH], language: "fr" });
 ```
 
-A page with no build step can load the pack as a module. A host that builds its own `LanguageCatalogue` imports the pack inside the `load` it gives to `createLanguageCatalogue`, so the language downloads only when it is chosen (see [Offer more than one language](#offer-more-than-one-language)). A key added to the SDK in a later release needs a value in every pack, so run the check below again after you upgrade.
+A page with no build step can load the pack as a module. `@mapcairn/sdk/browser` does not export the English text, so read it from [`packages/core/src/messages/en-GB.ts`](https://github.com/MapCairn/mapcairn/blob/main/packages/core/src/messages/en-GB.ts) at the tag of the version you serve, or from `EN_GB_CATALOGUE` of an installed `@mapcairn/core`. Copy the keys, write your words, and pass the result as `messages` of an entry in `languages`. A host that builds its own `LanguageCatalogue` imports the pack inside the `load` it gives to `createLanguageCatalogue`, so the language downloads only when it is chosen (see [Offer more than one language](#offer-more-than-one-language)). A key added to the SDK in a later release needs a value in every pack, so run the check below again after you upgrade.
 
 ### Find the missing keys
 
