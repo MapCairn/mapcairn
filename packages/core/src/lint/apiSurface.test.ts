@@ -211,8 +211,30 @@ describe("the public surface the API reports freeze", () => {
     expect(core).not.toMatch(
       /ae-forgotten-export\) The symbol "MessageParamOverrides"/,
     );
-    expect(tagOf(core, "MapAdapter")).toBe("beta");
-    expect(tagOf(core, "MapAdapterFactory")).toBe("beta");
+    expect(tagOf(core, "FakeMapAdapter")).toBe("beta");
+  });
+
+  it("keeps public what a host passes the MapLibre adapter to the element with", () => {
+    const core = report("packages/core/api/index.api.md");
+    const adapter = report("packages/adapter-maplibre/api/index.api.md");
+    expect(tagOf(core, "MapAdapter")).toBe("public");
+    expect(tagOf(core, "MapAdapterFactory")).toBe("public");
+    expect(core).toMatch(
+      /[;{]\n {4}readonly createMapAdapter: MapAdapterFactory;/,
+    );
+    expect(tagOf(adapter, "createMapLibreMapAdapter")).toBe("public");
+    expect(tagOf(adapter, "MapLibreMapAdapterOptions")).toBe("public");
+  });
+
+  it("tags every member of the map adapter port @beta, because what an engine must implement is still open", () => {
+    const core = report("packages/core/api/index.api.md");
+    const body =
+      /^export interface MapAdapter \{\n([\s\S]*?)^\}/m.exec(core)?.[1] ?? "";
+    const members = body.match(/^ {4}(?:readonly )?\w+[(<?:]/gm) ?? [];
+    const tagged =
+      body.match(/^ {4}\/\/ @beta\n {4}(?:readonly )?\w+[(<?:]/gm) ?? [];
+    expect(members.length).toBeGreaterThan(0);
+    expect(tagged).toHaveLength(members.length);
   });
 
   it("tags the theme's font and corner options @beta, and leaves the colour options public", () => {

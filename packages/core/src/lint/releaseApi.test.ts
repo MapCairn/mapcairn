@@ -193,6 +193,39 @@ describe("diffReports", () => {
       });
     });
 
+    describe("an interface whose every member is @beta", () => {
+      const open =
+        "// @public\nexport interface Engine {\n    // @beta\n    mount(): void;\n}";
+      const withBeta = (block: string) =>
+        block.replace(/\n\}$/, "\n    // @beta\n    pause(): void;\n}");
+
+      it("may gain a required @beta member, because nothing stable implements it", () => {
+        expect(changes([open], [withBeta(open)])[0]).toMatchObject({
+          kind: "required-member-added",
+          name: "Engine",
+          likelyBreaking: false,
+        });
+      });
+
+      it("may not gain a required stable member", () => {
+        const after = open.replace(/\n\}$/, "\n    pause(): void;\n}");
+        expect(changes([open], [after])[0]).toMatchObject({
+          name: "Engine",
+          likelyBreaking: true,
+        });
+      });
+
+      it("still calls a required @beta member breaking beside a stable one, or in an empty interface", () => {
+        const empty = "// @public\nexport interface Port {\n}";
+        for (const before of [port, empty]) {
+          expect(changes([before], [withBeta(before)])[0]).toMatchObject({
+            name: "Port",
+            likelyBreaking: true,
+          });
+        }
+      });
+    });
+
     describe("interfaces a host only consumes", () => {
       const eventMap =
         '// @public\nexport interface MapCairnMapEventMap {\n    "mapcairn-ready": Event;\n}';

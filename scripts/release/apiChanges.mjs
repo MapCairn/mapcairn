@@ -762,7 +762,9 @@ function compareEntries(before, after) {
 /**
  * A required member that is new and `@beta` still stops a host that implements
  * the interface from compiling, so it is a required member added like any other.
- * A `@beta` member that existed before, or an optional one, is not.
+ * A `@beta` member that existed before, or an optional one, is not. Neither is
+ * one in an interface whose every member was already `@beta`: implementing it
+ * was never part of the promise.
  *
  * @param {ReportEntry} before
  * @param {ReportEntry} after
@@ -782,10 +784,13 @@ function newRequiredBetaMember(before, after) {
   if (member === undefined) {
     return null;
   }
+  const wasOnlyBeta =
+    before.stableMembers.length === 0 && before.betaMembers.length > 0;
   return {
     kind: "required-member-added",
     name: after.name,
     likelyBreaking:
+      !wasOnlyBeta &&
       !before.tags.some((line) => line.includes("@internal")) &&
       !INTERFACES_THAT_MAY_GROW.has(after.name),
     detail: requiredMemberDetail(after.name, member),
