@@ -216,6 +216,20 @@ describe("parseShapeFile with GeoJSON", () => {
     ]);
   });
 
+  it("reads a circle from a GeoJSON file written when the exporter spelled its center differently", () => {
+    const result = parseShapeFile(
+      json(
+        feature(
+          { type: "Polygon", coordinates: [SQUARE] },
+          { type: "circle", radius_m: 500, centre: [36.8219, -1.2921] },
+        ),
+      ),
+    );
+    expect(shapesOf(result)).toEqual([
+      { kind: "circle", vertices: [p(36.8219, -1.2921)], radiusMeters: 500 },
+    ]);
+  });
+
   it("imports a circle whose properties cannot be read as the polygon it is drawn as", () => {
     const result = parseShapeFile(
       json(
@@ -556,6 +570,20 @@ describe("parseShapeFile with CSV", () => {
           : { kind, vertices, radiusMeters },
       ),
     );
+  });
+
+  it("reads a CSV written when the exporter spelled a circle's center differently", () => {
+    const result = parseShapeFile(
+      [
+        "id,type,area_m2,length_m,geometry,radius_m,centre_lng,centre_lat",
+        'shape-1,point,,,"{""type"":""Point"",""coordinates"":[18.4,-33.9]}",,,',
+        'shape-2,circle,785398,3142,"{""type"":""Polygon"",""coordinates"":[]}",500,36.8219,-1.2921',
+      ].join("\n"),
+    );
+    expect(shapesOf(result)).toEqual([
+      { kind: "point", vertices: [p(18.4, -33.9)] },
+      { kind: "circle", vertices: [p(36.8219, -1.2921)], radiusMeters: 500 },
+    ]);
   });
 
   it("reads the older five-column CSV, where a circle comes back as its polygon", () => {

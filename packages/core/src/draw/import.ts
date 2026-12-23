@@ -151,8 +151,14 @@ export interface ShapeImportOptions {
 /** The header, compared without case or spaces, of a CSV column of WKT in a file from elsewhere. */
 const WKT_COLUMN = "wkt";
 
-/** The header of the CSV the draw tool wrote before circles carried their radius. */
-const LEGACY_CSV_HEADER = "id,type,area_m2,length_m,geometry";
+/** The headers of a CSV the draw tool writes, or wrote: people keep the files they export. */
+const DRAW_TOOL_CSV_HEADERS = [
+  SHAPES_CSV_HEADER,
+  "id,type,area_m2,length_m,geometry,radius_m,centre_lng,centre_lat",
+  "id,type,area_m2,length_m,geometry",
+];
+/** The members that hold a circle's center: the one the exporter writes, then the one it used to. */
+const CIRCLE_CENTER_MEMBERS = ["center", "centre"];
 
 /** A decimal number as `String(number)` writes it, and nothing looser such as `0x10` or an empty cell. */
 const DECIMAL = /^-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?$/;
@@ -406,7 +412,11 @@ function circleFromProperties(
     return null;
   }
   const radius = field(properties, "radius_m");
-  const center = readPosition(field(properties, "center"));
+  const center = readPosition(
+    CIRCLE_CENTER_MEMBERS.map((name) => field(properties, name)).find(
+      (value) => value !== undefined,
+    ),
+  );
   if (
     typeof radius !== "number" ||
     !(radius > 0) ||
@@ -617,7 +627,7 @@ function addDrawToolRow(collector: Collector, fields: readonly string[]): void {
 
 /** The layout of a CSV the draw tool wrote, from its header, or null when the text is not one. */
 function drawToolLayout(text: string): CsvLayout | null {
-  for (const header of [SHAPES_CSV_HEADER, LEGACY_CSV_HEADER]) {
+  for (const header of DRAW_TOOL_CSV_HEADERS) {
     const after = text[header.length];
     if (
       text.startsWith(header) &&
