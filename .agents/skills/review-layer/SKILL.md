@@ -22,7 +22,7 @@ For each new or changed layer, list its source kind (`feed`, `query`, `tiles` or
 **Terms and attribution**
 
 - The supplied terms allow use in a public map with no accounts, including by a closed-source host. A license that forbids commercial use, needs a key or an agreement or forbids redistribution is a question for the maintainer.
-- No SDK package (`core`, `map`, `theme`, `adapter-maplibre`, `sdk`) holds a provider's terms, data, key or non-commercial material (`AGENTS.md`, "About"). Provider wording in an SDK catalog key is a question for the maintainer: the Earth at night text is host text with its own translation table, the other layers use keys.
+- No SDK package (`core`, `map`, `theme`, `adapter-maplibre`, `sdk`) holds a provider's terms, data, key or non-commercial material (`AGENTS.md`, "About"). Provider wording in an SDK catalog key is a question for the maintainer: the Earth at night text is host text (`{ key, text }`), not an SDK key.
 - The `attribution` entries carry the provider's required wording in full, word for word, with the credit link, and `ATTRIBUTIONS.md` has the same text, the source and its license (the loop test checks only that the text is present). A required citation or data-use statement is there. `{year}` in a credit is filled from the clock. A note in `ATTRIBUTIONS.md` saying to confirm wording "before release" is Unconfirmed until the caller supplies the page.
 - The data does not identify a person or a household.
 
@@ -40,12 +40,12 @@ Run `review-security` for anything beyond the layer's own origins. Layer-specifi
 
 - State how many requests turning the layer on, a control change, Try again and a map move make (a `query` layer asks again for each new window; a feed shares one request through `SharedResponseCache`), and whether that fits the provider's rate-limit and fair-use policy for a public site with no key.
 - Each failure ends in a state a person can read: `network`, `invalid`, `empty` (with `emptyText`), `aborted`, and for tiles `tiles-unavailable` (`bounds`, `minZoom`, `maxZoom`). Check with `FakeLayerSource` or a recorded bad answer, not by reading alone. A query layer that reaches `maxFeatures` says so. A date control's `max` keeps off times the provider has not published.
-- Feeds record no size. Measure the answer of a recorded fixture or the author's recorded check against that limit, never guess; a detail source's `dataCost` is its decoded size, as the existing one gives it. A feed, query or detail answer is read at most 4 MiB (`DEFAULT_MAX_RESPONSE_BYTES` in `FetchLayerSource.ts`) and a larger one is refused as `invalid`, for every layer of the source, so check the measured size has room under that, and that a provider whose answer can grow past it belongs in a query source or tiles.md` ("Choose the shape of the data") says which source kind fits.
+- Feeds record no size. Measure the answer of a recorded fixture or the author's recorded check against that limit, never guess; a detail source's `dataCost` is its decoded size, as the existing one gives it. A feed, query or detail answer is read at most 4 MiB (`DEFAULT_MAX_RESPONSE_BYTES` in `FetchLayerSource.ts`) and a larger one is refused as `invalid`, for every layer of the source, so check the measured size has room under that, and that a provider whose answer can grow past it belongs in a query source or tiles. `sites/docs/docs/guides/serving-layers.md` ("Choose the shape of the data") says which source kind fits.
 - Color is never the only signal in the style, and the key says the same as the card.
 
 **Text, definition and tests**
 
-- Every word a person reads is a `MessageKey`, a host `{ key, text }` or a plain string (`sites/docs/docs/guides/layer-definitions.md`). Each new key is also added to `EXPECTED_PLACEHOLDERS` in `packages/core/src/lint/messages.test.ts` (same paragraph of `extending.md`).
+- Every word a person reads is a `MessageKey`, a host `{ key, text }` or a plain string (`sites/docs/docs/guides/layer-definitions.md`). Each new key is also added to `EXPECTED_PLACEHOLDERS` in `packages/core/src/lint/messages.test.ts` (`sites/docs/docs/guides/add-to-the-reference-site.md`).
 - A new layer is a new file picked up by `import.meta.glob`. A `switch` or `if` on a layer id, provider or response shape in code is a finding. A feed has a recorded fixture with a `manifest.json` count and nothing personal in it. A new provider kind rather than a new definition is a port change: `ARCHITECTURE.md` ("Adding an adapter") and `design-solution`.
 - Documents: `ATTRIBUTIONS.md`, `PRIVACY.md` with `PrivacyPage.tsx`, the guides and `sites/docs/docs/guides/capability-matrix.md` where a row is now true or false. Check each statement with `review-docs`.
 
@@ -66,4 +66,4 @@ With nothing wrong, write "No findings" and list what you checked. Use the repor
 ## Do not
 
 - Add or build a dataset, edit a file, post on GitHub, send a request to a provider or settle an "Ask the maintainer first" item.
-- Use a command that works on one system only: use `pnpm run`, `node scripts//...` and read-only `git` and `gh` commands.
+- Use a command that works on one system only: use `pnpm run`, `node scripts/...` and read-only `git` and `gh` commands.

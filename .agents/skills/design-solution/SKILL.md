@@ -42,7 +42,7 @@ Go through every line. Write "n/a" with a reason rather than skip one.
 - Formats that outlive a release: the URL hash and shared links, settings keys and values on devices, export and import files, any encoded text.
 - Data hosts write: definition schemas, runtime catalog responses, language catalogs (a new message key needs a value in every host catalog).
 - Styling and markup a host may target: CSS custom property names, class names, slots and props, `data-testid` values, announced text.
-- For each: the semver effect (on `0.x` a breaking change is still labeled with `!`), what a host changes, as Before and After, and whether the old form can be read for a while.
+- For each: the semver effect (a breaking change needs a major version and is labeled with `!`), what a host changes, as Before and After, and whether the old form can be read for a while.
 
 **Qualities**
 

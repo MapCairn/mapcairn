@@ -65,7 +65,7 @@ For anything under `.github/workflows`, `scripts/release` or `scripts/agents`, r
 - `permissions:` at the least needed per job, with `contents: read` as the default, and `id-token: write` or `contents: write` only on the job that needs it. A token left in a checkout (`persist-credentials: false`), and a secret echoed, passed to a step that runs pull request code, or reachable from a fork.
 - Every third-party action pinned to a full commit hash with its version in a comment; no unpinned `uses:`, no `@main`, no `curl | sh`, no package installed without a lockfile.
 - A publish or deploy job: runs only on a protected branch or tag, behind an environment with required reviewers, uses OIDC trusted publishing and not a long-lived token where the registry offers it, runs after the same build and tests as the pull request, and publishes the artifact that was checked. The publish guard (`scripts/release/publishGuard.mjs`, run by `pnpm run lint`, and the committed deny lists for coding tools, #489) is a best-effort scan of the text of files that execute, not a security boundary. Check that a change does not weaken it, bypass it or make it optional, and that no command it would refuse is reachable through a new path. The real guarantee rests on the registry credentials, two-factor approval and environment protection, so a change that publishes also keeps those in place and never relies on the guard instead.
-- Text a release publishes (notes, changelog, a README shipped to npm) is plain prose: no raw HTML, tracking image or link to a place the change does not name. `pnpm run release:notes-check` does not yet cover what a renderer treats as markup (indented and setext headings, raw HTML, links), so ask for it where a change relies on it (tracked in #497).
+- Text a release publishes (notes, changelog, a README shipped to npm) is plain prose: no raw HTML, tracking image or link to a place the change does not name. `pnpm run release:notes-check` refuses these in `CHANGELOG.md`; a README has no such check, so read it.
 - Workflow, shell and YAML text is read by a real parser or by `pnpm run` scripts in the repository, never by a regular expression written for the review.
 - Read the zizmor result for the pull request (`gh pr checks`) and report a finding once.
 
@@ -92,7 +92,7 @@ An exploit scenario is a description in words of the steps and the impact. Do no
 - Run an exploit, a scanner against the live site, or a fuzz against anything but local code. A fuzz or property test goes in the change, run with the repository's test runner.
 - Edit files, post on GitHub, change a setting or the ruleset, or settle an "Ask the maintainer first" item. The caller decides what to post.
 - Report a style, taste or performance point that is not a risk, or repeat a rule a linter enforces.
-- Use a command that works on one system only. Use `pnpm run`, `node scripts//...` and read-only `git` and `gh` commands.
+- Use a command that works on one system only. Use `pnpm run`, `node scripts/...` and read-only `git` and `gh` commands.
 
 ## Report format
 

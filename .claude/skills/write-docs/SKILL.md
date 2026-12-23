@@ -37,7 +37,7 @@ MapCairn sounds like a person who loves maps and builds carefully.
 - Front matter: `title`, `slug`, `description`, `authors` (keys in `sites/docs/blog/authors.yml`), then a short opening and a `<!-- truncate -->` marker.
 - Subjects: release notes, the reason behind a decision, a how-to, a map story. No dates or promises for unbuilt work, and no "coming soon".
 - Facts only: every claim is checked against the repository or a public source before it stays. Leave out anything private: employer, personal accounts, anything the names check refuses (`pnpm run lint` decides; never work around it).
-- Run the `humanizer` skill on the draft, then read it aloud once for the voice above.
+- Read the draft through once for the voice above.
 - The maintainer reads and publishes each post: opening the pull request is the end of your part, and merging deploys the docs site.
 
 ## 5. Checks
