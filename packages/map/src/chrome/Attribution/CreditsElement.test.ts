@@ -4,7 +4,7 @@ import {
   type BasemapDefinition,
   DEFAULT_FAKE_VIEW,
   FAKE_VECTOR_BASEMAP,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
 } from "@mapcairn/core";
 import { fireEvent, screen } from "@testing-library/dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -38,7 +38,7 @@ const CONTENT = creditsContent({
   engineCredits: [],
   layerCredits: [],
   aboutLink: { href: "/about", label: "About MapCairn" },
-  messages: new FakeMessageCatalogue(),
+  messages: new FakeMessageCatalog(),
   regionName: "Map credits",
 });
 

@@ -31,7 +31,7 @@ async function mountedWithLayers(options: MapCairnOptions = LAYER_OPTIONS) {
 /** Waits until the map's interface has told the store about the layers. */
 function listed(handle: MapHandle) {
   return vi.waitFor(() =>
-    expect(handle.layersState.getState().catalogue).toBe("ready"),
+    expect(handle.layersState.getState().catalog).toBe("ready"),
   );
 }
 
@@ -40,7 +40,7 @@ describe("the layers store of a mounted map", () => {
     const { handle } = await mountedWithLayers();
     await listed(handle);
     expect(handle.layersState.getState()).toEqual({
-      catalogue: "ready",
+      catalog: "ready",
       layers: [
         { id: TILE, enabled: false, status: "off" },
         { id: SECOND_TILE_LAYER.id, enabled: false, status: "off" },
@@ -52,7 +52,7 @@ describe("the layers store of a mounted map", () => {
     const element = container();
     const handle = mountOn(element, harness(), LAYER_OPTIONS);
     expect(handle.layersState.getState()).toEqual({
-      catalogue: "loading",
+      catalog: "loading",
       layers: [],
     });
     await drawn(handle);
@@ -104,7 +104,7 @@ describe("the layers store of a mounted map", () => {
   it("works when its methods are passed on, as useSyncExternalStore reads them", async () => {
     const { handle } = await mountedWithLayers();
     const { getState, subscribe } = handle.layersState;
-    await vi.waitFor(() => expect(getState().catalogue).toBe("ready"));
+    await vi.waitFor(() => expect(getState().catalog).toBe("ready"));
     expect(typeof subscribe(() => {})).toBe("function");
   });
 
@@ -115,7 +115,7 @@ describe("the layers store of a mounted map", () => {
     handle.layersState.subscribe(listener);
     handle.destroy();
     expect(handle.layersState.getState()).toEqual({
-      catalogue: "loading",
+      catalog: "loading",
       layers: [],
     });
     expect(listener).toHaveBeenCalledTimes(1);

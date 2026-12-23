@@ -80,7 +80,7 @@ describe("resolveSnap", () => {
     ).toBe("full");
   });
 
-  it("breaks an exact tie towards the smaller detent", () => {
+  it("breaks an exact tie toward the smaller detent", () => {
     expect(
       resolveSnap({ heights, currentHeight: 300, velocityPxPerSecond: 0 }),
     ).toBe("peek");
@@ -91,7 +91,7 @@ describe("resolveSnap", () => {
     expect(
       resolveSnap({ heights, currentHeight: 230, velocityPxPerSecond: 500 }),
     ).toBe("half");
-    // 380 - 0.15 * 500 = 305 again, now travelling down: nearer half.
+    // 380 - 0.15 * 500 = 305 again, now traveling down: nearer half.
     expect(
       resolveSnap({ heights, currentHeight: 380, velocityPxPerSecond: -500 }),
     ).toBe("half");

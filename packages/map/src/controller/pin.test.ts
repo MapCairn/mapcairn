@@ -3,7 +3,7 @@
 import { announcePinCleared, announcePinDropped } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
 import {
-  CENTRE,
+  CENTER,
   recordingReader,
   testController,
 } from "./controllerTestHarness";
@@ -39,8 +39,8 @@ describe("the pin", () => {
   it("replaces a dropped pin when a place is marked, and can be cleared like it", () => {
     const { controller } = testController();
     controller.dropPin(PLACE);
-    controller.markPlace(CENTRE);
-    expect(controller.getState().pin).toEqual(CENTRE);
+    controller.markPlace(CENTER);
+    expect(controller.getState().pin).toEqual(CENTER);
     controller.clearPin();
     expect(controller.getState().pin).toBeNull();
   });
@@ -48,9 +48,9 @@ describe("the pin", () => {
   it("keeps an open pin card, now on the place that was marked, and asks for no more focus", () => {
     const { controller } = testController();
     controller.dropPin(PLACE);
-    controller.markPlace(CENTRE);
+    controller.markPlace(CENTER);
     expect(controller.getState()).toMatchObject({
-      pin: CENTRE,
+      pin: CENTER,
       sheetOpen: true,
       sheetSection: "pin",
       pinFocusRequest: 1,
@@ -60,42 +60,42 @@ describe("the pin", () => {
   it("asks for focus again when another is dropped over it", () => {
     const { controller } = testController();
     controller.dropPin(PLACE);
-    controller.dropPin(CENTRE);
+    controller.dropPin(CENTER);
     expect(controller.getState().pinFocusRequest).toBe(2);
   });
 
-  it("is dropped at the centre of the map", () => {
+  it("is dropped at the center of the map", () => {
     const { controller } = testController();
-    controller.dropPinAtCentre();
-    expect(controller.getState().pin).toEqual(CENTRE);
+    controller.dropPinAtCenter();
+    expect(controller.getState().pin).toEqual(CENTER);
   });
 
   it("is dropped in the middle of what an open sheet leaves free", () => {
     const { controller, reader } = testController();
-    reader.openCentre = PLACE;
+    reader.openCenter = PLACE;
     controller.toggleSettings();
-    controller.dropPinAtCentre();
+    controller.dropPinAtCenter();
     expect(controller.getState().pin).toEqual(PLACE);
   });
 
-  it("is dropped at the centre of the map while no sheet covers it", () => {
+  it("is dropped at the center of the map while no sheet covers it", () => {
     const { controller, reader } = testController();
-    reader.openCentre = PLACE;
-    controller.dropPinAtCentre();
-    expect(controller.getState().pin).toEqual(CENTRE);
+    reader.openCenter = PLACE;
+    controller.dropPinAtCenter();
+    expect(controller.getState().pin).toEqual(CENTER);
   });
 
-  it("is dropped at the centre of the map under a sheet whose free part is not known", () => {
+  it("is dropped at the center of the map under a sheet whose free part is not known", () => {
     const { controller } = testController();
     controller.toggleSettings();
-    controller.dropPinAtCentre();
-    expect(controller.getState().pin).toEqual(CENTRE);
+    controller.dropPinAtCenter();
+    expect(controller.getState().pin).toEqual(CENTER);
   });
 
   it("moves to the Map options group when dropped from the settings sheet", () => {
     const { controller } = testController();
     controller.toggleSettings();
-    controller.dropPinAtCentre();
+    controller.dropPinAtCenter();
     expect(controller.getState()).toMatchObject({
       settingsOpen: false,
       sheetGroup: "map-options",
@@ -124,7 +124,7 @@ describe("the pin", () => {
     controller.dropPin(PLACE);
     controller.setDetent("peek");
     expect(controller.getState().sheetDetent).toBe("peek");
-    controller.dropPin(CENTRE);
+    controller.dropPin(CENTER);
     expect(controller.getState().sheetDetent).toBe("half");
   });
 
@@ -152,9 +152,9 @@ describe("the pin", () => {
     expect(controller.takeFocusReturn()).toBeUndefined();
   });
 
-  it("does nothing at the centre of a map that is not drawing yet", () => {
-    const { controller, reader } = testController({ centre: () => null });
-    controller.dropPinAtCentre();
+  it("does nothing at the center of a map that is not drawing yet", () => {
+    const { controller, reader } = testController({ center: () => null });
+    controller.dropPinAtCenter();
     expect(controller.getState().pin).toBeNull();
     expect(reader.said).toEqual([]);
   });
@@ -188,10 +188,10 @@ describe("the pin", () => {
   it("leaves a different pin dropped since, and says nothing", () => {
     const { controller, reader } = testController();
     controller.markPlace(PLACE);
-    controller.dropPin(CENTRE);
+    controller.dropPin(CENTER);
     reader.said.length = 0;
     controller.clearPlace(PLACE);
-    expect(controller.getState().pin).toEqual(CENTRE);
+    expect(controller.getState().pin).toEqual(CENTER);
     expect(reader.said).toEqual([]);
   });
 });

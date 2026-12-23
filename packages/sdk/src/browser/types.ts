@@ -96,7 +96,7 @@ export interface MapCairnOptions {
   readonly layers?: readonly LayerDefinition[] | LayersLoader;
   /** Languages to offer besides English. The language switcher is in Settings. */
   readonly languages?: readonly MapCairnLanguage[];
-  /** The tag of the language to start on, from `languages` or `"en-GB"`. The browser's choice when left out. */
+  /** The tag of the language to start on, from `languages` or `"en-US"`. The browser's choice when left out. */
   readonly language?: string;
   /** `"system"` (when left out) follows the device. */
   readonly theme?: ThemeChoice;
@@ -130,7 +130,7 @@ export interface MapCairnOptions {
   readonly about?: MapCairnAbout;
   /** A link to the page's own About page, listed after the map credits. None when left out. */
   readonly creditsLink?: MapCairnLink;
-  /** The notice for a map that cannot run, with the choice of a button that sends the `noticeaction` event, which the page must listen for. None when left out. */
+  /** The notice for a map that cannot run, with the choice of a button that sends the `noticeAction` event, which the page must listen for. None when left out. */
   readonly engineNotice?: MapCairnEngineNotice;
   /** The providers the page writes. */
   readonly services?: MapCairnProviders;
@@ -142,7 +142,7 @@ export interface MapCairnOptions {
    * malformed, fails that request as `network` with a fixed message that holds
    * none of its text. It does not reach the providers in `services`: give each
    * of those its own `requestInit`. The request goes to the engine's cache, so
-   * the page's server should mark an authorised answer
+   * the page's server should mark an authorized answer
    * `Cache-Control: private, no-store`.
    */
   readonly requestInit?: RequestHook;

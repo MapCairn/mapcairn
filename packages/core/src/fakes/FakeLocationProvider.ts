@@ -21,7 +21,7 @@ import {
  */
 export const DEFAULT_FAKE_FIX: LocationFix = {
   position: { lat: -33.9249, lng: 18.4241 },
-  accuracyMetres: 25,
+  accuracyMeters: 25,
   timestamp: 1_700_000_000_000,
 };
 
@@ -44,7 +44,7 @@ export interface FakeLocationProviderOptions {
  * - With a `watch` (the `watch` option, true by default), `watch` registers handlers, and `emitFix` and
  *   `emitError` push to every active watcher. A watcher stops when its signal
  *   aborts. Without it, `watch` is `undefined`.
- * - Every `locate` honours its signal by rejecting with `PortAbortError`.
+ * - Every `locate` honors its signal by rejecting with `PortAbortError`.
  * - `locateCalls` records the options and `watcherCount` the live watchers.
  */
 export class FakeLocationProvider implements LocationProvider {

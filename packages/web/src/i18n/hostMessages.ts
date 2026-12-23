@@ -55,7 +55,7 @@ export const HOST_MESSAGES = {
   "layer.earthquakes.sort.strongest": "Strongest",
   "layer.fire-alerts.name": "Fire alerts",
   "layer.fire-alerts.description":
-    "Current wildfires that GDACS rates for their impact on people, with the area burnt.",
+    "Current wildfires that GDACS rates for their impact on people, with the area burned.",
   "layer.fire-alerts.emptyText": "No wildfire alerts right now.",
   "layer.group.fires": "Fires",
   "layer.fire-hotspots-viirs.name": "Fire hotspots, sharper",
@@ -71,7 +71,7 @@ export const HOST_MESSAGES = {
   "layer.flood-alerts.emptyText": "No flood alerts right now.",
   "layer.imagery.name": "Satellite imagery",
   "layer.imagery.description":
-    "A daily true-colour picture of Earth from NOAA-21, with that day's clouds. Detail to about 300 m.",
+    "A daily true-color picture of Earth from NOAA-21, with that day's clouds. Detail to about 300 m.",
   "layer.population.name": "Where people live",
   "layer.population.description":
     "Population density in 2020, without Antarctica. Detail to about 5 km.",
@@ -100,7 +100,7 @@ export const HOST_MESSAGES = {
   "layer.rainfall.key.6": "Below 0.1: not drawn",
   "layer.sea-temperature-anomaly.name": "Sea temperature compared with normal",
   "layer.sea-temperature-anomaly.description":
-    "Sea temperature against the seasonal norm: yellow to dark red warmer, grey normal, cyan to blue cooler. About 5 km detail.",
+    "Sea temperature against the seasonal norm: yellow to dark red warmer, gray normal, cyan to blue cooler. About 5 km detail.",
   "layer.group.oceans": "Oceans",
   "layer.volcano-alerts.name": "Volcano alerts",
   "layer.volcano-alerts.description":
@@ -184,8 +184,8 @@ export const HOST_MESSAGES = {
     "For a question or concern about privacy, write to {email}, or open an issue on {issues}.",
   "privacy.contact.issuesLink": "GitHub",
   "host.about.heading": "About",
-  "host.about.text": "Open source software under the Apache-2.0 licence.",
-  "host.about.link": "View the source code and licence on GitHub",
+  "host.about.text": "Open source software under the Apache-2.0 license.",
+  "host.about.link": "View the source code and license on GitHub",
   "host.about.product": "About MapCairn, the SDK behind this map",
   "host.about.docs": "Documentation",
   "host.about.blog": "Blog",
@@ -218,7 +218,7 @@ export function hostMessage(
 
 /**
  * A host message as the `HostText` a definition takes: the key and the English
- * text, which the SDK shows unless the catalogue has a translation for the key.
+ * text, which the SDK shows unless the catalog has a translation for the key.
  */
 export function hostText(key: HostMessageKey): HostText {
   return { key, text: HOST_MESSAGES[key] };

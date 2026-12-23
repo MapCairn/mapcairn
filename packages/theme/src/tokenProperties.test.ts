@@ -22,11 +22,11 @@ const fixtureStylesheet = readFileSync(
 );
 
 /**
- * The override the fixture stylesheet came from: a colour, a font and a shape,
+ * The override the fixture stylesheet came from: a color, a font and a shape,
  * so the fixture exercises each kind of property the generator writes.
  */
 const hostTheme = {
-  colour: {
+  color: {
     light: { accent: "#0b5c3a", accentTint: "#d9efe4" },
     dark: { accent: "#7fd9aa", accentTint: "#17382a" },
   },
@@ -44,7 +44,7 @@ function contractProperties(value: unknown): string[] {
   );
 }
 
-/** Every custom property a stylesheet sets, such as `--mapcairn-colour-text`. */
+/** Every custom property a stylesheet sets, such as `--mapcairn-color-text`. */
 function setProperties(css: string): Set<string> {
   return new Set([...css.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1] ?? ""));
 }
@@ -68,7 +68,7 @@ describe("token custom property names", () => {
   });
 
   it("are readable names under the mapcairn prefix, built from the token's path", () => {
-    expect(tokens.colour.surface).toBe("var(--mapcairn-colour-surface)");
+    expect(tokens.color.surface).toBe("var(--mapcairn-color-surface)");
     expect(tokens.type.small.lineHeight).toBe(
       "var(--mapcairn-type-small-lineHeight)",
     );
@@ -103,10 +103,10 @@ describe("a generated theme stylesheet", () => {
     }
   });
 
-  it("covers a colour, the font and each radius", () => {
+  it("covers a color, the font and each radius", () => {
     const written = setProperties(fixtureStylesheet);
     for (const name of [
-      "--mapcairn-colour-accent",
+      "--mapcairn-color-accent",
       "--mapcairn-type-family",
       "--mapcairn-radius-pill",
       "--mapcairn-radius-sheet",

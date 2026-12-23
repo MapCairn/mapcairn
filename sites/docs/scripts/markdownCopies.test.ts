@@ -271,7 +271,7 @@ function pageOf(id: string, size = 10): ReturnType<typeof parseDocSource> {
 
 describe("areaOf and isListedInIndex", () => {
   it("names the package, the generated document, the changelog or the guides", () => {
-    expect(areaOf("api/core/ClipboardPort")).toBe("core");
+    expect(areaOf("api/core/ClipboardWriter")).toBe("core");
     expect(areaOf("api/adapter-maplibre/index")).toBe("adapter-maplibre");
     expect(areaOf("api/index")).toBe("guides");
     expect(areaOf("generated/architecture")).toBe("architecture");
@@ -287,7 +287,7 @@ describe("areaOf and isListedInIndex", () => {
     expect(isListedInIndex("guides/embed-a-map")).toBe(true);
     expect(isListedInIndex("api/index")).toBe(true);
     expect(isListedInIndex("api/core/index")).toBe(true);
-    expect(isListedInIndex("api/core/ClipboardPort")).toBe(false);
+    expect(isListedInIndex("api/core/ClipboardWriter")).toBe(false);
     expect(isListedInIndex("api/core/contracts/index")).toBe(false);
   });
 });

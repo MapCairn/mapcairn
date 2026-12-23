@@ -5,7 +5,7 @@ import { mockKindData, POINTS } from "./support/kindLayers";
 import { differingPixels } from "./support/mltTiles";
 import {
   BLUE_ID,
-  centreShooter,
+  centerShooter,
   mockOrderTiles,
   ORDER_LAYERS,
   RED_ID,
@@ -23,10 +23,10 @@ import { scriptLayers } from "./support/services";
 /** The most pixels of the probe that may differ between two draws of one stack. */
 const SAME_PIXELS = 20;
 
-/** The fewest pixels of the probe that a point drawn over a colour changes. */
+/** The fewest pixels of the probe that a point drawn over a color changes. */
 const POINT_PIXELS = 40;
 
-/** The fewest pixels of the probe that differ between two colours. */
+/** The fewest pixels of the probe that differ between two colors. */
 const DIFFERENT_PIXELS = 3000;
 
 test.describe("the order of layers in the link", () => {
@@ -39,7 +39,7 @@ test.describe("the order of layers in the link", () => {
   });
 
   test("draws the last layer of the link on top", async ({ page, mapPage }) => {
-    const shoot = centreShooter(page, mapPage);
+    const shoot = centerShooter(page, mapPage);
     const red = await shoot(RED_ID);
     const blue = await shoot(BLUE_ID);
     const redOnTop = await shoot(`${BLUE_ID},${RED_ID}`);
@@ -60,7 +60,7 @@ test.describe("the order of layers in the link", () => {
     page,
     mapPage,
   }) => {
-    const shoot = centreShooter(page, mapPage);
+    const shoot = centerShooter(page, mapPage);
     const tilesAlone = await shoot(RED_ID);
     const tilesOverPoints = await shoot(`${POINTS.id},${RED_ID}`);
     const pointsOverTiles = await shoot(`${RED_ID},${POINTS.id}`);

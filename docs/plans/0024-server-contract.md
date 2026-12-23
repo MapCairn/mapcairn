@@ -15,7 +15,7 @@ MapCairn is an open map front end for any GIS server, with a contract based on O
 
 ## Design
 
-**Base.** A MapCairn server is an OGC API: OGC API Features (Part 1 for items in a box and by id, Part 2 for coordinate systems, Part 3 for filters), Tiles for vector tiles, Maps for rendered tiles and images, Processes where no other part fits, and OpenAPI for self-description. A layer definition can sit in a namespaced `mapcairn` member of each collection, so the host's `createRuntimeLayerCatalogue` `load` can read `/collections`. A server without that member still works: the host writes definitions by hand, as `sites/docs/docs/guides/serving-layers.md` ("OGC API Features") shows today.
+**Base.** A MapCairn server is an OGC API: OGC API Features (Part 1 for items in a box and by id, Part 2 for coordinate systems, Part 3 for filters), Tiles for vector tiles, Maps for rendered tiles and images, Processes where no other part fits, and OpenAPI for self-description. A layer definition can sit in a namespaced `mapcairn` member of each collection, so the host's `createRuntimeLayerCatalog` `load` can read `/collections`. A server without that member still works: the host writes definitions by hand, as `sites/docs/docs/guides/serving-layers.md` ("OGC API Features") shows today.
 
 **Profile rules**, the part of OGC API the SDK relies on:
 
@@ -23,12 +23,12 @@ MapCairn is an open map front end for any GIS server, with a contract based on O
 - **Tiles.** On the `WebMercatorQuad` grid only, with a data version in each tile URL, so that a browser's cached tile changes when the data does.
 - **Ids.** A feature keeps the same `id` in every answer, so a `FeatureRef` finds it again. Layer ids are lowercase letters, digits and hyphens, and collection ids match them.
 - **Limits.** A query layer asks for `maxFeatures + 1`, so one extra feature says more exist. A server's largest `limit` is at least that, it sends `numberReturned` and a `next` link when it stops early, and the SDK ignores `numberMatched` and follows no `next`.
-- **Filters.** A `filter` is untrusted. A control's value reaches it only percent-encoded, so a server parses it and runs parameterised queries.
-- **Visibility.** When the catalogue differs per person, one rule decides what a person may see, and the server applies it to the catalogue, tiles, items and edits alike.
+- **Filters.** A `filter` is untrusted. A control's value reaches it only percent-encoded, so a server parses it and runs parameterized queries.
+- **Visibility.** When the catalog differs per person, one rule decides what a person may see, and the server applies it to the catalog, tiles, items and edits alike.
 
 **Requirements from a team moving off a server-rendered, session-based map**, recorded as input, not as work:
 
-- Layers are catalogue rows with style, zoom range, opacity, default filter, result cap and popup fields; a definition already carries most of these.
+- Layers are catalog rows with style, zoom range, opacity, default filter, result cap and popup fields; a definition already carries most of these.
 - Delivery moves layer by layer from server-drawn images (a `tiles` layer) to vector tiles, by changing a definition's `source`.
 - Session-held map state becomes stateless calls; the browser holds the view, layers, selection and drawn shapes.
 - Chart symbols per feature, a filter required before loading (#62) and a legend image from the server are gaps.
@@ -44,7 +44,7 @@ MapCairn is an open map front end for any GIS server, with a contract based on O
 - Map images for reports through OGC API Maps, and the ready signal for headless capture (#48).
 - A custom point symbol provider, and a legend image per collection (#71 is the on-map key).
 - Processes for features inside a shape, routes, travel-time areas and search.
-- A .NET reference sample (for example vector tiles from a SQL Server table, hosted on IIS with a Blazor page), with per-user catalogue filtering.
+- A .NET reference sample (for example vector tiles from a SQL Server table, hosted on IIS with a Blazor page), with per-user catalog filtering.
 - Recipes for moving from raster to vector tiles and from session-held map state.
 
 ## Tests

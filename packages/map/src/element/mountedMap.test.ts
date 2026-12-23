@@ -5,7 +5,7 @@
  * frame later and before that frame paints, one pass at a time, and nothing
  * after the map is gone.
  */
-import { EN_GB_CATALOGUE, FakeMapAdapter, type Services } from "@mapcairn/core";
+import { EN_US_CATALOG, FakeMapAdapter, type Services } from "@mapcairn/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   mockRect,
@@ -187,7 +187,7 @@ describe("the chrome's measurement on a mounted map", () => {
     expect(several).toBe(one);
   });
 
-  it("is never drawn after the map is destroyed, and its frame is cancelled", async () => {
+  it("is never drawn after the map is destroyed, and its frame is canceled", async () => {
     const { handle, resize } = await mountedMap();
     vi.useFakeTimers(FRAME_TIMERS);
     resize(DESKTOP);
@@ -251,7 +251,7 @@ describe("an interface that cannot be built", () => {
     await drawn(working);
 
     expect(first.querySelector("[data-map-host]")?.textContent).toBe(
-      EN_GB_CATALOGUE["app.banner.engineFailed"],
+      EN_US_CATALOG["app.banner.engineFailed"],
     );
     expect(first.querySelector("[data-chrome-root]")).toBeNull();
     expect(second.querySelector("[data-chrome-root]")).not.toBeNull();

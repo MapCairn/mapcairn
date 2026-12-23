@@ -1,23 +1,23 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { CatalogueState, SkippedDefinition } from "@mapcairn/core";
+import type { CatalogState, SkippedDefinition } from "@mapcairn/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createExampleCatalogue, logSkippedLayers } from "./exampleServices";
+import { createExampleCatalog, logSkippedLayers } from "./exampleServices";
 
 afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("the catalogue that loads the mapped sample", () => {
+describe("the catalog that loads the mapped sample", () => {
   async function readyState(): Promise<
-    Extract<CatalogueState, { status: "ready" }>
+    Extract<CatalogState, { status: "ready" }>
   > {
     const onSkipped = vi.fn<(skipped: readonly SkippedDefinition[]) => void>();
-    const catalogue = createExampleCatalogue(onSkipped);
-    await catalogue.refresh();
-    const state = catalogue.getState();
+    const catalog = createExampleCatalog(onSkipped);
+    await catalog.refresh();
+    const state = catalog.getState();
     if (state.status !== "ready") {
-      throw new Error(`The catalogue is ${state.status}`);
+      throw new Error(`The catalog is ${state.status}`);
     }
     return state;
   }

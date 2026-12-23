@@ -6,7 +6,7 @@
  */
 import {
   type BasemapDefinition,
-  EN_GB_CATALOGUE,
+  EN_US_CATALOG,
   FakeDevicePreferences,
   FakeMapAdapter,
   getBasemap,
@@ -30,8 +30,8 @@ import type { MapCairnOptions, MapHandle } from "./types";
 afterEach(destroyMounted);
 
 const BANNER = '[data-testid="basemap-error"]';
-const FAILED = EN_GB_CATALOGUE["app.banner.basemapFailed"];
-const GO_BACK = EN_GB_CATALOGUE["app.banner.usePreviousBasemap"];
+const FAILED = EN_US_CATALOG["app.banner.basemapFailed"];
+const GO_BACK = EN_US_CATALOG["app.banner.usePreviousBasemap"];
 
 function find(element: HTMLElement, selector: string): Promise<HTMLElement> {
   return vi.waitFor(() => {

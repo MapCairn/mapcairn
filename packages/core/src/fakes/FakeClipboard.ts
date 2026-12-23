@@ -2,19 +2,19 @@
 // Copyright MapCairn contributors
 import type {
   ClipboardFailureKind,
-  ClipboardPort,
   ClipboardResult,
+  ClipboardWriter,
 } from "../ports/clipboard";
 
 /**
- * A recording {@link ClipboardPort}.
+ * A recording {@link ClipboardWriter}.
  *
  * How to script it: it succeeds by default. `failWith(reason)` makes every
  * later copy resolve to `{ ok: false, kind }` and `succeed()` restores
  * success. `written` holds the text of copies that succeeded and `attempts`
  * the text of every call. It never rejects.
  */
-export class FakeClipboard implements ClipboardPort {
+export class FakeClipboard implements ClipboardWriter {
   /**
    * The text of every copy that succeeded, in order.
    *

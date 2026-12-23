@@ -138,7 +138,7 @@ describe("the slots", () => {
       props({
         endStack,
         bottomStart: readout,
-        bottomCentre: [banner("tile")],
+        bottomCenter: [banner("tile")],
       }),
     );
 
@@ -146,7 +146,7 @@ describe("the slots", () => {
       "end-stack",
       "main",
       "bottom-start",
-      "bottom-centre",
+      "bottom-center",
     ]);
   });
 
@@ -191,7 +191,7 @@ describe("the slots", () => {
       "main",
       "map-key",
       "bottom-start",
-      "bottom-centre",
+      "bottom-center",
       "bottom-end",
     ]);
   });
@@ -288,7 +288,7 @@ describe("the slots", () => {
       const sheetLayout = mount(
         props({
           bar,
-          bottomCentre: [drawUse],
+          bottomCenter: [drawUse],
           state: { ...START, layout: "sheet" },
         }),
       );
@@ -297,7 +297,7 @@ describe("the slots", () => {
       const panelLayout = mount(
         props({
           bar,
-          bottomCentre: [drawUse],
+          bottomCenter: [drawUse],
           state: { ...START, layout: "panel" },
         }),
       );
@@ -322,7 +322,7 @@ describe("the slots", () => {
     });
 
     it("stays for a banner, which rides above it", () => {
-      const { element } = mount(props({ bar, bottomCentre: [banner("tile")] }));
+      const { element } = mount(props({ bar, bottomCenter: [banner("tile")] }));
 
       expect(covered(element)).toBe("false");
     });
@@ -330,7 +330,7 @@ describe("the slots", () => {
 
   it("draws each slot's part as its own element, drawn at once", () => {
     const { element } = mount(
-      props({ endStack, bottomCentre: [banner("tile", "Tiles failed")] }),
+      props({ endStack, bottomCenter: [banner("tile", "Tiles failed")] }),
     );
 
     expect(
@@ -338,7 +338,7 @@ describe("the slots", () => {
     ).not.toBeNull();
     expect(element.querySelector(`${tags.endStack} button`)).not.toBeNull();
     expect(
-      slot(element, "bottom-centre")?.querySelector(tags.status),
+      slot(element, "bottom-center")?.querySelector(tags.status),
     ).not.toBeNull();
   });
 
@@ -352,14 +352,14 @@ describe("the slots", () => {
   });
 
   it("keeps a part's element for as long as its key stays, and starts a different banner afresh", () => {
-    const leaf = mount(props({ bottomCentre: [banner("tile")] }));
-    const first = slot(leaf.element, "bottom-centre")?.firstElementChild;
+    const leaf = mount(props({ bottomCenter: [banner("tile")] }));
+    const first = slot(leaf.element, "bottom-center")?.firstElementChild;
 
-    leaf.update(props({ bottomCentre: [banner("tile", "Again")] }));
-    expect(slot(leaf.element, "bottom-centre")?.firstElementChild).toBe(first);
+    leaf.update(props({ bottomCenter: [banner("tile", "Again")] }));
+    expect(slot(leaf.element, "bottom-center")?.firstElementChild).toBe(first);
 
-    leaf.update(props({ bottomCentre: [banner("basemap")] }));
-    expect(slot(leaf.element, "bottom-centre")?.firstElementChild).not.toBe(
+    leaf.update(props({ bottomCenter: [banner("basemap")] }));
+    expect(slot(leaf.element, "bottom-center")?.firstElementChild).not.toBe(
       first,
     );
   });
@@ -524,7 +524,7 @@ describe("every part together", () => {
       "main",
       "map-key",
       "bottom-start",
-      "bottom-centre",
+      "bottom-center",
       "bottom-end",
       "bar",
     ]);
@@ -540,7 +540,7 @@ describe("every part together", () => {
       "slot map-key set",
       "slot end-stack set",
       "slot bottom-start set",
-      "slot bottom-centre set",
+      "slot bottom-center set",
       "slot bottom-end set",
       "attach",
     ]);
@@ -556,7 +556,7 @@ describe("every part together", () => {
       "end-stack",
       "map-key",
       "bottom-start",
-      "bottom-centre",
+      "bottom-center",
       "bottom-end",
     ]) {
       expect(slot(element, name)?.hasAttribute("inert")).toBe(true);
@@ -583,7 +583,7 @@ describe("every part together", () => {
     );
   });
 
-  it("gives the sheet its id prefix and its words, the same words until the catalogue changes", () => {
+  it("gives the sheet its id prefix and its words, the same words until the catalog changes", () => {
     const leaf = mount(everything());
     const drawn = leaf.element.querySelector(tags.sheet) as SheetElement;
     const words = drawn.words;
@@ -616,7 +616,7 @@ describe("every part together", () => {
     expect(register).toHaveBeenCalledWith("draw-shapes", toolbar.shapesButton);
     register.mockClear();
 
-    leaf.update(everything({ topStart: undefined, bottomCentre: null }));
+    leaf.update(everything({ topStart: undefined, bottomCenter: null }));
 
     expect(register).toHaveBeenCalledWith("search", null);
     expect(register).toHaveBeenCalledWith("draw-shapes", null);

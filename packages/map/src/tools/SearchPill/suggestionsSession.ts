@@ -5,7 +5,7 @@ import {
   announceSuggestions,
   announceSuggestionsUnavailable,
   isCoordinateText,
-  type MessageCatalogue,
+  type MessageCatalog,
   PortAbortError,
   SearchError,
   type SearchResult,
@@ -49,14 +49,14 @@ export interface SuggestionsSnapshot {
 
 /**
  * What a suggestions session reads each time it needs it, so a caller can hand
- * over the latest value (a catalogue, an announcer) without rebuilding the
+ * over the latest value (a catalog, an announcer) without rebuilding the
  * session.
  */
 export interface SuggestionsSessionInputs {
   /** Speaks a message through the app-wide announcer. */
   readonly announce: () => Announce;
-  /** The catalogue that tells coordinate text from a place name. */
-  readonly messages: () => MessageCatalogue;
+  /** The catalog that tells coordinate text from a place name. */
+  readonly messages: () => MessageCatalog;
 }
 
 /** What to suggest for. Passed to {@link SuggestionsSession.update}. */

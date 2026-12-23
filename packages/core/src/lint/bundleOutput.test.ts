@@ -64,7 +64,7 @@ describe("pageReset", () => {
         },
         weight: { regular: "var(--w)" },
       },
-      colour: { text: "var(--c)" },
+      color: { text: "var(--c)" },
     },
     focusRingStyle: { outline: "var(--o)", outlineOffset: "var(--oo)" },
   };

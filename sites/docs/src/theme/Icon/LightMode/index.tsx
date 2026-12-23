@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 import { ICON_SIZE, ICON_WEIGHT } from "../../../iconMetrics";
 
 /**
- * The light-mode icon of the colour-mode toggle, drawn with Phosphor like the
+ * The light-mode icon of the color-mode toggle, drawn with Phosphor like the
  * rest of the project's interface.
  */
 export default function IconLightMode(props: Props): ReactNode {

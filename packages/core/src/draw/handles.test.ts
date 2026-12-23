@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
-import { distanceMetres } from "./geo";
+import { distanceMeters } from "./geo";
 import { editHandlesFor, parseHandleId } from "./handles";
 import type { DrawSelection, DrawShape } from "./types";
 
@@ -26,7 +26,7 @@ const CIRCLE: DrawShape = {
   kind: "circle",
   label: "Circle 1",
   vertices: [p(10, 10)],
-  radiusMetres: 1000,
+  radiusMeters: 1000,
   done: true,
 };
 const POINT: DrawShape = {
@@ -104,17 +104,17 @@ describe("editHandlesFor", () => {
     expect(handles).toHaveLength(3);
   });
 
-  it("gives a circle a centre and a radius handle due east of it", () => {
+  it("gives a circle a center and a radius handle due east of it", () => {
     const handles = editHandlesFor([CIRCLE], select(CIRCLE));
     expect(handles.map((h) => h.kind)).toEqual(["vertex", "radius"]);
     expect(handles[1]?.id).toBe("shape-3:r");
     expect(
-      distanceMetres(p(10, 10), handles[1]?.position ?? p(0, 0)),
+      distanceMeters(p(10, 10), handles[1]?.position ?? p(0, 0)),
     ).toBeCloseTo(1000, 1);
   });
 
-  it("gives a circle with no radius only its centre", () => {
-    const draft = { ...CIRCLE, radiusMetres: undefined, done: false };
+  it("gives a circle with no radius only its center", () => {
+    const draft = { ...CIRCLE, radiusMeters: undefined, done: false };
     expect(editHandlesFor([draft], select(draft))).toHaveLength(1);
   });
 

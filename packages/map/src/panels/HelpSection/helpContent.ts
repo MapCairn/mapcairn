@@ -3,7 +3,7 @@
 import {
   DRAW_KEY_HELP,
   type MapKeyOptions,
-  type MessageCatalogue,
+  type MessageCatalog,
   mapKeyHelp,
   resolveText,
   type ShippedKeyHelpEntry,
@@ -15,7 +15,7 @@ export interface HelpShortcutLine {
   readonly description: string;
 }
 
-/** A topic of Help, with every word already looked up in the catalogue. */
+/** A topic of Help, with every word already looked up in the catalog. */
 export interface HelpSubsection {
   /** The topic's test id, for the topics that have one. */
   readonly testId?: string;
@@ -50,12 +50,12 @@ export interface HelpContentOptions {
 }
 
 /**
- * The topics of Help and their words, looked up by key in the catalogue. The
+ * The topics of Help and their words, looked up by key in the catalog. The
  * Keyboard and Drawing topics are for a fine pointer only, and each of the
- * shortcut lines that a map without the tool would not honour is left out.
+ * shortcut lines that a map without the tool would not honor is left out.
  */
 export function helpContent(
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
   { finePointer, hasSearch, shortcuts }: HelpContentOptions,
 ): HelpContent {
   const { t } = messages;

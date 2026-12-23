@@ -24,7 +24,7 @@ export type ChromeState = (typeof CHROME_STATES)[number];
  * The drawing status for an unfinished shape of two points, such as
  * "Area 3, 2 points", with its name left as `{label}`, because the number
  * in it grows each time the state is walked and a mirrored language isolates
- * the name apart from its own catalogue entry.
+ * the name apart from its own catalog entry.
  */
 function shapeWithTwoPoints(mapPage: MapPage): string {
   const plural =
@@ -147,7 +147,7 @@ export async function enterState(
     case "directions open": {
       const m = mapPage.messages;
       const addStop = mapPage.page.getByRole("button", {
-        name: m["tools.directions.addAtCentre"],
+        name: m["tools.directions.addAtCenter"],
       });
       await mapPage.directionsButton.click();
       await expect(mapPage.sheet).toHaveAttribute("data-state", "open");
@@ -258,7 +258,7 @@ export async function waitForStableLayout(page: Page): Promise<void> {
           animation.effect?.getComputedTiming().endTime !==
           Number.POSITIVE_INFINITY,
       );
-      // A transition that is cancelled rejects, and is over all the same.
+      // A transition that is canceled rejects, and is over all the same.
       await Promise.allSettled(ending.map((animation) => animation.finished));
       return [...document.querySelectorAll("[data-chrome]")]
         .map((element) => {

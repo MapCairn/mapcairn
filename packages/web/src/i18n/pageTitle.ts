@@ -5,7 +5,7 @@ import { type HostMessageKey, hostMessage } from "./hostMessages";
 /** Where the product name goes in a tab title: "MapCairn | Page" or "Page | MapCairn". */
 export type TitleBrandPosition = "first" | "last";
 
-/** The product name in a tab title, spelt the same in every language. */
+/** The product name in a tab title, spelled the same in every language. */
 const BRAND = "MapCairn";
 
 /** The separator between the product name and the page's name in a tab title. */
@@ -16,8 +16,8 @@ const SEPARATOR = " | ";
  * key of the page's name in the host's own messages, and where the product name
  * goes. The server writes the title (`englishTitle`) for the first render, link
  * previews and crawlers.
- * @remarks The title is composed here rather than held in the catalogue,
- *   because a catalogue string may not contain `|`, which separates plural forms.
+ * @remarks The title is composed here rather than held in the catalog,
+ *   because a catalog string may not contain `|`, which separates plural forms.
  */
 export interface PageTitleHandle {
   readonly titleKey: HostMessageKey;

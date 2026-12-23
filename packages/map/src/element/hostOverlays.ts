@@ -15,14 +15,14 @@ export const OVERLAY_ID_PREFIX = ":overlay:";
 const OVERLAY_LINE_WIDTH = 3;
 
 /**
- * An overlay's look is fixed, so a page cannot draw a colour outside the data
+ * An overlay's look is fixed, so a page cannot draw a color outside the data
  * palette or one that clashes with the map: the palette's vermillion, a
  * translucent fill and a dashed outline. The dash is a second signal beside
- * the colour, so the overlay reads in greyscale and for people who cannot tell
- * the colours apart.
+ * the color, so the overlay reads in grayscale and for people who cannot tell
+ * the colors apart.
  */
 const OVERLAY_LOOK: Omit<MapShapes, "geometries"> = {
-  colour: tokenValues.dataPalette.vermillion,
+  color: tokenValues.dataPalette.vermillion,
   lineWidth: OVERLAY_LINE_WIDTH,
   dash: "dashed",
 };

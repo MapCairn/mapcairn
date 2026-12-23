@@ -237,7 +237,7 @@ class Lexer {
 /**
  * Splits TypeScript or JavaScript into words, strings and punctuation, with
  * comments and spacing dropped. A string or template keeps its content so a
- * bracket name can be read; text inside a template's `${}` is tokenised as
+ * bracket name can be read; text inside a template's `${}` is tokenized as
  * code. A quoted string ends at its line, so an apostrophe in JSX text cannot
  * hide more than the rest of its line.
  */

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  BUILT_IN_BASEMAP_CATALOGUE,
+  BUILT_IN_BASEMAP_CATALOG,
   createFakeServices,
   type FakeServices,
   type LatLng,
@@ -22,19 +22,19 @@ export const PAGE_VIEW: ViewState = {
   bearing: 0,
 };
 
-/** Where the live map is centred in these tests. */
-export const CENTRE: LatLng = { lat: -33.9, lng: 18.4 };
+/** Where the live map is centered in these tests. */
+export const CENTER: LatLng = { lat: -33.9, lng: 18.4 };
 
 /** A click on the map at a place, as the engine reports one. */
 export function clickAt(latlng: LatLng): MapClickEvent {
-  return { latlng, point: { x: 1, y: 2 } };
+  return { position: latlng, point: { x: 1, y: 2 } };
 }
 
 /** A reader that records what the controller tells it. */
 export interface RecordingReader extends MapReader {
   readonly said: Message[];
   /** The clicks the drawing was given. */
-  readonly drawn: Pick<MapClickEvent, "latlng" | "point">[];
+  readonly drawn: Pick<MapClickEvent, "position" | "point">[];
   /** How many times an unfinished shape was dropped. */
   discarded: number;
   /** The pixels the drawing was asked to select a shape at. */
@@ -47,20 +47,20 @@ export interface RecordingReader extends MapReader {
   readonly kept: Message[];
   /** The pixels asked about, to say how many features are drawn there. */
   readonly pixels: PixelPoint[];
-  /** How many features are drawn at a pixel, and at the centre. */
+  /** How many features are drawn at a pixel, and at the center. */
   drawnHere: number;
-  /** How many times what is drawn at the centre was opened. */
-  openedAtCentre: number;
+  /** How many times what is drawn at the center was opened. */
+  openedAtCenter: number;
   /** The places the raster layers were asked about. */
   readonly lookedUp: LatLng[];
   /** What the next lookups come to: waits for the test to settle it. */
   answer: Promise<LookUpOutcome | null>;
-  /** How many times a lookup was cancelled. */
+  /** How many times a lookup was canceled. */
   cancels: number;
   /** Whether a lookup is in flight for a cancel to end. */
   lookingUp: boolean;
   /** The middle of what an open sheet leaves free, as the reader answers. */
-  openCentre: LatLng | null;
+  openCenter: LatLng | null;
 }
 
 export function recordingReader(): RecordingReader {
@@ -68,7 +68,7 @@ export function recordingReader(): RecordingReader {
   const kept: Message[] = [];
   const pixels: PixelPoint[] = [];
   const lookedUp: LatLng[] = [];
-  const drawn: Pick<MapClickEvent, "latlng" | "point">[] = [];
+  const drawn: Pick<MapClickEvent, "position" | "point">[] = [];
   const shapePixels: PixelPoint[] = [];
   const stops: unknown[][] = [];
   const reader: RecordingReader = {
@@ -97,10 +97,10 @@ export function recordingReader(): RecordingReader {
     },
     kept,
     pixels,
-    openCentre: null,
-    freeCentre: () => reader.openCentre,
+    openCenter: null,
+    freeCenter: () => reader.openCenter,
     drawnHere: 0,
-    openedAtCentre: 0,
+    openedAtCenter: 0,
     lookedUp,
     answer: Promise.resolve({ asked: 1, found: 0 }),
     cancels: 0,
@@ -110,8 +110,8 @@ export function recordingReader(): RecordingReader {
         pixels.push(point);
         return reader.drawnHere;
       },
-      openDrawnAtCentre: () => {
-        reader.openedAtCentre += 1;
+      openDrawnAtCenter: () => {
+        reader.openedAtCenter += 1;
         return reader.drawnHere;
       },
       lookUp: (place) => {
@@ -138,7 +138,7 @@ export interface ControllerSetup {
   readonly services?: FakeServices;
   readonly link?: UrlStateValue;
   readonly pageBasemapId?: string;
-  readonly centre?: () => LatLng | null;
+  readonly center?: () => LatLng | null;
 }
 
 /** A controller over fake services, with a recording reader connected. */
@@ -146,7 +146,7 @@ export function testController({
   services = createFakeServices(),
   link,
   pageBasemapId,
-  centre = () => CENTRE,
+  center = () => CENTER,
 }: ControllerSetup = {}): {
   controller: MapController;
   services: FakeServices;
@@ -158,10 +158,10 @@ export function testController({
   }
   const controller = createMapController({
     services,
-    basemaps: BUILT_IN_BASEMAP_CATALOGUE,
+    basemaps: BUILT_IN_BASEMAP_CATALOG,
     pageView: PAGE_VIEW,
     pageBasemapId: pageBasemapId ?? null,
-    centre,
+    center,
   });
   // So no test leaves a view waiting to be saved on a timer.
   onTestFinished(() => controller.dispose());

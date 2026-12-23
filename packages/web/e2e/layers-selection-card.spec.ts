@@ -10,7 +10,7 @@ import { collapseCredits, waitForStableLayout } from "./support/states";
 
 const QUAKE = { layerId: "earthquakes", featureId: "tx2026wbxhyh" };
 const OTHER_QUAKE = { layerId: "earthquakes", featureId: "other" };
-/** The map is centred on the quake, so the I key finds it. */
+/** The map is centered on the quake, so the I key finds it. */
 const QUAKE_VIEW = "#layers=earthquakes&map=6.00/31.65000/-104.41500";
 /**
  * The most Tab presses from the card's title to its Select toggle. Before it

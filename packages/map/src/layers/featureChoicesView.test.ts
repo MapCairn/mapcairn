@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import {
   createFormatterRegistry,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   SAMPLE_ALERT_LAYER,
   SAMPLE_IDENTIFY_LAYER,
   samplePoint,
@@ -16,7 +16,7 @@ import {
 } from "./featureChoicesView";
 
 const NOW = Date.UTC(2026, 10, 9, 12);
-const messages = new FakeMessageCatalogue();
+const messages = new FakeMessageCatalog();
 
 const alertLayer = { definition: SAMPLE_ALERT_LAYER } as DataLayerState;
 const identifyLayer = { definition: SAMPLE_IDENTIFY_LAYER } as DataLayerState;
@@ -42,7 +42,7 @@ function input(overrides: Partial<FeatureChoicesInput> = {}) {
 
 describe("featureChoicesView", () => {
   it("looks up each word by its own key", () => {
-    const words = new FakeMessageCatalogue({
+    const words = new FakeMessageCatalog({
       overrides: {
         "layers.choices.hint": "hint-word",
         "layers.choices.openDetails": "open-word",

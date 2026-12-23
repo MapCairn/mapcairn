@@ -9,7 +9,7 @@ import {
   decodeDetail,
   decodeFeed,
   defaultControlValues,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   feedUrl,
   type HostText,
   type IdentifiableLayerDefinition,
@@ -32,7 +32,7 @@ import { describe, expect, it, vi } from "vitest";
 import { buildContentSecurityPolicy } from "../constants/securityHeaders";
 import { HOST_MESSAGES, hostText } from "../i18n/hostMessages";
 import {
-  createHostLayerCatalogue,
+  createHostLayerCatalog,
   LAYER_DECODERS,
   LAYER_DEFINITIONS,
   LAYER_FORMATTERS,
@@ -102,7 +102,7 @@ const NOW = Date.UTC(2026, 10, 9, 12);
 
 /** Where a tap on a map is taken to be, for the URL a layer's `identify` block asks. */
 const IDENTIFY_TARGET: IdentifyTarget = {
-  latlng: { lat: -33.9249, lng: 18.4241 },
+  position: { lat: -33.9249, lng: 18.4241 },
   zoom: 10,
 };
 
@@ -172,12 +172,12 @@ describe("the host's layer definitions", () => {
     expect(LAYER_DEFINITIONS.length).toBeGreaterThan(0);
     const ids = LAYER_DEFINITIONS.map((definition) => definition.id);
     expect(new Set(ids).size).toBe(ids.length);
-    const english = new FakeMessageCatalogue();
+    const english = new FakeMessageCatalog();
     const keys = LAYER_DEFINITIONS.map(
       (d) =>
         `${resolveText(english, d.group)}\u0000${resolveText(english, d.name)}`,
     );
-    const collator = new Intl.Collator("en-GB");
+    const collator = new Intl.Collator("en-US");
     expect(keys).toEqual([...keys].sort(collator.compare));
   });
 
@@ -233,15 +233,12 @@ describe("the host's layer definitions", () => {
       }
     }
     expect(
-      resolveText(
-        new FakeMessageCatalogue(),
-        hostText("layer.earthquakes.name"),
-      ),
+      resolveText(new FakeMessageCatalog(), hostText("layer.earthquakes.name")),
     ).toBe("Earthquakes");
   });
 
-  it("tells every class of an area layer apart by more than its colour", () => {
-    const english = new FakeMessageCatalogue();
+  it("tells every class of an area layer apart by more than its color", () => {
+    const english = new FakeMessageCatalog();
     const areaKeys = LAYER_DEFINITIONS.flatMap((definition) => {
       const entries = legendFor(definition, english).entries.filter(
         (entry) => entry.swatch === "area",
@@ -305,9 +302,9 @@ describe("the host's layer definitions", () => {
     });
   });
 
-  it("builds a catalogue that lists them all", () => {
+  it("builds a catalog that lists them all", () => {
     expect(
-      readyLayers(createHostLayerCatalogue(URL_PLACEHOLDERS).getState()),
+      readyLayers(createHostLayerCatalog(URL_PLACEHOLDERS).getState()),
     ).toEqual(LAYER_DEFINITIONS);
   });
 

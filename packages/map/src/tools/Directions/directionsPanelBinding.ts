@@ -33,7 +33,7 @@ export interface DirectionsPanelInputs {
   /** The dropped pin, offered as a stop, or null when there is none. */
   readonly pin: LatLng | null;
   /**
-   * Returns the box to favour in the place search, usually the visible map.
+   * Returns the box to favor in the place search, usually the visible map.
    * Read once as each search starts. A host that passes it sends that box to
    * its geocoder with every search, which can show where the person is, so its
    * privacy text must say so.
@@ -41,7 +41,7 @@ export interface DirectionsPanelInputs {
   readonly getBias?: () => Bounds | undefined;
   /**
    * What a request sends and to whom, shown under the buttons, in place of the
-   * catalogue's `tools.directions.note`, which does not name the service. A
+   * catalog's `tools.directions.note`, which does not name the service. A
    * host names its routing service here.
    */
   readonly note?: string;
@@ -50,7 +50,7 @@ export interface DirectionsPanelInputs {
   /** The units distances are shown in. */
   readonly units: UnitSystem;
   /** The place in the middle of the free part of the map, read when asked, or null before the map has mounted. */
-  readonly centre: () => LatLng | null;
+  readonly center: () => LatLng | null;
   /** The reading direction of the page. */
   readonly direction: ReadingDirection;
   /** Whether the person prefers reduced motion. */
@@ -108,8 +108,8 @@ export function createDirectionsPanelBinding(): PartBinding<
       panel.messages = messages;
       panel.announce = announce;
       panel.getBias = inputs.getBias;
-      panel.addAtCentre = () => {
-        const position = inputs.centre();
+      panel.addAtCenter = () => {
+        const position = inputs.center();
         if (position) {
           directions.addStop(position);
         }

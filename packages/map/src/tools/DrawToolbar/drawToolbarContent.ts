@@ -5,7 +5,7 @@ import {
   type DrawShape,
   formatMessage,
   hintFor,
-  type MessageCatalogue,
+  type MessageCatalog,
 } from "@mapcairn/core";
 
 /** One choice of the shape switch. */
@@ -26,7 +26,7 @@ export interface DrawToolbarContent {
   readonly shapeToDraw: string;
   /** Line, Area, Circle, then Point. */
   readonly modes: readonly DrawModeContent[];
-  /** The name of the button that adds a point at the map centre. */
+  /** The name of the button that adds a point at the map center. */
   readonly addPoint: string;
   /** The name of that button while a point is selected, when it moves the point. */
   readonly movePoint: string;
@@ -80,10 +80,10 @@ export interface DrawToolbarContent {
   readonly largerRadius: string;
   /** The words on that button, which its name holds. */
   readonly largerRadiusLabel: string;
-  /** The name of the button that sets a circle's radius to the map centre. */
-  readonly radiusToCentre: string;
+  /** The name of the button that sets a circle's radius to the map center. */
+  readonly radiusToCenter: string;
   /** The words on that button, which its name holds. */
-  readonly radiusToCentreLabel: string;
+  readonly radiusToCenterLabel: string;
   /** The instruction line for each kind of shape to draw. */
   readonly hints: Readonly<Record<DrawKind, string>>;
   /** The instruction line while a shape is selected. */
@@ -93,13 +93,13 @@ export interface DrawToolbarContent {
 const KINDS: readonly DrawKind[] = ["line", "polygon", "circle", "point"];
 
 /**
- * What the draw toolbar says, looked up in the catalogue key by key, so the
- * element it is drawn by holds no copy and calls no catalogue. The landmark's
+ * What the draw toolbar says, looked up in the catalog key by key, so the
+ * element it is drawn by holds no copy and calls no catalog. The landmark's
  * name comes from the caller because it depends on the map's label. The hint of
- * every kind is looked up here, so a change of kind needs no catalogue.
+ * every kind is looked up here, so a change of kind needs no catalog.
  */
 export function drawToolbarContent(
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
   landmarkName: string,
 ): DrawToolbarContent {
   const { t } = messages;
@@ -111,7 +111,7 @@ export function drawToolbarContent(
       value,
       label: t(`tools.draw.mode.${value}`, {}),
     })),
-    addPoint: t("tools.addPointAtCentre", {}),
+    addPoint: t("tools.addPointAtCenter", {}),
     movePoint: t("tools.draw.movePoint", {}),
     addPointLabel: t("tools.draw.addPointLabel", {}),
     movePointLabel: t("tools.draw.movePointLabel", {}),
@@ -138,8 +138,8 @@ export function drawToolbarContent(
     smallerRadiusLabel: t("tools.draw.smallerRadiusLabel", {}),
     largerRadius: t("tools.draw.largerRadius", {}),
     largerRadiusLabel: t("tools.draw.largerRadiusLabel", {}),
-    radiusToCentre: t("tools.draw.radiusToCentre", {}),
-    radiusToCentreLabel: t("tools.draw.radiusToCentreLabel", {}),
+    radiusToCenter: t("tools.draw.radiusToCenter", {}),
+    radiusToCenterLabel: t("tools.draw.radiusToCenterLabel", {}),
     hints: {
       point: formatMessage(messages, hintFor("point")),
       line: formatMessage(messages, hintFor("line")),
@@ -169,7 +169,7 @@ export interface DrawGroupView {
  * the status line above already says it.
  */
 export function selectedGroupLabel(
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
   shape: DrawShape,
   vertex: number | null,
 ): string {
@@ -186,7 +186,7 @@ const NO_GROUP: DrawGroupView = { kind: "none", label: "", caption: "" };
 
 /** Which point is selected, such as "Point 2 of 3", or an empty string when none is or the shape is not a path. */
 function pointCaption(
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
   shape: DrawShape,
   vertex: number | null,
 ): string {
@@ -205,7 +205,7 @@ function pointCaption(
  * grouped while a shape is being drawn.
  */
 export function selectedGroupOf(
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
   selected: DrawShape | null,
   drawing: boolean,
   vertex: number | null,

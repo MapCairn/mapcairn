@@ -8,13 +8,13 @@ const PLACES = [
     id: "one",
     label: "Cape Town",
     secondaryLabel: "South Africa",
-    centre: { lat: -33.92, lng: 18.42 },
+    center: { lat: -33.92, lng: 18.42 },
   },
   {
     id: "two",
     label: "Cairo",
     secondaryLabel: "Egypt",
-    centre: { lat: 30.04, lng: 31.24 },
+    center: { lat: 30.04, lng: 31.24 },
   },
 ];
 
@@ -26,7 +26,7 @@ window.sampleServices = {
   location: {
     locate: async () => ({
       position: { lat: -33.92, lng: 18.42 },
-      accuracyMetres: 20,
+      accuracyMeters: 20,
       timestamp: Date.now(),
     }),
   },

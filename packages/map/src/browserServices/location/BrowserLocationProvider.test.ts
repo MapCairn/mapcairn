@@ -27,7 +27,7 @@ function position(fix: LocationFix): GeolocationPosition {
     coords: {
       latitude: fix.position.lat,
       longitude: fix.position.lng,
-      accuracy: fix.accuracyMetres,
+      accuracy: fix.accuracyMeters,
     },
     timestamp: fix.timestamp,
   } as unknown as GeolocationPosition;
@@ -123,7 +123,7 @@ function subject(options: { geolocation: boolean }) {
 
 const FIX: LocationFix = {
   position: { lat: -26.2, lng: 28.04 },
-  accuracyMetres: 15,
+  accuracyMeters: 15,
   timestamp: 1_700_000_000_000,
 };
 
@@ -320,7 +320,7 @@ describe("BrowserLocationProvider", () => {
       const provider = new BrowserLocationProvider();
       expect(typeof provider.watch).toBe("function");
       expect("supportsWatch" in provider).toBe(false);
-      expect((await provider.locate()).accuracyMetres).toBe(15);
+      expect((await provider.locate()).accuracyMeters).toBe(15);
     } finally {
       Reflect.deleteProperty(navigator, "geolocation");
     }

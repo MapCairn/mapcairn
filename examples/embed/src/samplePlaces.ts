@@ -7,7 +7,7 @@ import type { PlaceItem } from "./placeSearch";
  * in the shape a plain JSON place service returns them (see `PlaceItem`). The
  * names and positions are made up for the demo and describe nothing real.
  * `Glen Example` carries an extent, so picking it fits the map to the glen
- * instead of centring on a point.
+ * instead of centering on a point.
  */
 export const SAMPLE_PLACES: readonly PlaceItem[] = [
   {

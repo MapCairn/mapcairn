@@ -55,7 +55,7 @@ function defaults(): Partial<ChromePartProps> {
     endStack,
     bottomStart: readout,
     bottomEnd: credits,
-    bottomCentre: [drawUse],
+    bottomCenter: [drawUse],
   };
 }
 
@@ -197,7 +197,7 @@ function resize(width: number, height: number, readoutHeight = 30) {
   place("end-stack", 72, 300, 48);
   place("bottom-start", height - 12 - readoutHeight, readoutHeight);
   place("bottom-end", height - 12 - 44, 44);
-  place("bottom-centre", height - 12, 0);
+  place("bottom-center", height - 12, 0);
   triggerObservers();
 }
 
@@ -215,7 +215,7 @@ describe("the chrome with nothing in its slots", () => {
       endStack: undefined,
       bottomStart: undefined,
       bottomEnd: undefined,
-      bottomCentre: undefined,
+      bottomCenter: undefined,
     });
     expect(root().querySelectorAll(":scope > [data-chrome]")).toHaveLength(0);
     expect(root().querySelector("main")).not.toBeNull();
@@ -309,8 +309,8 @@ describe("the chrome's layout", () => {
 
     // A toolbar that reaches the end slot and not the readout lifts only the
     // end slot, which then no longer sits below the readout's top.
-    place("bottom-centre", 900 - 12 - 150, 150, 400);
-    span("bottom-centre", 1000, 400);
+    place("bottom-center", 900 - 12 - 150, 150, 400);
+    span("bottom-center", 1000, 400);
     triggerObservers();
     expect(cssVar(chromeVars.bottomEndRaise)).toBe(`${-(150 + 12)}px`);
     expect(cssVar(chromeVars.bottomEndRise)).toBe("0px");
@@ -494,8 +494,8 @@ describe("the chrome's layout", () => {
       resize(320, 300);
       span("bottom-start", 12, 112);
       span("bottom-end", 264, 44);
-      place("bottom-centre", 300 - 12 - toolbarHeight, toolbarHeight, 296);
-      span("bottom-centre", 12, 296);
+      place("bottom-center", 300 - 12 - toolbarHeight, toolbarHeight, 296);
+      span("bottom-center", 12, 296);
       triggerObservers();
     }
 
@@ -519,7 +519,7 @@ describe("the chrome's layout", () => {
     it("returns when the toolbar closes", () => {
       mount();
       toolbarOver(150);
-      place("bottom-centre", 300 - 12, 0);
+      place("bottom-center", 300 - 12, 0);
       triggerObservers();
       expect(crowded("end-stack")).toBe("false");
     });
@@ -565,35 +565,35 @@ describe("the chrome's layout", () => {
     expect(root().dataset.hideBottom).toBe("false");
   });
 
-  it("raises the start and end slots above the bottom-centre slot by its own height, in the observer's callback, and not the slot itself", () => {
+  it("raises the start and end slots above the bottom-center slot by its own height, in the observer's callback, and not the slot itself", () => {
     mount();
     resize(390, 800);
     expect(cssVar(chromeVars.bottomStartRaise)).toBe("0px");
     // The slot's own height and the gap the row keeps to the bottom edge.
-    place("bottom-centre", 800 - 12 - 88, 88);
+    place("bottom-center", 800 - 12 - 88, 88);
     triggerObservers();
     expect(cssVar(chromeVars.bottomStartRaise)).toBe(`${-(88 + 12)}px`);
     // The sheet's lift is a separate variable, so the slots slide with the
     // sheet and not with the toolbar.
     expect(cssVar(chromeVars.bottomLift)).toBe("0px");
-    place("bottom-centre", 800 - 12, 0);
+    place("bottom-center", 800 - 12, 0);
     triggerObservers();
     expect(cssVar(chromeVars.bottomStartRaise)).toBe("0px");
   });
 
-  describe("a slot the bottom-centre slot shares no width with", () => {
+  describe("a slot the bottom-center slot shares no width with", () => {
     /** Lays out a desktop-sized row: readout at the start, credits at the end. */
-    function desktopRow(centre: { left: number; width: number }) {
+    function desktopRow(center: { left: number; width: number }) {
       mount();
       resize(1440, 900);
       span("bottom-start", 12, 112);
       span("bottom-end", 1384, 44);
-      place("bottom-centre", 900 - 12 - 150, 150, centre.width);
-      span("bottom-centre", centre.left, centre.width);
+      place("bottom-center", 900 - 12 - 150, 150, center.width);
+      span("bottom-center", center.left, center.width);
       triggerObservers();
     }
 
-    it("holds still while a centred toolbar is nowhere near it", () => {
+    it("holds still while a centered toolbar is nowhere near it", () => {
       desktopRow({ left: 529, width: 382 });
       expect(cssVar(chromeVars.bottomStartRaise)).toBe("0px");
       expect(cssVar(chromeVars.bottomEndRaise)).toBe("0px");
@@ -620,8 +620,8 @@ describe("the chrome's layout", () => {
       span("bottom-end", 1384, 44);
       place("map-key", 600, 100);
       span("map-key", 12, 154);
-      place("bottom-centre", 900 - 12 - 150, 150, 300);
-      span("bottom-centre", 177, 300);
+      place("bottom-center", 900 - 12 - 150, 150, 300);
+      span("bottom-center", 177, 300);
       triggerObservers();
       expect(cssVar(chromeVars.bottomStartRaise)).toBe("0px");
       expect(cssVar(chromeVars.bottomEndRaise)).toBe("0px");
@@ -638,10 +638,10 @@ describe("the chrome's layout", () => {
       span("bottom-end", 1384, 44);
       place("map-key", 600, 100);
       span("map-key", 12, 154);
-      place("bottom-centre", 900 - 12 - 150, 150, 300);
-      span("bottom-centre", 177, 300);
+      place("bottom-center", 900 - 12 - 150, 150, 300);
+      span("bottom-center", 177, 300);
       // The toolbar is 150.4 px high, which `offsetHeight` reports as 150.
-      mockRect(slot("bottom-centre"), {
+      mockRect(slot("bottom-center"), {
         left: 177,
         top: 900 - 12 - 150.4,
         width: 300,
@@ -659,9 +659,9 @@ describe("the chrome's layout", () => {
       resize(390, 844);
       span("bottom-start", 12, 112);
       span("bottom-end", 334, 44);
-      place("bottom-centre", 844 - 12 - 150, 150, 366);
-      span("bottom-centre", 12, 366);
-      mockRect(slot("bottom-centre"), {
+      place("bottom-center", 844 - 12 - 150, 150, 366);
+      span("bottom-center", 12, 366);
+      mockRect(slot("bottom-center"), {
         left: 12,
         top: 844 - 12 - 150.4,
         width: 366,
@@ -691,8 +691,8 @@ describe("the chrome's layout", () => {
         span("bottom-end", 1384, 44);
         place("map-key", 600, 100);
         span("map-key", 12, 154);
-        place("bottom-centre", 900 - 12 - 150, 150, 300);
-        span("bottom-centre", 177, 300);
+        place("bottom-center", 900 - 12 - 150, 150, 300);
+        span("bottom-center", 177, 300);
         // The taller slot is 60.4 px high, which `offsetHeight` reports as 60,
         // and the other is shorter, so the row's top is the taller one's.
         place(name, 900 - 12 - 60, 60);
@@ -719,8 +719,8 @@ describe("the chrome's layout", () => {
       span("bottom-start", 12, 112);
       place("map-key", 600, 100);
       span("map-key", 12, 154);
-      place("bottom-centre", 900 - 12 - 150, 150, 300);
-      span("bottom-centre", 529, 300);
+      place("bottom-center", 900 - 12 - 150, 150, 300);
+      span("bottom-center", 529, 300);
       triggerObservers();
       expect(cssVar(chromeVars.mapKeyRaise)).toBe("0px");
     });
@@ -757,8 +757,8 @@ describe("the chrome's layout", () => {
         }
         span("bottom-start", 12, 112);
         span("bottom-end", 1384, 44);
-        place("bottom-centre", 900 - 12 - 150, 150, 465);
-        span("bottom-centre", 177, 465);
+        place("bottom-center", 900 - 12 - 150, 150, 465);
+        span("bottom-center", 177, 465);
         const element = popoverIn();
         element.hidden = popover === null;
         delete element.dataset.readoutClear;
@@ -773,7 +773,7 @@ describe("the chrome's layout", () => {
         // rest at 844 and the toolbar's top is at 738.
         withPopover({ left: 590, width: 218 });
         expect(cssVar(chromeVars.bottomEndRaise)).toBe("0px");
-        expect(cssVar(chromeVars.popoverCentreRise)).toBe(
+        expect(cssVar(chromeVars.popoverCenterRise)).toBe(
           `${844 - (900 - 12 - 150)}px`,
         );
       });
@@ -783,22 +783,22 @@ describe("the chrome's layout", () => {
         // transform already rises 44 px; the toolbar's top is 106 px above the credits.
         withPopover({ left: 590, width: 218 }, { top: 800, height: 88 });
         expect(cssVar(chromeVars.bottomEndRise)).toBe("44px");
-        expect(cssVar(chromeVars.popoverCentreRise)).toBe(`${106 - 44}px`);
+        expect(cssVar(chromeVars.popoverCenterRise)).toBe(`${106 - 44}px`);
       });
 
       it("takes none off it when the popover clears the readout and so has no transform rise", () => {
         withPopover({ left: 590, width: 218 }, { top: 800, height: 88 }, 12);
-        expect(cssVar(chromeVars.popoverCentreRise)).toBe("106px");
+        expect(cssVar(chromeVars.popoverCenterRise)).toBe("106px");
       });
 
       it("does not rise over a toolbar it shares no width with", () => {
         withPopover({ left: 1100, width: 218 });
-        expect(cssVar(chromeVars.popoverCentreRise)).toBe("0px");
+        expect(cssVar(chromeVars.popoverCenterRise)).toBe("0px");
       });
 
       it("does not rise while it is closed", () => {
         withPopover(null);
-        expect(cssVar(chromeVars.popoverCentreRise)).toBe("0px");
+        expect(cssVar(chromeVars.popoverCenterRise)).toBe("0px");
       });
 
       it("measures again when it opens or moves beside the end stack, which resize nothing", async () => {
@@ -807,7 +807,7 @@ describe("the chrome's layout", () => {
         mockRect(element, { left: 590, top: 600, width: 218, height: 120 });
         element.dataset.placement = "beside";
         await vi.waitFor(() => {
-          expect(cssVar(chromeVars.popoverCentreRise)).toBe("106px");
+          expect(cssVar(chromeVars.popoverCenterRise)).toBe("106px");
         });
       });
     });
@@ -828,17 +828,17 @@ describe("the chrome's layout", () => {
 
     describe("right to left", () => {
       /** A tablet row on a mirrored page, the readout at the right, with the side panel open. */
-      function mirroredRow(centre: { left: number; width: number }) {
+      function mirroredRow(center: { left: number; width: number }) {
         mount();
         root().style.direction = "rtl";
         resize(1024, 768);
         span("bottom-start", 900, 112);
         span("bottom-end", 12, 44);
-        place("bottom-centre", 768 - 12 - 150, 150, centre.width);
-        span("bottom-centre", centre.left, centre.width);
+        place("bottom-center", 768 - 12 - 150, 150, center.width);
+        span("bottom-center", center.left, center.width);
         triggerObservers();
         // The panel at the right asks 372 px of the readout and half of that of
-        // the toolbar, both towards the left.
+        // the toolbar, both toward the left.
         session.publishPanelEdge(372);
       }
 
@@ -860,8 +860,8 @@ describe("the chrome's layout", () => {
       resize(1024, 768);
       span("bottom-start", 12, 112);
       span("bottom-end", 968, 44);
-      place("bottom-centre", 768 - 12 - 150, 150, 200);
-      span("bottom-centre", 200, 200);
+      place("bottom-center", 768 - 12 - 150, 150, 200);
+      span("bottom-center", 200, 200);
       triggerObservers();
       expect(cssVar(chromeVars.bottomStartRaise)).toBe("0px");
       // The panel asks the readout to move 372 px along, and the toolbar half of that.
@@ -871,10 +871,10 @@ describe("the chrome's layout", () => {
     });
   });
 
-  it("treats anything shown in bottom-centre as an obstruction for the room it leaves", () => {
+  it("treats anything shown in bottom-center as an obstruction for the room it leaves", () => {
     mount();
     resize(390, 800);
-    place("bottom-centre", 800 - 12 - 40, 40);
+    place("bottom-center", 800 - 12 - 40, 40);
     triggerObservers();
     expect(cssVar(chromeVars.bottomStartRaise)).toBe(`${-(40 + 12)}px`);
     // The end stack stops a gap above the raised row.
@@ -882,7 +882,7 @@ describe("the chrome's layout", () => {
   });
 
   describe("the height the zoom group is judged by", () => {
-    /** Fakes where a child of the bottom-centre slot sits in the slot. */
+    /** Fakes where a child of the bottom-center slot sits in the slot. */
     function placeChild(child: Element, top: number, height: number) {
       Object.defineProperty(child, "offsetTop", {
         value: top,
@@ -894,9 +894,9 @@ describe("the chrome's layout", () => {
       });
     }
 
-    /** The private element drawn in the bottom centre at `index`, which adds no box of its own. */
+    /** The private element drawn in the bottom center at `index`, which adds no box of its own. */
     function leaf(index: number): HTMLElement {
-      const host = slot("bottom-centre").children[index] as HTMLElement;
+      const host = slot("bottom-center").children[index] as HTMLElement;
       host.style.display = "contents";
       return host;
     }
@@ -912,9 +912,9 @@ describe("the chrome's layout", () => {
 
     /** A status message (40 px, then an 8 px gap) above a toolbar (100 px), the slot 148 px tall. */
     function mountStatusAboveToolbar() {
-      mount({ bottomCentre: [banner("tile", "message"), drawUse] });
+      mount({ bottomCenter: [banner("tile", "message"), drawUse] });
       resize(390, 800);
-      place("bottom-centre", 800 - 12 - 148, 148);
+      place("bottom-center", 800 - 12 - 148, 148);
       placeChild(leaf(0), 0, 0);
       placeChild(drawnBy(leaf(0)), 0, 40);
       placeChild(leaf(1), 0, 0);
@@ -931,12 +931,12 @@ describe("the chrome's layout", () => {
     });
 
     it("is not made to give way by a status message that lifts the row, so focus is not lost to it", () => {
-      mount({ bottomCentre: [banner("tile", "message"), drawUse] });
+      mount({ bottomCenter: [banner("tile", "message"), drawUse] });
       resize(320, 300);
       span("bottom-start", 12, 112);
       span("bottom-end", 264, 44);
-      place("bottom-centre", 300 - 12 - 148, 148, 296);
-      span("bottom-centre", 12, 296);
+      place("bottom-center", 300 - 12 - 148, 148, 296);
+      span("bottom-center", 12, 296);
       placeChild(leaf(0), 0, 0);
       placeChild(drawnBy(leaf(0)), 0, 40);
       placeChild(leaf(1), 0, 0);
@@ -950,12 +950,12 @@ describe("the chrome's layout", () => {
     });
 
     it("is not made to give way by a status message alone", () => {
-      mount({ bottomCentre: [banner("tile", "message")] });
+      mount({ bottomCenter: [banner("tile", "message")] });
       resize(320, 300);
       span("bottom-start", 12, 112);
       span("bottom-end", 264, 44);
-      place("bottom-centre", 300 - 12 - 200, 200, 296);
-      span("bottom-centre", 12, 296);
+      place("bottom-center", 300 - 12 - 200, 200, 296);
+      span("bottom-center", 12, 296);
       placeChild(leaf(0), 0, 0);
       placeChild(drawnBy(leaf(0)), 0, 200);
       triggerObservers();
@@ -964,9 +964,9 @@ describe("the chrome's layout", () => {
     });
 
     it("reads through elements that add no box when one is inside another", () => {
-      mount({ bottomCentre: [banner("tile", "message"), drawUse] });
+      mount({ bottomCenter: [banner("tile", "message"), drawUse] });
       resize(390, 800);
-      place("bottom-centre", 800 - 12 - 148, 148);
+      place("bottom-center", 800 - 12 - 148, 148);
       placeChild(leaf(0), 0, 0);
       placeChild(drawnBy(leaf(0)), 0, 40);
       const host = leaf(1);
@@ -982,9 +982,9 @@ describe("the chrome's layout", () => {
     });
 
     it("falls back to the element's own place when one that adds no box has drawn nothing yet", () => {
-      mount({ bottomCentre: [banner("tile", "message"), drawUse] });
+      mount({ bottomCenter: [banner("tile", "message"), drawUse] });
       resize(390, 800);
-      place("bottom-centre", 800 - 12 - 48, 48);
+      place("bottom-center", 800 - 12 - 48, 48);
       placeChild(leaf(0), 0, 0);
       placeChild(drawnBy(leaf(0)), 0, 40);
       const host = leaf(1);
@@ -997,9 +997,9 @@ describe("the chrome's layout", () => {
     });
 
     it("is the stack's own height when the slot holds only a message drawn through an element that adds no box", () => {
-      mount({ bottomCentre: [banner("tile", "message")] });
+      mount({ bottomCenter: [banner("tile", "message")] });
       resize(390, 800);
-      place("bottom-centre", 800 - 12 - 40, 40);
+      place("bottom-center", 800 - 12 - 40, 40);
       placeChild(leaf(0), 0, 0);
       placeChild(drawnBy(leaf(0)), 0, 40);
       triggerObservers();
@@ -1007,9 +1007,9 @@ describe("the chrome's layout", () => {
     });
 
     it("is the stack's own height when no status message is shown", () => {
-      mount({ bottomCentre: [drawUse] });
+      mount({ bottomCenter: [drawUse] });
       resize(390, 800);
-      place("bottom-centre", 800 - 12 - 100, 100);
+      place("bottom-center", 800 - 12 - 100, 100);
       placeChild(leaf(0), 0, 0);
       placeChild(drawnBy(leaf(0)), 0, 100);
       triggerObservers();
@@ -1019,9 +1019,9 @@ describe("the chrome's layout", () => {
     });
 
     it("is the stack's own height when the slot holds only a message and no row rises for it", () => {
-      mount({ bottomCentre: [banner("tile", "message")] });
+      mount({ bottomCenter: [banner("tile", "message")] });
       resize(390, 800);
-      place("bottom-centre", 800 - 12 - 40, 40);
+      place("bottom-center", 800 - 12 - 40, 40);
       placeChild(leaf(0), 0, 0);
       placeChild(drawnBy(leaf(0)), 0, 40);
       triggerObservers();
@@ -1053,14 +1053,14 @@ describe("the chrome's layout", () => {
   });
 
   it("observes slots that appear later and re-measures when one goes", () => {
-    const stage = mount({ bottomCentre: undefined });
+    const stage = mount({ bottomCenter: undefined });
     resize(390, 800);
-    stage.set({ bottomCentre: [drawUse] });
-    expect(observers.isObserved(slot("bottom-centre"))).toBe(true);
-    place("bottom-centre", 800 - 12 - 40, 40);
+    stage.set({ bottomCenter: [drawUse] });
+    expect(observers.isObserved(slot("bottom-center"))).toBe(true);
+    place("bottom-center", 800 - 12 - 40, 40);
     triggerObservers();
     expect(cssVar(chromeVars.bottomStartRaise)).not.toBe("0px");
-    stage.set({ bottomCentre: undefined });
+    stage.set({ bottomCenter: undefined });
     expect(cssVar(chromeVars.bottomStartRaise)).toBe("0px");
   });
 
@@ -1173,7 +1173,7 @@ describe("the chrome's map key slot", () => {
     mount({ mapKey });
     resize(390, 800);
     // A toolbar makes the row taller, so the key's natural bottom is already above it.
-    place("bottom-centre", 700, 88);
+    place("bottom-center", 700, 88);
     placeKey(60, 688);
     triggerObservers();
     const lift = 700 - 12 - (800 - 12);
@@ -1188,7 +1188,7 @@ describe("the chrome's map key slot", () => {
     // A tall toolbar raises the bottom row by its height and the bottom inset,
     // -(406 + 12), from 512 to 94, leaving 94 - 12 - (60 + 12) = 10 px under
     // the pill. The key's base room leaves the raise out; CSS adds it.
-    place("bottom-centre", 150, 406);
+    place("bottom-center", 150, 406);
     triggerObservers();
     expect(cssVar(chromeVars.bottomStartRaise)).toBe(`${-(406 + 12)}px`);
     // Half of the 94 px left above the raised row is under the least room, and
@@ -1202,7 +1202,7 @@ describe("the chrome's map key slot", () => {
     );
     expect(crowded("map-key")).toBe("true");
     expect(isInert("map-key")).toBe(true);
-    place("bottom-centre", 556, 0);
+    place("bottom-center", 556, 0);
     triggerObservers();
     expect(crowded("map-key")).toBe("false");
     expect(isInert("map-key")).toBe(false);
@@ -1213,7 +1213,7 @@ describe("the chrome's map key slot", () => {
     resize(390, 800);
     placeKey(60);
     // A toolbar 100 px tall raises the row it shares width with by 100 + 12.
-    place("bottom-centre", 800 - 12 - 100, 100);
+    place("bottom-center", 800 - 12 - 100, 100);
     triggerObservers();
     const raise = Number.parseFloat(cssVar(chromeVars.mapKeyRaise));
     expect(raise).toBe(-(100 + 12));
@@ -1235,10 +1235,10 @@ describe("the chrome's map key slot", () => {
   it("measures again once a slot has left the page, because the key's resting place moves with the row", () => {
     const stage = mount({ mapKey });
     resize(390, 800);
-    const centre = slot("bottom-centre");
+    const center = slot("bottom-center");
     // A taller bottom row (the toolbar) has the key rest 72 px higher.
     Object.defineProperty(slot("map-key"), "offsetTop", {
-      get: () => (root().contains(centre) ? 600 : 672),
+      get: () => (root().contains(center) ? 600 : 672),
       configurable: true,
     });
     Object.defineProperty(slot("map-key"), "offsetHeight", {
@@ -1248,7 +1248,7 @@ describe("the chrome's map key slot", () => {
     triggerObservers();
     expect(cssVar(chromeVars.mapKeyLift)).toBe(`${744 - 12 - 660}px`);
 
-    stage.set({ bottomCentre: undefined });
+    stage.set({ bottomCenter: undefined });
 
     expect(cssVar(chromeVars.mapKeyLift)).toBe(`${744 - 12 - 732}px`);
   });

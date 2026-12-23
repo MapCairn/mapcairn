@@ -6,7 +6,7 @@ export type { StatusMessageVariant } from "./StatusMessageElement";
 
 /**
  * What a toast or banner is drawn from: an icon, text and a dismiss button, so
- * the variant is never conveyed by colour alone. It is the one visible live
+ * the variant is never conveyed by color alone. It is the one visible live
  * region besides the hidden announcer: `role="status"` for info and success,
  * `role="alert"` for errors.
  *
@@ -32,7 +32,7 @@ export interface StatusMessageProps {
    * Changing it after mount has no effect; remount with a `key` instead.
    */
   readonly autoDismissMs?: number;
-  /** The accessible name of the dismiss button, in the language shown (the catalogue's "ui.dismiss"). */
+  /** The accessible name of the dismiss button, in the language shown (the catalog's "ui.dismiss"). */
   readonly dismissLabel: string;
   /**
    * Moves focus to a stable stop, such as the map region. The message calls it

@@ -22,7 +22,7 @@ const FOCUSABLE_CONTROLS = 19;
  * The component-states fixture (e2e/fixture): every primitive of the map
  * interface in every state, served as a production build under a strict
  * policy. It holds the checks the reference site's design guide used to hold
- * for the primitives: keyboard reach, focus rings, forced colours and every
+ * for the primitives: keyboard reach, focus rings, forced colors and every
  * state.
  *
  * Titles tagged @a11y run under `pnpm run a11y`; the rest under `pnpm run e2e`.
@@ -86,7 +86,7 @@ test.describe("component states fixture", () => {
     const fixture = new FixturePage(page);
     await fixture.goto();
     await expect(page).toHaveTitle("Component states | MapCairn test fixture");
-    await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en-US");
     await expect(fixture.heading).toHaveCount(1);
     await expect(page.getByRole("main")).toHaveCount(1);
     expect(messages.filter((message) => message.startsWith("error:"))).toEqual(
@@ -194,7 +194,7 @@ test.describe("component states fixture", () => {
       name: "Distance units",
     });
     await expect(
-      disabledGroup.getByRole("radio", { name: "Kilometres" }),
+      disabledGroup.getByRole("radio", { name: "Kilometers" }),
     ).toBeChecked();
     await expect(disabledGroup.getByRole("radio").first()).toBeDisabled();
   });
@@ -462,7 +462,7 @@ test.describe("component states fixture accessibility @a11y", () => {
     });
   });
 
-  test("forced colours keep the page readable and in bounds @a11y", async ({
+  test("forced colors keep the page readable and in bounds @a11y", async ({
     page,
   }) => {
     await page.emulateMedia({ forcedColors: "active" });
@@ -474,7 +474,7 @@ test.describe("component states fixture accessibility @a11y", () => {
     expect(result.missing).toEqual([]);
   });
 
-  test("forced colours keep a switch's state apart by more than colour @a11y", async ({
+  test("forced colors keep a switch's state apart by more than color @a11y", async ({
     page,
   }) => {
     await page.emulateMedia({ forcedColors: "active" });
@@ -487,8 +487,8 @@ test.describe("component states fixture accessibility @a11y", () => {
       locator.evaluate((element) => getComputedStyle(element).backgroundColor);
     const off = track("Example option");
     const on = track("Show zoom buttons");
-    // The state is told by more than colour: the checked track fills in a
-    // colour of its own and its thumb carries a tick the unchecked one lacks.
+    // The state is told by more than color: the checked track fills in a
+    // color of its own and its thumb carries a tick the unchecked one lacks.
     expect(await fill(on)).not.toBe(await fill(off));
     await expect(on.locator("svg")).toHaveCount(1);
     await expect(off.locator("svg")).toHaveCount(0);

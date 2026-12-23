@@ -39,7 +39,7 @@ interface NominatimItem {
 export interface NominatimSearchProviderOptions {
   /**
    * The `fetch` to use. Read lazily from `globalThis` when omitted, so a test
-   * or a polyfill installed after construction is still honoured.
+   * or a polyfill installed after construction is still honored.
    */
   readonly fetch?: typeof fetch;
   /**
@@ -139,7 +139,7 @@ function toSearchResult(item: NominatimItem): SearchResult | null {
   return {
     id: String(item.place_id),
     ...toLabels(item),
-    centre: { lat, lng },
+    center: { lat, lng },
     ...(bounds ? { bounds } : {}),
   };
 }

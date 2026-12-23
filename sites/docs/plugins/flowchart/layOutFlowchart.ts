@@ -143,7 +143,7 @@ function lengthOf(sizes: readonly number[], gap: number): number {
   );
 }
 
-/** A unit's boxes in rows by the arrows between them, each row centred. */
+/** A unit's boxes in rows by the arrows between them, each row centered. */
 function layOutUnit(unit: Unit, edges: readonly FlowEdge[]): UnitContent {
   const ids = unit.nodes.map((node) => node.id);
   const inside = edges.filter(
@@ -220,18 +220,18 @@ function placeEdges(
   edges: readonly FlowEdge[],
   boxes: ReadonlyMap<string, Box>,
 ): PlacedEdge[] {
-  const centre = (id: string): number => {
+  const center = (id: string): number => {
     const box = boxes.get(id) ?? NOWHERE;
     return box.x + box.width / 2;
   };
   const leaving = (id: string): FlowEdge[] =>
     edges
       .filter((edge) => edge.from === id)
-      .sort((a, b) => centre(a.to) - centre(b.to));
+      .sort((a, b) => center(a.to) - center(b.to));
   const arriving = (id: string): FlowEdge[] =>
     edges
       .filter((edge) => edge.to === id)
-      .sort((a, b) => centre(a.from) - centre(b.from));
+      .sort((a, b) => center(a.from) - center(b.from));
   return edges.map((edge) => {
     const source = boxes.get(edge.from) ?? NOWHERE;
     const target = boxes.get(edge.to) ?? NOWHERE;

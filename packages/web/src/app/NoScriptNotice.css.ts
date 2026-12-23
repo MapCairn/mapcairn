@@ -3,7 +3,7 @@
 import { focusRingStyle, tokens } from "@mapcairn/theme";
 import { style } from "@vanilla-extract/css";
 
-/** Gives the card room from the page's edge; the header it sits in is centred over the page (`mapHeader`). */
+/** Gives the card room from the page's edge; the header it sits in is centered over the page (`mapHeader`). */
 export const cell = style({
   padding: tokens.space.inset,
 });
@@ -20,9 +20,9 @@ export const card = style({
   overflowY: "auto",
   padding: tokens.space.lg,
   borderRadius: tokens.radius.sheet,
-  backgroundColor: tokens.colour.surfaceRaised,
+  backgroundColor: tokens.color.surfaceRaised,
   boxShadow: tokens.shadow.sheet,
-  color: tokens.colour.text,
+  color: tokens.color.text,
   fontFamily: tokens.type.family,
 });
 
@@ -44,12 +44,12 @@ export const links = style({
   listStyle: "none",
 });
 
-/** A link: underlined so colour is not the only cue, and at least a target tall. */
+/** A link: underlined so color is not the only cue, and at least a target tall. */
 export const link = style({
   display: "inline-flex",
   alignItems: "center",
   minHeight: tokens.size.minTarget,
-  color: tokens.colour.accent,
+  color: tokens.color.accent,
   fontSize: tokens.type.body.size,
   lineHeight: tokens.type.body.lineHeight,
   textDecoration: "underline",

@@ -52,7 +52,7 @@
               {
                 "object": "navigator",
                 "property": "clipboard",
-                "message": "The clipboard belongs in an adapter behind the ClipboardPort. Use the useClipboard hook."
+                "message": "The clipboard belongs in an adapter behind the ClipboardWriter. Use the useClipboard hook."
               },
               {
                 "object": "window",
@@ -417,7 +417,7 @@
       }
     },
     {
-      // The Storybook workbench follows the system colour scheme in its
+      // The Storybook workbench follows the system color scheme in its
       // manager and its preview; this one file holds both media queries.
       "includes": ["packages/map/.storybook/scheme.ts"],
       "linter": {

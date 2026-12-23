@@ -1,7 +1,7 @@
 /** @jsxImportSource hono/jsx */
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { type MessageCatalogue, THEME_STORAGE_KEY } from "@mapcairn/core";
+import { type MessageCatalog, THEME_STORAGE_KEY } from "@mapcairn/core";
 import type { Child } from "hono/jsx";
 import {
   PLAYGROUND_PATH,
@@ -51,7 +51,7 @@ function code(text: string): Child {
   return <code>{text}</code>;
 }
 
-/** One section of the policy: a heading and a paragraph, both from the catalogue. */
+/** One section of the policy: a heading and a paragraph, both from the catalog. */
 function PolicySection({
   heading,
   body,
@@ -72,7 +72,7 @@ function PolicySection({
 }
 
 /** The policy's words in one language: the heading, the sections and the two links back. */
-function PolicyContent({ messages }: { readonly messages: MessageCatalogue }) {
+function PolicyContent({ messages }: { readonly messages: MessageCatalog }) {
   const { t } = messages;
   const newTab = t("layers.card.opensInNewTab", {});
   return (
@@ -187,13 +187,13 @@ function PolicyContent({ messages }: { readonly messages: MessageCatalogue }) {
 /** Props for {@link PrivacyPage}. */
 export interface PrivacyPageProps {
   /** The language the server shows the page in, the host's default. */
-  readonly messages: MessageCatalogue;
+  readonly messages: MessageCatalog;
   /**
    * The other languages the host offers. Each is written into a `<template>`
    * in the main element, with its tab title, for the browser to show the
    * visitor's one (`host/pageLanguage.ts`).
    */
-  readonly alternatives?: readonly MessageCatalogue[];
+  readonly alternatives?: readonly MessageCatalog[];
 }
 
 /**

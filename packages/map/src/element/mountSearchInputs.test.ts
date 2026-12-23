@@ -24,7 +24,7 @@ afterEach(destroyMounted);
 const PLACE: SearchResult = {
   id: "ben",
   label: "Ben Nevis",
-  centre: { lat: 56.8, lng: -5 },
+  center: { lat: 56.8, lng: -5 },
 };
 
 async function mounted(options: MapCairnOptions) {
@@ -66,7 +66,7 @@ describe("what the chrome hands the search pill", () => {
     );
   });
 
-  it("includes the catalogue, whose words answer a pair of coordinates without a search", async () => {
+  it("includes the catalog, whose words answer a pair of coordinates without a search", async () => {
     const search = new FakeSearchProvider();
     const { element, input } = await mounted({ services: { search } });
 

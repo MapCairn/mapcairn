@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { type MessageCatalogue, resolveText } from "@mapcairn/core";
+import { type MessageCatalog, resolveText } from "@mapcairn/core";
 import type { HelpAbout } from "../panels/HelpSection/helpAbout";
 import type { MapCairnLink, MapCairnOptions } from "./types";
 
@@ -31,18 +31,18 @@ export interface HostText {
 }
 
 function optional(
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
   text: string | undefined,
 ): string | undefined {
   return text === undefined ? undefined : resolveText(messages, text);
 }
 
-function link(messages: MessageCatalogue, source: MapCairnLink) {
+function link(messages: MessageCatalog, source: MapCairnLink) {
   return { href: source.href, label: resolveText(messages, source.label) };
 }
 
 function aboutFor(
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
   about: HostContent["about"],
 ): HelpAbout | undefined {
   if (about === undefined) {
@@ -62,7 +62,7 @@ function aboutFor(
 }
 
 function engineNoticeFor(
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
   notice: HostContent["engineNotice"],
 ): ResolvedEngineNotice | undefined {
   if (notice === undefined) {
@@ -85,7 +85,7 @@ function engineNoticeFor(
  * filled in, so a note that is left out keeps the interface's own default.
  */
 export function hostTextOf(
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
   content: HostContent,
 ): HostText {
   const { notes } = content;

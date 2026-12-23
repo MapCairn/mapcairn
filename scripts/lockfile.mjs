@@ -2,16 +2,16 @@
 // Copyright MapCairn contributors
 /**
  * Reads the repository's `pnpm-lock.yaml` for the scripts that walk the
- * dependency tree (the SDK licence check, the React check and the consumer
+ * dependency tree (the SDK license check, the React check and the consumer
  * check).
  *
- * `pnpm-lock.yaml` has no hoisted tree and no licence field. This turns it into
+ * `pnpm-lock.yaml` has no hoisted tree and no license field. This turns it into
  * the table those scripts already read, the `packages` table of an npm
  * lockfile: workspace folders, links to them, and one entry for each installed
  * snapshot, with its version and dependency maps. Because nothing is hoisted,
  * every entry also carries `resolvedDependencies`, the key of the entry each of
  * its dependencies resolves to, so a walk follows the lockfile's own edges. A
- * licence comes from the installed package's manifest, so an install has to
+ * license comes from the installed package's manifest, so an install has to
  * come first.
  */
 import { readdirSync, readFileSync } from "node:fs";
@@ -187,7 +187,7 @@ function importerSpecifiers(importer) {
 }
 
 /**
- * The licence of an installed package, in its string form only, and only when
+ * The license of an installed package, in its string form only, and only when
  * the installed manifest is the very package and version the lockfile names.
  *
  * @param {ManifestSource} source
@@ -195,7 +195,7 @@ function importerSpecifiers(importer) {
  * @param {string} version
  * @returns {{ license?: string }}
  */
-function installedLicence(source, name, version) {
+function installedLicense(source, name, version) {
   const manifest = source.installed(name, version);
   const trusted = manifest?.name === name && manifest?.version === version;
   return trusted && typeof manifest?.license === "string"
@@ -219,7 +219,7 @@ function withoutPeers(edges, peerNames) {
 }
 
 /**
- * The entry of one snapshot: what it is, what it needs and where its licence
+ * The entry of one snapshot: what it is, what it needs and where its license
  * is, without the keys its dependencies resolve to.
  *
  * @param {string} snapshot The snapshot identifier, peer suffix included.
@@ -243,7 +243,7 @@ function snapshotEntry(snapshot, edges, meta, source) {
       ? { optionalDependencies: optional }
       : {}),
     ...pick(meta, PEER_FIELDS),
-    ...(nonRegistry ? {} : installedLicence(source, name, version)),
+    ...(nonRegistry ? {} : installedLicense(source, name, version)),
   };
 }
 
@@ -453,7 +453,7 @@ function sourceOf(root) {
 
 /**
  * Reads a checkout's `pnpm-lock.yaml` as an npm-shaped lockfile, with each
- * licence from the installed `node_modules`.
+ * license from the installed `node_modules`.
  *
  * @param {string} root The repository root.
  * @returns {{ packages: Record<string, any> }}
@@ -555,7 +555,7 @@ function newestSnapshots(lines) {
  * For a package from the registry it gives what `readLockfile` gives as
  * `node_modules/<name>`: the root workspace's own dependency, else the newest
  * installed version, which is how a package that only a dependency brings
- * (`webpack`) is found. A URL or an npm alias is not normalised. It relies on
+ * (`webpack`) is found. A URL or an npm alias is not normalized. It relies on
  * the layout pnpm writes, where a dependency's `specifier` comes before its
  * `version`. A test holds the two readers to the same answer for the tools the
  * consumer check pins.

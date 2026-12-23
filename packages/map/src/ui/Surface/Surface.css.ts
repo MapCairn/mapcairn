@@ -6,7 +6,7 @@ import { primitiveRecipe } from "../primitiveRecipe";
 /**
  * The translucent, blurred surface every piece of floating chrome sits on.
  * The opaque fallback (no `backdrop-filter`, reduced transparency, more
- * contrast, forced colours) comes from the colour and blur tokens, so nothing
+ * contrast, forced colors) comes from the color and blur tokens, so nothing
  * here branches on it. The border is transparent by default and painted by
  * the `chromeBorder` token where shape must stay visible.
  */
@@ -14,13 +14,13 @@ export const surface = primitiveRecipe({
   base: {
     ...surfaceBlurStyle,
     boxSizing: "border-box",
-    border: `1px solid ${tokens.colour.chromeBorder}`,
-    color: tokens.colour.text,
+    border: `1px solid ${tokens.color.chromeBorder}`,
+    color: tokens.color.text,
   },
   variants: {
     variant: {
       floating: { boxShadow: tokens.shadow.floating },
-      raised: { backgroundColor: tokens.colour.surfaceRaised },
+      raised: { backgroundColor: tokens.color.surfaceRaised },
       flat: {},
     },
     radius: {

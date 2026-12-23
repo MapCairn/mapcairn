@@ -3,7 +3,7 @@
 
 /**
  * Why a body could not be read: it is over the limit (`too-large`), it stopped
- * with an error before its end (`unreadable`, which includes a cancelled
+ * with an error before its end (`unreadable`, which includes a canceled
  * request, so a caller that holds a signal checks it first), or it is not
  * JSON (`not-json`).
  *
@@ -89,7 +89,7 @@ async function readText(response: Response, maxBytes: number): Promise<string> {
  *   and again while reading, because the header can be missing or wrong (and
  *   describes the compressed size). Bytes are counted, not characters.
  * @throws `ResponseBodyError`: `too-large` when the body is over the limit,
- *   `unreadable` when it cannot be read to its end (a cancelled request's
+ *   `unreadable` when it cannot be read to its end (a canceled request's
  *   body stops with an error, which the caller reads from its own signal),
  *   `not-json` when it is not JSON.
  *

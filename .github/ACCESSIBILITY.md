@@ -4,15 +4,15 @@ MapCairn targets WCAG 2.2 AA for the reference site, the documentation site and 
 
 ## What the project aims for
 
-The design rules in [`DESIGN.md`](../DESIGN.md) say that every gesture has a keyboard or single-tap equivalent, focus is always visible, nothing is conveyed by colour alone, and contrast meets AA in both themes. Controls aim at a 44 px target, and the interface follows `prefers-reduced-motion`, `prefers-contrast` and the browser's text size.
+The design rules in [`DESIGN.md`](../DESIGN.md) say that every gesture has a keyboard or single-tap equivalent, focus is always visible, nothing is conveyed by color alone, and contrast meets AA in both themes. Controls aim at a 44 px target, and the interface follows `prefers-reduced-motion`, `prefers-contrast` and the browser's text size.
 
 ## How it is checked today
 
 - Playwright specs tagged `@a11y` run axe with the WCAG 2.0, 2.1 and 2.2 A and AA rules and the best-practice rules, in the light and dark themes, at six viewports from 320 px to 1920 px wide (`pnpm run a11y`). The required `e2e` check in CI runs them.
 - The documentation site's audited pages are checked the same way at 320, 390 and 1280 px, in both themes.
-- Other specs measure target sizes and text resizing, and check reduced motion and the more-contrast and forced-colours settings.
-- `@mapcairn/theme` calculates colour contrast, and `createThemeStylesheet` refuses a host theme that falls below AA.
-- A page with two maps can name each one: `<mapcairn-map>` takes an optional `label` attribute, which is added to the name of each landmark, and `e2e/two-maps.spec.ts` runs axe's landmark and duplicate-id rules over two labelled maps.
+- Other specs measure target sizes and text resizing, and check reduced motion and the more-contrast and forced-colors settings.
+- `@mapcairn/theme` calculates color contrast, and `createThemeStylesheet` refuses a host theme that falls below AA.
+- A page with two maps can name each one: `<mapcairn-map>` takes an optional `label` attribute, which is added to the name of each landmark, and `e2e/two-maps.spec.ts` runs axe's landmark and duplicate-id rules over two labeled maps.
 - The harmony scanner, part of `pnpm run lint`, fails on a positive `tabindex`, an icon-only button with no name, a removed focus outline and a page that blocks pinch zoom.
 - The `review-ui` skill reads interface changes against the design rules.
 
@@ -51,7 +51,7 @@ The announcer is checked in code (`packages/map/src/ui/LiveRegion/announcer.test
 | Settings   | Choose Globe in Layers, then Flat.                                              | "Map shape: globe", then "Map shape: flat".                                                                    |
 | Settings   | Choose another basemap.                                                         | "Basemap changed to ...".                                                                                      |
 | Settings   | Choose another language, where the host offers one.                             | "Language: ...".                                                                                               |
-| Sheet      | On a phone-sized window, drag or key the sheet between its heights.             | "Panel minimised", "Panel half height" or "Panel full height"; none when the sheet first opens.                |
+| Sheet      | On a phone-sized window, drag or key the sheet between its heights.             | "Panel minimized", "Panel half height" or "Panel full height"; none when the sheet first opens.                |
 | Draw       | Start drawing, add three points, finish the line.                               | "Point 1 added." and so on with the length, then "... finished." with its length.                              |
 | Draw       | Delete the shape, then choose Undo.                                             | "Deleted ... Undo brings it back.", then "Undone."                                                             |
 | Draw       | Drag a vertex.                                                                  | One message after you stop moving, not one for each step.                                                      |
@@ -64,7 +64,7 @@ The announcer is checked in code (`packages/map/src/ui/LiveRegion/announcer.test
 | Palette    | Open the command palette, type, choose a Map style command.                     | The count of rows after you pause; after it closes, "Basemap changed to ...".                                  |
 | Palette    | Open the palette and, while it is open, wait for a layer to finish loading.     | Nothing is read for the layer while the palette is open; its message is read once, when the palette closes.    |
 | Offline    | Switch the network off, then on.                                                | "You are offline. Parts of the map may not load." then "You are back online."                                  |
-| Two maps   | Put two labelled maps on a page and drop a pin on each.                         | Each message starts with its map's label.                                                                      |
+| Two maps   | Put two labeled maps on a page and drop a pin on each.                          | Each message starts with its map's label.                                                                      |
 
 Record, for each row, what was read, anything missing or doubled, and the screen reader, browser and operating system versions. Post the results as a comment on #146, and open an issue for each missing, doubled or garbled message.
 

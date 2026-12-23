@@ -63,7 +63,7 @@ const ROUTE: RouteResult = {
           [4.8357, 45.764],
         ],
       },
-      properties: { distance: 465000, duration: 16200 },
+      properties: { distanceMeters: 465000, durationSeconds: 16200 },
     },
     {
       type: "Feature",
@@ -75,11 +75,11 @@ const ROUTE: RouteResult = {
           [5.3698, 43.2965],
         ],
       },
-      properties: { distance: 315000, duration: 12600 },
+      properties: { distanceMeters: 315000, durationSeconds: 12600 },
     },
   ],
-  distance: 780000,
-  duration: 28800,
+  distanceMeters: 780000,
+  durationSeconds: 28800,
 };
 
 const AREA: ReachableAreaResult = {
@@ -135,7 +135,7 @@ const SCRIPTED_FAILURES: readonly ScriptedRoutingFailure[] = [
   "no-route",
   "rate-limited",
   "unsupported",
-  "unauthorised",
+  "unauthorized",
   "server",
 ];
 
@@ -161,7 +161,7 @@ async function failureKind(promise: Promise<unknown>): Promise<string> {
 }
 
 /**
- * Runs the shared behavioural suite for a `RoutingProvider`. Every test
+ * Runs the shared behavioral suite for a `RoutingProvider`. Every test
  * calls `create` for a fresh subject.
  */
 export function runRoutingProviderContract(
@@ -187,14 +187,14 @@ export function runRoutingProviderContract(
             expect(Number.isFinite(position[0])).toBe(true);
             expect(Number.isFinite(position[1])).toBe(true);
           }
-          expect(Number.isFinite(leg.properties.distance)).toBe(true);
-          expect(leg.properties.distance).toBeGreaterThanOrEqual(0);
-          expect(Number.isFinite(leg.properties.duration)).toBe(true);
-          expect(leg.properties.duration).toBeGreaterThanOrEqual(0);
+          expect(Number.isFinite(leg.properties.distanceMeters)).toBe(true);
+          expect(leg.properties.distanceMeters).toBeGreaterThanOrEqual(0);
+          expect(Number.isFinite(leg.properties.durationSeconds)).toBe(true);
+          expect(leg.properties.durationSeconds).toBeGreaterThanOrEqual(0);
         }
       });
 
-      it("totals the distance in metres and the duration in seconds of its legs", async () => {
+      it("totals the distance in meters and the duration in seconds of its legs", async () => {
         const { provider, controls } = create();
         controls.willReturnRoute(ROUTE);
         const result = await provider.route({
@@ -202,15 +202,15 @@ export function runRoutingProviderContract(
           mode: "drive",
         });
         const distance = result.features.reduce(
-          (sum, leg) => sum + leg.properties.distance,
+          (sum, leg) => sum + leg.properties.distanceMeters,
           0,
         );
         const duration = result.features.reduce(
-          (sum, leg) => sum + leg.properties.duration,
+          (sum, leg) => sum + leg.properties.durationSeconds,
           0,
         );
-        expect(result.distance).toBeCloseTo(distance, 3);
-        expect(result.duration).toBeCloseTo(duration, 3);
+        expect(result.distanceMeters).toBeCloseTo(distance, 3);
+        expect(result.durationSeconds).toBeCloseTo(duration, 3);
       });
 
       for (const mode of MODES) {

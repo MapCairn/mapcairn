@@ -53,7 +53,7 @@ async function mounted(options: MapCairnOptions = OPTIONS) {
   const handle = mountOn(container(), tools, options);
   await drawn(handle);
   await vi.waitFor(() =>
-    expect(handle.layersState.getState().catalogue).toBe("ready"),
+    expect(handle.layersState.getState().catalog).toBe("ready"),
   );
   const adapter = tools.adapters[0] as FakeMapAdapter;
   return { handle, adapter, tools };
@@ -84,7 +84,7 @@ describe("refreshLayer on a mounted map", () => {
     });
     await drawn(handle);
     await vi.waitFor(() =>
-      expect(handle.layersState.getState().catalogue).toBe("ready"),
+      expect(handle.layersState.getState().catalog).toBe("ready"),
     );
     handle.setLayerEnabled(FEED, true);
     await vi.waitFor(() => expect(source.requests).toHaveLength(1));
@@ -255,7 +255,7 @@ describe("the feed's own data is untouched by an overlay", () => {
       {
         id: samplePoint("a").id,
         position: { lat: 0, lng: 0 },
-        colour: "#000000",
+        color: "#000000",
         radius: 5,
         shape: "circle",
       },

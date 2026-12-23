@@ -7,7 +7,7 @@ import {
   featureRefKey,
   hasCard,
   isFeedLayer,
-  type MessageCatalogue,
+  type MessageCatalog,
 } from "@mapcairn/core";
 import { nothing, type PropertyDeclarations } from "lit";
 import { ComposedElements } from "../lit/composedElements";
@@ -62,8 +62,8 @@ export class FoundElement extends PrivateElement {
 
   /** The layers state, or null before the parent has handed it over. */
   declare layers: DataLayers | null;
-  /** The active catalogue, or null before the parent has handed it over. */
-  declare messages: MessageCatalogue | null;
+  /** The active catalog, or null before the parent has handed it over. */
+  declare messages: MessageCatalog | null;
   /** The formatters card templates may name. */
   declare formatters: FormatterRegistry;
   /** Where the chrome covers the map, and the page's reading direction. */
@@ -77,7 +77,7 @@ export class FoundElement extends PrivateElement {
   map: RevealMap | null = null;
   /** Says what happened, through the page's one live region. */
   announce: Announce | undefined = undefined;
-  /** Called after "Show on map" has centred the feature, so the host can make room for the map. */
+  /** Called after "Show on map" has centered the feature, so the host can make room for the map. */
   onShowOnMap: (() => void) | undefined = undefined;
 
   readonly #composed = new ComposedElements();
@@ -149,7 +149,7 @@ export class FoundElement extends PrivateElement {
 
   #card(
     layers: DataLayers,
-    messages: MessageCatalogue,
+    messages: MessageCatalog,
     { layer, feature }: SelectedFeature,
   ): unknown {
     const { definition } = layer;
@@ -210,7 +210,7 @@ export class FoundElement extends PrivateElement {
 
   #list(
     layers: DataLayers,
-    messages: MessageCatalogue,
+    messages: MessageCatalog,
     choices: readonly SelectedFeature[],
   ): FeatureChoicesElement {
     const { formatters } = this;
@@ -238,7 +238,7 @@ export class FoundElement extends PrivateElement {
 
   #show(
     layers: DataLayers,
-    messages: MessageCatalogue,
+    messages: MessageCatalog,
     layerId: string,
     feature: SelectedFeature["feature"],
   ): void {

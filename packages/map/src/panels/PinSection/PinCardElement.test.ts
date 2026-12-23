@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { FakeMessageCatalogue } from "@mapcairn/core";
+import { FakeMessageCatalog } from "@mapcairn/core";
 import { screen, within } from "@testing-library/dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mountElement, unmountElements } from "../../elementTestUtils";
@@ -10,7 +10,7 @@ import type { PinCardElement } from "./PinCardElement";
 import { type PinCardView, pinCardContent } from "./pinSectionContent";
 
 const tags = definePrivateElements();
-const content = pinCardContent(new FakeMessageCatalogue());
+const content = pinCardContent(new FakeMessageCatalog());
 
 const VIEW: PinCardView = {
   coordinates: "-26.20410, 28.04730",

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { PaletteSource } from "@mapcairn/core";
+import type { MapCommandSource } from "@mapcairn/core";
 import type { DataLayers } from "../../layers/dataLayers";
 import { layerCommands } from "./layerCommands";
 import {
@@ -41,7 +41,7 @@ export interface SdkCommandInputs
  */
 export function createSdkCommandSource(
   inputs: SdkCommandInputs,
-): PaletteSource {
+): MapCommandSource {
   const { tools, controller } = inputs;
   return () => [
     ...toolCommands(inputs),

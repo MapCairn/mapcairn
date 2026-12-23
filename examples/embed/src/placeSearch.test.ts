@@ -35,7 +35,7 @@ const FAILURE_STATUS: Readonly<
   Record<Exclude<SearchErrorKind, "network">, number>
 > = {
   "rate-limited": 429,
-  unauthorised: 401,
+  unauthorized: 401,
   server: 500,
   invalid: 404,
 };
@@ -47,8 +47,8 @@ function toItem(result: SearchResult) {
     id: result.id,
     name: result.label,
     ...(result.secondaryLabel ? { area: result.secondaryLabel } : {}),
-    lat: result.centre.lat,
-    lon: result.centre.lng,
+    lat: result.center.lat,
+    lon: result.center.lng,
     ...(bounds
       ? { box: [bounds.south, bounds.west, bounds.north, bounds.east] }
       : {}),
@@ -183,7 +183,7 @@ describe("the requests the providers send", () => {
 });
 
 describe("the mapping from the service's items to search results", () => {
-  it("reads the id, labels, centre and the extent as south, west, north, east", async () => {
+  it("reads the id, labels, center and the extent as south, west, north, east", async () => {
     const { scripted, provider } = setupSearch();
     scripted.setScript({
       kind: "results",
@@ -192,7 +192,7 @@ describe("the mapping from the service's items to search results", () => {
           id: "a",
           label: "A",
           secondaryLabel: "Somewhere",
-          centre: { lat: 1, lng: 2 },
+          center: { lat: 1, lng: 2 },
           bounds: { south: 0, west: 1, north: 3, east: 4 },
         },
       ],
@@ -203,7 +203,7 @@ describe("the mapping from the service's items to search results", () => {
         id: "a",
         label: "A",
         secondaryLabel: "Somewhere",
-        centre: { lat: 1, lng: 2 },
+        center: { lat: 1, lng: 2 },
         bounds: { south: 0, west: 1, north: 3, east: 4 },
       },
     ]);
@@ -227,7 +227,7 @@ describe("the mapping from the service's items to search results", () => {
     });
 
     expect(await provider.search("x")).toEqual([
-      { id: "bad-extent", label: "Bad extent", centre: { lat: 1, lng: 2 } },
+      { id: "bad-extent", label: "Bad extent", center: { lat: 1, lng: 2 } },
     ]);
   });
 
@@ -243,7 +243,7 @@ describe("the mapping from the service's items to search results", () => {
     expect((error as SearchError).kind).toBe("invalid");
   });
 
-  it("fails a body that is not JSON, and tells a cancelled request from a failed one", async () => {
+  it("fails a body that is not JSON, and tells a canceled request from a failed one", async () => {
     const notJson = new PlaceSearchProvider({
       fetch: (() =>
         Promise.resolve(
@@ -251,7 +251,7 @@ describe("the mapping from the service's items to search results", () => {
         )) as PlacesFetch,
     });
     const controller = new AbortController();
-    const cancelled = new PlaceSearchProvider({
+    const canceled = new PlaceSearchProvider({
       fetch: (() => {
         controller.abort();
         return Promise.resolve(new Response("<html>", { status: 200 }));
@@ -262,7 +262,7 @@ describe("the mapping from the service's items to search results", () => {
       kind: "invalid",
     });
     await expect(
-      cancelled.search("x", { signal: controller.signal }),
+      canceled.search("x", { signal: controller.signal }),
     ).rejects.toBeInstanceOf(PortAbortError);
   });
 
@@ -320,7 +320,7 @@ describe("the example's local service", () => {
     });
   });
 
-  it("returns nothing for a query that matches nothing, and honours the limit", async () => {
+  it("returns nothing for a query that matches nothing, and honors the limit", async () => {
     expect(await search.search("zzz")).toEqual([]);
     expect(await search.search("sample", { limit: 2 })).toHaveLength(2);
   });
@@ -342,7 +342,7 @@ describe("the example's local service", () => {
     expect(far).toBeNull();
   });
 
-  it("rejects a request that is already cancelled, and answers 404 for an unknown path", async () => {
+  it("rejects a request that is already canceled, and answers 404 for an unknown path", async () => {
     const controller = new AbortController();
     controller.abort();
 

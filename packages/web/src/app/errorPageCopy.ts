@@ -5,7 +5,7 @@ import type { HostMessageKey } from "../i18n/hostMessages";
 /** What went wrong, in the words the page shows. */
 export type ErrorPageKind = "not-found" | "unexpected";
 
-/** The catalogue keys of each kind's title and message. */
+/** The catalog keys of each kind's title and message. */
 export const ERROR_PAGE_COPY: Readonly<
   Record<
     ErrorPageKind,

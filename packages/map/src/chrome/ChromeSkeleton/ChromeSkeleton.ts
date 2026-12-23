@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { MessageCatalogue } from "@mapcairn/core";
+import type { MessageCatalog } from "@mapcairn/core";
 import type { MapTool } from "../../element/tools";
 import {
   COMMAND_ICON,
@@ -82,15 +82,13 @@ export interface ChromeSkeletonCopy {
 }
 
 /**
- * The skeleton's words from `catalogue`, by the keys the live search pill,
+ * The skeleton's words from `catalog`, by the keys the live search pill,
  * end stack and credits button use, so the skeleton and the controls that
  * replace it say the same. A host calls it with its default-language
- * catalogue, on the server and in the browser alike, because the skeleton
+ * catalog, on the server and in the browser alike, because the skeleton
  * needs nothing but these words.
  */
-export function chromeSkeletonCopy({
-  t,
-}: MessageCatalogue): ChromeSkeletonCopy {
+export function chromeSkeletonCopy({ t }: MessageCatalog): ChromeSkeletonCopy {
   return {
     search: {
       placeholder: t("tools.search.places", {}),
@@ -160,7 +158,7 @@ const ESCAPES = {
 
 /**
  * Text or an attribute value made safe to write between tags or inside quotes.
- * A value that is not text (a key the catalogue lacks can give `undefined`) is
+ * A value that is not text (a key the catalog lacks can give `undefined`) is
  * written as text too, and `undefined` and `null` as nothing, so a missing word
  * never stops a page from rendering.
  */
@@ -308,7 +306,7 @@ function controlGroupHtml(
   );
 }
 
-/** A labelled button of the bar as the live one renders it: the icon above its visible label, out of the tab order. */
+/** A labeled button of the bar as the live one renders it: the icon above its visible label, out of the tab order. */
 function barButtonHtml(
   label: string,
   icon: IconDrawing,
@@ -409,13 +407,13 @@ function slotHtml(name: string, className: string, content: string): string {
  * list names its tool, with the zoom group on a device with a fine pointer and
  * the credits button, which are always drawn, each in the slot and grid the
  * live chrome uses, so the live chrome replaces it in the same boxes. A host writes the
- * string into its page over the map's background colour, as the first paint
+ * string into its page over the map's background color, as the first paint
  * before the map mounts (inside a wrapper that takes no box of its own,
  * `display: contents`, when the host sets it as HTML).
  *
  * @remarks It is a pure function of its options: no browser global,
  *   no provider, no custom element, so a server renders it. Every word is
- *   escaped (`&`, `<`, `>`, `"` and `'`) whatever the catalogue holds, and the
+ *   escaped (`&`, `<`, `>`, `"` and `'`) whatever the catalog holds, and the
  *   class names, icon paths and attribute names come from this package, so the
  *   string holds no markup but its own. It is decorative: `aria-hidden` and
  *   `inert`, so nobody can focus a control that does nothing yet. It reuses

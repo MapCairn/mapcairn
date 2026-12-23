@@ -3,17 +3,17 @@
 import {
   compositeOver,
   contrastRatio,
-  parseColour,
+  parseColor,
   type Rgba,
   type ThemeName,
   toHex,
   tokenValues,
 } from "@mapcairn/theme";
 
-type ColourRoles = tokenValues.ColourRoles;
-type ColourRole = keyof ColourRoles;
+type ColorRoles = tokenValues.ColorRoles;
+type ColorRole = keyof ColorRoles;
 
-const { themeValues, representativeBackdrops, colourRoleNames } = tokenValues;
+const { themeValues, representativeBackdrops, colorRoleNames } = tokenValues;
 
 /** WCAG 2.2 AA minimums: 1.4.3 for text, 1.4.11 for icons, edges and focus. */
 const AA_MINIMUM = { text: 4.5, "non-text": 3 } as const;
@@ -23,16 +23,16 @@ export type PairKind = keyof typeof AA_MINIMUM;
 
 /** One foreground and background pairing the app relies on. */
 export interface ContrastPair {
-  /** Stable id, used for test ids and to link a colour role to its pair. */
+  /** Stable id, used for test ids and to link a color role to its pair. */
   readonly id: string;
   /** How the pair reads on the page, for example "Muted text on surface". */
   readonly label: string;
-  readonly foreground: ColourRole;
+  readonly foreground: ColorRole;
   /**
    * The role underneath, or `basemaps` for a map overlay drawn straight on
    * the map, which is measured over every representative basemap.
    */
-  readonly background: ColourRole | "basemaps";
+  readonly background: ColorRole | "basemaps";
   readonly kind: PairKind;
   /** The AA minimum ratio for {@link kind}. */
   readonly minimum: number;
@@ -42,15 +42,15 @@ export interface ContrastPair {
    */
   readonly drawnWithHalo?: boolean;
   /** The halo such a mark is drawn on, when it is not `mapHalo`: the route is drawn on `mapRouteCasing`. */
-  readonly halo?: ColourRole;
+  readonly halo?: ColorRole;
 }
 
 /** Builds a pair with the minimum that matches its kind. */
 function pair(
   id: string,
   label: string,
-  foreground: ColourRole,
-  background: ColourRole | "basemaps",
+  foreground: ColorRole,
+  background: ColorRole | "basemaps",
   kind: PairKind,
 ): ContrastPair {
   return { id, label, foreground, background, kind, minimum: AA_MINIMUM[kind] };
@@ -58,11 +58,11 @@ function pair(
 
 /**
  * The pairs `packages/theme/src/contrast.test.ts` and `mapRoles.test.ts`
- * enforce for the default colour set, so the guide shows exactly what the tokens promise. Hairlines,
+ * enforce for the default color set, so the guide shows exactly what the tokens promise. Hairlines,
  * the scrim, the chrome border and the translucent map fills are exempt
  * there and are left out here. A map overlay is shown over the representative
  * backdrops only; `mapRoles.test.ts` also holds the map identity roles to 3:1
- * over every area colour of every basemap.
+ * over every area color of every basemap.
  */
 export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   pair("text-surface", "Text on surface", "text", "surface", "text"),
@@ -216,16 +216,16 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   ),
 ];
 
-/** Why a colour role has no contrast pair of its own. */
+/** Why a color role has no contrast pair of its own. */
 export interface ExemptRole {
   readonly exempt: string;
 }
 
 /**
- * The pair each colour role is judged by, or the reason it has none. A
+ * The pair each color role is judged by, or the reason it has none. A
  * `Record` over every role, so a new role fails typecheck until it is placed.
  */
-export const ROLE_PAIRS: Readonly<Record<ColourRole, string | ExemptRole>> = {
+export const ROLE_PAIRS: Readonly<Record<ColorRole, string | ExemptRole>> = {
   surface: "text-surface",
   surfaceRaised: "text-raised",
   text: "text-surface",
@@ -239,7 +239,7 @@ export const ROLE_PAIRS: Readonly<Record<ColourRole, string | ExemptRole>> = {
   controlBoundary: "boundary-surface",
   chromeBorder: {
     exempt:
-      "Transparent in light until forced colours paint it; a pale ring in dark, checked against the Dark basemap in contrast.test.ts",
+      "Transparent in light until forced colors paint it; a pale ring in dark, checked against the Dark basemap in contrast.test.ts",
   },
   danger: "danger-surface",
   dangerTint: "danger-danger-tint",
@@ -264,15 +264,15 @@ export const ROLE_PAIRS: Readonly<Record<ColourRole, string | ExemptRole>> = {
 };
 
 /**
- * The opaque colours a pair's background becomes. A translucent surface takes
+ * The opaque colors a pair's background becomes. A translucent surface takes
  * on whatever map is under it, so it is flattened over pure white, pure black
  * and Fiord's mid-dark land, the extremes and the mid-tone; a map overlay is
  * placed on every representative basemap.
  */
-function backgroundsFor(pairing: ContrastPair, roles: ColourRoles): Rgba[] {
+function backgroundsFor(pairing: ContrastPair, roles: ColorRoles): Rgba[] {
   if (pairing.background === "basemaps") {
     return Object.values(representativeBackdrops).map((backdrop) =>
-      parseColour(backdrop),
+      parseColor(backdrop),
     );
   }
   const role = roles[pairing.background];
@@ -291,7 +291,7 @@ function backgroundsFor(pairing: ContrastPair, roles: ColourRoles): Rgba[] {
  */
 function ratioOver(
   pairing: ContrastPair,
-  roles: ColourRoles,
+  roles: ColorRoles,
   under: Rgba,
 ): number {
   const mark = compositeOver(roles[pairing.foreground], under);
@@ -299,7 +299,7 @@ function ratioOver(
   if (pairing.background !== "basemaps" || pairing.drawnWithHalo !== true) {
     return direct;
   }
-  const halo = parseColour(roles[pairing.halo ?? "mapHalo"]);
+  const halo = parseColor(roles[pairing.halo ?? "mapHalo"]);
   const byHalo = Math.min(
     contrastRatio(halo, under),
     contrastRatio(mark, halo),
@@ -307,8 +307,8 @@ function ratioOver(
   return Math.max(direct, byHalo);
 }
 
-/** The worst-case contrast ratio of a pair in one set of colour roles. */
-export function measurePair(pairing: ContrastPair, roles: ColourRoles): number {
+/** The worst-case contrast ratio of a pair in one set of color roles. */
+export function measurePair(pairing: ContrastPair, roles: ColorRoles): number {
   return Math.min(
     ...backgroundsFor(pairing, roles).map((under) =>
       ratioOver(pairing, roles, under),
@@ -336,9 +336,9 @@ export interface ContrastRow extends ContrastPair {
   readonly dark: PairResult;
 }
 
-/** Measures a pair in one theme's default colours. */
+/** Measures a pair in one theme's default colors. */
 function resultIn(pairing: ContrastPair, theme: ThemeName): PairResult {
-  const ratio = measurePair(pairing, themeValues[theme].colour);
+  const ratio = measurePair(pairing, themeValues[theme].color);
   return { ratio, passes: ratio >= pairing.minimum };
 }
 
@@ -351,9 +351,9 @@ export function contrastRows(): ContrastRow[] {
   }));
 }
 
-/** A colour role as the swatch grid shows it. */
-export interface ColourRoleRow {
-  readonly role: ColourRole;
+/** A color role as the swatch grid shows it. */
+export interface ColorRoleRow {
+  readonly role: ColorRole;
   readonly lightHex: string;
   readonly darkHex: string;
   /** The pair the role is judged by, measured, or undefined when it is exempt. */
@@ -362,15 +362,15 @@ export interface ColourRoleRow {
   readonly exempt?: string;
 }
 
-/** Every colour role, in token order, with hex values and its contrast pair. */
-export function colourRoleRows(): ColourRoleRow[] {
+/** Every color role, in token order, with hex values and its contrast pair. */
+export function colorRoleRows(): ColorRoleRow[] {
   const rows = contrastRows();
-  return colourRoleNames.map((role) => {
+  return colorRoleNames.map((role) => {
     const entry = ROLE_PAIRS[role];
     const base = {
       role,
-      lightHex: toHex(parseColour(themeValues.light.colour[role])),
-      darkHex: toHex(parseColour(themeValues.dark.colour[role])),
+      lightHex: toHex(parseColor(themeValues.light.color[role])),
+      darkHex: toHex(parseColor(themeValues.dark.color[role])),
     };
     if (typeof entry === "string") {
       return { ...base, pair: rows.find((row) => row.id === entry) };

@@ -1,21 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
-import { FakeMessageCatalogue } from "../fakes/FakeMessageCatalogue";
+import { FakeMessageCatalog } from "../fakes/FakeMessageCatalog";
 import { formatMessage } from "../messages/formatMessage";
 import type { Message } from "../ports/messages";
 import { computeScaleBar } from "./index";
 
 /** The English text of a message, as the live region would say it. */
-const EN = new FakeMessageCatalogue();
+const EN = new FakeMessageCatalog();
 
 const english = (value: Message) =>
-  formatMessage(new FakeMessageCatalogue(), value);
+  formatMessage(new FakeMessageCatalog(), value);
 
 describe("computeScaleBar (metric)", () => {
   it("picks the largest 1, 2 or 5 step that fits", () => {
     const bar = computeScaleBar({
-      metresPerPixel: 2.5,
+      metersPerPixel: 2.5,
       maxWidthPx: 100,
       units: "metric",
       messages: EN,
@@ -25,7 +25,7 @@ describe("computeScaleBar (metric)", () => {
       value: 200,
       unit: "m",
       label: "200 m",
-      accessibleLabel: "Scale: 200 metres",
+      accessibleLabel: "Scale: 200 meters",
     });
   });
 
@@ -42,9 +42,9 @@ describe("computeScaleBar (metric)", () => {
       [50, 50],
       [99, 50],
     ] as const;
-    for (const [metres, expected] of steps) {
+    for (const [meters, expected] of steps) {
       const bar = computeScaleBar({
-        metresPerPixel: metres / 100,
+        metersPerPixel: meters / 100,
         maxWidthPx: 100,
         units: "metric",
         messages: EN,
@@ -56,9 +56,9 @@ describe("computeScaleBar (metric)", () => {
 
   it("never exceeds the maximum width", () => {
     for (let zoom = 0; zoom <= 22; zoom += 0.5) {
-      const metresPerPixel = 156_543.03 / 2 ** zoom;
+      const metersPerPixel = 156_543.03 / 2 ** zoom;
       const bar = computeScaleBar({
-        metresPerPixel,
+        metersPerPixel,
         maxWidthPx: 120,
         units: "metric",
         messages: EN,
@@ -68,9 +68,9 @@ describe("computeScaleBar (metric)", () => {
     }
   });
 
-  it("switches to kilometres from 1,000 m", () => {
+  it("switches to kilometers from 1,000 m", () => {
     const bar = computeScaleBar({
-      metresPerPixel: 25,
+      metersPerPixel: 25,
       maxWidthPx: 100,
       units: "metric",
       messages: EN,
@@ -80,55 +80,55 @@ describe("computeScaleBar (metric)", () => {
       value: 2,
       unit: "km",
       label: "2 km",
-      accessibleLabel: "Scale: 2 kilometres",
+      accessibleLabel: "Scale: 2 kilometers",
     });
   });
 
-  it("says one kilometre and one metre in the singular", () => {
+  it("says one kilometer and one meter in the singular", () => {
     const km = computeScaleBar({
-      metresPerPixel: 10,
+      metersPerPixel: 10,
       maxWidthPx: 100,
       units: "metric",
       messages: EN,
     });
-    expect(english(km.accessibleLabel)).toBe("Scale: 1 kilometre");
+    expect(english(km.accessibleLabel)).toBe("Scale: 1 kilometer");
     const m = computeScaleBar({
-      metresPerPixel: 0.01,
+      metersPerPixel: 0.01,
       maxWidthPx: 100,
       units: "metric",
       messages: EN,
     });
-    expect(english(m.accessibleLabel)).toBe("Scale: 1 metre");
+    expect(english(m.accessibleLabel)).toBe("Scale: 1 meter");
   });
 
-  it("groups large kilometre values", () => {
+  it("groups large kilometer values", () => {
     const bar = computeScaleBar({
-      metresPerPixel: 10_000,
+      metersPerPixel: 10_000,
       maxWidthPx: 100,
       units: "metric",
       messages: EN,
     });
     expect(bar.label).toBe("1,000 km");
-    expect(english(bar.accessibleLabel)).toBe("Scale: 1,000 kilometres");
+    expect(english(bar.accessibleLabel)).toBe("Scale: 1,000 kilometers");
   });
 
-  it("handles fractions of a metre at the deepest zooms", () => {
+  it("handles fractions of a meter at the deepest zooms", () => {
     const bar = computeScaleBar({
-      metresPerPixel: 0.0093,
+      metersPerPixel: 0.0093,
       maxWidthPx: 100,
       units: "metric",
       messages: EN,
     });
     expect(bar.value).toBe(0.5);
     expect(bar.label).toBe("0.5 m");
-    expect(english(bar.accessibleLabel)).toBe("Scale: 0.5 metres");
+    expect(english(bar.accessibleLabel)).toBe("Scale: 0.5 meters");
   });
 });
 
 describe("computeScaleBar (imperial)", () => {
   it("uses feet below a mile", () => {
     const bar = computeScaleBar({
-      metresPerPixel: 2,
+      metersPerPixel: 2,
       maxWidthPx: 100,
       units: "imperial",
       messages: EN,
@@ -142,7 +142,7 @@ describe("computeScaleBar (imperial)", () => {
 
   it("uses miles from a mile", () => {
     const one = computeScaleBar({
-      metresPerPixel: 20,
+      metersPerPixel: 20,
       maxWidthPx: 100,
       units: "imperial",
       messages: EN,
@@ -152,7 +152,7 @@ describe("computeScaleBar (imperial)", () => {
     expect(one.label).toBe("1 mi");
     expect(english(one.accessibleLabel)).toBe("Scale: 1 mile");
     const many = computeScaleBar({
-      metresPerPixel: 200,
+      metersPerPixel: 200,
       maxWidthPx: 100,
       units: "imperial",
       messages: EN,
@@ -163,7 +163,7 @@ describe("computeScaleBar (imperial)", () => {
 
   it("says one foot in the singular", () => {
     const bar = computeScaleBar({
-      metresPerPixel: 0.005,
+      metersPerPixel: 0.005,
       maxWidthPx: 100,
       units: "imperial",
       messages: EN,
@@ -175,14 +175,14 @@ describe("computeScaleBar (imperial)", () => {
 
 describe("computeScaleBar (degenerate input)", () => {
   it("returns an empty bar rather than throwing", () => {
-    for (const metresPerPixel of [
+    for (const metersPerPixel of [
       0,
       -1,
       Number.NaN,
       Number.POSITIVE_INFINITY,
     ]) {
       const bar = computeScaleBar({
-        metresPerPixel,
+        metersPerPixel,
         maxWidthPx: 100,
         units: "metric",
         messages: EN,
@@ -192,7 +192,7 @@ describe("computeScaleBar (degenerate input)", () => {
       expect(bar.label).toBe("0 m");
     }
     const imperial = computeScaleBar({
-      metresPerPixel: 1,
+      metersPerPixel: 1,
       maxWidthPx: 0,
       units: "imperial",
       messages: EN,
@@ -211,30 +211,30 @@ describe("computeScaleBar (degenerate input)", () => {
 });
 
 describe("computeScaleBar in another language", () => {
-  it("writes the figure for the language and leaves the wording to the catalogue", () => {
+  it("writes the figure for the language and leaves the wording to the catalog", () => {
     const bar = computeScaleBar({
-      metresPerPixel: 1000,
+      metersPerPixel: 1000,
       maxWidthPx: 1500,
       units: "metric",
-      messages: new FakeMessageCatalogue({ language: "de" }),
+      messages: new FakeMessageCatalog({ language: "de" }),
     });
     expect(bar.label).toBe("1.000 km");
     expect(bar.accessibleLabel).toEqual({
       key: "scale.label",
-      params: { distance: { key: "units.kilometre", params: { count: 1000 } } },
+      params: { distance: { key: "units.kilometer", params: { count: 1000 } } },
     });
   });
 });
 
-describe("computeScaleBar with a scripted catalogue", () => {
-  it("takes the symbol and the order of the label from the catalogue", () => {
+describe("computeScaleBar with a scripted catalog", () => {
+  it("takes the symbol and the order of the label from the catalog", () => {
     const bar = computeScaleBar({
-      metresPerPixel: 2.5,
+      metersPerPixel: 2.5,
       maxWidthPx: 100,
       units: "metric",
-      messages: new FakeMessageCatalogue({
+      messages: new FakeMessageCatalog({
         overrides: {
-          "units.symbol.metre": "mtr",
+          "units.symbol.meter": "mtr",
           "units.reading": "{symbol} {number}",
         },
       }),

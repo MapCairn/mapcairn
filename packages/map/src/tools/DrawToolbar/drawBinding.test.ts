@@ -41,7 +41,7 @@ const HANDLE: MapEditHandle = {
   position: { lat: 10, lng: 20 },
 };
 
-/** A drawing whose callbacks are new functions each time, as a parent that does not memoise them would pass. */
+/** A drawing whose callbacks are new functions each time, as a parent that does not memoize them would pass. */
 function drawWith(handles: readonly MapEditHandle[]): DrawView {
   return {
     handles,

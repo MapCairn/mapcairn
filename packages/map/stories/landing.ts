@@ -37,8 +37,8 @@ export const START_LINKS: readonly StartLink[] = [
   },
   {
     label: "Foundations",
-    id: "foundations--colour",
-    note: "Colour, focus, shape, spacing, type, layers, icons and motion, drawn from the design tokens.",
+    id: "foundations--color",
+    note: "Color, focus, shape, spacing, type, layers, icons and motion, drawn from the design tokens.",
   },
   {
     label: "Map element",

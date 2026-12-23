@@ -2,14 +2,14 @@
 // Copyright MapCairn contributors
 import {
   createFakeServices,
-  createLanguageCatalogue,
+  createLanguageCatalog,
   createMessageStore,
   DEFAULT_FAKE_FIX,
   encodeShapes,
-  FakeLayerCatalogue,
+  FakeLayerCatalog,
   FakeMapAdapter,
   FakeMapHost,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   type FakeServices,
   type FeatureRef,
   type LatLng,
@@ -28,8 +28,8 @@ import {
   type MountSessions,
 } from "./mountSessions";
 
-const ENGLISH = new FakeMessageCatalogue({ language: "en-GB" });
-const AFRIKAANS = new FakeMessageCatalogue({
+const ENGLISH = new FakeMessageCatalog({ language: "en-US" });
+const AFRIKAANS = new FakeMessageCatalog({
   language: "af",
   overrides: {
     "tools.locate.locating": "Soek tans jou plek...",
@@ -44,7 +44,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const CENTRE: LatLng = { lat: 48.8566, lng: 2.3522 };
+const CENTER: LatLng = { lat: 48.8566, lng: 2.3522 };
 const TRIANGLE: readonly LatLng[] = [
   { lat: 48.85, lng: 2.35 },
   { lat: 48.85, lng: 2.36 },
@@ -78,14 +78,14 @@ function setup(
   return { services, messageStore, sessions };
 }
 
-/** Services whose layer catalogue holds the feed layer, with the selection store they come with. */
+/** Services whose layer catalog holds the feed layer, with the selection store they come with. */
 function withFeedLayer(): FakeServices {
   return createFakeServices({
-    layers: new FakeLayerCatalogue([SAMPLE_FEED_LAYER]),
+    layers: new FakeLayerCatalog([SAMPLE_FEED_LAYER]),
   });
 }
 
-/** A mounted fake adapter, with its view at {@link CENTRE}. */
+/** A mounted fake adapter, with its view at {@link CENTER}. */
 async function mountedAdapter(): Promise<MapAdapter> {
   const adapter = new FakeMapAdapter();
   await adapter.mount(new FakeMapHost(), {
@@ -100,7 +100,7 @@ async function mountedAdapter(): Promise<MapAdapter> {
       appearance: "light",
     },
     reducedMotion: true,
-    view: { center: CENTRE, zoom: 14, bearing: 0 },
+    view: { center: CENTER, zoom: 14, bearing: 0 },
   });
   return adapter;
 }
@@ -120,11 +120,11 @@ const polite = (sessions: { live: { getTexts: () => { polite: string } } }) =>
 describe("createMountSessions", () => {
   describe("what is announced", () => {
     it("starts with the map's label", () => {
-      const { sessions } = setup("Harbour");
+      const { sessions } = setup("Harbor");
 
       sessions.announce("Zoomed in");
 
-      expect(polite(sessions)).toBe("Harbour: Zoomed in");
+      expect(polite(sessions)).toBe("Harbor: Zoomed in");
     });
 
     it("says a map's message as it is when the map has no label", () => {
@@ -136,20 +136,20 @@ describe("createMountSessions", () => {
     });
 
     it("also names the map in what a session says", async () => {
-      const { sessions } = setup("Harbour");
+      const { sessions } = setup("Harbor");
 
       sessions.locate.locate();
       await vi.advanceTimersByTimeAsync(0);
 
-      expect(polite(sessions)).toMatch(/^Harbour: Location found/);
+      expect(polite(sessions)).toMatch(/^Harbor: Location found/);
     });
 
     it("starts an assertive announcement with the label too", () => {
-      const { sessions } = setup("Harbour");
+      const { sessions } = setup("Harbor");
 
       sessions.announce("Search failed", { priority: "assertive" });
 
-      expect(sessions.live.getTexts().assertive).toBe("Harbour: Search failed");
+      expect(sessions.live.getTexts().assertive).toBe("Harbor: Search failed");
     });
 
     it("keeps two maps' announcements apart, each with its own label, and says the same words once for each", async () => {
@@ -181,12 +181,12 @@ describe("createMountSessions", () => {
     function inAfrikaans() {
       const services = createFakeServices({
         messages: ENGLISH,
-        languages: createLanguageCatalogue(
+        languages: createLanguageCatalog(
           [
-            { tag: "en-GB", label: "English" },
+            { tag: "en-US", label: "English" },
             { tag: "af", label: "Afrikaans" },
           ],
-          "en-GB",
+          "en-US",
           () => AFRIKAANS,
         ),
       });
@@ -219,7 +219,7 @@ describe("createMountSessions", () => {
       );
     });
 
-    it("is the services' own catalogue when the host offers no languages", async () => {
+    it("is the services' own catalog when the host offers no languages", async () => {
       const services = createFakeServices({ messages: ENGLISH });
       const store: MessageStore = {
         getState: () => ({
@@ -280,12 +280,12 @@ describe("createMountSessions", () => {
 
   describe("the drawing", () => {
     it("starts what it announces with the map's label, once it is started", async () => {
-      const { sessions } = setup("Harbour");
+      const { sessions } = setup("Harbor");
       sessions.draw.start();
 
       await drawnTriangle(sessions);
 
-      expect(polite(sessions)).toMatch(/^Harbour: /);
+      expect(polite(sessions)).toMatch(/^Harbor: /);
     });
 
     it("words an announcement in the units shown", async () => {
@@ -302,23 +302,23 @@ describe("createMountSessions", () => {
       let open = false;
       const { sessions } = setup(undefined, { active: () => open });
 
-      sessions.draw.onMapClick({ latlng: CENTRE, point: { x: 0, y: 0 } });
+      sessions.draw.onMapClick({ position: CENTER, point: { x: 0, y: 0 } });
       expect(sessions.draw.getSnapshot().state.shapes).toHaveLength(0);
 
       open = true;
-      sessions.draw.onMapClick({ latlng: CENTRE, point: { x: 0, y: 0 } });
+      sessions.draw.onMapClick({ position: CENTER, point: { x: 0, y: 0 } });
       expect(sessions.draw.getSnapshot().state.shapes).toHaveLength(1);
     });
 
-    it("places a point at the centre of the map that is drawing", async () => {
+    it("places a point at the center of the map that is drawing", async () => {
       const adapter = await mountedAdapter();
       const { sessions } = setup(undefined, { getAdapter: () => adapter });
       sessions.draw.setMode("point");
 
-      sessions.draw.placeAtCentre();
+      sessions.draw.placeAtCenter();
 
       expect(sessions.draw.getSnapshot().state.shapes[0]?.vertices).toEqual([
-        CENTRE,
+        CENTER,
       ]);
     });
 
@@ -388,7 +388,7 @@ describe("createMountSessions", () => {
         sessions.draw.onHandleDrag({
           id: `${id}:m:1`,
           phase,
-          latlng: { lat: 0, lng: 0 },
+          position: { lat: 0, lng: 0 },
           moved: false,
         });
       }
@@ -402,12 +402,12 @@ describe("createMountSessions", () => {
     it("names a new shape in the language the store has loaded", () => {
       const services = createFakeServices({
         messages: ENGLISH,
-        languages: createLanguageCatalogue(
+        languages: createLanguageCatalog(
           [
-            { tag: "en-GB", label: "English" },
+            { tag: "en-US", label: "English" },
             { tag: "af", label: "Afrikaans" },
           ],
-          "en-GB",
+          "en-US",
           () => AFRIKAANS,
         ),
       });
@@ -421,7 +421,7 @@ describe("createMountSessions", () => {
       });
       draw.setMode("polygon");
 
-      draw.addPoint(CENTRE);
+      draw.addPoint(CENTER);
 
       expect(draw.getSnapshot().state.shapes[0]?.label).toBe("Veelhoek 1");
     });
@@ -466,17 +466,17 @@ describe("createMountSessions", () => {
     const FEED = SAMPLE_FEED_LAYER.id;
 
     it("starts what it announces with the map's label", async () => {
-      const { services, sessions } = setup("Harbour", {}, withFeedLayer());
+      const { services, sessions } = setup("Harbor", {}, withFeedLayer());
       services.fakes.layerSource.setFeatures(FEED, [samplePoint("a")]);
       sessions.layers.connect();
 
       sessions.layers.setEnabled(FEED, true);
       await vi.advanceTimersByTimeAsync(0);
 
-      expect(polite(sessions)).toMatch(/^Harbour: /);
+      expect(polite(sessions)).toMatch(/^Harbor: /);
     });
 
-    it("takes its layers from the services' catalogue", () => {
+    it("takes its layers from the services' catalog", () => {
       const { sessions } = setup(undefined, {}, withFeedLayer());
 
       expect(
@@ -555,7 +555,7 @@ describe("createMountSessions", () => {
             sorted: features,
           },
         ],
-        catalogueReady: true,
+        catalogReady: true,
       };
     }
 
@@ -574,25 +574,25 @@ describe("createMountSessions", () => {
     });
 
     it("starts what it announces with the map's label", () => {
-      const { sessions } = selecting("Harbour");
+      const { sessions } = selecting("Harbor");
 
       sessions.selection.toggle(REF);
 
-      expect(polite(sessions)).toBe("Harbour: Added Point a. 1 selected.");
+      expect(polite(sessions)).toBe("Harbor: Added Point a. 1 selected.");
     });
 
     it("words what it announces in the language the store has loaded", () => {
       const services = createFakeServices({
         messages: ENGLISH,
-        layers: new FakeLayerCatalogue([SAMPLE_FEED_LAYER]),
-        languages: createLanguageCatalogue(
+        layers: new FakeLayerCatalog([SAMPLE_FEED_LAYER]),
+        languages: createLanguageCatalog(
           [
-            { tag: "en-GB", label: "English" },
+            { tag: "en-US", label: "English" },
             { tag: "af", label: "Afrikaans" },
           ],
-          "en-GB",
+          "en-US",
           () =>
-            new FakeMessageCatalogue({
+            new FakeMessageCatalog({
               language: "af",
               overrides: {
                 "announce.featureSelected": "Bygevoeg {title}. {total} gekies.",

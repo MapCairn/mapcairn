@@ -16,7 +16,7 @@ const tags = definePrivateElements();
 const POSITION = "-26.20410, 28.04730";
 const CONTENT: ReadoutContent = {
   landmarkName: "Map scale",
-  scale: { label: "200 m", spokenLabel: "Scale: 200 metres", ratio: 0.5 },
+  scale: { label: "200 m", spokenLabel: "Scale: 200 meters", ratio: 0.5 },
   coordinates: {
     position: POSITION,
     zoom: { shown: "z 12.4", spoken: ", Zoom 12.4" },
@@ -91,7 +91,7 @@ describe("the private readout element", () => {
   it("draws the scale bar as an image named with the spoken scale, its label isolated", async () => {
     await mountReadout();
 
-    const bar = screen.getByRole("img", { name: "Scale: 200 metres" });
+    const bar = screen.getByRole("img", { name: "Scale: 200 meters" });
     expect(bar.getAttribute("data-chrome")).toBe("scale-bar");
     expect(bar.textContent).toBe("200 m");
     expect(screen.getByText("200 m").tagName).toBe("BDI");
@@ -118,7 +118,7 @@ describe("the private readout element", () => {
     await set(element, {
       content: {
         ...CONTENT,
-        scale: { label: "1 km", spokenLabel: "Scale: 1 kilometre", ratio: 0.8 },
+        scale: { label: "1 km", spokenLabel: "Scale: 1 kilometer", ratio: 0.8 },
       },
     });
 

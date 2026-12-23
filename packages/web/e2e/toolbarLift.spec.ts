@@ -5,7 +5,7 @@ import { expect, test } from "./fixtures";
 import type { MapPage } from "./pages/MapPage";
 import { collapseCredits } from "./support/states";
 
-/** Paris, at a zoom where a few hundred pixels is a few hundred metres. */
+/** Paris, at a zoom where a few hundred pixels is a few hundred meters. */
 const START = "#map=15.00/48.85660/2.35220";
 
 /** Frames to keep recording after an action, so a late lift is still seen. */
@@ -143,7 +143,7 @@ async function offFramesDuring(
     const watched = new Set<Element>();
     const watch = () => {
       const targets = document.querySelectorAll(
-        `[role="toolbar"][aria-label="${toolbarLabel}"], [data-chrome="bottom-centre"], [data-chrome="bottom-start"], [data-chrome="bottom-end"], [data-chrome="map-key"]`,
+        `[role="toolbar"][aria-label="${toolbarLabel}"], [data-chrome="bottom-center"], [data-chrome="bottom-start"], [data-chrome="bottom-end"], [data-chrome="map-key"]`,
       );
       for (const target of targets) {
         if (!watched.has(target)) {

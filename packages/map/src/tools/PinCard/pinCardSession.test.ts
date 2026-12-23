@@ -22,7 +22,7 @@ const ADDRESS: SearchResult = {
   id: "a",
   label: "1 Main Street",
   secondaryLabel: "Johannesburg",
-  centre: POSITION,
+  center: POSITION,
 };
 
 function setup(start: LatLng | null = POSITION) {

@@ -2,10 +2,10 @@
 // Copyright MapCairn contributors
 
 /**
- * A key into the shipped message catalogue. One flat, hand-maintained union,
+ * A key into the shipped message catalog. One flat, hand-maintained union,
  * grouped by area with a dotted prefix. A component never writes a literal
- * string; it looks up a key through {@link MessageCatalogue.t} or
- * {@link MessageCatalogue.plural} instead, so the text can be replaced or
+ * string; it looks up a key through {@link MessageCatalog.t} or
+ * {@link MessageCatalog.plural} instead, so the text can be replaced or
  * translated without touching the component.
  *
  * @remarks The keys are those of the Settings panel and of the text core's
@@ -14,7 +14,7 @@
  *   further component moves off inline copy. `common.itemCount` is the
  *   exception: it carries no user-facing text yet
  *   and exists only so the contract suite can prove {@link
- *   MessageCatalogue.plural} picks the right English form, until a real
+ *   MessageCatalog.plural} picks the right English form, until a real
  *   plural key is needed.
  */
 export type MessageKey =
@@ -56,23 +56,23 @@ export type MessageKey =
   | "format.timeOnDay"
   | "search.coordinatesLabel"
   // Units and durations
-  | "units.metre"
-  | "units.kilometre"
+  | "units.meter"
+  | "units.kilometer"
   | "units.foot"
   | "units.mile"
-  | "units.squareMetre"
+  | "units.squareMeter"
   | "units.hectare"
-  | "units.squareKilometre"
+  | "units.squareKilometer"
   | "units.squareFoot"
   | "units.acre"
   | "units.squareMile"
-  | "units.symbol.metre"
-  | "units.symbol.kilometre"
+  | "units.symbol.meter"
+  | "units.symbol.kilometer"
   | "units.symbol.foot"
   | "units.symbol.mile"
-  | "units.symbol.squareMetre"
+  | "units.symbol.squareMeter"
   | "units.symbol.hectare"
-  | "units.symbol.squareKilometre"
+  | "units.symbol.squareKilometer"
   | "units.symbol.squareFoot"
   | "units.symbol.acre"
   | "units.symbol.squareMile"
@@ -88,7 +88,7 @@ export type MessageKey =
   | "error.search.rate-limited"
   | "error.search.server"
   | "error.search.invalid"
-  | "error.search.unauthorised"
+  | "error.search.unauthorized"
   | "error.location.denied"
   | "error.location.unavailable"
   | "error.location.timeout"
@@ -98,7 +98,7 @@ export type MessageKey =
   | "error.routing.noReachableArea"
   | "error.routing.invalid"
   | "error.routing.unsupported"
-  | "error.routing.unauthorised"
+  | "error.routing.unauthorized"
   | "error.routing.server"
   // Directions
   | "directions.participle.drive"
@@ -128,7 +128,7 @@ export type MessageKey =
   | "announce.layerLoadFailed"
   | "announce.layerInvalid"
   | "announce.layerOffline"
-  | "announce.layerUnauthorised"
+  | "announce.layerUnauthorized"
   | "announce.layerServerFailed"
   | "announce.layerRateLimited"
   | "announce.tilesRecovered"
@@ -187,7 +187,7 @@ export type MessageKey =
   | "announce.stopMoved"
   | "announce.routeFound"
   | "announce.areaFound"
-  | "announce.routingCancelled"
+  | "announce.routingCanceled"
   | "announce.directionsCleared"
   | "announce.timeMoved"
   // Drawing
@@ -235,7 +235,7 @@ export type MessageKey =
   | "draw.import.refusal.empty"
   | "draw.import.refusal.too-large"
   | "draw.import.refusal.too-deep"
-  | "draw.import.refusal.not-recognised"
+  | "draw.import.refusal.not-recognized"
   | "draw.import.refusal.wkt-unreadable"
   | "draw.import.refusal.gpx-unreadable"
   | "draw.import.refusal.kml-unreadable"
@@ -376,7 +376,7 @@ export type MessageKey =
   | "layers.interval.range"
   // Tools: shared
   | "tools.done"
-  | "tools.addPointAtCentre"
+  | "tools.addPointAtCenter"
   // Tools: draw
   | "tools.draw.region"
   | "tools.draw.toolbar"
@@ -397,8 +397,8 @@ export type MessageKey =
   | "tools.draw.smallerRadiusLabel"
   | "tools.draw.largerRadius"
   | "tools.draw.largerRadiusLabel"
-  | "tools.draw.radiusToCentre"
-  | "tools.draw.radiusToCentreLabel"
+  | "tools.draw.radiusToCenter"
+  | "tools.draw.radiusToCenterLabel"
   | "tools.draw.movePoint"
   | "tools.draw.addPointLabel"
   | "tools.draw.movePointLabel"
@@ -458,7 +458,7 @@ export type MessageKey =
   | "tools.directions.moveUp"
   | "tools.directions.moveDown"
   | "tools.directions.remove"
-  | "tools.directions.addAtCentre"
+  | "tools.directions.addAtCenter"
   | "tools.directions.addPin"
   | "tools.directions.droppedPin"
   | "tools.directions.route"
@@ -495,7 +495,7 @@ export type MessageKey =
   | "layers.status.loadFailedNetwork"
   | "layers.status.loadFailedOffline"
   | "layers.status.loadFailedInvalid"
-  | "layers.status.loadFailedUnauthorised"
+  | "layers.status.loadFailedUnauthorized"
   | "layers.status.loadFailedServer"
   | "layers.status.loadFailedRateLimited"
   | "layers.identify.hint"
@@ -614,10 +614,10 @@ export type MessageKey =
   | "chrome.bar.commands";
 
 /**
- * A host's own translatable definition text: a host-defined catalogue `key`
+ * A host's own translatable definition text: a host-defined catalog `key`
  * and the `text` shown in the source language, which is also the fallback
- * when the active catalogue has no translation for the key. The key is never
- * a {@link MessageKey}; it is looked up in {@link MessageCatalogue.definitionTexts}.
+ * when the active catalog has no translation for the key. The key is never
+ * a {@link MessageKey}; it is looked up in {@link MessageCatalog.definitionTexts}.
  */
 export interface HostText {
   /** The key the text is looked up by. */
@@ -628,13 +628,13 @@ export interface HostText {
 
 /**
  * Text a definition shows a person: a {@link MessageKey}, looked up in the
- * active catalogue where the definition is rendered; a {@link HostText}, a
+ * active catalog where the definition is rendered; a {@link HostText}, a
  * host's own key with its source text, translated from
- * {@link MessageCatalogue.definitionTexts}; or a plain string, shown as
+ * {@link MessageCatalog.definitionTexts}; or a plain string, shown as
  * written. A third-party definition keeps writing plain strings. Read it
  * with `resolveText`. A plain string is never taken for a key, so a host opts
  * text in by writing a `HostText`, and the runtime check against the English
- * catalogue decides which strings are shipped keys.
+ * catalog decides which strings are shipped keys.
  */
 export type DefinitionText = MessageKey | string | HostText;
 
@@ -677,13 +677,13 @@ export type MessageParamOverrides = Readonly<{
     readonly longitude: string;
   };
   // Units and durations
-  readonly "units.metre": { readonly count: number };
-  readonly "units.kilometre": { readonly count: number };
+  readonly "units.meter": { readonly count: number };
+  readonly "units.kilometer": { readonly count: number };
   readonly "units.foot": { readonly count: number };
   readonly "units.mile": { readonly count: number };
-  readonly "units.squareMetre": { readonly count: number };
+  readonly "units.squareMeter": { readonly count: number };
   readonly "units.hectare": { readonly count: number };
-  readonly "units.squareKilometre": { readonly count: number };
+  readonly "units.squareKilometer": { readonly count: number };
   readonly "units.squareFoot": { readonly count: number };
   readonly "units.acre": { readonly count: number };
   readonly "units.squareMile": { readonly count: number };
@@ -729,7 +729,7 @@ export type MessageParamOverrides = Readonly<{
   readonly "announce.layerLoadFailed": { readonly name: string };
   readonly "announce.layerInvalid": { readonly name: string };
   readonly "announce.layerOffline": { readonly name: string };
-  readonly "announce.layerUnauthorised": { readonly name: string };
+  readonly "announce.layerUnauthorized": { readonly name: string };
   readonly "announce.layerServerFailed": { readonly name: string };
   readonly "announce.layerRateLimited": { readonly name: string };
   readonly "announce.tilesRecovered": { readonly name: string };
@@ -891,7 +891,7 @@ export type MessageParamOverrides = Readonly<{
   };
   readonly "draw.import.imported": { readonly count: number };
   readonly "draw.import.holesLeftOut": { readonly count: number };
-  /** `{count}`, consumed by {@link MessageCatalogue.plural}. */
+  /** `{count}`, consumed by {@link MessageCatalog.plural}. */
   readonly "common.itemCount": { readonly count: number };
   readonly "settings.language.autoNamed": { readonly language: string };
   readonly "settings.language.changed": { readonly language: string };
@@ -1094,7 +1094,7 @@ export type MessageArgs<P> =
 /**
  * A piece of text as a key and its parameters, with no language chosen yet.
  * Pure helpers return these instead of English, and the one place that shows
- * or announces the text formats it with the active catalogue (see
+ * or announces the text formats it with the active catalog (see
  * `formatMessage`). `Message` with no argument is any message.
  */
 export type Message<K extends MessageKey = MessageKey> = K extends MessageKey
@@ -1112,7 +1112,7 @@ export type Message<K extends MessageKey = MessageKey> = K extends MessageKey
 export type MessagePart = string | Message | HostText;
 
 /**
- * How `MessageCatalogue.list` joins items: `conjunction` ("A, B and C") or
+ * How `MessageCatalog.list` joins items: `conjunction` ("A, B and C") or
  * `disjunction` ("A, B or C"). The two are the `Intl.ListFormat` types the
  * interface offers, so the union is closed.
  */
@@ -1120,11 +1120,11 @@ export type MessageListType = "conjunction" | "disjunction";
 
 /**
  * Formats text for one language. The SDK's dependency-free default is
- * `createMessageCatalogue`; a host may wire a message-format library of its
+ * `createMessageCatalog`; a host may wire a message-format library of its
  * own behind this same shape.
  */
-export interface MessageCatalogue {
-  /** BCP 47 tag of the language this instance speaks, for example "en-GB" or "af". */
+export interface MessageCatalog {
+  /** BCP 47 tag of the language this instance speaks, for example "en-US" or "af". */
   readonly language: string;
   /** Optional host translations for layer templates, units and labels. */
   readonly layerTemplates?: Readonly<Record<string, string>>;
@@ -1138,13 +1138,13 @@ export interface MessageCatalogue {
    * An `Intl` numbering system, for example "latn", that numbers and dates
    * are written in instead of the language's own digits. Unset, they follow
    * the language's `Intl` defaults. Coordinates are always ASCII. Format with
-   * `formatLocale(catalogue)` rather than `language` to honour it.
+   * `formatLocale(catalog)` rather than `language` to honor it.
    */
   readonly numberingSystem?: string;
   /**
    * Looks up a key, substitutes its parameters (written `{name}` in the
    * string), and falls back with a single `console.warn` per missing key
-   * when the active catalogue lacks it. The dependency-free default uses
+   * when the active catalog lacks it. The dependency-free default uses
    * English unless its host supplies another fallback language.
    */
   t<K extends MessageKey>(key: K, params: MessageParams[K]): string;

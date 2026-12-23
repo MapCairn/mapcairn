@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import {
   createFormatterRegistry,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   type LayerFeature,
   PALETTE_SLOTS,
   SAMPLE_ALERT_LAYER,
@@ -24,7 +24,7 @@ import {
   featureOutlines,
   featurePosition,
   MAX_OUTLINE_POINTS,
-  paletteColour,
+  paletteColor,
   toLookRule,
   toMapFeatures,
   toMapHeatmap,
@@ -33,10 +33,10 @@ import {
   toVectorHeatmaps,
 } from "./mapFeatures";
 
-describe("paletteColour", () => {
+describe("paletteColor", () => {
   it("has a theme value for every slot a definition may name, and nothing more", () => {
     for (const slot of PALETTE_SLOTS) {
-      expect(paletteColour(slot)).toMatch(/^#[0-9a-f]{6}$/);
+      expect(paletteColor(slot)).toMatch(/^#[0-9a-f]{6}$/);
     }
     expect(Object.keys(tokenValues.dataPalette).sort()).toEqual(
       [...PALETTE_SLOTS].sort(),
@@ -44,7 +44,7 @@ describe("paletteColour", () => {
   });
 
   it("refuses a slot the palette lacks", () => {
-    expect(() => paletteColour("pink")).toThrow(/pink/);
+    expect(() => paletteColor("pink")).toThrow(/pink/);
   });
 });
 
@@ -78,7 +78,7 @@ describe("featurePosition across the antimeridian", () => {
 });
 
 describe("toMapFeatures", () => {
-  it("draws each point with its style's colour, size and shape", () => {
+  it("draws each point with its style's color, size and shape", () => {
     expect(
       toMapFeatures(SAMPLE_ALERT_LAYER.style, [
         samplePoint("a", { level: "Red" }, [10, 20]),
@@ -87,7 +87,7 @@ describe("toMapFeatures", () => {
       {
         id: "a",
         position: { lat: 20, lng: 10 },
-        colour: tokenValues.dataPalette.vermillion,
+        color: tokenValues.dataPalette.vermillion,
         radius: 6,
         shape: "triangle",
       },
@@ -256,7 +256,7 @@ describe("featureOutlines", () => {
 });
 
 describe("featurePosition for polygons and lines", () => {
-  it("is the centre of the shape's box", () => {
+  it("is the center of the shape's box", () => {
     expect(featurePosition(sampleArea("a", {}, [2.35, 48.85], 0.5))).toEqual({
       lat: 48.85,
       lng: 2.35,
@@ -266,7 +266,7 @@ describe("featurePosition for polygons and lines", () => {
 
 describe("toLookRule", () => {
   const look = (slot: keyof typeof tokenValues.dataPalette) => ({
-    colour: tokenValues.dataPalette[slot],
+    color: tokenValues.dataPalette[slot],
   });
 
   it("turns categories into cases with the other class as the fallback", () => {
@@ -308,7 +308,7 @@ describe("toLookRule", () => {
       toLookRule({
         kind: "shapes",
         geometry: "line",
-        colour: { kind: "fixed", colour: "blue", label: "Line" },
+        color: { kind: "fixed", color: "blue", label: "Line" },
       }),
     ).toMatchObject({ kind: "fixed", look: { width: 2.5 } });
   });
@@ -319,11 +319,11 @@ describe("toMapVector", () => {
     const vector = toMapVector(SAMPLE_VECTOR_LAYER, {}, 0);
     expect(vector.source).toEqual({
       tiles: "https://vector.test/{z}/{x}/{y}.pbf",
-      minzoom: 0,
-      maxzoom: 14,
+      minZoom: 0,
+      maxZoom: 14,
     });
-    expect(vector.minzoom).toBe(2);
-    expect(vector.maxzoom).toBe(18);
+    expect(vector.minZoom).toBe(2);
+    expect(vector.maxZoom).toBe(18);
     expect(vector.source).not.toHaveProperty("encoding");
     expect(vector.layers.map((layer) => layer.sourceLayer)).toEqual([
       "areas",
@@ -331,9 +331,9 @@ describe("toMapVector", () => {
     ]);
     expect(vector.layers[0]).toMatchObject({
       geometry: "area",
-      label: { field: "name", minzoom: 6 },
+      label: { field: "name", minZoom: 6 },
     });
-    expect(vector.layers[1]).toMatchObject({ geometry: "line", minzoom: 8 });
+    expect(vector.layers[1]).toMatchObject({ geometry: "line", minZoom: 8 });
   });
 });
 
@@ -406,7 +406,7 @@ describe("toVectorHeatmaps", () => {
         kind: "vector",
         sourceLayer: "events",
         weightField: "size",
-        source: { maxzoom: 14 },
+        source: { maxZoom: 14 },
       },
       style: { radius: 16, intensity: 1 },
     });
@@ -415,15 +415,15 @@ describe("toVectorHeatmaps", () => {
 
 describe("toStyledShapes", () => {
   const formatters = createFormatterRegistry();
-  const catalogue = new FakeMessageCatalogue();
+  const catalog = new FakeMessageCatalog();
 
-  it("gives each polygon its look from the style, as hex colours", () => {
+  it("gives each polygon its look from the style, as hex colors", () => {
     const shapes = toStyledShapes(
       SAMPLE_AREA_LAYER,
       [sampleArea("a", { title: "Paris", density: 250 })],
       formatters,
       0,
-      catalogue,
+      catalog,
     );
     expect(shapes.geometry).toBe("area");
     expect(shapes.labelMinZoom).toBe(3);
@@ -432,7 +432,7 @@ describe("toStyledShapes", () => {
         id: "a",
         geometry: expect.objectContaining({ type: "Polygon" }),
         look: {
-          colour: tokenValues.dataPalette["ordinal-5"],
+          color: tokenValues.dataPalette["ordinal-5"],
           fillOpacity: 0.6,
           pattern: "crosshatch",
           dash: "solid",
@@ -449,12 +449,12 @@ describe("toStyledShapes", () => {
       [sampleLine("l", { kind: "main" }), sampleArea("a", { kind: "main" })],
       formatters,
       0,
-      catalogue,
+      catalog,
     );
     expect(shapes.geometry).toBe("line");
     expect(shapes.shapes.map((shape) => shape.id)).toEqual(["l"]);
     expect(shapes.shapes[0]?.look).toMatchObject({
-      colour: tokenValues.dataPalette.vermillion,
+      color: tokenValues.dataPalette.vermillion,
       width: 5,
       dash: "solid",
     });
@@ -467,7 +467,7 @@ describe("toStyledShapes", () => {
       [sampleArea("a", { title: null, density: 1 })],
       formatters,
       0,
-      catalogue,
+      catalog,
     ).shapes;
     expect(shape?.label).toBeUndefined();
   });
@@ -482,11 +482,11 @@ describe("toStyledShapes", () => {
             key: "sample.area-label",
             text: "Area {title}",
           },
-          minzoom: 3,
+          minZoom: 3,
         },
       },
     };
-    const messages = new FakeMessageCatalogue({
+    const messages = new FakeMessageCatalog({
       layerTemplates: { "sample.area-label": "Zone {title}" },
     });
 

@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import {
   type DateTimeControlDefinition,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   SAMPLE_TIME_LAYER,
 } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
@@ -11,14 +11,14 @@ import { dateTimeContent } from "./dateTimeContent";
 const control = SAMPLE_TIME_LAYER.controls[0] as DateTimeControlDefinition;
 // 12:00 UTC; the control is six hours behind, so 06:00 on the 9th is the newest slot.
 const NOW = Date.UTC(2026, 10, 9, 12);
-const messages = new FakeMessageCatalogue();
+const messages = new FakeMessageCatalog();
 
 describe("dateTimeContent", () => {
   it("says what is shown and which slot is newest, in UTC", () => {
     const content = dateTimeContent(messages, control, "2026-11-09t0600", NOW);
 
     expect(content.status).toBe(
-      "Showing 06:00 to 06:30 UTC on 9 November 2026. Newest: 06:00 UTC on 9 November 2026.",
+      "Showing 06:00 to 06:30 UTC on November 9, 2026. Newest: 06:00 UTC on November 9, 2026.",
     );
   });
 
@@ -38,7 +38,7 @@ describe("dateTimeContent", () => {
   });
 
   it("looks the labels and the status up by key, each with its own text", () => {
-    const catalogue = new FakeMessageCatalogue({
+    const catalog = new FakeMessageCatalog({
       overrides: {
         "layers.time.date": "date-label",
         "layers.time.time": "time-label",
@@ -46,29 +46,29 @@ describe("dateTimeContent", () => {
       },
     });
 
-    const content = dateTimeContent(catalogue, control, "2026-11-09t0600", NOW);
+    const content = dateTimeContent(catalog, control, "2026-11-09t0600", NOW);
 
     expect(content.dateLabel).toBe("date-label");
     expect(content.timeLabel).toBe("time-label");
     expect(content.status).toBe(
-      "status 06:00 to 06:30 UTC on 9 November 2026 / 06:00 UTC on 9 November 2026",
+      "status 06:00 to 06:30 UTC on November 9, 2026 / 06:00 UTC on November 9, 2026",
     );
   });
 
-  it("resolves the group name and the help line through the catalogue", () => {
+  it("resolves the group name and the help line through the catalog", () => {
     const keyed: DateTimeControlDefinition = {
       ...control,
       label: "layers.title",
       description: "layers.intro",
     };
-    const catalogue = new FakeMessageCatalogue({
+    const catalog = new FakeMessageCatalog({
       overrides: {
         "layers.title": "Tydperk",
         "layers.intro": "Kleiner",
       },
     });
 
-    const content = dateTimeContent(catalogue, keyed, "2026-11-09t0600", NOW);
+    const content = dateTimeContent(catalog, keyed, "2026-11-09t0600", NOW);
 
     expect(content.label).toBe("Tydperk");
     expect(content.description).toBe("Kleiner");
@@ -109,6 +109,6 @@ describe("dateTimeContent", () => {
     );
 
     expect(later.max).toBe("2026-11-10");
-    expect(later.status).toContain("Newest: 06:00 UTC on 10 November 2026");
+    expect(later.status).toContain("Newest: 06:00 UTC on November 10, 2026");
   });
 });

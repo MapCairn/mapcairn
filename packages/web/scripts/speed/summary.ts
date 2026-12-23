@@ -94,7 +94,7 @@ export function runOrder(rounds: number): Build[] {
 }
 
 /** The middle of some figures, with their lowest and highest. */
-export function summarise(values: readonly number[]): {
+export function summarize(values: readonly number[]): {
   median: number;
   low: number;
   high: number;
@@ -103,7 +103,7 @@ export function summarise(values: readonly number[]): {
   const [low] = sorted;
   const high = sorted.at(-1);
   if (low === undefined || high === undefined) {
-    throw new Error("There are no samples to summarise.");
+    throw new Error("There are no samples to summarize.");
   }
   const half = (sorted.length - 1) / 2;
   const lower = sorted[Math.floor(half)] ?? low;
@@ -117,7 +117,7 @@ export function summaryTable(
   samples: Readonly<Record<Build, readonly Sample[]>>,
 ): string {
   const cell = (build: Build, measure: string) => {
-    const { median, low, high } = summarise(
+    const { median, low, high } = summarize(
       samples[build].map((sample) => sample[measure] ?? Number.NaN),
     );
     return `${Math.round(median)} (${Math.round(low)} to ${Math.round(high)})`;

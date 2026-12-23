@@ -3,7 +3,7 @@
 /** The words and links a page gives a mounted map as plain data. */
 import {
   createFakeMapAdapterFactory,
-  EN_GB_CATALOGUE,
+  EN_US_CATALOG,
   type FakeMapAdapter,
   FakeRoutingProvider,
   MapEngineError,
@@ -90,7 +90,7 @@ describe("the notes", () => {
     await textIs(
       element,
       '[data-testid="settings-privacy-note"]',
-      EN_GB_CATALOGUE["settings.privacy.default"],
+      EN_US_CATALOG["settings.privacy.default"],
     );
   });
 
@@ -441,7 +441,7 @@ describe("the notice for a map that cannot run", () => {
     vi.stubGlobal("location", { ...window.location, reload });
     const { element, adapter, handle } = await withAdapters({ engineNotice });
     const pressed = vi.fn();
-    handle.on("noticeaction", pressed);
+    handle.on("noticeAction", pressed);
     adapter.simulateFatalError();
     const shown = await find(element, notice);
     const press = [...shown.querySelectorAll("button")].find(

@@ -91,7 +91,7 @@ describe("query sources", () => {
       (s: Json) => (s.maxFeatures = 2.5),
       "source.maxFeatures:",
     ],
-    ["a zoom out of range", (s: Json) => (s.minzoom = 30), "source.minzoom:"],
+    ["a zoom out of range", (s: Json) => (s.minZoom = 30), "source.minZoom:"],
     [
       "an unregistered decoder",
       (s: Json) => (s.decoder = "csv"),
@@ -183,7 +183,7 @@ describe("heatmap layers", () => {
       "a ramp that is too short",
       (h: Json) => {
         h.ramp = ["ordinal-1", "ordinal-2"];
-        h.words = ["a", "b"];
+        h.labels = ["a", "b"];
       },
       "heatmap.ramp:",
     ],
@@ -198,24 +198,24 @@ describe("heatmap layers", () => {
           "ordinal-5",
           "ordinal-1",
         ];
-        h.words = ["a", "b", "c", "d", "e", "f"];
+        h.labels = ["a", "b", "c", "d", "e", "f"];
       },
       "heatmap.ramp:",
     ],
     [
-      "a categorical colour in the ramp",
+      "a categorical color in the ramp",
       (h: Json) => ((h.ramp as string[])[0] = "orange"),
       "heatmap.ramp[0]:",
     ],
     [
       "words that do not match the ramp",
-      (h: Json) => (h.words = ["Few"]),
-      "heatmap.words:",
+      (h: Json) => (h.labels = ["Few"]),
+      "heatmap.labels:",
     ],
     [
       "an empty word",
-      (h: Json) => ((h.words as string[])[1] = ""),
-      "heatmap.words[1]:",
+      (h: Json) => ((h.labels as string[])[1] = ""),
+      "heatmap.labels[1]:",
     ],
     ["no empty text", (_h: Json, d: Json) => delete d.emptyText, "emptyText:"],
   ])("rejects %s", (_name, change, prefix) => {
@@ -248,7 +248,7 @@ describe("heatmap layers", () => {
             kind: "tiles",
             tiles: "https://t.test/{z}/{x}/{y}.png",
             tileSize: 256,
-            maxzoom: 5,
+            maxZoom: 5,
           };
         }),
         "source.kind:",
@@ -295,28 +295,28 @@ describe("vector tile layers", () => {
     ],
     [
       "a deepest level out of range",
-      (d: Json) => ((d.source as Json).maxzoom = 40),
-      "source.maxzoom:",
+      (d: Json) => ((d.source as Json).maxZoom = 40),
+      "source.maxZoom:",
     ],
     [
       "a shallowest level below zero",
-      (d: Json) => ((d.source as Json).minzoom = -1),
-      "source.minzoom:",
+      (d: Json) => ((d.source as Json).minZoom = -1),
+      "source.minZoom:",
     ],
     [
       "a shallowest level past the deepest",
-      (d: Json) => ((d.source as Json).minzoom = 20),
-      "source.minzoom:",
+      (d: Json) => ((d.source as Json).minZoom = 20),
+      "source.minZoom:",
     ],
     [
       "a window that runs backwards",
       (d: Json) => {
-        d.minzoom = 12;
-        d.maxzoom = 4;
+        d.minZoom = 12;
+        d.maxZoom = 4;
       },
-      "minzoom:",
+      "minZoom:",
     ],
-    ["a window out of range", (d: Json) => (d.maxzoom = 30), "maxzoom:"],
+    ["a window out of range", (d: Json) => (d.maxZoom = 30), "maxZoom:"],
     ["no source layers", (d: Json) => (d.sourceLayers = []), "sourceLayers:"],
     [
       "a source layer with no name",
@@ -325,8 +325,8 @@ describe("vector tile layers", () => {
     ],
     [
       "a source layer with a bad window",
-      (d: Json) => (layer(d, 1).minzoom = 99),
-      "sourceLayers[1].minzoom:",
+      (d: Json) => (layer(d, 1).minZoom = 99),
+      "sourceLayers[1].minZoom:",
     ],
     [
       "a source layer with neither style nor heatmap",
@@ -346,21 +346,21 @@ describe("vector tile layers", () => {
       "sourceLayers[0].style.label.template:",
     ],
     [
-      "a colour on an area that is the only signal",
+      "a color on an area that is the only signal",
       (d: Json) => {
         const style = layer(d, 0).style as Json;
         delete style.label;
-        for (const category of (style.colour as Json).categories as Json[]) {
+        for (const category of (style.color as Json).categories as Json[]) {
           delete category.pattern;
         }
       },
-      "sourceLayers[0].style.colour:",
+      "sourceLayers[0].style.color:",
     ],
     [
       "a property name that is not an identifier",
       (d: Json) =>
-        (((layer(d, 0).style as Json).colour as Json).field = "has space"),
-      "sourceLayers[0].style.colour.field:",
+        (((layer(d, 0).style as Json).color as Json).field = "has space"),
+      "sourceLayers[0].style.color.field:",
     ],
     [
       "a heatmap with a radius control but no such control",
@@ -379,8 +379,8 @@ describe("vector tile layers", () => {
   it("accepts a source layer that fills the whole window of its layer", () => {
     expect(
       vector((d) => {
-        layer(d, 1).minzoom = 2;
-        layer(d, 1).maxzoom = 18;
+        layer(d, 1).minZoom = 2;
+        layer(d, 1).maxZoom = 18;
       }),
     ).toEqual([]);
   });

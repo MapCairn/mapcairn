@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { BasemapCatalogue } from "../basemaps/basemaps";
-import type { LanguageCatalogue } from "../messages/languageCatalogue";
-import type { ClipboardPort } from "./clipboard";
+import type { BasemapCatalog } from "../basemaps/basemaps";
+import type { LanguageCatalog } from "../messages/languageCatalog";
+import type { ClipboardWriter } from "./clipboard";
 import type { FeatureQuery } from "./featureQuery";
 import type { FileOpener, FileSaver } from "./files";
-import type { LayerCatalogue, LayerSource } from "./layers";
+import type { LayerCatalog, LayerSource } from "./layers";
 import type { LocationProvider } from "./location";
 import type { MapAdapterFactory } from "./map";
-import type { MessageCatalogue } from "./messages";
+import type { MessageCatalog } from "./messages";
 import type { DevicePreferences } from "./preferences";
 import type { RoutingProvider } from "./routing";
 import type { SearchProvider } from "./search";
@@ -48,7 +48,7 @@ export interface Services {
   /** Remembers settings between visits. */
   readonly settings: SettingsStore;
   /** Copies text, such as a link. */
-  readonly clipboard: ClipboardPort;
+  readonly clipboard: ClipboardWriter;
   /** Offers a file the ui built, such as exported shapes, as a download. */
   readonly fileSaver: FileSaver;
   /**
@@ -59,18 +59,18 @@ export interface Services {
   readonly fileOpener?: FileOpener;
   /** Reads and writes the shareable state in the address. */
   readonly url: UrlState;
-  /** Reads the system colour scheme and applies the theme shown. */
+  /** Reads the system color scheme and applies the theme shown. */
   readonly theme: ThemeSource;
   /** Formats every piece of user-facing text for the active language. */
-  readonly messages: MessageCatalogue;
+  readonly messages: MessageCatalog;
   /** Reports the device's preferences, such as reduced motion. */
   readonly preferences: DevicePreferences;
   /**
    * The data layers on offer, and whether they have loaded. A host with fixed
-   * layers supplies a static catalogue, one that loads them supplies a
-   * runtime catalogue, and one with none supplies `emptyLayerCatalogue`.
+   * layers supplies a static catalog, one that loads them supplies a
+   * runtime catalog, and one with none supplies `emptyLayerCatalog`.
    */
-  readonly layers: LayerCatalogue;
+  readonly layers: LayerCatalog;
   /** Loads any feed layer's features and details, reading everything from its definition. */
   readonly layerSource: LayerSource;
   /**
@@ -81,16 +81,16 @@ export interface Services {
   /**
    * The basemaps the host offers, with their default. Optional: without it
    * the ui offers the built-in basemaps. A host adds a provider whose terms
-   * it, and not the SDK, accepts by building a catalogue that includes it.
+   * it, and not the SDK, accepts by building a catalog that includes it.
    */
-  readonly basemaps?: BasemapCatalogue;
+  readonly basemaps?: BasemapCatalog;
   /**
    * The languages the host offers, with the default and a loader for each.
    * Optional: without it the ui speaks only `messages`, follows no language
    * setting and shows no language switcher. The reference host offers one
    * language until it ships a translation.
    */
-  readonly languages?: LanguageCatalogue;
+  readonly languages?: LanguageCatalog;
   /**
    * The set of features the person has selected, kept wherever the host
    * likes. Optional: a host that supplies none offers no selection, and the

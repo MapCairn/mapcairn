@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  createMessageCatalogue,
-  EN_GB_CATALOGUE,
+  createMessageCatalog,
+  EN_US_CATALOG,
   formatDistance,
   formatNumber,
 } from "@mapcairn/core";
@@ -39,18 +39,18 @@ export interface Box {
 export const SHEET = CONTOUR_VIEW_BOX;
 
 /** The language the page's figures are written in. */
-export const LANGUAGE = "en-GB";
+export const LANGUAGE = "en-US";
 
-/** The catalogue that writes the page's measured figures, in {@link LANGUAGE}. */
-const FIGURE_MESSAGES = createMessageCatalogue(LANGUAGE, EN_GB_CATALOGUE);
+/** The catalog that writes the page's measured figures, in {@link LANGUAGE}. */
+const FIGURE_MESSAGES = createMessageCatalog(LANGUAGE, EN_US_CATALOG);
 
-/** View box units in one kilometre on the ground. */
+/** View box units in one kilometer on the ground. */
 export const UNITS_PER_KM = 160;
 
-/** Metres in a kilometre. */
-const METRES_PER_KM = 1000;
+/** Meters in a kilometer. */
+const METERS_PER_KM = 1000;
 
-/** The grid's spacing in view box units: one kilometre. */
+/** The grid's spacing in view box units: one kilometer. */
 const GRID_STEP = UNITS_PER_KM;
 
 /** How far a grid tick reaches into the sheet. The strip does not draw the grid; the link preview image does. */
@@ -61,7 +61,7 @@ export interface GridTick {
   readonly at: number;
 }
 
-/** The grid lines' ticks along an axis, a kilometre apart, inside the sheet. */
+/** The grid lines' ticks along an axis, a kilometer apart, inside the sheet. */
 function gridTicks(extent: number): GridTick[] {
   const ticks: GridTick[] = [];
   for (let at = GRID_STEP; at < extent; at += GRID_STEP) {
@@ -130,7 +130,7 @@ export const CAIRN_BOX: Box = {
  * it (the stylesheet adds the gap and shifts the label by its own width).
  */
 export const SPOT_HEIGHT = {
-  text: formatNumber(SUMMIT.metres, LANGUAGE),
+  text: formatNumber(SUMMIT.meters, LANGUAGE),
   at: { x: CAIRN_BOX.left, y: (CAIRN_BOX.top + CAIRN_BOX.bottom) / 2 },
 } as const;
 
@@ -164,8 +164,8 @@ export const MEASURE_UNITS = Math.hypot(
   MEASURE.to.y - MEASURE.from.y,
 );
 
-/** The measured line's length on the ground, in metres, on the sheet's scale. */
-export const MEASURE_METRES = (MEASURE_UNITS / UNITS_PER_KM) * METRES_PER_KM;
+/** The measured line's length on the ground, in meters, on the sheet's scale. */
+export const MEASURE_METERS = (MEASURE_UNITS / UNITS_PER_KM) * METERS_PER_KM;
 
 /**
  * The length label, written as the playground's measure tool writes it. `at`
@@ -174,7 +174,7 @@ export const MEASURE_METRES = (MEASURE_UNITS / UNITS_PER_KM) * METRES_PER_KM;
  * rises away from, so the line never crosses the label at any scale.
  */
 export const MEASURE_LABEL = {
-  text: formatDistance(MEASURE_METRES, "metric", FIGURE_MESSAGES),
+  text: formatDistance(MEASURE_METERS, "metric", FIGURE_MESSAGES),
   at: {
     x: (MEASURE.from.x + MEASURE.to.x) / 2,
     y: (MEASURE.from.y + MEASURE.to.y) / 2,

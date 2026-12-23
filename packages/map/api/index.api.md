@@ -4,22 +4,22 @@
 
 ```ts
 
-import type { BasemapCatalogue } from '@mapcairn/core';
+import type { BasemapCatalog } from '@mapcairn/core';
 import type { BasemapDefinition } from '@mapcairn/core';
-import type { LanguageCatalogue } from '@mapcairn/core';
+import { CommandRegistry } from '@mapcairn/core';
+import type { LanguageCatalog } from '@mapcairn/core';
 import type { LatLng } from '@mapcairn/core';
-import type { LayerCatalogue } from '@mapcairn/core';
+import type { LayerCatalog } from '@mapcairn/core';
 import type { LayerDefinition } from '@mapcairn/core';
 import type { LayerGeometry } from '@mapcairn/core';
 import type { LayersLoader } from '@mapcairn/core';
 import type { MapAdapterFactory } from '@mapcairn/core';
+import type { MapCommandSource } from '@mapcairn/core';
 import type { MapEngineError } from '@mapcairn/core';
-import type { MapFeatureTap } from '@mapcairn/core';
-import type { MessageCatalogue } from '@mapcairn/core';
+import type { MapFeatureClick } from '@mapcairn/core';
+import type { MessageCatalog } from '@mapcairn/core';
 import type { MessageKey } from '@mapcairn/core';
 import type { MessageStore } from '@mapcairn/core';
-import { PaletteRegistry } from '@mapcairn/core';
-import type { PaletteSource } from '@mapcairn/core';
 import type { SearchResult } from '@mapcairn/core';
 import type { Services } from '@mapcairn/core';
 import type { ThemeChoice } from '@mapcairn/core';
@@ -43,7 +43,7 @@ export interface ChromeSkeletonCopy {
 }
 
 // @public
-export function chromeSkeletonCopy(input: MessageCatalogue): ChromeSkeletonCopy;
+export function chromeSkeletonCopy(input: MessageCatalog): ChromeSkeletonCopy;
 
 // @public
 export function chromeSkeletonHtml(options: ChromeSkeletonOptions): string;
@@ -72,7 +72,7 @@ export interface EndStackSkeletonCopy {
 // @internal
 export interface HostSlots {
     readonly brand?: HTMLElement;
-    readonly commands?: PaletteRegistry;
+    readonly commands?: CommandRegistry;
 }
 
 // @public
@@ -138,12 +138,12 @@ export interface MapCairnMapElement extends HTMLElement {
     readonly map: MapHandle | undefined;
     messageStore: MessageStore | undefined;
     notes: MapCairnOptions["notes"];
-    openPalette(): void;
+    openCommandPalette(): void;
     privacyHref: string | undefined;
     // @beta
     refreshLayer(id: string): void;
     regionId: string | undefined;
-    registerCommands(source: PaletteSource): () => void;
+    registerCommands(source: MapCommandSource): () => void;
     removeEventListener<K extends keyof MapCairnMapEventMap>(type: K, listener: (this: MapCairnMapElement, event: MapCairnMapEventMap[K]) => void, options?: boolean | EventListenerOptions): void;
     removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
     services: Services | undefined;
@@ -151,7 +151,7 @@ export interface MapCairnMapElement extends HTMLElement {
     // @beta
     setOverlay(id: string, overlay: MapOverlay): void;
     showMeasurement(mode: MeasureMode, points: readonly LatLng[]): void;
-    showResult(result: Pick<SearchResult, "centre" | "bounds">): void;
+    showResult(result: Pick<SearchResult, "center" | "bounds">): void;
     theme: ThemeChoice | undefined;
     get tools(): readonly MapTool[] | undefined;
     set tools(value: readonly MapTool[] | string | undefined);
@@ -165,7 +165,7 @@ export type MapCairnMapElementClass = new () => MapCairnMapElement;
 export interface MapCairnMapEventMap {
     "mapcairn-click": CustomEvent<LatLng>;
     "mapcairn-error": CustomEvent<MapEngineError | MapCairnError>;
-    "mapcairn-feature-tap": CustomEvent<MapFeatureTap>;
+    "mapcairn-feature-click": CustomEvent<MapFeatureClick>;
     "mapcairn-notice-action": CustomEvent<NoticeAction>;
     "mapcairn-ready": CustomEvent<null>;
     "mapcairn-view-change": CustomEvent<ViewState>;
@@ -243,17 +243,17 @@ export interface MapHandle {
     getView(): ViewState;
     readonly layersState: MapStore<MapLayersState>;
     on<K extends keyof MapHandleEvents>(type: K, listener: (event: MapHandleEvents[K]) => void): () => void;
-    openPalette(): void;
+    openCommandPalette(): void;
     readonly ready: Promise<void>;
     // @beta
     refreshLayer(id: string): void;
-    registerCommands(source: PaletteSource): () => void;
+    registerCommands(source: MapCommandSource): () => void;
     setLayerEnabled(id: string, enabled: boolean): void;
     // @beta
     setOverlay(id: string, overlay: MapOverlay): void;
     setView(view: Partial<ViewState>, options?: SetViewOptions): void;
     showMeasurement(mode: MeasureMode, points: readonly LatLng[]): void;
-    showResult(result: Pick<SearchResult, "centre" | "bounds">): void;
+    showResult(result: Pick<SearchResult, "center" | "bounds">): void;
     update(update: MapUpdate): void;
 }
 
@@ -261,14 +261,14 @@ export interface MapHandle {
 export interface MapHandleEvents {
     readonly click: LatLng;
     readonly error: MapEngineError | MapCairnError;
-    readonly featuretap: MapFeatureTap;
-    readonly noticeaction: NoticeAction;
-    readonly viewchange: ViewState;
+    readonly featureClick: MapFeatureClick;
+    readonly noticeAction: NoticeAction;
+    readonly viewChange: ViewState;
 }
 
 // @public
 export interface MapLayersState {
-    readonly catalogue: "loading" | "ready" | "failed";
+    readonly catalog: "loading" | "ready" | "failed";
     readonly layers: readonly MapLayerState[];
 }
 
@@ -280,7 +280,7 @@ export interface MapLayerState {
 }
 
 // @public
-export type MapLayerStatus = "off" | "on" | "tiles-slow" | "tiles-unavailable" | "tiles-format" | "loading" | "ready" | "empty" | "error" | "zoom-in" | "zoom-out";
+export type MapLayerStatus = "off" | "on" | "tiles-slow" | "tiles-unavailable" | "tiles-wrong-format" | "loading" | "ready" | "empty" | "error" | "zoom-in" | "zoom-out";
 
 // @beta
 export interface MapOverlay {
@@ -289,11 +289,11 @@ export interface MapOverlay {
 
 // @internal
 export interface MapServicesInput {
-    readonly basemaps: BasemapCatalogue;
+    readonly basemaps: BasemapCatalog;
     readonly element: HTMLElement;
     readonly language: string | null;
-    readonly languages: LanguageCatalogue | undefined;
-    readonly layers: LayerCatalogue;
+    readonly languages: LanguageCatalog | undefined;
+    readonly layers: LayerCatalog;
     readonly provided: Partial<Services>;
     readonly theme: ThemeChoice | undefined;
 }

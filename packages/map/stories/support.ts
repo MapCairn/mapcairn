@@ -53,7 +53,7 @@ export const MOTIONS = [
 ] as const;
 
 /** The language of every page and map in the workbench: the SDK ships English only. */
-export const PAGE_LANGUAGE = "en-GB";
+export const PAGE_LANGUAGE = "en-US";
 
 /** The toolbar's values before anyone picks one. */
 export const DEFAULT_GLOBALS = {

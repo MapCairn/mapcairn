@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  type BasemapCatalogue,
+  type BasemapCatalog,
   type BasemapDefinition,
-  createBasemapCatalogue,
+  createBasemapCatalog,
   DEFAULT_BASEMAP_ID,
   DEFAULT_DARK_BASEMAP_ID,
   getBasemap,
@@ -57,13 +57,13 @@ function withThumbnail(basemap: BasemapDefinition): BasemapDefinition {
 }
 
 /**
- * The catalogue the reference host passes as `Services.basemaps`: the six
+ * The catalog the reference host passes as `Services.basemaps`: the six
  * basemaps in {@link HOST_BASEMAP_IDS}, each with its preview. A visitor who
  * has chosen no basemap sees Bright in the light theme and Fiord in the dark
  * theme. A saved or linked id the host does not offer (such as `colorful`) is
  * no choice, so it shows the theme's default.
  */
-export const HOST_BASEMAP_CATALOGUE: BasemapCatalogue = createBasemapCatalogue(
+export const HOST_BASEMAP_CATALOG: BasemapCatalog = createBasemapCatalog(
   selectBasemaps(HOST_BASEMAP_IDS).map(withThumbnail),
   DEFAULT_BASEMAP_ID,
   { light: DEFAULT_BASEMAP_ID, dark: DEFAULT_DARK_BASEMAP_ID },

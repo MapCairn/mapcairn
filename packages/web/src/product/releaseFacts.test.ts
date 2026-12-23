@@ -53,10 +53,10 @@ describe("the latest release, read from the changelog in the checkout", () => {
     expect(RELEASE).toEqual({ version: first?.[1], date: first?.[2] });
   });
 
-  it("writes the date in British English, with the month in words, the same in every time zone", () => {
-    expect(formatReleaseDate("2026-11-21")).toBe("21 November 2026");
-    expect(formatReleaseDate("2027-01-05")).toBe("5 January 2027");
-    expect(formatReleaseDate("2028-02-29")).toBe("29 February 2028");
+  it("writes the date in American English, with the month in words, the same in every time zone", () => {
+    expect(formatReleaseDate("2026-11-21")).toBe("November 21, 2026");
+    expect(formatReleaseDate("2027-01-05")).toBe("January 5, 2027");
+    expect(formatReleaseDate("2028-02-29")).toBe("February 29, 2028");
   });
 
   it("refuses a date that is not a calendar date", () => {

@@ -12,14 +12,14 @@ import { REVEAL_DETENT } from "../layers/reveal";
 import type { Surfaces } from "./surfaces";
 import type { MapReader } from "./types";
 
-/** What the controller asks of the layers and the map, and who holds the map's centre. */
+/** What the controller asks of the layers and the map, and who holds the map's center. */
 export interface IdentifyingOptions {
   readonly surfaces: Surfaces;
   readonly reader: MapReader;
   /** Whether the open surface is a tool that takes the map's taps. */
   readonly takesTaps: () => boolean;
-  /** Where the live map is centred, or null while there is none. */
-  readonly centre: () => LatLng | null;
+  /** Where the live map is centered, or null while there is none. */
+  readonly center: () => LatLng | null;
   /** Brings the controller in step after the surface changed outside a call a reader made. */
   readonly changed: () => void;
 }
@@ -32,7 +32,7 @@ export function createIdentifying({
   surfaces,
   reader,
   takesTaps,
-  centre,
+  center,
   changed,
 }: IdentifyingOptions) {
   const { identification } = reader;
@@ -61,7 +61,7 @@ export function createIdentifying({
     cancel: (): boolean => identification.cancel(),
     tap: (event: MapClickEvent): void => {
       if (identification.drawnAt(event.point) === 0) {
-        void lookUp(event.latlng);
+        void lookUp(event.position);
       }
     },
     revealMap: (): void => {
@@ -70,12 +70,12 @@ export function createIdentifying({
         changed();
       }
     },
-    atCentre: async (): Promise<void> => {
-      const at = centre();
+    atCenter: async (): Promise<void> => {
+      const at = center();
       if (at === null) {
         return;
       }
-      if (identification.openDrawnAtCentre() > 0) {
+      if (identification.openDrawnAtCenter() > 0) {
         openFeature();
         return;
       }

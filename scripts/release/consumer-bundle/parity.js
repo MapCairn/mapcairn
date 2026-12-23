@@ -9,7 +9,7 @@ const search = {
       id: "a",
       label: "Alpha",
       secondaryLabel: "Region",
-      centre: { lat: 1, lng: 1 },
+      center: { lat: 1, lng: 1 },
     },
   ],
   reverse: async () => null,

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  createMessageCatalogue,
-  EN_GB_CATALOGUE,
-  emptyLayerCatalogue,
+  createMessageCatalog,
+  EN_US_CATALOG,
+  emptyLayerCatalog,
   type Services,
 } from "@mapcairn/core";
 import { BrowserClipboard } from "./clipboard/BrowserClipboard";
@@ -69,9 +69,9 @@ export function createBrowserServices(
     fileOpener: new BrowserFileOpener(),
     url: new BrowserUrlState(),
     theme: new BrowserThemeSource(),
-    messages: createMessageCatalogue("en-GB", EN_GB_CATALOGUE),
+    messages: createMessageCatalog("en-US", EN_US_CATALOG),
     preferences: new BrowserDevicePreferences(),
-    layers: emptyLayerCatalogue,
+    layers: emptyLayerCatalog,
     layerSource: new FetchLayerSource(),
     ...withoutUndefined(options),
   };

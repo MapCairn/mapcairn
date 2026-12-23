@@ -19,7 +19,7 @@ export const CHECK_MARK = "check";
 export const NO_CHECK_MARK = "no-check";
 
 const WHOLE_MARK = "whole";
-const LICENCE_HEADER =
+const LICENSE_HEADER =
   "// SPDX-License-Identifier: Apache-2.0\n// Copyright MapCairn contributors\n";
 
 /** The TypeScript compiler's entry file, from the repository's own install. */
@@ -138,7 +138,7 @@ function matchesWholeText(source: string, code: string): boolean {
   return source === code || source === `${code}\n`;
 }
 
-/** Whether a block is the whole file, apart from an optional licence header. */
+/** Whether a block is the whole file, apart from an optional license header. */
 function matchesWholeFile(source: string, code: string): boolean {
   if (code.trim() === "") {
     return false;
@@ -147,8 +147,8 @@ function matchesWholeFile(source: string, code: string): boolean {
     return true;
   }
   return (
-    source.startsWith(LICENCE_HEADER) &&
-    matchesWholeText(source.slice(LICENCE_HEADER.length), code)
+    source.startsWith(LICENSE_HEADER) &&
+    matchesWholeText(source.slice(LICENSE_HEADER.length), code)
   );
 }
 
@@ -157,7 +157,7 @@ function matchesWholeFile(source: string, code: string): boolean {
  * word on the fence): the file is missing, or the block is empty or is not a
  * run of whole lines of the file, so the page shows code the file no longer
  * holds. A `whole` word instead requires the complete file, with only its
- * two-line licence header optional. The file is the one the consumer check
+ * two-line license header optional. The file is the one the consumer check
  * builds, so a block that matches it shows code that is built and type-checked
  * from the packed packages.
  * @param repo - Absolute path of the repository root.

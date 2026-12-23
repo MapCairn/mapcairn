@@ -18,7 +18,7 @@ export interface TextRoute {
 }
 
 const ROBOTS_TXT_BODY = `# MapCairn is open source. Search engines and AI crawlers are welcome to read
-# every page; /llms.txt summarises the project for language models.
+# every page; /llms.txt summarizes the project for language models.
 User-agent: *
 Allow: /
 

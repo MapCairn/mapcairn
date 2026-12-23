@@ -42,7 +42,7 @@ Replace the template's `index.html` and `src/main.ts` with these, and add `src/p
 
 ```html
 <!doctype html>
-<html lang="en-GB">
+<html lang="en-US">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -124,7 +124,7 @@ import "@mapcairn/sdk/styles.css";
 import "@mapcairn/sdk/fonts.css";
 ```
 
-It declares the Latin and Latin Extended subsets at weights 400 to 600, which the design uses, and the browser fetches only the files a page's text needs. Vite copies the two font files into your build with the rest of your assets and rewrites the stylesheet to point at them. The files are IBM's, under the SIL Open Font Licence 1.1; the licence text is in the package. If you serve the page with a strict Content Security Policy, the files must come from your own origin (`font-src 'self'`) or from an origin your `font-src` allows; [Embed a map](guides/embed-a-map.md) has a policy to start from. [Theme the interface](tasks/theme-the-interface.md) covers the rest of the theme.
+It declares the Latin and Latin Extended subsets at weights 400 to 600, which the design uses, and the browser fetches only the files a page's text needs. Vite copies the two font files into your build with the rest of your assets and rewrites the stylesheet to point at them. The files are IBM's, under the SIL Open Font License 1.1; the license text is in the package. If you serve the page with a strict Content Security Policy, the files must come from your own origin (`font-src 'self'`) or from an origin your `font-src` allows; [Embed a map](guides/embed-a-map.md) has a policy to start from. [Theme the interface](tasks/theme-the-interface.md) covers the rest of the theme.
 
 ## Run it
 

@@ -3,7 +3,7 @@
 import {
   createFakeServices,
   getBasemap,
-  serialiseUrlHash,
+  serializeUrlHash,
   type ViewState,
 } from "@mapcairn/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -288,7 +288,7 @@ describe("the shared link and the saved view", () => {
       basemapId: "bright",
       layers: { enabled: ["quakes"], controls: { quakes: { range: "7d" } } },
     });
-    expect(serialiseUrlHash(written ?? {})).toBe(
+    expect(serializeUrlHash(written ?? {})).toBe(
       "#map=11.00/-33.90000/18.40000&basemap=bright&layers=quakes&quakes.range=7d",
     );
   });

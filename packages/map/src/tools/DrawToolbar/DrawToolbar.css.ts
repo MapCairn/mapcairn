@@ -53,12 +53,12 @@ export const root = style({
 });
 
 /**
- * The most the toolbar may take so that it never covers the map centre, where
- * Add point at map centre puts its point: the top half of the screen, less the
+ * The most the toolbar may take so that it never covers the map center, where
+ * Add point at map center puts its point: the top half of the screen, less the
  * inset the toolbar rests above the bottom edge and a step of clear map for the
  * crosshair's arms.
  */
-const aboveMapCentre = `calc(${BOTTOM_ROW_MAX_SCREEN_SHARE_CSS} - ${tokens.space.inset} - ${tokens.space.md})`;
+const aboveMapCenter = `calc(${BOTTOM_ROW_MAX_SCREEN_SHARE_CSS} - ${tokens.space.inset} - ${tokens.space.md})`;
 
 /** The readout's two lines, name and measures, which are reserved from the start. */
 const readoutLines = `calc(${tokens.type.small.size} * ${tokens.type.small.lineHeight} + ${tokens.type.large.size} * ${tokens.type.large.lineHeight})`;
@@ -82,14 +82,14 @@ const surfaceBorders = "2px";
 const floorBlockSize = `calc(${buttonBlockSize} + ${tokens.space.xs} * 2 + ${MORE_CUE_ROOM} + ${footerRoom} + ${surfaceBorders})`;
 
 /**
- * The toolbar's height cap: the room below the map centre, or less on a screen
+ * The toolbar's height cap: the room below the map center, or less on a screen
  * so short, or text so large, that the end stack would be left without room
  * for a button. Beyond it the controls, the readout and what is wrong with the
  * shape scroll inside the toolbar, and the primary button, which stays put,
  * is always in view. The floor keeps one row above the footer whatever the
  * screen.
  */
-const maxBlockSize = `max(${floorBlockSize}, min(${aboveMapCentre}, calc(${CHROME_HEIGHT_CSS} - (${roomForRestOfChrome}))))`;
+const maxBlockSize = `max(${floorBlockSize}, min(${aboveMapCenter}, calc(${CHROME_HEIGHT_CSS} - (${roomForRestOfChrome}))))`;
 
 /**
  * The toolbar surface. It holds the cap and the shadow; the controls scroll in
@@ -173,9 +173,9 @@ export const iconTarget = style({
   height: fixedTarget,
   // The same box as the secondary buttons beside it (Undo), so the icon-only
   // actions do not read as disabled next to it.
-  border: `1px solid ${tokens.colour.controlBoundary}`,
+  border: `1px solid ${tokens.color.controlBoundary}`,
   borderRadius: tokens.radius.control,
-  backgroundColor: tokens.colour.surfaceRaised,
+  backgroundColor: tokens.color.surfaceRaised,
 });
 
 /** The shape switch row. */
@@ -247,14 +247,14 @@ export const footer = style({
   display: "flex",
   flex: "none",
   padding: tokens.space.xs,
-  boxShadow: `inset 0 1px 0 ${tokens.colour.hairline}`,
+  boxShadow: `inset 0 1px 0 ${tokens.color.hairline}`,
   selectors: {
     [inLandscapeBox]: {
       flex: "0 1 38%",
       minInlineSize: 0,
       alignItems: "center",
       boxShadow: "none",
-      borderInlineStart: `1px solid ${tokens.colour.hairline}`,
+      borderInlineStart: `1px solid ${tokens.color.hairline}`,
     },
   },
 });
@@ -296,7 +296,7 @@ export const readout = style({
 
 /** The shape's name. */
 export const status = style({
-  color: tokens.colour.textMuted,
+  color: tokens.color.textMuted,
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
   letterSpacing: tokens.type.small.tracking,
@@ -360,25 +360,25 @@ export const group = style({
   padding: 0,
   paddingBlockStart: tokens.space.xs,
   border: 0,
-  borderBlockStart: `1px solid ${tokens.colour.hairline}`,
+  borderBlockStart: `1px solid ${tokens.color.hairline}`,
 });
 
 /** The line above a path's buttons: which point is selected, or why they do nothing yet. */
 export const caption = style({
   margin: 0,
-  color: tokens.colour.textMuted,
+  color: tokens.color.textMuted,
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
   letterSpacing: tokens.type.small.tracking,
 });
 
-/** What is wrong with the selected shape, with an icon so it never rests on colour. */
+/** What is wrong with the selected shape, with an icon so it never rests on color. */
 export const issue = style({
   display: "flex",
   alignItems: "flex-start",
   gap: tokens.space.xs,
   margin: 0,
-  color: tokens.colour.danger,
+  color: tokens.color.danger,
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
   letterSpacing: tokens.type.small.tracking,
@@ -388,7 +388,7 @@ export const issue = style({
 export const hint = style({
   margin: 0,
   paddingBlockEnd: tokens.space.xxs,
-  color: tokens.colour.textMuted,
+  color: tokens.color.textMuted,
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
   letterSpacing: tokens.type.small.tracking,

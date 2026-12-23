@@ -42,7 +42,7 @@
     },
     {
       "type": "Feature",
-      "properties": { "type": "circle", "radius_m": 250, "centre": [2.3376, 48.8606] },
+      "properties": { "type": "circle", "radius_m": 250, "center": [2.3376, 48.8606] },
       "geometry": { "type": "Point", "coordinates": [2.3376, 48.8606] }
     },
     {

@@ -55,7 +55,7 @@ export function topOfBand(ranks: readonly number[], rank: number): number {
 
 /**
  * The stack with `definition` added at the top of its band, so turning a layer
- * on changes nothing about how the others look. An id the catalogue does not
+ * on changes nothing about how the others look. An id the catalog does not
  * have is not counted.
  */
 export function insertAtTopOfBand(
@@ -86,7 +86,7 @@ export function inStackOrder(
   });
 }
 
-/** Which way a layer moves on the map: `up` is towards the top, which is later in the stack. */
+/** Which way a layer moves on the map: `up` is toward the top, which is later in the stack. */
 export type MoveDirection = "up" | "down";
 
 /**

@@ -23,7 +23,7 @@
   "style": {
     "kind": "shapes",
     "geometry": "line",
-    "colour": {
+    "color": {
       "kind": "intervals",
       "field": "flow",
       "min": 0,

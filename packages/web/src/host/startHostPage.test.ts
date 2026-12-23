@@ -49,9 +49,9 @@ describe("startHostPage", () => {
   it("leaves English as the server wrote it for an English visitor", () => {
     document.body.innerHTML =
       '<main><p>English</p><template data-language="af"><p>Afrikaans</p></template></main>';
-    startHostPage(dependencies("en-GB").deps);
+    startHostPage(dependencies("en-US").deps);
     expect(document.querySelector("main p")?.textContent).toBe("English");
-    expect(document.documentElement.lang).toBe("en-GB");
+    expect(document.documentElement.lang).toBe("en-US");
   });
 
   it("reloads the page when a reload button is pressed, including one the language swap brought in", () => {
@@ -66,7 +66,7 @@ describe("startHostPage", () => {
   it("does not reload for a click elsewhere on the page", () => {
     document.body.innerHTML =
       '<main><button type="button" id="other">x</button><p>y</p></main>';
-    const { deps } = dependencies("en-GB");
+    const { deps } = dependencies("en-US");
     startHostPage(deps);
     document.querySelector<HTMLElement>("#other")?.click();
     document.querySelector("p")?.click();

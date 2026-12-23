@@ -59,7 +59,7 @@ function removeStyleLayers(
  * less any named in `labelOmitLayers`, so no area of the style (land, water,
  * buildings, road areas) covers the imagery. It then adds the imagery as a
  * raster source and layer under them, and under that a plain ground in the
- * basemap's `swatch` colour, if any, so a dark map is not pale before its
+ * basemap's `swatch` color, if any, so a dark map is not pale before its
  * imagery draws. The imagery's `maxzoom` is the deepest tile level with real
  * detail; MapLibre enlarges tiles beyond it. Does nothing for another basemap.
  */
@@ -110,7 +110,7 @@ export function composeHybrid(
  * raster basemap.
  * @remarks `tileSize` must be passed: MapLibre assumes 512 px raster tiles
  *   otherwise and would request the wrong level. The source `maxzoom` is a
- *   tile level, which for 256 px tiles is the normalised zoom, so it is the
+ *   tile level, which for 256 px tiles is the normalized zoom, so it is the
  *   basemap's `maxZoom` unconverted; MapLibre overzooms nothing beyond it.
  *   Credits are shown by the ui, so the source carries no attribution.
  */

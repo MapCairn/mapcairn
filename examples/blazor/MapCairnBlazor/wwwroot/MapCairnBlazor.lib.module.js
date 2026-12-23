@@ -6,7 +6,7 @@
  * events: each is registered under the element's own event name, and
  * `createEventArgs` returns plain data for the C# event argument class,
  * because the event's `detail` (an `Error` for `mapcairn-error`) does not
- * serialise.
+ * serialize.
  */
 export function afterWebStarted(blazor) {
   blazor.registerCustomEventType("mapcairn-view-change", {

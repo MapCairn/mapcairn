@@ -198,7 +198,7 @@ test.describe("right to left", () => {
    * Whether `first` is drawn to the left of `second`, both being words in one
    * text node under `container`, which is how the pair is written in English
    * (`12 Main Street` reads "12" first). In a right-to-left paragraph a run
-   * that is not isolated is reordered around its neighbours, so this fails.
+   * that is not isolated is reordered around its neighbors, so this fails.
    */
   async function drawnBefore(
     container: Locator,
@@ -290,7 +290,7 @@ test.describe("right to left", () => {
           id: "cairo",
           label: "12 Main Street, Cairo",
           secondaryLabel: "Cairo Governorate, Egypt",
-          centre: { lat: 30.0444, lng: 31.2357 },
+          center: { lat: 30.0444, lng: 31.2357 },
         },
         // A second place, because a search with one result goes straight to it
         // and shows no list.
@@ -298,7 +298,7 @@ test.describe("right to left", () => {
           id: "cairo-illinois",
           label: "Cairo",
           secondaryLabel: "Illinois, United States",
-          centre: { lat: 37.0053, lng: -89.1765 },
+          center: { lat: 37.0053, lng: -89.1765 },
         },
       ],
     });

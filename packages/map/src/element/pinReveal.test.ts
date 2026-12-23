@@ -44,23 +44,23 @@ function discMap(radius: number) {
 }
 
 /**
- * A flat map, ten pixels to a degree, centred just west of the antimeridian. As
+ * A flat map, ten pixels to a degree, centered just west of the antimeridian. As
  * the port's, `project` takes the copy of the world a longitude names and
  * `unproject` answers within [-180, 180).
  */
 function antimeridianMap() {
-  const centre = 179.9;
+  const center = 179.9;
   const panBy = vi.fn();
   const map = {
     project: ({ lat, lng }: LatLng) => ({
-      x: 200 + (lng - centre) * 10,
+      x: 200 + (lng - center) * 10,
       y: 400 - lat * 10,
     }),
     unproject: ({ x, y }: PixelPoint) => {
-      const lng = centre + (x - 200) / 10;
+      const lng = center + (x - 200) / 10;
       return { lat: (400 - y) / 10, lng: ((lng + 540) % 360) - 180 };
     },
-    getView: () => ({ center: { lat: 0, lng: centre }, zoom: 4, bearing: 0 }),
+    getView: () => ({ center: { lat: 0, lng: center }, zoom: 4, bearing: 0 }),
     panBy,
   } as unknown as RevealMap;
   return { map, panBy };

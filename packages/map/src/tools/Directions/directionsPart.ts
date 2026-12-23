@@ -13,7 +13,7 @@ export interface DirectionsPartProps
 /**
  * What the Directions panel takes from the services and the page: the units,
  * the device's motion preference, the search provider and whether it does
- * anything, the reading direction and the place "at the map centre" means.
+ * anything, the reading direction and the place "at the map center" means.
  */
 export type DirectionsPartServices = Pick<
   DirectionsPanelInputs,
@@ -23,7 +23,7 @@ export type DirectionsPartServices = Pick<
   | "online"
   | "hasPlaceSearch"
   | "direction"
-  | "centre"
+  | "center"
 >;
 
 /**

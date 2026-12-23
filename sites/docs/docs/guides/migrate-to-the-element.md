@@ -164,9 +164,9 @@ Where each part of the composed interface went:
 - **`MapView`'s `initialView`.** The `latitude`, `longitude`, `zoom` and `bearing` attributes, or the `view` property. They are the first-visit default: the link that `services.url` reads and the settings `services.settings` saved (`lastView`) win over them, as the "What the map reads and writes" part of [the map package's README](https://github.com/MapCairn/mapcairn/tree/main/packages/map#the-map-element) says.
 - **`MapView`'s `basemap`.** The `basemap` attribute, also a first-visit default that the link and the saved `basemapId` win over. Without it the element draws the default basemap for the theme. Later, `chooseBasemap(id)` picks one as a person does.
 - **`MapView`'s `id`.** The `region-id` attribute.
-- **`onViewChange`, `onClick`, `onEngineError` and the `onFeatureTap` of `MapDataLayers`.** The events `mapcairn-view-change`, `mapcairn-click`, `mapcairn-error` and `mapcairn-feature-tap`, shown below. A basemap that fails to load is dealt with inside the element, which says so over the map with a Use previous basemap button, so the `onBasemap...` callbacks have no replacement.
+- **`onViewChange`, `onClick`, `onEngineError` and the `onFeatureClick` of `MapDataLayers`.** The events `mapcairn-view-change`, `mapcairn-click`, `mapcairn-error` and `mapcairn-feature-click`, shown below. A basemap that fails to load is dealt with inside the element, which says so over the map with a Use previous basemap button, so the `onBasemap...` callbacks have no replacement.
 - **`MapChrome`'s slots.** The search box is the `search` tool, and the sheet, the end buttons, the draw (which also measures), directions and locate tools and Settings are the other names in the `tools` attribute. Zoom, the compass, the credits and the scale are always drawn. The `tour` slot has no equivalent: the first-visit tour is removed. A mark and name above the sheet's title go in the `brand` node of the element. The `bottomStart` and `bottomCentre` slots, and `keyHelp`, `cursor` and the pointer and key callbacks of `MapView`, have no equivalent: put your own content beside the element.
-- **Children of `MapView`, such as `MapDataLayers` and `MapDirections`.** The `layers` property or the layer catalogue in `services`, and the `directions` tool with `services.routing`.
+- **Children of `MapView`, such as `MapDataLayers` and `MapDirections`.** The `layers` property or the layer catalog in `services`, and the `directions` tool with `services.routing`.
 
 Events, which bubble and carry what happened in `detail`:
 
@@ -180,7 +180,7 @@ export function followMap(map: MapCairnMapElement): void {
   map.addEventListener("mapcairn-click", (event) => {
     console.log(event.detail.lat, event.detail.lng);
   });
-  map.addEventListener("mapcairn-feature-tap", (event) => {
+  map.addEventListener("mapcairn-feature-click", (event) => {
     console.log(event.detail.hits.length);
   });
   map.addEventListener("mapcairn-error", (event) => {
@@ -209,7 +209,7 @@ import { SearchPill } from "@mapcairn/sdk";
 <SearchPill onSelect={(result) => map.adapter?.setView({ center: result.centre, zoom: 14 })} />;
 ```
 
-After, in `0.3.0`, a search of your own over the provider you give as `services.search`, with `showResult` on the element to move the map as the search box does (it fits the result's `bounds`, or goes to its `centre`):
+After, in `0.3.0`, a search of your own over the provider you give as `services.search`, with `showResult` on the element to move the map as the search box does (it fits the result's `bounds`, or goes to its `center`):
 
 ```ts check
 import type { MapCairnMapElement, SearchProvider } from "@mapcairn/sdk";
@@ -236,14 +236,14 @@ Who is affected: an app with components of its own that called the hooks of the 
 
 What to change: it depends on what the hook read.
 
-- For a service or a catalogue: `useServices`, `useOptionalServices`, `useBasemaps`, `useLayers`, `useLanguages`, `useSelectionStore`, `useFeatureQuery`, `useSearchProvider`, `useSuggestionProvider`, `useRoutingProvider`, `useLocationProvider`, `useClipboard`, `useFileOpener`, `useFileSaver`, `useMapAdapterFactory`, `useThemeSource` and `useUrlState`. Read the member of the `services` object your app built, such as `services.search` or `services.selection`. You made that object, so you already hold it.
+- For a service or a catalog: `useServices`, `useOptionalServices`, `useBasemaps`, `useLayers`, `useLanguages`, `useSelectionStore`, `useFeatureQuery`, `useSearchProvider`, `useSuggestionProvider`, `useRoutingProvider`, `useLocationProvider`, `useClipboard`, `useFileOpener`, `useFileSaver`, `useMapAdapterFactory`, `useThemeSource` and `useUrlState`. Read the member of the `services` object your app built, such as `services.search` or `services.selection`. You made that object, so you already hold it.
 - For settings, preferences, theme and network: `useSettings`, `usePreferences`, `useTheme` and `useOnline`. Read `services.settings` and `services.preferences`, and for the shown theme call `resolveTheme` of `@mapcairn/core` with `services.theme`. `useSettings().update(patch)` wrote through `services.settings.set(patch)`, which you call yourself. `useTheme` also applied the shown theme to the page through the theme source; the element does that itself, through `services.theme`, so your app calls `services.theme.apply(theme)` only for its own parts of the page. A person's or your app's choice of theme is `services.settings.set({ theme })` or the element's `theme` attribute.
 - For text and language: `useMessages`, `useOptionalMessages`, `useFormatMessage`, `useResolveText` and `useLanguageLoad`. Make a message store with `createMessageStore`, which you can also give the element as `messageStore`, and read text with `formatMessage` and `resolveText` of `@mapcairn/core`.
 - For the map and the interface's state: `useAnnounce`, `useBasemapAvailability`, `useChromeLayout`, `useDataLayers`, `useDirections`, `useDraw`, `useFeatureSelection`, `useFocusElement`, `useFocusReturn`, `useFocusTarget`, `useFreeCentre`, `useIdentifyFeedback`, `useLocate`, `useLongPress`, `useMap`, `useMeasure`, `usePlacement`, `useReverseAddress`, `useSearch`, `useSelection`, `useSuggestions` and `useTour`. Use the element: its attributes, properties and events, its `layersState` store and its handle. The hooks about focus, layout, announcements and placement have no replacement.
 
 `services.search`, `services.basemaps`, `services.languages`, `services.selection` and `services.featureQuery` are optional. `useBasemaps` returned `BUILT_IN_BASEMAP_CATALOGUE` of `@mapcairn/core` when the app gave no basemaps.
 
-Before, in `0.2.0`, a component that switched a layer and read the catalogue and the message text:
+Before, in `0.2.0`, a component that switched a layer and read the catalog and the message text:
 
 ```tsx no-check
 import { useDataLayers, useMessages } from "@mapcairn/sdk";
@@ -264,7 +264,7 @@ function LayerSwitch({ id }: { readonly id: string }) {
 }
 ```
 
-After, in `0.3.0`. The layers are read from the element's `layersState` store, which has `getState()` and `subscribe(listener)` and stays the same object across redraws, and a layer is switched with `setLayerEnabled`. `catalogue` says whether the layer list has loaded:
+After, in `0.3.0`. The layers are read from the element's `layersState` store, which has `getState()` and `subscribe(listener)` and stays the same object across redraws, and a layer is switched with `setLayerEnabled`. `catalog` says whether the layer list has loaded:
 
 ```ts check
 import type { MapCairnMapElement } from "@mapcairn/sdk";
@@ -275,8 +275,8 @@ export function watchLayers(
 ): () => void {
   const { layersState } = map;
   return layersState.subscribe(() => {
-    const { catalogue, layers } = layersState.getState();
-    if (catalogue === "ready") {
+    const { catalog, layers } = layersState.getState();
+    if (catalog === "ready") {
       onChange(layers.filter((layer) => layer.enabled).map((layer) => layer.id));
     }
   });
@@ -364,7 +364,7 @@ import { ChromeSkeleton, chromeSkeletonCopy } from "@mapcairn/map";
 After, with the `tools` list the element takes (the `0.2.0` component always drew search, Layers, Settings and Locate me, so name them, and the two buttons its props turned on):
 
 ```tsx check
-import type { MapTool, MessageCatalogue } from "@mapcairn/sdk";
+import type { MapTool, MessageCatalog } from "@mapcairn/sdk";
 import { chromeSkeletonCopy, chromeSkeletonHtml } from "@mapcairn/sdk";
 
 /** The same list the page gives the element's `tools` attribute. */
@@ -377,7 +377,7 @@ const TOOLS: readonly MapTool[] = [
   "settings",
 ];
 
-export function Skeleton({ messages }: { readonly messages: MessageCatalogue }) {
+export function Skeleton({ messages }: { readonly messages: MessageCatalog }) {
   return (
     <div
       aria-busy="true"

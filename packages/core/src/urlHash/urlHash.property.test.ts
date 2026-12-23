@@ -8,7 +8,7 @@ import {
   textFromFragments,
 } from "../propertyTesting/textArbitraries";
 import { urlStateValue } from "../propertyTesting/urlStateArbitraries";
-import { parseUrlHash, serialiseUrlHash } from "./urlHash";
+import { parseUrlHash, serializeUrlHash } from "./urlHash";
 
 /** The limits of the world a view may show, in degrees and zoom levels. */
 const MAX_LATITUDE = 90;
@@ -71,7 +71,7 @@ describe("parseUrlHash", () => {
   });
 });
 
-describe("serialiseUrlHash and parseUrlHash", () => {
+describe("serializeUrlHash and parseUrlHash", () => {
   it("keep the layers in the order they are written, which is the order they are drawn in, bottom first", () => {
     fc.assert(
       fc.property(
@@ -79,7 +79,7 @@ describe("serialiseUrlHash and parseUrlHash", () => {
           minLength: 1,
         }),
         (enabled) => {
-          const written = serialiseUrlHash({
+          const written = serializeUrlHash({
             layers: { enabled, controls: {} },
           });
           expect(parseUrlHash(written).layers?.enabled).toEqual(enabled);
@@ -92,7 +92,7 @@ describe("serialiseUrlHash and parseUrlHash", () => {
   it("read back the state that was written", () => {
     fc.assert(
       fc.property(urlStateValue, (state) => {
-        expect(parseUrlHash(serialiseUrlHash(state))).toEqual(state);
+        expect(parseUrlHash(serializeUrlHash(state))).toEqual(state);
       }),
       PROPERTY_PARAMETERS,
     );

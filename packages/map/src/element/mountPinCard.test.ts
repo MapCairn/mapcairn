@@ -63,19 +63,19 @@ async function withPin(
     handle,
     clipboard: services.clipboard as FakeClipboard,
     search: services.search as FakeSearchProvider,
-    centre: tools.adapters[0]?.getView().center,
+    center: tools.adapters[0]?.getView().center,
   };
 }
 
 describe("the pin card of a mounted map", () => {
   it("shows the coordinates of the pin under the panel's one title", async () => {
-    const { element, centre } = await withPin();
+    const { element, center } = await withPin();
     const heading = await find(element, TITLE);
     expect(heading.textContent).toBe("Dropped pin");
     expect(element.querySelector("h3")?.closest("[hidden]")).not.toBeNull();
     expect(
       (await find(element, '[data-testid="pin-coordinates"]')).textContent,
-    ).toContain(formatLatLng(centre as NonNullable<typeof centre>));
+    ).toContain(formatLatLng(center as NonNullable<typeof center>));
   });
 
   it("takes the focus on its heading when the pin is dropped, so the person hears what was dropped", async () => {
@@ -85,11 +85,11 @@ describe("the pin card of a mounted map", () => {
   });
 
   it("copies the coordinates to the clipboard it was given", async () => {
-    const { element, clipboard, centre } = await withPin();
+    const { element, clipboard, center } = await withPin();
     (await find(element, '[data-testid="pin-copy"]')).click();
     await vi.waitFor(() =>
       expect(clipboard.written).toEqual([
-        formatLatLng(centre as NonNullable<typeof centre>),
+        formatLatLng(center as NonNullable<typeof center>),
       ]),
     );
     expect(
@@ -112,7 +112,7 @@ describe("the pin card of a mounted map", () => {
     search.setReverseResult({
       id: "a",
       label: "1 Main Street",
-      centre: { lat: 0, lng: 0 },
+      center: { lat: 0, lng: 0 },
     });
     (await find(element, '[data-testid="pin-lookup"]')).click();
     expect(

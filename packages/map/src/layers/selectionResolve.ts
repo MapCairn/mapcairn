@@ -23,7 +23,7 @@ export interface ShownSelection {
 
 /**
  * A selected reference with nothing to show: its layer is off, still loading,
- * not in the catalogue or not selectable. It stays selected and counts.
+ * not in the catalog or not selectable. It stays selected and counts.
  */
 export interface HiddenSelection {
   /** Always `not-shown`; tells it from a {@link ShownSelection}. */
@@ -194,7 +194,7 @@ export function reconcileSnapshots(
 }
 
 /**
- * The references whose layer was in the catalogue's list `before` and is not
+ * The references whose layer was in the catalog's list `before` and is not
  * in it `now`: the layers that were removed. A reference to a layer that was
  * never in `before` is kept, because nothing was removed for it; it is a
  * reference a store held before the list was known, or hydrated afterwards.

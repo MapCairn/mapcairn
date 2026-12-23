@@ -7,7 +7,7 @@ import { destinationPoint } from "./geo";
 import { hitTestHandle, pickShape } from "./hit";
 import type { DrawShape } from "./types";
 
-/** A flat map centred on 0, 0 that places positions with `place`. */
+/** A flat map centered on 0, 0 that places positions with `place`. */
 function flat(place: (position: LatLng) => PixelPoint): MapPlacement {
   return {
     projection: "flat",
@@ -107,7 +107,7 @@ describe("pickShape", () => {
       kind: "circle",
       id: "circle",
       vertices: [p(0, 0)],
-      radiusMetres: 5_000_000,
+      radiusMeters: 5_000_000,
     });
     const wide = flat((position) => ({
       x: position.lng * 10,
@@ -147,7 +147,7 @@ describe("pickShape", () => {
       kind: "circle",
       id: "circle",
       vertices: [p(0, 0)],
-      radiusMetres: 5_000_000,
+      radiusMeters: 5_000_000,
     });
     // The outline is the circle's ring, placed on the screen.
     const wide = flat((position) => ({
@@ -158,7 +158,7 @@ describe("pickShape", () => {
     expect(pickShape([circle], { x: 900, y: 900 }, wide, 4)).toBeNull();
   });
 
-  it("treats a circle with no radius yet as a point at its centre", () => {
+  it("treats a circle with no radius yet as a point at its center", () => {
     const circle = shape({
       kind: "circle",
       id: "c",

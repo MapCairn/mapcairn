@@ -27,8 +27,8 @@ runSearchProviderContract("FakeSearchProvider", (): SearchProviderSubject => {
   };
 });
 
-const A: SearchResult = { id: "a", label: "A", centre: { lat: 1, lng: 2 } };
-const B: SearchResult = { id: "b", label: "B", centre: { lat: 3, lng: 4 } };
+const A: SearchResult = { id: "a", label: "A", center: { lat: 1, lng: 2 } };
+const B: SearchResult = { id: "b", label: "B", center: { lat: 3, lng: 4 } };
 
 describe("FakeSearchProvider", () => {
   it("answers per query, falling back to the default", async () => {

@@ -93,7 +93,7 @@ describe("a layer that finishes loading while the command palette is open", () =
         ),
       );
       await drawn(handle);
-      handle.openPalette();
+      handle.openCommandPalette();
       await vi.waitFor(() =>
         expect(element.querySelector("dialog")?.open).toBe(true),
       );

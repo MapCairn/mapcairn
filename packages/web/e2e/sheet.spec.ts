@@ -329,7 +329,7 @@ test.describe("settings sheet on a phone", () => {
 test.describe("layers panel on a desktop", () => {
   test.use({ reducedMotion: "reduce", viewport: { width: 1280, height: 720 } });
 
-  test("is a labelled complementary region, never modal and without a handle", async ({
+  test("is a labeled complementary region, never modal and without a handle", async ({
     page,
     mapPage,
   }) => {

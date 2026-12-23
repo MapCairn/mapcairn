@@ -104,7 +104,7 @@ test.describe("design guide", () => {
     expect(policy).toContain("style-src 'self'");
     expect(policy).not.toContain("unsafe-inline");
     const html = await response.text();
-    expect(html).toContain('lang="en-GB"');
+    expect(html).toContain('lang="en-US"');
     expect(html).toContain("MAPCAIRN_DESIGN_GUIDE_MARKER");
     expect(html).not.toMatch(/<[^>]*\sstyle=/);
   });
@@ -117,7 +117,7 @@ test.describe("design guide", () => {
     const design = new DesignPage(page);
     await design.goto();
     await expect(page).toHaveTitle("Design system | MapCairn");
-    await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en-US");
     await expect(design.heading).toHaveCount(1);
     await expect(design.heading).toHaveText("Design system");
     await expect(page.getByRole("main")).toHaveCount(1);
@@ -306,7 +306,7 @@ test.describe("design guide accessibility @a11y", () => {
     expect(await findLongMotion(page)).toEqual([]);
   });
 
-  test("forced colours keep the page readable and in bounds @a11y", async ({
+  test("forced colors keep the page readable and in bounds @a11y", async ({
     page,
     mapPage,
   }) => {

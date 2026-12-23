@@ -2,13 +2,13 @@
 // Copyright MapCairn contributors
 import {
   type DrawShape,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   resolveText,
 } from "@mapcairn/core";
 import { describe, expect, it, vi } from "vitest";
 import { shapeCommands } from "./shapeCommands";
 
-const CATALOGUE = new FakeMessageCatalogue({ language: "en-GB" });
+const CATALOG = new FakeMessageCatalog({ language: "en-US" });
 
 const shape = (id: string, done = true): DrawShape => ({
   id,
@@ -48,7 +48,7 @@ describe("shapeCommands", () => {
     const { commands } = setup([shape("1"), shape("2", false)]);
 
     expect(
-      commands().map((command) => resolveText(CATALOGUE, command.title)),
+      commands().map((command) => resolveText(CATALOG, command.title)),
     ).toEqual(["Line 1"]);
   });
 
@@ -59,7 +59,7 @@ describe("shapeCommands", () => {
     ]);
 
     expect(
-      commands().map((command) => resolveText(CATALOGUE, command.title)),
+      commands().map((command) => resolveText(CATALOG, command.title)),
     ).toEqual(["panels.shapes.title", "<b>x</b>"]);
   });
 

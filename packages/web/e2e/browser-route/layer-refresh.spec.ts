@@ -71,7 +71,7 @@ function tileLayer(id: LayerId) {
       kind: "tiles",
       tiles: `${TILE_ORIGINS[id]}/{z}/{x}/{y}.png`,
       tileSize: 256,
-      maxzoom: 4,
+      maxZoom: 4,
     },
   };
 }

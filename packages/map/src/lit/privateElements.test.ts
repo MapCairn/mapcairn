@@ -117,7 +117,7 @@ describe("two copies of the package on one page", () => {
     expect(second.featureCard).not.toBe(tags.featureCard);
     expect(second.featureChoices).not.toBe(tags.featureChoices);
     expect(second.basemap).not.toBe(tags.basemap);
-    expect(second.catalogueStatus).not.toBe(tags.catalogueStatus);
+    expect(second.catalogStatus).not.toBe(tags.catalogStatus);
     expect(second.turnOffRow).not.toBe(tags.turnOffRow);
     expect(second.dateTime).not.toBe(tags.dateTime);
     expect(second.saveFeatures).not.toBe(tags.saveFeatures);

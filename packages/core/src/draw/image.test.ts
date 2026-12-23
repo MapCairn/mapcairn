@@ -45,7 +45,7 @@ describe("imageMarksFor", () => {
 
   it("draws a circle as its ring", () => {
     const [mark] = imageMarksFor([
-      { ...base, kind: "circle", vertices: [p(36.8, -1.3)], radiusMetres: 500 },
+      { ...base, kind: "circle", vertices: [p(36.8, -1.3)], radiusMeters: 500 },
     ]);
     expect(mark?.kind === "path" && mark.positions.length).toBe(72);
     expect(mark).toMatchObject({ closed: true, fill: true });

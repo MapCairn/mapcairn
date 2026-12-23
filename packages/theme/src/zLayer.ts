@@ -10,7 +10,7 @@ import { tokens } from "./tokens.css";
  * layer and never write a number; `tokens.css.ts` and the engine style file
  * are the only places raw z-index values may appear.
  * @remarks Lives outside `tokens.css.ts` because a `.css.ts` module may only
- *   export serialisable values, not functions.
+ *   export serializable values, not functions.
  */
 export function zLayer(name: ZLayerName): string {
   return tokens.layer[name];

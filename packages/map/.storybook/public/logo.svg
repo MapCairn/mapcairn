@@ -2,7 +2,7 @@
   <title>MapCairn Storybook</title>
   <!-- The workbench brand image: the cairn mark (docs/brand/logo-mark.svg) with its joints cut
        out, beside the words "MapCairn Storybook" in IBM Plex Sans SemiBold, drawn as outlines
-       because an SVG used as an image cannot load a web font. It follows the system colour
+       because an SVG used as an image cannot load a web font. It follows the system color
        scheme, as the manager does. Stones: #0d70d4 on light, #94c1fa on dark. -->
   <style>
     .stone { fill: #0d70d4; }

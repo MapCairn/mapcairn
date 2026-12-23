@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { hasCard, type MessageCatalogue } from "@mapcairn/core";
+import { hasCard, type MessageCatalog } from "@mapcairn/core";
 import type { SheetTakeover } from "../chrome/Sheet/sheetBody";
 import { featureTitle } from "./featureTitle";
 import type { LayersInputs } from "./layersBinding";
@@ -24,7 +24,7 @@ export interface FoundTakeover extends SheetTakeover {
  */
 export function foundTakeover(
   inputs: LayersInputs | undefined,
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
   hasPanel: boolean,
 ): FoundTakeover | null {
   if (inputs === undefined) {
@@ -47,7 +47,7 @@ export function foundTakeover(
       key: JSON.stringify(["card", definition.id, selected.feature.id]),
       title: featureTitle(definition, selected.feature, formatters, {
         now: layers.now(),
-        catalogue: messages,
+        catalog: messages,
       }),
       found: inputs,
       back: choices

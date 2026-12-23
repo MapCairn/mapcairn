@@ -8,7 +8,7 @@ import {
   createFakeMapAdapterFactory,
   createFakeServices,
   decodeShapes,
-  emptyLayerCatalogue,
+  emptyLayerCatalog,
   FakeClipboard,
   FakeFileOpener,
   FakeLayerSource,
@@ -21,7 +21,7 @@ import {
   type Services,
   samplePoint,
 } from "@mapcairn/core";
-import { parseColour, toHex, tokenValues } from "@mapcairn/theme";
+import { parseColor, toHex, tokenValues } from "@mapcairn/theme";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SAVE_VIEW_DELAY_MS } from "../controller/linkAndSavedView";
 import { defineMapCairnElement } from "./defineMapCairnElement";
@@ -409,13 +409,13 @@ describe("the draw tool on a mounted map", () => {
     expect(image.mock.calls[0]?.[0]).toHaveProperty("drawing");
   });
 
-  it("takes a tap on a layer for itself, so the page hears no featuretap", async () => {
-    await expectNoFeatureTapUnder("Draw", ["draw", "layers"]);
+  it("takes a tap on a layer for itself, so the page hears no featureClick", async () => {
+    await expectNoFeatureClickUnder("Draw", ["draw", "layers"]);
   });
 });
 
 /** Turns a layer on, opens the tool named, and taps a point of the layer. */
-async function expectNoFeatureTapUnder(
+async function expectNoFeatureClickUnder(
   opener: string,
   tools: MapCairnOptions["tools"],
 ): Promise<void> {
@@ -432,7 +432,7 @@ async function expectNoFeatureTapUnder(
     },
   });
   const taps = vi.fn();
-  mounted.handle.on("featuretap", taps);
+  mounted.handle.on("featureClick", taps);
   (await button(mounted.element, "Layers")).click();
   (
     await find(
@@ -443,7 +443,7 @@ async function expectNoFeatureTapUnder(
   await vi.waitFor(() =>
     expect(mounted.adapter().featuresOf(SAMPLE_FEED_LAYER.id)).toHaveLength(1),
   );
-  mounted.adapter().simulateFeatureTap(SAMPLE_FEED_LAYER.id, "a");
+  mounted.adapter().simulateFeatureClick(SAMPLE_FEED_LAYER.id, "a");
   expect(taps).toHaveBeenCalledTimes(1);
   (await button(mounted.element, "Close")).click();
   const tool = await button(mounted.element, opener);
@@ -453,7 +453,7 @@ async function expectNoFeatureTapUnder(
       tool.getAttribute("aria-pressed") ?? tool.getAttribute("aria-expanded"),
     ).toBe("true"),
   );
-  mounted.adapter().simulateFeatureTap(SAMPLE_FEED_LAYER.id, "a");
+  mounted.adapter().simulateFeatureClick(SAMPLE_FEED_LAYER.id, "a");
   expect(taps).toHaveBeenCalledTimes(1);
 }
 
@@ -692,8 +692,8 @@ describe("the directions tool on a mounted map", () => {
     theme.setSystemTheme("dark");
 
     await vi.waitFor(() =>
-      expect(set.mock.calls.find(([id]) => id === ":route")?.[1]?.colour).toBe(
-        toHex(parseColour(tokenValues.themeValues.dark.colour.mapRoute)),
+      expect(set.mock.calls.find(([id]) => id === ":route")?.[1]?.color).toBe(
+        toHex(parseColor(tokenValues.themeValues.dark.color.mapRoute)),
       ),
     );
   });
@@ -715,7 +715,7 @@ describe("the directions tool on a mounted map", () => {
     await askForRoute(mounted);
     await testId(mounted.element, "directions-result");
     const lightRoute = toHex(
-      parseColour(tokenValues.themeValues.light.colour.mapRoute),
+      parseColor(tokenValues.themeValues.light.color.mapRoute),
     );
     await vi.waitFor(() =>
       expect(
@@ -737,12 +737,12 @@ describe("the directions tool on a mounted map", () => {
     theme.setSystemTheme("dark");
 
     await vi.waitFor(() =>
-      expect(set.mock.calls.find(([id]) => id === ":route")?.[1]?.colour).toBe(
-        toHex(parseColour(tokenValues.themeValues.dark.colour.mapRoute)),
+      expect(set.mock.calls.find(([id]) => id === ":route")?.[1]?.color).toBe(
+        toHex(parseColor(tokenValues.themeValues.dark.color.mapRoute)),
       ),
     );
     expect(lightRoute).not.toBe(
-      set.mock.calls.find(([id]) => id === ":route")?.[1]?.colour,
+      set.mock.calls.find(([id]) => id === ":route")?.[1]?.color,
     );
     // Only the system theme changed: no setting moved to cause the redraw.
     expect(settingsChanged.mock.calls).toEqual([]);
@@ -776,7 +776,7 @@ describe("the directions tool on a mounted map", () => {
     const place = { lat: 12.5, lng: 34.5 };
     vi.spyOn(mounted.adapter(), "unproject").mockReturnValue(place);
 
-    (await testId(mounted.element, "directions-add-centre")).click();
+    (await testId(mounted.element, "directions-add-center")).click();
 
     await says(mounted.element, "directions-stops", "12.5");
   });
@@ -792,8 +792,8 @@ describe("the directions tool on a mounted map", () => {
     await says(mounted.element, "directions-stops", "Dropped pin");
   });
 
-  it("takes a tap on a layer for itself, so the page hears no featuretap", async () => {
-    await expectNoFeatureTapUnder("Directions", ["directions", "layers"]);
+  it("takes a tap on a layer for itself, so the page hears no featureClick", async () => {
+    await expectNoFeatureClickUnder("Directions", ["directions", "layers"]);
   });
 
   it("offers a place search, which asks the search provider the page gave", async () => {
@@ -1073,7 +1073,7 @@ describe("an element that draws its map again", () => {
       ({ height: 300, width: 400 }) as DOMRect;
     const tools = harness();
     element.services = createFakeServices({
-      layers: emptyLayerCatalogue,
+      layers: emptyLayerCatalog,
       createMapAdapter: tools.dependencies.createMapAdapter,
     });
     element.setAttribute("tools", "draw");

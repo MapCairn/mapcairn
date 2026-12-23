@@ -7,7 +7,7 @@ import {
   formatMessage,
   formatZoom,
   type LatLng,
-  type MessageCatalogue,
+  type MessageCatalog,
   type UnitSystem,
 } from "@mapcairn/core";
 import { memoLast } from "../../lit/memoLast";
@@ -23,7 +23,7 @@ export const SCALE_BAR_MAX_WIDTH_PX = 96;
 export interface ScaleContent {
   /** The short label drawn over the line, such as "200 m". */
   readonly label: string;
-  /** The name of the image, such as "Scale: 200 metres". */
+  /** The name of the image, such as "Scale: 200 meters". */
   readonly spokenLabel: string;
   /** The line's length as a share of the widest bar. */
   readonly ratio: number;
@@ -55,15 +55,15 @@ export interface ReadoutContent {
 
 /** What {@link readoutContent} reads. */
 export interface ReadoutContentInputs {
-  readonly messages: MessageCatalogue;
+  readonly messages: MessageCatalog;
   readonly landmarkName: string;
   /**
-   * The map's resolution at the view centre, or null with no map. A globe and
+   * The map's resolution at the view center, or null with no map. A globe and
    * a flat map share one scale there: MapLibre sizes the globe by
-   * 1 / cos(centre latitude) for exactly that reason
+   * 1 / cos(center latitude) for exactly that reason
    * (`getGlobeRadiusPixels`), so the bar needs no globe case.
    */
-  readonly metresPerPixel: number | null;
+  readonly metersPerPixel: number | null;
   readonly units: UnitSystem;
   /** The position under the pointer, or null to leave it out. */
   readonly latlng: LatLng | null;
@@ -73,14 +73,14 @@ export interface ReadoutContentInputs {
 
 function scaleContent({
   messages,
-  metresPerPixel,
+  metersPerPixel,
   units,
 }: ReadoutContentInputs): ScaleContent | null {
-  if (metresPerPixel === null) {
+  if (metersPerPixel === null) {
     return null;
   }
   const bar = computeScaleBar({
-    metresPerPixel,
+    metersPerPixel,
     maxWidthPx: SCALE_BAR_MAX_WIDTH_PX,
     units,
     messages,
@@ -93,7 +93,7 @@ function scaleContent({
 }
 
 function zoomContent(
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
   zoom: number,
   afterPosition: boolean,
 ): ZoomContent {
@@ -146,7 +146,7 @@ export function createReadoutContent(): (
       [
         inputs.messages,
         inputs.landmarkName,
-        inputs.metresPerPixel,
+        inputs.metersPerPixel,
         inputs.units,
         inputs.latlng,
         inputs.zoom,

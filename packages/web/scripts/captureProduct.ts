@@ -44,7 +44,7 @@ import {
   type Page,
 } from "@playwright/test";
 import { MapPage } from "../e2e/pages/MapPage";
-import { catalogueText } from "../e2e/support/language";
+import { catalogText } from "../e2e/support/language";
 import { collapseCredits } from "../e2e/support/states";
 import { projectToPixel } from "../src/product/captureProjection";
 import {
@@ -122,7 +122,7 @@ async function openContext(
     deviceScaleFactor: CAPTURE_SCALE,
     colorScheme: theme,
     reducedMotion: "reduce",
-    locale: "en-GB",
+    locale: "en-US",
     serviceWorkers: "block",
   });
   if (!options.record) {
@@ -159,7 +159,7 @@ async function measureLine(
 /** Opens the playground over the view, measures the line, checks the view and takes the PNG. */
 async function shoot(page: Page, subject: CaptureSubject, theme: CaptureTheme) {
   await page.clock.install({ time: CLOCK_START });
-  const mapPage = new MapPage(page, catalogueText(null));
+  const mapPage = new MapPage(page, catalogText(null));
   await mapPage.goto(captureAddress(subject, theme));
   await collapseCredits(mapPage);
   await measureLine(mapPage, subject);

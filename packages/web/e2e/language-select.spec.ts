@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { EN_GB_CATALOGUE } from "@mapcairn/core";
+import { EN_US_CATALOG } from "@mapcairn/core";
 import { expect, test } from "./fixtures";
 import { MapPage } from "./pages/MapPage";
 import {
@@ -29,7 +29,7 @@ test.beforeEach(async ({ page }) => {
 test("arrowing through the closed Language select leaves the page in the language the select shows", async ({
   page,
 }, testInfo) => {
-  const english = new MapPage(page, EN_GB_CATALOGUE);
+  const english = new MapPage(page, EN_US_CATALOG);
   await english.goto();
   await english.openSettings();
   await page.getByRole("combobox", { name: "Language" }).focus();
@@ -50,7 +50,7 @@ test("arrowing through the closed Language select leaves the page in the languag
   await settleFrames(page);
   await expect(page.locator("html")).toHaveAttribute(
     "lang",
-    shown === "auto" ? "en-GB" : shown,
+    shown === "auto" ? "en-US" : shown,
   );
   await expect(language).toHaveValue(shown);
   await expect(page.getByTestId("live-region-polite")).toHaveText(

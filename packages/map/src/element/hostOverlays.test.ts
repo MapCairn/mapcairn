@@ -40,7 +40,7 @@ function setup() {
 }
 
 describe("the page's overlays", () => {
-  it("draws shapes under an id no layer can have, in the overlay's own look: a dashed line, not only a colour", async () => {
+  it("draws shapes under an id no layer can have, in the overlay's own look: a dashed line, not only a color", async () => {
     const { overlays, mount } = setup();
     const adapter = await mount();
     const set = vi.spyOn(adapter, "setShapeLayer");
@@ -54,7 +54,7 @@ describe("the page's overlays", () => {
       dash: "dashed",
       lineWidth: 3,
     });
-    expect(shapes.colour).toMatch(/^#[0-9a-f]{6}$/);
+    expect(shapes.color).toMatch(/^#[0-9a-f]{6}$/);
     expect(adapter.drawnLayers()).toEqual([
       { id: `${OVERLAY_ID_PREFIX}edited`, kind: "shapes", count: 1 },
     ]);

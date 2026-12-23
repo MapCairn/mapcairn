@@ -112,10 +112,10 @@ function resolveValue(
 
 /**
  * The date or time a layer is set to, in words for a status line or an
- * announcement: the first date control's day ("11 November 2026") or the
- * first date and time control's UTC slot ("13:00 UTC on 11 November 2026").
+ * announcement: the first date control's day ("November 11, 2026") or the
+ * first date and time control's UTC slot ("13:00 UTC on November 11, 2026").
  * Null when the layer has neither, or its value is not a real day or slot.
- * It is a message, to format with the active catalogue.
+ * It is a message, to format with the active catalog.
  *
  * @internal
  */

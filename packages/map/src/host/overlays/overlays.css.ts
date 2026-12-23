@@ -71,7 +71,7 @@ const dashed = { strokeDasharray: `${tokens.space.xs} ${tokens.space.xs}` };
 /** The dashed line to the hover point, not yet committed. */
 export const drawPreview = style([drawLine, dashed]);
 
-/** The selected shape, heavier than the others so selection never rests on colour alone. */
+/** The selected shape, heavier than the others so selection never rests on color alone. */
 export const drawLineSelected = style([
   drawLine,
   { strokeWidth: `calc(${lineWidth} + ${outlineWidth})` },
@@ -106,7 +106,7 @@ export const drawVertex = style({
   strokeWidth: outlineWidth,
 });
 
-/** The selected vertex: larger and filled, so it differs by more than colour. */
+/** The selected vertex: larger and filled, so it differs by more than color. */
 export const drawVertexSelected = style({
   fill: mapOverlayTokens.drawLine,
   stroke: mapOverlayTokens.halo,
@@ -133,14 +133,14 @@ export const accuracy = style({
   strokeWidth: outlineWidth,
 });
 
-/** The halo under the centre crosshair. */
+/** The halo under the center crosshair. */
 export const crosshairHalo = style({
   stroke: mapOverlayTokens.halo,
   strokeWidth: haloWidth,
   ...roundStroke,
 });
 
-/** The centre crosshair, in the measure ink: it marks where the next point or stop goes. */
+/** The center crosshair, in the measure ink: it marks where the next point or stop goes. */
 export const crosshairLine = style({
   stroke: mapOverlayTokens.measureLine,
   strokeWidth: outlineWidth,

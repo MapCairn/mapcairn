@@ -14,7 +14,7 @@ export const FAKE_VIEWPORT_WIDTH = 800;
 /** Test-only height of the fake engine's viewport, in pixels. */
 export const FAKE_VIEWPORT_HEIGHT = 600;
 
-/** Where a fake map looks when it was given neither a centre nor a box to fit. */
+/** Where a fake map looks when it was given neither a center nor a box to fit. */
 const UNSET_CAMERA = { lng: 123.4, lat: -45.6, zoom: 7.7 } as const;
 
 type Listener = (event: Record<string, unknown>) => void;
@@ -141,7 +141,7 @@ export class FakeMapLibreMap {
     }
     this.options = options;
     this.loadBasemapStyle(options.style);
-    // A map fitted to `bounds` has no centre or zoom of its own until it is
+    // A map fitted to `bounds` has no center or zoom of its own until it is
     // fitted. MapLibre keeps its defaults when the fit fails, so the fake's
     // are somewhere a test would never ask for, which shows a missing fit.
     const [lng, lat] = (options.center as [number, number] | undefined) ?? [
@@ -312,11 +312,11 @@ export class FakeMapLibreMap {
   }
   panBy([dx, dy]: [number, number], options?: unknown): void {
     this.record("panBy", [[dx, dy], options]);
-    const centre = this.unproject([
+    const center = this.unproject([
       FAKE_VIEWPORT_WIDTH / 2 + dx,
       FAKE_VIEWPORT_HEIGHT / 2 + dy,
     ]);
-    this.apply({ center: [centre.lng, centre.lat] });
+    this.apply({ center: [center.lng, center.lat] });
   }
   fitBounds(
     [[west, south], [east, north]]: [[number, number], [number, number]],
@@ -345,7 +345,7 @@ export class FakeMapLibreMap {
     }
   }
   /**
-   * The centre and zoom that fit a box, or undefined when the box cannot be
+   * The center and zoom that fit a box, or undefined when the box cannot be
    * fitted (`unfittableBounds`), as MapLibre answers for a box it cannot
    * fit, and `fitBounds` then leaves the camera where it was.
    */
@@ -370,7 +370,7 @@ export class FakeMapLibreMap {
         height / (southWest.y - northEast.y),
       ),
     );
-    const centre = mercatorUnproject(
+    const center = mercatorUnproject(
       {
         x: (southWest.x + northEast.x) / 2,
         y: (southWest.y + northEast.y) / 2,
@@ -378,7 +378,7 @@ export class FakeMapLibreMap {
       1,
     );
     return {
-      center: [centre.lng, centre.lat],
+      center: [center.lng, center.lat],
       zoom: Math.min(fitted, options.maxZoom ?? Number.POSITIVE_INFINITY),
     };
   }
@@ -387,9 +387,9 @@ export class FakeMapLibreMap {
   }
   project([lng, lat]: [number, number]): PixelPoint {
     const world = this.world({ lat, lng });
-    const centre = this.world(this.center);
+    const center = this.world(this.center);
     const offset = rotate(
-      { x: world.x - centre.x, y: world.y - centre.y },
+      { x: world.x - center.x, y: world.y - center.y },
       -this.bearing,
     );
     return {
@@ -402,9 +402,9 @@ export class FakeMapLibreMap {
       { x: x - FAKE_VIEWPORT_WIDTH / 2, y: y - FAKE_VIEWPORT_HEIGHT / 2 },
       this.bearing,
     );
-    const centre = this.world(this.center);
+    const center = this.world(this.center);
     return mercatorUnproject(
-      { x: centre.x + offset.x, y: centre.y + offset.y },
+      { x: center.x + offset.x, y: center.y + offset.y },
       this.zoom + 1,
     );
   }
@@ -557,7 +557,7 @@ export class FakeMapLibreMap {
   /**
    * The camera as MapLibre keeps it for the horizon test: on a globe, the
    * plane that clips the far side, which is every place over a quarter of the
-   * way round from the centre. A flat map has no plane.
+   * way round from the center. A flat map has no plane.
    */
   get _camera(): {
     projectedCamera:
@@ -715,7 +715,7 @@ export class FakeMapLibreMap {
     this.calls.push({ method, args });
   }
 
-  /** World pixels at the current zoom; MapLibre zoom z is normalised zoom z + 1. */
+  /** World pixels at the current zoom; MapLibre zoom z is normalized zoom z + 1. */
   private world(position: LatLng): PixelPoint {
     return mercatorProject(position, this.zoom + 1);
   }
@@ -891,7 +891,7 @@ export function describeDataLayers(map: FakeMapLibreMap): DrawnLayer[] {
 
 /**
  * The engine layer a tap on one drawn feature lands on: its point layer, or
- * its polygon fill, or its coloured line. Undefined when the feature is not
+ * its polygon fill, or its colored line. Undefined when the feature is not
  * drawn.
  */
 function tappableEngineLayer(
@@ -940,7 +940,7 @@ export function simulateFeatureHits(
 export interface CanvasCall {
   readonly method: string;
   readonly args: readonly unknown[];
-  /** The context's `fillStyle` when the call was made, which is the colour `fillRect` or `fillText` drew with. */
+  /** The context's `fillStyle` when the call was made, which is the color `fillRect` or `fillText` drew with. */
   readonly fillStyle: string;
 }
 

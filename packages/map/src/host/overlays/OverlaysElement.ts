@@ -43,10 +43,10 @@ export interface OverlayScene {
   /** The circle round a found location, or null for none. */
   readonly accuracy: {
     readonly center: LatLng;
-    readonly accuracyMetres: number;
+    readonly accuracyMeters: number;
   } | null;
-  /** Whether to mark the centre of the map, which is where Draw adds a point. */
-  readonly centreCrosshair: boolean;
+  /** Whether to mark the center of the map, which is where Draw adds a point. */
+  readonly centerCrosshair: boolean;
   /** The directions stops, and where the crosshair for the next one goes, or null for none. */
   readonly directions: {
     readonly stops: readonly DirectionStop[];
@@ -65,7 +65,7 @@ export interface OverlayScene {
  * so they follow the view, take the nearest copy of the world on a flat map
  * and leave out the far side of a globe. They stack in this order, the last on
  * top: the ring of the open card's feature, the selected set's marks, the
- * drawn shapes, the accuracy circle, the centre crosshair, the directions, the pin.
+ * drawn shapes, the accuracy circle, the center crosshair, the directions, the pin.
  *
  * @remarks It names its marks and imports the directions and selection
  *   templates from `tools` and `layers`, so `layers` and `host/overlays` import
@@ -98,7 +98,7 @@ export class OverlaysElement extends PrivateElement {
       highlights,
       drawn,
       accuracy,
-      centreCrosshair,
+      centerCrosshair,
       directions,
       pin,
     } = this.scene;
@@ -113,15 +113,15 @@ export class OverlaysElement extends PrivateElement {
       accuracy
         ? accuracyTemplate(
             placement,
-            map.metresPerPixel(accuracy.center.lat),
+            map.metersPerPixel(accuracy.center.lat),
             accuracy.center,
-            accuracy.accuracyMetres,
+            accuracy.accuracyMeters,
             "accuracy-circle",
           )
         : nothing
     }${
-      centreCrosshair
-        ? crosshairTemplate(map.project(view.center), "centre-crosshair")
+      centerCrosshair
+        ? crosshairTemplate(map.project(view.center), "center-crosshair")
         : nothing
     }${directionsOverlayTemplate(placement, directions.stops, directions.crosshairAt, "directions-overlay")}${
       pin ? pinTemplate(placement, pin, "pin-marker") : nothing

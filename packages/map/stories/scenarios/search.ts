@@ -14,19 +14,19 @@ const PLACES: readonly SearchResult[] = [
     id: "cape-town",
     label: "Cape Town",
     secondaryLabel: "Western Cape, South Africa",
-    centre: { lat: -33.9249, lng: 18.4241 },
+    center: { lat: -33.9249, lng: 18.4241 },
   },
   {
     id: "capricorn",
     label: "Capricorn",
     secondaryLabel: "Limpopo, South Africa",
-    centre: { lat: -23.9, lng: 29.4 },
+    center: { lat: -23.9, lng: 29.4 },
   },
   {
     id: "cape-agulhas",
     label: "Cape Agulhas",
     secondaryLabel: "Western Cape, South Africa",
-    centre: { lat: -34.83, lng: 20 },
+    center: { lat: -34.83, lng: 20 },
   },
 ];
 
@@ -48,7 +48,7 @@ function failing(kind: SearchErrorKind): Scenario {
 /** The states of the search box, which has an error for each way the provider can fail. */
 export const SEARCH_ERRORS: Readonly<Record<SearchErrorKind, Scenario>> = {
   network: failing("network"),
-  unauthorised: failing("unauthorised"),
+  unauthorized: failing("unauthorized"),
   "rate-limited": failing("rate-limited"),
   server: failing("server"),
   invalid: failing("invalid"),
@@ -97,7 +97,7 @@ export const SEARCH_SCENARIOS = {
   },
   Offline: OFFLINE,
   NetworkError: SEARCH_ERRORS.network,
-  AccessRefused: SEARCH_ERRORS.unauthorised,
+  AccessRefused: SEARCH_ERRORS.unauthorized,
   RateLimited: SEARCH_ERRORS["rate-limited"],
   ServerError: SEARCH_ERRORS.server,
   Failed: SEARCH_ERRORS.invalid,

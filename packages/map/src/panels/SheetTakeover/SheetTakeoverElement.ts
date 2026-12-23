@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { MessageCatalogue } from "@mapcairn/core";
+import type { MessageCatalog } from "@mapcairn/core";
 import { html, nothing, type PropertyDeclarations } from "lit";
 import type { SheetTakeover } from "../../chrome/Sheet/sheetBody";
 import { defineFound, type FoundElement } from "../../layers/FoundElement";
@@ -39,8 +39,8 @@ export class SheetTakeoverElement extends PrivateElement {
   declare takeover: SheetTakeover | null;
   /** The id of the panel's title, which names what is shown. */
   declare labelledBy: string;
-  /** The active catalogue, or null before the parent has handed it over. */
-  declare messages: MessageCatalogue | null;
+  /** The active catalog, or null before the parent has handed it over. */
+  declare messages: MessageCatalog | null;
 
   /** Says what happened, through the page's one live region. */
   announce: Announce = () => {};
@@ -111,7 +111,7 @@ export class SheetTakeoverElement extends PrivateElement {
     }${this.#found(takeover, messages)}${this.#pinCard(takeover, messages)}</div>`;
   }
 
-  #found({ found }: SheetTakeover, messages: MessageCatalogue): unknown {
+  #found({ found }: SheetTakeover, messages: MessageCatalog): unknown {
     if (found === undefined) {
       return nothing;
     }
@@ -129,7 +129,7 @@ export class SheetTakeoverElement extends PrivateElement {
     return element;
   }
 
-  #pinCard({ pin }: SheetTakeover, messages: MessageCatalogue): unknown {
+  #pinCard({ pin }: SheetTakeover, messages: MessageCatalog): unknown {
     if (pin === undefined) {
       return nothing;
     }

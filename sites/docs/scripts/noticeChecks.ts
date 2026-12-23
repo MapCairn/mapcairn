@@ -16,14 +16,14 @@ export const BUNDLED_NOTICE_HOLDERS: readonly string[] = [
   "Copyright (c) 2013-2014 Rico Sta. Cruz",
 ];
 
-/** A phrase every copy of the MIT licence text carries. */
-const LICENCE_TEXT_MARKER = "Permission is hereby granted, free of charge";
+/** A phrase every copy of the MIT license text carries. */
+const LICENSE_TEXT_MARKER = "Permission is hereby granted, free of charge";
 
 /** The suffix of the notice files a bundler may write beside its scripts. */
 const NOTICE_FILE_SUFFIX = ".LICENSE.txt";
 
 /**
- * Every licence notice file a bundler wrote under the build, relative to it
+ * Every license notice file a bundler wrote under the build, relative to it
  * with forward slashes.
  * @param root - The build folder.
  */
@@ -46,22 +46,22 @@ export function noticeFiles(root: string): string[] {
 /**
  * What is wrong with how the build's third-party notices are handled: a
  * bundler that writes notice files again (so the published list may be out of
- * date), a holder that `ATTRIBUTIONS.md` does not name, or no licence text.
+ * date), a holder that `ATTRIBUTIONS.md` does not name, or no license text.
  * @param build - The build folder.
  * @param attributions - The text of `ATTRIBUTIONS.md`.
  */
 export function noticeFindings(build: string, attributions: string): string[] {
   const findings = noticeFiles(build).map(
     (file) =>
-      `${file} is a licence notice file. The bundler writes them again: compare them with the notices in ATTRIBUTIONS.md and update noticeChecks.ts.`,
+      `${file} is a license notice file. The bundler writes them again: compare them with the notices in ATTRIBUTIONS.md and update noticeChecks.ts.`,
   );
   for (const holder of BUNDLED_NOTICE_HOLDERS) {
     if (!attributions.includes(holder)) {
       findings.push(`ATTRIBUTIONS.md does not carry the notice "${holder}".`);
     }
   }
-  if (!attributions.includes(LICENCE_TEXT_MARKER)) {
-    findings.push("ATTRIBUTIONS.md does not carry the MIT licence text.");
+  if (!attributions.includes(LICENSE_TEXT_MARKER)) {
+    findings.push("ATTRIBUTIONS.md does not carry the MIT license text.");
   }
   return findings;
 }

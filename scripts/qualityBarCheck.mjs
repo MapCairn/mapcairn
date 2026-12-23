@@ -422,7 +422,7 @@ function annotation(found, acknowledged) {
  * @param {string} input.body The pull request description.
  * @param {string} input.diff The zero-context diff from the base branch to `HEAD`.
  * @param {(line: string) => void} input.log Receives the annotations.
- * @param {(text: string) => void} input.summarise Receives the job summary text.
+ * @param {(text: string) => void} input.summarize Receives the job summary text.
  * @returns {number} The exit code, always 0: this check only warns.
  */
 export function runQualityBarCheck({
@@ -432,7 +432,7 @@ export function runQualityBarCheck({
   body,
   diff,
   log,
-  summarise,
+  summarize,
 }) {
   if (skipReason({ author, labels, title }) !== null) {
     return 0;
@@ -446,7 +446,7 @@ export function runQualityBarCheck({
     log(annotation(item, acknowledged));
     return `- ${item.file}:${item.line}: ${item.message}${acknowledged ? " (acknowledged)" : `; ${ASK}`}.`;
   });
-  summarise(`### Quality bar\n\n${lines.join("\n")}\n`);
+  summarize(`### Quality bar\n\n${lines.join("\n")}\n`);
   return 0;
 }
 
@@ -483,11 +483,11 @@ export function readDiff(baseRef, root = ".") {
  *
  * @param {Record<string, string | undefined>} env
  * @param {(line: string) => void} log
- * @param {(text: string) => void} summarise
+ * @param {(text: string) => void} summarize
  * @param {(baseRef: string) => string | null} [read] Reads the pull request diff.
  * @returns {number}
  */
-export function runFromEnvironment(env, log, summarise, read = readDiff) {
+export function runFromEnvironment(env, log, summarize, read = readDiff) {
   try {
     const diff = read(env.BASE_REF ?? "main");
     if (diff === null) {
@@ -503,7 +503,7 @@ export function runFromEnvironment(env, log, summarise, read = readDiff) {
       body: env.PR_BODY ?? "",
       diff,
       log,
-      summarise,
+      summarize,
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);

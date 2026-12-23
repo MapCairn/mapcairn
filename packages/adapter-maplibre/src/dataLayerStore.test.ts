@@ -10,7 +10,7 @@ import { FakeMapLibreMap } from "./maplibreTestEngine";
 const OVERLAY: MapTileOverlay = {
   tiles: "https://t.test/{z}/{x}/{y}.png",
   tileSize: 256,
-  maxzoom: 9,
+  maxZoom: 9,
 };
 
 const SHAPES = {
@@ -27,7 +27,7 @@ const SHAPES = {
       ] as const,
     },
   ],
-  colour: "#d55e00",
+  color: "#d55e00",
 };
 
 /** A store over a fake engine map and a host that records what it is told. */
@@ -39,8 +39,8 @@ const VECTOR_ROADS: Parameters<DataLayerStore["set"]>[1] = {
   tiles: {
     source: {
       tiles: "https://v.test/{z}/{x}/{y}.pbf",
-      minzoom: 0,
-      maxzoom: 14,
+      minZoom: 0,
+      maxZoom: 14,
       encoding: "mlt",
     },
     layers: [
@@ -50,7 +50,7 @@ const VECTOR_ROADS: Parameters<DataLayerStore["set"]>[1] = {
         rule: {
           kind: "fixed",
           look: {
-            colour: "#0072b2",
+            color: "#0072b2",
             fillOpacity: 0,
             pattern: "solid",
             dash: "solid",
@@ -157,11 +157,11 @@ describe("DataLayerStore", () => {
   });
 
   describe("stacking", () => {
-    const shapes = (colour: string) => ({
+    const shapes = (color: string) => ({
       kind: "shapes" as const,
-      shapes: { ...SHAPES, colour },
+      shapes: { ...SHAPES, color },
     });
-    /** The source of each engine layer, bottom first, neighbours that share one collapsed, so a layer split around another shows. */
+    /** The source of each engine layer, bottom first, neighbors that share one collapsed, so a layer split around another shows. */
     const dataSources = (engine: FakeMapLibreMap) =>
       engine.styleLayers
         .map((layer) => String(layer.source))
@@ -251,7 +251,7 @@ describe("DataLayerStore", () => {
         );
       });
 
-      it("moves one layer to swap two neighbours", () => {
+      it("moves one layer to swap two neighbors", () => {
         const { engine, store } = filled();
         store.setOrder(["b", "a", "c", "d", "e"]);
         expect(moves(engine)).toBe(2);
@@ -327,7 +327,7 @@ describe("DataLayerStore", () => {
     const feature = (id: string, shape: "circle" | "square" = "circle") => ({
       id,
       position: { lat: 1, lng: 2 },
-      colour: "#d55e00",
+      color: "#d55e00",
       radius: 6,
       shape,
     });
@@ -375,13 +375,13 @@ describe("DataLayerStore", () => {
       });
     });
 
-    it("draws the layer afresh when its style layers change, such as a new colour", () => {
+    it("draws the layer afresh when its style layers change, such as a new color", () => {
       const { engine, store } = setup();
       store.set("area", { kind: "shapes", shapes: SHAPES });
       engine.calls.length = 0;
       store.set("area", {
         kind: "shapes",
-        shapes: { ...SHAPES, colour: "#0072b2" },
+        shapes: { ...SHAPES, color: "#0072b2" },
       });
       expect(engine.callsOf("setData")).toHaveLength(0);
       expect(engine.callsOf("removeSource")).toHaveLength(1);
@@ -414,7 +414,7 @@ describe("DataLayerStore", () => {
     it("updates styled shapes and a heatmap of points in place too", () => {
       const { engine, store } = setup();
       const look = {
-        colour: "#0072b2",
+        color: "#0072b2",
         fillOpacity: 0.2,
         pattern: "solid" as const,
         dash: "solid" as const,
@@ -559,7 +559,7 @@ describe("DataLayerStore", () => {
     const { store, carried, release } = setup();
     store.setTiles("imagery", OVERLAY);
     release.mockClear();
-    store.setTiles("imagery", { ...OVERLAY, maxzoom: 10 });
+    store.setTiles("imagery", { ...OVERLAY, maxZoom: 10 });
     expect(carried.mock.invocationCallOrder.at(-1)).toBeLessThan(
       release.mock.invocationCallOrder[0] as number,
     );

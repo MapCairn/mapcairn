@@ -3,18 +3,18 @@
 import { formatLocale, formatNumber } from "../format/format";
 import { clockFormatter, shortDateFormatter } from "../format/intlCache";
 import type { FieldValue } from "../ports/layers";
-import type { MessageCatalogue, MessageKey } from "../ports/messages";
+import type { MessageCatalog, MessageKey } from "../ports/messages";
 import { createNamedRegistry, type NamedRegistry } from "./registry";
 
 /**
  * What a formatter may know besides the value: the time now, for relative
- * times, and the catalogue whose language its words and numbers are written in.
+ * times, and the catalog whose language its words and numbers are written in.
  */
 export interface FormatContext {
   /** Epoch milliseconds. Core never reads the clock itself. */
   readonly now: number;
-  /** The active catalogue: its `language` formats numbers and dates, and its keys word a relative time. */
-  readonly catalogue: MessageCatalogue;
+  /** The active catalog: its `language` formats numbers and dates, and its keys word a relative time. */
+  readonly catalog: MessageCatalog;
 }
 
 /**
@@ -78,7 +78,7 @@ const SPANS: readonly (readonly [number, MessageKey, MessageKey])[] = [
 
 function relative(
   value: FieldValue,
-  { now, catalogue }: FormatContext,
+  { now, catalog }: FormatContext,
 ): string | null {
   const time = parseTime(value);
   if (time === null) {
@@ -88,29 +88,29 @@ function relative(
   const distance = Math.abs(difference);
   for (const [size, ago, within] of SPANS) {
     if (distance >= size) {
-      return catalogue.plural(difference >= 0 ? ago : within, {
+      return catalog.plural(difference >= 0 ? ago : within, {
         count: Math.floor(distance / size),
       });
     }
   }
-  return catalogue.t("layers.formatter.justNow", {});
+  return catalog.t("layers.formatter.justNow", {});
 }
 
-function date(value: FieldValue, { catalogue }: FormatContext): string | null {
+function date(value: FieldValue, { catalog }: FormatContext): string | null {
   const time = parseTime(value);
   if (time === null) {
     return null;
   }
-  const locale = formatLocale(catalogue);
+  const locale = formatLocale(catalog);
   const day = shortDateFormatter(locale).format(time);
   const clock = clockFormatter(locale).format(time);
-  return catalogue.t("format.utcTime", {
-    time: catalogue.t("common.commaJoined", { first: day, second: clock }),
+  return catalog.t("format.utcTime", {
+    time: catalog.t("common.commaJoined", { first: day, second: clock }),
   });
 }
 
-function formatFigure(value: number, { catalogue }: FormatContext): string {
-  return formatNumber(value, formatLocale(catalogue), {
+function formatFigure(value: number, { catalog }: FormatContext): string {
+  return formatNumber(value, formatLocale(catalog), {
     maximumFractionDigits: MAX_FRACTION_DIGITS,
   });
 }

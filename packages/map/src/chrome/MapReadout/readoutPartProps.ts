@@ -31,7 +31,7 @@ export function createReadoutPartProps(): (
     content: contentOf({
       messages,
       landmarkName,
-      metresPerPixel: adapter?.metresPerPixel(view.center.lat) ?? null,
+      metersPerPixel: adapter?.metersPerPixel(view.center.lat) ?? null,
       units,
       latlng,
       zoom: showZoom ? view.zoom : undefined,

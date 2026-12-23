@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { EN_GB_CATALOGUE } from "@mapcairn/core";
+import { EN_US_CATALOG } from "@mapcairn/core";
 import type { Page } from "@playwright/test";
 import { MapPage } from "../pages/MapPage";
-import type { CatalogueText } from "../support/language";
+import type { CatalogText } from "../support/language";
 import { mockThirdPartyServices } from "../support/network";
 
 /**
@@ -39,7 +39,7 @@ export interface BuiltLanguage {
   readonly tag: string;
   readonly label: string;
   readonly direction?: "ltr" | "rtl";
-  readonly messages: CatalogueText;
+  readonly messages: CatalogText;
 }
 
 /** The tools the pages turn on: every optional one, with the providers for search and Locate me. */
@@ -67,7 +67,7 @@ export const ROUTE_VIEWPORTS = [
  * them follow.
  */
 class BrowserRoutePage extends MapPage {
-  constructor(page: Page, messages: CatalogueText) {
+  constructor(page: Page, messages: CatalogText) {
     super(page, messages);
     const sheet = page.locator('[data-chrome="sheet"]');
     Object.assign(this, {
@@ -232,7 +232,7 @@ export async function openRoute(
   );
   // A key a language leaves out reads in English, as the map does it.
   const mapPage = new BrowserRoutePage(page, {
-    ...EN_GB_CATALOGUE,
+    ...EN_US_CATALOG,
     ...built.messages,
   });
   await mapPage.waitForMap();

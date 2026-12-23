@@ -27,7 +27,7 @@ function Wrapper({ children }: { readonly children?: Child }) {
 
 describe("the pragma", () => {
   it("renders a string of markup, not an element object, in a file that names hono/jsx", async () => {
-    // If the pragma were not honoured, this would be an object.
+    // If the pragma were not honored, this would be an object.
     expect(await renderFragment(<p>x</p>)).toBe("<p>x</p>");
   });
 });

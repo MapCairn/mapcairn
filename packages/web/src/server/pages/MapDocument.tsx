@@ -79,7 +79,7 @@ export interface MapDocumentProps {
  * @remarks The server writes a static shell only: the skip link (the first
  *   focusable element), the page's hidden h1 and the playground's description
  *   in a `header` (so they are inside a landmark, like everything else on the
- *   page) and the stage, a `main` in the map's background colour holding the
+ *   page) and the stage, a `main` in the map's background color holding the
  *   decorative skeleton from `chromeSkeletonHtml` (the search pill, map
  *   controls and credits button in their final places). The map element is made
  *   in the browser, because it depends on stored settings and device

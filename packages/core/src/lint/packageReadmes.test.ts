@@ -12,7 +12,7 @@ import {
 import {
   fencedBlocks,
   headingAnchors,
-  LICENCE_DUTY,
+  LICENSE_DUTY,
   namedImports,
   tagAttributes,
 } from "./markdownSupport";
@@ -28,7 +28,7 @@ import {
  * pnpm and yarn side by side, hold one Status line that matches the
  * manifest (unpublished while private, a release candidate for an `-rc`
  * version), show code that only uses what the package's API report exports, say the package is ESM
- * only, link to the licence, the contribution guide and the changelog, and
+ * only, link to the license, the contribution guide and the changelog, and
  * link to the repository only by absolute URL, because a relative link means
  * nothing on npm.
  */
@@ -235,7 +235,7 @@ describe.each(BUILT_SDK_PACKAGES)("the README of @mapcairn/%s", (name) => {
     expect(codeBlocks(readme).flatMap(undeclaredProps)).toEqual([]);
   });
 
-  it("links to the licence text, the contribution guide and the changelog", () => {
+  it("links to the license text, the contribution guide and the changelog", () => {
     const targets = linkTargets(readme);
     expect(readme).toContain("Apache-2.0");
     expect(targets).toContain(`${REPOSITORY_FILES}packages/${name}/LICENSE`);
@@ -283,14 +283,14 @@ describe.each(BUILT_SDK_PACKAGES)("the README of @mapcairn/%s", (name) => {
     expect(section).toMatch(/not in an issue/);
   });
 
-  it("says the licence allows commercial use, in the words every README shares, and links the plain guide", () => {
-    const section = readme.slice(readme.indexOf("## Licence"));
+  it("says the license allows commercial use, in the words every README shares, and links the plain guide", () => {
+    const section = readme.slice(readme.indexOf("## License"));
     expect(section).toContain(
-      "an open-source licence that allows commercial use",
+      "an open-source license that allows commercial use",
     );
-    expect(section).toContain(LICENCE_DUTY);
+    expect(section).toContain(LICENSE_DUTY);
     expect(section).not.toMatch(/publish the corresponding source/);
-    expect(linkTargets(section)).toContain(`${DOCUMENTATION_GUIDES}licence/`);
+    expect(linkTargets(section)).toContain(`${DOCUMENTATION_GUIDES}license/`);
   });
 
   it("points every link with an anchor at a heading that exists, in a file or in a folder's README", () => {
@@ -347,7 +347,7 @@ describe("the Next steps list in the README of @mapcairn/sdk", () => {
     expect(readme).toContain("## Next steps");
     for (const wanted of [
       "docs.mapcairn.org/guides/extending/#show-a-real-map",
-      "docs.mapcairn.org/guides/extending/#theme-the-sdk-with-your-own-colours",
+      "docs.mapcairn.org/guides/extending/#theme-the-sdk-with-your-own-colors",
       "docs.mapcairn.org/guides/translate-the-sdk/",
       "docs.mapcairn.org/guides/extending/#write-a-search-provider",
       "docs.mapcairn.org/guides/extending/#add-a-routing-provider",
@@ -479,23 +479,23 @@ describe("the release guide's Status line for the stable version", () => {
   });
 });
 
-describe("the licence guide", () => {
+describe("the license guide", () => {
   const guide = readFileSync(
-    path.join(REPO, "sites/docs/docs/guides/licence.md"),
+    path.join(REPO, "sites/docs/docs/guides/license.md"),
     "utf8",
   );
 
   it("stays short and says what passing the SDK on asks, with the same duties as the READMEs", () => {
     expect(guide.split("\n").length).toBeLessThan(90);
     for (const duty of [
-      "a copy of the licence",
+      "a copy of the license",
       "NOTICE",
       "mark the files you changed",
     ]) {
       expect(guide).toContain(duty);
     }
-    expect(LICENCE_DUTY).toContain(
-      "include a copy of the licence and the NOTICE file",
+    expect(LICENSE_DUTY).toContain(
+      "include a copy of the license and the NOTICE file",
     );
     expect(guide).not.toMatch(/corresponding source/);
   });

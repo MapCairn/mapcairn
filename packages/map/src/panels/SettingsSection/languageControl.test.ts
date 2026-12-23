@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { FakeMessageCatalogue, type LanguageOption } from "@mapcairn/core";
+import { FakeMessageCatalog, type LanguageOption } from "@mapcairn/core";
 import { describe, expect, it, vi } from "vitest";
 import type { Announce } from "../../ui/LiveRegion";
 import {
@@ -14,18 +14,18 @@ import {
 } from "./languageControl";
 
 const OFFERED: readonly LanguageOption[] = [
-  { tag: "en-GB", label: "English" },
+  { tag: "en-US", label: "English" },
   { tag: "af", label: "Afrikaans" },
 ];
 
 describe("languageItems", () => {
   const items = (automatic: string, offered = OFFERED) =>
-    languageItems(new FakeMessageCatalogue().t, offered, automatic);
+    languageItems(new FakeMessageCatalog().t, offered, automatic);
 
   it("lists Automatic first, naming the language it resolves to, then each offered language in the host's order", () => {
     expect(items("af")).toEqual([
       { value: AUTOMATIC, label: "Afrikaans (auto)" },
-      { value: "en-GB", label: "English", lang: "en-GB", dir: "ltr" },
+      { value: "en-US", label: "English", lang: "en-US", dir: "ltr" },
       { value: "af", label: "Afrikaans", lang: "af", dir: "ltr" },
     ]);
   });
@@ -40,21 +40,21 @@ describe("languageItems", () => {
   it("never sorts the languages", () => {
     const reversed = [...OFFERED].reverse();
 
-    expect(items("en-GB", reversed).map(({ value }) => value)).toEqual([
+    expect(items("en-US", reversed).map(({ value }) => value)).toEqual([
       AUTOMATIC,
       "af",
-      "en-GB",
+      "en-US",
     ]);
   });
 
   it("marks a right-to-left language with its direction, from the host's option or the tag", () => {
     const offered: readonly LanguageOption[] = [
-      { tag: "en-GB", label: "English" },
+      { tag: "en-US", label: "English" },
       { tag: "ar", label: "العربية" },
       { tag: "xx", label: "Xx", direction: "rtl" },
     ];
 
-    expect(items("en-GB", offered).map(({ dir }) => dir)).toEqual([
+    expect(items("en-US", offered).map(({ dir }) => dir)).toEqual([
       undefined,
       "ltr",
       "rtl",
@@ -62,8 +62,8 @@ describe("languageItems", () => {
     ]);
   });
 
-  it("asks the catalogue for the Automatic label by its key, with the language's name", () => {
-    const english = new FakeMessageCatalogue();
+  it("asks the catalog for the Automatic label by its key, with the language's name", () => {
+    const english = new FakeMessageCatalog();
 
     languageItems(english.t, OFFERED, "af");
 
@@ -101,19 +101,19 @@ describe("selectedLanguage", () => {
   ) => selectedLanguage({ offered: OFFERED, stored, shown, failed });
 
   it("is Automatic when nothing is stored", () => {
-    expect(select(null, "en-GB")).toBe(AUTOMATIC);
+    expect(select(null, "en-US")).toBe(AUTOMATIC);
   });
 
   it("is the stored language when the host offers it", () => {
-    expect(select("af", "en-GB")).toBe("af");
+    expect(select("af", "en-US")).toBe("af");
   });
 
   it("is Automatic for a stored language the host does not offer", () => {
-    expect(select("fr", "en-GB")).toBe(AUTOMATIC);
+    expect(select("fr", "en-US")).toBe(AUTOMATIC);
   });
 
   it("is the language on screen while the stored one has failed to load", () => {
-    expect(select("af", "en-GB", "af")).toBe("en-GB");
+    expect(select("af", "en-US", "af")).toBe("en-US");
   });
 
   it("is Automatic when the language on screen is not one the host offers", () => {
@@ -121,11 +121,11 @@ describe("selectedLanguage", () => {
   });
 
   it("keeps the stored language when a different one failed", () => {
-    expect(select("en-GB", "en-GB", "af")).toBe("en-GB");
+    expect(select("en-US", "en-US", "af")).toBe("en-US");
   });
 
   it("keeps Automatic while the language Automatic resolved to has failed", () => {
-    expect(select(null, "en-GB", "af")).toBe(AUTOMATIC);
+    expect(select(null, "en-US", "af")).toBe(AUTOMATIC);
   });
 });
 
@@ -144,9 +144,9 @@ describe("languageChoice", () => {
   });
 
   it("stores another language", () => {
-    expect(languageChoice("en-GB", { failed: "af", stored: "af" })).toEqual({
+    expect(languageChoice("en-US", { failed: "af", stored: "af" })).toEqual({
       action: "store",
-      language: "en-GB",
+      language: "en-US",
     });
   });
 

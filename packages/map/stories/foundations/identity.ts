@@ -51,7 +51,7 @@ const ROUTE = [
   [96, 124],
   [118, 100],
 ] as const;
-const CROSSHAIR_CENTRE = [186, 116] as const;
+const CROSSHAIR_CENTER = [186, 116] as const;
 /** The selection scene: a route with a selected area across it, a selected route and the open card's area. */
 const CROSSED_ROUTE: Path = [
   [16, 60],
@@ -67,11 +67,11 @@ const SELECTED_ROUTE: Path = [
 /** How far the selected route's dashed outline sits above the route. */
 const SELECTED_ROUTE_OFFSET = 12;
 const OPEN_CARD_AREA: Box = { x: 166, y: 40, width: 56, height: 64 };
-/** The issue that holds the decision record and the colour-vision check. */
+/** The issue that holds the decision record and the color-vision check. */
 const DECISION_ISSUE = "https://github.com/MapCairn/mapcairn/issues/1552";
-/** The tick inside a check badge, relative to the badge's centre. */
+/** The tick inside a check badge, relative to the badge's center. */
 const TICK = "M-4 0 L-1 3 L4 -3";
-/** The box the tick is drawn in when it stands alone, centred on the origin. */
+/** The box the tick is drawn in when it stands alone, centered on the origin. */
 const CHECK_VIEW_BOX = "-6 -6 12 12";
 
 /** The themes in the order the page shows them. */
@@ -125,7 +125,7 @@ function drawnShape(): SVGElement {
 
 /** The crosshair for the next point or stop, in the measure ink on its halo. */
 function crosshair(): SVGElement {
-  const [x, y] = CROSSHAIR_CENTRE;
+  const [x, y] = CROSSHAIR_CENTER;
   const arms = [
     { x1: x - CROSSHAIR_ARM, y1: y, x2: x + CROSSHAIR_ARM, y2: y },
     { x1: x, y1: y - CROSSHAIR_ARM, x2: x, y2: y + CROSSHAIR_ARM },
@@ -139,7 +139,7 @@ function crosshair(): SVGElement {
   );
 }
 
-/** A check badge centred on a point: the mark that says "selected" beside the dashes. */
+/** A check badge centered on a point: the mark that says "selected" beside the dashes. */
 function badge(x: number, y: number): SVGElement {
   return svgElement(
     "g",
@@ -203,7 +203,7 @@ function route(path: Path = ROUTE): SVGElement {
 }
 
 /** One tile: a basemap area with every tool's marks drawn on it, and its name. */
-function tile(name: string, colour: string): HTMLElement {
+function tile(name: string, color: string): HTMLElement {
   const art = svgElement(
     "svg",
     identity.tileArt,
@@ -217,7 +217,7 @@ function tile(name: string, colour: string): HTMLElement {
     route(),
     crosshair(),
   );
-  art.style.backgroundColor = colour;
+  art.style.backgroundColor = color;
   return make(
     "li",
     undefined,
@@ -225,7 +225,7 @@ function tile(name: string, colour: string): HTMLElement {
       "figure",
       identity.tile,
       art,
-      make("figcaption", undefined, `${name} (${colour})`),
+      make("figcaption", undefined, `${name} (${color})`),
     ),
   );
 }
@@ -259,7 +259,7 @@ const SELECTION_AREAS: readonly (readonly [string, string])[] = [
 ];
 
 /** One tile of the selection scene: shape, not hue, tells selection from the route. */
-function selectionTile(name: string, colour: string): HTMLElement {
+function selectionTile(name: string, color: string): HTMLElement {
   const art = svgElement(
     "svg",
     identity.tileArt,
@@ -273,7 +273,7 @@ function selectionTile(name: string, colour: string): HTMLElement {
     selectedRoute(),
     openCardArea(OPEN_CARD_AREA),
   );
-  art.style.backgroundColor = colour;
+  art.style.backgroundColor = color;
   return make(
     "li",
     undefined,
@@ -284,17 +284,17 @@ function selectionTile(name: string, colour: string): HTMLElement {
       make(
         "figcaption",
         undefined,
-        `${name} (${colour}): a selected area across a route, a selected route and the open card's area`,
+        `${name} (${color}): a selected area across a route, a selected route and the open card's area`,
       ),
     ),
   );
 }
 
-/** Every basemap area as `basemap area` and its colour. */
+/** Every basemap area as `basemap area` and its color. */
 function areas(): readonly (readonly [string, string])[] {
   return Object.entries(basemapAreas).flatMap(([basemap, fills]) =>
     Object.entries(fills).map(
-      ([area, colour]) => [`${basemap} ${area}`, colour] as const,
+      ([area, color]) => [`${basemap} ${area}`, color] as const,
     ),
   );
 }
@@ -343,7 +343,7 @@ function selectionScene(): HTMLElement {
   const list = make(
     "ul",
     identity.tiles,
-    ...SELECTION_AREAS.map(([name, colour]) => selectionTile(name, colour)),
+    ...SELECTION_AREAS.map(([name, color]) => selectionTile(name, color)),
   );
   list.dataset.scene = "selection";
   return list;
@@ -358,7 +358,7 @@ function themeSection(theme: ThemeName): HTMLElement {
     make(
       "ul",
       identity.tiles,
-      ...areas().map(([name, colour]) => tile(name, colour)),
+      ...areas().map(([name, color]) => tile(name, color)),
     ),
     selectionScene(),
   );
@@ -368,13 +368,13 @@ function themeSection(theme: ThemeName): HTMLElement {
 
 /**
  * The map identity: what each tool draws, with the tools' own classes, in both
- * themes over every basemap area, and the chrome's accent roles. The Colour
+ * themes over every basemap area, and the chrome's accent roles. The Color
  * page lists the roles' values; this page shows them on the map.
  */
 export function identityPage(): HTMLElement {
   const main = page(
     "Identity",
-    "What the map tools draw, with their own styles, in both themes over the area colours of each basemap, and the chrome's accent roles.",
+    "What the map tools draw, with their own styles, in both themes over the area colors of each basemap, and the chrome's accent roles.",
     ...THEMES.map(themeSection),
   );
   main
@@ -383,7 +383,7 @@ export function identityPage(): HTMLElement {
       make(
         "p",
         fixture.prose,
-        "The roles, the values and the colour-vision check, including magenta against the danger red, are in ",
+        "The roles, the values and the color-vision check, including magenta against the danger red, are in ",
         issueLink(),
         ".",
       ),

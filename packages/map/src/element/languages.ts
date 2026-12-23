@@ -1,24 +1,24 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  createLanguageCatalogue,
-  createMessageCatalogue,
-  EN_GB_CATALOGUE,
-  type LanguageCatalogue,
+  createLanguageCatalog,
+  createMessageCatalog,
+  EN_US_CATALOG,
+  type LanguageCatalog,
   type LanguageOption,
-  type MessageCatalogue,
+  type MessageCatalog,
   type MessageKey,
 } from "@mapcairn/core";
 import { MapCairnError } from "./MapCairnError";
 import type { MapCairnLanguage } from "./types";
 
-const ENGLISH_TAG = "en-GB";
+const ENGLISH_TAG = "en-US";
 const ENGLISH_LABEL = "English";
 
 /** What {@link buildLanguages} makes from the `languages` and `language` options. */
 export interface BuiltLanguages {
   /** The languages offered, or undefined when the page offers none besides English. */
-  readonly catalogue: LanguageCatalogue | undefined;
+  readonly catalog: LanguageCatalog | undefined;
   /** The language to start on, or null to follow the browser's. */
   readonly initial: string | null;
 }
@@ -60,9 +60,9 @@ function assertMessages(messages: unknown, name: string): void {
  * for a later version still works.
  */
 function overEnglish(language: MapCairnLanguage): Record<string, string> {
-  const merged: Record<string, string> = { ...EN_GB_CATALOGUE };
+  const merged: Record<string, string> = { ...EN_US_CATALOG };
   for (const [key, text] of Object.entries(language.messages)) {
-    if (Object.hasOwn(EN_GB_CATALOGUE, key)) {
+    if (Object.hasOwn(EN_US_CATALOG, key)) {
       merged[key] = text as string;
     } else {
       console.warn(
@@ -111,8 +111,8 @@ function assertDistinctTags(languages: readonly MapCairnLanguage[]): void {
   }
 }
 
-function messagesFor(language: MapCairnLanguage): MessageCatalogue {
-  return createMessageCatalogue(
+function messagesFor(language: MapCairnLanguage): MessageCatalog {
+  return createMessageCatalog(
     language.tag,
     overEnglish(language) as Record<MessageKey, string>,
     {
@@ -124,7 +124,7 @@ function messagesFor(language: MapCairnLanguage): MessageCatalogue {
 }
 
 /**
- * Builds the language catalogue over English from the page's plain data, and
+ * Builds the language catalog over English from the page's plain data, and
  * the language to start on. English is always first and is the fallback, so a
  * key a language leaves out reads in English.
  *
@@ -134,7 +134,7 @@ function messagesFor(language: MapCairnLanguage): MessageCatalogue {
 export function buildLanguages(
   languages: unknown,
   language: string | undefined,
-  catalogue?: LanguageCatalogue,
+  catalog?: LanguageCatalog,
 ): BuiltLanguages {
   if (languages !== undefined && !Array.isArray(languages)) {
     invalid(
@@ -143,22 +143,22 @@ export function buildLanguages(
   }
   const offered = (languages ?? []).map(assertLanguage);
   assertDistinctTags(offered);
-  const tags = catalogue
-    ? catalogue.languages.map(({ tag }) => tag)
+  const tags = catalog
+    ? catalog.languages.map(({ tag }) => tag)
     : [ENGLISH_TAG, ...offered.map(({ tag }) => tag)];
   if (language !== undefined && !tags.includes(language)) {
-    // With a catalogue from the services, plain `languages` would give it twice.
-    const place = catalogue ? "services.languages" : "languages";
+    // With a catalog from the services, plain `languages` would give it twice.
+    const place = catalog ? "services.languages" : "languages";
     invalid(
       `language "${language}" is not offered. Use one of: ${tags.join(", ")}, or add it to ${place}.`,
     );
   }
   const initial = language ?? null;
   if (offered.length === 0) {
-    return { catalogue, initial };
+    return { catalog, initial };
   }
-  const english = createMessageCatalogue(ENGLISH_TAG, EN_GB_CATALOGUE);
-  const loaded = new Map<string, MessageCatalogue>([[ENGLISH_TAG, english]]);
+  const english = createMessageCatalog(ENGLISH_TAG, EN_US_CATALOG);
+  const loaded = new Map<string, MessageCatalog>([[ENGLISH_TAG, english]]);
   for (const entry of offered) {
     loaded.set(entry.tag, messagesFor(entry));
   }
@@ -171,7 +171,7 @@ export function buildLanguages(
     })),
   ];
   return {
-    catalogue: createLanguageCatalogue(options, ENGLISH_TAG, (tag) => {
+    catalog: createLanguageCatalog(options, ENGLISH_TAG, (tag) => {
       const messages = loaded.get(tag);
       if (messages === undefined) {
         throw new Error(`The language "${tag}" is not offered.`);

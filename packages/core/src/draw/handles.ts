@@ -58,7 +58,7 @@ function pathHandles(
  * The handles the person can drag on the selected shape: a vertex at each
  * position, a midpoint on each edge of a finished line or polygon (pressing
  * one adds a vertex there), and for a circle a radius handle due east of its
- * centre. Only the selected shape has handles, so a map full of shapes is
+ * center. Only the selected shape has handles, so a map full of shapes is
  * not full of targets.
  *
  * @remarks Ids are `<shape>:v:<index>`, `<shape>:m:<index>` (the vertex that
@@ -80,18 +80,18 @@ export function editHandlesFor(
   if (shape.kind === "line" || shape.kind === "polygon") {
     return pathHandles(shape, projection);
   }
-  const centre = shape.vertices[0];
-  if (!centre) {
+  const center = shape.vertices[0];
+  if (!center) {
     return [];
   }
   const handles: MapEditHandle[] = [
-    { id: `${shape.id}:v:0`, kind: "vertex", position: centre },
+    { id: `${shape.id}:v:0`, kind: "vertex", position: center },
   ];
-  if (shape.kind === "circle" && shape.radiusMetres !== undefined) {
+  if (shape.kind === "circle" && shape.radiusMeters !== undefined) {
     handles.push({
       id: `${shape.id}:r`,
       kind: "radius",
-      position: destinationPoint(centre, 90, shape.radiusMetres),
+      position: destinationPoint(center, 90, shape.radiusMeters),
     });
   }
   return handles;

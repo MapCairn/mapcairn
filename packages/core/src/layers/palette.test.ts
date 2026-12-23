@@ -11,7 +11,7 @@ import {
 } from "./palette";
 
 describe("palette slots", () => {
-  it("names the Okabe-Ito categorical colours, without black", () => {
+  it("names the Okabe-Ito categorical colors, without black", () => {
     expect(CATEGORICAL_SLOTS).toEqual([
       "orange",
       "sky-blue",
@@ -38,7 +38,7 @@ describe("palette slots", () => {
     expect(new Set(PALETTE_SLOTS).size).toBe(PALETTE_SLOTS.length);
   });
 
-  it("recognises slots by kind", () => {
+  it("recognizes slots by kind", () => {
     expect(isPaletteSlot("orange")).toBe(true);
     expect(isPaletteSlot("pink")).toBe(false);
     expect(isPaletteSlot(3)).toBe(false);

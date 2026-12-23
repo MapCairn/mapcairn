@@ -71,7 +71,7 @@ test.describe("the map key", () => {
     await expect(mapPage.sheet).toHaveAttribute("data-state", "closed");
   });
 
-  test("names the rainfall colour scale in words, with no swatch", async ({
+  test("names the rainfall color scale in words, with no swatch", async ({
     page,
     mapPage,
   }) => {
@@ -155,7 +155,7 @@ test.describe("the map key", () => {
     await expect(mapPage.mapKey).toHaveCount(0);
   });
 
-  test("minimises to a chip with the count and comes back, keeping focus on the one button", async ({
+  test("minimizes to a chip with the count and comes back, keeping focus on the one button", async ({
     page,
     mapPage,
   }) => {
@@ -193,7 +193,7 @@ test.describe("the map key", () => {
     [PHONE_ON_ITS_SIDE, "false"],
   ] as const;
   for (const [viewport, expanded] of starts) {
-    test(`the key starts ${expanded === "true" ? "open" : "minimised"} at ${viewport.width}x${viewport.height}`, async ({
+    test(`the key starts ${expanded === "true" ? "open" : "minimized"} at ${viewport.width}x${viewport.height}`, async ({
       page,
       mapPage,
     }) => {

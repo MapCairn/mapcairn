@@ -4,7 +4,7 @@ import type { TileLayerDefinition } from "@mapcairn/core";
 import { hostText } from "../../i18n/hostMessages";
 
 /**
- * NASA GIBS daily true-colour imagery from VIIRS on NOAA-21, as WMTS tiles.
+ * NASA GIBS daily true-color imagery from VIIRS on NOAA-21, as WMTS tiles.
  * GIBS stops at level 9, so the engine scales the tiles beyond it and the
  * opacity control lets people read the street map through them. NOAA-21 runs
  * daily from 2024-02-29; today is partial, so the newest day is yesterday.
@@ -41,7 +41,7 @@ const imagery: TileLayerDefinition = {
     tiles:
       "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA21_CorrectedReflectance_TrueColor/default/{date}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg",
     tileSize: 256,
-    maxzoom: 9,
+    maxZoom: 9,
   },
 };
 

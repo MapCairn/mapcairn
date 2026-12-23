@@ -58,8 +58,8 @@ export const surface = style({
   display: "flex",
   flexDirection: "column",
   boxSizing: "border-box",
-  border: `1px solid ${tokens.colour.chromeBorder}`,
-  color: tokens.colour.text,
+  border: `1px solid ${tokens.color.chromeBorder}`,
+  color: tokens.color.text,
   fontFamily: tokens.type.family,
   pointerEvents: "auto",
   selectors: {
@@ -152,7 +152,7 @@ export const handle = style({
   border: "none",
   borderRadius: tokens.radius.inner,
   backgroundColor: "transparent",
-  color: tokens.colour.controlBoundary,
+  color: tokens.color.controlBoundary,
   cursor: "grab",
   touchAction: "none",
   selectors: {

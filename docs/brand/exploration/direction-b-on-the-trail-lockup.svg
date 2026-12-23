@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 360" width="420" height="360">
   <title>Direction B, on the trail: the mark above the name MapCairn</title>
-  <!-- A stacked lockup: the mark over the name, which is centred, with Cairn in the accent. The words are IBM Plex Sans SemiBold drawn as outlines, so the file needs no web
-       font. Colours come from the custom properties named stone, halo and ink, with the brand
-       blue, white and a dark grey as the fallbacks. -->
+  <!-- A stacked lockup: the mark over the name, which is centered, with Cairn in the accent. The words are IBM Plex Sans SemiBold drawn as outlines, so the file needs no web
+       font. Colors come from the custom properties named stone, halo and ink, with the brand
+       blue, white and a dark gray as the fallbacks. -->
   <style>
     .stone { fill: var(--stone, #0d70d4); stroke: var(--stone, #0d70d4); }
     .halo { fill: var(--halo, #fff); stroke: var(--halo, #fff); }

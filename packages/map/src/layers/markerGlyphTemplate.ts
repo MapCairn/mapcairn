@@ -26,7 +26,7 @@ function outlineTemplate(outline: MarkerOutline): TemplateResult {
 
 /**
  * The marker a layer draws for a feature, as a Lit template, drawn from
- * `markerGlyphGeometry`. Decorative, with colours as SVG attributes, never
+ * `markerGlyphGeometry`. Decorative, with colors as SVG attributes, never
  * styles.
  */
 export function markerGlyphTemplate(props: MarkerGlyphProps): TemplateResult {

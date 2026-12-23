@@ -10,22 +10,22 @@ import { openRoute, type Route, type RouteLanguage } from "./route";
  * `createThemeStylesheet` as a host's build step would make it, with the map's
  * own element as the scope, and is linked after the SDK's. Whichever theme the
  * map shows (the `theme` option, the device, or a choice in Settings), the
- * colours on its element must be the host's for that theme, never the host's
+ * colors on its element must be the host's for that theme, never the host's
  * for the other theme or the SDK's own.
  */
 
 const SCOPE_CLASS = "brand";
-const COLOURS = {
+const COLORS = {
   light: { accent: "#0b5c3a", accentTint: "#d9efe4" },
   dark: { accent: "#7fd9aa", accentTint: "#17382a" },
 } as const;
-const ACCENT_PROPERTY = /^var\((--[\w-]+)\)$/.exec(tokens.colour.accent)?.[1];
+const ACCENT_PROPERTY = /^var\((--[\w-]+)\)$/.exec(tokens.color.accent)?.[1];
 const LANGUAGE: RouteLanguage = { tag: "en-XA", direction: "ltr" };
 
 /** The host's stylesheet, made as a build step would and linked after the SDK's. */
 async function linkHostTheme(page: Page): Promise<void> {
   const result = createThemeStylesheet(
-    { colour: COLOURS },
+    { color: COLORS },
     { scope: `.${SCOPE_CLASS}` },
   );
   if (!result.ok) {
@@ -59,7 +59,7 @@ async function chooseInSettings(
 
 for (const route of ["function", "element"] as const satisfies Route[]) {
   test.describe(`a themed map on the ${route} page`, () => {
-    test("uses the host's colours for the theme option, against the device", async ({
+    test("uses the host's colors for the theme option, against the device", async ({
       page,
     }) => {
       for (const [device, option] of [
@@ -74,11 +74,11 @@ for (const route of ["function", "element"] as const satisfies Route[]) {
           scopeClass: SCOPE_CLASS,
         });
         await linkHostTheme(page);
-        await expect.poll(() => accentOnMap(page)).toBe(COLOURS[option].accent);
+        await expect.poll(() => accentOnMap(page)).toBe(COLORS[option].accent);
       }
     });
 
-    test("uses the host's colours for the theme option, against the page's theme", async ({
+    test("uses the host's colors for the theme option, against the page's theme", async ({
       page,
     }) => {
       await page.emulateMedia({ colorScheme: "light" });
@@ -93,7 +93,7 @@ for (const route of ["function", "element"] as const satisfies Route[]) {
         document.documentElement.setAttribute("data-theme", "light"),
       );
 
-      await expect.poll(() => accentOnMap(page)).toBe(COLOURS.dark.accent);
+      await expect.poll(() => accentOnMap(page)).toBe(COLORS.dark.accent);
     });
 
     test("follows a choice made in Settings", async ({ page }) => {
@@ -106,14 +106,14 @@ for (const route of ["function", "element"] as const satisfies Route[]) {
         followDevice: true,
       });
       await linkHostTheme(page);
-      await expect.poll(() => accentOnMap(page)).toBe(COLOURS.light.accent);
+      await expect.poll(() => accentOnMap(page)).toBe(COLORS.light.accent);
 
       await mapPage.openSettings();
       await chooseInSettings(mapPage, "dark");
-      await expect.poll(() => accentOnMap(page)).toBe(COLOURS.dark.accent);
+      await expect.poll(() => accentOnMap(page)).toBe(COLORS.dark.accent);
 
       await chooseInSettings(mapPage, "light");
-      await expect.poll(() => accentOnMap(page)).toBe(COLOURS.light.accent);
+      await expect.poll(() => accentOnMap(page)).toBe(COLORS.light.accent);
     });
   });
 }

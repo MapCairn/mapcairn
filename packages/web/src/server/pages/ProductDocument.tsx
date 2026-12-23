@@ -20,7 +20,7 @@ import type { PageAssets } from "../pageAssets";
 const PRODUCT_URL = `${SITE_URL}/`;
 
 /** The document's language: the page is English only, whatever the playground was set to. */
-const PRODUCT_LANGUAGE = "en-GB";
+const PRODUCT_LANGUAGE = "en-US";
 
 /**
  * The product page's title, description, Open Graph and Twitter tags (with the

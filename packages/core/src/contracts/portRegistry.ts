@@ -5,11 +5,11 @@ import { FakeDevicePreferences } from "../fakes/FakeDevicePreferences";
 import { FakeFeatureQuery } from "../fakes/FakeFeatureQuery";
 import { FakeFileOpener } from "../fakes/FakeFileOpener";
 import { FakeFileSaver } from "../fakes/FakeFileSaver";
-import { FakeLayerCatalogue } from "../fakes/FakeLayerCatalogue";
+import { FakeLayerCatalog } from "../fakes/FakeLayerCatalog";
 import { FakeLayerSource } from "../fakes/FakeLayerSource";
 import { FakeLocationProvider } from "../fakes/FakeLocationProvider";
 import { createFakeMapAdapterFactory } from "../fakes/FakeMapAdapter";
-import { FakeMessageCatalogue } from "../fakes/FakeMessageCatalogue";
+import { FakeMessageCatalog } from "../fakes/FakeMessageCatalog";
 import { FakeRoutingProvider } from "../fakes/FakeRoutingProvider";
 import { FakeSearchProvider } from "../fakes/FakeSearchProvider";
 import { FakeSuggestionProvider } from "../fakes/FakeSuggestionProvider";
@@ -24,11 +24,11 @@ import { runFeatureQueryContract } from "./featureQuery.contract";
 import { runFeatureSelectionContract } from "./featureSelection.contract";
 import { runFileOpenerContract } from "./fileOpener.contract";
 import { runFileSaverContract } from "./fileSaver.contract";
-import { runLayerCatalogueContract } from "./layerCatalogue.contract";
+import { runLayerCatalogContract } from "./layerCatalog.contract";
 import { runLayerSourceContract } from "./layerSource.contract";
 import { runLocationProviderContract } from "./locationProvider.contract";
 import { runMapAdapterContract } from "./mapAdapter.contract";
-import { runMessageCatalogueContract } from "./messageCatalogue.contract";
+import { runMessageCatalogContract } from "./messageCatalog.contract";
 import { runRoutingProviderContract } from "./routingProvider.contract";
 import { runSearchProviderContract } from "./searchProvider.contract";
 import { runSettingsStoreContract } from "./settingsStore.contract";
@@ -146,12 +146,12 @@ export interface PortContractRunners {
   readonly url: typeof runUrlStateContract;
   /** The contract suite for the theme source. */
   readonly theme: typeof runThemeSourceContract;
-  /** The contract suite for the message catalogue. */
-  readonly messages: typeof runMessageCatalogueContract;
+  /** The contract suite for the message catalog. */
+  readonly messages: typeof runMessageCatalogContract;
   /** The contract suite for the device preferences. */
   readonly preferences: typeof runDevicePreferencesContract;
-  /** The contract suite for the layer catalogue. */
-  readonly layers: typeof runLayerCatalogueContract;
+  /** The contract suite for the layer catalog. */
+  readonly layers: typeof runLayerCatalogContract;
   /** The contract suite for the layer source. */
   readonly layerSource: typeof runLayerSourceContract;
   /** The contract suite for the routing provider. */
@@ -231,16 +231,16 @@ export const PORT_REGISTRY: PortRegistry = {
     runContract: runThemeSourceContract,
   },
   messages: {
-    createFake: () => new FakeMessageCatalogue(),
-    runContract: runMessageCatalogueContract,
+    createFake: () => new FakeMessageCatalog(),
+    runContract: runMessageCatalogContract,
   },
   preferences: {
     createFake: () => new FakeDevicePreferences(),
     runContract: runDevicePreferencesContract,
   },
   layers: {
-    createFake: () => new FakeLayerCatalogue(),
-    runContract: runLayerCatalogueContract,
+    createFake: () => new FakeLayerCatalog(),
+    runContract: runLayerCatalogContract,
   },
   layerSource: {
     createFake: () => new FakeLayerSource(),

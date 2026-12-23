@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { describe, expect, it, vi } from "vitest";
-import { FakeMessageCatalogue } from "../fakes/FakeMessageCatalogue";
+import { FakeMessageCatalog } from "../fakes/FakeMessageCatalog";
 import {
   BUILT_IN_FORMATTERS,
   createFormatterRegistry,
@@ -10,7 +10,7 @@ import {
 } from "./formatters";
 
 const NOW = Date.UTC(2026, 10, 9, 12, 0, 0);
-const context = { now: NOW, catalogue: new FakeMessageCatalogue() };
+const context = { now: NOW, catalog: new FakeMessageCatalog() };
 
 function format(
   name: string,
@@ -64,7 +64,7 @@ describe("built-in formatters", () => {
     ]);
   });
 
-  it("relative: says how long ago, in British English", () => {
+  it("relative: says how long ago, in English", () => {
     expect(format("relative", NOW - 20_000)).toBe("just now");
     expect(format("relative", NOW - 60_000)).toBe("1 minute ago");
     expect(format("relative", NOW - 5 * 60_000)).toBe("5 minutes ago");
@@ -91,14 +91,14 @@ describe("built-in formatters", () => {
 
   it("date: day, month, year and time in UTC", () => {
     expect(format("date", Date.UTC(2026, 10, 8, 14, 5))).toBe(
-      "8 Nov 2026, 14:05 UTC",
+      "Nov 8, 2026, 14:05 UTC",
     );
   });
 
-  it("write their words, numbers and dates in the catalogue's language", () => {
+  it("write their words, numbers and dates in the catalog's language", () => {
     const afrikaans = {
       now: NOW,
-      catalogue: new FakeMessageCatalogue({
+      catalog: new FakeMessageCatalog({
         language: "af",
         overrides: {
           "layers.formatter.agoHour": "{count} uur gelede|{count} ure gelede",
@@ -124,7 +124,7 @@ describe("built-in formatters", () => {
   describe("numbering system", () => {
     const persian = (numberingSystem?: string) => ({
       now: NOW,
-      catalogue: new FakeMessageCatalogue({ language: "fa", numberingSystem }),
+      catalog: new FakeMessageCatalog({ language: "fa", numberingSystem }),
     });
     const native = /[\u06F0-\u06F9]/u;
 

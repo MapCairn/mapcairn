@@ -6,7 +6,7 @@ import {
   type LegendEntry,
   legendFor,
   type Message,
-  type MessageCatalogue,
+  type MessageCatalog,
   resolveText,
 } from "@mapcairn/core";
 import type { DataLayerState } from "./dataLayers";
@@ -23,7 +23,7 @@ export interface MapKeyBlock {
   readonly entries: readonly [LegendEntry, ...LegendEntry[]];
   /**
    * The day or time the layer is set to, in words such as
-   * `13:00 UTC on 11 November 2026`, or null when it has no date or time control.
+   * `13:00 UTC on November 11, 2026`, or null when it has no date or time control.
    */
   readonly chosenTime: Message | null;
 }
@@ -33,22 +33,22 @@ export interface MapKeyBlock {
  * the order of `layers`. The map hands it the layers top of the map first
  * (`DataLayers.order`), so the key reads in the order the layers are stacked.
  * Pure, so the image export can draw the same key the map shows. The words
- * for an interval are written in `catalogue`'s language. An empty result
+ * for an interval are written in `catalog`'s language. An empty result
  * means there is no key to show at all.
  */
 export function mapKeyBlocks(
   layers: readonly DataLayerState[],
-  catalogue: MessageCatalogue,
+  catalog: MessageCatalog,
 ): readonly MapKeyBlock[] {
   return layers.flatMap(({ definition, enabled, controls }) => {
-    const [first, ...rest] = legendFor(definition, catalogue).entries;
+    const [first, ...rest] = legendFor(definition, catalog).entries;
     if (!enabled || first === undefined) {
       return [];
     }
     return [
       {
         id: definition.id,
-        name: resolveText(catalogue, definition.name),
+        name: resolveText(catalog, definition.name),
         definition,
         entries: [first, ...rest],
         chosenTime: describeChosenTime(definition, controls),

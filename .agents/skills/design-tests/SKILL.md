@@ -1,13 +1,13 @@
 ---
 name: design-tests
-description: "Design the tests for a MapCairn issue or plan before the code: which behaviour each test proves, at which level (unit, property, contract suite, component, browser, build output), with which fakes or test seam, how timing is pinned without sleeping, which test fails first and why, and what mistake each test would catch. Use when picking up an issue, when writing the Tests section of a plan, or when someone asks what to test or how. Writing and healing Playwright specs is playwright-tests; judging tests that already exist is review-tests."
+description: "Design the tests for a MapCairn issue or plan before the code: which behavior each test proves, at which level (unit, property, contract suite, component, browser, build output), with which fakes or test seam, how timing is pinned without sleeping, which test fails first and why, and what mistake each test would catch. Use when picking up an issue, when writing the Tests section of a plan, or when someone asks what to test or how. Writing and healing Playwright specs is playwright-tests; judging tests that already exist is review-tests."
 ---
 
 # Design the tests
 
 Test design for MapCairn. `pick-up-issue` starts with a failing test and `plan-change` has a "Tests" section; this skill decides what goes in them. Its output is a test plan for the issue or plan. `review-tests` checks the tests after they are written, and `playwright-tests` writes the browser ones.
 
-Example: #463 added a contrast check with a 4.5:1 pass condition, tested with a passing and a failing theme. No case sat near the threshold: changing `>=` to `>` broke no test, and loosening 4.5 to 4.0 was caught only because one failing colour happened to measure between the two. This skill asks for a pair on each side of every threshold (4.54:1 passes, 4.48:1 fails), so a moved threshold fails a test on purpose.
+Example: #463 added a contrast check with a 4.5:1 pass condition, tested with a passing and a failing theme. No case sat near the threshold: changing `>=` to `>` broke no test, and loosening 4.5 to 4.0 was caught only because one failing color happened to measure between the two. This skill asks for a pair on each side of every threshold (4.54:1 passes, 4.48:1 fails), so a moved threshold fails a test on purpose.
 
 ## Inputs
 
@@ -18,11 +18,11 @@ Example: #463 added a contrast check with a 4.5:1 pass condition, tested with a 
 
 1. `AGENTS.md` ("Browser tests", "Engineering principles") and `ARCHITECTURE.md` ("How tests substitute services", and "Ports" for the ports involved).
 2. The tests that already cover the code: the `*.test.ts` and `*.test.tsx` files beside it, the contract suite of each port it uses (`packages/core/src/contracts`), and the specs in `packages/web/e2e` that drive it. Extend a test file before adding one, and reuse its helpers.
-3. The documents and TSDoc that will describe the behaviour. Each sentence in them is a claim a test must be at least as strict as.
+3. The documents and TSDoc that will describe the behavior. Each sentence in them is a claim a test must be at least as strict as.
 
-## 2. List the behaviours
+## 2. List the behaviors
 
-Write one line for each acceptance criterion, each state from the states table, and each sentence a document will carry: "when <situation>, <observable result>". An observable result is something a person, a host or a later call can see: returned data, rendered text and roles, focus, an announcement, a request, a stored value, a file. A private variable or a call count on your own code is not one. A behaviour with no line here has no test.
+Write one line for each acceptance criterion, each state from the states table, and each sentence a document will carry: "when <situation>, <observable result>". An observable result is something a person, a host or a later call can see: returned data, rendered text and roles, focus, an announcement, a request, a stored value, a file. A private variable or a call count on your own code is not one. A behavior with no line here has no test.
 
 ## 3. Choose the level
 
@@ -30,7 +30,7 @@ Use the lowest level that can fail for the right reason, and one browser case pe
 
 | Level        | Use it for                                                                                                    | Where and how                                                                                                                                                                                  |
 | ------------ | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unit         | Pure logic: parsing, formatting, geometry, state machines, the contrast maths                                 | A `*.test.ts` beside the file, Vitest                                                                                                                                                          |
+| Unit         | Pure logic: parsing, formatting, geometry, state machines, the contrast math                                 | A `*.test.ts` beside the file, Vitest                                                                                                                                                          |
 | Property     | A parser, encoder or round trip over input from outside (links, files, host data, provider answers)           | fast-check in `packages/core` only (it is core's dev dependency), with `PROPERTY_PARAMETERS`, the arbitraries and `failureOf` in `packages/core/src/propertyTesting`. Elsewhere, a case table |
 | Contract     | What every implementation of a port must do                                                                   | The suite in `packages/core/src/contracts`, run against the fake and the real adapter                                                                                                          |
 | Component    | A component or hook: rendered roles and names, focus inside the component, announcements, calls to a port     | Vitest with Testing Library, wrapped in `ServicesProvider` with fakes from `createFakeServices`                                                                                                |
@@ -45,8 +45,8 @@ A check that is itself the test (a release script leg, a lint script, a CI step)
 
 ## 4. Substitutes
 
-- Unit and component tests use the fakes in `packages/core/src/fakes`, not a `vi.mock` of a module the project owns. Add to a fake (and its own test) when it lacks a behaviour you need.
-- Browser tests import `test` and `expect` from `e2e/fixtures.ts`, which mocks tiles, styles and the geocoders, and script services through the seam (`e2e/support/services.ts`: search, geolocation, clipboard, storage, theme, selection, a runtime catalogue). No test calls a third-party service.
+- Unit and component tests use the fakes in `packages/core/src/fakes`, not a `vi.mock` of a module the project owns. Add to a fake (and its own test) when it lacks a behavior you need.
+- Browser tests import `test` and `expect` from `e2e/fixtures.ts`, which mocks tiles, styles and the geocoders, and script services through the seam (`e2e/support/services.ts`: search, geolocation, clipboard, storage, theme, selection, a runtime catalog). No test calls a third-party service.
 - A new seam or fake is a design change: say so in the plan, with the contract suite that keeps it honest.
 
 ## 5. Time, events and order
@@ -66,12 +66,12 @@ For each test, write the wrong implementation it rejects. If you cannot name one
 - Source: where the same result could come from somewhere else (a registry copy instead of the packed tarball, a cached file, a default), check where it came from.
 - "Does nothing" cases are paired with a positive control through the same helpers, so a helper that never fires the event fails the pair.
 - Accessibility: run `axeViolations` (`e2e/support/a11y.ts`) while the state under test is on screen, not after it has gone. Name the keyboard route and the announcement each flow is tested for.
-- Hostile input, for anything that parses text from outside: empty, whitespace, wrong case, extra or missing arguments, out-of-range numbers, `NaN` and infinities, very long input, objects of the wrong shape or that throw when read. Valid input written every way the format's specification allows (spaces or none, case, percentages, every unit, keywords, legacy and modern syntax) needs cases too, and so does invalid input the parser might accept rather than refuse, as a CSS colour parser can.
+- Hostile input, for anything that parses text from outside: empty, whitespace, wrong case, extra or missing arguments, out-of-range numbers, `NaN` and infinities, very long input, objects of the wrong shape or that throw when read. Valid input written every way the format's specification allows (spaces or none, case, percentages, every unit, keywords, legacy and modern syntax) needs cases too, and so does invalid input the parser might accept rather than refuse, as a CSS color parser can.
 - A regular expression on input from outside runs in linear time, and HTML is parsed rather than matched by a hand-rolled tag pattern, which CodeQL flags as `js/bad-tag-filter`.
 
 ## 7. The failing-first test
 
-Pick the one test that shows the issue is real. Say the command that runs it (`pnpm exec vitest run src/<file>` in the package folder, or `pnpm --filter @mapcairn/web run test:e2e <spec>`) and the failure you expect: an assertion naming the wrong value. A test of a new export fails first on the missing export; add a stub that returns a wrong value and see the assertion fail too, so the test is known to check something. For a refactor with no change in behaviour, the failing-first test is replaced by the existing tests passing before and after; say which.
+Pick the one test that shows the issue is real. Say the command that runs it (`pnpm exec vitest run src/<file>` in the package folder, or `pnpm --filter @mapcairn/web run test:e2e <spec>`) and the failure you expect: an assertion naming the wrong value. A test of a new export fails first on the missing export; add a stub that returns a wrong value and see the assertion fail too, so the test is known to check something. For a refactor with no change in behavior, the failing-first test is replaced by the existing tests passing before and after; say which.
 
 ## 8. Output
 
@@ -82,11 +82,11 @@ Into the issue's design notes, or under "Tests" in the plan:
 
 Fails first: `<file>` - "<test name>": <the assertion that fails today, and why>.
 
-| Behaviour | Level | File | Substitutes and timing | Rejects |
+| Behavior | Level | File | Substitutes and timing | Rejects |
 | --------- | ----- | ---- | ---------------------- | ------- |
 
 Runs in: <the job and step of `.github/workflows/` for each row; Vitest unit tests run in the `CI` workflow's coverage step, build-output tests (they skip there, so a later step runs them after `pnpm run build`) in that later step, browser specs in `Playwright E2E`>.
-Not tested, and why: <each behaviour left out, or "none">.
+Not tested, and why: <each behavior left out, or "none">.
 ```
 
 "Rejects" names the wrong implementation from section 6. A plan's "Order of work" says which step adds which rows. The issue's task list gets one box per test file.

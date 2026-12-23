@@ -7,11 +7,11 @@ import type { MapPage } from "./pages/MapPage";
 import { copiedText, scriptClipboard } from "./support/services";
 import { collapseCredits, waitForStableLayout } from "./support/states";
 
-/** Paris, at a zoom where a few hundred pixels is a few hundred metres. */
+/** Paris, at a zoom where a few hundred pixels is a few hundred meters. */
 const START = "#map=15.00/48.85660/2.35220";
 
-/** Where a handle is on the page, from its centre. */
-async function centreOf(locator: Locator): Promise<{ x: number; y: number }> {
+/** Where a handle is on the page, from its center. */
+async function centerOf(locator: Locator): Promise<{ x: number; y: number }> {
   const box = await locator.boundingBox();
   if (!box) {
     throw new Error("The handle has no box.");
@@ -30,17 +30,17 @@ const END_STACK_ROOM = 300;
 /**
  * The x of the middle of a triangle, clear of the chrome: at least 150 px in,
  * so its left vertex (90 px to the left) is 60 px from the edge, and on a
- * phone left of centre so that dragging the right vertex stays out from under
+ * phone left of center so that dragging the right vertex stays out from under
  * the end stack.
  */
-const triangleCentreX = (width: number): number =>
+const triangleCenterX = (width: number): number =>
   Math.min(width / 2, Math.max(150, width - END_STACK_ROOM));
 
 /**
- * The x of a circle's centre: 60 px in at least, and on a phone left of
- * centre, because its radius handle sits to the right and is dragged farther.
+ * The x of a circle's center: 60 px in at least, and on a phone left of
+ * center, because its radius handle sits to the right and is dragged farther.
  */
-const circleCentreX = (width: number): number =>
+const circleCenterX = (width: number): number =>
   Math.min(width / 2, Math.max(60, width - END_STACK_ROOM));
 
 /** Three taps that make a triangle near the middle of the map, clear of the chrome. */
@@ -48,7 +48,7 @@ async function triangleTaps(
   mapPage: MapPage,
 ): Promise<(readonly [number, number])[]> {
   const { width, height } = await mapPage.mapSize();
-  const cx = triangleCentreX(width);
+  const cx = triangleCenterX(width);
   const cy = height * 0.4;
   return [
     [cx - 90, cy + 60],
@@ -367,8 +367,8 @@ test.describe("draw", () => {
       page.locator('[data-handle-id$=":v:0"]'),
     );
     const before = await outline(mapPage);
-    const firstBefore = await centreOf(first);
-    const grab = await centreOf(second);
+    const firstBefore = await centerOf(first);
+    const grab = await centerOf(second);
     await page.mouse.move(grab.x, grab.y);
     await page.mouse.down();
     await page.mouse.move(grab.x + 30, grab.y - 20, { steps: 4 });
@@ -376,10 +376,10 @@ test.describe("draw", () => {
     await page.mouse.up();
 
     expect(await outline(mapPage)).not.toBe(before);
-    const moved = await centreOf(second);
+    const moved = await centerOf(second);
     expect(moved.x).toBeCloseTo(grab.x + 60, -1);
     expect(moved.y).toBeCloseTo(grab.y - 40, -1);
-    const firstAfter = await centreOf(first);
+    const firstAfter = await centerOf(first);
     expect(firstAfter.x).toBeCloseTo(firstBefore.x, 0);
     expect(firstAfter.y).toBeCloseTo(firstBefore.y, 0);
     // The press on the handle did not add a point, so the shape has three.
@@ -414,16 +414,16 @@ test.describe("draw", () => {
     const vertex = mapPage.drawHandles.and(
       page.locator('[data-handle-id$=":v:0"]'),
     );
-    const before = await centreOf(vertex);
+    const before = await centerOf(vertex);
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("Shift+ArrowDown");
-    const after = await centreOf(vertex);
+    const after = await centerOf(vertex);
     expect(after.x - before.x).toBeCloseTo(16, 0);
     expect(after.y - before.y).toBeCloseTo(32, 0);
 
     await mapPage.drawUndo.click();
-    const undone = await centreOf(vertex);
+    const undone = await centerOf(vertex);
     expect(undone.x).toBeCloseTo(before.x, 0);
     expect(undone.y).toBeCloseTo(before.y, 0);
 
@@ -445,7 +445,7 @@ test.describe("draw", () => {
       page.locator('[data-handle-kind="midpoint"]'),
     );
     await expect(midpoint).toHaveCount(3);
-    const at = await centreOf(midpoint.first());
+    const at = await centerOf(midpoint.first());
     await page.mouse.click(at.x, at.y);
     await expect(
       mapPage.drawHandles.and(page.locator('[data-handle-kind="vertex"]')),
@@ -456,7 +456,7 @@ test.describe("draw", () => {
     await expect(mapPage.drawShapes).toHaveCount(1);
   });
 
-  test("adds a vertex at the map centre with a button, as the keyboard way to insert", async ({
+  test("adds a vertex at the map center with a button, as the keyboard way to insert", async ({
     page,
     mapPage,
   }) => {
@@ -464,7 +464,7 @@ test.describe("draw", () => {
     await drawTriangle(mapPage);
     await page.getByRole("button", { name: "Next point" }).click();
     await page
-      .getByRole("button", { name: "Add after this point, at the map centre" })
+      .getByRole("button", { name: "Add after this point, at the map center" })
       .click();
     await expect(page.getByTestId("draw-selected-label")).toContainText(
       "Point 2 of 4",
@@ -551,7 +551,7 @@ test.describe("draw", () => {
     await expect(mapPage.drawHandles).toHaveCount(0);
   });
 
-  test("draws a circle by centre and radius, and changes the radius by button", async ({
+  test("draws a circle by center and radius, and changes the radius by button", async ({
     page,
     mapPage,
   }) => {
@@ -559,7 +559,7 @@ test.describe("draw", () => {
     await mapPage.startDrawing();
     await page.getByRole("radio", { name: "Circle" }).click();
     const { width, height } = await mapPage.mapSize();
-    const cx = circleCentreX(width);
+    const cx = circleCenterX(width);
     const cy = height * 0.4;
     await mapPage.tapMap([cx, cy], [cx + 110, cy]);
     await expect(mapPage.drawStatus).toHaveText("Circle 1");
@@ -575,7 +575,7 @@ test.describe("draw", () => {
     await page.getByRole("button", { name: "Larger radius" }).click();
     await expect(mapPage.drawMeasure).not.toHaveText(before ?? "");
     // Drag the radius handle outwards.
-    const grab = await centreOf(radiusHandle);
+    const grab = await centerOf(radiusHandle);
     const after = await mapPage.drawMeasure.textContent();
     await page.mouse.move(grab.x, grab.y);
     await page.mouse.down();
@@ -634,7 +634,7 @@ test.describe("draw", () => {
       expect(csvFile.suggestedFilename()).toBe("mapcairn-shapes.csv");
       const text = await readFile((await csvFile.path()) as string, "utf8");
       expect(text.split("\r\n")[0]).toBe(
-        "id,type,area_m2,length_m,geometry,radius_m,centre_lng,centre_lat",
+        "id,type,area_m2,length_m,geometry,radius_m,center_lng,center_lat",
       );
       expect(text.split("\r\n")[1]).toMatch(/^shape-1,polygon,[\d.]+,[\d.]+,"/);
       await expect(page.getByTestId("shapes-feedback")).toContainText(
@@ -713,7 +713,7 @@ test.describe("draw", () => {
       );
     });
 
-    test("marks the selected shape's row with an edge forced colours keep @a11y", async ({
+    test("marks the selected shape's row with an edge forced colors keep @a11y", async ({
       page,
       mapPage,
     }) => {
@@ -728,12 +728,12 @@ test.describe("draw", () => {
         const style = getComputedStyle(element);
         return {
           width: Number.parseFloat(style.borderInlineStartWidth),
-          colour: style.borderInlineStartColor,
+          color: style.borderInlineStartColor,
           fill: style.backgroundColor,
         };
       });
       expect(edge.width).toBeGreaterThan(0);
-      expect(edge.colour).not.toBe(edge.fill);
+      expect(edge.color).not.toBe(edge.fill);
     });
 
     test("shapes never reach the address, only a link the person copies", async ({
@@ -834,7 +834,7 @@ test.describe("draw on touch", () => {
     const vertex = mapPage.drawHandles.and(
       page.locator('[data-handle-id$=":v:1"]'),
     );
-    const grab = await centreOf(vertex);
+    const grab = await centerOf(vertex);
     // A finger lands a little off the dot, within the larger touch reach.
     const press = { x: grab.x + 14, y: grab.y + 8 };
     const client = await page.context().newCDPSession(page);
@@ -852,7 +852,7 @@ test.describe("draw on touch", () => {
     await touch("touchMove", press.x + 50, press.y - 30);
     await touch("touchEnd", press.x + 50, press.y - 30);
     await expect
-      .poll(async () => (await centreOf(vertex)).x)
+      .poll(async () => (await centerOf(vertex)).x)
       .toBeGreaterThan(grab.x + 30);
     await expect(
       mapPage.drawHandles.and(page.locator('[data-handle-kind="vertex"]')),

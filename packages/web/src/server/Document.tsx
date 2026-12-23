@@ -5,7 +5,7 @@ import { languageDirection, THEME_COLOR_META } from "@mapcairn/core";
 import type { Child } from "hono/jsx";
 import { THEME_BOOTSTRAP_SCRIPT } from "../app/themeBootstrap";
 import type { PageTag } from "../buildPageMeta";
-import { BRAND_COLOUR } from "../constants/brandColour";
+import { BRAND_COLOR } from "../constants/brandColor";
 import { type HeadLink, SITE_LINKS } from "../headLinks";
 import { DEFAULT_LANGUAGE, OFFERED_LANGUAGES } from "../i18n/hostLanguages";
 import { jsonLdText } from "./jsonLd";
@@ -124,7 +124,7 @@ export function Document({
           content={THEME_COLOR_META.dark}
           media="(prefers-color-scheme: dark)"
         />
-        <meta name="msapplication-TileColor" content={BRAND_COLOUR} />
+        <meta name="msapplication-TileColor" content={BRAND_COLOR} />
         <meta name="msapplication-config" content="/browserconfig.xml" />
         <script
           // biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed string built by core and allowed by its CSP hash; see THEME_BOOTSTRAP_SCRIPT.

@@ -18,7 +18,7 @@ export interface PathIconProps {
 
 /**
  * One icon drawn from path data (the style guide shows icons by name and path, which the Worker's `Icon` does not take), at the system size in the one weight, as inline SVG that takes its
- * colour from the text around it. It is decorative: hidden from assistive
+ * color from the text around it. It is decorative: hidden from assistive
  * technology and not focusable, so whatever holds it carries the name.
  */
 export function PathIcon({

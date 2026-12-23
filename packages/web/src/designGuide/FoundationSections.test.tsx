@@ -20,7 +20,7 @@ describe("Verdict", () => {
     expect(screen.getByText("Pass")).toBeInTheDocument();
   });
 
-  it("says Fail in words for a ratio below its minimum, not by colour alone", async () => {
+  it("says Fail in words for a ratio below its minimum, not by color alone", async () => {
     document.body.innerHTML = await renderFragment(
       <Verdict result={{ ratio: 2.9, passes: false }} />,
     );

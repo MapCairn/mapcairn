@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 /**
  * The harmony rules that need a Lit template read as markup: `inline-style`,
- * `colour-literal`, `icon-only-button`, and the bound forms of `live-region`
+ * `color-literal`, `icon-only-button`, and the bound forms of `live-region`
  * and `tab-index`. The rules that match text already read what a template
  * writes out. A template that never closes is `unreadable-template`.
  */
@@ -11,7 +11,7 @@ import { LIVE_REGION_DIRS } from "./config.mjs";
 import { tokenize } from "./lex.mjs";
 import { findLitTemplates, walkLitNodes } from "./litTemplates.mjs";
 import {
-  checkColours,
+  checkColors,
   ICON_ONLY_BUTTON_MESSAGE,
   LIVE_REGION_MESSAGE,
   NAME_ATTRS,
@@ -27,7 +27,7 @@ import {
 /** @typedef {"icon" | "nothing" | "other"} Drawing What content draws. */
 
 /** The attributes, and the properties of the same names, that paint. */
-const COLOUR_ATTRS = new Set([
+const COLOR_ATTRS = new Set([
   "bgcolor",
   "color",
   "fill",
@@ -37,14 +37,14 @@ const COLOUR_ATTRS = new Set([
   "stroke",
 ]);
 
-/** A reference such as `url(#gradient)`, whose name may look like a colour. */
+/** A reference such as `url(#gradient)`, whose name may look like a color. */
 const REFERENCE = /url\([^)]*\)/g;
 
 /**
  * What paint written as a literal may say, once references are gone: a
- * keyword that names no colour, or one custom property with no fallback.
+ * keyword that names no color, or one custom property with no fallback.
  */
-const PAINT_WITHOUT_COLOUR =
+const PAINT_WITHOUT_COLOR =
   /^(?:currentcolor|none|transparent|inherit|context-fill|context-stroke|var\(\s*--[^,()]*\))?$/i;
 
 /** The roles that make an element a live region. */
@@ -125,9 +125,9 @@ const boundStrings = (/** @type {LitAttribute} */ attr) =>
   boundValues(attr).flatMap((value) => literalValue(value) ?? []);
 
 /**
- * Refuses a colour in an attribute that paints: a colour literal anywhere in
- * it, or a literal value, such as a colour's name, that is not one of the
- * paints that name no colour. A computed value passes.
+ * Refuses a color in an attribute that paints: a color literal anywhere in
+ * it, or a literal value, such as a color's name, that is not one of the
+ * paints that name no color. A computed value passes.
  * @param {LitAttribute} attr
  * @param {Report} report
  */
@@ -141,7 +141,7 @@ function checkPaintValue(attr, report) {
     tokenize(hole.expr).map((token) => ({ ...token, line: hole.line })),
   );
   let found = false;
-  checkColours(
+  checkColors(
     [written, ...inHoles].map((token) => ({
       ...token,
       v: token.v.replace(REFERENCE, ""),
@@ -153,12 +153,12 @@ function checkPaintValue(attr, report) {
   );
   const named = [attr.text, ...boundStrings(attr)]
     .map((value) => value.replace(REFERENCE, "").trim())
-    .find((value) => !PAINT_WITHOUT_COLOUR.test(value));
+    .find((value) => !PAINT_WITHOUT_COLOR.test(value));
   if (!found && named !== undefined) {
     report(
-      "colour-literal",
+      "color-literal",
       attr.line,
-      `Colour "${named}" in ${attr.prefix}${attr.name}. Use a tokens.colour role, currentColor or a custom property.`,
+      `Color "${named}" in ${attr.prefix}${attr.name}. Use a tokens.color role, currentColor or a custom property.`,
     );
   }
 }
@@ -166,7 +166,7 @@ function checkPaintValue(attr, report) {
 /** @param {LitElement} element @param {Report} report */
 function checkPaint(element, report) {
   for (const attr of element.attrs) {
-    if (setsValue(attr) && COLOUR_ATTRS.has(attr.name.toLowerCase())) {
+    if (setsValue(attr) && COLOR_ATTRS.has(attr.name.toLowerCase())) {
       checkPaintValue(attr, report);
     }
   }

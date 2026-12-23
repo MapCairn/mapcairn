@@ -20,7 +20,7 @@ afterEach(() => {
 });
 
 const words = toolBarContent(
-  { language: "en-GB", t: (key: string) => key.split(".").pop() } as never,
+  { language: "en-US", t: (key: string) => key.split(".").pop() } as never,
   "Toolbar",
 );
 

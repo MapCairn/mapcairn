@@ -54,7 +54,7 @@ function resize(width: number, height: number, readoutHeight = 30): void {
   place("end-stack", 72, 300, 48);
   place("bottom-start", height - 12 - readoutHeight, readoutHeight, 112, 12);
   place("bottom-end", height - 12 - 44, 44, 44, width - 56);
-  place("bottom-centre", height - 12, 0);
+  place("bottom-center", height - 12, 0);
   observers.trigger();
 }
 
@@ -71,7 +71,7 @@ beforeEach(() => {
     "top-start",
     "end-stack",
     "bottom-start",
-    "bottom-centre",
+    "bottom-center",
     "bottom-end",
   ] as const) {
     addSlot(name);
@@ -253,7 +253,7 @@ describe("a chrome session that has measured", () => {
 
     // A toolbar that reaches the end slot and not the readout lifts only the
     // end slot, which then no longer sits below the readout's top.
-    place("bottom-centre", 900 - 12 - 150, 150, 400, 1000);
+    place("bottom-center", 900 - 12 - 150, 150, 400, 1000);
     observers.trigger();
     expect(cssVar(chromeVars.bottomEndRaise)).toBe(`${-(150 + 12)}px`);
     expect(cssVar(chromeVars.bottomEndRise)).toBe("0px");
@@ -296,7 +296,7 @@ describe("a chrome session that has measured", () => {
 
   it("measures again when the side panel moves the readout under a toolbar that did not reach it", () => {
     resize(1024, 768);
-    place("bottom-centre", 768 - 12 - 60, 60, 300, 300);
+    place("bottom-center", 768 - 12 - 60, 60, 300, 300);
     observers.trigger();
     expect(cssVar(chromeVars.bottomStartRaise)).toBe("0px");
 
@@ -388,18 +388,18 @@ describe("a chrome session with the bar", () => {
     place("bar", 800 - 12 - barHeight, barHeight, 366, 12);
     place("bottom-start", 800 - 12 - barHeight - 12 - 30, 30, 112, 12);
     place("bottom-end", 800 - 12 - barHeight - 12 - 44, 44, 44, 334);
-    place("bottom-centre", 800 - 12 - barHeight - 12, 40, 200, 80);
+    place("bottom-center", 800 - 12 - barHeight - 12, 40, 200, 80);
     observers.trigger();
-    // The centre's height plus the 12 px inset, the same as with no bar.
+    // The center's height plus the 12 px inset, the same as with no bar.
     expect(cssVar(chromeVars.bottomStartRaise)).toBe("-52px");
   });
 });
 
-describe("a chrome session with a toolbar in the bottom-centre slot", () => {
+describe("a chrome session with a toolbar in the bottom-center slot", () => {
   it("reports where the toolbar floats, so a fit can keep clear of it", () => {
     resize(1280, 720);
     expect(session.getState().toolbarTop).toBeNull();
-    place("bottom-centre", 720 - 12 - 48, 48, 300, 490);
+    place("bottom-center", 720 - 12 - 48, 48, 300, 490);
     observers.trigger();
     expect(session.getState().toolbarTop).toBe(660);
   });
@@ -408,7 +408,7 @@ describe("a chrome session with a toolbar in the bottom-centre slot", () => {
     resize(390, 844);
     session.publishSheetTop(422);
     session.publishSheetDetent("half");
-    place("bottom-centre", 844 - 12 - 48, 48, 300, 45);
+    place("bottom-center", 844 - 12 - 48, 48, 300, 45);
     observers.trigger();
     // The slot's box ends 12 px above the bottom edge, then the sheet's half
     // detent lifts it clear of the sheet (the same lift the slot is written with).

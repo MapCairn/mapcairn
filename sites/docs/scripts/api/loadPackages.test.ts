@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
-import { buildCatalogue } from "./catalogue";
+import { buildCatalog } from "./catalog";
 import { loadPackage, manifestEntries, starExports } from "./loadPackages";
 
 const roots: string[] = [];
@@ -188,10 +188,10 @@ describe("loadPackage", () => {
     });
   });
 
-  it("builds a catalogue that names the export without a description and finds its source line", () => {
-    const catalogue = buildCatalogue([pkg], "https://example.com/repo");
-    expect(catalogue.undocumented).toEqual(["undocumented (@fixture/pkg)"]);
-    const page = catalogue.files.get("pkg/add.md") ?? "";
+  it("builds a catalog that names the export without a description and finds its source line", () => {
+    const catalog = buildCatalog([pkg], "https://example.com/repo");
+    expect(catalog.undocumented).toEqual(["undocumented (@fixture/pkg)"]);
+    const page = catalog.files.get("pkg/add.md") ?? "";
     expect(page).toContain("Added in 0.1.0.");
     expect(page).toContain("packages/pkg/src/index.ts:1");
     expect(page).toContain("[`Total`](./Total.md)");

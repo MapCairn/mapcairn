@@ -62,7 +62,7 @@ function redraw(page: Page): void {
   page.redraw();
 }
 
-/** One labelled state of a component. */
+/** One labeled state of a component. */
 function state(label: string, content: Node, wide = false): HTMLLIElement {
   return h(
     "li",
@@ -120,7 +120,7 @@ function leaf<Key extends LeafKey, Props>(
   return mounted.element;
 }
 
-/** A counter for the ids the controls are labelled through. */
+/** A counter for the ids the controls are labeled through. */
 let nextId = 0;
 
 /** A fresh id for one control. */
@@ -134,7 +134,7 @@ function iconButtonDemo(page: Page): HTMLElement {
   const options = { size: "control" } as const;
   return demo(
     "IconButton",
-    "Named for its action, 48px square or 44px when compact. Pressed adds a tint and a bar, so it never relies on colour.",
+    "Named for its action, 48px square or 44px when compact. Pressed adds a tint and a bar, so it never relies on color.",
     states(
       state(
         "Default",
@@ -302,7 +302,7 @@ function statusMessageDemo(page: Page): HTMLElement {
     h("li", styles.wideState, content, caption);
   return demo(
     "StatusMessage",
-    "An icon, text and a dismiss button, so the kind is never shown by colour alone. Info and success are polite status messages; an error is an alert. Dismissing only counts here, so every state stays on the page.",
+    "An icon, text and a dismiss button, so the kind is never shown by color alone. Info and success are polite status messages; an error is an alert. Dismissing only counts here, so every state stays on the page.",
     states(
       wide(
         infoCaption,
@@ -324,7 +324,7 @@ function statusMessageDemo(page: Page): HTMLElement {
           variant: "success",
           dismissLabel: "Dismiss",
           onDismiss: keep,
-          children: "Pin dropped at the map centre.",
+          children: "Pin dropped at the map center.",
         })),
         true,
       ),
@@ -589,7 +589,7 @@ function segmentedControlDemo(page: Page): HTMLElement {
         "Distance units",
         "Disabled",
         [
-          { value: "km", label: "Kilometres" },
+          { value: "km", label: "Kilometers" },
           { value: "mi", label: "Miles" },
         ],
         () => "km",

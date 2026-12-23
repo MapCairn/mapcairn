@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  EN_GB_CATALOGUE,
-  FakeMessageCatalogue,
+  EN_US_CATALOG,
+  FakeMessageCatalog,
   type LanguageOption,
 } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
@@ -11,15 +11,15 @@ import {
   settingsContent,
 } from "./settingsContent";
 
-const english = new FakeMessageCatalogue();
+const english = new FakeMessageCatalog();
 const TWO: readonly LanguageOption[] = [
-  { tag: "en-GB", label: "English" },
+  { tag: "en-US", label: "English" },
   { tag: "af", label: "Afrikaans" },
 ];
 
 const DEFAULTS: SettingsContentOptions = {
   offered: [],
-  automatic: "en-GB",
+  automatic: "en-US",
   persistent: true,
   privacyHref: "/privacy",
   privacyNote: undefined,
@@ -59,15 +59,15 @@ describe("settingsContent words", () => {
   });
 
   it("looks every word up by its key, with no parameters, and writes none inline", () => {
-    const catalogue = new FakeMessageCatalogue();
+    const catalog = new FakeMessageCatalog();
 
-    settingsContent(catalogue, {
+    settingsContent(catalog, {
       ...DEFAULTS,
       offered: TWO,
       persistent: false,
     });
 
-    expect(new Set(catalogue.calls.map((call) => call.key))).toEqual(
+    expect(new Set(catalog.calls.map((call) => call.key))).toEqual(
       new Set([
         "settings.theme.label",
         "settings.theme.system",
@@ -87,7 +87,7 @@ describe("settingsContent words", () => {
         "settings.privacy.default",
       ]),
     );
-    for (const call of catalogue.calls) {
+    for (const call of catalog.calls) {
       expect(call.params).toEqual(
         call.key === "settings.language.autoNamed"
           ? { language: "English" }
@@ -96,8 +96,8 @@ describe("settingsContent words", () => {
     }
   });
 
-  it("speaks the catalogue's language", () => {
-    const afrikaans = new FakeMessageCatalogue({
+  it("speaks the catalog's language", () => {
+    const afrikaans = new FakeMessageCatalog({
       overrides: {
         "settings.theme.dark": "Donker",
         "settings.zoomButtons.description": "Aan met 'n muis.",
@@ -126,7 +126,7 @@ describe("settingsContent language", () => {
     expect(result?.tryAgain).toBe("Try again");
     expect(result?.options).toEqual([
       { value: "auto", label: "English (auto)" },
-      { value: "en-GB", label: "English", lang: "en-GB", dir: "ltr" },
+      { value: "en-US", label: "English", lang: "en-US", dir: "ltr" },
       { value: "af", label: "Afrikaans", lang: "af", dir: "ltr" },
     ]);
   });
@@ -143,27 +143,27 @@ describe("settingsContent not-saved note", () => {
     expect(content({ persistent: true }).notSaved).toBeUndefined();
   });
 
-  it("is the catalogue's words when storage is blocked", () => {
+  it("is the catalog's words when storage is blocked", () => {
     expect(content({ persistent: false }).notSaved).toBe(
       "Changes are not kept on this device.",
     );
   });
 
   it("is not looked up while settings are remembered", () => {
-    const catalogue = new FakeMessageCatalogue();
+    const catalog = new FakeMessageCatalog();
 
-    settingsContent(catalogue, { ...DEFAULTS, persistent: true });
+    settingsContent(catalog, { ...DEFAULTS, persistent: true });
 
-    expect(catalogue.calls.map((call) => call.key)).not.toContain(
+    expect(catalog.calls.map((call) => call.key)).not.toContain(
       "settings.notSaved",
     );
   });
 });
 
 describe("settingsContent privacy", () => {
-  const DEFAULT_NOTE = EN_GB_CATALOGUE["settings.privacy.default"];
+  const DEFAULT_NOTE = EN_US_CATALOG["settings.privacy.default"];
 
-  it("says the catalogue's default, with a link to the policy, when the host gives nothing", () => {
+  it("says the catalog's default, with a link to the policy, when the host gives nothing", () => {
     expect(content().privacy).toEqual({
       heading: "Privacy",
       statement: DEFAULT_NOTE,
@@ -191,11 +191,11 @@ describe("settingsContent privacy", () => {
   });
 
   it("does not look the default up when the host gave a note, even an empty one", () => {
-    const catalogue = new FakeMessageCatalogue();
+    const catalog = new FakeMessageCatalog();
 
-    settingsContent(catalogue, { ...DEFAULTS, privacyNote: "" });
+    settingsContent(catalog, { ...DEFAULTS, privacyNote: "" });
 
-    expect(catalogue.calls.map((call) => call.key)).not.toContain(
+    expect(catalog.calls.map((call) => call.key)).not.toContain(
       "settings.privacy.default",
     );
   });
@@ -233,15 +233,15 @@ describe("settingsContent privacy", () => {
   });
 
   it("looks up the privacy heading and link only when the subsection is drawn", () => {
-    const catalogue = new FakeMessageCatalogue();
+    const catalog = new FakeMessageCatalog();
 
-    settingsContent(catalogue, {
+    settingsContent(catalog, {
       ...DEFAULTS,
       privacyHref: "",
       privacyNote: null,
     });
 
-    const keys = catalogue.calls.map((call) => call.key);
+    const keys = catalog.calls.map((call) => call.key);
     expect(keys).not.toContain("settings.privacy.heading");
     expect(keys).not.toContain("settings.privacy.link");
   });

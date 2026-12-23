@@ -5,7 +5,7 @@ import {
   type Bounds,
   type LatLng,
   MAX_DIRECTION_STOPS,
-  type MessageCatalogue,
+  type MessageCatalog,
   type SearchFailure,
   type SearchProvider,
   type SearchResult,
@@ -56,11 +56,11 @@ import { addPlaceLabel, type PlaceSearchContent } from "./placeSearchContent";
  *
  * It owns the search: it makes a search session (`searchSession`) and reads
  * it. Its parent hands it the words (`placeSearchContent`), the provider, the
- * catalogue and the announcer, which the session reads as it needs them, and
+ * catalog and the announcer, which the session reads as it needs them, and
  * `addStop` for the place a person chose. Set the ports and `addStop` before
- * the first draw. The provider, the catalogue and the announcer are plain
+ * the first draw. The provider, the catalog and the announcer are plain
  * fields read when a search needs them, so changing one redraws nothing: a
- * parent that changes the catalogue sets `content` with it, which redraws the
+ * parent that changes the catalog sets `content` with it, which redraws the
  * place buttons in the new words.
  *
  * Nothing is sent while the text is typed, because the OpenStreetMap
@@ -83,15 +83,15 @@ export class PlaceSearchElement extends SectionElement {
   declare full: boolean;
   /** The provider that finds places for a submitted search. */
   declare searchProvider: SearchProvider;
-  /** The catalogue that words a coordinate result and each place button. */
-  declare messages: MessageCatalogue;
+  /** The catalog that words a coordinate result and each place button. */
+  declare messages: MessageCatalog;
   /** Speaks a message through the app-wide announcer. */
   declare announce: Announce;
 
-  /** Returns the box to favour results inside, read once as each search starts. */
+  /** Returns the box to favor results inside, read once as each search starts. */
   getBias: (() => Bounds | undefined) | undefined = undefined;
-  /** Called with the centre and the label of the place a person chose. */
-  addStop: ((centre: LatLng, label: string) => void) | undefined = undefined;
+  /** Called with the center and the label of the place a person chose. */
+  addStop: ((center: LatLng, label: string) => void) | undefined = undefined;
 
   /** Whether the device says it is online, read when a search gets no answer. */
   online = true;
@@ -215,7 +215,7 @@ export class PlaceSearchElement extends SectionElement {
   }
 
   #choose(place: SearchResult): void {
-    this.addStop?.(place.centre, place.label);
+    this.addStop?.(place.center, place.label);
     this.#search.clear();
   }
 

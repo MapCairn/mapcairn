@@ -35,7 +35,7 @@ const VIEWPORTS = [
 /** The Tab stops in order from the title: Close, Map style, Map shape, Turn off all layers. */
 const TAB_STOP_COUNT = 4;
 
-/** Whether the element with focus is wholly on screen and is what a click at its centre would reach. */
+/** Whether the element with focus is wholly on screen and is what a click at its center would reach. */
 function focusIsSeen(page: Page) {
   return page.evaluate(() => {
     const focused = document.activeElement;

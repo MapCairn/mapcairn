@@ -52,7 +52,7 @@ export interface TargetReport {
  * Measures every shown button, link and field in the floating chrome (the
  * search pill, the map controls and the end stack): each must be at least
  * 44 by 44 px and, where two sit apart, at least 8 px from their nearest
- * neighbour. Controls that touch are one group (the map controls and the
+ * neighbor. Controls that touch are one group (the map controls and the
  * zoom pair share an edge by design), so only a gap that is open but under
  * 8 px fails. The sheet is left to its own specs, and the credits popover's
  * provider-required text links are attribution text, not controls.

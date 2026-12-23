@@ -13,11 +13,11 @@ import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   buildDesignTokens,
-  colourOf,
+  colorOf,
   dimensionOf,
   EXTENSION_KEY,
   run,
-  serialiseDesignTokens,
+  serializeDesignTokens,
   shadowOf,
   splitTopLevel,
   TOKENS_FILE,
@@ -26,7 +26,7 @@ import {
 } from "../../../scripts/designTokens.mjs";
 import {
   checkThemeContrast,
-  parseColour,
+  parseColor,
   toHex,
   tokens,
   tokenValues,
@@ -39,11 +39,11 @@ const REPO = path.resolve(
 
 const inputs = {
   tokenValues,
-  parseColour,
+  parseColor,
   toHex,
   findings: checkThemeContrast({}).findings,
 };
-const colours = { parseColour, toHex };
+const colors = { parseColor, toHex };
 
 type Node = Record<string, unknown>;
 
@@ -83,12 +83,12 @@ const global = tokensIn(file.global as Node);
 describe("the committed token file", () => {
   it("is what the theme package's values generate, so it cannot drift", () => {
     expect(readFileSync(path.join(REPO, TOKENS_FILE), "utf8")).toBe(
-      serialiseDesignTokens(file),
+      serializeDesignTokens(file),
     );
   });
 
   it("has a token for every custom property of the contract, in both themes where it changes with the theme", () => {
-    const themed = new Set(["colour", "shadow", "effect"]);
+    const themed = new Set(["color", "shadow", "effect"]);
     const contract = contractPaths(tokens);
     const expectedThemed = contract.filter((at) =>
       themed.has(at.split(".")[0]),
@@ -126,22 +126,22 @@ function isDimension(value: unknown, units: string[]): boolean {
   return typeof amount === "number" && units.includes(unit as string);
 }
 
-function isColour(value: unknown): boolean {
-  const colour = value as {
+function isColor(value: unknown): boolean {
+  const color = value as {
     colorSpace: unknown;
     components: unknown[];
     alpha?: unknown;
     hex?: unknown;
   };
   const alphaFine =
-    colour.alpha === undefined ||
-    (typeof colour.alpha === "number" && colour.alpha >= 0 && colour.alpha < 1);
+    color.alpha === undefined ||
+    (typeof color.alpha === "number" && color.alpha >= 0 && color.alpha < 1);
   return (
-    ["oklch", "srgb"].includes(colour.colorSpace as string) &&
-    colour.components.length === 3 &&
-    colour.components.every((part) => typeof part === "number") &&
+    ["oklch", "srgb"].includes(color.colorSpace as string) &&
+    color.components.length === 3 &&
+    color.components.every((part) => typeof part === "number") &&
     alphaFine &&
-    /^#[0-9a-f]{6}$/.test(colour.hex as string)
+    /^#[0-9a-f]{6}$/.test(color.hex as string)
   );
 }
 
@@ -149,7 +149,7 @@ function isColour(value: unknown): boolean {
 function wellFormed(type: string, value: unknown): boolean {
   switch (type) {
     case "color":
-      return isColour(value);
+      return isColor(value);
     case "dimension":
       return isDimension(value, ["px", "rem"]);
     case "duration":
@@ -175,7 +175,7 @@ function wellFormed(type: string, value: unknown): boolean {
         value.length > 0 &&
         value.every(
           (layer) =>
-            isColour(layer.color) &&
+            isColor(layer.color) &&
             ["offsetX", "offsetY", "blur", "spread"].every((part) =>
               isDimension(layer[part], ["px", "rem"]),
             ) &&
@@ -255,14 +255,14 @@ describe("the Design Tokens Community Group shape", () => {
     ]);
   });
 
-  it("writes the colours in oklch with a hex fallback, and keeps translucency as alpha", () => {
-    expect(light.get("colour.text")?.$value).toEqual({
+  it("writes the colors in oklch with a hex fallback, and keeps translucency as alpha", () => {
+    expect(light.get("color.text")?.$value).toEqual({
       colorSpace: "oklch",
       components: [0.22, 0.01, 250],
-      hex: toHex({ ...parseColour("oklch(0.22 0.01 250)"), a: 1 }),
+      hex: toHex({ ...parseColor("oklch(0.22 0.01 250)"), a: 1 }),
     });
-    expect(light.get("colour.surface")?.$value).toMatchObject({ alpha: 0.92 });
-    expect(light.get("colour.chromeBorder")?.$value).toMatchObject({
+    expect(light.get("color.surface")?.$value).toMatchObject({ alpha: 0.92 });
+    expect(light.get("color.chromeBorder")?.$value).toMatchObject({
       colorSpace: "srgb",
       alpha: 0,
     });
@@ -287,14 +287,14 @@ describe("the Design Tokens Community Group shape", () => {
   });
 });
 
-describe("the contrast carried by the colour roles", () => {
+describe("the contrast carried by the color roles", () => {
   it("never claims more than the package measures, and every pair it lists is met", () => {
     for (const [theme, set] of [
       ["light", light],
       ["dark", dark],
     ] as const) {
       for (const [at, entry] of set) {
-        const role = at.replace("colour.", "");
+        const role = at.replace("color.", "");
         const measured = inputs.findings.filter(
           (finding) => finding.theme === theme && finding.foreground === role,
         );
@@ -321,10 +321,10 @@ describe("the contrast carried by the colour roles", () => {
   });
 
   it("says it in the description, so a tool that shows only the description shows it", () => {
-    expect(light.get("colour.text")?.$description).toMatch(
+    expect(light.get("color.text")?.$description).toMatch(
       /^Lowest measured contrast: \d+\.\d\d?:1 on surface \(needs 4\.5:1\)/,
     );
-    expect(light.get("colour.mapBackground")?.$description).toBeUndefined();
+    expect(light.get("color.mapBackground")?.$description).toBeUndefined();
   });
 });
 
@@ -344,8 +344,8 @@ describe("reading CSS values", () => {
     ]);
   });
 
-  it("reads a hex colour as sRGB", () => {
-    expect(colourOf("#ff0000", colours)).toEqual({
+  it("reads a hex color as sRGB", () => {
+    expect(colorOf("#ff0000", colors)).toEqual({
       colorSpace: "srgb",
       components: [1, 0, 0],
       hex: "#ff0000",
@@ -353,13 +353,13 @@ describe("reading CSS values", () => {
   });
 
   it("reads shadow layers with and without a spread", () => {
-    const [layer] = shadowOf("0 1px 2px 3px oklch(0 0 0 / 0.5)", colours);
+    const [layer] = shadowOf("0 1px 2px 3px oklch(0 0 0 / 0.5)", colors);
     expect(layer.spread).toEqual({ value: 3, unit: "px" });
-    expect(shadowOf("0 1px 2px oklch(0 0 0)", colours)[0].spread).toEqual({
+    expect(shadowOf("0 1px 2px oklch(0 0 0)", colors)[0].spread).toEqual({
       value: 0,
       unit: "px",
     });
-    expect(() => shadowOf("nonsense", colours)).toThrow(/not a shadow layer/);
+    expect(() => shadowOf("nonsense", colors)).toThrow(/not a shadow layer/);
   });
 
   it("refuses a value it cannot express rather than writing a wrong one", () => {
@@ -403,7 +403,7 @@ describe("update and check", () => {
     expect(run({ mode: "check", root, inputs }).ok).toBe(false);
     expect(run({ mode: "update", root, inputs }).ok).toBe(true);
     expect(readFileSync(path.join(root, TOKENS_FILE), "utf8")).toBe(
-      serialiseDesignTokens(file),
+      serializeDesignTokens(file),
     );
     expect(run({ mode: "check", root, inputs })).toMatchObject({ ok: true });
   });

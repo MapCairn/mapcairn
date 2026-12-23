@@ -9,7 +9,7 @@ import type { ThemeSource } from "../ports/theme";
  * by mocking `matchMedia` and reading the document it applies the theme to.
  */
 export interface ThemeSourceControls {
-  /** Changes the operating system's colour scheme, as the user would. */
+  /** Changes the operating system's color scheme, as the user would. */
   setSystemTheme(theme: ResolvedTheme): void;
   /** The theme currently reflected on the document, or null when none is. */
   applied(): ResolvedTheme | null;
@@ -24,7 +24,7 @@ export interface ThemeSourceSubject {
 }
 
 /**
- * Runs the shared behavioural suite for a `ThemeSource`. Every test
+ * Runs the shared behavioral suite for a `ThemeSource`. Every test
  * calls `create` for a fresh subject.
  */
 export function runThemeSourceContract(

@@ -25,7 +25,7 @@ export interface DevicePreferencesValue {
 /**
  * Reports device and accessibility preferences, and tells the ui when they
  * change. Separate from {@link ThemeSource} because these never touch the
- * document; they only steer behaviour such as animation and default controls.
+ * document; they only steer behavior such as animation and default controls.
  */
 export interface DevicePreferences {
   /** The current preferences. The same object is returned until something changes. */

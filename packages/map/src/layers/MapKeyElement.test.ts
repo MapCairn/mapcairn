@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import {
   defaultControlValues,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   type LayerDefinition,
   SAMPLE_ALERT_LAYER,
   SAMPLE_AREA_LAYER,
@@ -25,7 +25,7 @@ const tags = definePrivateElements();
 const NOW = Date.UTC(2026, 10, 9, 12);
 const TIMED_LAYER: LayerDefinition = {
   ...SAMPLE_TIME_LAYER,
-  legend: [{ label: "Heavy rain", colour: "ordinal-5" }],
+  legend: [{ label: "Heavy rain", color: "ordinal-5" }],
 };
 
 const DESKTOP = { width: 1280, height: 720 };
@@ -35,7 +35,7 @@ const UNMEASURED = { width: 0, height: 0 };
 
 function contentOf(
   definitions: readonly LayerDefinition[],
-  catalogue = new FakeMessageCatalogue(),
+  catalog = new FakeMessageCatalog(),
 ): MapKeyContent | null {
   const layers: DataLayerState[] = definitions.map((definition) => ({
     definition,
@@ -46,13 +46,13 @@ function contentOf(
     sortId: "",
     sorted: [],
   }));
-  return mapKeyContent(layers, catalogue);
+  return mapKeyContent(layers, catalog);
 }
 
 const TWO = [SAMPLE_FEED_LAYER, SAMPLE_ALERT_LAYER];
 
 type Settable = Partial<
-  Pick<MapKeyElement, "content" | "viewport" | "defaultMinimised" | "idPrefix">
+  Pick<MapKeyElement, "content" | "viewport" | "defaultMinimized" | "idPrefix">
 >;
 
 async function mountKey(properties: Settable = {}): Promise<MapKeyElement> {
@@ -107,7 +107,7 @@ describe("the private map key element", () => {
     expect(region()).toBeNull();
   });
 
-  it("has a heading and one block for each layer that is on, named in the catalogue's words", async () => {
+  it("has a heading and one block for each layer that is on, named in the catalog's words", async () => {
     await mountKey({
       content: contentOf([SAMPLE_FEED_LAYER, SAMPLE_HEATMAP_LAYER]),
     });
@@ -143,7 +143,7 @@ describe("the private map key element", () => {
 
     const timed = screen.getByTestId(`map-key-${TIMED_LAYER.id}`);
     expect(timed.querySelector("p")?.textContent).toMatch(
-      /^Showing \d\d:\d\d UTC on \d+ \w+ \d{4}$/,
+      /^Showing \d\d:\d\d UTC on \w+ \d+, \d{4}$/,
     );
     expect(
       screen.getByTestId(`map-key-${SAMPLE_FEED_LAYER.id}`).querySelector("p"),
@@ -176,7 +176,7 @@ describe("the private map key element", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  describe("minimising", () => {
+  describe("minimizing", () => {
     it("collapses to a chip with the count and a strip of glyphs, and restores in place, under one name", async () => {
       const element = await mountKey();
       const button = toggle();
@@ -194,7 +194,7 @@ describe("the private map key element", () => {
       expect(button).toHaveFocus();
       expect(button.querySelectorAll("svg[aria-hidden='true']").length).toBe(3);
       expect(screen.queryByTestId("map-key-body")).toBeNull();
-      expect(region()?.getAttribute("data-minimised")).toBe("true");
+      expect(region()?.getAttribute("data-minimized")).toBe("true");
       expect(
         screen.getByRole("heading", { name: "Map key" }),
       ).toBeInTheDocument();
@@ -207,10 +207,10 @@ describe("the private map key element", () => {
       expect(toggle()).toBe(button);
       expect(expanded()).toBe("true");
       expect(button).toHaveFocus();
-      expect(region()?.getAttribute("data-minimised")).toBe("false");
+      expect(region()?.getAttribute("data-minimized")).toBe("false");
     });
 
-    it("keeps its heading as the one name in both states, hidden from view when minimised", async () => {
+    it("keeps its heading as the one name in both states, hidden from view when minimized", async () => {
       const element = await mountKey();
       const visible = screen.getByRole("heading", {
         name: "Map key",
@@ -225,7 +225,7 @@ describe("the private map key element", () => {
 
     it("shows the glyphs of the first three layers on the chip, and the count says the rest", async () => {
       await mountKey({
-        defaultMinimised: true,
+        defaultMinimized: true,
         content: contentOf([
           SAMPLE_FEED_LAYER,
           SAMPLE_ALERT_LAYER,
@@ -240,7 +240,7 @@ describe("the private map key element", () => {
     });
 
     it("names the button so that it starts with the words the chip shows", async () => {
-      await mountKey({ defaultMinimised: true });
+      await mountKey({ defaultMinimized: true });
 
       const visible = toggle().textContent ?? "";
       expect(visible).not.toBe("");
@@ -249,7 +249,7 @@ describe("the private map key element", () => {
 
     it("counts one layer in the singular", async () => {
       await mountKey({
-        defaultMinimised: true,
+        defaultMinimized: true,
         content: contentOf([SAMPLE_FEED_LAYER]),
       });
 
@@ -269,8 +269,8 @@ describe("the private map key element", () => {
     });
   });
 
-  describe("where it starts: a phone in either orientation starts minimised", () => {
-    it("is open on a desktop and minimised on a phone upright and on its side", async () => {
+  describe("where it starts: a phone in either orientation starts minimized", () => {
+    it("is open on a desktop and minimized on a phone upright and on its side", async () => {
       await mountKey({ viewport: DESKTOP });
       expect(expanded()).toBe("true");
       unmountElements();
@@ -284,11 +284,11 @@ describe("the private map key element", () => {
     });
 
     it("follows the host's choice over the screen", async () => {
-      await mountKey({ viewport: PHONE, defaultMinimised: false });
+      await mountKey({ viewport: PHONE, defaultMinimized: false });
       expect(expanded()).toBe("true");
       unmountElements();
 
-      await mountKey({ viewport: DESKTOP, defaultMinimised: true });
+      await mountKey({ viewport: DESKTOP, defaultMinimized: true });
       expect(expanded()).toBe("false");
     });
 
@@ -312,7 +312,7 @@ describe("the private map key element", () => {
 
     it("waits for the chrome's first measurement before deciding", async () => {
       const element = await mountKey({ viewport: UNMEASURED });
-      // Until then it shows minimised, as the chrome does before it measures.
+      // Until then it shows minimized, as the chrome does before it measures.
       expect(expanded()).toBe("false");
 
       await set(element, { viewport: DESKTOP });
@@ -404,7 +404,7 @@ describe("the private map key element", () => {
       expect(body.dataset.scrollMore).toBe("none");
     });
 
-    it("watches the blocks too, and stops while minimised and when it leaves the page", async () => {
+    it("watches the blocks too, and stops while minimized and when it leaves the page", async () => {
       const observers = stubResizeObserver();
       const element = await mountKey();
       const body = screen.getByTestId("map-key-body");
@@ -438,7 +438,7 @@ describe("the private map key element", () => {
       await element.updateComplete;
       expect(observers.active).toBe(1);
 
-      const words = new FakeMessageCatalogue({
+      const words = new FakeMessageCatalog({
         language: "af",
         overrides: { "layers.key.scrolling": "Laaglegendes" },
       });

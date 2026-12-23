@@ -7,9 +7,9 @@ import { loadWorkerUrl } from "../adapters/maplibre/workerUrl";
 import { ValhallaRoutingProvider } from "../adapters/routing/ValhallaRoutingProvider";
 import { NominatimSearchProvider } from "../adapters/search/NominatimSearchProvider";
 import { PhotonSuggestionProvider } from "../adapters/search/PhotonSuggestionProvider";
-import { HOST_BASEMAP_CATALOGUE } from "../basemaps/hostBasemaps";
-import { ENGLISH, HOST_LANGUAGE_CATALOGUE } from "../i18n/hostLanguages";
-import { createHostLayerCatalogue } from "../layers";
+import { HOST_BASEMAP_CATALOG } from "../basemaps/hostBasemaps";
+import { ENGLISH, HOST_LANGUAGE_CATALOG } from "../i18n/hostLanguages";
+import { createHostLayerCatalog } from "../layers";
 import { readTestOverrides } from "./testSeam";
 
 /** Options for {@link createServices}. */
@@ -30,8 +30,8 @@ function definedEntries(
 }
 
 /**
- * The tile placeholders the map adapter fills, which the layer catalogue is
- * checked against. The catalogue exists before the first map mounts, so one
+ * The tile placeholders the map adapter fills, which the layer catalog is
+ * checked against. The catalog exists before the first map mounts, so one
  * adapter is built to ask and let go.
  */
 function tilePlaceholders(
@@ -58,8 +58,8 @@ function tilePlaceholders(
  *   on the window (see `testSeam.ts`; the property name is kept out of this
  *   file because the server bundle keeps comments and the seam check searches
  *   for it), so a Playwright `addInitScript` can script geolocation, search, the
- *   clipboard, storage, the system theme, the basemap catalogue and a layer
- *   catalogue that loads (from plain data, as a real runtime catalogue). In a
+ *   clipboard, storage, the system theme, the basemap catalog and a layer
+ *   catalog that loads (from plain data, as a real runtime catalog). In a
  *   production build the mode
  *   is a constant, the branch is removed, and so is `testSeam.ts`;
  *   `scripts/verifyNoTestSeam.mjs` proves it from the build output.
@@ -78,11 +78,11 @@ export function createServices(options: CreateServicesOptions = {}): Services {
     // matches it; the message store (`createMessageStore`) then swaps in the
     // language the person's setting or browser resolves to, through `languages`.
     messages: ENGLISH,
-    layers: createHostLayerCatalogue(urlPlaceholders),
+    layers: createHostLayerCatalog(urlPlaceholders),
     routing: new ValhallaRoutingProvider(),
     // A subset of the SDK's built-in basemaps, not the whole list.
-    basemaps: HOST_BASEMAP_CATALOGUE,
-    languages: HOST_LANGUAGE_CATALOGUE,
+    basemaps: HOST_BASEMAP_CATALOG,
+    languages: HOST_LANGUAGE_CATALOG,
   });
   const seam =
     import.meta.env.MODE !== "production"

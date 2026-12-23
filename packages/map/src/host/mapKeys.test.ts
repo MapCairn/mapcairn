@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   type MapAdapter,
   type MapKeyAction,
 } from "@mapcairn/core";
@@ -76,7 +76,7 @@ describe("runKeyAction", () => {
 
 describe("keyboardInstructions", () => {
   it("says the map's keys, then the host's own, as plain sentences", () => {
-    const messages = new FakeMessageCatalogue();
+    const messages = new FakeMessageCatalog();
 
     const text = keyboardInstructions(
       messages,

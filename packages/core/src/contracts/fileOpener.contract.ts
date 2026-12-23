@@ -51,7 +51,7 @@ async function rejection(promise: Promise<unknown>): Promise<unknown> {
 }
 
 /**
- * Runs the shared behavioural suite for a `FileOpener`. Every test
+ * Runs the shared behavioral suite for a `FileOpener`. Every test
  * calls `create` for a fresh subject.
  */
 export function runFileOpenerContract(
@@ -74,11 +74,11 @@ export function runFileOpenerContract(
       expect(await opened).toEqual({ name: "a.csv", text });
     });
 
-    it("rejects as cancelled when the person closes the picker", async () => {
+    it("rejects as canceled when the person closes the picker", async () => {
       const { opener, controls } = create();
       const opened = opener.open(OPTIONS);
       controls.cancel();
-      expect(await rejection(opened)).toBe("cancelled");
+      expect(await rejection(opened)).toBe("canceled");
     });
 
     it("rejects as too-large a file over the limit, without reading it", async () => {
@@ -88,21 +88,21 @@ export function runFileOpenerContract(
       expect(await rejection(opened)).toBe("too-large");
     });
 
-    it("rejects as cancelled when the caller aborts while the picker is open", async () => {
+    it("rejects as canceled when the caller aborts while the picker is open", async () => {
       const { opener } = create();
       const controller = new AbortController();
       const opened = opener.open({ ...OPTIONS, signal: controller.signal });
       controller.abort();
-      expect(await rejection(opened)).toBe("cancelled");
+      expect(await rejection(opened)).toBe("canceled");
     });
 
-    it("rejects as cancelled at once when the signal has already fired", async () => {
+    it("rejects as canceled at once when the signal has already fired", async () => {
       const { opener } = create();
       const controller = new AbortController();
       controller.abort();
       expect(
         await rejection(opener.open({ ...OPTIONS, signal: controller.signal })),
-      ).toBe("cancelled");
+      ).toBe("canceled");
     });
 
     it("cancels a waiting open when another starts, and serves the new one", async () => {
@@ -110,7 +110,7 @@ export function runFileOpenerContract(
       const first = opener.open(OPTIONS);
       const second = opener.open(OPTIONS);
       controls.choose(FILE);
-      expect(await rejection(first)).toBe("cancelled");
+      expect(await rejection(first)).toBe("canceled");
       expect(await second).toEqual(FILE);
     });
 

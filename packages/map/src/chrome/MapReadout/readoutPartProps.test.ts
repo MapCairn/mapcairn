@@ -3,14 +3,14 @@
 import {
   DEFAULT_FAKE_VIEW,
   FakeMapAdapter,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
 } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
 import { createReadoutPartProps } from "./readoutPartProps";
 import type { MapReadoutProps } from "./readoutProps";
 
 const inputs: MapReadoutProps = {
-  messages: new FakeMessageCatalogue(),
+  messages: new FakeMessageCatalog(),
   landmarkName: "Scale",
   adapter: null,
   view: DEFAULT_FAKE_VIEW,

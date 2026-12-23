@@ -4,13 +4,13 @@ import {
   createDecoderRegistry,
   createFakeServices,
   createFormatterRegistry,
-  createRuntimeLayerCatalogue,
+  createRuntimeLayerCatalog,
   type DetailSource,
-  FakeLayerCatalogue,
+  FakeLayerCatalog,
   FakeMapAdapter,
   type FeedLayerDefinition,
   isFeedLayer,
-  type LayerCatalogue,
+  type LayerCatalog,
   type LayerDefinition,
   type LayerFeature,
   type PointStyle,
@@ -25,7 +25,7 @@ import {
 } from "@mapcairn/core";
 import { describe, expect, it, vi } from "vitest";
 import { mountLayersBinding } from "../element/mapBindingsTestHarness";
-import { paletteColour } from "./mapFeatures";
+import { paletteColor } from "./mapFeatures";
 
 const NOW = Date.UTC(2026, 10, 9, 12);
 
@@ -37,17 +37,17 @@ type DrawMethod =
   | "setTileLayer";
 
 /**
- * The layers binding over the real session and a scripted catalogue. A test
- * replaces a layer's definition by a refreshed list: `catalogue.setLayers`, or
+ * The layers binding over the real session and a scripted catalog. A test
+ * replaces a layer's definition by a refreshed list: `catalog.setLayers`, or
  * `swap` for one layer, where every control value and loaded feature stays the
  * very same object, so only the definition says the layer changed.
  */
-function mount<Catalogue extends LayerCatalogue>(
-  catalogue: Catalogue,
+function mount<Catalog extends LayerCatalog>(
+  catalog: Catalog,
   features: Readonly<Record<string, readonly LayerFeature[]>> = {},
   details: Readonly<Record<string, readonly LayerFeature[]>> = {},
 ) {
-  const services = createFakeServices({ layers: catalogue });
+  const services = createFakeServices({ layers: catalog });
   const adapter = new FakeMapAdapter();
   for (const [id, loaded] of Object.entries(features)) {
     services.fakes.layerSource.setFeatures(id, loaded);
@@ -60,19 +60,19 @@ function mount<Catalogue extends LayerCatalogue>(
     adapter,
     now: () => NOW,
   });
-  return { adapter, catalogue, layers };
+  return { adapter, catalog, layers };
 }
 
 function setup(
   definitions: readonly LayerDefinition[],
   features: Readonly<Record<string, readonly LayerFeature[]>> = {},
 ) {
-  const catalogue = new FakeLayerCatalogue(definitions);
+  const catalog = new FakeLayerCatalog(definitions);
   return {
-    ...mount(catalogue, features),
+    ...mount(catalog, features),
     /** A refresh that lists `definition` in place of the layer with its id and keeps the rest as they were. */
     swap: (definition: LayerDefinition) =>
-      catalogue.setLayers(
+      catalog.setLayers(
         definitions.map((listed) =>
           listed.id === definition.id ? definition : listed,
         ),
@@ -86,12 +86,12 @@ const OTHER_LAYER: LayerDefinition = {
   id: "other-imagery",
 };
 
-/** A runtime catalogue whose `load` returns a fresh deep copy of the definitions each time. */
-function copyingCatalogue(definitions: readonly LayerDefinition[]) {
+/** A runtime catalog whose `load` returns a fresh deep copy of the definitions each time. */
+function copyingCatalog(definitions: readonly LayerDefinition[]) {
   const load = vi.fn(async () => structuredClone(definitions));
   return {
     load,
-    catalogue: createRuntimeLayerCatalogue({
+    catalog: createRuntimeLayerCatalog({
       load,
       options: {
         decoders: createDecoderRegistry(),
@@ -156,7 +156,7 @@ const KINDS: readonly {
     definition: SAMPLE_VECTOR_LAYER,
     features: [],
     methods: ["setVectorLayer", "setHeatmapLayer"],
-    replaced: { ...SAMPLE_VECTOR_LAYER, maxzoom: 12 },
+    replaced: { ...SAMPLE_VECTOR_LAYER, maxZoom: 12 },
   },
   {
     kind: "a raster layer",
@@ -204,8 +204,8 @@ describe("the layers binding when a layer's definition is replaced", () => {
       });
 
       it("is not drawn again when a refresh lists the same definition", async () => {
-        const { catalogue, spies } = await turnedOn();
-        catalogue.setLayers([definition, OTHER_LAYER]);
+        const { catalog, spies } = await turnedOn();
+        catalog.setLayers([definition, OTHER_LAYER]);
         for (const spy of spies) {
           expect(spy).not.toHaveBeenCalled();
         }
@@ -214,7 +214,7 @@ describe("the layers binding when a layer's definition is replaced", () => {
   );
 
   it("draws a feed layer again with the new look when a refresh replaces its definition", async () => {
-    const { adapter, catalogue, layers } = setup([SAMPLE_AREA_LAYER], {
+    const { adapter, catalog, layers } = setup([SAMPLE_AREA_LAYER], {
       "sample-areas": [sampleArea("p", { density: 10 })],
     });
     layers().setEnabled("sample-areas", true);
@@ -222,7 +222,7 @@ describe("the layers binding when a layer's definition is replaced", () => {
     const fillOpacity = () =>
       adapter.styledShapesOf("sample-areas")?.shapes[0]?.look.fillOpacity;
     expect(fillOpacity()).toBe(0.6);
-    catalogue.setLayers([
+    catalog.setLayers([
       {
         ...SAMPLE_AREA_LAYER,
         style: { ...SAMPLE_AREA_LAYER.style, fillOpacity: 0.3 },
@@ -232,7 +232,7 @@ describe("the layers binding when a layer's definition is replaced", () => {
   });
 
   describe("an affected area that is shown", () => {
-    /** The sample alerts layer, whose `detail` block gives the area its colour. */
+    /** The sample alerts layer, whose `detail` block gives the area its color. */
     function alertsWithDetail(): FeedLayerDefinition<PointStyle> & {
       detail: DetailSource;
     } {
@@ -248,7 +248,7 @@ describe("the layers binding when a layer's definition is replaced", () => {
     async function showingArea() {
       const alerts = alertsWithDetail();
       const page = mount(
-        new FakeLayerCatalogue([alerts]),
+        new FakeLayerCatalog([alerts]),
         { [alerts.id]: [samplePoint("e", { area: "https://alerts.test/a" })] },
         {
           [alerts.id]: [
@@ -277,35 +277,35 @@ describe("the layers binding when a layer's definition is replaced", () => {
       return { ...page, alerts };
     }
 
-    it("is drawn again in the new colour when a refresh changes only the colour", async () => {
-      const { adapter, catalogue, alerts } = await showingArea();
+    it("is drawn again in the new color when a refresh changes only the color", async () => {
+      const { adapter, catalog, alerts } = await showingArea();
       const setShapeLayer = vi.spyOn(adapter, "setShapeLayer");
-      catalogue.setLayers([
+      catalog.setLayers([
         {
           ...alerts,
-          detail: { ...alerts.detail, colour: "orange" as const },
+          detail: { ...alerts.detail, color: "orange" as const },
         },
       ]);
       expect(setShapeLayer).toHaveBeenCalledTimes(1);
       expect(setShapeLayer).toHaveBeenCalledWith(
         ":detail",
-        expect.objectContaining({ colour: paletteColour("orange") }),
+        expect.objectContaining({ color: paletteColor("orange") }),
       );
     });
 
     it("is not drawn again when a refresh lists the same definition", async () => {
-      const { adapter, catalogue, alerts } = await showingArea();
+      const { adapter, catalog, alerts } = await showingArea();
       const setShapeLayer = vi.spyOn(adapter, "setShapeLayer");
-      catalogue.setLayers([alerts]);
+      catalog.setLayers([alerts]);
       expect(setShapeLayer).not.toHaveBeenCalled();
     });
   });
 
   it("draws a raster layer once, not twice, when its tile URL and its definition both change", () => {
-    const { adapter, catalogue, layers } = setup([SAMPLE_TILE_LAYER]);
+    const { adapter, catalog, layers } = setup([SAMPLE_TILE_LAYER]);
     layers().setEnabled("sample-imagery", true);
     const setTileLayer = vi.spyOn(adapter, "setTileLayer");
-    catalogue.setLayers([
+    catalog.setLayers([
       {
         ...SAMPLE_TILE_LAYER,
         source: {
@@ -324,10 +324,10 @@ describe("the layers binding when a layer's definition is replaced", () => {
   });
 
   it("draws a vector tile layer once, not twice, when its tile URL and its definition both change", () => {
-    const { adapter, catalogue, layers } = setup([SAMPLE_VECTOR_LAYER]);
+    const { adapter, catalog, layers } = setup([SAMPLE_VECTOR_LAYER]);
     layers().setEnabled("sample-districts", true);
     const setVectorLayer = vi.spyOn(adapter, "setVectorLayer");
-    catalogue.setLayers([
+    catalog.setLayers([
       {
         ...SAMPLE_VECTOR_LAYER,
         source: {
@@ -356,10 +356,10 @@ describe("the layers binding when a layer's definition is replaced", () => {
   ])(
     "draws a raster layer again when a refresh changes only its %s",
     (_name, change) => {
-      const { adapter, catalogue, layers } = setup([SAMPLE_TILE_LAYER]);
+      const { adapter, catalog, layers } = setup([SAMPLE_TILE_LAYER]);
       layers().setEnabled("sample-imagery", true);
       const setTileLayer = vi.spyOn(adapter, "setTileLayer");
-      catalogue.setLayers([
+      catalog.setLayers([
         {
           ...SAMPLE_TILE_LAYER,
           source: { ...SAMPLE_TILE_LAYER.source, ...change },
@@ -385,8 +385,8 @@ describe("the layers binding when a layer's definition is replaced", () => {
     ] as const)(
       "draws %s nothing again",
       async (_name, definition, features, method) => {
-        const { load, catalogue } = copyingCatalogue([definition]);
-        const { adapter, layers } = mount(catalogue, features);
+        const { load, catalog } = copyingCatalog([definition]);
+        const { adapter, layers } = mount(catalog, features);
         await vi.waitFor(() => expect(layers().layers).toHaveLength(1));
         layers().setEnabled(definition.id, true);
         await vi.waitFor(() =>
@@ -394,7 +394,7 @@ describe("the layers binding when a layer's definition is replaced", () => {
         );
         const kept = layers().layers[0]?.definition;
         const spy = vi.spyOn(adapter, method);
-        await catalogue.refresh();
+        await catalog.refresh();
         expect(load).toHaveBeenCalledTimes(2);
         expect(layers().layers[0]?.definition).toBe(kept);
         expect(spy).not.toHaveBeenCalled();
@@ -404,16 +404,16 @@ describe("the layers binding when a layer's definition is replaced", () => {
 
   describe("the old drawing", () => {
     it("is replaced in place: the layer is never removed first, so it does not flicker", () => {
-      const { adapter, catalogue, layers } = setup([SAMPLE_VECTOR_LAYER]);
+      const { adapter, catalog, layers } = setup([SAMPLE_VECTOR_LAYER]);
       layers().setEnabled("sample-districts", true);
       const removeLayer = vi.spyOn(adapter, "removeLayer");
-      catalogue.setLayers([{ ...SAMPLE_VECTOR_LAYER, maxzoom: 12 }]);
+      catalog.setLayers([{ ...SAMPLE_VECTOR_LAYER, maxZoom: 12 }]);
       expect(removeLayer).not.toHaveBeenCalled();
       expect(adapter.drawnLayers()).toHaveLength(2);
     });
 
     it("keeps nothing of a heatmap source layer the new definition no longer has", () => {
-      const { adapter, catalogue, layers } = setup([SAMPLE_VECTOR_LAYER]);
+      const { adapter, catalog, layers } = setup([SAMPLE_VECTOR_LAYER]);
       layers().setEnabled("sample-districts", true);
       const withoutHeatmap: LayerDefinition = {
         ...SAMPLE_VECTOR_LAYER,
@@ -422,7 +422,7 @@ describe("the layers binding when a layer's definition is replaced", () => {
         ),
       };
       const removeLayer = vi.spyOn(adapter, "removeLayer");
-      catalogue.setLayers([withoutHeatmap]);
+      catalog.setLayers([withoutHeatmap]);
       expect(removeLayer.mock.calls).toEqual([["sample-districts:heatmap:2"]]);
       expect(adapter.drawnLayers()).toEqual([
         {
@@ -439,10 +439,10 @@ describe("the layers binding when a layer's definition is replaced", () => {
         ...SAMPLE_VECTOR_LAYER,
         id: SAMPLE_TILE_LAYER.id,
       };
-      const { adapter, catalogue, layers } = setup([SAMPLE_TILE_LAYER]);
+      const { adapter, catalog, layers } = setup([SAMPLE_TILE_LAYER]);
       layers().setEnabled("sample-imagery", true);
       const removeLayer = vi.spyOn(adapter, "removeLayer");
-      catalogue.setLayers([takeover]);
+      catalog.setLayers([takeover]);
       expect(removeLayer).not.toHaveBeenCalledWith("sample-imagery");
       expect(adapter.drawnLayers().map((layer) => layer.kind)).toEqual([
         "vector",

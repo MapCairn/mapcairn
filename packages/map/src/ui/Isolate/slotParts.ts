@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 
 /**
- * Matches `{name}`, with the isolate controls a right-to-left catalogue puts
+ * Matches `{name}`, with the isolate controls a right-to-left catalog puts
  * around a substituted value (U+2068 before, U+2069 after) when the value was
  * a placeholder of its own.
  */
@@ -26,7 +26,7 @@ export type SentencePart = TextPart | SlotPart;
  * element of its own, such as an isolate, in a Lit template. The
  * isolate controls around a slot are dropped, because the element isolates
  * the value itself. Text and slots alternate, starting and ending with text
- * (empty when a slot is first or last). Get `text` from the catalogue by
+ * (empty when a slot is first or last). Get `text` from the catalog by
  * passing each slot's own placeholder as its parameter, for example
  * `t("tools.directions.leg", { distance: "{distance}" })`.
  *

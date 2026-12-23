@@ -40,7 +40,7 @@ const CIRCLE: DrawShape = {
   kind: "circle",
   label: "Circle 1",
   vertices: [{ lat: -33.9, lng: 18.4 }],
-  radiusMetres: 500,
+  radiusMeters: 500,
   done: true,
 };
 

@@ -4,14 +4,14 @@ import type { CoordinateWords, Hemispheres } from "../format/format";
 import type { LatLng } from "../ports/geometry";
 import { parseMgrs } from "./mgrs";
 import {
-  normaliseCoordinateText,
+  normalizeCoordinateText,
   withDecimalCommas,
-} from "./normaliseCoordinateText";
-import { parseUtm, roundToCentimetre } from "./utm";
+} from "./normalizeCoordinateText";
+import { parseUtm, roundToCentimeter } from "./utm";
 
 /**
  * The longest text {@link parseCoordinates} reads. A coordinate pair in
- * degrees, minutes and seconds with every unit spelt out is about 80
+ * degrees, minutes and seconds with every unit spelled out is about 80
  * characters, so anything longer is not one. The limit also keeps the work
  * for hostile input bounded.
  *
@@ -191,7 +191,7 @@ function readNumber(
     : null;
 }
 
-/** What one step of the tokeniser read: a token (or white space, which has none) and where it ended. */
+/** What one step of the tokenizer read: a token (or white space, which has none) and where it ended. */
 interface Read {
   readonly token: Token | null;
   readonly end: number;
@@ -280,7 +280,7 @@ function readToken(text: string, index: number, words: Words): Read | null {
  * Splits the text into tokens in one left-to-right pass, skipping white space.
  * Returns `null` for any character that cannot be part of a coordinate pair.
  */
-function tokenise(text: string, words: Words): readonly Token[] | null {
+function tokenize(text: string, words: Words): readonly Token[] | null {
   const tokens: Token[] = [];
   let index = 0;
   while (index < text.length) {
@@ -434,7 +434,7 @@ function orderParts(
 
 /** Reads a pair from text that is already in ASCII digits, signs and separators. */
 function readPair(text: string, words: Words): LatLng | null {
-  const tokens = tokenise(text, words);
+  const tokens = tokenize(text, words);
   if (tokens === null) {
     return null;
   }
@@ -454,7 +454,7 @@ function readPair(text: string, words: Words): LatLng | null {
   ) {
     return null;
   }
-  return roundToCentimetre(position);
+  return roundToCentimeter(position);
 }
 
 /**
@@ -470,17 +470,17 @@ function readPair(text: string, words: Words): LatLng | null {
  *   minutes when there are no seconds
  * - hemisphere letters (N, S, E, W or the words) before or after a value,
  *   in either order; a negative sign cannot be combined with a letter.
- *   Pass `hemispheres` (`hemispheresFor(catalogue)`) to read the letters of
+ *   Pass `hemispheres` (`hemispheresFor(catalog)`) to read the letters of
  *   the language in use as well, so "26.20410° S, 28.04730° O" reads back in
  *   a language that writes O for east; N, S, E and W are always read. Pass `words`
- *   (`coordinateWordsFor(catalogue)`) to read that language's whole words for
+ *   (`coordinateWordsFor(catalog)`) to read that language's whole words for
  *   north, south, east, west, degree, minute and second too ("26.2041 suid,
  *   28.0473 oos"); the English words are always read
  * - one comma or semicolon between the two values, or white space alone
  * - a leading "coordinates" or "coords", so the label of a coordinate result
- *   reads back as the same place to about a metre
+ *   reads back as the same place to about a meter
  * - a UTM reference: the zone, a band letter or a hemisphere letter, then
- *   the easting to the metre and the northing to the metre, with or
+ *   the easting to the meter and the northing to the meter, with or
  *   without spaces between the zone, the letter and the easting (a space
  *   between the easting and the northing is required), in either letter case: `31U 500000 5500000`,
  *   `31 N 500000 4200000`, `34h261882 6243182`. A letter that is N or S is
@@ -511,7 +511,7 @@ function readPair(text: string, words: Words): LatLng | null {
  *   point and is refused, as is a reference whose square letters do not
  *   belong to its zone, whose digits are of unequal count, or whose
  *   position is outside the band the reference names. A reference written
- *   on a neighbouring zone's grid still reads
+ *   on a neighboring zone's grid still reads
  *
  * Every value must carry a mark that says it is a degree value: a decimal
  * point with digits after it, or a degree sign or the word degrees. A bare
@@ -523,7 +523,7 @@ function readPair(text: string, words: Words): LatLng | null {
  * Other scripts and locales are read too: digits of any script, the Unicode
  * minus and other dashes, Arabic and full-width separators and white space
  * such as the narrow no-break space are rewritten as ASCII first, and
- * bidirectional marks are dropped (see `normaliseCoordinateText`). A
+ * bidirectional marks are dropped (see `normalizeCoordinateText`). A
  * thousands separator is read as white space, since no coordinate has a
  * digit group.
  *
@@ -547,13 +547,13 @@ export function parseCoordinates(
     return null;
   }
   const readWords = wordsFor(hemispheres, words);
-  const normalised = normaliseCoordinateText(text);
-  const withPoints = withDecimalCommas(normalised);
+  const normalized = normalizeCoordinateText(text);
+  const withPoints = withDecimalCommas(normalized);
   return (
-    readPair(normalised, readWords) ??
+    readPair(normalized, readWords) ??
     (withPoints === null ? null : readPair(withPoints, readWords)) ??
-    parseUtm(normalised) ??
-    parseMgrs(normalised)
+    parseUtm(normalized) ??
+    parseMgrs(normalized)
   );
 }
 
@@ -579,7 +579,7 @@ export function isCoordinateWordsAndFigures(
     return false;
   }
   const known = wordsFor(hemispheres, words);
-  const rest = normaliseCoordinateText(text).replace(/\p{L}+/gu, (run) =>
+  const rest = normalizeCoordinateText(text).replace(/\p{L}+/gu, (run) =>
     known.has(wordKey(run)) ? " " : "?",
   );
   return /\d/.test(rest) && COORDINATE_FILLER.test(rest);

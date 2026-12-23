@@ -125,7 +125,7 @@ describe("diffReports", () => {
       [
         options.replace(
           "    size?: number;",
-          "    size?: number;\n    colour?: string;",
+          "    size?: number;\n    color?: string;",
         ),
       ],
     );
@@ -350,7 +350,7 @@ describe("diffReports", () => {
         "LayerControlDefinition",
         "SwitchControlDefinition | DateControlDefinition",
       ],
-      ["ShapeColour", "ShapeFixedColour | ShapeCategoryColour"],
+      ["ShapeColor", "ShapeFixedColor | ShapeCategoryColor"],
       ["VectorSourceLayer", "VectorShapeLayer | VectorHeatmapLayer"],
     ] as const;
     const declare = (name: string, members: string) =>
@@ -430,7 +430,7 @@ describe("diffReports", () => {
     const open = [
       "RequestFailureKind",
       "SearchErrorKind",
-      "CatalogueFailure",
+      "CatalogFailure",
       "LocationErrorKind",
       "LayerErrorKind",
       "RoutingErrorKind",
@@ -445,9 +445,9 @@ describe("diffReports", () => {
       "DrawIssue",
       "ShapeImportRefusal",
       "ShapeImportSkip",
-      "InvalidColourReason",
+      "InvalidColorReason",
       "DefinitionTextProblemKind",
-      "MessageCatalogueProblemKind",
+      "MessageCatalogProblemKind",
       "MapLayerStatus",
       "MapTool",
       "TravelMode",
@@ -466,7 +466,7 @@ describe("diffReports", () => {
       "DistanceUnit",
       "DrawKind",
       "MapProjection",
-      "ThemeColourRole",
+      "ThemeColorRole",
       "FeatureFileFormat",
       "MessageListType",
       "ThemeShape",
@@ -519,7 +519,7 @@ describe("diffReports", () => {
           "MessageKey",
           "LayerDefinition",
           "LayerControlDefinition",
-          "ShapeColour",
+          "ShapeColor",
           "VectorSourceLayer",
         ].sort(),
       );
@@ -585,7 +585,7 @@ describe("diffReports", () => {
   describe("message keys", () => {
     // Shapes from the reports at 07284835 (keys added), 537b63c4 (a key
     // added) and db97b93e (a key removed); the guide says adding a key is not
-    // breaking because a catalogue without it falls back to English.
+    // breaking because a catalog without it falls back to English.
     const keys =
       '// @public\nexport type MessageKey = "settings.units.label" | "settings.theme.label" | "common.followedBy";';
 

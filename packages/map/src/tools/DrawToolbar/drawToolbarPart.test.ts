@@ -6,7 +6,7 @@ import {
   type DrawShape,
   FakeMapAdapter,
   FakeMapHost,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   type LatLng,
 } from "@mapcairn/core";
 import { fireEvent, screen } from "@testing-library/dom";
@@ -32,7 +32,7 @@ beforeAll(() => {
 
 const p = (lng: number, lat: number): LatLng => ({ lat, lng });
 const TRIANGLE = [p(2.35, 48.85), p(2.36, 48.85), p(2.35, 48.86)];
-const MESSAGES = new FakeMessageCatalogue();
+const MESSAGES = new FakeMessageCatalog();
 
 let toolbar: MountedLeaf<"draw", DrawToolbarProps> | undefined;
 let stop: (() => void) | undefined;
@@ -161,10 +161,10 @@ describe("the draw toolbar as a part", () => {
     expect(screen.getByTestId("draw-measure").textContent).toMatch(/ha|m²/);
   });
 
-  it("adds a point at the map centre from its button", async () => {
+  it("adds a point at the map center from its button", async () => {
     const { session } = await draw();
 
-    fireEvent.click(button("Add point at map centre"));
+    fireEvent.click(button("Add point at map center"));
 
     expect(session.getSnapshot().draft?.vertices).toHaveLength(1);
   });
@@ -296,7 +296,7 @@ function configured(state: Partial<DrawView>): DrawToolbarElement {
   const element = {} as DrawToolbarElement;
   const props = {
     content: {},
-    messages: new FakeMessageCatalogue(),
+    messages: new FakeMessageCatalog(),
     direction: "ltr",
     draw: drawing(state),
     onDone: () => undefined,

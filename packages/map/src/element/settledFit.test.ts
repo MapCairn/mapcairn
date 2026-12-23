@@ -132,7 +132,7 @@ describe("a fit that settles with the chrome", () => {
     expect(apply).toHaveBeenLastCalledWith(OTHER);
   });
 
-  it("stops following when it is cancelled, between frames and before the first", () => {
+  it("stops following when it is canceled, between frames and before the first", () => {
     const first = setup();
     first.settled.fit(BOX);
     first.settled.cancel();
@@ -147,7 +147,7 @@ describe("a fit that settles with the chrome", () => {
     expect(second.apply).toHaveBeenCalledTimes(1);
   });
 
-  it("can be cancelled with nothing to follow", () => {
+  it("can be canceled with nothing to follow", () => {
     const { settled } = setup();
     expect(() => settled.cancel()).not.toThrow();
   });

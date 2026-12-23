@@ -16,7 +16,7 @@ describe("highlightCode", () => {
     }
   });
 
-  it("marks keywords, strings, numbers, comments and capitalised names, and leaves the rest plain", () => {
+  it("marks keywords, strings, numbers, comments and capitalized names, and leaves the rest plain", () => {
     expect(
       highlightCode(
         'import { useMap } from "@mapcairn/map";\nconst zoom = 11; // start\n<MapView />',

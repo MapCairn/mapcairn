@@ -2,31 +2,31 @@
 // Copyright MapCairn contributors
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createFakeServices } from "../fakes/createFakeServices";
-import { FakeMessageCatalogue } from "../fakes/FakeMessageCatalogue";
-import type { MessageCatalogue } from "../ports/messages";
+import { FakeMessageCatalog } from "../fakes/FakeMessageCatalog";
+import type { MessageCatalog } from "../ports/messages";
 import type { DevicePreferencesValue } from "../ports/preferences";
-import { createLanguageCatalogue } from "./languageCatalogue";
+import { createLanguageCatalog } from "./languageCatalog";
 import { createMessageStore, type MessageStore } from "./messageStore";
 
-const ENGLISH = new FakeMessageCatalogue({ language: "en-GB" });
-const AFRIKAANS = new FakeMessageCatalogue({ language: "af" });
+const ENGLISH = new FakeMessageCatalog({ language: "en-US" });
+const AFRIKAANS = new FakeMessageCatalog({ language: "af" });
 const OFFERED = [
-  { tag: "en-GB", label: "English" },
+  { tag: "en-US", label: "English" },
   { tag: "af", label: "Afrikaans" },
 ];
 
-type Load = (tag: string) => MessageCatalogue | Promise<MessageCatalogue>;
+type Load = (tag: string) => MessageCatalog | Promise<MessageCatalog>;
 
 interface Deferred {
-  readonly promise: Promise<MessageCatalogue>;
-  readonly resolve: (catalogue: MessageCatalogue) => void;
+  readonly promise: Promise<MessageCatalog>;
+  readonly resolve: (catalog: MessageCatalog) => void;
   readonly reject: (error: Error) => void;
 }
 
 function defer(): Deferred {
   let resolve!: Deferred["resolve"];
   let reject!: Deferred["reject"];
-  const promise = new Promise<MessageCatalogue>((done, fail) => {
+  const promise = new Promise<MessageCatalog>((done, fail) => {
     resolve = done;
     reject = fail;
   });
@@ -80,7 +80,7 @@ function setup({
   const services = {
     ...createFakeServices({
       messages: ENGLISH,
-      languages: createLanguageCatalogue(OFFERED, "en-GB", loader),
+      languages: createLanguageCatalog(OFFERED, "en-US", loader),
     }),
     preferences,
   };
@@ -214,15 +214,15 @@ describe("createMessageStore's state", () => {
   });
 });
 
-describe("createMessageStore without a language catalogue", () => {
-  it("is the services' catalogue whatever the setting says, and follows nothing", () => {
+describe("createMessageStore without a language catalog", () => {
+  it("is the services' catalog whatever the setting says, and follows nothing", () => {
     const { services, preferences } = setup({ language: "af" });
     const settings = vi.spyOn(services.settings, "subscribe");
     const store = createMessageStore({ ...services, languages: undefined });
 
     store.subscribe(() => {});
 
-    expect(spoken(store)).toBe("en-GB");
+    expect(spoken(store)).toBe("en-US");
     expect(settings).not.toHaveBeenCalled();
     expect(preferences.listeners.size).toBe(0);
   });
@@ -232,7 +232,7 @@ describe("createMessageStore choosing a language", () => {
   it("speaks the default language when nothing else matches, loading nothing", () => {
     const { store, loader, listen } = setup();
     listen();
-    expect(spoken(store)).toBe("en-GB");
+    expect(spoken(store)).toBe("en-US");
     expect(loader).not.toHaveBeenCalled();
   });
 
@@ -243,20 +243,20 @@ describe("createMessageStore choosing a language", () => {
     listen();
     expect(spoken(store)).toBe("af");
     preferences.speak(["en"]);
-    expect(spoken(store)).toBe("en-GB");
+    expect(spoken(store)).toBe("en-US");
   });
 
   it("prefers the person's choice to the browser's languages, and goes back to following them", () => {
     const { store, choose, listen } = setup({
       languages: ["af"],
-      language: "en-GB",
+      language: "en-US",
     });
     listen();
-    expect(spoken(store)).toBe("en-GB");
+    expect(spoken(store)).toBe("en-US");
     choose("af");
     expect(spoken(store)).toBe("af");
-    choose("en-GB");
-    expect(spoken(store)).toBe("en-GB");
+    choose("en-US");
+    expect(spoken(store)).toBe("en-US");
     choose(null);
     expect(spoken(store)).toBe("af");
   });
@@ -264,15 +264,15 @@ describe("createMessageStore choosing a language", () => {
   it("ignores a stored choice the host does not offer", () => {
     const { store, listen } = setup({ language: "fr" });
     listen();
-    expect(spoken(store)).toBe("en-GB");
+    expect(spoken(store)).toBe("en-US");
   });
 
-  it("keeps the previous catalogue while a lazy load is pending, then swaps it in", async () => {
+  it("keeps the previous catalog while a lazy load is pending, then swaps it in", async () => {
     const pending = defer();
     const { store, choose, listen } = setup({ load: () => pending.promise });
     listen();
     choose("af");
-    expect(spoken(store)).toBe("en-GB");
+    expect(spoken(store)).toBe("en-US");
     pending.resolve(AFRIKAANS);
     await settle();
     expect(spoken(store)).toBe("af");
@@ -281,12 +281,12 @@ describe("createMessageStore choosing a language", () => {
   it("treats a promise that is not a native Promise as pending", async () => {
     const foreign = {
       // biome-ignore lint/suspicious/noThenProperty: a promise from another realm or library is a thenable, which is what the store must accept.
-      then(resolve: (catalogue: MessageCatalogue) => void) {
+      then(resolve: (catalog: MessageCatalog) => void) {
         resolve(AFRIKAANS);
       },
     };
     const { store, choose, listen } = setup({
-      load: () => foreign as unknown as Promise<MessageCatalogue>,
+      load: () => foreign as unknown as Promise<MessageCatalog>,
     });
     listen();
     choose("af");
@@ -299,10 +299,10 @@ describe("createMessageStore choosing a language", () => {
     const { store, choose, listen } = setup({ load: () => slow.promise });
     listen();
     choose("af");
-    choose("en-GB");
+    choose("en-US");
     slow.resolve(AFRIKAANS);
     await settle();
-    expect(spoken(store)).toBe("en-GB");
+    expect(spoken(store)).toBe("en-US");
   });
 
   it("ignores, but still warns about, a failure that arrives after another choice", async () => {
@@ -310,7 +310,7 @@ describe("createMessageStore choosing a language", () => {
     const { store, choose, listen } = setup({ load: () => slow.promise });
     listen();
     choose("af");
-    choose("en-GB");
+    choose("en-US");
     slow.reject(new Error("offline"));
     await settle();
     expect(failure(store)).toBe("ok");
@@ -328,7 +328,7 @@ describe("createMessageStore choosing a language", () => {
 });
 
 describe("createMessageStore when a load fails", () => {
-  it("keeps the previous catalogue, names the language and warns when a load rejects", async () => {
+  it("keeps the previous catalog, names the language and warns when a load rejects", async () => {
     const error = new Error("offline");
     const { store, choose, listen } = setup({
       load: () => Promise.reject(error),
@@ -336,7 +336,7 @@ describe("createMessageStore when a load fails", () => {
     listen();
     choose("af");
     await settle();
-    expect(spoken(store)).toBe("en-GB");
+    expect(spoken(store)).toBe("en-US");
     expect(failure(store)).toBe("af");
     expect(warn).toHaveBeenCalledTimes(1);
     expect(warn).toHaveBeenCalledWith(
@@ -349,7 +349,7 @@ describe("createMessageStore when a load fails", () => {
     const { store, choose, listen } = setup({ load: throwing });
     listen();
     choose("af");
-    expect(spoken(store)).toBe("en-GB");
+    expect(spoken(store)).toBe("en-US");
     expect(failure(store)).toBe("af");
     expect(warn).toHaveBeenCalledTimes(1);
   });
@@ -372,10 +372,10 @@ describe("createMessageStore when a load fails", () => {
     });
     listen();
     await settle();
-    choose("en-GB");
+    choose("en-US");
     choose("af");
     await settle();
-    expect(spoken(store)).toBe("en-GB");
+    expect(spoken(store)).toBe("en-US");
     expect(loadsOf("af")).toBe(2);
     recover();
     choose(null);
@@ -396,7 +396,7 @@ describe("createMessageStore when a load fails", () => {
     choose(null);
     await settle();
     expect(loader).toHaveBeenCalledTimes(2);
-    expect(spoken(store)).toBe("en-GB");
+    expect(spoken(store)).toBe("en-US");
     expect(warn).toHaveBeenCalledTimes(2);
     services.settings.set({ units: "imperial" });
     await settle();
@@ -458,7 +458,7 @@ describe("createMessageStore when a load fails", () => {
     store.retry();
     await settle();
     expect(failure(store)).toBe("af");
-    expect(spoken(store)).toBe("en-GB");
+    expect(spoken(store)).toBe("en-US");
     expect(loadsOf("af")).toBe(2);
   });
 
@@ -488,7 +488,7 @@ describe("createMessageStore when a load fails", () => {
     });
     listen();
     await settle();
-    choose("en-GB");
+    choose("en-US");
     expect(failure(store)).toBe("ok");
   });
 
@@ -552,7 +552,7 @@ describe("createMessageStore while it announces a load", () => {
     await settle();
     store.subscribe(() => {
       if (store.getState().retrying) {
-        choose("en-GB");
+        choose("en-US");
       }
     });
 
@@ -560,7 +560,7 @@ describe("createMessageStore while it announces a load", () => {
 
     expect(loadsOf("af")).toBe(1);
     expect(failure(store)).toBe("ok");
-    expect(spoken(store)).toBe("en-GB");
+    expect(spoken(store)).toBe("en-US");
   });
 });
 
@@ -592,7 +592,7 @@ describe("createMessageStore's subscriptions", () => {
     const { store, choose, listen } = setup();
     listen().stop();
     choose("af");
-    expect(spoken(store)).toBe("en-GB");
+    expect(spoken(store)).toBe("en-US");
     listen();
     expect(spoken(store)).toBe("af");
   });
@@ -626,7 +626,7 @@ describe("createMessageStore's subscriptions", () => {
 
     expect(release).toHaveBeenCalledTimes(1);
     expect(preferences.listeners.size).toBe(0);
-    choose("en-GB");
+    choose("en-US");
     expect(listener).toHaveBeenCalledTimes(1);
   });
 
@@ -695,31 +695,31 @@ describe("createMessageStore given other services", () => {
     expect(settings).not.toHaveBeenCalled();
   });
 
-  it("keeps the previous catalogue while a new language catalogue loads", async () => {
+  it("keeps the previous catalog while a new language catalog loads", async () => {
     const { store, services, listen } = setup({ language: "af" });
     listen();
     const next = defer();
 
     store.setServices({
       ...services,
-      languages: createLanguageCatalogue(OFFERED, "en-GB", () => next.promise),
+      languages: createLanguageCatalog(OFFERED, "en-US", () => next.promise),
     });
 
     expect(store.getState().messages).toBe(AFRIKAANS);
-    const replacement = new FakeMessageCatalogue({ language: "af" });
+    const replacement = new FakeMessageCatalog({ language: "af" });
     next.resolve(replacement);
     await settle();
     expect(store.getState().messages).toBe(replacement);
   });
 
-  it("speaks the new services' catalogue when they offer no languages, and ignores an older load", async () => {
+  it("speaks the new services' catalog when they offer no languages, and ignores an older load", async () => {
     const slow = defer();
     const { store, services, preferences, listen } = setup({
       load: () => slow.promise,
       language: "af",
     });
     listen();
-    const other = new FakeMessageCatalogue({ language: "en-GB" });
+    const other = new FakeMessageCatalog({ language: "en-US" });
 
     store.setServices({ ...services, messages: other, languages: undefined });
     slow.resolve(AFRIKAANS);
@@ -730,15 +730,15 @@ describe("createMessageStore given other services", () => {
     expect(preferences.listeners.size).toBe(0);
   });
 
-  it("keeps the catalogue when given them with nobody listening, and loads the new one on resubscription", () => {
+  it("keeps the catalog when given them with nobody listening, and loads the new one on resubscription", () => {
     const { store, services, listen } = setup({ language: "af" });
     listen().stop();
-    const replacement = new FakeMessageCatalogue({ language: "af" });
+    const replacement = new FakeMessageCatalog({ language: "af" });
     const load = vi.fn(() => replacement);
 
     store.setServices({
       ...services,
-      languages: createLanguageCatalogue(OFFERED, "en-GB", load),
+      languages: createLanguageCatalog(OFFERED, "en-US", load),
     });
 
     expect(store.getState().messages).toBe(AFRIKAANS);
@@ -748,7 +748,7 @@ describe("createMessageStore given other services", () => {
     expect(store.getState().messages).toBe(replacement);
   });
 
-  it("keeps a failure for another preferences store, and asks a new language catalogue again", async () => {
+  it("keeps a failure for another preferences store, and asks a new language catalog again", async () => {
     const { store, services, listen, loader } = setup({
       load: alwaysOffline,
       language: "af",
@@ -763,7 +763,7 @@ describe("createMessageStore given other services", () => {
     const next = defer();
     store.setServices({
       ...services,
-      languages: createLanguageCatalogue(OFFERED, "en-GB", () => next.promise),
+      languages: createLanguageCatalog(OFFERED, "en-US", () => next.promise),
     });
     expect(failure(store)).toBe("af retrying");
     next.resolve(AFRIKAANS);
@@ -804,7 +804,7 @@ describe("createMessageStore given other services", () => {
     restore = true;
     store.setServices({
       ...services,
-      messages: new FakeMessageCatalogue({ language: "en-GB" }),
+      messages: new FakeMessageCatalog({ language: "en-US" }),
       languages: undefined,
     });
     expect(held).toBe(2);
@@ -816,7 +816,7 @@ describe("createMessageStore given other services", () => {
 
   it("ignores a change from a settings store that still tells it after releasing it", () => {
     const { store, services, loader } = setup();
-    const other = new FakeMessageCatalogue({ language: "en-GB" });
+    const other = new FakeMessageCatalog({ language: "en-US" });
     // Subscribed first, so it releases the store during the same notification.
     services.settings.subscribe(() => {
       store.setServices({ ...services, messages: other, languages: undefined });
@@ -831,7 +831,7 @@ describe("createMessageStore given other services", () => {
 
   it("stays idle when given them before its first subscription", () => {
     const { store, services, preferences, loader } = setup({ language: "af" });
-    const other = new FakeMessageCatalogue({ language: "en-GB" });
+    const other = new FakeMessageCatalog({ language: "en-US" });
 
     store.setServices({ ...services, messages: other });
 

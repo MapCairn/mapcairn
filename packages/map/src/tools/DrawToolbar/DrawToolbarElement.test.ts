@@ -3,7 +3,7 @@
 import {
   type DrawKeyEvent,
   type DrawKind,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
 } from "@mapcairn/core";
 import { fireEvent, screen, within } from "@testing-library/dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -18,7 +18,7 @@ import type { DrawToolbarElement } from "./DrawToolbarElement";
 import { type DrawGroupKind, drawToolbarContent } from "./drawToolbarContent";
 
 const tags = definePrivateElements();
-const content = drawToolbarContent(new FakeMessageCatalogue(), "Drawing");
+const content = drawToolbarContent(new FakeMessageCatalog(), "Drawing");
 
 interface ToolbarProperties {
   readonly content?: typeof content;
@@ -52,7 +52,7 @@ interface ToolbarCallbacks {
   insertPoint?: () => void;
   removePoint?: () => void;
   scaleRadius?: (factor: number) => void;
-  radiusToCentre?: () => void;
+  radiusToCenter?: () => void;
   keyCommand?: (event: DrawKeyEvent) => boolean;
 }
 
@@ -302,7 +302,7 @@ describe("the private draw toolbar element", () => {
   });
 
   describe("the issue", () => {
-    it("is shown with an icon, so it never rests on colour, and gone when empty", async () => {
+    it("is shown with an icon, so it never rests on color, and gone when empty", async () => {
       const element = await mountToolbar({ issue: "Edges cross" });
 
       const issue = screen.getByTestId("draw-issue");
@@ -318,24 +318,24 @@ describe("the private draw toolbar element", () => {
   });
 
   describe("the buttons", () => {
-    it("adds a point at the map centre, and says Move point while a point is selected", async () => {
+    it("adds a point at the map center, and says Move point while a point is selected", async () => {
       const addPoint = vi.fn();
       const element = await mountToolbar({}, { addPoint });
 
-      fireEvent.click(button("Add point at map centre"));
+      fireEvent.click(button("Add point at map center"));
       expect(addPoint).toHaveBeenCalledTimes(1);
       expect(
-        screen.queryByRole("button", { name: "Move point to map centre" }),
+        screen.queryByRole("button", { name: "Move point to map center" }),
       ).toBeNull();
 
       element.vertexSelected = true;
       await settled(element);
       expect(
-        screen.queryByRole("button", { name: "Add point at map centre" }),
+        screen.queryByRole("button", { name: "Add point at map center" }),
       ).toBeNull();
-      fireEvent.click(button("Move point to map centre"));
+      fireEvent.click(button("Move point to map center"));
       expect(addPoint).toHaveBeenCalledTimes(2);
-      expect(button("Move point to map centre").dataset.testid).toBe(
+      expect(button("Move point to map center").dataset.testid).toBe(
         "draw-add-point",
       );
     });
@@ -523,7 +523,7 @@ describe("the private draw toolbar element", () => {
       await mountToolbar();
 
       const visible = (name: string) => button(name).textContent?.trim();
-      expect(visible("Add point at map centre")).toBe("Add point");
+      expect(visible("Add point at map center")).toBe("Add point");
       expect(visible("Undo")).toBe("Undo");
       expect(visible("Shapes and export")).toBe("Shapes");
       expect(visible("Done")).toBe("Done");
@@ -534,7 +534,7 @@ describe("the private draw toolbar element", () => {
     it("says Move point on the add point button while a point is selected", async () => {
       await mountToolbar({ vertexSelected: true });
 
-      expect(button("Move point to map centre").textContent?.trim()).toBe(
+      expect(button("Move point to map center").textContent?.trim()).toBe(
         "Move point",
       );
     });
@@ -568,7 +568,7 @@ describe("the private draw toolbar element", () => {
       });
 
       const visible = (name: string) => button(name).textContent?.trim();
-      expect(visible("Add after this point, at the map centre")).toBe(
+      expect(visible("Add after this point, at the map center")).toBe(
         "Add after",
       );
       expect(visible("Remove point")).toBe("Remove");
@@ -577,7 +577,7 @@ describe("the private draw toolbar element", () => {
       await settled(element);
       expect(visible("Smaller radius")).toBe("Smaller");
       expect(visible("Larger radius")).toBe("Larger");
-      expect(visible("Set radius to map centre")).toBe("Centre");
+      expect(visible("Set radius to map center")).toBe("Center");
 
       for (const control of toolbar().querySelectorAll("button")) {
         const words = control.textContent?.trim().toLowerCase() ?? "";
@@ -601,7 +601,7 @@ describe("the private draw toolbar element", () => {
         expect(flipped(name)).toContain(mirroredInRtl);
       }
       for (const name of [
-        "Move point to map centre",
+        "Move point to map center",
         "Delete shape",
         "Shapes and export",
         "Remove point",
@@ -614,7 +614,7 @@ describe("the private draw toolbar element", () => {
       await mountToolbar();
 
       for (const name of [
-        "Add point at map centre",
+        "Add point at map center",
         "Shapes and export",
         "Done",
       ]) {
@@ -633,7 +633,7 @@ describe("the private draw toolbar element", () => {
       });
 
       for (const name of [
-        "Move point to map centre",
+        "Move point to map center",
         "Undo",
         "Redo",
         "Delete shape",
@@ -641,7 +641,7 @@ describe("the private draw toolbar element", () => {
         "Done",
         "Previous point",
         "Next point",
-        "Add after this point, at the map centre",
+        "Add after this point, at the map center",
         "Remove point",
       ]) {
         expect(() => fireEvent.click(button(name))).not.toThrow();
@@ -691,7 +691,7 @@ describe("the private draw toolbar element", () => {
       expect(stepVertex).toHaveBeenLastCalledWith(-1);
       fireEvent.click(button("Next point"));
       expect(stepVertex).toHaveBeenLastCalledWith(1);
-      fireEvent.click(button("Add after this point, at the map centre"));
+      fireEvent.click(button("Add after this point, at the map center"));
       expect(insertPoint).toHaveBeenCalledTimes(1);
       fireEvent.click(button("Remove point"));
       expect(removePoint).toHaveBeenCalledTimes(1);
@@ -699,7 +699,7 @@ describe("the private draw toolbar element", () => {
       expect(button("Previous point").dataset.testid).toBe("draw-vertex-prev");
       expect(button("Next point").dataset.testid).toBe("draw-vertex-next");
       expect(
-        button("Add after this point, at the map centre").dataset.testid,
+        button("Add after this point, at the map center").dataset.testid,
       ).toBe("draw-vertex-insert");
       expect(button("Remove point").dataset.testid).toBe("draw-vertex-remove");
       expect(screen.queryByTestId("draw-radius-larger")).toBeNull();
@@ -714,7 +714,7 @@ describe("the private draw toolbar element", () => {
         { stepVertex, insertPoint, removePoint },
       );
 
-      const insert = button("Add after this point, at the map centre");
+      const insert = button("Add after this point, at the map center");
       const remove = button("Remove point");
       expect(insert.textContent?.trim()).toBe("Add after");
       for (const control of [insert, remove]) {
@@ -760,7 +760,7 @@ describe("the private draw toolbar element", () => {
         "A line keeps two points, an area three",
       );
       fireEvent.click(remove);
-      fireEvent.click(button("Add after this point, at the map centre"));
+      fireEvent.click(button("Add after this point, at the map center"));
       expect(removePoint).not.toHaveBeenCalled();
       expect(insertPoint).toHaveBeenCalledTimes(1);
     });
@@ -799,10 +799,10 @@ describe("the private draw toolbar element", () => {
 
     it("has the three radius buttons for a circle, and no point buttons", async () => {
       const scaleRadius = vi.fn();
-      const radiusToCentre = vi.fn();
+      const radiusToCenter = vi.fn();
       await mountToolbar(
         { groupKind: "circle", groupLabel: "Radius" },
-        { scaleRadius, radiusToCentre },
+        { scaleRadius, radiusToCenter },
       );
 
       expect(screen.getByTestId("draw-selected-label").textContent).toBe(
@@ -813,14 +813,14 @@ describe("the private draw toolbar element", () => {
       fireEvent.click(button("Larger radius"));
       expect(scaleRadius).toHaveBeenLastCalledWith(1.1);
       expect(scaleRadius).toHaveBeenCalledTimes(2);
-      fireEvent.click(button("Set radius to map centre"));
-      expect(radiusToCentre).toHaveBeenCalledTimes(1);
+      fireEvent.click(button("Set radius to map center"));
+      expect(radiusToCenter).toHaveBeenCalledTimes(1);
       expect(button("Smaller radius").dataset.testid).toBe(
         "draw-radius-smaller",
       );
       expect(button("Larger radius").dataset.testid).toBe("draw-radius-larger");
-      expect(button("Set radius to map centre").dataset.testid).toBe(
-        "draw-radius-centre",
+      expect(button("Set radius to map center").dataset.testid).toBe(
+        "draw-radius-center",
       );
       expect(screen.queryByRole("button", { name: "Next point" })).toBeNull();
     });
@@ -903,7 +903,7 @@ describe("the private draw toolbar element", () => {
       const keyCommand = vi.fn((_event: DrawKeyEvent) => true);
       await mountToolbar({}, { keyCommand });
 
-      const undo = press(button("Add point at map centre"), {
+      const undo = press(button("Add point at map center"), {
         key: "z",
         ctrlKey: true,
       });
@@ -942,7 +942,7 @@ describe("the private draw toolbar element", () => {
         // The switch stops an arrow itself, so it never reaches the toolbar's handler.
         press(radio("Area"), { key });
       }
-      press(button("Add point at map centre"), { key: "ArrowLeft" });
+      press(button("Add point at map center"), { key: "ArrowLeft" });
 
       expect(keyCommand).not.toHaveBeenCalled();
     });
@@ -1194,7 +1194,7 @@ describe("the private draw toolbar element", () => {
       groupLabel: "3 punte",
     });
     const afrikaans = drawToolbarContent(
-      new FakeMessageCatalogue({
+      new FakeMessageCatalog({
         language: "af",
         overrides: {
           "tools.draw.undo": "Ontdoen",

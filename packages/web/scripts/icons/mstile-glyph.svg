@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <title>MapCairn</title>
-  <!-- The four white stones on transparent. Windows paints the TileColor (#0d70d4) behind them, so the halo is that colour and still draws the line between stones. -->
+  <!-- The four white stones on transparent. Windows paints the TileColor (#0d70d4) behind them, so the halo is that color and still draws the line between stones. -->
   <g transform="translate(256 256) scale(1.1) translate(-258 -291)" stroke-linejoin="round">
     <polygon fill="#0d70d4" stroke="#0d70d4" stroke-width="30" points="80,430 96,384 150,368 330,376 410,372 436,420 410,452 110,456"/>
     <polygon fill="#fff" stroke="#fff" stroke-width="16" points="80,430 96,384 150,368 330,376 410,372 436,420 410,452 110,456"/>

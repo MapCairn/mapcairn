@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { createMessageCatalogue, EN_GB_CATALOGUE } from "@mapcairn/core";
+import { createMessageCatalog, EN_US_CATALOG } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
 import { routeCredits } from "./routeCredits";
 
-const MESSAGES = createMessageCatalogue("af", {
-  ...EN_GB_CATALOGUE,
+const MESSAGES = createMessageCatalog("af", {
+  ...EN_US_CATALOG,
   "tools.done": "Maak die kaart reg",
 });
 

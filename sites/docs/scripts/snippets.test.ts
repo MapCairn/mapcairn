@@ -163,7 +163,7 @@ describe("sourceFindings", () => {
     expect(check(SOURCE.slice(0, -1), WHOLE_INFO)).toEqual([]);
   });
 
-  it("passes a whole block without the file's two-line licence header", () => {
+  it("passes a whole block without the file's two-line license header", () => {
     expect(check(SOURCE.slice(2, -1), WHOLE_INFO)).toEqual([]);
   });
 
@@ -176,7 +176,7 @@ describe("sourceFindings", () => {
     expect(check(quoted, SOURCE_INFO, changed)).toEqual([]);
   });
 
-  it("fails a whole block that omits lines other than the licence header", () => {
+  it("fails a whole block that omits lines other than the license header", () => {
     expect(
       check(["const a = 1;"], WHOLE_INFO, ["// one", "// two", "const a = 1;"]),
     ).toHaveLength(1);

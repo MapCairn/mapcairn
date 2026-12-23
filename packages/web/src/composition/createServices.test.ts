@@ -2,12 +2,12 @@
 // Copyright MapCairn contributors
 import { createMapLibreMapAdapter } from "@mapcairn/adapter-maplibre";
 import {
-  BUILT_IN_BASEMAP_CATALOGUE,
+  BUILT_IN_BASEMAP_CATALOG,
   createFakeServices,
   FakeClipboard,
   FakeDevicePreferences,
   FakeFeatureQuery,
-  FakeLayerCatalogue,
+  FakeLayerCatalog,
   FakeRoutingProvider,
   FakeSearchProvider,
   MemoryFeatureSelection,
@@ -23,7 +23,7 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ValhallaRoutingProvider } from "../adapters/routing/ValhallaRoutingProvider";
 import { PhotonSuggestionProvider } from "../adapters/search/PhotonSuggestionProvider";
-import { HOST_BASEMAP_CATALOGUE } from "../basemaps/hostBasemaps";
+import { HOST_BASEMAP_CATALOG } from "../basemaps/hostBasemaps";
 import { WORKER_CACHE_KEY } from "../constants/workerCacheKey";
 import { LAYER_DEFINITIONS } from "../layers";
 import { createServices } from "./createServices";
@@ -54,7 +54,7 @@ describe("createServices", () => {
     for (const name of builtPortNames) {
       expect(services[name], name).toBeDefined();
     }
-    // `basemaps` is plain data, the built-in catalogue, not a port.
+    // `basemaps` is plain data, the built-in catalog, not a port.
     expect(Object.keys(services).sort()).toEqual(
       [...builtPortNames, ...DATA_SERVICE_NAMES].sort(),
     );
@@ -71,8 +71,8 @@ describe("createServices", () => {
 
   it("offers the site's six basemaps, not the SDK's seven, with Bright the default", () => {
     const { basemaps } = createServices();
-    expect(basemaps).toBe(HOST_BASEMAP_CATALOGUE);
-    expect(basemaps).not.toBe(BUILT_IN_BASEMAP_CATALOGUE);
+    expect(basemaps).toBe(HOST_BASEMAP_CATALOG);
+    expect(basemaps).not.toBe(BUILT_IN_BASEMAP_CATALOG);
     expect(basemaps?.basemaps.map((basemap) => basemap.id)).toEqual([
       "bright",
       "liberty",
@@ -88,9 +88,9 @@ describe("createServices", () => {
 
   it("speaks English first and offers English only, so no language choice shows", () => {
     const services = createServices();
-    expect(services.messages.language).toBe("en-GB");
+    expect(services.messages.language).toBe("en-US");
     expect(services.languages?.languages.map(({ tag }) => tag)).toEqual([
-      "en-GB",
+      "en-US",
     ]);
   });
 
@@ -117,10 +117,10 @@ describe("createServices", () => {
     expect(services.url.read()).toEqual({});
   });
 
-  it("lists the host's layer definitions, through a real catalogue rather than a fake", () => {
+  it("lists the host's layer definitions, through a real catalog rather than a fake", () => {
     const { layers } = createServices();
     expect(readyLayers(layers.getState()).length).toBeGreaterThan(0);
-    expect(layers).not.toBeInstanceOf(FakeLayerCatalogue);
+    expect(layers).not.toBeInstanceOf(FakeLayerCatalog);
   });
 
   it("returns a fresh object, with fresh adapters, on every call", () => {
@@ -136,7 +136,7 @@ describe("createServices", () => {
     const firstBuilt = {} as ReturnType<typeof createMapLibreMapAdapter>;
     const secondBuilt = {} as ReturnType<typeof createMapLibreMapAdapter>;
     const { createMapAdapter } = createServices();
-    // The layer catalogue asks one adapter for its placeholders, which is let go; none is kept for a map.
+    // The layer catalog asks one adapter for its placeholders, which is let go; none is kept for a map.
     expect(created).toHaveBeenCalledTimes(1);
     created.mockClear();
     created.mockReturnValueOnce(firstBuilt).mockReturnValueOnce(secondBuilt);
@@ -248,12 +248,12 @@ describe("createServices", () => {
       expect(createServices().featureQuery).toBe(featureQuery);
     });
 
-    it("lets a browser test replace the basemap catalogue", () => {
+    it("lets a browser test replace the basemap catalog", () => {
       window.__MAPCAIRN_TEST_SERVICES__ = {
-        basemaps: BUILT_IN_BASEMAP_CATALOGUE,
+        basemaps: BUILT_IN_BASEMAP_CATALOG,
       };
       vi.spyOn(console, "info").mockImplementation(() => undefined);
-      expect(createServices().basemaps).toBe(BUILT_IN_BASEMAP_CATALOGUE);
+      expect(createServices().basemaps).toBe(BUILT_IN_BASEMAP_CATALOG);
     });
 
     it("accepts a map adapter factory function", () => {

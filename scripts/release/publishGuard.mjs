@@ -531,7 +531,7 @@ function unquote(word) {
  * @param {string} source
  * @returns {{ kind: "str" | "id" | "punct", value: string, index: number }[]}
  */
-export function tokenise(source) {
+export function tokenize(source) {
   const tokens = [];
   let i = 0;
   while (i < source.length) {
@@ -702,7 +702,7 @@ function isPassedToNpm(tokens, open) {
  * @returns {{ command: string, index: number }[]}
  */
 export function forbiddenInScript(source) {
-  const tokens = tokenise(source);
+  const tokens = tokenize(source);
   const found = [];
   tokens.forEach((token, position) => {
     if (token.kind === "str") {
@@ -806,7 +806,7 @@ export function jobRanges(text) {
  * A line without its comment: from a `#` that starts a word and is outside
  * quotes, so `echo " #" && npm publish` keeps its command. A backslash
  * escapes the next character (an escaped space does not start a word), and
- * `$'...'` honours `\'` inside. It fails closed: an unclosed quote, or a
+ * `$'...'` honors `\'` inside. It fails closed: an unclosed quote, or a
  * command substitution or expansion before the `#` (where this scan cannot
  * follow the quotes), keeps the rest of the line, which can only add findings.
  *

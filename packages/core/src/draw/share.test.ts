@@ -16,7 +16,7 @@ const p = (lng: number, lat: number) => ({ lat, lng });
 
 function done(
   partial: Pick<DrawShape, "kind" | "vertices"> &
-    Partial<Pick<DrawShape, "radiusMetres">>,
+    Partial<Pick<DrawShape, "radiusMeters">>,
   id = "shape-1",
 ): DrawShape {
   return { id, label: "Shape", done: true, ...partial };
@@ -29,7 +29,7 @@ const PARIS_POLYGON = done({
 const NAIROBI_CIRCLE = done({
   kind: "circle",
   vertices: [p(36.8219, -1.2921)],
-  radiusMetres: 750,
+  radiusMeters: 750,
 });
 const LINE = done({
   kind: "line",
@@ -38,7 +38,7 @@ const LINE = done({
 const POINT = done({ kind: "point", vertices: [p(-74.006, 40.7128)] });
 
 describe("encodeShapes and decodeShapes", () => {
-  it("round-trips every kind to about a metre", () => {
+  it("round-trips every kind to about a meter", () => {
     const text = encodeShapes([PARIS_POLYGON, NAIROBI_CIRCLE, LINE, POINT]);
     expect(text).not.toBeNull();
     const decoded = decodeShapes(text ?? "");
@@ -60,7 +60,7 @@ describe("encodeShapes and decodeShapes", () => {
         5,
       );
     });
-    expect(decoded?.[1]?.radiusMetres).toBe(750);
+    expect(decoded?.[1]?.radiusMeters).toBe(750);
     expect(decoded?.[1]?.vertices[0]?.lat).toBeCloseTo(-1.2921, 5);
     expect(decoded?.[3]?.vertices[0]?.lng).toBeCloseTo(-74.006, 5);
   });
@@ -122,9 +122,9 @@ describe("encodeShapes and decodeShapes", () => {
 });
 
 describe("shapes a link cannot carry", () => {
-  const circleOf = (radiusMetres: number) =>
+  const circleOf = (radiusMeters: number) =>
     done(
-      { kind: "circle", vertices: [p(36.8219, -1.2921)], radiusMetres },
+      { kind: "circle", vertices: [p(36.8219, -1.2921)], radiusMeters },
       "c",
     );
   // Two positions under half a unit of 0.00001 degrees apart read back as one.
@@ -137,7 +137,7 @@ describe("shapes a link cannot carry", () => {
     vertices: [p(10, 10), p(10.000003, 10), p(10, 10.000003)],
   });
 
-  it("leaves a circle of under a metre out and says so", () => {
+  it("leaves a circle of under a meter out and says so", () => {
     for (const radius of [0.3, 0.5, 0.6, 0.99]) {
       expect(unsharableShapes([circleOf(radius)]), `radius ${radius}`).toEqual([
         circleOf(radius),

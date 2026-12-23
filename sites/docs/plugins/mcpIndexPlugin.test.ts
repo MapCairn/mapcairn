@@ -11,7 +11,7 @@ import { writeMcpIndex } from "./mcpIndexPlugin";
 const THEMING: DocPage = {
   id: "guides/theming",
   title: "Theming",
-  description: "Change the colours.",
+  description: "Change the colors.",
   permalink: "/guides/theming/",
   copyPath: "guides/theming.md",
   body: "",

@@ -67,11 +67,14 @@ function toTrip(result: RouteResult) {
       legs: result.features.map((leg) => ({
         shape: encodePolyline(leg.geometry.coordinates, 6),
         summary: {
-          length: leg.properties.distance / 1000,
-          time: leg.properties.duration,
+          length: leg.properties.distanceMeters / 1000,
+          time: leg.properties.durationSeconds,
         },
       })),
-      summary: { length: result.distance / 1000, time: result.duration },
+      summary: {
+        length: result.distanceMeters / 1000,
+        time: result.durationSeconds,
+      },
       status: 0,
     },
   };
@@ -118,7 +121,7 @@ function scriptedFetch() {
             return Promise.reject(new TypeError("Failed to fetch"));
           case "rate-limited":
             return Promise.resolve(jsonResponse({}, 429));
-          case "unauthorised":
+          case "unauthorized":
             return Promise.resolve(jsonResponse({}, 401));
           case "server":
             return Promise.resolve(jsonResponse({}, 500));
@@ -292,7 +295,7 @@ describe("ValhallaRoutingProvider requests", () => {
     expect(scripted.calls[0]?.init?.signal).toBe(controller.signal);
   });
 
-  it("honours a custom endpoint, with or without a trailing slash", async () => {
+  it("honors a custom endpoint, with or without a trailing slash", async () => {
     const { scripted, provider } = setup({
       endpoint: "https://routing.example.org/",
     });
@@ -316,7 +319,7 @@ describe("ValhallaRoutingProvider requests", () => {
 });
 
 describe("ValhallaRoutingProvider route results", () => {
-  it("decodes each leg's polyline into [lng, lat] positions with its length in metres and time in seconds", async () => {
+  it("decodes each leg's polyline into [lng, lat] positions with its length in meters and time in seconds", async () => {
     const { provider } = setup();
     const result = await provider.route({
       stops: [PARIS, LYON],
@@ -331,10 +334,10 @@ describe("ValhallaRoutingProvider route results", () => {
     expect(leg?.geometry.coordinates[0]?.[1]).toBeCloseTo(48.8566, 6);
     expect(leg?.geometry.coordinates[4]?.[0]).toBeCloseTo(4.8357, 6);
     expect(leg?.geometry.coordinates[4]?.[1]).toBeCloseTo(45.764, 6);
-    expect(leg?.properties.distance).toBeCloseTo(465900, 6);
-    expect(leg?.properties.duration).toBeCloseTo(17020.5, 6);
-    expect(result.distance).toBeCloseTo(465900, 6);
-    expect(result.duration).toBeCloseTo(17020.5, 6);
+    expect(leg?.properties.distanceMeters).toBeCloseTo(465900, 6);
+    expect(leg?.properties.durationSeconds).toBeCloseTo(17020.5, 6);
+    expect(result.distanceMeters).toBeCloseTo(465900, 6);
+    expect(result.durationSeconds).toBeCloseTo(17020.5, 6);
   });
 
   it("returns one leg for each pair of consecutive stops, and totals the legs", async () => {
@@ -344,16 +347,15 @@ describe("ValhallaRoutingProvider route results", () => {
       stops: [PARIS, LYON, MARSEILLE],
       mode: "drive",
     });
-    expect(result.features.map((leg) => leg.properties.distance)).toEqual([
-      expect.closeTo(465900, 6),
-      expect.closeTo(315200, 6),
-    ]);
+    expect(result.features.map((leg) => leg.properties.distanceMeters)).toEqual(
+      [expect.closeTo(465900, 6), expect.closeTo(315200, 6)],
+    );
     expect(result.features[1]?.geometry.coordinates[0]?.[0]).toBeCloseTo(
       4.8357,
       6,
     );
-    expect(result.distance).toBeCloseTo(781100, 6);
-    expect(result.duration).toBeCloseTo(29630.75, 6);
+    expect(result.distanceMeters).toBeCloseTo(781100, 6);
+    expect(result.durationSeconds).toBeCloseTo(29630.75, 6);
   });
 
   it("totals the legs, not the trip summary, so the two always agree", async () => {
@@ -368,8 +370,8 @@ describe("ValhallaRoutingProvider route results", () => {
       stops: [PARIS, LYON],
       mode: "drive",
     });
-    expect(result.distance).toBeCloseTo(465900, 6);
-    expect(result.duration).toBeCloseTo(17020.5, 6);
+    expect(result.distanceMeters).toBeCloseTo(465900, 6);
+    expect(result.durationSeconds).toBeCloseTo(17020.5, 6);
   });
 
   it("tolerates fields it does not know, at every level", async () => {
@@ -725,8 +727,8 @@ describe("ValhallaRoutingProvider errors", () => {
     unknown,
     RoutingErrorKind,
   ])[] = [
-    ["401", 401, {}, "unauthorised"],
-    ["403", 403, {}, "unauthorised"],
+    ["401", 401, {}, "unauthorized"],
+    ["403", 403, {}, "unauthorized"],
     ["429", 429, {}, "rate-limited"],
     ["503", 503, "busy", "server"],
     ["504", 504, "", "server"],

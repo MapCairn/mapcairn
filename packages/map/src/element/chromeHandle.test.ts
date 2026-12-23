@@ -43,7 +43,7 @@ vi.mock("./chromeSlots", () => ({
       endStack: () => undefined,
       mapKey: undefined,
       bottomStart: () => undefined,
-      bottomCentre: undefined,
+      bottomCenter: undefined,
       bottomEnd: undefined,
     };
   },
@@ -213,7 +213,7 @@ function adapterOf() {
 
 const FIX: LocationFix = {
   position: { lat: 1, lng: 2 },
-  accuracyMetres: 50,
+  accuracyMeters: 50,
 } as LocationFix;
 
 describe("createWhenChanged", () => {
@@ -420,7 +420,7 @@ describe("createMountedChrome", () => {
     expect(sheetInputs.last).toBeUndefined();
   });
 
-  it("hands the map key the layers that are on in the order on the map, not the catalogue's", () => {
+  it("hands the map key the layers that are on in the order on the map, not the catalog's", () => {
     const chrome = createMountedChrome(fixedOf(region(), controller()));
 
     chrome.update(liveOf());

@@ -78,7 +78,7 @@ const REPORTED_MESSAGES = {
  * @param {string} text
  * @returns {string}
  */
-function normalised(text) {
+function normalized(text) {
   return text.replaceAll("\r\n", "\n");
 }
 
@@ -240,7 +240,7 @@ export function compareReports(folder, reports) {
     const target = path.join(reportFolder, file);
     if (!existsSync(target)) {
       missing.push(file);
-    } else if (normalised(readFileSync(target, "utf8")) !== normalised(text)) {
+    } else if (normalized(readFileSync(target, "utf8")) !== normalized(text)) {
       changed.push(file);
     }
   }
@@ -270,7 +270,7 @@ export function writeReports(folder, reports) {
   for (const [name, text] of reports) {
     writeFileSync(
       path.join(reportFolder, `${name}${REPORT_SUFFIX}`),
-      normalised(text),
+      normalized(text),
     );
   }
 }
@@ -281,7 +281,7 @@ export function writeReports(folder, reports) {
  * @param {Array<{ id: string }>} messages
  * @returns {Map<string, number>}
  */
-export function summariseMessages(messages) {
+export function summarizeMessages(messages) {
   /** @type {Map<string, number>} */
   const counts = new Map();
   for (const { id } of messages) {
@@ -305,8 +305,8 @@ const MAX_CHANGED_LINES = 40;
  * @returns {string[]}
  */
 export function changedLines(committed, generated, limit = MAX_CHANGED_LINES) {
-  const before = normalised(committed).split("\n");
-  const after = normalised(generated).split("\n");
+  const before = normalized(committed).split("\n");
+  const after = normalized(generated).split("\n");
   const kept = new Set(before);
   const present = new Set(after);
   const lines = [
@@ -341,7 +341,7 @@ function printMessages(name, messages, verbose, root, env, log) {
     }
     log("::endgroup::");
   }
-  const counts = [...summariseMessages(messages)]
+  const counts = [...summarizeMessages(messages)]
     .map(([id, count]) => `${count} ${id}`)
     .join(", ");
   log(`@mapcairn/${name}: ${counts || "no warnings"}.`);

@@ -86,7 +86,7 @@ function truncate(value: string): string {
  * Sends client errors to `/log-error`, so they reach Cloudflare Workers Logs.
  *
  * @remarks Prefers `navigator.sendBeacon`, which queues the send and is not
- *   cancelled by page unload (some errors happen moments before the page goes
+ *   canceled by page unload (some errors happen moments before the page goes
  *   away), and falls back to `fetch` with `keepalive`. Every field is cut to
  *   the length the route accepts. The page address is sent as origin and path
  *   only: the hash holds the map view, which after Locate me is the user's

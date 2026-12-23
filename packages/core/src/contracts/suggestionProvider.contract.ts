@@ -42,13 +42,13 @@ const PLACE: SearchResult = {
   id: "place-1",
   label: "Table Mountain",
   secondaryLabel: "Cape Town",
-  centre: { lat: -33.9628, lng: 18.4098 },
+  center: { lat: -33.9628, lng: 18.4098 },
 };
 
 const OTHER_PLACE: SearchResult = {
   id: "place-2",
   label: "Table Bay",
-  centre: { lat: -33.9, lng: 18.45 },
+  center: { lat: -33.9, lng: 18.45 },
   bounds: { south: -33.95, west: 18.4, north: -33.85, east: 18.5 },
 };
 
@@ -56,14 +56,14 @@ const OTHER_PLACE: SearchResult = {
 // requiring a kind added in a minor release.
 const ERROR_KINDS: readonly SearchErrorKind[] = [
   "network",
-  "unauthorised",
+  "unauthorized",
   "rate-limited",
   "server",
   "invalid",
 ];
 
 /**
- * Runs the shared behavioural suite for a `SuggestionProvider`. Every
+ * Runs the shared behavioral suite for a `SuggestionProvider`. Every
  * test calls `create` for a fresh subject.
  */
 export function runSuggestionProviderContract(
@@ -71,7 +71,7 @@ export function runSuggestionProviderContract(
   create: () => SuggestionProviderSubject,
 ): void {
   describe(`SuggestionProvider contract: ${name}`, () => {
-    it("resolves suggestions that each have an id, a label and a centre", async () => {
+    it("resolves suggestions that each have an id, a label and a center", async () => {
       const { provider, controls } = create();
       controls.willReturn([PLACE, OTHER_PLACE]);
       const results = await provider.suggest("table");
@@ -79,8 +79,8 @@ export function runSuggestionProviderContract(
       for (const result of results) {
         expect(typeof result.id).toBe("string");
         expect(typeof result.label).toBe("string");
-        expect(typeof result.centre.lat).toBe("number");
-        expect(typeof result.centre.lng).toBe("number");
+        expect(typeof result.center.lat).toBe("number");
+        expect(typeof result.center.lng).toBe("number");
       }
       expect(results[0]?.label).toBe(PLACE.label);
     });

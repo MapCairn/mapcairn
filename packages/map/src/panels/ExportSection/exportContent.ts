@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { MessageCatalogue } from "@mapcairn/core";
+import type { MessageCatalog } from "@mapcairn/core";
 
 /** What the Save image section says, in the active language. */
 export interface ExportContent {
@@ -14,8 +14,8 @@ export interface ExportContent {
   readonly error: string;
 }
 
-/** Every word of the Save image section, looked up by key in the catalogue. */
-export function exportContent({ t }: MessageCatalogue): ExportContent {
+/** Every word of the Save image section, looked up by key in the catalog. */
+export function exportContent({ t }: MessageCatalog): ExportContent {
   return {
     title: t("panels.export.title", {}),
     description: t("panels.export.description", {}),

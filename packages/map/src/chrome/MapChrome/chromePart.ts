@@ -13,8 +13,8 @@ import type { ToolBarProps } from "../ToolBar/toolBarProps";
 import type { ChromeSession, ChromeState } from "./chromeSession";
 import { elementHost } from "./MapChrome.css";
 
-/** One thing the bottom centre draws. */
-export type BottomCentreUse =
+/** One thing the bottom center draws. */
+export type BottomCenterUse =
   | {
       readonly kind: "banner";
       readonly banner: {
@@ -42,7 +42,7 @@ export interface ChromePartProps {
   readonly mainLandmark: boolean;
   /** Search pill. */
   readonly topStart?: SearchPillProps;
-  /** The bar of labelled tool buttons: Layers, Directions, Draw and Settings. */
+  /** The bar of labeled tool buttons: Layers, Directions, Draw and Settings. */
   readonly bar?: ToolBarProps;
   /** Compass, main control group and zoom group. */
   readonly endStack?: EndStackProps;
@@ -52,8 +52,8 @@ export interface ChromePartProps {
   readonly mapKey?: MapKeyProps;
   /** Scale bar, cursor coordinates and zoom level. */
   readonly bottomStart?: MapReadoutProps;
-  /** What the bottom centre draws, in order, or null or absent when it draws nothing. */
-  readonly bottomCentre?: readonly BottomCentreUse[] | null;
+  /** What the bottom center draws, in order, or null or absent when it draws nothing. */
+  readonly bottomCenter?: readonly BottomCenterUse[] | null;
   /** Attribution. */
   readonly bottomEnd?: AttributionProps;
 }
@@ -73,7 +73,7 @@ export const chromePart: LeafPart<"chrome", ChromePartProps> = {
     chrome.sheet = props.sheet;
     chrome.mapKey = props.mapKey;
     chrome.bottomStart = props.bottomStart;
-    chrome.bottomCentre = props.bottomCentre ?? null;
+    chrome.bottomCenter = props.bottomCenter ?? null;
     chrome.bottomEnd = props.bottomEnd;
   },
 };

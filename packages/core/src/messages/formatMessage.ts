@@ -3,7 +3,7 @@
 import type {
   Message,
   MessageArgs,
-  MessageCatalogue,
+  MessageCatalog,
   MessageKey,
   MessageParams,
 } from "../ports/messages";
@@ -34,21 +34,21 @@ function isMessage(value: unknown): value is Message {
 }
 
 /**
- * Turns a {@link Message} into text with `catalogue`. A placeholder that holds
+ * Turns a {@link Message} into text with `catalog`. A placeholder that holds
  * another message, or a list with messages among its items, is formatted
  * first, so a sentence can carry a distance, a travel mode or a layer's name
  * and the whole thing is in one language. A message with a count goes
- * through `plural`, so the active catalogue chooses whether it has forms.
+ * through `plural`, so the active catalog chooses whether it has forms.
  */
 export function formatMessage(
-  catalogue: MessageCatalogue,
+  catalog: MessageCatalog,
   { key, params }: Message,
 ): string {
   const text = (value: unknown): unknown => {
     if (isMessage(value)) {
-      return formatMessage(catalogue, value);
+      return formatMessage(catalog, value);
     }
-    return isHostText(value) ? resolveText(catalogue, value) : value;
+    return isHostText(value) ? resolveText(catalog, value) : value;
   };
   const resolved = Object.fromEntries(
     Object.entries(params).map(([name, value]) => [
@@ -57,12 +57,12 @@ export function formatMessage(
     ]),
   ) as MessageParams[MessageKey];
   if ("count" in resolved && typeof resolved.count === "number") {
-    return catalogue.plural(
+    return catalog.plural(
       key,
       resolved as MessageParams[MessageKey] & { readonly count: number },
     );
   }
-  return catalogue.t(key, resolved);
+  return catalog.t(key, resolved);
 }
 
 /**

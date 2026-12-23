@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  createLanguageCatalogue,
-  createMessageCatalogue,
-  createRuntimeLayerCatalogue,
-  type LanguageCatalogue,
+  createLanguageCatalog,
+  createMessageCatalog,
+  createRuntimeLayerCatalog,
+  type LanguageCatalog,
   type LanguageOption,
-  type LayerCatalogue,
+  type LayerCatalog,
   type MessageKey,
   type Services,
 } from "@mapcairn/core";
-import { HOST_LANGUAGE_CATALOGUE } from "../i18n/hostLanguages";
+import { HOST_LANGUAGE_CATALOG } from "../i18n/hostLanguages";
 import { LAYER_DECODERS, LAYER_FORMATTERS } from "../layers";
 
 /**
@@ -29,11 +29,11 @@ declare global {
      */
     __MAPCAIRN_TEST_SERVICES__?: unknown;
     /**
-     * A script for a catalogue that loads (see {@link ScriptedCatalogue}),
+     * A script for a catalog that loads (see {@link ScriptedCatalog}),
      * plain data a Playwright `addInitScript` sets before the page loads. Typed
      * `unknown` because it is outside input: it is checked before use.
      */
-    __MAPCAIRN_TEST_CATALOGUE__?: unknown;
+    __MAPCAIRN_TEST_CATALOG__?: unknown;
     /**
      * Sample languages (a list of {@link ScriptedLanguage}), plain data a
      * Playwright `addInitScript` sets before the page loads, offered after the
@@ -41,25 +41,25 @@ declare global {
      * before use.
      */
     __MAPCAIRN_TEST_LANGUAGES__?: unknown;
-    /** The catalogue built from the script, so a test can call `refresh()` as a host would. */
-    __mapcairnCatalogue?: LayerCatalogue;
+    /** The catalog built from the script, so a test can call `refresh()` as a host would. */
+    __mapcairnCatalog?: LayerCatalog;
   }
 }
 
 /**
- * What one load of a scripted catalogue answers: a list (of definitions, any
+ * What one load of a scripted catalog answers: a list (of definitions, any
  * of which may be bad), `"fail"` for a request that rejects, or `"invalid"`
  * for an answer that is not a list.
  */
 export type ScriptedLoad = readonly unknown[] | "fail" | "invalid";
 
 /**
- * Plain data that scripts a runtime catalogue for a browser test, so it can
+ * Plain data that scripts a runtime catalog for a browser test, so it can
  * cross from the test into the page. Each load answers with the next of
  * `steps`, and with the last one again once they run out. `delayMs` holds each
- * answer back, so a test can look at the catalogue while it loads.
+ * answer back, so a test can look at the catalog while it loads.
  */
-export interface ScriptedCatalogue {
+export interface ScriptedCatalog {
   readonly steps: readonly ScriptedLoad[];
   readonly delayMs: number;
 }
@@ -127,8 +127,8 @@ function isScriptedLoad(value: unknown): value is ScriptedLoad {
 }
 
 /** The script on the window, or undefined unless it has at least one step and every part is usable. */
-function readScript(): ScriptedCatalogue | undefined {
-  const raw = window.__MAPCAIRN_TEST_CATALOGUE__;
+function readScript(): ScriptedCatalog | undefined {
+  const raw = window.__MAPCAIRN_TEST_CATALOG__;
   if (typeof raw !== "object" || raw === null) {
     return undefined;
   }
@@ -147,7 +147,7 @@ function readScript(): ScriptedCatalogue | undefined {
 }
 
 /** A `load` that answers each call with the next step of the script. */
-function loadFromScript(script: ScriptedCatalogue): () => Promise<unknown> {
+function loadFromScript(script: ScriptedCatalog): () => Promise<unknown> {
   let calls = 0;
   return async () => {
     const step = script.steps[
@@ -156,26 +156,26 @@ function loadFromScript(script: ScriptedCatalogue): () => Promise<unknown> {
     calls += 1;
     await new Promise((resolve) => setTimeout(resolve, script.delayMs));
     if (step === "fail") {
-      throw new Error("Scripted catalogue failure.");
+      throw new Error("Scripted catalog failure.");
     }
     return step === "invalid" ? {} : step;
   };
 }
 
 /**
- * The runtime catalogue the script on `window.__MAPCAIRN_TEST_CATALOGUE__`
+ * The runtime catalog the script on `window.__MAPCAIRN_TEST_CATALOG__`
  * describes, built from the real one so its validation and its states are the
  * real ones, or undefined when there is no usable script. It is also put on
- * `window.__mapcairnCatalogue`, so a test can call `refresh()` as a host does.
+ * `window.__mapcairnCatalog`, so a test can call `refresh()` as a host does.
  */
-function scriptedCatalogue(
+function scriptedCatalog(
   urlPlaceholders: readonly string[],
-): LayerCatalogue | undefined {
+): LayerCatalog | undefined {
   const script = readScript();
   if (!script) {
     return undefined;
   }
-  const catalogue = createRuntimeLayerCatalogue({
+  const catalog = createRuntimeLayerCatalog({
     load: loadFromScript(script),
     options: {
       decoders: LAYER_DECODERS,
@@ -183,8 +183,8 @@ function scriptedCatalogue(
       urlPlaceholders,
     },
   });
-  window.__mapcairnCatalogue = catalogue;
-  return catalogue;
+  window.__mapcairnCatalog = catalog;
+  return catalog;
 }
 
 function isScriptedLanguage(value: unknown): value is ScriptedLanguage {
@@ -208,14 +208,12 @@ function isScriptedLanguage(value: unknown): value is ScriptedLanguage {
  * there is no usable sample. An entry that is malformed, or whose tag the host
  * or an earlier entry already uses, is dropped on its own.
  */
-function scriptedLanguages(): LanguageCatalogue | undefined {
+function scriptedLanguages(): LanguageCatalog | undefined {
   const raw = window.__MAPCAIRN_TEST_LANGUAGES__;
   if (!Array.isArray(raw)) {
     return undefined;
   }
-  const taken = new Set(
-    HOST_LANGUAGE_CATALOGUE.languages.map(({ tag }) => tag),
-  );
+  const taken = new Set(HOST_LANGUAGE_CATALOG.languages.map(({ tag }) => tag));
   const samples = new Map<string, ScriptedLanguage>();
   for (const entry of raw) {
     if (isScriptedLanguage(entry) && !taken.has(entry.tag)) {
@@ -226,27 +224,27 @@ function scriptedLanguages(): LanguageCatalogue | undefined {
   if (samples.size === 0) {
     return undefined;
   }
-  const { defaultLanguage, load, languages } = HOST_LANGUAGE_CATALOGUE;
+  const { defaultLanguage, load, languages } = HOST_LANGUAGE_CATALOG;
   const options = [...samples.values()].map(({ tag, label, direction }) => ({
     tag,
     label,
     ...(direction === undefined ? {} : { direction }),
   }));
-  return createLanguageCatalogue(
+  return createLanguageCatalog(
     [...languages, ...options],
     defaultLanguage,
     (tag) => {
       const sample = samples.get(tag);
       return sample === undefined
         ? load(tag)
-        : createMessageCatalogue(tag, sample.messages);
+        : createMessageCatalog(tag, sample.messages);
     },
   );
 }
 
 /**
  * Reads the services a browser test put on `window.__MAPCAIRN_TEST_SERVICES__`,
- * the layer catalogue it scripted on `window.__MAPCAIRN_TEST_CATALOGUE__` and
+ * the layer catalog it scripted on `window.__MAPCAIRN_TEST_CATALOG__` and
  * the sample languages it put on `window.__MAPCAIRN_TEST_LANGUAGES__`.
  *
  * @remarks Never call this directly. `createServices` reaches it only through
@@ -254,7 +252,7 @@ function scriptedLanguages(): LanguageCatalogue | undefined {
  *   constant, so the call, this module and its strings are removed from a
  *   production bundle. Anything that is not a plain object is ignored, and an
  *   entry of the wrong kind (a string where a service belongs) is dropped on
- *   its own, so one bad entry cannot break the rest. A scripted catalogue
+ *   its own, so one bad entry cannot break the rest. A scripted catalog
  *   stands in for `layers` unless the test supplied a `layers` service itself.
  *   Returns undefined when there is nothing usable.
  */
@@ -266,7 +264,7 @@ export function readTestOverrides(
   }
   const accepted = acceptedServices();
   const scripted =
-    "layers" in accepted ? undefined : scriptedCatalogue(urlPlaceholders);
+    "layers" in accepted ? undefined : scriptedCatalog(urlPlaceholders);
   if (scripted) {
     accepted.layers = scripted;
   }

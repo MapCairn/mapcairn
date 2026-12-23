@@ -8,10 +8,10 @@
 import { focusRingStyle, tokens } from "@mapcairn/theme";
 import { globalStyle, style } from "@vanilla-extract/css";
 
-/** The border that outlines a sample, in the control-edge colour. */
-const sampleEdge = `1px solid ${tokens.colour.controlBoundary}`;
+/** The border that outlines a sample, in the control-edge color. */
+const sampleEdge = `1px solid ${tokens.color.controlBoundary}`;
 
-/** A themed band: the page background and text colour of the theme it carries. */
+/** A themed band: the page background and text color of the theme it carries. */
 export const band = style({
   display: "flex",
   flexDirection: "column",
@@ -19,8 +19,8 @@ export const band = style({
   padding: tokens.space.md,
   borderRadius: tokens.radius.control,
   border: sampleEdge,
-  backgroundColor: tokens.colour.pageBackground,
-  color: tokens.colour.text,
+  backgroundColor: tokens.color.pageBackground,
+  color: tokens.color.text,
   minWidth: 0,
 });
 
@@ -41,7 +41,7 @@ export const table = style({
 globalStyle(`${table} caption`, {
   textAlign: "start",
   paddingBlockEnd: tokens.space.xs,
-  color: tokens.colour.textMuted,
+  color: tokens.color.textMuted,
   fontSize: tokens.type.small.size,
 });
 
@@ -49,7 +49,7 @@ globalStyle(`${table} th, ${table} td`, {
   textAlign: "start",
   verticalAlign: "middle",
   padding: `${tokens.space.xs} ${tokens.space.sm}`,
-  borderBlockEnd: `1px solid ${tokens.colour.hairline}`,
+  borderBlockEnd: `1px solid ${tokens.color.hairline}`,
 });
 
 globalStyle(`${table} thead th`, {
@@ -60,7 +60,7 @@ globalStyle(`${table} thead th`, {
 /** A value in a table cell: no wrapping mid-token. */
 export const value = style({ whiteSpace: "nowrap" });
 
-/** A colour sample: a small block that shows a role. */
+/** A color sample: a small block that shows a role. */
 export const swatch = style({
   display: "inline-block",
   inlineSize: "3rem",
@@ -82,7 +82,7 @@ export const pairSample = style({
   fontWeight: tokens.type.weight.semibold,
 });
 
-/** A non-text pair: a bar in the foreground colour, with its edge. */
+/** A non-text pair: a bar in the foreground color, with its edge. */
 export const pairBar = style({
   display: "block",
   inlineSize: "2rem",
@@ -98,8 +98,8 @@ export const card = style({
   minInlineSize: "8rem",
   minBlockSize: "5rem",
   padding: tokens.space.md,
-  backgroundColor: tokens.colour.surfaceRaised,
-  color: tokens.colour.text,
+  backgroundColor: tokens.color.surfaceRaised,
+  color: tokens.color.text,
 });
 
 /** A grid of samples that wraps. */
@@ -131,8 +131,8 @@ export const focusSample = style({
   alignItems: "center",
   padding: `${tokens.space.xs} ${tokens.space.md}`,
   borderRadius: tokens.radius.control,
-  backgroundColor: tokens.colour.surfaceRaised,
-  color: tokens.colour.text,
+  backgroundColor: tokens.color.surfaceRaised,
+  color: tokens.color.text,
 });
 
 /** A bar as wide as a spacing step. */
@@ -140,11 +140,11 @@ export const spaceBar = style({
   display: "block",
   blockSize: tokens.space.xs,
   borderRadius: tokens.radius.inner,
-  backgroundColor: tokens.colour.accent,
+  backgroundColor: tokens.color.accent,
 });
 
-/** The colour an icon is drawn in: the text colour. */
-export const iconColour = style({ color: tokens.colour.text });
+/** The color an icon is drawn in: the text color. */
+export const iconColor = style({ color: tokens.color.text });
 
 /** One line of type sample. */
 export const typeSample = style({ margin: 0, overflowWrap: "anywhere" });
@@ -171,7 +171,7 @@ export const stackCard = style({
   inlineSize: "10rem",
   borderRadius: tokens.radius.control,
   border: sampleEdge,
-  backgroundColor: tokens.colour.surfaceRaised,
+  backgroundColor: tokens.color.surfaceRaised,
   boxShadow: tokens.shadow.floating,
   fontSize: tokens.type.small.size,
 });
@@ -182,8 +182,8 @@ export const play = style({
   padding: `0 ${tokens.space.md}`,
   marginInlineEnd: tokens.space.xs,
   font: "inherit",
-  color: tokens.colour.text,
-  backgroundColor: tokens.colour.surfaceRaised,
+  color: tokens.color.text,
+  backgroundColor: tokens.color.surfaceRaised,
   border: sampleEdge,
   borderRadius: tokens.radius.control,
   cursor: "pointer",
@@ -207,7 +207,7 @@ export const dot = style({
   inlineSize: tokens.space.lg,
   blockSize: tokens.space.lg,
   borderRadius: tokens.radius.round,
-  backgroundColor: tokens.colour.accent,
+  backgroundColor: tokens.color.accent,
   opacity: 0.25,
   transform: "scale(0.5)",
   transitionProperty: "transform, opacity",
@@ -230,5 +230,5 @@ export const dotSpring = style({
   transitionDuration: tokens.motion.duration.slow,
 });
 
-/** The text of a result: weight, so it does not rest on colour alone. */
+/** The text of a result: weight, so it does not rest on color alone. */
 export const result = style({ fontWeight: tokens.type.weight.semibold });

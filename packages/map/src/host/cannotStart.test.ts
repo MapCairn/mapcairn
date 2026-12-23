@@ -1,20 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  createMessageCatalogue,
-  EN_GB_CATALOGUE,
+  createMessageCatalog,
+  EN_US_CATALOG,
   FAKE_RASTER_BASEMAP,
   MapEngineError,
 } from "@mapcairn/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type CannotStartInputs, createCannotStart } from "./cannotStart";
 
-const english = createMessageCatalogue("en-GB", EN_GB_CATALOGUE);
-const afrikaans = createMessageCatalogue("af", {
-  ...EN_GB_CATALOGUE,
+const english = createMessageCatalog("en-US", EN_US_CATALOG);
+const afrikaans = createMessageCatalog("af", {
+  ...EN_US_CATALOG,
   "app.banner.engineFailed": "Die kaart kon nie begin nie.",
 });
-const NOTICE = EN_GB_CATALOGUE["app.banner.engineFailed"];
+const NOTICE = EN_US_CATALOG["app.banner.engineFailed"];
 
 afterEach(() => {
   document.body.replaceChildren();

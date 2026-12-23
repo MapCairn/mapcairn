@@ -46,7 +46,7 @@ async function answerWithManyPlaces(page: Page): Promise<void> {
       id: `place-${index}`,
       label: `Place ${index + 1}`,
       secondaryLabel: "Somewhere",
-      centre: { lat: index, lng: index },
+      center: { lat: index, lng: index },
     }));
     let services: object | undefined;
     Object.defineProperty(window, "sampleServices", {

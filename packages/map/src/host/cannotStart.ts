@@ -3,7 +3,7 @@
 import {
   type BasemapDefinition,
   MapEngineError,
-  type MessageCatalogue,
+  type MessageCatalog,
 } from "@mapcairn/core";
 import type { Announce } from "../ui/LiveRegion";
 import { landmarkName } from "./landmarkName";
@@ -30,8 +30,8 @@ export interface CannotStartInputs {
   readonly testId: string | undefined;
   /** The name of this map, for a page with more than one. */
   readonly label: string | undefined;
-  /** The catalogue the notice and the region's name are looked up in. */
-  readonly messages: MessageCatalogue;
+  /** The catalog the notice and the region's name are looked up in. */
+  readonly messages: MessageCatalog;
   /** Says the notice, assertively. It already starts with the map's label. */
   readonly announce: Announce;
 }
@@ -39,7 +39,7 @@ export interface CannotStartInputs {
 /** The notice a map shows when its interface could not start. */
 export interface CannotStart {
   /** Words the notice again in `messages`, and says it again if the words changed. */
-  readonly update: (messages: MessageCatalogue) => void;
+  readonly update: (messages: MessageCatalog) => void;
   /** Takes the notice out of the page. */
   readonly destroy: () => void;
 }
@@ -81,7 +81,7 @@ export function createCannotStart(inputs: CannotStartInputs): CannotStart {
   inputs.parent.insertBefore(outer, inputs.before);
 
   let said: string | undefined;
-  const show = (messages: MessageCatalogue) => {
+  const show = (messages: MessageCatalog) => {
     const text = messages.t("app.banner.engineFailed", {});
     section.setAttribute(
       "aria-label",

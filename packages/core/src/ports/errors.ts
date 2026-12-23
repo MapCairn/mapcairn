@@ -32,7 +32,7 @@ export class PortAbortError extends Error {
   readonly kind = "aborted";
 
   constructor(options?: PortErrorOptions) {
-    super("The operation was cancelled.", errorOptions(options));
+    super("The operation was canceled.", errorOptions(options));
     this.name = "PortAbortError";
   }
 }
@@ -40,7 +40,7 @@ export class PortAbortError extends Error {
 /**
  * What went wrong with a request, the same for every port: no answer came
  * (`network`: a refused connection, CORS, or a device that is offline), the
- * service refused the caller's credentials (`unauthorised`, from 401 or 403),
+ * service refused the caller's credentials (`unauthorized`, from 401 or 403),
  * it refused for now (`rate-limited`, from 429), it failed itself (`server`,
  * from 5xx), or the request or the answer did not fit (`invalid`: any other
  * status, or an answer that could not be read).
@@ -50,7 +50,7 @@ export class PortAbortError extends Error {
  */
 export type RequestFailureKind =
   | "network"
-  | "unauthorised"
+  | "unauthorized"
   | "rate-limited"
   | "server"
   | "invalid";
@@ -88,7 +88,7 @@ export class ServiceError<K extends string = string> extends Error {
 /** Every request failure kind, kept complete by the type checker. */
 const REQUEST_FAILURE_RECORD: Readonly<Record<RequestFailureKind, true>> = {
   network: true,
-  unauthorised: true,
+  unauthorized: true,
   "rate-limited": true,
   server: true,
   invalid: true,
@@ -106,7 +106,7 @@ export const REQUEST_FAILURE_KINDS: ReadonlySet<RequestFailureKind> = new Set(
 
 /**
  * Why a place search failed: one of the {@link RequestFailureKind}s. A
- * cancelled search rejects with {@link PortAbortError}, not with a kind.
+ * canceled search rejects with {@link PortAbortError}, not with a kind.
  * Whether the device is offline is the interface's to read, from
  * `DevicePreferences`, not the provider's to say.
  *
@@ -155,7 +155,7 @@ export class LocationError extends Error {
  * Why a layer could not load: one of the {@link RequestFailureKind}s, where
  * `invalid` also covers a response that could not be decoded; or it held no
  * features (`empty`, which only `load` and `loadDetail` use: `identify`
- * resolves to an empty list), or the caller cancelled it (`aborted`, which
+ * resolves to an empty list), or the caller canceled it (`aborted`, which
  * callers ignore).
  *
  * More kinds may be added in a minor release, so a reader treats a kind it
@@ -179,7 +179,7 @@ export class LayerError extends ServiceError<LayerErrorKind> {
  * Why a route or a travel-time area could not be found: one of the
  * {@link RequestFailureKind}s; or no route links the stops (`no-route`), the
  * provider does not offer what was asked, such as a travel mode
- * (`unsupported`), or the caller cancelled it (`aborted`, which callers
+ * (`unsupported`), or the caller canceled it (`aborted`, which callers
  * ignore).
  *
  * More kinds may be added in a minor release, so a reader treats a kind it
@@ -206,7 +206,7 @@ export class RoutingError extends ServiceError<RoutingErrorKind> {
 /**
  * Why a query for the features inside an area failed: one of the
  * {@link RequestFailureKind}s; or the host cannot answer for the layers or
- * the area asked about (`unsupported`), or the caller cancelled it
+ * the area asked about (`unsupported`), or the caller canceled it
  * (`aborted`, which callers ignore).
  *
  * More kinds may be added in a minor release, so a reader treats a kind it
@@ -293,20 +293,20 @@ export class MapEngineError extends Error {
  * Why a requested image was not made: the request was not valid (`invalid`),
  * the image would be larger than the size limits allow, or the device could
  * not draw it that large (`too-large`), or the tiles the view needs had not
- * finished loading in time (`timed-out`).
+ * finished loading in time (`timeout`).
  *
  * More kinds may be added in a minor release, so a reader treats a kind it
  * does not know as an image that could not be made.
  */
-export type MapImageExportErrorKind = "invalid" | "too-large" | "timed-out";
+export type MapImageExportErrorKind = "invalid" | "too-large" | "timeout";
 
 /**
  * What `toImage` rejects with when a requested size or view cannot be
- * honoured. It is a {@link MapEngineError}, so a caller that only handles
+ * honored. It is a {@link MapEngineError}, so a caller that only handles
  * that still works, and `kind` says which of the three it was.
  */
 export class MapImageExportError extends MapEngineError {
-  /** Why the image was refused or not drawn: `invalid`, `too-large` or `timed-out`. */
+  /** Why the image was refused or not drawn: `invalid`, `too-large` or `timeout`. */
   override readonly kind: MapImageExportErrorKind;
 
   constructor(
@@ -322,7 +322,7 @@ export class MapImageExportError extends MapEngineError {
 
 /**
  * Why no file was opened: the person closed the picker or the caller
- * cancelled (`cancelled`, which callers ignore), the file was larger than
+ * canceled (`canceled`, which callers ignore), the file was larger than
  * allowed (`too-large`), it could not be read (`unreadable`), or the browser
  * cannot open files (`unsupported`).
  *
@@ -330,14 +330,14 @@ export class MapImageExportError extends MapEngineError {
  * does not know as `unreadable`.
  */
 export type FileOpenErrorKind =
-  | "cancelled"
+  | "canceled"
   | "too-large"
   | "unreadable"
   | "unsupported";
 
 /** The only error a file opener rejects with. */
 export class FileOpenError extends Error {
-  /** Why no file was read: `cancelled`, `too-large`, `unreadable` or `unsupported`. */
+  /** Why no file was read: `canceled`, `too-large`, `unreadable` or `unsupported`. */
   readonly kind: FileOpenErrorKind;
 
   constructor(

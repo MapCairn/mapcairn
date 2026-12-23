@@ -2,16 +2,16 @@
 // Copyright MapCairn contributors
 import {
   type BasemapDefinition,
-  BUILT_IN_BASEMAP_CATALOGUE,
-  createBasemapCatalogue,
+  BUILT_IN_BASEMAP_CATALOG,
+  createBasemapCatalog,
   createDecoderRegistry,
   createFakeServices,
   createFormatterRegistry,
-  createLanguageCatalogue,
-  createMessageCatalogue,
-  createStaticLayerCatalogue,
-  EN_GB_CATALOGUE,
-  emptyLayerCatalogue,
+  createLanguageCatalog,
+  createMessageCatalog,
+  createStaticLayerCatalog,
+  EN_US_CATALOG,
+  emptyLayerCatalog,
   type FakeServices,
   SAMPLE_TILE_LAYER,
   type Services,
@@ -42,27 +42,27 @@ function make(attributes: Record<string, string> = {}): MapCairnMapElement {
   return element;
 }
 
-/** A host's services, with no catalogue of layers unless one is given. */
+/** A host's services, with no catalog of layers unless one is given. */
 function hostServices(overrides: Partial<Services> = {}): FakeServices {
-  return createFakeServices({ layers: emptyLayerCatalogue, ...overrides });
+  return createFakeServices({ layers: emptyLayerCatalog, ...overrides });
 }
 
-function layerCatalogue() {
-  return createStaticLayerCatalogue([SAMPLE_TILE_LAYER], {
+function layerCatalog() {
+  return createStaticLayerCatalog([SAMPLE_TILE_LAYER], {
     decoders: createDecoderRegistry(),
     urlPlaceholders: ["z", "x", "y"],
     formatters: createFormatterRegistry(),
   });
 }
 
-function languageCatalogue() {
-  return createLanguageCatalogue(
+function languageCatalog() {
+  return createLanguageCatalog(
     [
-      { tag: "en-GB", label: "English" },
+      { tag: "en-US", label: "English" },
       { tag: "af", label: "Afrikaans" },
     ],
-    "en-GB",
-    (tag) => createMessageCatalogue(tag, EN_GB_CATALOGUE),
+    "en-US",
+    (tag) => createMessageCatalog(tag, EN_US_CATALOG),
   );
 }
 
@@ -120,9 +120,9 @@ describe("the element of defineMapCairnElement without services", () => {
 });
 
 describe("the whole of services", () => {
-  it("lists the layers of its catalogue when the page gives none", async () => {
+  it("lists the layers of its catalog when the page gives none", async () => {
     const element = make({ tools: "layers" });
-    element.services = hostServices({ layers: layerCatalogue() });
+    element.services = hostServices({ layers: layerCatalog() });
     document.body.append(element);
     await settle();
     (await button(element, "Layers")).click();
@@ -135,7 +135,7 @@ describe("the whole of services", () => {
     );
   });
 
-  it("takes the page's plain layers beside an empty catalogue", async () => {
+  it("takes the page's plain layers beside an empty catalog", async () => {
     const element = make({ tools: "layers" });
     const errors = errorsOf(element);
     element.services = hostServices();
@@ -155,9 +155,9 @@ describe("the whole of services", () => {
     const element = make({ basemap: "nowhere" });
     vi.spyOn(console, "error").mockImplementation(() => {});
     const errors = errorsOf(element);
-    const own = BUILT_IN_BASEMAP_CATALOGUE.basemaps[0] as BasemapDefinition;
+    const own = BUILT_IN_BASEMAP_CATALOG.basemaps[0] as BasemapDefinition;
     element.services = hostServices({
-      basemaps: createBasemapCatalogue([{ ...own, id: "the-hosts-own" }]),
+      basemaps: createBasemapCatalog([{ ...own, id: "the-hosts-own" }]),
     });
     document.body.append(element);
     await settle();
@@ -165,7 +165,7 @@ describe("the whole of services", () => {
   });
 
   it("writes a theme and a language the page wrote to the settings, and leaves them alone otherwise", async () => {
-    const untouched = hostServices({ languages: languageCatalogue() });
+    const untouched = hostServices({ languages: languageCatalog() });
     untouched.fakes.settings.set({ theme: "dark", language: "af" });
     const first = make();
     first.services = untouched;
@@ -177,7 +177,7 @@ describe("the whole of services", () => {
       language: "af",
     });
 
-    const written = hostServices({ languages: languageCatalogue() });
+    const written = hostServices({ languages: languageCatalog() });
     const second = make({ theme: "dark", language: "af", label: "Second" });
     second.services = written;
     document.body.append(second);
@@ -224,16 +224,16 @@ describe("the whole of services", () => {
     expect(services.settings.get().theme).toBe("dark");
   });
 
-  it("refuses a language its catalogue does not offer, and says where to add one", async () => {
+  it("refuses a language its catalog does not offer, and says where to add one", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const element = make({ language: "fr" });
     const errors = errorsOf(element);
-    element.services = hostServices({ languages: languageCatalogue() });
+    element.services = hostServices({ languages: languageCatalog() });
     document.body.append(element);
     await settle();
     // Advice to add it to `languages` would lead to "given twice".
     expect(errors[0]?.message).toBe(
-      'language "fr" is not offered. Use one of: en-GB, af, or add it to services.languages.',
+      'language "fr" is not offered. Use one of: en-US, af, or add it to services.languages.',
     );
   });
 });
@@ -350,23 +350,23 @@ describe("the same thing given as plain data and in services", () => {
   it.each([
     [
       "layers",
-      () => hostServices({ layers: layerCatalogue() }),
+      () => hostServices({ layers: layerCatalog() }),
       (element: MapCairnMapElement) => {
         element.layers = [SAMPLE_TILE_LAYER];
       },
-      "pass emptyLayerCatalogue as services.layers",
+      "pass emptyLayerCatalog as services.layers",
     ],
     [
       "basemaps",
-      () => hostServices({ basemaps: BUILT_IN_BASEMAP_CATALOGUE }),
+      () => hostServices({ basemaps: BUILT_IN_BASEMAP_CATALOG }),
       (element: MapCairnMapElement) => {
-        element.basemaps = BUILT_IN_BASEMAP_CATALOGUE.basemaps;
+        element.basemaps = BUILT_IN_BASEMAP_CATALOG.basemaps;
       },
       "leave services.basemaps out",
     ],
     [
       "languages",
-      () => hostServices({ languages: languageCatalogue() }),
+      () => hostServices({ languages: languageCatalog() }),
       (element: MapCairnMapElement) => {
         element.languages = [AFRIKAANS];
       },

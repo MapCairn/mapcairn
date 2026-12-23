@@ -55,7 +55,7 @@ const leg = (distance: number, duration: number) => ({
       [3, 49],
     ],
   },
-  properties: { distance, duration },
+  properties: { distanceMeters: distance, durationSeconds: duration },
 });
 
 const route = (legs: number): RouteOutcome => ({
@@ -133,7 +133,7 @@ describe("stopRows", () => {
     expect(stopRows(messages, [])).toEqual([]);
   });
 
-  it("asks the catalogue by key, with the stop's letter", () => {
+  it("asks the catalog by key, with the stop's letter", () => {
     const { messages, calls } = setup();
     stopRows(messages, STOPS.slice(0, 1));
     expect(calls).toContainEqual({
@@ -164,8 +164,8 @@ describe("stopsContent", () => {
     });
     expect(content.heading).toBe("Stops");
     expect(content.hint).toBe("Tap the map to add a stop.");
-    expect(content.hint).not.toContain(content.addAtCentre);
-    expect(content.addAtCentre).toBe("Add stop at map centre");
+    expect(content.hint).not.toContain(content.addAtCenter);
+    expect(content.addAtCenter).toBe("Add stop at map center");
     expect(content.rows).toEqual(stopRows(messages, STOPS));
   });
 
@@ -189,13 +189,13 @@ describe("stopsContent", () => {
     expect(full.fullHint).toMatch(/\d+/);
   });
 
-  it("asks the catalogue by key", () => {
+  it("asks the catalog by key", () => {
     const { messages, calls } = setup();
     stopsContent(messages, [], { full: true, hasPin: true });
     for (const key of [
       "tools.directions.stops",
       "tools.directions.stopsHint",
-      "tools.directions.addAtCentre",
+      "tools.directions.addAtCenter",
       "tools.directions.addPin",
       "announce.stopLimit",
     ]) {
@@ -205,7 +205,7 @@ describe("stopsContent", () => {
 });
 
 describe("modeOptions", () => {
-  it("offers every way of travelling, worded by the catalogue", () => {
+  it("offers every way of traveling, worded by the catalog", () => {
     const { format } = setup();
     const options = modeOptions(format);
     expect(options.map((option) => option.value)).toEqual([...TRAVEL_MODES]);
@@ -216,7 +216,7 @@ describe("modeOptions", () => {
     ]);
   });
 
-  it("asks the catalogue for each mode's label by key", () => {
+  it("asks the catalog for each mode's label by key", () => {
     const { format, calls } = setup();
     modeOptions(format);
     expect(calls).toContainEqual({
@@ -300,7 +300,7 @@ describe("errorContent", () => {
     const { format } = setup();
     expect(errorContent(format, "network", "route").retryable).toBe(true);
     expect(errorContent(format, "rate-limited", "area").retryable).toBe(true);
-    expect(errorContent(format, "unauthorised", "route").retryable).toBe(true);
+    expect(errorContent(format, "unauthorized", "route").retryable).toBe(true);
     expect(errorContent(format, "server", "route").retryable).toBe(true);
     const later = "from-a-later-release" as DirectionsFailure;
     expect(errorContent(format, later, "route").retryable).toBe(true);
@@ -309,7 +309,7 @@ describe("errorContent", () => {
     expect(errorContent(format, "unsupported", "area").retryable).toBe(false);
   });
 
-  it("asks the catalogue by key", () => {
+  it("asks the catalog by key", () => {
     const { format, calls } = setup();
     errorContent(format, "no-route", "route");
     expect(calls).toContainEqual({ key: "error.routing.noRoute", params: {} });
@@ -361,7 +361,7 @@ describe("resultContent for a route", () => {
     expect(items[1]?.slots).toEqual({ distance: "2 km", duration: "11 min" });
   });
 
-  it("asks the catalogue by key and parameters", () => {
+  it("asks the catalog by key and parameters", () => {
     const { messages, format, calls } = setup();
     resultContent(messages, format, route(2), "metric");
     expect(calls).toContainEqual({
@@ -402,7 +402,7 @@ describe("resultContent for an area", () => {
     );
   });
 
-  it("asks the catalogue by key and parameters", () => {
+  it("asks the catalog by key and parameters", () => {
     const { messages, format, calls } = setup();
     resultContent(messages, format, area, "metric");
     expect(calls).toContainEqual({
@@ -436,7 +436,7 @@ describe("panelContent", () => {
     });
   });
 
-  it("takes the host's own note in place of the catalogue's", () => {
+  it("takes the host's own note in place of the catalog's", () => {
     const { messages, format, calls } = setup();
 
     expect(panelContent(messages, format, "Sends the stops.").note).toBe(

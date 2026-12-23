@@ -60,7 +60,7 @@ function aborted(): LayerError {
  *
  * @remarks Each caller may pass its own signal. A caller that gives up is
  *   rejected with `LayerError` `aborted` at once, but the request carries on
- *   for the others; only when every caller has given up is it cancelled.
+ *   for the others; only when every caller has given up is it canceled.
  *   Failures are passed to every waiting caller and never kept.
  */
 export class SharedResponseCache<T> {
@@ -78,7 +78,7 @@ export class SharedResponseCache<T> {
    * Forgets what is kept for `key` and stops sharing a request in flight for
    * it, so the next {@link SharedResponseCache.load} asks again. A request
    * already in flight still answers the callers waiting on it, but its answer
-   * is not kept, and it is cancelled when they have all given up. Does nothing for a key that is not held.
+   * is not kept, and it is canceled when they have all given up. Does nothing for a key that is not held.
    *
    * @beta Added with the refresh of one layer, whose answer must not come
    *   from before the change that asked for it.

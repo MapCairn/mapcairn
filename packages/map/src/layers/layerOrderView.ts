@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { type MessageCatalogue, resolveText } from "@mapcairn/core";
+import { type MessageCatalog, resolveText } from "@mapcairn/core";
 import type { DataLayerState } from "./layerTypes";
 
 /** The fewest layers that make an order worth showing. */
@@ -37,7 +37,7 @@ export interface LayerOrderView {
  */
 export function layerOrderView(
   order: readonly DataLayerState[],
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
 ): LayerOrderView | null {
   if (order.length < MIN_LAYERS) {
     return null;

@@ -5,7 +5,7 @@ import {
   announceAreaFound,
   announceDirectionsCleared,
   announceRouteFound,
-  announceRoutingCancelled,
+  announceRoutingCanceled,
   announceRoutingError,
   announceStopAdded,
   announceStopLimit,
@@ -34,7 +34,7 @@ import {
 } from "../../session/sessionPlumbing";
 import type { Announce, AnnounceOptions } from "../../ui/LiveRegion";
 
-/** The failures a person is told about. A cancelled request is never one of them. */
+/** The failures a person is told about. A canceled request is never one of them. */
 export type DirectionsFailure = Exclude<RoutingErrorKind, "aborted">;
 
 /** A route that is on the map. */
@@ -47,7 +47,7 @@ export interface RouteOutcome {
   readonly stops: readonly DirectionStop[];
   /** One line for each pair of consecutive stops. */
   readonly legs: readonly RouteLeg[];
-  /** The whole route's length, in metres. */
+  /** The whole route's length, in meters. */
   readonly distance: number;
   /** The whole route's travel time, in seconds. */
   readonly duration: number;
@@ -65,7 +65,7 @@ export interface AreaOutcome {
   readonly origin: LatLng;
   /** The reachable area as map features, ready to draw. */
   readonly features: readonly ReachableAreaFeature[];
-  /** The ground area, in square metres. */
+  /** The ground area, in square meters. */
   readonly size: number;
 }
 
@@ -170,8 +170,8 @@ async function find(
       mode,
       stops: places,
       legs: found.features,
-      distance: found.distance,
-      duration: found.duration,
+      distance: found.distanceMeters,
+      duration: found.durationSeconds,
     };
   }
   const origin = places[0]?.position as LatLng;
@@ -212,13 +212,13 @@ function describeOutcome(
 /**
  * The state of one set of directions: the stops, the travel mode and the
  * route or travel-time area the service found for them, with the requests
- * cancellable and nothing stored. A request is sent only when asked
+ * cancelable and nothing stored. A request is sent only when asked
  * (`requestRoute`, `requestArea`, `retry`), never as stops change.
  *
  * @remarks A result belongs to the stops and mode it was found for, so
  *   changing either goes back to idle: a line that no longer matches the
  *   stops is never left on the map. One request runs at a time; a newer one
- *   replaces it, and the answer to a replaced or cancelled request is ignored.
+ *   replaces it, and the answer to a replaced or canceled request is ignored.
  *   Outcomes are announced through the announcer, errors assertively. Any
  *   failure the service does not describe is a `network` failure. Nothing here
  *   reads the DOM.
@@ -355,7 +355,7 @@ export function createDirectionsSession(
       }
       inFlight.abort();
       show({ ...getSnapshot(), state: IDLE });
-      say(announceRoutingCancelled(), POLITE);
+      say(announceRoutingCanceled(), POLITE);
     },
     clear() {
       showChanged({ stops: [] });

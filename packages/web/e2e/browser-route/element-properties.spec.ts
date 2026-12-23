@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { EN_GB_CATALOGUE } from "@mapcairn/core";
+import { EN_US_CATALOG } from "@mapcairn/core";
 import { expect, type Page, test } from "@playwright/test";
 import { mockThirdPartyServices } from "../support/network";
 
@@ -58,16 +58,16 @@ test.describe("the element's properties and ready event", () => {
     await expect(element).toHaveAttribute("label", "Depots");
     await expect(
       page.getByRole("combobox", {
-        name: EN_GB_CATALOGUE["tools.search.places"],
+        name: EN_US_CATALOG["tools.search.places"],
       }),
     ).toBeVisible();
     await expect(
       page.getByRole("button", {
-        name: EN_GB_CATALOGUE["chrome.bar.settings"],
+        name: EN_US_CATALOG["chrome.bar.settings"],
       }),
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: EN_GB_CATALOGUE["chrome.bar.layers"] }),
+      page.getByRole("button", { name: EN_US_CATALOG["chrome.bar.layers"] }),
     ).toHaveCount(0);
   });
 

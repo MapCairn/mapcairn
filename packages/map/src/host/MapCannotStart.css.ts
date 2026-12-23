@@ -10,7 +10,7 @@ export const main = style({
   height: "100%",
 });
 
-/** Takes the map's place, in the map's background colour, and centres the notice. */
+/** Takes the map's place, in the map's background color, and centers the notice. */
 export const root = style({
   display: "grid",
   placeItems: "center",
@@ -30,9 +30,9 @@ export const notice = style({
   margin: 0,
   padding: tokens.space.lg,
   borderRadius: tokens.radius.sheet,
-  backgroundColor: tokens.colour.surfaceRaised,
+  backgroundColor: tokens.color.surfaceRaised,
   boxShadow: tokens.shadow.sheet,
-  color: tokens.colour.text,
+  color: tokens.color.text,
   fontFamily: tokens.type.family,
   fontSize: tokens.type.body.size,
   lineHeight: tokens.type.body.lineHeight,

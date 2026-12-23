@@ -53,7 +53,7 @@ function aboutLine(about: AttributionAboutLink | null): unknown {
 
 /**
  * The map credits, drawn as a private element: the "Map credits" button and the
- * popover it controls, a labelled `section` of credit links.
+ * popover it controls, a labeled `section` of credit links.
  *
  * It holds no copy and looks nothing up: its parent hands it the words and
  * links (`creditsContent`), the region's id and what it must know of the map

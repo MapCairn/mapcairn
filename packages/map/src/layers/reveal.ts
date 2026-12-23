@@ -35,7 +35,7 @@ export interface RevealGeometry {
   readonly viewport: { readonly width: number; readonly height: number };
   /** The distance from inline-start to the open panel's far edge, once measured. */
   readonly panelEdge: number | null;
-  /** Where the bottom-centre slot (the Draw toolbar and any status lines above it) starts, in pixels from the map's top, or null while it is empty. A fit keeps clear of it. */
+  /** Where the bottom-center slot (the Draw toolbar and any status lines above it) starts, in pixels from the map's top, or null while it is empty. A fit keeps clear of it. */
   readonly toolbarTop?: number | null;
   /** The lower edge of what floats at the top start (the search pill, and the bar under it where no panel is open), in pixels from the map's top, or null while it is not measured. */
   readonly topStartBottom?: number | null;
@@ -95,11 +95,11 @@ export function coveredPadding(geometry: RevealGeometry): Padding | null {
 /**
  * The middle of the part of the map the sheet (at {@link REVEAL_DETENT}) or
  * the side panel leaves free, in pixels from the map's top left. A tool that
- * works "at the map centre" uses it, so its target is never under the sheet.
+ * works "at the map center" uses it, so its target is never under the sheet.
  * @returns `null` while the map has no size, so the caller falls back to the
- *   centre of the whole map.
+ *   center of the whole map.
  */
-export function freeCentre(
+export function freeCenter(
   geometry: RevealGeometry,
 ): { readonly x: number; readonly y: number } | null {
   const padding = coveredPadding(geometry);
@@ -183,7 +183,7 @@ function offsetIntoFree(
 
 /**
  * How much of the map's bottom the sheet (at {@link REVEAL_DETENT}) or the
- * bottom-centre slot (the Draw toolbar and any status lines above it) covers,
+ * bottom-center slot (the Draw toolbar and any status lines above it) covers,
  * whichever is more: the slot floats over the map in the side panel layout,
  * and rides above the sheet in the sheet layout.
  */
@@ -239,7 +239,7 @@ function shrunk(
 
 /**
  * Fit padding that keeps a result clear of the sheet (at {@link REVEAL_DETENT})
- * or the side panel, of the bottom-centre slot (the Draw toolbar), and of the
+ * or the side panel, of the bottom-center slot (the Draw toolbar), and of the
  * search pill, the bar under it and the end stack, so a route or imported
  * shapes are drawn where they can be seen. Where the chrome has measured the
  * pill, bar and stack (a larger text size makes them bigger), the larger of
@@ -297,8 +297,8 @@ export function fitClearOfChrome(
  */
 export const SHOW_ON_MAP_MIN_ZOOM = 5;
 
-/** Half the side, in metres, of the box "Show on map" fits around a point. Small enough that the fit always ends at the zoom cap. */
-const SHOW_ON_MAP_RADIUS_METRES = 50;
+/** Half the side, in meters, of the box "Show on map" fits around a point. Small enough that the fit always ends at the zoom cap. */
+const SHOW_ON_MAP_RADIUS_METERS = 50;
 
 /** What showing something clear of the chrome asks of the map. */
 export type RevealMap = Pick<
@@ -348,7 +348,7 @@ const SAME_PIXEL_PX = 1;
 
 /**
  * The pixel a place is drawn at: on a flat map, on the copy of the world
- * nearest the view centre, so one across the antimeridian is the short way off.
+ * nearest the view center, so one across the antimeridian is the short way off.
  */
 export function pixelOf(
   map: Pick<MapAdapter, "getView" | "project">,
@@ -393,8 +393,8 @@ function hasExtent(bounds: Bounds): boolean {
   return bounds.east > bounds.west || bounds.north > bounds.south;
 }
 
-/** Centres a point in what the sheet or side panel leaves free, no further out than {@link SHOW_ON_MAP_MIN_ZOOM}. */
-function centreOn(
+/** Centers a point in what the sheet or side panel leaves free, no further out than {@link SHOW_ON_MAP_MIN_ZOOM}. */
+function centerOn(
   map: RevealMap,
   position: LatLng,
   geometry: RevealGeometry,
@@ -405,8 +405,8 @@ function centreOn(
     map.setView({ center: position, zoom });
     return;
   }
-  // A fit with padding centres the point in what the sheet leaves free.
-  map.fitBounds(boundsAroundPoint(position, SHOW_ON_MAP_RADIUS_METRES), {
+  // A fit with padding centers the point in what the sheet leaves free.
+  map.fitBounds(boundsAroundPoint(position, SHOW_ON_MAP_RADIUS_METERS), {
     maxZoom: zoom,
     padding,
   });
@@ -414,7 +414,7 @@ function centreOn(
 
 /**
  * What "Show on map" does with the map: a polygon or line is shown whole,
- * clear of the sheet or side panel, and a point is centred in what they leave
+ * clear of the sheet or side panel, and a point is centered in what they leave
  * free. A feature with no coordinates moves nothing.
  */
 export function showFeatureOnMap(
@@ -429,6 +429,6 @@ export function showFeatureOnMap(
   }
   const position = featurePosition(feature);
   if (position) {
-    centreOn(map, position, geometry);
+    centerOn(map, position, geometry);
   }
 }

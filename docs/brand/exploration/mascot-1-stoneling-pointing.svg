@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <title>Mascot 1, the stoneling, pointing the way: a long flat stone reaches out from the neck and the eyes look along it</title>
   <!-- The pointing pose: a long flat stone with a pointed end comes out from behind the neck like
-       an arm, and the eyes and smile move toward it. Colours come from the custom properties
+       an arm, and the eyes and smile move toward it. Colors come from the custom properties
        named stone and halo, with the brand blue and white as the fallbacks. -->
   <style>
     .stone { fill: var(--stone, #0d70d4); stroke: var(--stone, #0d70d4); }

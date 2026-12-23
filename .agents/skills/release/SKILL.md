@@ -5,7 +5,7 @@ description: "Prepare a release of the five MapCairn SDK packages (core, theme, 
 
 # Release the SDK packages
 
-`docs/guides/releasing.md` is the guide (the ground rules, the scripts, the notes style guide, the workflow, the maintainer's steps, rollback). Where it differs from this file, the guide and `AGENTS.md` win. You prepare the release and stop at the step the request does not name. A request that names a step (open the Release pull request, merge it, tag, release, "follow it through", approve or reject the deployment of the `npm` environment for that run) authorises that step and the chain after it: do not ask again between steps, and report once at the end. The workflow publishes the packages directly, through trusted publishing; there is no approval on npm.
+`docs/guides/releasing.md` is the guide (the ground rules, the scripts, the notes style guide, the workflow, the maintainer's steps, rollback). Where it differs from this file, the guide and `AGENTS.md` win. You prepare the release and stop at the step the request does not name. A request that names a step (open the Release pull request, merge it, tag, release, "follow it through", approve or reject the deployment of the `npm` environment for that run) authorizes that step and the chain after it: do not ask again between steps, and report once at the end. The workflow publishes the packages directly, through trusted publishing; there is no approval on npm.
 
 ## The limits
 
@@ -30,7 +30,7 @@ description: "Prepare a release of the five MapCairn SDK packages (core, theme, 
 
 ## 2. Write the notes
 
-Write one text from the merged pull requests, to the style guide in `docs/guides/releasing.md`: for people who use the SDK, four headings at most ("What is new", "What got better", "What to change when you upgrade", "Thanks"), plain British English, a Before and an After block for each breaking change, thanks by handle without the `@`, no commit prefixes, no emoji. Open each pull request and read what it does; do not paste titles. Save the notes outside the repository (the scratch folder), because an untracked file makes the tree dirty and `release:apply` refuses a dirty tree.
+Write one text from the merged pull requests, to the style guide in `docs/guides/releasing.md`: for people who use the SDK, four headings at most ("What is new", "What got better", "What to change when you upgrade", "Thanks"), plain American English, a Before and an After block for each breaking change, thanks by handle without the `@`, no commit prefixes, no emoji. Open each pull request and read what it does; do not paste titles. Save the notes outside the repository (the scratch folder), because an untracked file makes the tree dirty and `release:apply` refuses a dirty tree.
 
 ## 3. Apply
 

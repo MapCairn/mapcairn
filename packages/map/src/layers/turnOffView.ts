@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { MessageCatalogue } from "@mapcairn/core";
+import type { MessageCatalog } from "@mapcairn/core";
 import * as styles from "./Layers.css";
 import type { TurnedOff } from "./layerTypes";
 
@@ -42,7 +42,7 @@ export interface TurnOffRowView {
 
 /** What {@link turnOffAllView} reads. */
 export interface TurnOffAllInput {
-  readonly messages: MessageCatalogue;
+  readonly messages: MessageCatalog;
   /** The batch Undo would turn back on, or null. */
   readonly turnedOff: TurnedOff | null;
   /** How many layers are on. */

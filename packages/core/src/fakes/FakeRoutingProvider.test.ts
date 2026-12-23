@@ -95,11 +95,11 @@ const SCRIPTED_ROUTE: RouteResult = {
           [39.6682, -4.0435],
         ],
       },
-      properties: { distance: 10, duration: 20 },
+      properties: { distanceMeters: 10, durationSeconds: 20 },
     },
   ],
-  distance: 10,
-  duration: 20,
+  distanceMeters: 10,
+  durationSeconds: 20,
 };
 
 const SCRIPTED_AREA: ReachableAreaResult = {
@@ -140,7 +140,7 @@ describe("FakeRoutingProvider route", () => {
     ]);
   });
 
-  it("measures each leg in metres and totals them", async () => {
+  it("measures each leg in meters and totals them", async () => {
     const provider = new FakeRoutingProvider();
     const result = await provider.route({
       stops: [NAIROBI, MOMBASA, KISUMU],
@@ -152,21 +152,21 @@ describe("FakeRoutingProvider route", () => {
         [NAIROBI.lng, NAIROBI.lat],
         [MOMBASA.lng, MOMBASA.lat],
       ]) ?? 0) * 1000;
-    expect(first?.properties.distance).toBeCloseTo(expected, 6);
+    expect(first?.properties.distanceMeters).toBeCloseTo(expected, 6);
     const legs = result.features.reduce(
-      (sum, leg) => sum + leg.properties.distance,
+      (sum, leg) => sum + leg.properties.distanceMeters,
       0,
     );
-    expect(result.distance).toBeCloseTo(legs, 6);
+    expect(result.distanceMeters).toBeCloseTo(legs, 6);
   });
 
   it("takes longer on foot than by bicycle than by car", async () => {
     const provider = new FakeRoutingProvider();
     const stops = [NAIROBI, KISUMU];
     const durations: Record<TravelMode, number> = {
-      drive: (await provider.route({ stops, mode: "drive" })).duration,
-      cycle: (await provider.route({ stops, mode: "cycle" })).duration,
-      walk: (await provider.route({ stops, mode: "walk" })).duration,
+      drive: (await provider.route({ stops, mode: "drive" })).durationSeconds,
+      cycle: (await provider.route({ stops, mode: "cycle" })).durationSeconds,
+      walk: (await provider.route({ stops, mode: "walk" })).durationSeconds,
     };
     expect(durations.walk).toBeGreaterThan(durations.cycle);
     expect(durations.cycle).toBeGreaterThan(durations.drive);
@@ -181,7 +181,7 @@ describe("FakeRoutingProvider route", () => {
     provider.setRoute(null);
     expect(
       (await provider.route({ stops, mode: "walk" })).features[0]?.properties
-        .distance,
+        .distanceMeters,
     ).toBeGreaterThan(1000);
   });
 

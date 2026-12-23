@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { MAX_SAVED_FEATURES, type MessageCatalogue } from "@mapcairn/core";
+import { MAX_SAVED_FEATURES, type MessageCatalog } from "@mapcairn/core";
 
 /** What the save buttons of a layer say, in the active language. */
 export interface SaveFeaturesContent {
@@ -15,13 +15,13 @@ export interface SaveFeaturesContent {
 }
 
 /**
- * Every word beside a layer's save buttons, looked up by key in the catalogue.
+ * Every word beside a layer's save buttons, looked up by key in the catalog.
  *
- * @param messages The active catalogue.
+ * @param messages The active catalog.
  * @param name The layer's name in the active language.
  */
 export function saveFeaturesContent(
-  { t }: MessageCatalogue,
+  { t }: MessageCatalog,
   name: string,
 ): SaveFeaturesContent {
   return {

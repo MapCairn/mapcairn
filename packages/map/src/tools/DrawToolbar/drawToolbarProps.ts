@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { MessageCatalogue, ReadingDirection } from "@mapcairn/core";
+import type { MessageCatalog, ReadingDirection } from "@mapcairn/core";
 import type { FocusTargets } from "../../chrome/focusTargets";
 import type { DrawToolbarContent } from "./drawToolbarContent";
 import type { DrawView } from "./drawView";
@@ -8,18 +8,18 @@ import type { DrawView } from "./drawView";
 /**
  * What the draw toolbar is drawn from: a switch for what to draw, the name and
  * measures of the shape under way or selected, buttons to add a point at the
- * map centre, undo, redo, cancel or delete, open the list of shapes and
+ * map center, undo, redo, cancel or delete, open the list of shapes and
  * finish, and a group of controls for the selected shape. It sits in a
  * landmark named "Drawing", so it is inside a landmark wherever the host
  * places it.
  *
  * On mount focus moves to the chosen shape type, because the person has just
- * chosen Draw and the next thing to do is here. The bottom-centre slot it sits
+ * chosen Draw and the next thing to do is here. The bottom-center slot it sits
  * in is what the slots below it ride above. The chrome registers its Shapes
  * button as a focus target, so closing the sheet over a drawing puts focus
  * back on it.
  *
- * @remarks Every pointer action has a button: Add point at map centre places a
+ * @remarks Every pointer action has a button: Add point at map center places a
  *   point (or moves the selected one), Previous and Next point select, the
  *   group moves, adds and removes points, and the circle group sets the
  *   radius. The arrow keys move the selected point from the map, or while
@@ -45,8 +45,8 @@ export interface DrawToolbarProps {
    * word changes, or the toolbar draws again on every commit.
    */
   readonly content: DrawToolbarContent;
-  /** The catalogue the selected shape's group and its words are looked up in. */
-  readonly messages: MessageCatalogue;
+  /** The catalog the selected shape's group and its words are looked up in. */
+  readonly messages: MessageCatalog;
   /** The page's reading direction, which the switch's arrow keys follow. */
   readonly direction: ReadingDirection;
   /** The drawing state from `createDrawReader`. */

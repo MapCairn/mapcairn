@@ -11,7 +11,7 @@ import {
   FakeRoutingProvider,
   FakeSearchProvider,
   FakeSuggestionProvider,
-  type PaletteGroup,
+  type MapCommandGroup,
   SAMPLE_TILE_LAYER,
   type SearchResult,
 } from "@mapcairn/core";
@@ -35,10 +35,10 @@ afterEach(() => {
 const PLACE: SearchResult = {
   id: "ben",
   label: "Ben Nevis",
-  centre: { lat: 56.8, lng: -5 },
+  center: { lat: 56.8, lng: -5 },
 };
 
-const GROUP: PaletteGroup = { id: "host", title: "Mine", order: 0 };
+const GROUP: MapCommandGroup = { id: "host", title: "Mine", order: 0 };
 
 interface Mounted {
   readonly element: HTMLElement;
@@ -93,7 +93,7 @@ async function openAndType(
   { element, handle }: Mounted,
   text: string,
 ): Promise<HTMLInputElement> {
-  handle.openPalette();
+  handle.openCommandPalette();
   const field = await find(() => paletteInput(element));
   field.value = text;
   field.dispatchEvent(new Event("input", { bubbles: true }));
@@ -249,13 +249,13 @@ describe("the Search row", () => {
 
   it("names the field for places too only with the search tool", async () => {
     const withSearch = await mapWith();
-    withSearch.handle.openPalette();
+    withSearch.handle.openCommandPalette();
     const field = await find(() => paletteInput(withSearch.element));
     expect(field.getAttribute("aria-label")).toBe("Find a place or a command");
     expect(field.placeholder).toBe("Find a place or a command");
 
     const without = await mapWith({ tools: ["settings"] });
-    without.handle.openPalette();
+    without.handle.openCommandPalette();
     const plain = await find(() => paletteInput(without.element));
     expect(plain.getAttribute("aria-label")).toBe("Find a command");
     expect(plain.placeholder).toBe("Find a command");
@@ -361,7 +361,7 @@ describe("choosing the Search row", () => {
     enter(field);
 
     await vi.waitFor(() =>
-      expect(mounted.handle.getView().center).toEqual(PLACE.centre),
+      expect(mounted.handle.getView().center).toEqual(PLACE.center),
     );
     expect(
       mounted.element.querySelectorAll(
@@ -402,7 +402,7 @@ describe("choosing the Search row", () => {
     enter(field);
 
     await vi.waitFor(() =>
-      expect(mounted.handle.getView().center).toEqual(PLACE.centre),
+      expect(mounted.handle.getView().center).toEqual(PLACE.center),
     );
     const pill = pillInput(mounted.element) as HTMLInputElement;
     expect(pill.closest("[inert]")).toBeNull();

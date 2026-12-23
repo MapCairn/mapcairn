@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  createMessageCatalogue,
-  EN_GB_CATALOGUE,
+  createMessageCatalog,
+  EN_US_CATALOG,
   FakeClipboard,
   FakeLayerSource,
   FakeLocationProvider,
@@ -47,7 +47,7 @@ export function bundleDefaults(
     // class: it is not the name of a function.
     definition: "defineMapElement from @mapcairn/sdk/browser",
     waitsForServices: false,
-    // A page of the bundle writes providers only, never a catalogue.
+    // A page of the bundle writes providers only, never a catalog.
     offeredBy: () => ({}),
     // The clipboard and the address always stand in; the page's providers do
     // so only when it wrote none.
@@ -88,7 +88,7 @@ export function bundleDefaults(
         fileSaver,
         url: new MemoryUrlState(),
         theme: new BrowserThemeSource(element),
-        messages: createMessageCatalogue("en-GB", EN_GB_CATALOGUE),
+        messages: createMessageCatalog("en-US", EN_US_CATALOG),
         preferences: new BrowserDevicePreferences(),
         layers,
         ...(languages === undefined ? {} : { languages }),

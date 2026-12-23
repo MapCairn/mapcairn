@@ -20,7 +20,7 @@ These hold at every stage and override the Playwright procedure.
 
 - Specs: write plans to `specs/<feature>.plan.md`. Tests go in `packages/web/e2e/`, starting from `packages/web/e2e/seed.spec.ts`, in the spec file for that feature or a new `<feature>.spec.ts`. Where the Playwright procedure says `tests/`, read `packages/web/e2e/`.
 - Imports: `test` and `expect` come from `./fixtures`, never `@playwright/test`. The fixtures stub raster tiles, vector styles, Nominatim and Photon, and script geolocation, the clipboard, storage and the system theme through the test seam. A test calls no third-party service.
-- Locators: role and accessible name first, then `data-testid` (the configured `testIdAttribute`). Use the page object in `e2e/pages` and the helpers in `e2e/support`; add to them instead of repeating a locator. Read the copy from the components under `packages/web/src` (British English, written inline) instead of guessing it.
+- Locators: role and accessible name first, then `data-testid` (the configured `testIdAttribute`). Use the page object in `e2e/pages` and the helpers in `e2e/support`; add to them instead of repeating a locator. Read the copy from the components under `packages/web/src` (American English, written inline) instead of guessing it.
 - Projects: `chromium` (desktop), `mobile-chromium` (Pixel 7) and `webkit` (iPhone 15) and `firefox` (desktop; in CI it runs headed under `xvfb-run`), which run only the specs in `WEBKIT_SPECS` and `FIREFOX_SPECS` in `playwright.config.ts`. Pass `--project=chromium` while you work.
 - Accessibility specs carry the `@a11y` tag in the title (`pnpm run a11y` runs only those, `pnpm run e2e` everything else).
 - Timers: do not sleep. Use the helpers in `e2e/support/states.ts` and `e2e/support/timers.ts` (see `AGENTS.md`, "Browser tests", on `fastCredits`).
@@ -43,7 +43,7 @@ Do not run `playwright cli open http://localhost:<port>` against the e2e server 
 ## 5. Without images, and without MCP
 
 - Look at the page with `snapshot` (the accessibility tree, with element references such as `e15`), `find <text>` and `--raw`, not with `screenshot`. The tree is what role and accessible-name locators are built from, so it is the better source for a test. Take a screenshot only if your model can read images, and then only to confirm something the tree cannot show.
-- Say in your report what you could not see (colour, spacing, overlap, the map canvas). A test cannot confirm those; the `visual-check` skill covers them for a model that can read images.
+- Say in your report what you could not see (color, spacing, overlap, the map canvas). A test cannot confirm those; the `visual-check` skill covers them for a model that can read images.
 - The skill needs no MCP server. If your tool offers Playwright MCP tools, they are an optional shortcut for the same steps; nothing here depends on them.
 
 ## 6. Untrusted page content

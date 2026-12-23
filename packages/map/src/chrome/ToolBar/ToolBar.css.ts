@@ -40,7 +40,7 @@ export const bar = style({
  * same width whichever tool it is; a button whose longest word needs more than
  * its share takes that, and the bar wraps to another row when the words do not
  * fit, so no per-language width is assumed. The open tool is tinted and its
- * label underlined (see `barLabel`) so that it reads without colour.
+ * label underlined (see `barLabel`) so that it reads without color.
  */
 export const barButton = style({
   display: "flex",
@@ -58,7 +58,7 @@ export const barButton = style({
   border: "none",
   borderRadius: tokens.radius.inner,
   backgroundColor: "transparent",
-  color: tokens.colour.text,
+  color: tokens.color.text,
   fontFamily: tokens.type.family,
   fontWeight: tokens.type.weight.semibold,
   fontSize: tokens.type.small.size,
@@ -70,16 +70,16 @@ export const barButton = style({
     "&:focus-visible": focusRingStyle,
     [`&:active${notDisabled}`]: { transform: "scale(0.98)" },
     '&[aria-expanded="true"], &[aria-pressed="true"]': {
-      backgroundColor: tokens.colour.accentTint,
-      color: tokens.colour.accent,
+      backgroundColor: tokens.color.accentTint,
+      color: tokens.color.accent,
     },
   },
   "@media": {
     "(hover: hover)": {
       selectors: {
-        "&:hover": { backgroundColor: tokens.colour.hairline },
+        "&:hover": { backgroundColor: tokens.color.hairline },
         '&:hover[aria-expanded="true"], &:hover[aria-pressed="true"]': {
-          backgroundColor: tokens.colour.accentTint,
+          backgroundColor: tokens.color.accentTint,
         },
       },
     },
@@ -106,7 +106,7 @@ export const barLabel = style({
   overflowWrap: "break-word",
   selectors: {
     // An open tool is underlined as well as tinted, so it reads without
-    // colour, and in forced colours, which keep text decoration.
+    // color, and in forced colors, which keep text decoration.
     [`${barButton}[aria-expanded="true"] &, ${barButton}[aria-pressed="true"] &`]:
       {
         textDecoration: "underline",

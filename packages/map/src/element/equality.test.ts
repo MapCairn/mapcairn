@@ -7,8 +7,8 @@ describe("samePlainData", () => {
   it("is true for the same data built twice, however deep", () => {
     expect(
       samePlainData(
-        [{ id: "a", style: { colour: ["x", 1] }, on: null }],
-        [{ id: "a", style: { colour: ["x", 1] }, on: null }],
+        [{ id: "a", style: { color: ["x", 1] }, on: null }],
+        [{ id: "a", style: { color: ["x", 1] }, on: null }],
       ),
     ).toBe(true);
   });

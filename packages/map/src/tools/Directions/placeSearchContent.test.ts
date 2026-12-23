@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { FakeMessageCatalogue } from "@mapcairn/core";
+import { FakeMessageCatalog } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
 import { addPlaceLabel, placeSearchContent } from "./placeSearchContent";
 
@@ -8,7 +8,7 @@ const PARIS = { lat: 48.8566, lng: 2.3522 };
 
 describe("placeSearchContent", () => {
   it("says every word of the place search", () => {
-    expect(placeSearchContent(new FakeMessageCatalogue())).toEqual({
+    expect(placeSearchContent(new FakeMessageCatalog())).toEqual({
       heading: "Find a stop",
       form: "Search for a stop",
       input: "Search places to add as a stop",
@@ -18,7 +18,7 @@ describe("placeSearchContent", () => {
       errors: {
         offline: "You seem to be offline. Check your connection.",
         network: "Search service not reachable. Check your connection.",
-        unauthorised: "Access to search was refused.",
+        unauthorized: "Access to search was refused.",
         "rate-limited": "Too many searches. Wait a moment.",
         server: "Search had a problem. Try later.",
         invalid: "Search failed. Try again.",
@@ -29,7 +29,7 @@ describe("placeSearchContent", () => {
   });
 
   it("looks each word up by its key, so a translation reaches it", () => {
-    const messages = new FakeMessageCatalogue({
+    const messages = new FakeMessageCatalog({
       language: "af",
       overrides: {
         "tools.directions.searchHeading": "Soek 'n plek",
@@ -53,7 +53,7 @@ describe("placeSearchContent", () => {
         "tools.search.nothingMatched",
         "error.search.offline",
         "error.search.network",
-        "error.search.unauthorised",
+        "error.search.unauthorized",
         "error.search.rate-limited",
         "error.search.server",
         "error.search.invalid",
@@ -67,22 +67,22 @@ describe("placeSearchContent", () => {
 describe("addPlaceLabel", () => {
   it("names the place by its label", () => {
     expect(
-      addPlaceLabel(new FakeMessageCatalogue(), {
+      addPlaceLabel(new FakeMessageCatalog(), {
         id: "1",
         label: "Paris",
-        centre: PARIS,
+        center: PARIS,
       }),
     ).toBe("Add Paris");
   });
 
-  it("adds the second line after a comma, written by the catalogue", () => {
-    const messages = new FakeMessageCatalogue();
+  it("adds the second line after a comma, written by the catalog", () => {
+    const messages = new FakeMessageCatalog();
     expect(
       addPlaceLabel(messages, {
         id: "1",
         label: "Paris",
         secondaryLabel: "France",
-        centre: PARIS,
+        center: PARIS,
       }),
     ).toBe("Add Paris, France");
     expect(messages.calls.map((call) => call.key)).toContain(
@@ -92,11 +92,11 @@ describe("addPlaceLabel", () => {
 
   it("leaves out an empty second line", () => {
     expect(
-      addPlaceLabel(new FakeMessageCatalogue(), {
+      addPlaceLabel(new FakeMessageCatalog(), {
         id: "1",
         label: "Paris",
         secondaryLabel: "",
-        centre: PARIS,
+        center: PARIS,
       }),
     ).toBe("Add Paris");
   });

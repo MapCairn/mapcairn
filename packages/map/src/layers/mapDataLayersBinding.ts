@@ -5,8 +5,8 @@ import {
   hasZoomWindow,
   isQueryLayer,
   type MapAdapter,
-  type MapFeatureTap,
-  type MessageCatalogue,
+  type MapFeatureClick,
+  type MessageCatalog,
 } from "@mapcairn/core";
 import type {
   DataLayersSession,
@@ -22,14 +22,14 @@ export const VIEW_SETTLE_MS = 400;
 
 /** What the binding reads that can change while it is connected. */
 export interface MapDataLayersOptions {
-  /** The messages the figures in labels are written with. A new catalogue draws the labels again. */
-  readonly messages: MessageCatalogue;
+  /** The messages the figures in labels are written with. A new catalog draws the labels again. */
+  readonly messages: MessageCatalog;
   /** The formatters label templates may name. */
   readonly formatters: FormatterRegistry;
   /** True while taps on the map mean something else, such as measuring. */
   readonly ignoreTaps: boolean;
   /** Called after a tap on a point has selected it, so the app can open its card. */
-  readonly onFeatureTap?: (tap: MapFeatureTap) => void;
+  readonly onFeatureClick?: (tap: MapFeatureClick) => void;
 }
 
 /** A live connection between a data layers session and one map adapter. */
@@ -98,7 +98,7 @@ export function createMapDataLayersBinding(
       {
         now: session.now,
         formatters: options.formatters,
-        catalogue: options.messages,
+        catalog: options.messages,
         refreshes: snapshot.state.refreshes,
       },
     );
@@ -154,14 +154,14 @@ export function createMapDataLayersBinding(
     adapter.on("tileLayerRecovered", ({ layerId, tiles }) => {
       session.reportTilesRecovered(layerId, tiles);
     }),
-    adapter.on("featureTap", (tap) => {
+    adapter.on("featureClick", (tap) => {
       if (options.ignoreTaps) {
         return;
       }
       // One feature opens its card; several open a list to choose from. Either
       // cancels a raster lookup in flight, so its late answer cannot replace it.
       session.choose(tap.hits, { focus: true });
-      options.onFeatureTap?.(tap);
+      options.onFeatureClick?.(tap);
     }),
   ];
 

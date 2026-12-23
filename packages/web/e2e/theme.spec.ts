@@ -55,11 +55,11 @@ test.describe("theme", () => {
       expect(
         await html.evaluate((element) => getComputedStyle(element).colorScheme),
       ).toContain(colorScheme);
-      const themeColour = await page
+      const themeColor = await page
         .locator('meta[name="theme-color"]')
         .first()
         .getAttribute("content");
-      expect(themeColour).toBeTruthy();
+      expect(themeColor).toBeTruthy();
     });
   }
 
@@ -282,12 +282,12 @@ test.describe("theme", () => {
 test.describe("map background before the app runs", () => {
   test.use({ javaScriptEnabled: false });
 
-  const landColour = {
+  const landColor = {
     light: DEFAULT_VECTOR_BASEMAP_BACKGROUND,
     dark: FIORD_BASEMAP_BACKGROUND,
   } as const;
   for (const colorScheme of ["light", "dark"] as const) {
-    test(`is the land colour of the theme's default basemap in a ${colorScheme} theme`, async ({
+    test(`is the land color of the theme's default basemap in a ${colorScheme} theme`, async ({
       page,
     }) => {
       await page.emulateMedia({ colorScheme });
@@ -298,7 +298,7 @@ test.describe("map background before the app runs", () => {
         await placeholder.evaluate(
           (element) => getComputedStyle(element).backgroundColor,
         ),
-      ).toBe(landColour[colorScheme]);
+      ).toBe(landColor[colorScheme]);
     });
   }
 });

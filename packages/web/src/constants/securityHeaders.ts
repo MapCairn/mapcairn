@@ -28,7 +28,7 @@ export function buildContentSecurityPolicy(
 ): string {
   const scriptSources = [
     "'self'",
-    "'sha256-3NUdLkVTls7WdjSigJ2YMxzy6hAOLcSpNQANbmMKJDQ='",
+    "'sha256-m1ZPf7xdKIdw1oc4N07eVToPUReh6DtfSepD6ch4AfE='",
     "'sha256-xinGG9O15McRwOM4SbD4NWvCznIrfr7EAlYRxYk+kgQ='",
     "'sha256-VDSkOA9mHRiNS3deGALwezau6J0PEwSn+is8sM5FiaU='",
     ...(nonce ? [`'nonce-${nonce}'`] : []),

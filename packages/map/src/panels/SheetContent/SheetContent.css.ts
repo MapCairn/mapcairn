@@ -8,6 +8,6 @@ export const content = style({
   display: "flex",
   flexDirection: "column",
   gap: tokens.space.xl,
-  color: tokens.colour.text,
+  color: tokens.color.text,
   fontFamily: tokens.type.family,
 });

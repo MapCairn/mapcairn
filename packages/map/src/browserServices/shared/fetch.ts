@@ -16,7 +16,7 @@ export function defaultFetch(
 }
 
 /**
- * Whether `error` is the `AbortError` a cancelled `fetch` rejects with. Only
+ * Whether `error` is the `AbortError` a canceled `fetch` rejects with. Only
  * an `Error` (a `DOMException` included) counts, so a plain object that only
  * carries the name does not.
  *

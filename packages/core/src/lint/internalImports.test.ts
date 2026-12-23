@@ -164,7 +164,7 @@ describe("internalImportsOf", () => {
 });
 
 describe("the folders a build writes", () => {
-  it("are left out of what is read, and hand-written neighbours are not", () => {
+  it("are left out of what is read, and hand-written neighbors are not", () => {
     for (const generated of [
       "sites/docs/docs/api/core/x.md",
       "sites/docs/docs/changelog/0.5.0.md",

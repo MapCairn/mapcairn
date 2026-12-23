@@ -34,7 +34,7 @@ const ICONS: Record<StatusMessageVariant, IconDrawing> = {
 
 /**
  * A toast or banner, drawn as a private element: an icon, text and a dismiss
- * button, so the variant is never conveyed by colour alone. It is the one
+ * button, so the variant is never conveyed by color alone. It is the one
  * visible live region besides the hidden announcer: `role="status"` for info
  * and success, `role="alert"` for errors. The role sits on the text only, so a
  * screen reader never reads the Retry and Dismiss buttons as part of the
@@ -154,7 +154,7 @@ export class StatusMessageElement extends PrivateElement {
   /**
    * Fills the live region two frames on, so the browser lays the empty one out
    * (and tells assistive technology about it) before it holds any text. A
-   * frame that has not come when the element leaves the page is cancelled.
+   * frame that has not come when the element leaves the page is canceled.
    */
   #scheduleFill(): void {
     if (this.#ready || this.#fill !== undefined) {

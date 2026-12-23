@@ -43,7 +43,7 @@ import { collapseCredits } from "./support/states";
 
 const START = "#map=8.00/-33.90000/18.40000/30";
 
-/** A `#rrggbb` colour as the `rgb(r, g, b)` text the browser computes for it. */
+/** A `#rrggbb` color as the `rgb(r, g, b)` text the browser computes for it. */
 function hexToRgb(hex: string): string {
   const [red, green, blue] = [1, 3, 5].map((start) =>
     Number.parseInt(hex.slice(start, start + 2), 16),
@@ -93,7 +93,7 @@ test.describe("basemaps", () => {
 
       await expect(page.locator(".maplibregl-map")).toHaveCSS(
         "background-color",
-        hexToRgb(tokenValues.themeValues[colorScheme].colour.mapBackground),
+        hexToRgb(tokenValues.themeValues[colorScheme].color.mapBackground),
       );
       await expect(page.locator(".maplibregl-control-container")).toHaveCSS(
         "display",

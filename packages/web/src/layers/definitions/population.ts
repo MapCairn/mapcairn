@@ -35,8 +35,8 @@ const population: TileLayerDefinition = {
     tiles:
       "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/GPW_Population_Density_2020/default/GoogleMapsCompatible_Level7/{z}/{y}/{x}.png",
     tileSize: 256,
-    maxzoom: 7,
-    // GIBS serves opaque black and noisy grey filler south of 60 degrees south.
+    maxZoom: 7,
+    // GIBS serves opaque black and noisy gray filler south of 60 degrees south.
     // A flat map shows it as dark rectangles; a globe stretches the polar row of
     // tiles over the pole, so it shows as wedges meeting there.
     bounds: [-180, -60, 180, 85],

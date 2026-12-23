@@ -11,7 +11,7 @@ import {
   type PagesJson,
 } from "../scripts/machineData";
 import { parseDocSource } from "../scripts/markdownCopies";
-import { readCatalogueData, writeMachineData } from "./machineDataPlugin";
+import { readCatalogData, writeMachineData } from "./machineDataPlugin";
 
 const CONTEXT = {
   origin: "https://example.org",
@@ -28,14 +28,14 @@ const PAGES = [
   ),
 ];
 
-function catalogueFile(content: unknown): string {
-  const dir = mkdtempSync(join(tmpdir(), "docs-catalogue-"));
-  const file = join(dir, "_catalogue.json");
+function catalogFile(content: unknown): string {
+  const dir = mkdtempSync(join(tmpdir(), "docs-catalog-"));
+  const file = join(dir, "_catalog.json");
   writeFileSync(file, JSON.stringify(content));
   return file;
 }
 
-const CATALOGUE = {
+const CATALOG = {
   packages: [{ name: "@fixture/core", version: "0.4.0" }],
   entries: [
     {
@@ -61,12 +61,7 @@ describe("writeMachineData", () => {
     join(out, "guides", "embed", "index.html"),
     '<article><h1 id="e">Embed</h1><h2 id="install">Install</h2></article>',
   );
-  writeMachineData(
-    out,
-    PAGES,
-    readCatalogueData(catalogueFile(CATALOGUE)),
-    CONTEXT,
-  );
+  writeMachineData(out, PAGES, readCatalogData(catalogFile(CATALOG)), CONTEXT);
   const pages = JSON.parse(
     readFileSync(join(out, PAGES_FILE), "utf8"),
   ) as PagesJson;
@@ -82,26 +77,26 @@ describe("writeMachineData", () => {
         url: "https://example.org/docs/guides/embed/#install",
       },
     ]);
-    expect(pages.packages).toEqual(CATALOGUE.packages);
+    expect(pages.packages).toEqual(CATALOG.packages);
   });
 
-  it("writes the API catalogue with the address of each page", () => {
+  it("writes the API catalog with the address of each page", () => {
     expect(api.entries.map((entry) => entry.pageUrl)).toEqual([
       "https://example.org/docs/api/core/go/",
     ]);
   });
 });
 
-describe("readCatalogueData", () => {
+describe("readCatalogData", () => {
   it("stops, naming the command that writes the file, when it is missing", () => {
-    expect(() => readCatalogueData("/nowhere/_catalogue.json")).toThrow(
+    expect(() => readCatalogData("/nowhere/_catalog.json")).toThrow(
       "pnpm --filter @mapcairn/docs run generate",
     );
   });
 
-  it("stops on a file that is not a catalogue", () => {
-    expect(() => readCatalogueData(catalogueFile({ packages: [] }))).toThrow(
-      "not a catalogue",
+  it("stops on a file that is not a catalog", () => {
+    expect(() => readCatalogData(catalogFile({ packages: [] }))).toThrow(
+      "not a catalog",
     );
   });
 });

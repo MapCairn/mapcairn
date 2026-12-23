@@ -1,10 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type {
-  ChromeLayout,
-  MessageCatalogue,
-  SheetDetent,
-} from "@mapcairn/core";
+import type { ChromeLayout, MessageCatalog, SheetDetent } from "@mapcairn/core";
 import type { Announce } from "../../ui";
 import type { SheetBody } from "./sheetBody";
 
@@ -18,8 +14,8 @@ import type { SheetBody } from "./sheetBody";
  * publishes for the bottom slots.
  */
 export interface SheetProps {
-  /** The catalogue the sheet's own words and its announcements come from. */
-  readonly messages: MessageCatalogue;
+  /** The catalog the sheet's own words and its announcements come from. */
+  readonly messages: MessageCatalog;
   /** Speaks the detent changes through the app-wide announcer. */
   readonly announce: Announce;
   /** The person asked for less motion, so the sheet moves without animating. */

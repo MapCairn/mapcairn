@@ -10,26 +10,26 @@ const STELLENBOSCH_NODE: SearchResult = {
   id: "photon:N29031043",
   label: "Stellenbosch",
   secondaryLabel: "Stellenbosch Local Municipality, Western Cape, South Africa",
-  centre: { lat: -33.9346, lng: 18.8668 },
+  center: { lat: -33.9346, lng: 18.8668 },
 };
 const STELLENBOSCH_BOUNDARY: SearchResult = {
   id: "photon:R9186557",
   label: "Stellenbosch",
   secondaryLabel: "Stellenbosch Local Municipality, Western Cape, South Africa",
-  centre: { lat: -33.9321, lng: 18.8602 },
+  center: { lat: -33.9321, lng: 18.8602 },
   bounds: { south: -33.97, west: 18.82, north: -33.9, east: 18.9 },
 };
 const STELLENBOSCH_FARM: SearchResult = {
   id: "photon:N1",
   label: "Stellenbosch",
   secondaryLabel: "Free State, South Africa",
-  centre: { lat: -28.1, lng: 26.5 },
+  center: { lat: -28.1, lng: 26.5 },
 };
 const CAPE_TOWN: SearchResult = {
   id: "photon:N2",
   label: "Cape Town",
   secondaryLabel: "Western Cape, South Africa",
-  centre: { lat: -33.9249, lng: 18.4241 },
+  center: { lat: -33.9249, lng: 18.4241 },
 };
 
 describe("dedupeSuggestions", () => {
@@ -72,7 +72,7 @@ describe("dedupeSuggestions", () => {
       ...STELLENBOSCH_NODE,
       id: "other",
       secondaryLabel: "South Africa",
-      centre: { lat: -33.9348, lng: 18.8669 },
+      center: { lat: -33.9348, lng: 18.8669 },
     };
     expect(dedupeSuggestions([STELLENBOSCH_NODE, near])).toEqual([
       STELLENBOSCH_NODE,
@@ -95,7 +95,7 @@ describe("dedupeSuggestions", () => {
     const bare: SearchResult = {
       id: "bare",
       label: "Stellenbosch",
-      centre: { lat: -30, lng: 20 },
+      center: { lat: -30, lng: 20 },
     };
     expect(dedupeSuggestions([STELLENBOSCH_NODE, bare])).toEqual([
       STELLENBOSCH_NODE,
@@ -104,14 +104,14 @@ describe("dedupeSuggestions", () => {
     expect(dedupeSuggestions([bare, { ...bare, id: "bare2" }])).toEqual([bare]);
   });
 
-  /** A kilometre of latitude, in degrees. */
+  /** A kilometer of latitude, in degrees. */
   const KM = 1 / 111.19;
   const at = (result: SearchResult, north: number, east = 0): SearchResult => ({
     ...result,
     id: `${result.id}-moved`,
-    centre: {
-      lat: result.centre.lat + north * KM,
-      lng: result.centre.lng + east * KM,
+    center: {
+      lat: result.center.lat + north * KM,
+      lng: result.center.lng + east * KM,
     },
   });
 
@@ -119,7 +119,7 @@ describe("dedupeSuggestions", () => {
     const bare: SearchResult = {
       id: "bare",
       label: "Stellenbosch",
-      centre: { lat: -30, lng: 20 },
+      center: { lat: -30, lng: 20 },
     };
     expect(dedupeSuggestions([bare, at(bare, 1)])).toHaveLength(2);
   });
@@ -130,7 +130,7 @@ describe("dedupeSuggestions", () => {
     ).toHaveLength(2);
   });
 
-  it("joins the same name in the same area up to about five kilometres apart, and no further", () => {
+  it("joins the same name in the same area up to about five kilometers apart, and no further", () => {
     expect(
       dedupeSuggestions([STELLENBOSCH_NODE, at(STELLENBOSCH_NODE, 4.9)]),
     ).toHaveLength(1);
@@ -139,8 +139,8 @@ describe("dedupeSuggestions", () => {
     ).toHaveLength(2);
   });
 
-  it("joins the same name in a different area only within about a hundred metres, in any direction", () => {
-    const other = { ...STELLENBOSCH_FARM, centre: STELLENBOSCH_NODE.centre };
+  it("joins the same name in a different area only within about a hundred meters, in any direction", () => {
+    const other = { ...STELLENBOSCH_FARM, center: STELLENBOSCH_NODE.center };
     expect(
       dedupeSuggestions([STELLENBOSCH_NODE, at(other, 0.09)]),
     ).toHaveLength(1);
@@ -151,7 +151,7 @@ describe("dedupeSuggestions", () => {
       dedupeSuggestions([STELLENBOSCH_NODE, at(other, 0.11)]),
     ).toHaveLength(2);
     // A degree of longitude is shorter than a degree of latitude here, so 0.14
-    // of one is about 116 metres on the ground.
+    // of one is about 116 meters on the ground.
     expect(
       dedupeSuggestions([STELLENBOSCH_NODE, at(other, 0, 0.14)]),
     ).toHaveLength(2);

@@ -13,7 +13,7 @@ import { testMapContext } from "../chrome/MapChrome/chromeTestHarness";
 import type { MapController, MapControllerState } from "../controller/types";
 import { paletteShortcutOf } from "../palette/paletteShortcut";
 import {
-  type BottomCentreUse,
+  type BottomCenterUse,
   type ChromeSlotInputs,
   chromeSlots,
   createChromeWords,
@@ -25,8 +25,8 @@ import type { MapTool } from "./tools";
 const services = createFakeServices();
 const { messages } = services;
 
-/** The key the chrome draws a bottom-centre use under: a banner's own key, else its kind. */
-function bottomCentreKey(use: BottomCentreUse): string {
+/** The key the chrome draws a bottom-center use under: a banner's own key, else its kind. */
+function bottomCenterKey(use: BottomCenterUse): string {
   return use.kind === "banner" ? use.banner.key : use.kind;
 }
 
@@ -169,7 +169,7 @@ describe("chromeSlots, for what the controller says", () => {
     const result = {
       id: "ct",
       label: "Cape Town",
-      centre: { lat: -33.92, lng: 18.42 },
+      center: { lat: -33.92, lng: 18.42 },
     };
 
     const withTool = new Set<MapTool>(["search", "layers"]);
@@ -178,7 +178,7 @@ describe("chromeSlots, for what the controller says", () => {
     chromeSlots(inputs({ controller, tools: withTool })).topStart?.onSelect(
       result,
     );
-    expect(markPlace).toHaveBeenCalledExactlyOnceWith(result.centre);
+    expect(markPlace).toHaveBeenCalledExactlyOnceWith(result.center);
 
     // The tool decides, not whether layer data was given.
     markPlace.mockClear();
@@ -203,13 +203,13 @@ describe("chromeSlots, for what the controller says", () => {
     const result = {
       id: "ct",
       label: "Cape Town",
-      centre: { lat: -33.92, lng: 18.42 },
+      center: { lat: -33.92, lng: 18.42 },
     };
 
     chromeSlots(
       inputs({ controller, tools: new Set<MapTool>(["search", "layers"]) }),
     ).topStart?.onClear?.(result);
-    expect(clearPlace).toHaveBeenCalledExactlyOnceWith(result.centre);
+    expect(clearPlace).toHaveBeenCalledExactlyOnceWith(result.center);
 
     expect(
       chromeSlots(inputs({ controller, tools: new Set<MapTool>(["search"]) }))
@@ -361,8 +361,8 @@ describe("chromeSlots, for what the controller says", () => {
     ).toBe(false);
   });
 
-  it("draws nothing in the bottom centre until a banner, a toolbar or a lookup is there", () => {
-    expect(chromeSlots(inputs()).bottomCentre).toBeNull();
+  it("draws nothing in the bottom center until a banner, a toolbar or a lookup is there", () => {
+    expect(chromeSlots(inputs()).bottomCenter).toBeNull();
   });
 
   it("draws the banner, the lookup's status and the draw toolbar, in that order", () => {
@@ -377,7 +377,7 @@ describe("chromeSlots, for what the controller says", () => {
       }),
     );
 
-    expect(slots.bottomCentre?.map((use) => use.kind)).toEqual([
+    expect(slots.bottomCenter?.map((use) => use.kind)).toEqual([
       "banner",
       "identify",
       "draw",
@@ -396,22 +396,22 @@ describe("chromeSlots, for what the controller says", () => {
       }),
     );
 
-    const keys = (slots.bottomCentre ?? []).map(bottomCentreKey);
+    const keys = (slots.bottomCenter ?? []).map(bottomCenterKey);
 
-    const [banner, ...rest] = slots.bottomCentre ?? [];
+    const [banner, ...rest] = slots.bottomCenter ?? [];
     expect(banner?.kind === "banner" ? banner.banner.key : null).toBe(keys[0]);
     expect(rest.map((use) => use.kind)).toEqual(keys.slice(1));
     expect(new Set(keys).size).toBe(keys.length);
   });
 });
 
-describe("the key of a banner in the bottom centre", () => {
+describe("the key of a banner in the bottom center", () => {
   it("differs for two different banners, so one replaces the other", () => {
     const keyOf = (banner: "tile" | "locate") => {
       const [use] =
         chromeSlots(inputs({ state: { ...CONTROLLER_STATE, banner } }))
-          .bottomCentre ?? [];
-      return use ? bottomCentreKey(use) : null;
+          .bottomCenter ?? [];
+      return use ? bottomCenterKey(use) : null;
     };
 
     expect(keyOf("tile")).toBe("tile");

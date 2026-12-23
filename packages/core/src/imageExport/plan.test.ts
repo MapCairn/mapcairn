@@ -34,45 +34,45 @@ function refusal(
 }
 
 describe("refuseBoxOnGlobe", () => {
-  it("refuses a box on a globe as invalid, and accepts a box on a flat map and a centre on either", () => {
+  it("refuses a box on a globe as invalid, and accepts a box on a flat map and a center on either", () => {
     expect(() => refuseBoxOnGlobe({ bounds: BOUNDS }, "globe")).toThrowError(
       expect.objectContaining({ kind: "invalid" }),
     );
-    const centre = { center: { lat: 0, lng: 0 }, zoom: 3 };
+    const center = { center: { lat: 0, lng: 0 }, zoom: 3 };
     expect(() => refuseBoxOnGlobe({ bounds: BOUNDS }, "flat")).not.toThrow();
-    expect(() => refuseBoxOnGlobe(centre, "globe")).not.toThrow();
-    expect(() => refuseBoxOnGlobe(centre, "flat")).not.toThrow();
+    expect(() => refuseBoxOnGlobe(center, "globe")).not.toThrow();
+    expect(() => refuseBoxOnGlobe(center, "flat")).not.toThrow();
   });
 });
 
-describe("planRequestedImage and a key's colours", () => {
-  const withColours = (...colours: string[]) => ({
+describe("planRequestedImage and a key's colors", () => {
+  const withColors = (...colors: string[]) => ({
     legend: {
-      entries: colours.map((colour) => ({ label: "Entry", colour })),
+      entries: colors.map((color) => ({ label: "Entry", color })),
     },
   });
 
-  it("accepts three and six digit hex colours, for the map as it is and for a requested image", () => {
-    const options = withColours("#abc", "#1A73c8");
+  it("accepts three and six digit hex colors, for the map as it is and for a requested image", () => {
+    const options = withColors("#abc", "#1A73c8");
     expect(refusal(options, VISIBLE)).toBeUndefined();
     expect(refusal({ ...options, pixelRatio: 2 }, VISIBLE)).toBeUndefined();
   });
 
   it.each([
-    ["a colour name", "red"],
+    ["a color name", "red"],
     ["a missing hash", "1a73c8"],
     ["a function", "rgb(0, 0, 0)"],
     ["the wrong length", "#12345"],
     ["a stray digit", "#1a73c8f"],
     ["a letter outside hex", "#1a73cg"],
     ["an empty string", ""],
-    ["text after the colour", "#1a73c8; x"],
+    ["text after the color", "#1a73c8; x"],
   ])(
-    "refuses %s as an invalid colour, for the map as it is and for a requested image",
-    (_, colour) => {
+    "refuses %s as an invalid color, for the map as it is and for a requested image",
+    (_, color) => {
       for (const extra of [{}, { pixelRatio: 2 }]) {
         const error = refusal(
-          { ...withColours("#000000", colour), ...extra },
+          { ...withColors("#000000", color), ...extra },
           VISIBLE,
         );
         expect(error).toBeInstanceOf(MapImageExportError);
@@ -89,7 +89,7 @@ describe("planRequestedImage", () => {
       planRequestedImage(
         {
           attribution: "© Example",
-          drawing: { colour: "#000000", halo: "#ffffff", marks: [] },
+          drawing: { color: "#000000", halo: "#ffffff", marks: [] },
         },
         VISIBLE,
       ),
@@ -200,7 +200,7 @@ describe("planRequestedImage", () => {
     });
   });
 
-  it("accepts a centre and zoom view on its own, at the size on screen", () => {
+  it("accepts a center and zoom view on its own, at the size on screen", () => {
     const view = { center: { lat: 1, lng: 2 }, zoom: 5 };
     expect(planRequestedImage({ view }, VISIBLE)).toMatchObject({
       size: VISIBLE.size,
@@ -227,7 +227,7 @@ describe("planRequestedImage", () => {
     ).toMatchObject({ kind: "too-large" });
   });
 
-  it("counts the pixel ratio towards the limits", () => {
+  it("counts the pixel ratio toward the limits", () => {
     const error = refusal(
       { size: { width: 4097, height: 100 }, pixelRatio: 2 },
       VISIBLE,
@@ -258,15 +258,15 @@ describe("planRequestedImage", () => {
       { view: { center: { lat: 0, lng: 0 }, zoom: Number.NaN } },
     ],
     [
-      "a centre off the planet",
+      "a center off the planet",
       { view: { center: { lat: 91, lng: 0 }, zoom: 3 } },
     ],
     [
-      "a centre past the Web Mercator limit",
+      "a center past the Web Mercator limit",
       { view: { center: { lat: 86, lng: 0 }, zoom: 3 } },
     ],
     [
-      "a centre beyond 180 degrees of longitude",
+      "a center beyond 180 degrees of longitude",
       { view: { center: { lat: 0, lng: 190 }, zoom: 3 } },
     ],
     [

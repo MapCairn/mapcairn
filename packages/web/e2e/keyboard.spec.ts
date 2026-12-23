@@ -62,7 +62,7 @@ test.describe("keyboard map controls", () => {
       await expect(mapPage.host).toHaveAttribute("data-zoom", "4.00");
     });
 
-    test("P drops a pin at the centre and focuses its card", async ({
+    test("P drops a pin at the center and focuses its card", async ({
       page,
       mapPage,
     }) => {

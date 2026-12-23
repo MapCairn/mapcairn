@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { MessageCatalogue, PaletteCommand } from "@mapcairn/core";
+import type { MapCommand, MessageCatalog } from "@mapcairn/core";
 import type { PrivateElementTags } from "../lit/privateElements";
 import type { PaletteElement } from "./PaletteElement";
 import { paletteContent } from "./paletteContent";
@@ -15,15 +15,15 @@ export interface MountedPaletteInputs {
   /** The node the dialog goes before, or null to go last. */
   readonly before: Node | null;
   /** The enabled commands, in display order. Read each time the dialog opens and before one runs. */
-  readonly readCommands: () => readonly PaletteCommand[];
+  readonly readCommands: () => readonly MapCommand[];
   /** Puts focus on the map, for when the control the dialog was opened from has gone. */
   readonly focusMap: () => void;
   /** Hands text to the search box, or undefined when the page has none, which leaves the dialog without a Search row. */
   readonly searchFor: ((text: string) => void) | undefined;
   /** Holds the map's announcer while the dialog is open (see `PaletteElement.holdAnnouncer`). */
   readonly holdAnnouncer: (urgent: (message: string) => void) => () => void;
-  /** The catalogue in use. */
-  readonly messages: MessageCatalogue;
+  /** The catalog in use. */
+  readonly messages: MessageCatalog;
   /** The shortcut the footer names, or undefined when the page has none, which leaves the dialog without a footer. */
   readonly shortcut?: PaletteShortcut;
   /** Whether the device has a fine pointer, read each time the dialog opens. The footer shows only then, as a touch screen has no keyboard to press it on. */
@@ -36,8 +36,8 @@ export interface MountedPalette {
   isOpen(): boolean;
   /** Shows the dialog, drawing it first if this is the first time. */
   open(): void;
-  /** Takes the catalogue in use and reads the commands again while the dialog is showing. */
-  update(messages: MessageCatalogue): void;
+  /** Takes the catalog in use and reads the commands again while the dialog is showing. */
+  update(messages: MessageCatalog): void;
   /** Takes the dialog out of the page. */
   destroy(): void;
 }

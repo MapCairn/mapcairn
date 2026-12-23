@@ -7,7 +7,7 @@ import { defineConfig } from "cf/config";
  * It is read by `cf deploy`; the assets are the folder `pnpm run
  * storybook:site` assembles (`sites/storybook/build`: the static Storybook
  * build plus `health`, `robots.txt` and `_headers`, which are the Worker's
- * whole behaviour; `scripts/storybookSite.mjs` writes and checks them).
+ * whole behavior; `scripts/storybookSite.mjs` writes and checks them).
  *
  * The Worker owns `storybook.mapcairn.org` as a Custom Domain, and keeps
  * `storybook.mapcairn.com` attached until a redirect on that zone replaces it.

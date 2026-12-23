@@ -96,7 +96,7 @@ describe("readmeLinkFindings", () => {
 
   it("reports a relative link, which npm's README page cannot follow", () => {
     const found = findings({
-      "packages/core/README.md": "The [licence](../../LICENSE) text.",
+      "packages/core/README.md": "The [license](../../LICENSE) text.",
     });
     expect(found[0]?.reason).toMatch(/relative link/);
   });
@@ -156,7 +156,7 @@ describe("readmeLinkFindings", () => {
         "",
         "## Set up",
         "",
-        `[Licence](${REPOSITORY}/blob/main/packages/core/LICENSE)`,
+        `[License](${REPOSITORY}/blob/main/packages/core/LICENSE)`,
         `[Design](${REPOSITORY}/blob/main/DESIGN.md#the-tokens)`,
         `[Package](${REPOSITORY}/tree/main/packages/core)`,
         `[Extending](https://docs.mapcairn.org/guides/extending/#add-a-layer)`,
@@ -164,7 +164,7 @@ describe("readmeLinkFindings", () => {
         "[Home](https://docs.mapcairn.org/)",
         "[Back](#set-up)",
       ].join("\n"),
-      "packages/core/LICENSE": "licence text",
+      "packages/core/LICENSE": "license text",
       "packages/core": "",
       "DESIGN.md": "# Design\n\n## The tokens\n",
       "sites/docs/docs/guides/extending.md": "# Extending\n\n## Add a layer\n",
@@ -184,9 +184,9 @@ describe("readmeLinkFindings", () => {
 
   it("reports a reference definition that does not resolve", () => {
     const readme = [
-      "Use [the licence][licence].",
+      "Use [the license][license].",
       "",
-      "[licence]: https://github.com/MapCairn/mapcairn/blob/main/gone.md",
+      "[license]: https://github.com/MapCairn/mapcairn/blob/main/gone.md",
     ].join("\n");
     const found = findings({ "packages/core/README.md": readme });
     expect(found[0]?.line).toBe(3);

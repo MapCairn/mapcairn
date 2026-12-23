@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { LatLng } from "../ports/geometry";
-import type { MessageCatalogue } from "../ports/messages";
-import { distanceMetres } from "./geo";
+import type { MessageCatalog } from "../ports/messages";
+import { distanceMeters } from "./geo";
 import {
-  MAX_CIRCLE_RADIUS_METRES,
+  MAX_CIRCLE_RADIUS_METERS,
   MAX_DRAWING_SHAPES,
   shapeLabel,
   validateShape,
@@ -18,8 +18,8 @@ import type { DrawKind, DrawRefusal, DrawSelection, DrawShape } from "./types";
  */
 export const DRAW_HISTORY_LIMIT = 100;
 
-/** The shortest radius a circle can be given by a tap, in metres. */
-const MIN_CIRCLE_RADIUS_METRES = 0.5;
+/** The shortest radius a circle can be given by a tap, in meters. */
+const MIN_CIRCLE_RADIUS_METERS = 0.5;
 
 /**
  * What the last action did, for the interface to announce. Every action that
@@ -73,8 +73,8 @@ export interface DrawShapeInput {
   readonly kind: DrawKind;
   /** The shape's positions, in order. */
   readonly vertices: readonly LatLng[];
-  /** A circle's radius in metres. Ignored for other kinds. */
-  readonly radiusMetres?: number;
+  /** A circle's radius in meters. Ignored for other kinds. */
+  readonly radiusMeters?: number;
 }
 
 /**
@@ -169,7 +169,7 @@ export type DrawAction =
   | {
       readonly type: "setRadius";
       readonly shapeId: string;
-      readonly metres: number;
+      readonly meters: number;
       readonly coalesceKey?: string;
     }
   | { readonly type: "finish" }
@@ -268,12 +268,12 @@ function findShape(state: DrawState, shapeId: string): DrawShape | undefined {
 }
 
 /**
- * What names a new shape: the catalogue in use, or the shipped English when
+ * What names a new shape: the catalog in use, or the shipped English when
  * there is none.
  */
-type Labeller = Pick<MessageCatalogue, "t"> | undefined;
+type Labeler = Pick<MessageCatalog, "t"> | undefined;
 
-function startShape(state: DrawState, at: LatLng, labels: Labeller): DrawState {
+function startShape(state: DrawState, at: LatLng, labels: Labeler): DrawState {
   if (state.shapes.length >= MAX_DRAWING_SHAPES) {
     return reject(state, "drawing-full");
   }
@@ -304,18 +304,18 @@ function setCircleRadius(
   draft: DrawShape,
   at: LatLng,
 ): DrawState {
-  const centre = draft.vertices[0] as LatLng;
-  const radius = distanceMetres(centre, at);
-  if (radius < MIN_CIRCLE_RADIUS_METRES) {
+  const center = draft.vertices[0] as LatLng;
+  const radius = distanceMeters(center, at);
+  if (radius < MIN_CIRCLE_RADIUS_METERS) {
     return reject(state, "degenerate");
   }
-  if (radius > MAX_CIRCLE_RADIUS_METRES) {
+  if (radius > MAX_CIRCLE_RADIUS_METERS) {
     return reject(state, "radius-too-large");
   }
   return commit(state, {
     shapes: replaceShape(state, draft.id, (shape) => ({
       ...shape,
-      radiusMetres: radius,
+      radiusMeters: radius,
       done: true,
     })),
     selection: { shapeId: draft.id, vertex: null },
@@ -323,7 +323,7 @@ function setCircleRadius(
   });
 }
 
-function addVertex(state: DrawState, at: LatLng, labels: Labeller): DrawState {
+function addVertex(state: DrawState, at: LatLng, labels: Labeler): DrawState {
   if (!usable(at)) {
     return state;
   }
@@ -438,10 +438,10 @@ function setRadius(
   if (shape?.kind !== "circle") {
     return state;
   }
-  if (!Number.isFinite(action.metres) || action.metres <= 0) {
+  if (!Number.isFinite(action.meters) || action.meters <= 0) {
     return reject(state, "degenerate");
   }
-  if (action.metres > MAX_CIRCLE_RADIUS_METRES) {
+  if (action.meters > MAX_CIRCLE_RADIUS_METERS) {
     return reject(state, "radius-too-large");
   }
   return commit(
@@ -449,7 +449,7 @@ function setRadius(
     {
       shapes: replaceShape(state, shape.id, (current) => ({
         ...current,
-        radiusMetres: action.metres,
+        radiusMeters: action.meters,
       })),
       lastEvent: { type: "vertex-moved", shapeId: shape.id, index: 0 },
     },
@@ -578,7 +578,7 @@ function select(
   };
 }
 
-/** The vertex a step lands on: the first or last when none is selected, else the neighbour, wrapping. */
+/** The vertex a step lands on: the first or last when none is selected, else the neighbor, wrapping. */
 function steppedVertex(
   current: number | null,
   delta: 1 | -1,
@@ -669,7 +669,7 @@ function redo(state: DrawState): DrawState {
 function finishInputs(
   inputs: readonly DrawShapeInput[],
   from: Pick<DrawState, "nextId" | "serials">,
-  labels: Labeller,
+  labels: Labeler,
 ): Pick<DrawState, "nextId" | "serials"> & { shapes: DrawShape[] } {
   let nextId = from.nextId;
   const serials = { ...from.serials };
@@ -681,9 +681,9 @@ function finishInputs(
       kind: input.kind,
       label: shapeLabel(input.kind, serial, labels),
       vertices: input.vertices,
-      ...(input.radiusMetres === undefined
+      ...(input.radiusMeters === undefined
         ? {}
-        : { radiusMetres: input.radiusMetres }),
+        : { radiusMeters: input.radiusMeters }),
       done: true,
     };
     if (validateShape(candidate) === null) {
@@ -698,7 +698,7 @@ function finishInputs(
 function load(
   state: DrawState,
   inputs: readonly DrawShapeInput[],
-  labels: Labeller,
+  labels: Labeler,
 ): DrawState {
   const { shapes, nextId, serials } = finishInputs(
     inputs,
@@ -730,7 +730,7 @@ function load(
 function importShapes(
   state: DrawState,
   inputs: readonly DrawShapeInput[],
-  labels: Labeller,
+  labels: Labeler,
 ): DrawState {
   const {
     shapes: added,
@@ -784,7 +784,7 @@ function followSelection(
 function reduceDraw(
   state: DrawState,
   action: DrawAction,
-  labels: Labeller,
+  labels: Labeler,
 ): DrawState {
   return followSelection(state, applyAction(state, action, labels), action);
 }
@@ -792,7 +792,7 @@ function reduceDraw(
 function applyAction(
   state: DrawState,
   action: DrawAction,
-  labels: Labeller,
+  labels: Labeler,
 ): DrawState {
   switch (action.type) {
     case "setMode":
@@ -836,13 +836,13 @@ function applyAction(
 
 /**
  * Builds a drawing reducer that names the shapes it creates with `labels`
- * (the shipped English when none is given): pass a catalogue so a new shape is
+ * (the shipped English when none is given): pass a catalog so a new shape is
  * called "Veelhoek 1" rather than "Polygon 1". Pure, as {@link drawReducer}.
  *
  * @internal
  */
 export function createDrawReducer(
-  labels?: Pick<MessageCatalogue, "t">,
+  labels?: Pick<MessageCatalog, "t">,
 ): (state: DrawState, action: DrawAction) => DrawState {
   return (state, action) => reduceDraw(state, action, labels);
 }

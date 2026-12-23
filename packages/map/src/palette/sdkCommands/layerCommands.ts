@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { MessageKey, PaletteCommand } from "@mapcairn/core";
+import type { MapCommand, MessageKey } from "@mapcairn/core";
 import type { DataLayers } from "../../layers/dataLayers";
 import { LAYERS_GROUP } from "./sdkGroups";
 
@@ -24,9 +24,7 @@ function layerReason(
  * each time the palette reads its commands, so a layer that loads later
  * appears, and again as the command runs.
  */
-export function layerCommands(
-  layers: () => DataLayers,
-): readonly PaletteCommand[] {
+export function layerCommands(layers: () => DataLayers): readonly MapCommand[] {
   return layers().layers.map(({ definition, enabled, status }) => ({
     id: `${LAYER_COMMAND_PREFIX}${definition.id}`,
     title: definition.name,

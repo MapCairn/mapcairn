@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import {
   parseUrlHash,
-  serialiseUrlHash,
+  serializeUrlHash,
   type UrlState,
   type UrlStateValue,
 } from "@mapcairn/core";
@@ -60,7 +60,7 @@ function defaultDocument(): UrlStateDocument | undefined {
  * A {@link UrlState} over the page address's hash.
  *
  * @remarks Reads parse `location.hash` with the core `parseUrlHash`. Writes use
- *   `serialiseUrlHash`, wait for 300 ms of quiet so a drag is one update, and
+ *   `serializeUrlHash`, wait for 300 ms of quiet so a drag is one update, and
  *   change the address with `history.replaceState` only, never `pushState`, so
  *   the back button is never spammed. The path and query string are kept, and
  *   so is `history.state`. A write
@@ -119,7 +119,7 @@ export class BrowserUrlState implements UrlState {
     const base = location
       ? `${location.origin}${location.pathname}${location.search}`
       : "";
-    return `${base}${serialiseUrlHash(value)}`;
+    return `${base}${serializeUrlHash(value)}`;
   }
 
   /** Applies a pending write to the address now. Does nothing when none is pending. */
@@ -135,7 +135,7 @@ export class BrowserUrlState implements UrlState {
       return;
     }
     try {
-      const hash = serialiseUrlHash(value);
+      const hash = serializeUrlHash(value);
       if (hash === win.location.hash) {
         return;
       }

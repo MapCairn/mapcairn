@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  FakeMessageCatalogue,
-  type MessageCatalogue,
+  FakeMessageCatalog,
+  type MessageCatalog,
   type MessageStore,
   type MessageStoreState,
 } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
 import { keepContainerLanguage } from "./containerLanguage";
 
-/** A catalogue that says which language it speaks. */
-function speaking(language: string): MessageCatalogue {
-  return new FakeMessageCatalogue({ language });
+/** A catalog that says which language it speaks. */
+function speaking(language: string): MessageCatalog {
+  return new FakeMessageCatalog({ language });
 }
 
 /** A message store the test moves to another language. */
@@ -46,14 +46,14 @@ function storeIn(language: string) {
 }
 
 const HOST_LANGUAGES = {
-  defaultLanguage: "en-GB",
+  defaultLanguage: "en-US",
   languages: [
-    { tag: "en-GB", label: "English" },
+    { tag: "en-US", label: "English" },
     { tag: "af", label: "Afrikaans" },
     { tag: "ar", label: "Arabic", direction: "rtl" as const },
     { tag: "xx", label: "Odd", direction: "rtl" as const },
   ],
-  load: () => new FakeMessageCatalogue(),
+  load: () => new FakeMessageCatalog(),
 };
 
 function start(language: string, { hostLanguages = true } = {}) {
@@ -62,7 +62,7 @@ function start(language: string, { hostLanguages = true } = {}) {
   const stop = keepContainerLanguage({
     element,
     services: {
-      messages: speaking("en-GB"),
+      messages: speaking("en-US"),
       languages: hostLanguages ? HOST_LANGUAGES : undefined,
     },
     messageStore: store,
@@ -87,14 +87,14 @@ describe("keepContainerLanguage", () => {
     expect(element.getAttribute("lang")).toBe("xx");
     expect(element.getAttribute("dir")).toBe("rtl");
 
-    switchTo("en-GB");
+    switchTo("en-US");
     expect(element.getAttribute("dir")).toBe("ltr");
   });
 
   it("speaks English, left to right, when the host offers no languages", () => {
     const { element } = start("af", { hostLanguages: false });
 
-    expect(element.getAttribute("lang")).toBe("en-GB");
+    expect(element.getAttribute("lang")).toBe("en-US");
     expect(element.getAttribute("dir")).toBe("ltr");
   });
 
@@ -104,12 +104,12 @@ describe("keepContainerLanguage", () => {
     const { store, switchTo } = storeIn("af");
     const stop = keepContainerLanguage({
       element,
-      services: { messages: speaking("en-GB"), languages: HOST_LANGUAGES },
+      services: { messages: speaking("en-US"), languages: HOST_LANGUAGES },
       messageStore: store,
       writeDirection: false,
     });
 
-    switchTo("en-GB");
+    switchTo("en-US");
     stop();
 
     expect(element.getAttribute("dir")).toBe("rtl");
@@ -121,7 +121,7 @@ describe("keepContainerLanguage", () => {
     const { store, switchTo, listeners } = storeIn("af");
     const stop = keepContainerLanguage({
       element,
-      services: { messages: speaking("en-GB"), languages: HOST_LANGUAGES },
+      services: { messages: speaking("en-US"), languages: HOST_LANGUAGES },
       messageStore: store,
       writeDirection: true,
     });

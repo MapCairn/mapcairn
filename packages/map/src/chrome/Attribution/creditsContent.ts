@@ -4,7 +4,7 @@ import {
   type AttributionEntry,
   type BasemapDefinition,
   buildAttribution,
-  type MessageCatalogue,
+  type MessageCatalog,
 } from "@mapcairn/core";
 
 /** A link to a page of the host's own, such as its About page. */
@@ -40,7 +40,7 @@ export interface CreditsContentInputs {
    * opens in the same tab.
    */
   readonly aboutLink: AttributionAboutLink | undefined;
-  readonly messages: MessageCatalogue;
+  readonly messages: MessageCatalog;
   readonly regionName: string;
 }
 

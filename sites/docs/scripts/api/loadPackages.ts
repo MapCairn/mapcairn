@@ -9,7 +9,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
-import { LINK_MARKER, type ModuleInput, type PackageInput } from "./catalogue";
+import { LINK_MARKER, type ModuleInput, type PackageInput } from "./catalog";
 import { extractExports } from "./extract";
 import { indexSource } from "./sourceLinks";
 
@@ -83,7 +83,7 @@ export function starExports(source: string): string[] {
 }
 
 /**
- * Reads one SDK package into what the catalogue builds from. It fails, naming
+ * Reads one SDK package into what the catalog builds from. It fails, naming
  * the file, when a committed API report is missing, so a package cannot be
  * left out of the reference without the build saying so.
  * @param repositoryRoot - The repository's folder.

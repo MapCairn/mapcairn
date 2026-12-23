@@ -18,7 +18,7 @@ const DEFAULT_TOOL_COUNT = 1;
  * The height the end stack needs to show the zoom group under the main
  * group: the tools shown (one by default: Locate me), the two zoom
  * controls, the gap between the groups and the hairlines (the dividers between
- * neighbours and the groups' borders), plus the compass and its gap while it
+ * neighbors and the groups' borders), plus the compass and its gap while it
  * shows. With no control in the main group there is no group, so no gap and no
  * hairlines of its own. Below this, and only when the user has not chosen to
  * show zoom buttons, the zoom group yields.

@@ -3,12 +3,12 @@
 
 import { accentRolesFor } from "./accent";
 import {
-  type InvalidColour,
-  type InvalidColourReason,
+  type InvalidColor,
+  type InvalidColorReason,
   invalidReason,
   isRole,
-  type ThemeColours,
-} from "./colourReason";
+  type ThemeColors,
+} from "./colorReason";
 import {
   type BackdropName,
   type ContrastBackground,
@@ -16,10 +16,10 @@ import {
   contrastPairs,
   measurePair,
   type PairKind,
-  type ThemeColourRole,
+  type ThemeColorRole,
 } from "./contrastPairs";
 import type { ThemeName } from "./names";
-import { type ColourRoles, themeValues } from "./tokenValues";
+import { type ColorRoles, themeValues } from "./tokenValues";
 
 /**
  * The corner styles `ThemeOverride.shape` takes: `square`, `default` (the
@@ -29,14 +29,14 @@ import { type ColourRoles, themeValues } from "./tokenValues";
  */
 export type ThemeShape = "square" | "default" | "round";
 
-/** A proposed theme: some colour roles, per theme. A role left out keeps its default. */
+/** A proposed theme: some color roles, per theme. A role left out keeps its default. */
 export interface ThemeOverride {
   /**
-   * One brand colour for both themes: hex, `rgb()` or `oklch()`, opaque and
+   * One brand color for both themes: hex, `rgb()` or `oklch()`, opaque and
    * inside sRGB. The accent's tint, the text on it and the focus ring are
    * derived from it, and where it falls below WCAG 2.2 AA in a theme its
    * lightness moves to the nearest value that passes (see
-   * {@link resolveAccent}). A role set in `colour` is used as written and
+   * {@link resolveAccent}). A role set in `color` is used as written and
    * never moved, and wins over this. {@link checkThemeContrast} resolves it
    * the same way and measures the roles that result, and
    * {@link createThemeStylesheet} writes them, with the filled control and
@@ -44,10 +44,10 @@ export interface ThemeOverride {
    * `selectedRow`), which a host never sets and this check does not measure.
    */
   accent?: string;
-  /** Colour roles to change, per theme. */
-  colour?: {
-    light?: Partial<ThemeColours>;
-    dark?: Partial<ThemeColours>;
+  /** Color roles to change, per theme. */
+  color?: {
+    light?: Partial<ThemeColors>;
+    dark?: Partial<ThemeColors>;
   };
   /**
    * A font-family list such as `"Brand Sans", system-ui, sans-serif`: plain
@@ -76,15 +76,15 @@ export interface ThemeOverride {
   shape?: ThemeShape;
 }
 
-/** Keys of an override that are not colours: they are not checked here, and not unknown. */
-const NON_COLOUR_KEYS: ReadonlySet<string> = new Set(["fontFamily", "shape"]);
+/** Keys of an override that are not colors: they are not checked here, and not unknown. */
+const NON_COLOR_KEYS: ReadonlySet<string> = new Set(["fontFamily", "shape"]);
 
 /** The measured contrast of one pair, in one theme, over one backdrop. */
 export interface ContrastFinding {
   /** The theme the finding is for. */
   theme: ThemeName;
   /** The role drawn: text, an icon, an edge or a ring. */
-  foreground: ThemeColourRole;
+  foreground: ThemeColorRole;
   /** The role it sits on, or `map` for the bare map. */
   background: ContrastBackground;
   /** The map backdrop checked over, or `null` for an opaque background. */
@@ -106,7 +106,7 @@ export interface ThemeContrastCheck {
   /** One finding for each pair, theme and backdrop that could be checked. */
   findings: ContrastFinding[];
   /** What could not be checked, and why. */
-  invalid: InvalidColour[];
+  invalid: InvalidColor[];
 }
 
 const themeNames: readonly ThemeName[] = ["light", "dark"];
@@ -121,19 +121,19 @@ function isPlainRecord(value: unknown): value is Record<string, unknown> {
 }
 
 interface ResolvedTheme {
-  roles: ColourRoles;
+  roles: ColorRoles;
   invalidRoles: ReadonlySet<string>;
-  invalid: InvalidColour[];
+  invalid: InvalidColor[];
 }
 
-/** What could be read of an override's shape before any colour is looked at. */
+/** What could be read of an override's shape before any color is looked at. */
 interface ProposedThemes {
   proposed: Partial<Record<ThemeName, Record<string, unknown>>>;
   /** The `accent` shorthand as written, or `undefined` when it is not set. */
   accent: unknown;
   /** Themes whose section is not an object: nothing is checked for them. */
   skipped: Set<ThemeName>;
-  invalid: InvalidColour[];
+  invalid: InvalidColor[];
 }
 
 function isThemeName(key: string): key is ThemeName {
@@ -156,7 +156,7 @@ function readProposedThemes(override: unknown): ProposedThemes {
     theme: ThemeName | null,
     role: string,
     value: unknown,
-    reason: InvalidColourReason,
+    reason: InvalidColorReason,
   ): void => {
     result.invalid.push({ theme, role, value, reason });
   };
@@ -164,38 +164,38 @@ function readProposedThemes(override: unknown): ProposedThemes {
     report(null, "override", override, "malformed");
     return result;
   }
-  for (const [key, colour] of Object.entries(override)) {
-    if (NON_COLOUR_KEYS.has(key)) {
+  for (const [key, color] of Object.entries(override)) {
+    if (NON_COLOR_KEYS.has(key)) {
       continue;
     }
     if (key === "accent") {
-      result.accent = colour;
-    } else if (key !== "colour") {
-      report(null, key, colour, "unknown-key");
-    } else if (colour !== undefined && !isPlainRecord(colour)) {
-      report(null, "colour", colour, "malformed");
+      result.accent = color;
+    } else if (key !== "color") {
+      report(null, key, color, "unknown-key");
+    } else if (color !== undefined && !isPlainRecord(color)) {
+      report(null, "color", color, "malformed");
     } else {
-      readThemeSections(colour ?? {}, result, report);
+      readThemeSections(color ?? {}, result, report);
     }
   }
   return result;
 }
 
 function readThemeSections(
-  colour: Record<string, unknown>,
+  color: Record<string, unknown>,
   result: ProposedThemes,
   report: (
     theme: ThemeName | null,
     role: string,
     value: unknown,
-    reason: InvalidColourReason,
+    reason: InvalidColorReason,
   ) => void,
 ): void {
-  for (const [key, section] of Object.entries(colour)) {
+  for (const [key, section] of Object.entries(color)) {
     if (!isThemeName(key)) {
       report(null, key, section, "unknown-key");
     } else if (section !== undefined && !isPlainRecord(section)) {
-      report(key, "colour", section, "malformed");
+      report(key, "color", section, "malformed");
       result.skipped.add(key);
     } else if (section !== undefined) {
       result.proposed[key] = section;
@@ -203,14 +203,14 @@ function readThemeSections(
   }
 }
 
-function resolveThemeColours(
+function resolveThemeColors(
   theme: ThemeName,
   proposed: Record<string, unknown> | undefined,
-  fromAccent: Partial<ThemeColours>,
+  fromAccent: Partial<ThemeColors>,
 ): ResolvedTheme {
-  const roles: ColourRoles = { ...themeValues[theme].colour, ...fromAccent };
+  const roles: ColorRoles = { ...themeValues[theme].color, ...fromAccent };
   const invalidRoles = new Set<string>();
-  const invalid: InvalidColour[] = [];
+  const invalid: InvalidColor[] = [];
   for (const [role, value] of Object.entries(proposed ?? {})) {
     if (value === undefined) {
       continue;
@@ -263,24 +263,24 @@ function findingsFor(
  * roles that come out (the accent as given or moved, its tint, the text on it
  * and the focus ring) are the ones measured, so what this reports is what
  * {@link createThemeStylesheet} would write. An accent that cannot be resolved
- * is measured unmoved, so its failing pairs show. A role set in `colour` wins
+ * is measured unmoved, so its failing pairs show. A role set in `color` wins
  * over what the accent derives. An `accent` that cannot be read is listed in
  * `invalid` with the role `accent`.
  *
  * Pure and total: it never throws and never decides whether a theme is
- * accepted. A colour it cannot check is reported in `invalid`, and the pairs
+ * accepted. A color it cannot check is reported in `invalid`, and the pairs
  * that depend on it are left out of `findings`; the host decides what a
- * failure means. Only the default colour set is checked: the opaque and
+ * failure means. Only the default color set is checked: the opaque and
  * `prefers-contrast: more` sets are not overridable.
  *
- * @param override - The proposed colours for light and dark.
+ * @param override - The proposed colors for light and dark.
  * @returns A finding for every checked pair and backdrop, in both themes.
  */
 export function checkThemeContrast(
   override: ThemeOverride,
 ): ThemeContrastCheck {
   const findings: ContrastFinding[] = [];
-  const invalid: InvalidColour[] = [];
+  const invalid: InvalidColor[] = [];
   try {
     const {
       proposed,
@@ -309,13 +309,9 @@ export function checkThemeContrast(
             : accentRolesFor(
                 theme,
                 usableAccent as string,
-                proposed[theme] as Partial<ThemeColours>,
+                proposed[theme] as Partial<ThemeColors>,
               );
-        const resolved = resolveThemeColours(
-          theme,
-          proposed[theme],
-          fromAccent,
-        );
+        const resolved = resolveThemeColors(theme, proposed[theme], fromAccent);
         invalid.push(...resolved.invalid);
         findings.push(...findingsFor(theme, resolved));
       } catch {
@@ -332,6 +328,6 @@ export function checkThemeContrast(
   };
 }
 
-function unreadable(theme: ThemeName | null): InvalidColour {
-  return { theme, role: "colour", value: undefined, reason: "unreadable" };
+function unreadable(theme: ThemeName | null): InvalidColor {
+  return { theme, role: "color", value: undefined, reason: "unreadable" };
 }

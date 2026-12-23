@@ -6,7 +6,7 @@ import {
   type FeatureSelection,
   type FormatterRegistry,
   featureRefKey,
-  type MessageCatalogue,
+  type MessageCatalog,
 } from "@mapcairn/core";
 import { createSessionStore } from "../session/sessionPlumbing";
 import type { Announce } from "../ui/LiveRegion";
@@ -67,8 +67,8 @@ export interface SelectionSessionInputs {
   readonly store: FeatureSelection;
   /** Says a change through the app-wide announcer. */
   readonly announce: () => Announce;
-  /** The catalogue that words a feature's title. */
-  readonly messages: () => MessageCatalogue;
+  /** The catalog that words a feature's title. */
+  readonly messages: () => MessageCatalog;
   /** The formatters card templates may name, for the titles in messages. */
   readonly formatters: () => FormatterRegistry;
   /** The clock the layers use, for the titles. */
@@ -77,10 +77,10 @@ export interface SelectionSessionInputs {
 
 /** The layers a {@link SelectionSession} resolves its references against. */
 export interface SelectionLayers {
-  /** The state of every layer in the catalogue. */
+  /** The state of every layer in the catalog. */
   readonly layerStates: readonly DataLayerState[];
-  /** Whether the catalogue holds a ready list. */
-  readonly catalogueReady: boolean;
+  /** Whether the catalog holds a ready list. */
+  readonly catalogReady: boolean;
 }
 
 /** The selected set as plain state: its state, its actions and what each change announces. */
@@ -101,7 +101,7 @@ export interface SelectionSession {
   readonly connect: () => () => void;
   /**
    * Gives the session the layers as they are now: the kept features are
-   * brought up to date, and the references of a layer that a ready catalogue
+   * brought up to date, and the references of a layer that a ready catalog
    * no longer lists are dropped, once and in one message.
    */
   readonly setLayers: (layers: SelectionLayers) => void;
@@ -140,7 +140,7 @@ export function createSelectionSession(
   });
   let layerStates = NO_LAYERS;
   /**
-   * The ids of the list the catalogue last held while it was ready: none
+   * The ids of the list the catalog last held while it was ready: none
    * until its first ready list. Loading and failed states leave it as it was,
    * so a later list is compared with the last one that was ready.
    */
@@ -176,7 +176,7 @@ export function createSelectionSession(
     return entry?.status === "shown"
       ? featureTitle(entry.definition, entry.feature, inputs.formatters(), {
           now: inputs.now(),
-          catalogue: inputs.messages(),
+          catalog: inputs.messages(),
         })
       : null;
   };
@@ -241,7 +241,7 @@ export function createSelectionSession(
       if (snapshots !== store.getSnapshot().snapshots) {
         show({ snapshots });
       }
-      if (layers.catalogueReady) {
+      if (layers.catalogReady) {
         dropRemovedLayers();
       }
     },

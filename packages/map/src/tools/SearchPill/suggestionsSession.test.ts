@@ -23,12 +23,12 @@ import {
 const CAPE_TOWN: SearchResult = {
   id: "ct",
   label: "Cape Town",
-  centre: { lat: -33.9249, lng: 18.4241 },
+  center: { lat: -33.9249, lng: 18.4241 },
 };
 const CAPRICORN: SearchResult = {
   id: "cp",
   label: "Capricorn",
-  centre: { lat: -23.9, lng: 29.4 },
+  center: { lat: -23.9, lng: 29.4 },
 };
 const UNAVAILABLE = "Suggestions are unavailable. Press Enter to search.";
 
@@ -185,7 +185,7 @@ describe("createSuggestionsSession", () => {
     },
   );
 
-  it("reads the announcer and the catalogue afresh each time it needs them", async () => {
+  it("reads the announcer and the catalog afresh each time it needs them", async () => {
     const first = createFakeServices();
     const second = createFakeServices();
     first.fakes.suggestions.setDefaultResults([CAPE_TOWN]);

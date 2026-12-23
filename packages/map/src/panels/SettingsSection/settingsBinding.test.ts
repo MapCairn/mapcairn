@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   type LanguageOption,
   type Settings,
 } from "@mapcairn/core";
@@ -11,7 +11,7 @@ import type { SettingsSectionElement } from "./SettingsSectionElement";
 import { createSettingsBinding, type SettingsInputs } from "./settingsBinding";
 
 const OFFERED: readonly LanguageOption[] = [
-  { tag: "en-GB", label: "English" },
+  { tag: "en-US", label: "English" },
   { tag: "af", label: "Afrikaans" },
 ];
 
@@ -26,7 +26,7 @@ function inputs(patch: Partial<SettingsInputs> = {}): SettingsInputs {
     persistent: true,
     finePointer: true,
     offered: OFFERED,
-    automatic: "en-GB",
+    automatic: "en-US",
     direction: "ltr",
     privacyHref: "/privacy",
     privacyNote: undefined,
@@ -34,7 +34,7 @@ function inputs(patch: Partial<SettingsInputs> = {}): SettingsInputs {
   };
 }
 
-/** A binding with a section stand-in, drawn under the catalogue it is given. */
+/** A binding with a section stand-in, drawn under the catalog it is given. */
 function bound() {
   const binding = createSettingsBinding();
   const section = {} as SettingsSectionElement;
@@ -43,7 +43,7 @@ function bound() {
     language: string,
     patch: Partial<SettingsInputs> = {},
   ): void => {
-    const messages = new FakeMessageCatalogue({ language });
+    const messages = new FakeMessageCatalog({ language });
     binding.draw(section, inputs(patch), {
       headingId: "settings-heading",
       messages,
@@ -57,7 +57,7 @@ describe("the Settings binding's language announcements", () => {
   it("says nothing when the section is first drawn", () => {
     const { announce, draw } = bound();
 
-    draw("en-GB");
+    draw("en-US");
 
     expect(announce).not.toHaveBeenCalled();
   });
@@ -73,7 +73,7 @@ describe("the Settings binding's language announcements", () => {
 
   it("says the new language once, politely and not kept, when the language changes", () => {
     const { announce, draw } = bound();
-    draw("en-GB");
+    draw("en-US");
 
     draw("af");
     draw("af");
@@ -86,10 +86,10 @@ describe("the Settings binding's language announcements", () => {
 
   it("says each language it changes to, once for each change", () => {
     const { announce, draw } = bound();
-    draw("en-GB");
+    draw("en-US");
 
     draw("af");
-    draw("en-GB");
+    draw("en-US");
 
     expect(announce.mock.calls.map(([said]) => said)).toEqual([
       { key: "settings.language.changed", params: { language: "Afrikaans" } },
@@ -99,7 +99,7 @@ describe("the Settings binding's language announcements", () => {
 
   it("says nothing for a language the host does not offer", () => {
     const { announce, draw } = bound();
-    draw("en-GB");
+    draw("en-US");
 
     draw("fr");
 
@@ -108,9 +108,9 @@ describe("the Settings binding's language announcements", () => {
 
   it("still announces a failed load, kept, and not as a change", () => {
     const { announce, draw } = bound();
-    draw("en-GB");
+    draw("en-US");
 
-    draw("en-GB", {
+    draw("en-US", {
       languageLoad: { failed: "af", retrying: false, retry: vi.fn() },
     });
 
@@ -126,10 +126,10 @@ describe("the Settings binding's language announcements", () => {
   it("hands the section the language Automatic resolves to in its content, and follows it when it changes", () => {
     const { section, draw } = bound();
 
-    draw("en-GB", { automatic: "en-GB" });
+    draw("en-US", { automatic: "en-US" });
     expect(section.content.language?.options[0]?.label).toBe("English (auto)");
 
-    draw("en-GB", { automatic: "af" });
+    draw("en-US", { automatic: "af" });
     expect(section.content.language?.options[0]?.label).toBe(
       "Afrikaans (auto)",
     );

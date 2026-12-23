@@ -209,12 +209,12 @@ describe("vertex stepping and placing", () => {
     expect(drawKeyCommand(initialDrawState, key("]"))).toBeNull();
   });
 
-  it("places at the map centre with Space", () => {
+  it("places at the map center with Space", () => {
     expect(drawKeyCommand(withVertex, key(" "))).toEqual({
-      type: "placeAtCentre",
+      type: "placeAtCenter",
     });
     expect(drawKeyCommand(initialDrawState, key(" "))).toEqual({
-      type: "placeAtCentre",
+      type: "placeAtCenter",
     });
   });
 

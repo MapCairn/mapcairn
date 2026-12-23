@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { decodeShapes } from "../draw/share";
 import type { UrlStateValue } from "../ports/url";
-import { parseUrlHash, serialiseUrlHash } from "./index";
+import { parseUrlHash, serializeUrlHash } from "./index";
 
 /**
  * Links a person may already have shared, kept as literals. This list only
@@ -65,7 +65,7 @@ describe("links people have already shared", () => {
     "writes what it read from %s as a link that reads the same",
     (link) => {
       const read = parseUrlHash(link);
-      expect(parseUrlHash(serialiseUrlHash(read))).toEqual(read);
+      expect(parseUrlHash(serializeUrlHash(read))).toEqual(read);
     },
   );
 });
@@ -116,7 +116,7 @@ const SHARED_SHAPES: ReadonlyArray<readonly [string, string, unknown]> = [
       {
         kind: "circle",
         vertices: [{ lat: -1.2921, lng: 36.8219 }],
-        radiusMetres: 750,
+        radiusMeters: 750,
       },
     ],
   ],

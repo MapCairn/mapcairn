@@ -61,6 +61,6 @@ describe("FakeFileOpener", () => {
     controller.abort();
     expect(opener.waiting).toBe(true);
     opener.cancel();
-    await expect(next).rejects.toMatchObject({ kind: "cancelled" });
+    await expect(next).rejects.toMatchObject({ kind: "canceled" });
   });
 });

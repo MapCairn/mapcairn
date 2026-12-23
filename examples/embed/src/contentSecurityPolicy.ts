@@ -18,7 +18,7 @@ const SELF = "'self'";
 /** Any time and place will do: the origin of a URL does not depend on them. */
 const SAMPLE_TIME = 0;
 const SAMPLE_AREA: Bounds = { south: 0, west: 0, north: 1, east: 1 };
-const SAMPLE_TAP = { latlng: { lat: 0, lng: 0 }, zoom: 0 };
+const SAMPLE_TAP = { position: { lat: 0, lng: 0 }, zoom: 0 };
 
 /** What a host offers, and what it names itself, for {@link buildContentSecurityPolicy}. */
 export interface PolicyInputs {

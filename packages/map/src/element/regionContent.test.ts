@@ -3,8 +3,8 @@
 import {
   createFakeServices,
   createFormatterRegistry,
-  createMessageCatalogue,
-  EN_GB_CATALOGUE,
+  createMessageCatalog,
+  EN_US_CATALOG,
   FakeMapAdapter,
   type MapEditHandle,
   MapEngineError,
@@ -13,7 +13,7 @@ import {
   SAMPLE_TILE_LAYER,
   type ViewState,
 } from "@mapcairn/core";
-import { parseColour, toHex, tokenValues } from "@mapcairn/theme";
+import { parseColor, toHex, tokenValues } from "@mapcairn/theme";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { ChromeGeometry } from "../chrome/MapChrome";
 import { testMapContext } from "../chrome/MapChrome/chromeTestHarness";
@@ -71,7 +71,7 @@ const LEG: RouteLeg = {
       [2.4, 48.9],
     ],
   },
-  properties: { distance: 6000, duration: 600 },
+  properties: { distanceMeters: 6000, durationSeconds: 600 },
 };
 const ROUTE: RouteOutcome = {
   kind: "route",
@@ -172,7 +172,7 @@ function sessionOf() {
   const harness = createDataLayersHarness();
   const { services } = harness;
   const session = createDataLayersSession({
-    catalogue: services.layers,
+    catalog: services.layers,
     layerSource: services.fakes.layerSource,
     now: () => NOW,
     announce: () => harness.announce,
@@ -211,7 +211,7 @@ function inputsFor(
     selected: null,
     drawn: null,
     accuracy: null,
-    centreCrosshair: false,
+    centerCrosshair: false,
     stops: { stops: [], showCrosshair: false },
     pin: null,
     highlights: null,
@@ -322,7 +322,7 @@ describe("createRegionContent: directions", () => {
     expect(adapter.drawnLayers()).toEqual([]);
   });
 
-  it("draws the route again in the new theme's colours when the theme changes", () => {
+  it("draws the route again in the new theme's colors when the theme changes", () => {
     const adapter = new FakeMapAdapter();
     const { region } = stubRegion(adapter);
     const content = createRegionContent(
@@ -334,8 +334,8 @@ describe("createRegionContent: directions", () => {
 
     content.update(inputsFor({ result: ROUTE, theme: "dark" }));
 
-    expect(set.mock.calls.at(-1)?.[1]?.colour).toBe(
-      toHex(parseColour(tokenValues.themeValues.dark.colour.mapRoute)),
+    expect(set.mock.calls.at(-1)?.[1]?.color).toBe(
+      toHex(parseColor(tokenValues.themeValues.dark.color.mapRoute)),
     );
   });
 
@@ -419,19 +419,19 @@ describe("createRegionContent: overlays", () => {
     expect(testId(container, "directions-crosshair")).toBeNull();
   });
 
-  it("draws the accuracy circle and the centre crosshair", () => {
+  it("draws the accuracy circle and the center crosshair", () => {
     const { region, container } = stubRegion(new FakeMapAdapter());
     createRegionContent(
       region,
       tags,
       inputsFor({
-        accuracy: { center: POINT, accuracyMetres: 500 },
-        centreCrosshair: true,
+        accuracy: { center: POINT, accuracyMeters: 500 },
+        centerCrosshair: true,
       }),
     );
 
     expect(testId(container, "accuracy-circle")).not.toBeNull();
-    expect(testId(container, "centre-crosshair")).not.toBeNull();
+    expect(testId(container, "center-crosshair")).not.toBeNull();
   });
 
   it("draws the feature whose card is open", () => {
@@ -476,7 +476,7 @@ describe("createRegionContent: overlays", () => {
     expect(testId(container, "pin-marker")).toBeNull();
   });
 
-  it("draws the directions crosshair at the free centre, to the left of a right-to-left panel", () => {
+  it("draws the directions crosshair at the free center, to the left of a right-to-left panel", () => {
     const { region, container } = stubRegion(new FakeMapAdapter());
     const content = createRegionContent(
       region,
@@ -487,7 +487,7 @@ describe("createRegionContent: overlays", () => {
       container
         .querySelector('[data-testid="directions-crosshair"]')
         ?.querySelectorAll("line");
-    // The free centre of an 800 px map with a half-height sheet over it.
+    // The free center of an 800 px map with a half-height sheet over it.
     expect(Number(lines()?.[0]?.getAttribute("y1"))).toBe(200);
     expect(Number(lines()?.[1]?.getAttribute("x1"))).toBe(195);
 
@@ -531,8 +531,8 @@ describe("createRegionContent: a map without WebGL", () => {
     change({ error: new MapEngineError("webgl-unavailable") });
 
     const found = testId(container, "webgl-unavailable");
-    expect(found?.textContent).toContain(EN_GB_CATALOGUE["app.webgl.title"]);
-    expect(found?.textContent).toContain(EN_GB_CATALOGUE["app.webgl.advice"]);
+    expect(found?.textContent).toContain(EN_US_CATALOG["app.webgl.title"]);
+    expect(found?.textContent).toContain(EN_US_CATALOG["app.webgl.advice"]);
     expect(announce).toHaveBeenCalledTimes(1);
     expect(announce.mock.calls[0]?.[1]).toEqual({ priority: "assertive" });
   });
@@ -542,8 +542,8 @@ describe("createRegionContent: a map without WebGL", () => {
     const first = inputsFor({});
     const content = createRegionContent(region, tags, first);
     change({ error: new MapEngineError("webgl-unavailable") });
-    const other = createMessageCatalogue("af", {
-      ...EN_GB_CATALOGUE,
+    const other = createMessageCatalog("af", {
+      ...EN_US_CATALOG,
       "app.webgl.title": "Ander titel",
     });
 
@@ -568,7 +568,7 @@ describe("createRegionContent: a map without WebGL", () => {
     expect(announce).toHaveBeenCalledTimes(1);
   });
 
-  it("says the words once, not again on each change of the engine, until the catalogue changes", () => {
+  it("says the words once, not again on each change of the engine, until the catalog changes", () => {
     const { region, container, change } = stubRegion(null);
     const first = inputsFor({});
     const content = createRegionContent(region, tags, first);

@@ -2,16 +2,16 @@
 // Copyright MapCairn contributors
 
 import {
-  type InvalidColour,
+  type InvalidColor,
   invalidReason,
   isRole,
-  type ThemeColours,
-} from "./colourReason";
+  type ThemeColors,
+} from "./colorReason";
 import {
   compositeOver,
   contrastRatio,
   maxSrgbChroma,
-  parseColour,
+  parseColor,
   toHex,
   toOklch,
 } from "./contrast";
@@ -22,17 +22,17 @@ import {
   type ContrastPair,
   contrastPairs,
   measurePair,
-  type ThemeColourRole,
+  type ThemeColorRole,
 } from "./contrastPairs";
 import type { ThemeName } from "./names";
 import {
-  type ColourRoles,
+  type ColorRoles,
   representativeBackdrops,
   themeValues,
 } from "./tokenValues";
 
 /**
- * The roles one accent colour drives. `accentFill` and `selectedRow` are
+ * The roles one accent color drives. `accentFill` and `selectedRow` are
  * derived from the accent and its tint and are not roles a host sets.
  */
 export type AccentRole =
@@ -51,11 +51,11 @@ type SearchedRole = Exclude<AccentRole, FillRole>;
 
 /**
  * The background of a filled control and of a selected list row in one theme,
- * which a host's accent and colours decide and a host never sets.
+ * which a host's accent and colors decide and a host never sets.
  *
  * @beta Added in 0.5.0.
  */
-export interface FillColours {
+export interface FillColors {
   /** The background of a filled control, as `#rrggbb`. */
   accentFill: string;
   /** The background of a selected list row, as `#rrggbb`. */
@@ -75,7 +75,7 @@ export interface DerivedRole {
   theme: ThemeName;
   /** The role. */
   role: AccentRole;
-  /** The colour used, as `#rrggbb`. */
+  /** The color used, as `#rrggbb`. */
   value: string;
   /** How the value was reached. */
   source: DerivedSource;
@@ -84,7 +84,7 @@ export interface DerivedRole {
 /** The first pair that fails in a theme: what is measured and what it reaches. */
 export interface AccentPair {
   /** The role drawn. */
-  foreground: ThemeColourRole;
+  foreground: ThemeColorRole;
   /** What it sits on. */
   background: ContrastBackground;
   /** The ratio reached, unrounded. */
@@ -93,19 +93,19 @@ export interface AccentPair {
   required: number;
 }
 
-/** A colour that cannot reach WCAG 2.2 AA, and the nearest one that can. */
+/** A color that cannot reach WCAG 2.2 AA, and the nearest one that can. */
 export interface AccentFailure {
   /** The theme it fails in. */
   theme: ThemeName;
   /** The role that fails. */
   role: AccentRole;
-  /** The colour as the host gave it. */
+  /** The color as the host gave it. */
   value: string;
-  /** The nearest colour in lightness that passes, or `undefined` when none does. */
+  /** The nearest color in lightness that passes, or `undefined` when none does. */
   nearest: string | undefined;
   /** The first pair that fails, or `undefined` when none could be found. */
   pair: AccentPair | undefined;
-  /** A sentence that says what failed and the nearest passing colour. */
+  /** A sentence that says what failed and the nearest passing color. */
   message: string;
 }
 
@@ -115,24 +115,24 @@ export type AccentResolution =
       /** True: every theme asked for has an accent that holds. */
       ok: true;
       /** The roles to write for each theme asked for. A role the host set is not in it. */
-      colour: Record<ThemeName, Partial<ThemeColours>>;
+      color: Record<ThemeName, Partial<ThemeColors>>;
       /**
        * The filled control and selected row for each theme asked for, worked
-       * out from `colour` over the host's own roles. Kept apart from `colour`
-       * because a host never sets them, so `colour` stays a valid override.
+       * out from `color` over the host's own roles. Kept apart from `color`
+       * because a host never sets them, so `color` stays a valid override.
        *
        * @beta Added in 0.5.0.
        */
-      fill: Partial<Record<ThemeName, FillColours>>;
-      /** Each role in `colour` and `fill`, with how it was reached. */
+      fill: Partial<Record<ThemeName, FillColors>>;
+      /** Each role in `color` and `fill`, with how it was reached. */
       derived: DerivedRole[];
     }
   | {
       /** False: nothing is resolved. */
       ok: false;
       /** The accent when it cannot be read: not a string, unparseable, out of gamut or translucent. */
-      invalid: InvalidColour[];
-      /** The roles that cannot reach WCAG 2.2 AA, with the nearest colour that does. */
+      invalid: InvalidColor[];
+      /** The roles that cannot reach WCAG 2.2 AA, with the nearest color that does. */
       failures: AccentFailure[];
     };
 
@@ -144,7 +144,7 @@ const ROLES: readonly SearchedRole[] = [
   "focusRing",
 ];
 
-/** Lightness is searched in steps this small, so the colour found is the nearest to a thousandth. */
+/** Lightness is searched in steps this small, so the color found is the nearest to a thousandth. */
 const LIGHTNESS_STEP = 0.001;
 
 /** Which way a search tries first when both directions are as near: away from the page background. */
@@ -156,19 +156,19 @@ const GROUP_PAIRS: readonly ContrastPair[] = contrastPairs.filter((pair) =>
 );
 
 /** The SDK's own roles in each theme, parsed once, so a search does not parse `oklch()` again. */
-const DEFAULT_ROLES: Record<ThemeName, ColourRoles> = {
-  light: exactRoles(themeValues.light.colour),
-  dark: exactRoles(themeValues.dark.colour),
+const DEFAULT_ROLES: Record<ThemeName, ColorRoles> = {
+  light: exactRoles(themeValues.light.color),
+  dark: exactRoles(themeValues.dark.color),
 };
 
 /** Each role as `rgb()` with its channels unrounded, so a search measures what the check does. */
-function exactRoles(roles: ColourRoles): ColourRoles {
+function exactRoles(roles: ColorRoles): ColorRoles {
   return Object.fromEntries(
-    Object.entries(roles).map(([role, colour]) => {
-      const { r, g, b, a } = parseColour(colour);
+    Object.entries(roles).map(([role, color]) => {
+      const { r, g, b, a } = parseColor(color);
       return [role, `rgb(${r} ${g} ${b} / ${a})`];
     }),
-  ) as unknown as ColourRoles;
+  ) as unknown as ColorRoles;
 }
 
 function touches(pair: ContrastPair, roles: readonly string[]): boolean {
@@ -176,13 +176,13 @@ function touches(pair: ContrastPair, roles: readonly string[]): boolean {
 }
 
 /**
- * The colour at this OKLCH position, with chroma cut to the sRGB gamut.
+ * The color at this OKLCH position, with chroma cut to the sRGB gamut.
  * Exported for tests only: it is not part of the package's public surface.
  */
 export function hexAt(lightness: number, chroma: number, hue: number): string {
   const l = Math.min(1, Math.max(0, lightness));
   const c = Math.min(chroma, maxSrgbChroma(l, hue));
-  return toHex(parseColour(`oklch(${l} ${c} ${hue})`));
+  return toHex(parseColor(`oklch(${l} ${c} ${hue})`));
 }
 
 /** White or near black, whichever reads better on the accent. */
@@ -190,12 +190,12 @@ function onAccent(accent: string): string {
   const best = [
     DEFAULT_ROLES.light.accentContrast,
     DEFAULT_ROLES.dark.accentContrast,
-  ].reduce((chosen, colour) =>
-    contrastRatio(colour, accent) > contrastRatio(chosen, accent)
-      ? colour
+  ].reduce((chosen, color) =>
+    contrastRatio(color, accent) > contrastRatio(chosen, accent)
+      ? color
       : chosen,
   );
-  return toHex(parseColour(best));
+  return toHex(parseColor(best));
 }
 
 /**
@@ -207,8 +207,8 @@ function deriveRoles(
   theme: ThemeName,
   accent: string,
 ): Record<SearchedRole, string> {
-  const { chroma, hue } = toOklch(parseColour(accent));
-  const tint = toOklch(parseColour(DEFAULT_ROLES[theme].accentTint));
+  const { chroma, hue } = toOklch(parseColor(accent));
+  const tint = toOklch(parseColor(DEFAULT_ROLES[theme].accentTint));
   return {
     accent,
     accentTint: hexAt(tint.lightness, Math.min(tint.chroma, chroma), hue),
@@ -222,7 +222,7 @@ function deriveRoles(
  * 4.5:1, and the control at 3:1 against the surface and the raised surface
  * flattened over every representative backdrop.
  */
-function fillHolds(roles: ColourRoles, fill: string): boolean {
+function fillHolds(roles: ColorRoles, fill: string): boolean {
   if (contrastRatio(roles.accentContrast, fill) < AA_TEXT) {
     return false;
   }
@@ -239,7 +239,7 @@ function fillHolds(roles: ColourRoles, fill: string): boolean {
  * Whether a selected row's background holds WCAG 2.2 AA: text, muted text and
  * the accent on it at 4.5:1, and the control edge at 3:1.
  */
-function rowHolds(roles: ColourRoles, row: string): boolean {
+function rowHolds(roles: ColorRoles, row: string): boolean {
   return (
     (["text", "textMuted", "accent"] as const).every(
       (role) => contrastRatio(roles[role], row) >= AA_TEXT,
@@ -248,28 +248,28 @@ function rowHolds(roles: ColourRoles, row: string): boolean {
 }
 
 /**
- * The selected row's starting colour in the dark theme: the SDK's own row at
+ * The selected row's starting color in the dark theme: the SDK's own row at
  * its lightness and chroma in the accent's hue, with the chroma capped at the
  * accent's, as the tint is derived.
  */
 function rowStart(accent: string): string {
-  const step = toOklch(parseColour(DEFAULT_ROLES.dark.selectedRow));
-  const { chroma, hue } = toOklch(parseColour(accent));
+  const step = toOklch(parseColor(DEFAULT_ROLES.dark.selectedRow));
+  const { chroma, hue } = toOklch(parseColor(accent));
   return hexAt(step.lightness, Math.min(step.chroma, chroma), hue);
 }
 
 /**
- * The filled control's starting colour in the dark theme: the SDK's own fill
+ * The filled control's starting color in the dark theme: the SDK's own fill
  * step in the accent's hue. Its chroma is the step's, scaled down by how far
  * the accent's falls short of the SDK's dark accent, so the SDK's own accent
- * gives the SDK's own fill and a greyer accent a greyer one. A plain cap at the
- * accent's chroma, as the row has, would grey the fill for the SDK's own pale
+ * gives the SDK's own fill and a grayer accent a grayer one. A plain cap at the
+ * accent's chroma, as the row has, would gray the fill for the SDK's own pale
  * accent too.
  */
 function fillStart(accent: string): string {
-  const step = toOklch(parseColour(DEFAULT_ROLES.dark.accentFill));
-  const sdkAccent = toOklch(parseColour(DEFAULT_ROLES.dark.accent));
-  const { chroma, hue } = toOklch(parseColour(accent));
+  const step = toOklch(parseColor(DEFAULT_ROLES.dark.accentFill));
+  const sdkAccent = toOklch(parseColor(DEFAULT_ROLES.dark.accent));
+  const { chroma, hue } = toOklch(parseColor(accent));
   const share = Math.min(1, chroma / sdkAccent.chroma);
   return hexAt(step.lightness, step.chroma * share, hue);
 }
@@ -281,7 +281,7 @@ function fillStart(accent: string): string {
  * Internal to the package.
  */
 export const FILL_INPUTS: Readonly<
-  Record<ThemeName, readonly (keyof ThemeColours)[]>
+  Record<ThemeName, readonly (keyof ThemeColors)[]>
 > = {
   light: ["accent", "accentTint"],
   dark: [
@@ -319,19 +319,19 @@ export function fillFailure(
  */
 export function fillRolesFor(
   theme: ThemeName,
-  roles: ColourRoles,
-): FillColours | FillRole {
+  roles: ColorRoles,
+): FillColors | FillRole {
   if (theme === "light") {
     return {
-      accentFill: toHex(parseColour(roles.accent)),
-      selectedRow: toHex(parseColour(roles.accentTint)),
+      accentFill: toHex(parseColor(roles.accent)),
+      selectedRow: toHex(parseColor(roles.accentTint)),
     };
   }
-  const accentFill = nearestHolding(fillStart(roles.accent), theme, (colour) =>
-    fillHolds(roles, colour),
+  const accentFill = nearestHolding(fillStart(roles.accent), theme, (color) =>
+    fillHolds(roles, color),
   );
-  const selectedRow = nearestHolding(rowStart(roles.accent), theme, (colour) =>
-    rowHolds(roles, colour),
+  const selectedRow = nearestHolding(rowStart(roles.accent), theme, (color) =>
+    rowHolds(roles, color),
   );
   if (accentFill === undefined) {
     return "accentFill";
@@ -348,10 +348,10 @@ export function fillRolesFor(
  */
 function* failedPairs(
   theme: ThemeName,
-  set: Partial<ThemeColours>,
+  set: Partial<ThemeColors>,
   only: readonly string[] = ROLES,
 ): Generator<AccentPair> {
-  const roles = { ...DEFAULT_ROLES[theme], ...set } as ColourRoles;
+  const roles = { ...DEFAULT_ROLES[theme], ...set } as ColorRoles;
   for (const pair of GROUP_PAIRS) {
     if (!touches(pair, only)) {
       continue;
@@ -374,14 +374,14 @@ function* failedPairs(
 
 function holds(
   theme: ThemeName,
-  set: Partial<ThemeColours>,
+  set: Partial<ThemeColors>,
   only?: readonly string[],
 ): boolean {
   return failedPairs(theme, set, only).next().done === true;
 }
 
 /**
- * The colour nearest in lightness to `start` that `holds`, trying `start`
+ * The color nearest in lightness to `start` that `holds`, trying `start`
  * itself first. Hue stays and chroma is cut to the sRGB gamut. A linear scan,
  * on purpose: what passes is not a single band, because the text on the accent
  * switches between white and near black.
@@ -390,25 +390,25 @@ function holds(
 export function nearestHolding(
   start: string,
   theme: ThemeName,
-  accepts: (colour: string) => boolean,
+  accepts: (color: string) => boolean,
 ): string | undefined {
   if (accepts(start)) {
     return start;
   }
-  const { lightness, chroma, hue } = toOklch(parseColour(start));
+  const { lightness, chroma, hue } = toOklch(parseColor(start));
   const first = PREFERRED_DIRECTION[theme];
   const tried = new Set([start]);
   for (let step = 1; step * LIGHTNESS_STEP <= 1; step += 1) {
     for (const direction of [first, -first]) {
-      const colour = hexAt(
+      const color = hexAt(
         lightness + direction * step * LIGHTNESS_STEP,
         chroma,
         hue,
       );
-      if (!tried.has(colour)) {
-        tried.add(colour);
-        if (accepts(colour)) {
-          return colour;
+      if (!tried.has(color)) {
+        tried.add(color);
+        if (accepts(color)) {
+          return color;
         }
       }
     }
@@ -430,7 +430,7 @@ function failure(
   const message =
     nearest === undefined
       ? `No lightness of ${value} reaches WCAG 2.2 AA for the ${role} in the ${theme} theme${pair === undefined ? "" : `: ${describePair(pair)}`}.`
-      : `The ${role} ${value} in the ${theme} theme is below WCAG 2.2 AA. The nearest colour that passes is ${nearest}.`;
+      : `The ${role} ${value} in the ${theme} theme is below WCAG 2.2 AA. The nearest color that passes is ${nearest}.`;
   return { theme, role, value, nearest, pair, message };
 }
 
@@ -449,11 +449,11 @@ interface ThemeResolution {
 function resolveAccentTheme(
   theme: ThemeName,
   given: string,
-  fixed: Partial<ThemeColours>,
+  fixed: Partial<ThemeColors>,
 ): ThemeResolution {
   const start = fixed.accent ?? given;
-  const settled = nearestHolding(start, theme, (colour) =>
-    holds(theme, { ...deriveRoles(theme, colour), ...fixed, accent: colour }),
+  const settled = nearestHolding(start, theme, (color) =>
+    holds(theme, { ...deriveRoles(theme, color), ...fixed, accent: color }),
   );
   if (
     settled !== undefined &&
@@ -475,7 +475,7 @@ function resolveAccentTheme(
 /**
  * The order roles the host set are blamed in. A pair that fails between two of
  * them is put right on the role that depends on the accent, so the brand
- * colour is only blamed when the rest cannot fix it.
+ * color is only blamed when the rest cannot fix it.
  */
 const BLAME_ORDER: readonly SearchedRole[] = [
   "accentContrast",
@@ -486,15 +486,15 @@ const BLAME_ORDER: readonly SearchedRole[] = [
 
 /**
  * Names what fails in a theme that cannot be settled: each role the host set
- * that fails, with the nearest colour that fixes it given the roles already
+ * that fails, with the nearest color that fixes it given the roles already
  * put right. When none of those fails, the pair that does: a derived role
- * against a colour the host set outside the four, which no lightness of the
+ * against a color the host set outside the four, which no lightness of the
  * accent fixes.
  */
 function explainFailure(
   theme: ThemeName,
   start: string,
-  fixed: Partial<ThemeColours>,
+  fixed: Partial<ThemeColors>,
 ): AccentFailure[] {
   const found: AccentFailure[] = [];
   const now = { ...fixed };
@@ -503,13 +503,13 @@ function explainFailure(
     if (value === undefined) {
       continue;
     }
-    const set = (colour: string): Partial<ThemeColours> => ({
-      ...deriveRoles(theme, role === "accent" ? colour : (now.accent ?? start)),
+    const set = (color: string): Partial<ThemeColors> => ({
+      ...deriveRoles(theme, role === "accent" ? color : (now.accent ?? start)),
       ...now,
-      [role]: colour,
+      [role]: color,
     });
-    const accepts = (colour: string): boolean =>
-      holds(theme, set(colour), [role]);
+    const accepts = (color: string): boolean =>
+      holds(theme, set(color), [role]);
     if (accepts(value)) {
       continue;
     }
@@ -528,31 +528,31 @@ function explainFailure(
   return [failure(theme, "accent", start, undefined, pair)];
 }
 
-/** The explicit roles that can be measured: known roles with valid, opaque-where-needed colours. */
+/** The explicit roles that can be measured: known roles with valid, opaque-where-needed colors. */
 function usable(
-  explicit: Partial<ThemeColours> | undefined,
-): Partial<ThemeColours> {
+  explicit: Partial<ThemeColors> | undefined,
+): Partial<ThemeColors> {
   return Object.fromEntries(
     Object.entries(explicit ?? {}).filter(
-      ([role, colour]) => isRole(role) && invalidReason(role, colour) === null,
+      ([role, color]) => isRole(role) && invalidReason(role, color) === null,
     ),
-  ) as Partial<ThemeColours>;
+  ) as Partial<ThemeColors>;
 }
 
 /** The accent as `#rrggbb`, or why it cannot be read. */
 function readAccent(
   accent: unknown,
-): { given: string } | { invalid: InvalidColour[] } {
+): { given: string } | { invalid: InvalidColor[] } {
   const reason = invalidReason("accent", accent);
   return reason === null
-    ? { given: toHex(parseColour(accent as string)) }
+    ? { given: toHex(parseColor(accent as string)) }
     : { invalid: [{ theme: null, role: "accent", value: accent, reason }] };
 }
 
 /** What {@link resolveAccent} takes besides the accent. Both members are optional. */
 export interface ResolveAccentOptions {
   /** The roles the host set for each theme. Left out, none. */
-  explicit?: Partial<Record<ThemeName, Partial<ThemeColours>>>;
+  explicit?: Partial<Record<ThemeName, Partial<ThemeColors>>>;
   /**
    * The themes to resolve; a name that is not `light` or `dark` is ignored.
    * Left out, both; the runtime route passes the one that changed, so a theme
@@ -562,7 +562,7 @@ export interface ResolveAccentOptions {
 }
 
 /**
- * Resolves one accent colour into the roles it drives, and checks each
+ * Resolves one accent color into the roles it drives, and checks each
  * against WCAG 2.2 AA with the same pairs and backdrops as
  * {@link checkThemeContrast}.
  *
@@ -573,17 +573,17 @@ export interface ResolveAccentOptions {
  * nearest value that does, with the hue kept and the chroma cut to the sRGB
  * gamut, and `derived` says so. A role the host set in `explicit` is never
  * moved and is not in the result: it is checked, and a failure is refused with
- * the nearest passing colour named. A host-set accent drives its own theme's
+ * the nearest passing color named. A host-set accent drives its own theme's
  * derivation. When no lightness passes, the failure has no `nearest` and names
  * the pair that fails.
  *
  * Pure, and total for input of the declared types: the same input gives the
- * same result. An `explicit` colour that cannot be read, or a role that is not
+ * same result. An `explicit` color that cannot be read, or a role that is not
  * one a host may set, is left out: {@link checkThemeContrast} reports it. Only
  * the pairs that involve the four roles are judged here; the caller checks the
  * whole theme.
  *
- * @param accent - The brand colour: hex, `rgb()` or `oklch()`, opaque and inside sRGB.
+ * @param accent - The brand color: hex, `rgb()` or `oklch()`, opaque and inside sRGB.
  * @param options - See {@link ResolveAccentOptions}. Left out, no role is
  *   set by the host and both themes are resolved.
  * @returns The roles to use and how each was reached, or why it was refused.
@@ -597,12 +597,12 @@ export function resolveAccent(
   if (!searched.ok) {
     return searched;
   }
-  const { colour, derived } = searched;
-  const fill: Partial<Record<ThemeName, FillColours>> = {};
+  const { color, derived } = searched;
+  const fill: Partial<Record<ThemeName, FillColors>> = {};
   const failures: AccentFailure[] = [];
   for (const theme of themeNames.filter((name) => themes.includes(name))) {
     const fixed = usable(explicit[theme]);
-    const roles = { ...themeValues[theme].colour, ...fixed, ...colour[theme] };
+    const roles = { ...themeValues[theme].color, ...fixed, ...color[theme] };
     const result = fillRolesFor(theme, roles);
     if (typeof result === "string") {
       failures.push(fillFailure(theme, result, roles.accent));
@@ -615,14 +615,14 @@ export function resolveAccent(
   }
   return failures.length > 0
     ? { ok: false, invalid: [], failures }
-    : { ok: true, colour, fill, derived };
+    : { ok: true, color, fill, derived };
 }
 
 /** What {@link resolveSearched} settles: the accent's roles without the fill pair. */
 type SearchedResolution =
   | {
       ok: true;
-      colour: Record<ThemeName, Partial<ThemeColours>>;
+      color: Record<ThemeName, Partial<ThemeColors>>;
       derived: DerivedRole[];
     }
   | Extract<AccentResolution, { ok: false }>;
@@ -633,14 +633,14 @@ type SearchedResolution =
  */
 function resolveSearched(
   accent: unknown,
-  explicit: Partial<Record<ThemeName, Partial<ThemeColours>>>,
+  explicit: Partial<Record<ThemeName, Partial<ThemeColors>>>,
   themes: readonly ThemeName[],
 ): SearchedResolution {
   const read = readAccent(accent);
   if ("invalid" in read) {
     return { ok: false, invalid: read.invalid, failures: [] };
   }
-  const colour: Record<ThemeName, Partial<ThemeColours>> = {
+  const color: Record<ThemeName, Partial<ThemeColors>> = {
     light: {},
     dark: {},
   };
@@ -652,7 +652,7 @@ function resolveSearched(
     const fixed = usable(explicit[theme]);
     const result = resolveAccentTheme(theme, read.given, fixed);
     failures.push(...result.failures);
-    const written: Partial<ThemeColours> = {};
+    const written: Partial<ThemeColors> = {};
     for (const role of ROLES) {
       const value = result.roles[role];
       if (value !== undefined && fixed[role] === undefined) {
@@ -665,11 +665,11 @@ function resolveSearched(
         });
       }
     }
-    colour[theme] = written;
+    color[theme] = written;
   }
   return failures.length > 0
     ? { ok: false, invalid: [], failures }
-    : { ok: true, colour, derived };
+    : { ok: true, color, derived };
 }
 
 /**
@@ -680,16 +680,16 @@ function resolveSearched(
 export function accentRolesFor(
   theme: ThemeName,
   accent: string,
-  explicit: Partial<ThemeColours> | undefined,
-): Partial<ThemeColours> {
+  explicit: Partial<ThemeColors> | undefined,
+): Partial<ThemeColors> {
   // The fill pair is not a role the check measures, so it cannot refuse here.
   const resolution = resolveSearched(accent, { [theme]: explicit }, [theme]);
   if (resolution.ok) {
-    return resolution.colour[theme];
+    return resolution.color[theme];
   }
   const fixed = usable(explicit);
-  const unmoved = deriveRoles(theme, toHex(parseColour(accent)));
+  const unmoved = deriveRoles(theme, toHex(parseColor(accent)));
   return Object.fromEntries(
     Object.entries(unmoved).filter(([role]) => !(role in fixed)),
-  ) as Partial<ThemeColours>;
+  ) as Partial<ThemeColors>;
 }

@@ -36,13 +36,13 @@ describe("directionsServiceReadsOf", () => {
 });
 
 describe("directionsServicesOf", () => {
-  it("adds the free centre's position and the reading direction to what the services say", () => {
+  it("adds the free center's position and the reading direction to what the services say", () => {
     const reads = directionsServiceReadsOf(inputs(false));
     const position = () => ({ lat: 1, lng: 2 });
 
     expect(directionsServicesOf(reads, { position } as never, "rtl")).toEqual({
       ...reads,
-      centre: position,
+      center: position,
       direction: "rtl",
     });
   });

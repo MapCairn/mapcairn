@@ -96,7 +96,7 @@ describe("resolveSelection", () => {
     ]);
   });
 
-  it("is not shown when its layer is not in the catalogue", () => {
+  it("is not shown when its layer is not in the catalog", () => {
     expect(resolveSelection([ref("gone", "a")], [], NONE)).toEqual([
       { status: "not-shown", ref: ref("gone", "a") },
     ]);

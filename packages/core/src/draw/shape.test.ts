@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
-import { FakeMessageCatalogue } from "../fakes/FakeMessageCatalogue";
+import { FakeMessageCatalog } from "../fakes/FakeMessageCatalog";
 import {
   CIRCLE_EXPORT_STEPS,
-  MAX_CIRCLE_RADIUS_METRES,
+  MAX_CIRCLE_RADIUS_METERS,
   measureShape,
   shapeLabel,
   shapeRing,
@@ -87,13 +87,13 @@ describe("validateShape", () => {
   it("needs a circle to have a positive radius within the limit", () => {
     const base = { kind: "circle", vertices: [p(2.35, 48.85)] } as const;
     expect(validateShape(shape(base))).toBe("radius-missing");
-    expect(validateShape(shape({ ...base, radiusMetres: 0 }))).toBe(
+    expect(validateShape(shape({ ...base, radiusMeters: 0 }))).toBe(
       "degenerate",
     );
-    expect(validateShape(shape({ ...base, radiusMetres: 250 }))).toBeNull();
+    expect(validateShape(shape({ ...base, radiusMeters: 250 }))).toBeNull();
     expect(
       validateShape(
-        shape({ ...base, radiusMetres: MAX_CIRCLE_RADIUS_METRES + 1 }),
+        shape({ ...base, radiusMeters: MAX_CIRCLE_RADIUS_METERS + 1 }),
       ),
     ).toBe("radius-too-large");
   });
@@ -112,13 +112,13 @@ describe("shapeRing", () => {
   });
 
   it("is a ring around a circle, or empty before it has a radius", () => {
-    const centre = p(36.82, -1.29);
-    expect(shapeRing(shape({ kind: "circle", vertices: [centre] }))).toEqual(
+    const center = p(36.82, -1.29);
+    expect(shapeRing(shape({ kind: "circle", vertices: [center] }))).toEqual(
       [],
     );
     expect(
       shapeRing(
-        shape({ kind: "circle", vertices: [centre], radiusMetres: 300 }),
+        shape({ kind: "circle", vertices: [center], radiusMeters: 300 }),
       ),
     ).toHaveLength(CIRCLE_EXPORT_STEPS);
   });
@@ -134,8 +134,8 @@ describe("measureShape", () => {
   it("measures nothing for a point", () => {
     expect(measureShape(shape({ kind: "point", vertices: [p(1, 1)] }))).toEqual(
       {
-        areaMetres: null,
-        lengthMetres: null,
+        areaSquareMeters: null,
+        lengthMeters: null,
       },
     );
   });
@@ -143,11 +143,11 @@ describe("measureShape", () => {
   it("measures a line's length, and nothing until it has two vertices", () => {
     expect(
       measureShape(shape({ kind: "line", vertices: [p(2.35, 48.85)] }))
-        .lengthMetres,
+        .lengthMeters,
     ).toBeNull();
     const length = measureShape(
       shape({ kind: "line", vertices: [p(0, 0), p(0, 1)] }),
-    ).lengthMetres;
+    ).lengthMeters;
     expect(length).toBeCloseTo(111_195, -2);
   });
 
@@ -158,9 +158,9 @@ describe("measureShape", () => {
         vertices: [p(0, 0), p(0.01, 0), p(0.01, 0.01), p(0, 0.01)],
       }),
     );
-    expect(measure.areaMetres).toBeGreaterThan(1_200_000);
-    expect(measure.areaMetres).toBeLessThan(1_300_000);
-    expect(measure.lengthMetres).toBeCloseTo(4 * 1112, -1);
+    expect(measure.areaSquareMeters).toBeGreaterThan(1_200_000);
+    expect(measure.areaSquareMeters).toBeLessThan(1_300_000);
+    expect(measure.lengthMeters).toBeCloseTo(4 * 1112, -1);
   });
 
   it("gives a polygon draft of two vertices a length and no area", () => {
@@ -171,22 +171,22 @@ describe("measureShape", () => {
         vertices: [p(0, 0), p(0, 0.01)],
       }),
     );
-    expect(measure.areaMetres).toBeNull();
-    expect(measure.lengthMetres).toBeGreaterThan(1000);
+    expect(measure.areaSquareMeters).toBeNull();
+    expect(measure.lengthMeters).toBeGreaterThan(1000);
   });
 
   it("measures a circle with the spherical cap area and circumference", () => {
     const measure = measureShape(
-      shape({ kind: "circle", vertices: [p(2.35, 48.85)], radiusMetres: 1000 }),
+      shape({ kind: "circle", vertices: [p(2.35, 48.85)], radiusMeters: 1000 }),
     );
-    expect(measure.areaMetres).toBeCloseTo(Math.PI * 1000 ** 2, -3);
-    expect(measure.lengthMetres).toBeCloseTo(2 * Math.PI * 1000, 0);
+    expect(measure.areaSquareMeters).toBeCloseTo(Math.PI * 1000 ** 2, -3);
+    expect(measure.lengthMeters).toBeCloseTo(2 * Math.PI * 1000, 0);
   });
 
   it("measures a circle with no radius as nothing", () => {
     expect(
       measureShape(shape({ kind: "circle", vertices: [p(0, 0)] })),
-    ).toEqual({ areaMetres: null, lengthMetres: null });
+    ).toEqual({ areaSquareMeters: null, lengthMeters: null });
   });
 });
 
@@ -198,13 +198,13 @@ describe("shapeLabel", () => {
     expect(shapeLabel("circle", 4)).toBe("Circle 4");
   });
 
-  it("asks the catalogue by key, so another language can name it", () => {
-    const catalogue = new FakeMessageCatalogue({
+  it("asks the catalog by key, so another language can name it", () => {
+    const catalog = new FakeMessageCatalog({
       language: "af",
       overrides: { "draw.shapeLabel.polygon": "Veelhoek {serial}" },
     });
-    expect(shapeLabel("polygon", 2, catalogue)).toBe("Veelhoek 2");
-    expect(catalogue.calls).toEqual([
+    expect(shapeLabel("polygon", 2, catalog)).toBe("Veelhoek 2");
+    expect(catalog.calls).toEqual([
       { key: "draw.shapeLabel.polygon", params: { serial: 2 } },
     ]);
   });
@@ -229,7 +229,10 @@ describe("a polygon across the antimeridian", () => {
       vertices: [p(10, 0), p(30, 0), p(30, 10), p(10, 10)],
     });
     const measured = measureShape(across);
-    expect(measured.areaMetres).toBeCloseTo(elsewhere.areaMetres ?? 0, -3);
-    expect(measured.lengthMetres).toBeCloseTo(elsewhere.lengthMetres ?? 0, 3);
+    expect(measured.areaSquareMeters).toBeCloseTo(
+      elsewhere.areaSquareMeters ?? 0,
+      -3,
+    );
+    expect(measured.lengthMeters).toBeCloseTo(elsewhere.lengthMeters ?? 0, 3);
   });
 });

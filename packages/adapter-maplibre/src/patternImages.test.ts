@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import { tokenValues } from "@mapcairn/theme";
 import { describe, expect, it } from "vitest";
-import { parseHexColour } from "./markerImages";
+import { parseHexColor } from "./markerImages";
 import {
   PATTERN_NAMES,
   PATTERN_PIXEL_RATIO,
@@ -33,8 +33,8 @@ describe("patternImages", () => {
     expect(PATTERN_PIXEL_RATIO).toBe(2);
   });
 
-  it("draws every pattern in the ink colour on a transparent background", () => {
-    const [red, green, blue] = parseHexColour(tokenValues.dataMarker.edge);
+  it("draws every pattern in the ink color on a transparent background", () => {
+    const [red, green, blue] = parseHexColor(tokenValues.dataMarker.edge);
     for (const name of PATTERN_NAMES) {
       const { width, height, data } = patternImage(name);
       expect([width, height]).toEqual([PATTERN_SIZE, PATTERN_SIZE]);
@@ -62,7 +62,7 @@ describe("patternImages", () => {
     expect(inked(hatch)).toBeGreaterThan(inked(stripes));
   });
 
-  it("draws dots that are solid at their centre and clear between", () => {
+  it("draws dots that are solid at their center and clear between", () => {
     const dots = patternImage("dots").data;
     expect(alphaAt(dots, 4, 4)).toBe(255);
     expect(alphaAt(dots, 12, 12)).toBe(255);

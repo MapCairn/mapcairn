@@ -31,9 +31,9 @@ const FIRST_SENTENCE = /^([\s\S]*?[.!?])(?=\s+[A-Z]|$)/;
 /** What MDX would read as markup or an expression. */
 const MDX_SPECIAL = /[<{]/g;
 
-/** The date as people write it in British English, such as `22 November 2026`. */
+/** The date as people write it in American English, such as `November 22, 2026`. */
 function formatDate(isoOrDate: string): string {
-  return new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat("en-US", {
     dateStyle: "long",
     timeZone: "UTC",
   }).format(new Date(isoOrDate));

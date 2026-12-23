@@ -7,7 +7,7 @@ import * as styles from "./DesignGuide.css";
 import { FontSection } from "./FontSection";
 import {
   BrandSection,
-  ColourSection,
+  ColorSection,
   ContrastSection,
   ElevationSection,
   IconsSection,
@@ -28,7 +28,7 @@ const MAIN_ID = "design-guide-main";
 
 /** The page's sections, in order: the nav and the tests read this list. */
 export const GUIDE_SECTIONS = [
-  { id: "colour", title: "Colour" },
+  { id: "color", title: "Color" },
   { id: "contrast", title: "Contrast" },
   { id: "type", title: "Type" },
   { id: "font", title: "Font" },
@@ -90,7 +90,7 @@ export function DesignGuide() {
         data-design-guide={DESIGN_GUIDE_MARKER}
         data-testid="design-guide"
       >
-        <ColourSection />
+        <ColorSection />
         <ContrastSection />
         <TypeSection />
         <FontSection />

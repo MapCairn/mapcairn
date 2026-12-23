@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import {
   createFormatterRegistry,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   SAMPLE_ALERT_LAYER,
   SAMPLE_IDENTIFY_LAYER,
   samplePoint,
@@ -21,7 +21,7 @@ import { hatchPrefix } from "./glyphGeometry";
 import * as styles from "./Layers.css";
 
 const tags = definePrivateElements();
-const messages = new FakeMessageCatalogue();
+const messages = new FakeMessageCatalog();
 
 function viewOf(): FeatureChoicesView {
   return featureChoicesView({
@@ -152,7 +152,7 @@ describe("the private feature choices element", () => {
         glyph: {
           kind: "shape",
           swatch: "area",
-          colour: "blue",
+          color: "blue",
           pattern: "dots",
         },
       })),

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { formatMessage, type MessageCatalogue } from "@mapcairn/core";
+import { formatMessage, type MessageCatalog } from "@mapcairn/core";
 import { createSessionStore } from "../../session/sessionPlumbing";
 import {
   type Announce,
@@ -71,24 +71,22 @@ export function createLiveAnnouncer(): LiveAnnouncer {
 
 /**
  * Makes the {@link Announce} a part calls: it words a message with the
- * catalogue current at that moment, puts what `format` returns for it, if
+ * catalog current at that moment, puts what `format` returns for it, if
  * anything, ahead of the text, and says the result through `say`.
  *
  * @param say - Where the finished text goes.
- * @param catalogue - The catalogue to word a message with, read each time.
+ * @param catalog - The catalog to word a message with, read each time.
  * @param format - Returns how to start each text, or undefined to leave it as
  *   it is, read each time.
  */
 export function announceThrough(
   say: AnnounceText,
-  catalogue: () => MessageCatalogue,
+  catalog: () => MessageCatalog,
   format: () => ((text: string) => string) | undefined,
 ): Announce {
   return (message, options) => {
     const text =
-      typeof message === "string"
-        ? message
-        : formatMessage(catalogue(), message);
+      typeof message === "string" ? message : formatMessage(catalog(), message);
     say(format()?.(text) ?? text, options);
   };
 }

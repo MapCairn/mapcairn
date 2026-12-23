@@ -283,14 +283,14 @@ describe("featuresToCsv", () => {
     "-5",
     "+27 82 000 0000",
   ])(
-    "neutralises a text cell that starts with %j so a spreadsheet does not run it",
+    "neutralizes a text cell that starts with %j so a spreadsheet does not run it",
     (value) => {
       const csv = featuresToCsv([point("a", { title: value })], INFO);
       expect(csv).toContain(`'${value}`);
     },
   );
 
-  it("neutralises a feature id and a field name that start with a formula character", () => {
+  it("neutralizes a feature id and a field name that start with a formula character", () => {
     const csv = featuresToCsv([point("=1+1", { "@x": "y" })], INFO);
     const [header, row] = lines(csv);
     expect(header).toContain(",'@x,");
@@ -323,13 +323,13 @@ describe("featuresToCsv", () => {
     expect(row).not.toMatch(/\de-/);
   });
 
-  it("neutralises a formula that follows a quote", () => {
+  it("neutralizes a formula that follows a quote", () => {
     expect(featuresToCsv([point("a", { title: '"@x' })], INFO)).toContain(
       `"'""@x"`,
     );
   });
 
-  it("quotes a cell with a carriage return after neutralising it", () => {
+  it("quotes a cell with a carriage return after neutralizing it", () => {
     expect(featuresToCsv([point("a", { title: "\rx" })], INFO)).toContain(
       '"\'\rx"',
     );

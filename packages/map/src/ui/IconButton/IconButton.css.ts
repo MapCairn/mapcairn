@@ -7,9 +7,9 @@ import { primitiveRecipe } from "../primitiveRecipe";
 const notDisabled = ':not([aria-disabled="true"])';
 
 /**
- * A square icon button. The pressed state changes shape as well as colour:
+ * A square icon button. The pressed state changes shape as well as color:
  * an accent tint fills the button and a short bar sits under the icon (see
- * {@link pressedBar}), so it reads without colour.
+ * {@link pressedBar}), so it reads without color.
  */
 export const iconButton = primitiveRecipe({
   base: {
@@ -21,7 +21,7 @@ export const iconButton = primitiveRecipe({
     border: "none",
     borderRadius: tokens.radius.inner,
     backgroundColor: "transparent",
-    color: tokens.colour.text,
+    color: tokens.color.text,
     cursor: "pointer",
     transition: `transform ${tokens.motion.duration.fast} ${tokens.motion.easing}, opacity ${tokens.motion.duration.fast} ${tokens.motion.easing}`,
     selectors: {
@@ -34,7 +34,7 @@ export const iconButton = primitiveRecipe({
       "(hover: hover)": {
         selectors: {
           [`&:hover${notDisabled}`]: {
-            backgroundColor: tokens.colour.hairline,
+            backgroundColor: tokens.color.hairline,
           },
         },
       },
@@ -53,13 +53,13 @@ export const iconButton = primitiveRecipe({
     },
     pressed: {
       true: {
-        backgroundColor: tokens.colour.accentTint,
-        color: tokens.colour.accent,
+        backgroundColor: tokens.color.accentTint,
+        color: tokens.color.accent,
         "@media": {
           "(hover: hover)": {
             selectors: {
               [`&:hover${notDisabled}`]: {
-                backgroundColor: tokens.colour.accentTint,
+                backgroundColor: tokens.color.accentTint,
               },
             },
           },
@@ -75,9 +75,9 @@ export const iconButton = primitiveRecipe({
 export const iconSlot = style({ gridArea: "1 / 1" });
 
 /**
- * The pressed bar under the icon. It keeps its own colour under forced
- * colours (where the `accent` token maps to `Highlight`), because a forced
- * background would erase the only non-colour cue.
+ * The pressed bar under the icon. It keeps its own color under forced
+ * colors (where the `accent` token maps to `Highlight`), because a forced
+ * background would erase the only non-color cue.
  */
 export const pressedBar = style({
   gridArea: "1 / 1",
@@ -86,6 +86,6 @@ export const pressedBar = style({
   height: tokens.space.xxs,
   marginBlockEnd: tokens.space.xxs,
   borderRadius: tokens.radius.inner,
-  backgroundColor: tokens.colour.accent,
+  backgroundColor: tokens.color.accent,
   forcedColorAdjust: "none",
 });

@@ -17,7 +17,7 @@ import { expectServiceError } from "./serviceErrorExpectation";
 // requiring a kind added in a minor release.
 const REQUEST_FAILURES: readonly RequestFailureKind[] = [
   "network",
-  "unauthorised",
+  "unauthorized",
   "rate-limited",
   "server",
   "invalid",
@@ -40,7 +40,7 @@ export const CONTRACT_LAYER: FeedLayerDefinition = {
     decoder: "geojson",
     fields: { id: "id", title: "properties.title", area: "properties.area" },
   },
-  style: { colour: { kind: "fixed", colour: "blue", label: "Point" } },
+  style: { color: { kind: "fixed", color: "blue", label: "Point" } },
   card: { title: "{title}", lines: [] },
   list: {
     secondary: "{title}",
@@ -50,7 +50,7 @@ export const CONTRACT_LAYER: FeedLayerDefinition = {
     urlField: "area",
     origins: ["https://contract.test"],
     decoder: "geojson",
-    colour: "vermillion",
+    color: "vermillion",
     label: "Show area",
     dataCost: "about 1 KB",
   },
@@ -73,7 +73,7 @@ export const CONTRACT_IDENTIFY_LAYER: IdentifiableLayerDefinition = {
     kind: "tiles",
     tiles: "https://contract.test/imagery/{z}/{y}/{x}.png",
     tileSize: 256,
-    maxzoom: 12,
+    maxZoom: 12,
   },
   identify: {
     url: "https://contract.test/identify/imagery?lng={lng}&lat={lat}",
@@ -95,7 +95,7 @@ export const CONTRACT_OTHER_IDENTIFY_LAYER: IdentifiableLayerDefinition = {
     kind: "tiles",
     tiles: "https://contract.test/rainfall/{z}/{y}/{x}.png",
     tileSize: 256,
-    maxzoom: 12,
+    maxZoom: 12,
   },
   identify: {
     ...CONTRACT_IDENTIFY_LAYER.identify,
@@ -168,7 +168,7 @@ const POINTS: readonly ContractPoint[] = [
 ];
 
 const TAP: IdentifyTarget = {
-  latlng: { lat: -33.9249, lng: 18.4241 },
+  position: { lat: -33.9249, lng: 18.4241 },
   zoom: 10,
 };
 
@@ -191,7 +191,7 @@ async function rejection(promise: Promise<unknown>): Promise<LayerError> {
 }
 
 /**
- * Runs the shared behavioural suite for a `LayerSource`. Every test
+ * Runs the shared behavioral suite for a `LayerSource`. Every test
  * calls `create` for a fresh subject.
  */
 export function runLayerSourceContract(
@@ -402,7 +402,7 @@ export function runLayerSourceContract(
         const error = await rejection(
           source.identify({
             ...identify(),
-            at: { latlng: TAP.latlng, zoom: Number.NaN },
+            at: { position: TAP.position, zoom: Number.NaN },
           }),
         );
         expect(error.kind).toBe("invalid");

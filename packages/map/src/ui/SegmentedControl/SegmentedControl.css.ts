@@ -8,15 +8,15 @@ export const group = style({
   display: "flex",
   gap: tokens.space.xxs,
   padding: tokens.space.xxs,
-  border: `1px solid ${tokens.colour.controlBoundary}`,
+  border: `1px solid ${tokens.color.controlBoundary}`,
   borderRadius: tokens.radius.control,
-  backgroundColor: tokens.colour.surfaceRaised,
+  backgroundColor: tokens.color.surfaceRaised,
   forcedColorAdjust: "none",
 });
 
 /**
  * One option. Unselected items are plain text on the track; the selected item
- * is filled and also shows a check mark, so selection never relies on colour
+ * is filled and also shows a check mark, so selection never relies on color
  * alone. Items are at least 44px tall.
  */
 export const item = style({
@@ -34,7 +34,7 @@ export const item = style({
   border: "1px solid transparent",
   borderRadius: tokens.radius.inner,
   backgroundColor: "transparent",
-  color: tokens.colour.text,
+  color: tokens.color.text,
   fontFamily: tokens.type.family,
   fontWeight: tokens.type.weight.regular,
   fontSize: tokens.type.body.size,
@@ -44,8 +44,8 @@ export const item = style({
   forcedColorAdjust: "none",
   selectors: {
     '&[data-state="on"]': {
-      backgroundColor: tokens.colour.accentFill,
-      color: tokens.colour.accentContrast,
+      backgroundColor: tokens.color.accentFill,
+      color: tokens.color.accentContrast,
       fontWeight: tokens.type.weight.semibold,
     },
     "&:focus-visible": focusRingStyle,
@@ -55,7 +55,7 @@ export const item = style({
     "(hover: hover)": {
       selectors: {
         '&:hover:not(:disabled)[data-state="off"]': {
-          backgroundColor: tokens.colour.accentTint,
+          backgroundColor: tokens.color.accentTint,
         },
       },
     },

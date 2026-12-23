@@ -40,18 +40,18 @@ Go through every line. Write "n/a" with a reason rather than skip one.
 
 - Exports of each entry point, and port interfaces: a new required method breaks every host's adapter, so add an optional member or a new port. A new member of an exported union, such as an error kind, breaks a host's exhaustive `switch`, except a new message key or layer definition kind, which is additive (`sites/docs/docs/guides/public-api.md`).
 - Formats that outlive a release: the URL hash and shared links, settings keys and values on devices, export and import files, any encoded text.
-- Data hosts write: definition schemas, runtime catalogue responses, language catalogues (a new message key needs a value in every host catalogue).
+- Data hosts write: definition schemas, runtime catalog responses, language catalogs (a new message key needs a value in every host catalog).
 - Styling and markup a host may target: CSS custom property names, class names, slots and props, `data-testid` values, announced text.
-- For each: the semver effect (on `0.x` a breaking change is still labelled with `!`), what a host changes, as Before and After, and whether the old form can be read for a while.
+- For each: the semver effect (on `0.x` a breaking change is still labeled with `!`), what a host changes, as Before and After, and whether the old form can be read for a while.
 
 **Qualities**
 
 - Privacy: what leaves the device, to which origin, what is stored, what goes into a link. A new origin needs the reference host's CSP (`packages/web/public/_headers` and `packages/web/src/constants/securityHeaders.ts`), a line in `sites/docs/docs/guides/content-security-policy.md` for other hosts, and `PRIVACY.md` for the reference site (the maintainer's).
 - Security: untrusted input (provider responses, files, links, host data) validated at the boundary and read in bounded, linear time; requests only to `https` origins the definition declares; no inline script or style, no `eval`.
 - Performance: what the first view loads and what can load later, requests per action, work per frame, the largest count of features or shapes. Measure, do not guess (`sites/docs/docs/guides/performance.md`, "Ground rules").
-- Licensing: a new runtime dependency in an SDK package is the maintainer's call and must pass `pnpm run licence:sdk`; a provider's terms and attribution.
+- Licensing: a new runtime dependency in an SDK package is the maintainer's call and must pass `pnpm run license:sdk`; a provider's terms and attribution.
 - Failure: each async call's error kinds, cancellation, and a retry only when the person asks.
-- Language: copy as catalogue keys, logical properties, foreign text isolated.
+- Language: copy as catalog keys, logical properties, foreign text isolated.
 - Tests: what the fake and the contract suite prove, and what only a browser test can.
 
 ## 4. Decide and record

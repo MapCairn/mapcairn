@@ -38,7 +38,7 @@ export interface LocateSnapshot {
 
 /**
  * What a locate session reads each time it needs it, so a caller can hand over
- * the latest value (a provider, the units, a catalogue) without rebuilding the
+ * the latest value (a provider, the units, a catalog) without rebuilding the
  * session.
  */
 export interface LocateSessionInputs {
@@ -62,7 +62,7 @@ export interface LocateSession {
   readonly getSnapshot: () => LocateSnapshot;
   /** Calls `listener` after each change. Returns how to stop. */
   readonly subscribe: (listener: () => void) => () => void;
-  /** Asks the provider for a fix, cancelling a request in flight. */
+  /** Asks the provider for a fix, canceling a request in flight. */
   readonly locate: () => void;
   /** Cancels a request in flight and returns to idle, dropping a result or an error. */
   readonly cancel: () => void;
@@ -92,7 +92,7 @@ export function createLocateSession(
   const request = createAbortable();
 
   function found(fix: LocationFix): void {
-    const said = announceLocationFound(fix.accuracyMetres, inputs.units());
+    const said = announceLocationFound(fix.accuracyMeters, inputs.units());
     show({
       state: "found",
       fix,

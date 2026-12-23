@@ -6,17 +6,17 @@ import { expect, test } from "./fixtures";
 /** WCAG 2.2 AA minimum for the parts of a control that convey state (1.4.11). */
 const MIN_NON_TEXT_RATIO = 3;
 
-type ColourProperty = "backgroundColor" | "color";
+type ColorProperty = "backgroundColor" | "color";
 
 /**
- * The WCAG relative luminance of an element's computed colour. The colour is
+ * The WCAG relative luminance of an element's computed color. The color is
  * painted on a canvas so any syntax the browser computes (oklch, system
- * colours) is read as the sRGB the screen shows. Only opaque colours are
+ * colors) is read as the sRGB the screen shows. Only opaque colors are
  * measured: the checked track and thumb are opaque.
  */
 async function luminanceOf(
   locator: Locator,
-  property: ColourProperty,
+  property: ColorProperty,
 ): Promise<number> {
   return locator.evaluate((element, prop) => {
     const canvas = document.createElement("canvas");
@@ -59,7 +59,7 @@ test.describe("switch contrast @a11y", () => {
         await control.click();
       }
       await expect(control).toBeChecked();
-      // Move the pointer off the control so no hover colour applies.
+      // Move the pointer off the control so no hover color applies.
       await page.mouse.move(0, 0);
       // The track is drawn beside the checkbox, which draws nothing itself.
       const track = control.locator("xpath=following-sibling::span");

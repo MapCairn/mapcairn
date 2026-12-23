@@ -33,7 +33,7 @@ export const MARK_HALO_WIDTH = 30;
 /** The width of each stone's own stroke, which rounds its corners. */
 export const MARK_STONE_WIDTH = 16;
 
-/** The master's vertical shift, which centres the stones in its 512 px square. */
+/** The master's vertical shift, which centers the stones in its 512 px square. */
 export const MARK_SHIFT_Y = -35;
 
 /** The view box that holds the stones, shifted, and their halo, and no more. */

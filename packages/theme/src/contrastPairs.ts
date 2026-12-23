@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { compositeOver, contrastRatio, parseColour } from "./contrast";
-import { type ColourRoles, representativeBackdrops } from "./tokenValues";
+import { compositeOver, contrastRatio, parseColor } from "./contrast";
+import { type ColorRoles, representativeBackdrops } from "./tokenValues";
 
 /** WCAG 2.2 AA contrast for text. */
 export const AA_TEXT = 4.5;
@@ -10,7 +10,7 @@ export const AA_NON_TEXT = 3;
 
 /**
  * Name of one of the representative map backdrops: white, black, a light map
- * and the land colours of the light and dark default basemaps. Indexing
+ * and the land colors of the light and dark default basemaps. Indexing
  * `representativeBackdrops` with it keeps the two in step at compile time.
  */
 export type BackdropName =
@@ -24,14 +24,14 @@ export type BackdropName =
 export type PairKind = "text" | "non-text";
 
 /**
- * The interface colour roles a host may override, and so the roles a
- * finding's foreground can name. `tokens.colour` has more: `accentFill` and
+ * The interface color roles a host may override, and so the roles a
+ * finding's foreground can name. `tokens.color` has more: `accentFill` and
  * `selectedRow` are derived from the accent and the other roles, and listed in
  * `derived`, so a host does not set them; `chromeBorder` is the SDK's own edge
- * for floating chrome, in no contrast pair a host's colours must meet; and the
+ * for floating chrome, in no contrast pair a host's colors must meet; and the
  * page background, the map roles and the data palette are fixed by the SDK.
  */
-export type ThemeColourRole =
+export type ThemeColorRole =
   | "surface"
   | "surfaceRaised"
   | "text"
@@ -48,26 +48,26 @@ export type ThemeColourRole =
   | "focusRingInner";
 
 /**
- * The colour a pair's foreground sits on. `surface` and `surfaceRaised` are
+ * The color a pair's foreground sits on. `surface` and `surfaceRaised` are
  * translucent, so they are flattened over each backdrop first; `map` is the
  * bare map itself; the page background and the map halo are fixed defaults
  * a host cannot override; the rest are opaque roles.
  */
 export type ContrastBackground =
-  | ThemeColourRole
+  | ThemeColorRole
   | "pageBackground"
   | "mapHalo"
   | "map";
 
 /** One foreground-and-background pair that must reach a contrast ratio. */
 export interface ContrastPair {
-  foreground: ThemeColourRole;
+  foreground: ThemeColorRole;
   /**
-   * A second colour that may carry the pair instead of the foreground, for
+   * A second color that may carry the pair instead of the foreground, for
    * a two-tone mark such as the focus ring: the pair holds when either tone
    * reaches the ratio. The tones are held apart by a pair of their own.
    */
-  alternate?: ThemeColourRole;
+  alternate?: ThemeColorRole;
   background: ContrastBackground;
   kind: PairKind;
   /** Minimum contrast ratio. */
@@ -82,7 +82,7 @@ export interface ContrastPair {
 /**
  * White and black bracket every map. The light map and the two default
  * basemaps are named as well rather than assumed to fall between them: a
- * surface's tint can make a mid-tone backdrop the worst case for a colour that
+ * surface's tint can make a mid-tone backdrop the worst case for a color that
  * clears both extremes, and Fiord's mid-dark blue is one.
  */
 const everyBackdrop: readonly BackdropName[] = [
@@ -124,7 +124,7 @@ const surfacePairs: readonly ContrastPair[] = surfaceRoles.flatMap(
 );
 
 const opaquePair = (
-  foreground: ThemeColourRole,
+  foreground: ThemeColorRole,
   background: ContrastBackground,
   kind: PairKind,
 ): ContrastPair => ({
@@ -178,7 +178,7 @@ export const contrastPairs: readonly ContrastPair[] = [
  * Roles that act as a background in {@link contrastPairs} and so must be
  * opaque for the ratio to mean anything.
  */
-export const opaqueRoles: ReadonlySet<keyof ColourRoles> = new Set([
+export const opaqueRoles: ReadonlySet<keyof ColorRoles> = new Set([
   "accent",
   "accentTint",
   "dangerTint",
@@ -192,12 +192,12 @@ export const opaqueRoles: ReadonlySet<keyof ColourRoles> = new Set([
  * backdrops.
  */
 export function measurePair(
-  roles: ColourRoles,
+  roles: ColorRoles,
   pair: ContrastPair,
   backdrop: BackdropName | undefined,
 ): number {
   const under = backgroundUnder(roles, pair, backdrop);
-  const ratioOf = (role: ThemeColourRole): number =>
+  const ratioOf = (role: ThemeColorRole): number =>
     contrastRatio(compositeOver(roles[role], under), under);
   const own = ratioOf(pair.foreground);
   return pair.alternate === undefined
@@ -206,15 +206,15 @@ export function measurePair(
 }
 
 function backgroundUnder(
-  roles: ColourRoles,
+  roles: ColorRoles,
   pair: ContrastPair,
   backdrop: BackdropName | undefined,
 ) {
   if (backdrop === undefined) {
-    return parseColour(roles[pair.background as keyof ColourRoles]);
+    return parseColor(roles[pair.background as keyof ColorRoles]);
   }
   if (pair.background === "map") {
-    return parseColour(representativeBackdrops[backdrop]);
+    return parseColor(representativeBackdrops[backdrop]);
   }
   return compositeOver(
     roles[pair.background],

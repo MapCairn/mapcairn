@@ -278,12 +278,12 @@ describe("verifyBuild", () => {
     );
   });
 
-  it("reports a bundler that writes licence notice files", () => {
+  it("reports a bundler that writes license notice files", () => {
     const root = builtSite("<script>one()</script>", {
       "assets/js/main.js.LICENSE.txt": "notice",
     });
     expect(verifyBuild(root, [ONE], []).join("\n")).toContain(
-      "assets/js/main.js.LICENSE.txt is a licence notice file",
+      "assets/js/main.js.LICENSE.txt is a license notice file",
     );
   });
 

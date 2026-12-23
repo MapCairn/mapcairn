@@ -145,7 +145,7 @@ describe("the zoom level in the readout", () => {
     await vi.waitFor(() => expect(root.dataset.layout).toBe("panel"));
     await vi.waitFor(() =>
       expect(readout.textContent).toContain(
-        `z ${formatZoom(adapter.getView().zoom, "en-GB")}`,
+        `z ${formatZoom(adapter.getView().zoom, "en-US")}`,
       ),
     );
   });
@@ -187,16 +187,16 @@ describe("the sheet of a mounted map", () => {
 describe("the crosshair of a drawing", () => {
   it("is drawn over the middle of the map while the draw tool is open, and not before or after", async () => {
     const { element } = await mounted({ tools: ["draw"] });
-    expect(byTestId(element, "centre-crosshair")).toBeNull();
+    expect(byTestId(element, "center-crosshair")).toBeNull();
 
     press(await button(element, "Draw"));
     await vi.waitFor(() =>
-      expect(byTestId(element, "centre-crosshair")).not.toBeNull(),
+      expect(byTestId(element, "center-crosshair")).not.toBeNull(),
     );
 
     press(await button(element, "Draw"));
     await vi.waitFor(() =>
-      expect(byTestId(element, "centre-crosshair")).toBeNull(),
+      expect(byTestId(element, "center-crosshair")).toBeNull(),
     );
   });
 });

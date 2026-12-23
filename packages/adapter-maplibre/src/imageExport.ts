@@ -16,7 +16,7 @@ import {
   MapEngineError,
   MapImageExportError,
   type MapPlacement,
-  mapMetresPerPixel,
+  mapMetersPerPixel,
   placePath,
   placePoint,
   planRequestedImage,
@@ -30,7 +30,7 @@ import {
   IMAGE_SCALE_BAR_MAX_WIDTH_PX,
   pageFontFamily,
 } from "./imageDecorations";
-import { rgbaColour } from "./markerImages";
+import { rgbaColor } from "./markerImages";
 
 /**
  * How long an export of the map on screen waits for the map to finish
@@ -41,7 +41,7 @@ export const IMAGE_WAIT_MS = 3000;
 
 /**
  * How long a requested image waits for the tiles of its view to load before
- * it fails with a `timed-out` error. A view the browser has not fetched yet
+ * it fails with a `timeout` error. A view the browser has not fetched yet
  * can need many tiles over a slow connection, so this is longer than
  * {@link IMAGE_WAIT_MS}.
  */
@@ -158,9 +158,9 @@ export class MapImageExporter {
    *   mounted (or is destroyed while waiting), a swap is still loading, or the
    *   browser blocks reading or encoding the canvas.
    * @throws MapImageExportError of kind `invalid` or `too-large` for a request
-   *   the size limits refuse (or `invalid` for a key colour that is not hex,
+   *   the size limits refuse (or `invalid` for a key color that is not hex,
    *   before drawing), `too-large` for an image the device cannot draw, and
-   *   `timed-out` when the tiles do not load in time.
+   *   `timeout` when the tiles do not load in time.
    */
   async toImage(options: MapImageOptions = {}): Promise<Blob> {
     const map = this.readyOrRefuse();
@@ -266,7 +266,7 @@ export class MapImageExporter {
     }
     const { projection, view } = this.host.placement(map);
     return computeScaleBar({
-      metresPerPixel: mapMetresPerPixel(
+      metersPerPixel: mapMetersPerPixel(
         projection,
         view.center.lat,
         view.center.lat,
@@ -399,7 +399,7 @@ function untilTilesLoaded(
       stop();
       reject(
         new MapImageExportError(
-          "timed-out",
+          "timeout",
           "The tiles for the image did not finish loading in time.",
         ),
       );
@@ -596,7 +596,7 @@ function drawDot(
 ): void {
   context.beginPath();
   context.arc(at.x, at.y, MARK_DOT_RADIUS_PX * scale, 0, FULL_CIRCLE_RADIANS);
-  context.fillStyle = drawing.colour;
+  context.fillStyle = drawing.color;
   context.fill();
   context.lineWidth = MARK_HALO_PX * scale;
   context.strokeStyle = drawing.halo;
@@ -622,7 +622,7 @@ function drawOutline(
 ): void {
   if (fillRing) {
     traceRing(context, fillRing);
-    context.fillStyle = rgbaColour(drawing.colour, MARK_FILL_OPACITY);
+    context.fillStyle = rgbaColor(drawing.color, MARK_FILL_OPACITY);
     context.fill();
   }
   context.setLineDash(
@@ -636,7 +636,7 @@ function drawOutline(
     context.stroke();
     trace(context, line);
     context.lineWidth = MARK_LINE_PX * scale;
-    context.strokeStyle = drawing.colour;
+    context.strokeStyle = drawing.color;
     context.stroke();
   }
 }
@@ -694,7 +694,7 @@ function drawAttribution(
   }
   const lineHeight = size * ATTRIBUTION_LINE_SPACING;
   const height = size + (lines.length - 1) * lineHeight + 2 * padding;
-  context.fillStyle = rgbaColour(
+  context.fillStyle = rgbaColor(
     tokenValues.dataMarker.halo,
     IMAGE_PANEL_OPACITY,
   );

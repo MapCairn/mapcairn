@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { FieldValue } from "../ports/layers";
-import type { MessageCatalogue } from "../ports/messages";
+import type { MessageCatalog } from "../ports/messages";
 import type { FormatContext, FormatterRegistry } from "./formatters";
 
 /**
@@ -45,10 +45,7 @@ export interface KeyedLayerText {
 export type LayerTemplate = string | KeyedLayerText;
 
 const PLACEHOLDER = /\{([a-zA-Z0-9_-]+)(?:\|([a-zA-Z0-9_-]+))?\}/g;
-const warnedInvalidLayerTemplates = new WeakMap<
-  MessageCatalogue,
-  Set<string>
->();
+const warnedInvalidLayerTemplates = new WeakMap<MessageCatalog, Set<string>>();
 
 /**
  * Lists a template's placeholders, in order.
@@ -76,21 +73,18 @@ function placeholdersMatch(source: string, translation: string): boolean {
   );
 }
 
-function warnInvalidLayerTemplate(
-  catalogue: MessageCatalogue,
-  key: string,
-): void {
-  let warned = warnedInvalidLayerTemplates.get(catalogue);
+function warnInvalidLayerTemplate(catalog: MessageCatalog, key: string): void {
+  let warned = warnedInvalidLayerTemplates.get(catalog);
   if (!warned) {
     warned = new Set();
-    warnedInvalidLayerTemplates.set(catalogue, warned);
+    warnedInvalidLayerTemplates.set(catalog, warned);
   }
   if (warned.has(key)) {
     return;
   }
   warned.add(key);
   console.warn(
-    `MessageCatalogue: "${catalogue.language}" has an invalid layer template translation for "${key}"; falling back to source text.`,
+    `MessageCatalog: "${catalog.language}" has an invalid layer template translation for "${key}"; falling back to source text.`,
   );
 }
 
@@ -101,12 +95,12 @@ function warnInvalidLayerTemplate(
  */
 export function resolveLayerTemplate(
   template: LayerTemplate,
-  catalogue: MessageCatalogue,
+  catalog: MessageCatalog,
 ): string {
   if (typeof template === "string") {
     return template;
   }
-  const translations = catalogue.layerTemplates;
+  const translations = catalog.layerTemplates;
   if (!translations || !Object.hasOwn(translations, template.key)) {
     return template.text;
   }
@@ -116,7 +110,7 @@ export function resolveLayerTemplate(
     translation.trim() === "" ||
     !placeholdersMatch(template.text, translation)
   ) {
-    warnInvalidLayerTemplate(catalogue, template.key);
+    warnInvalidLayerTemplate(catalog, template.key);
     return template.text;
   }
   return translation;
@@ -181,7 +175,7 @@ export function formatTemplate(
 ): string | null {
   let placeholders = 0;
   let filled = 0;
-  const text = resolveLayerTemplate(template, context.catalogue).replace(
+  const text = resolveLayerTemplate(template, context.catalog).replace(
     PLACEHOLDER,
     (_whole, name: string, formatterName?: string) => {
       placeholders += 1;

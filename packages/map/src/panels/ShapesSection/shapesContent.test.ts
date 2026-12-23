@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import {
   type DrawShape,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   type LatLng,
 } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
@@ -22,7 +22,7 @@ function shape(overrides: Partial<DrawShape> & Pick<DrawShape, "id">) {
 
 describe("shapesContent", () => {
   it("looks up every word by its key, and asks for the storage note with a link first", () => {
-    const messages = new FakeMessageCatalogue();
+    const messages = new FakeMessageCatalog();
 
     shapesContent(messages, { canCopyLink: true });
 
@@ -51,7 +51,7 @@ describe("shapesContent", () => {
   });
 
   it("puts each key's text where the element draws it", () => {
-    const messages = new FakeMessageCatalogue({
+    const messages = new FakeMessageCatalog({
       overrides: {
         "panels.shapes.title": "title",
         "panels.shapes.empty": "empty",
@@ -96,7 +96,7 @@ describe("shapesContent", () => {
   });
 
   it("says the storage note that fits a host with no link to copy, and asks for no other", () => {
-    const messages = new FakeMessageCatalogue({
+    const messages = new FakeMessageCatalog({
       overrides: {
         "panels.shapes.storageNote": "note with link",
         "panels.shapes.storageNoteWithoutLink": "note without link",
@@ -113,7 +113,7 @@ describe("shapesContent", () => {
 });
 
 describe("shapeRows", () => {
-  const messages = new FakeMessageCatalogue();
+  const messages = new FakeMessageCatalog();
 
   it("is empty for no shapes", () => {
     expect(shapeRows([], null, "metric", messages)).toEqual([]);
@@ -141,8 +141,8 @@ describe("shapeRows", () => {
     expect(rows[1]?.secondary).toBe("");
   });
 
-  it("marks an unfinished shape as such, by the catalogue's key and its label", () => {
-    const asked = new FakeMessageCatalogue();
+  it("marks an unfinished shape as such, by the catalog's key and its label", () => {
+    const asked = new FakeMessageCatalog();
 
     const rows = shapeRows(
       [shape({ id: "a", kind: "line", label: "Line 1", done: false })],

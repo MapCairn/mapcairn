@@ -2,18 +2,18 @@
 // Copyright MapCairn contributors
 import type { ThemeOverride } from "@mapcairn/theme";
 
-/** A host theme the style guide can serve: a scope and the colours that apply in it. */
+/** A host theme the style guide can serve: a scope and the colors that apply in it. */
 export interface HostTheme {
   /** The selector of the element the theme applies in. */
   scope: string;
-  /** The colours, for light and dark. */
+  /** The colors, for light and dark. */
   override: ThemeOverride;
 }
 
 /**
  * The host themes served at `/design/host-theme/:name`, so the browser tests
  * load generated stylesheets from the app's own origin under its policy.
- * Scopes with different colours stand in for themed maps on a page.
+ * Scopes with different colors stand in for themed maps on a page.
  *
  * `sage` changes only the surface, text, font family and corners, what
  * a panel reads, so a test can tell a themed panel from a plain one.
@@ -22,7 +22,7 @@ export const HOST_THEMES: Readonly<Record<string, HostTheme>> = {
   green: {
     scope: ".host-green",
     override: {
-      colour: {
+      color: {
         light: { accent: "#0b5c3a", accentTint: "#d9efe4" },
         dark: { accent: "#7fd9aa", accentTint: "#17382a" },
       },
@@ -31,13 +31,13 @@ export const HOST_THEMES: Readonly<Record<string, HostTheme>> = {
   brown: {
     scope: "#host-brown",
     override: {
-      colour: {
+      color: {
         light: { accent: "#7a3b00", accentTint: "#fbe6d2" },
         dark: { accent: "#f5b97f", accentTint: "#3a2412" },
       },
     },
   },
-  /** One brand colour, from which the tint, the text on it and the focus ring are derived, for a themed map element. */
+  /** One brand color, from which the tint, the text on it and the focus ring are derived, for a themed map element. */
   forest: {
     scope: ".host-forest",
     override: { accent: "#0b5c3a" },
@@ -54,7 +54,7 @@ export const HOST_THEMES: Readonly<Record<string, HostTheme>> = {
   sage: {
     scope: ".host-sage",
     override: {
-      colour: {
+      color: {
         light: {
           surface: "#e3f1ebe6",
           surfaceRaised: "#f1f8f5f0",

@@ -19,7 +19,7 @@ export const hero = style({
   paddingBlock: tokens.space.lg,
 });
 
-/** The cairn, drawn in the accent over the page colour. */
+/** The cairn, drawn in the accent over the page color. */
 export const mark = style({
   flexShrink: 0,
   inlineSize: "2em",
@@ -28,14 +28,14 @@ export const mark = style({
 
 /** A stone of the master file, in the accent. */
 globalStyle(`${mark} .stone`, {
-  fill: tokens.colour.accent,
-  stroke: tokens.colour.accent,
+  fill: tokens.color.accent,
+  stroke: tokens.color.accent,
 });
 
-/** The halo that draws the line between stones: the page colour, so it must sit on the page. */
+/** The halo that draws the line between stones: the page color, so it must sit on the page. */
 globalStyle(`${mark} .halo`, {
-  fill: tokens.colour.pageBackground,
-  stroke: tokens.colour.pageBackground,
+  fill: tokens.color.pageBackground,
+  stroke: tokens.color.pageBackground,
 });
 
 /** The name and the tagline, one under the other. */
@@ -62,7 +62,7 @@ export const tagline = style({
   fontSize: tokens.type.title.size,
   lineHeight: tokens.type.title.lineHeight,
   fontWeight: tokens.type.weight.semibold,
-  color: tokens.colour.accent,
+  color: tokens.color.accent,
 });
 
 /** The one sentence on what the workbench is. */
@@ -91,14 +91,14 @@ export const card = style({
   minWidth: 0,
   padding: tokens.space.md,
   borderRadius: tokens.radius.sheet,
-  backgroundColor: tokens.colour.surfaceRaised,
-  border: `1px solid ${tokens.colour.hairline}`,
+  backgroundColor: tokens.color.surfaceRaised,
+  border: `1px solid ${tokens.color.hairline}`,
 });
 
 /** A card's note, under its link. */
 export const note = style({
   margin: 0,
-  color: tokens.colour.textMuted,
+  color: tokens.color.textMuted,
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
 });
@@ -115,7 +115,7 @@ export const list = style({
 
 /** A link in the page: the accent, underlined, with the focus ring. */
 export const link = style({
-  color: tokens.colour.accent,
+  color: tokens.color.accent,
   fontWeight: tokens.type.weight.semibold,
   textDecorationThickness: "from-font",
   textUnderlineOffset: "0.2em",

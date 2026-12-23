@@ -153,12 +153,12 @@ describe("selectionHighlightsTemplate", () => {
     expect(tinted(marks(await highlights([LINE]))[0])).toHaveLength(0);
   });
 
-  it("puts the badge of an outline on the vertex nearest the view centre", async () => {
+  it("puts the badge of an outline on the vertex nearest the view center", async () => {
     const { adapter, placement } = await mapOf();
     const svg = draw(
       selectionHighlightsTemplate(placement, adapter.getBounds(), [POLYGON]),
     );
-    const centre = adapter.project(VIEW.center);
+    const center = adapter.project(VIEW.center);
     const badge = badgesIn(marks(svg)[0] as Element)[0] as Element;
     const [, x, y] = /translate\(([-\d.]+) ([-\d.]+)\)/.exec(
       badge.getAttribute("transform") ?? "",
@@ -171,7 +171,7 @@ describe("selectionHighlightsTemplate", () => {
       adapter.project({ lat: lat as number, lng: lng as number }),
     );
     const distance = (p: { x: number; y: number }) =>
-      Math.hypot(p.x - centre.x, p.y - centre.y);
+      Math.hypot(p.x - center.x, p.y - center.y);
     expect(distance({ x: Number(x), y: Number(y) })).toBeCloseTo(
       Math.min(...vertices.map(distance)),
       0,
@@ -389,15 +389,15 @@ describe("selectionMarkerTemplate", () => {
   });
 });
 
-describe("the highlight colours", () => {
-  // The ring and the dashes are the selection colour drawn on the halo; the
-  // badge disc is the selection colour with a halo edge; its tick is the halo
-  // colour on the disc. Each pair clears 3:1 (the non-text minimum) in both
+describe("the highlight colors", () => {
+  // The ring and the dashes are the selection color drawn on the halo; the
+  // badge disc is the selection color with a halo edge; its tick is the halo
+  // color on the disc. Each pair clears 3:1 (the non-text minimum) in both
   // themes.
   it.each<ThemeName>(["light", "dark"])(
     "keep the ring, the badge disc and its tick clear of what they sit on in the %s theme",
     (theme) => {
-      const { mapSelection, mapHalo } = tokenValues.themeValues[theme].colour;
+      const { mapSelection, mapHalo } = tokenValues.themeValues[theme].color;
       const pairs = {
         ringOnHalo: contrastRatio(mapSelection, mapHalo),
         discEdgeAgainstDisc: contrastRatio(mapHalo, mapSelection),

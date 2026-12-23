@@ -9,7 +9,7 @@ export interface BasemapPartProps
 /** What the picker takes from the services: the basemaps on offer, which are marked unavailable and the chosen map shape. */
 export type BasemapPartServices = Pick<
   BasemapInputs,
-  | "catalogue"
+  | "catalog"
   | "unavailable"
   | "clearUnavailable"
   | "projection"

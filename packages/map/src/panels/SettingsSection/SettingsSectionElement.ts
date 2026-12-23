@@ -236,7 +236,7 @@ export class SettingsSectionElement extends SectionElement {
     control.direction = this.direction;
   }
 
-  /** A labelled control. The label is for sighted people: the group carries the name. */
+  /** A labeled control. The label is for sighted people: the group carries the name. */
   #field(label: string, control: SegmentedControlElement): unknown {
     return html`<div class=${field}>
       <p class=${fieldLabel} aria-hidden="true">${label}</p>${control}

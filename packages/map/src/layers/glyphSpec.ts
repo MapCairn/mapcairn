@@ -7,24 +7,24 @@ import {
   type FieldValue,
   isShapeStyle,
   type LegendEntry,
-  type MessageCatalogue,
+  type MessageCatalog,
   resolveText,
 } from "@mapcairn/core";
 import type { MarkerGlyphProps, ShapeGlyphProps } from "./glyphGeometry";
 
 /**
  * The words for the class a feature falls in, such as `Orange alert` or
- * `10 to 99`, written in `catalogue`'s language.
+ * `10 to 99`, written in `catalog`'s language.
  */
 export function featureClass(
   definition: FeedLayerDefinition,
   fields: Readonly<Record<string, FieldValue>>,
-  catalogue: MessageCatalogue,
+  catalog: MessageCatalog,
 ): string {
   const { style } = definition;
   return isShapeStyle(style)
-    ? evaluateShapeStyle(style, fields, catalogue).label
-    : resolveText(catalogue, evaluatePointStyle(style, fields).label);
+    ? evaluateShapeStyle(style, fields, catalog).label
+    : resolveText(catalog, evaluatePointStyle(style, fields).label);
 }
 
 /** Which glyph to draw and with what: a shape (polygon or line) or a marker. */
@@ -48,7 +48,7 @@ export interface FeatureGlyphSize {
 export function featureGlyphSpec(
   definition: FeedLayerDefinition,
   fields: Readonly<Record<string, FieldValue>>,
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
   { radius, maxRadius = Number.POSITIVE_INFINITY }: FeatureGlyphSize = {},
 ): GlyphSpec {
   const { style } = definition;
@@ -57,7 +57,7 @@ export function featureGlyphSpec(
     return {
       kind: "shape",
       swatch: style.geometry,
-      colour: look.colour,
+      color: look.color,
       pattern: look.pattern,
       dash: look.dash,
       width: look.width,
@@ -67,24 +67,24 @@ export function featureGlyphSpec(
   return {
     kind: "marker",
     shape: marker.shape,
-    colour: marker.colour,
+    color: marker.color,
     radius: radius ?? Math.min(marker.radius, maxRadius),
   };
 }
 
 /**
  * How one line of a legend is drawn, or null for a words-only line (imagery
- * whose provider draws the colours), which has no glyph.
+ * whose provider draws the colors), which has no glyph.
  */
 export function legendGlyphSpec(entry: LegendEntry): GlyphSpec | null {
-  if (entry.colour === undefined) {
+  if (entry.color === undefined) {
     return null;
   }
   if (entry.swatch === "area" || entry.swatch === "line") {
     return {
       kind: "shape",
       swatch: entry.swatch,
-      colour: entry.colour,
+      color: entry.color,
       pattern: entry.pattern,
       dash: entry.dash,
       width: entry.width,
@@ -93,7 +93,7 @@ export function legendGlyphSpec(entry: LegendEntry): GlyphSpec | null {
   return {
     kind: "marker",
     shape: entry.shape,
-    colour: entry.colour,
+    color: entry.color,
     radius: entry.radius,
   };
 }

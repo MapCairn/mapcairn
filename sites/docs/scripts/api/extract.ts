@@ -68,7 +68,7 @@ export interface ApiReference {
   readonly name: string;
 }
 
-/** Everything the catalogue shows about one export of a package. */
+/** Everything the catalog shows about one export of a package. */
 export interface ApiExport {
   readonly name: string;
   readonly kind: ExportKind;
@@ -285,7 +285,7 @@ function memberReferences(item: ApiItem): ApiReference[] {
 /**
  * The exports of the entry point an API model describes, in the order the
  * model lists them (alphabetical). An export the comment marks `@internal` is
- * not in the model, so it never reaches the catalogue.
+ * not in the model, so it never reaches the catalog.
  * @param modelFile - The path of an `.api.json` file.
  * @param resolve - Turns a `{@link}` target into a page address.
  */

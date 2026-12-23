@@ -35,7 +35,7 @@ import {
   type ShapeImport,
 } from "./import";
 import type { DrawShapeInput } from "./reducer";
-import { MAX_CIRCLE_RADIUS_METRES, validateShape } from "./shape";
+import { MAX_CIRCLE_RADIUS_METERS, validateShape } from "./shape";
 import type { DrawShape } from "./types";
 
 const GEOJSON_FRAGMENTS = [
@@ -59,7 +59,7 @@ const GEOJSON_FRAGMENTS = [
   '"properties"',
   '"circle"',
   '"radius_m"',
-  '"centre"',
+  '"center"',
   '"__proto__"',
   "1e999",
   "-0",
@@ -120,7 +120,7 @@ function exportedShapes(inputs: readonly DrawShapeInput[]): unknown[] {
       geometry,
       type: properties?.type,
       radius: properties?.radius_m,
-      centre: properties?.centre,
+      center: properties?.center,
     }),
   );
 }
@@ -210,7 +210,7 @@ describe("parseShapeFile round trips", () => {
   );
 
   it(
-    "reads back a circle of a few centimetres off the grid with its centre and radius exactly, from GeoJSON and CSV, and writes no exponent",
+    "reads back a circle of a few centimeters off the grid with its center and radius exactly, from GeoJSON and CSV, and writes no exponent",
     () => {
       fc.assert(
         fc.property(offGridSmallCircleInput, (input) => {
@@ -252,7 +252,7 @@ describe("shapeGeometry of a large circle", () => {
     const large = fc.record({
       lat: degreesOnGrid(80),
       lng: degreesOnGrid(170),
-      radius: fc.integer({ min: 100, max: MAX_CIRCLE_RADIUS_METRES / 100 }),
+      radius: fc.integer({ min: 100, max: MAX_CIRCLE_RADIUS_METERS / 100 }),
     });
     fc.assert(
       fc.property(large, ({ lat, lng, radius }) => {
@@ -261,7 +261,7 @@ describe("shapeGeometry of a large circle", () => {
             {
               kind: "circle",
               vertices: [{ lat, lng }],
-              radiusMetres: radius,
+              radiusMeters: radius,
             },
             0,
           ),

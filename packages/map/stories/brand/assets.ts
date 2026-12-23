@@ -22,12 +22,12 @@ import waymarker from "../../../../docs/brand/exploration/mascot-2-waymarker.svg
 import family from "../../../../docs/brand/exploration/mascot-3-family.svg?raw";
 import lockupDark from "../../../../docs/brand/logo-lockup-dark.svg?raw";
 import lockupLight from "../../../../docs/brand/logo-lockup-light.svg?raw";
-import lockupOneColour from "../../../../docs/brand/logo-lockup-one-colour.svg?raw";
+import lockupOneColor from "../../../../docs/brand/logo-lockup-one-color.svg?raw";
 import lockupReversed from "../../../../docs/brand/logo-lockup-reversed.svg?raw";
 import lockupStackedDark from "../../../../docs/brand/logo-lockup-stacked-dark.svg?raw";
 import lockupStackedLight from "../../../../docs/brand/logo-lockup-stacked-light.svg?raw";
 import mark from "../../../../docs/brand/logo-mark.svg?raw";
-import markOneColour from "../../../../docs/brand/logo-mark-one-colour.svg?raw";
+import markOneColor from "../../../../docs/brand/logo-mark-one-color.svg?raw";
 import markReversed from "../../../../docs/brand/logo-mark-reversed.svg?raw";
 import markSmall from "../../../../docs/brand/logo-mark-small.svg?raw";
 
@@ -37,16 +37,16 @@ export const LOGO_ART = {
   mark,
   /** The small cut, three stones, for 16 and 32 pixels. */
   small: markSmall,
-  /** The mark in one colour, joints cut out. */
-  markOneColour,
+  /** The mark in one color, joints cut out. */
+  markOneColor,
   /** The mark in white, joints cut out. */
   markReversed,
   /** The primary lockup, the mark beside the name, by theme. */
   lockup: { light: lockupLight, dark: lockupDark },
   /** The stacked lockup, the mark above the name, by theme. */
   stacked: { light: lockupStackedLight, dark: lockupStackedDark },
-  /** The primary lockup in one colour. */
-  lockupOneColour,
+  /** The primary lockup in one color. */
+  lockupOneColor,
   /** The primary lockup in white. */
   lockupReversed,
 } as const;

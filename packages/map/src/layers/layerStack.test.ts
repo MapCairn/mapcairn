@@ -111,7 +111,7 @@ describe("insertAtTopOfBand", () => {
     expect(stack).toEqual([SAMPLE_FEED_LAYER.id, SAMPLE_TILE_LAYER.id]);
   });
 
-  it("does not count an id the catalogue does not have", () => {
+  it("does not count an id the catalog does not have", () => {
     expect(
       insertAtTopOfBand(
         ["gone", SAMPLE_TILE_LAYER.id],
@@ -157,12 +157,12 @@ describe("inStackOrder", () => {
 describe("moveInStack", () => {
   const stack = ["a", "b", "c"];
 
-  it("moves a layer one place towards the top, which is later in the stack", () => {
+  it("moves a layer one place toward the top, which is later in the stack", () => {
     expect(moveInStack(stack, "a", "up")).toEqual(["b", "a", "c"]);
     expect(moveInStack(stack, "b", "up")).toEqual(["a", "c", "b"]);
   });
 
-  it("moves a layer one place towards the bottom, which is earlier in the stack", () => {
+  it("moves a layer one place toward the bottom, which is earlier in the stack", () => {
     expect(moveInStack(stack, "c", "down")).toEqual(["a", "c", "b"]);
     expect(moveInStack(stack, "b", "down")).toEqual(["b", "a", "c"]);
   });

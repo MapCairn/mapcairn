@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 /**
- * The area colours of the basemaps the SDK defines: land, water and common
+ * The area colors of the basemaps the SDK defines: land, water and common
  * land cover of each. `basemapAreas.test.ts` holds the map identity roles,
  * the measure ink and the pin to 3:1 over every one, and the workbench draws them.
- * The vector basemaps' values are the fill colours of their style documents
+ * The vector basemaps' values are the fill colors of their style documents
  * (OpenFreeMap, and VersaTiles for Colorful); `osm` is the OpenStreetMap
  * standard raster layer. Plain hex, as the styles write them, with a
  * translucent fill flattened over the area it covers.
  *
  * Only areas are judged. Thin road lines a mark crosses are not areas. Fiord's
- * `landuse_residential` fill (a light grey) is left out: its filter reads a
+ * `landuse_residential` fill (a light gray) is left out: its filter reads a
  * `subclass` field that the OpenMapTiles `landuse` layer does not carry, so it
  * draws nothing.
  */
@@ -49,7 +49,7 @@ export const basemapAreas = {
     land: "#45516e",
     water: "#38435c",
     /**
-     * The park layer's own colour, opaque. The style draws it at 0.3 opacity,
+     * The park layer's own color, opaque. The style draws it at 0.3 opacity,
      * so overlapping parks approach this value; it is the bound for any stack.
      */
     park: "#4a5c68",

@@ -40,7 +40,7 @@ export interface LayerLoads {
    * wanted, forgets a settled key no longer wanted, and starts a load for each
    * layer with neither in flight nor settled. A started load shows the layer as
    * loading, settles it when the source answers, and says what it found once;
-   * one that was cancelled or replaced meanwhile shows and says nothing.
+   * one that was canceled or replaced meanwhile shows and says nothing.
    */
   readonly sync: (wanted: readonly WantedLoad[]) => void;
   /** Tells each layer outside its zoom window which way to zoom, once until it says something else. */
@@ -62,7 +62,7 @@ export function createLayerLoads(inputs: LayerLoadsInputs): LayerLoads {
   const windows = new Map<string, Bounds>();
   const announced: AnnouncedStates = new Map();
 
-  /** The refresh count each layer last settled for, so every load for a newer count, a replacement of a cancelled one included, asks for fresh data until one is answered. */
+  /** The refresh count each layer last settled for, so every load for a newer count, a replacement of a canceled one included, asks for fresh data until one is answered. */
   const servedRefreshes = new Map<string, number>();
 
   /** Starts one load, shows the layer as loading, and settles it when the source answers. */
@@ -79,7 +79,7 @@ export function createLayerLoads(inputs: LayerLoadsInputs): LayerLoads {
       controller.signal,
       inputs.isOffline,
     ).then((outcome) => {
-      // A load that was cancelled or replaced meanwhile is neither shown nor said.
+      // A load that was canceled or replaced meanwhile is neither shown nor said.
       if (!outcome || requests.get(id)?.controller !== controller) {
         return;
       }

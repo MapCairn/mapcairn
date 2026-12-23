@@ -12,8 +12,8 @@ import {
 import type { ThemeName } from "./names";
 import {
   blurValue,
-  type ColourRoles,
-  colourRoleNames,
+  type ColorRoles,
+  colorRoleNames,
   focusWidth,
   focusWidthContrastMore,
   fontFamily,
@@ -52,9 +52,9 @@ const OS_DARK_QUERY = "(prefers-color-scheme: dark)";
 /** What every token custom property's name starts with, after the `--`. */
 const PROPERTY_PREFIX = "mapcairn";
 
-const colourContract = Object.fromEntries(
-  colourRoleNames.map((name) => [name, null]),
-) as { [Role in keyof ColourRoles]: null };
+const colorContract = Object.fromEntries(
+  colorRoleNames.map((name) => [name, null]),
+) as { [Role in keyof ColorRoles]: null };
 
 /**
  * The metric-matched fallback for IBM Plex Sans Variable, the second family in
@@ -82,19 +82,19 @@ globalFontFace("IBM Plex Sans Fallback", {
 
 /**
  * The whole token contract: every custom property that components may read.
- * Colours, shadows and the blur change with the theme; everything else is
+ * Colors, shadows and the blur change with the theme; everything else is
  * assigned once on `:root`.
  *
  * Components use these references in vanilla-extract styles, so a typo is a
  * type error rather than a silently missing variable. Each property is named
- * from its token's path under a `mapcairn-` prefix (`--mapcairn-colour-surface`),
+ * from its token's path under a `mapcairn-` prefix (`--mapcairn-color-surface`),
  * not from a build's hash, so a stylesheet that `createThemeStylesheet` wrote
  * for one build of the packages still applies to the next. The names are
  * private: a host never writes one, and a test pins the list.
  */
 export const tokens = createGlobalThemeContract(
   {
-    colour: colourContract,
+    color: colorContract,
     shadow: { floating: null, sheet: null },
     effect: { blur: null },
     space: {
@@ -164,7 +164,7 @@ const typeStepNames = Object.keys(typeScale) as (keyof typeof typeScale)[];
 
 /** The groups of the contract that change with the theme. */
 const themedContract = {
-  colour: tokens.colour,
+  color: tokens.color,
   shadow: tokens.shadow,
   effect: tokens.effect,
 };
@@ -180,19 +180,19 @@ const staticContract = {
   layer: tokens.layer,
 };
 
-/** Themed values for one theme, taking colours from the given set. */
+/** Themed values for one theme, taking colors from the given set. */
 function themedValues(
   theme: ThemeName,
-  set: "colour" | "opaque" | "contrastMore" = "colour",
+  set: "color" | "opaque" | "contrastMore" = "color",
   backdropBlur: string = blurValue,
 ): {
-  colour: ColourRoles;
+  color: ColorRoles;
   shadow: ThemeValues["shadow"];
   effect: { blur: string };
 } {
   const values = themeValues[theme];
   return {
-    colour: values[set],
+    color: values[set],
     shadow: values.shadow,
     effect: { blur: backdropBlur },
   };
@@ -288,14 +288,14 @@ function overrideInEveryTheme(
   globalStyle(OS_DARK_SELECTOR, conditional(condition, varsFor("dark"), true));
 }
 
-/** Variables for an opaque colour set with the blur turned off. */
+/** Variables for an opaque color set with the blur turned off. */
 function opaqueVars(
   theme: ThemeName,
   set: "opaque" | "contrastMore",
 ): Record<string, string> {
   return assignVars(
-    { colour: tokens.colour, effect: tokens.effect },
-    { colour: themeValues[theme][set], effect: { blur: "none" } },
+    { color: tokens.color, effect: tokens.effect },
+    { color: themeValues[theme][set], effect: { blur: "none" } },
   );
 }
 
@@ -312,7 +312,7 @@ const surfaceBlurUnsupported =
 
 /**
  * Without `backdrop-filter` a translucent surface would show the map through
- * text, so these browsers get the opaque colours instead.
+ * text, so these browsers get the opaque colors instead.
  */
 overrideInEveryTheme({ supports: surfaceBlurUnsupported }, (theme) =>
   opaqueVars(theme, "opaque"),
@@ -328,14 +328,14 @@ overrideInEveryTheme({ media: "(prefers-contrast: more)" }, (theme) =>
 );
 
 /**
- * Forced colours replace author colours with the user's palette. Mapping the
- * roles to system colours keeps SVG fills and anything with
+ * Forced colors replace author colors with the user's palette. Mapping the
+ * roles to system colors keeps SVG fills and anything with
  * `forced-color-adjust: none` consistent with it.
  */
 overrideInEveryTheme({ media: "(forced-colors: active)" }, () => ({
   ...Object.fromEntries(
     Object.entries(forcedColors).map(([role, value]) => [
-      tokens.colour[role as keyof ColourRoles],
+      tokens.color[role as keyof ColorRoles],
       value,
     ]),
   ),
@@ -364,24 +364,24 @@ globalStyle(":root", {
 export const blur = tokens.effect.blur;
 
 /**
- * Surface styling for floating chrome: the translucent surface colour with
+ * Surface styling for floating chrome: the translucent surface color with
  * its backdrop blur, with the `-webkit-` spelling Safari needs. Spread it
  * into a vanilla-extract style.
  */
 export const surfaceBlurStyle = {
-  backgroundColor: tokens.colour.surface,
+  backgroundColor: tokens.color.surface,
   backdropFilter: tokens.effect.blur,
   WebkitBackdropFilter: tokens.effect.blur,
 } as const;
 
 /**
  * Two-tone focus ring for every interactive element and the focused map.
- * The inner ring is a shadow in the surface colour and the outer ring is an
+ * The inner ring is a shadow in the surface color and the outer ring is an
  * outline, so that `forced-colors: active` (which removes shadows but keeps
- * outlines) still shows a ring, recoloured to `Highlight`.
+ * outlines) still shows a ring, recolored to `Highlight`.
  */
 export const focusRingStyle = {
-  outline: `${tokens.focus.outerWidth} solid ${tokens.colour.focusRing}`,
+  outline: `${tokens.focus.outerWidth} solid ${tokens.color.focusRing}`,
   outlineOffset: tokens.focus.innerWidth,
-  boxShadow: `0 0 0 ${tokens.focus.innerWidth} ${tokens.colour.focusRingInner}`,
+  boxShadow: `0 0 0 ${tokens.focus.innerWidth} ${tokens.color.focusRingInner}`,
 } as const;

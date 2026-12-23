@@ -7,10 +7,10 @@ pre-commit:
       run: pnpm run depcruise
     harmony:
       run: pnpm run lint:harmony
-    licence:
-      run: pnpm run licence
-    licence-sdk:
-      run: pnpm run licence:sdk
+    license:
+      run: pnpm run license
+    license-sdk:
+      run: pnpm run license:sdk
     agents:
       run: pnpm run agents:check
     names:

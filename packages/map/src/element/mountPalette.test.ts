@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  createPaletteRegistry,
-  type PaletteCommand,
-  type PaletteGroup,
+  createCommandRegistry,
+  type MapCommand,
+  type MapCommandGroup,
 } from "@mapcairn/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -19,13 +19,13 @@ import {
 
 afterEach(destroyMounted);
 
-const GROUP: PaletteGroup = { id: "tools", title: "Tools", order: 0 };
+const GROUP: MapCommandGroup = { id: "tools", title: "Tools", order: 0 };
 
 function command(
   id: string,
   title: string,
-  extra: Partial<PaletteCommand> = {},
-): PaletteCommand {
+  extra: Partial<MapCommand> = {},
+): MapCommand {
   return { id, title, group: GROUP, run: () => undefined, ...extra };
 }
 
@@ -50,12 +50,12 @@ async function mapWithFullSheet() {
   return { element, handle, opener };
 }
 
-describe("openPalette on a mounted map", () => {
-  it("shows a modal dialog over a full sheet, with focus in the labelled field and a registered command listed", async () => {
+describe("openCommandPalette on a mounted map", () => {
+  it("shows a modal dialog over a full sheet, with focus in the labeled field and a registered command listed", async () => {
     const { element, handle } = await mapWithFullSheet();
     handle.registerCommands(() => [command("go.north", "Go north")]);
 
-    handle.openPalette();
+    handle.openCommandPalette();
 
     const dialog = await find(element, "dialog");
     expect(dialog.hasAttribute("open")).toBe(true);
@@ -77,7 +77,7 @@ describe("openPalette on a mounted map", () => {
   it("closes on Escape and leaves the sheet beneath open", async () => {
     const { element, handle } = await mapWithFullSheet();
     handle.registerCommands(() => [command("go.north", "Go north")]);
-    handle.openPalette();
+    handle.openCommandPalette();
     const field = await find(element, 'input[role="combobox"]');
 
     field.dispatchEvent(
@@ -101,7 +101,7 @@ describe("openPalette on a mounted map", () => {
     const { element, handle } = await mapWithFullSheet();
     const close = await button(element, "Close");
     close.focus();
-    handle.openPalette();
+    handle.openCommandPalette();
     const dialog = (await find(element, "dialog")) as HTMLDialogElement;
     expect(document.activeElement).not.toBe(close);
 
@@ -117,7 +117,7 @@ describe("openPalette on a mounted map", () => {
     await button(element, "Settings");
 
     expect(element.querySelector("dialog")).toBeNull();
-    handle.openPalette();
+    handle.openCommandPalette();
     expect(element.querySelector("dialog")).not.toBeNull();
   });
 
@@ -125,7 +125,7 @@ describe("openPalette on a mounted map", () => {
     const element = container();
     const handle = mountOn(element, harness(), { tools: ["settings"] });
 
-    handle.openPalette();
+    handle.openCommandPalette();
 
     expect(element.querySelector("dialog")).toBeNull();
   });
@@ -137,7 +137,7 @@ describe("openPalette on a mounted map", () => {
     await button(element, "Settings");
     handle.destroy();
 
-    handle.openPalette();
+    handle.openCommandPalette();
     const stop = handle.registerCommands(() => [command("a", "Alpha")]);
 
     expect(element.querySelector("dialog")).toBeNull();
@@ -145,7 +145,7 @@ describe("openPalette on a mounted map", () => {
   });
 
   it("adds no source to the registry after destroy", async () => {
-    const registry = createPaletteRegistry();
+    const registry = createCommandRegistry();
     const element = container();
     const handle = remember(
       mount(element, {}, harness().dependencies, { commands: registry }),
@@ -159,7 +159,7 @@ describe("openPalette on a mounted map", () => {
 
   it("takes the dialog down with the map, open or not", async () => {
     const { element, handle } = await mapWithFullSheet();
-    handle.openPalette();
+    handle.openCommandPalette();
     await find(element, "dialog");
 
     handle.destroy();

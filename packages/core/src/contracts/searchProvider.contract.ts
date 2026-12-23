@@ -44,13 +44,13 @@ const PLACE: SearchResult = {
   id: "place-1",
   label: "Table Mountain",
   secondaryLabel: "Cape Town",
-  centre: { lat: -33.9628, lng: 18.4098 },
+  center: { lat: -33.9628, lng: 18.4098 },
 };
 
 const OTHER_PLACE: SearchResult = {
   id: "place-2",
   label: "Lion's Head",
-  centre: { lat: -33.935, lng: 18.3897 },
+  center: { lat: -33.935, lng: 18.3897 },
   bounds: { south: -33.94, west: 18.38, north: -33.93, east: 18.4 },
 };
 
@@ -58,14 +58,14 @@ const OTHER_PLACE: SearchResult = {
 // requiring a kind added in a minor release.
 const ERROR_KINDS: readonly SearchErrorKind[] = [
   "network",
-  "unauthorised",
+  "unauthorized",
   "rate-limited",
   "server",
   "invalid",
 ];
 
 /**
- * Runs the shared behavioural suite for a `SearchProvider`. Every test
+ * Runs the shared behavioral suite for a `SearchProvider`. Every test
  * calls `create` for a fresh subject.
  */
 export function runSearchProviderContract(
@@ -73,7 +73,7 @@ export function runSearchProviderContract(
   create: () => SearchProviderSubject,
 ): void {
   describe(`SearchProvider contract: ${name}`, () => {
-    it("resolves results that each have an id, a label and a centre", async () => {
+    it("resolves results that each have an id, a label and a center", async () => {
       const { provider, controls } = create();
       controls.willReturn([PLACE, OTHER_PLACE]);
       const results = await provider.search("mountain");
@@ -81,8 +81,8 @@ export function runSearchProviderContract(
       for (const result of results) {
         expect(typeof result.id).toBe("string");
         expect(typeof result.label).toBe("string");
-        expect(typeof result.centre.lat).toBe("number");
-        expect(typeof result.centre.lng).toBe("number");
+        expect(typeof result.center.lat).toBe("number");
+        expect(typeof result.center.lng).toBe("number");
       }
       expect(results[0]?.label).toBe(PLACE.label);
     });
@@ -139,7 +139,7 @@ export function runSearchProviderContract(
       const { provider, controls } = create();
       controls.respondWithOversizeAnswer();
       const error = await provider
-        .reverse(PLACE.centre)
+        .reverse(PLACE.center)
         .catch((e: unknown) => e);
       expectServiceError(error, SearchError, "invalid");
     });
@@ -168,10 +168,10 @@ export function runSearchProviderContract(
     it("reverses a position to a place", async () => {
       const { provider, controls } = create();
       controls.willReturn([PLACE]);
-      const result = await provider.reverse(PLACE.centre);
+      const result = await provider.reverse(PLACE.center);
       expect(result?.id).toBe(PLACE.id);
       expect(result?.label).toBe(PLACE.label);
-      expect(result?.centre.lat).toBeCloseTo(PLACE.centre.lat, 3);
+      expect(result?.center.lat).toBeCloseTo(PLACE.center.lat, 3);
     });
 
     it("reverses to null when there is no place", async () => {
@@ -185,7 +185,7 @@ export function runSearchProviderContract(
         const { provider, controls } = create();
         controls.willFail(kind);
         const error = await provider
-          .reverse(PLACE.centre)
+          .reverse(PLACE.center)
           .catch((e: unknown) => e);
         expectServiceError(error, SearchError, kind);
       });
@@ -196,11 +196,11 @@ export function runSearchProviderContract(
       const aborted = new AbortController();
       aborted.abort();
       await expect(
-        provider.reverse(PLACE.centre, { signal: aborted.signal }),
+        provider.reverse(PLACE.center, { signal: aborted.signal }),
       ).rejects.toBeInstanceOf(PortAbortError);
       controls.hold();
       const controller = new AbortController();
-      const pending = provider.reverse(PLACE.centre, {
+      const pending = provider.reverse(PLACE.center, {
         signal: controller.signal,
       });
       controller.abort();

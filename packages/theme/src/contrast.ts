@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 /**
- * WCAG contrast maths with no dependencies. It parses the colour syntaxes the
+ * WCAG contrast math with no dependencies. It parses the color syntaxes the
  * token file uses (hex, `rgb()`/`rgba()` and `oklch()`), composites alpha the
  * way browsers do and computes relative luminance and contrast ratios. The
  * token tests use it to enforce AA over the worst-case map backdrops.
  */
 
-/** A colour in gamma-encoded sRGB. Channels are 0 to 255, alpha is 0 to 1. */
+/** A color in gamma-encoded sRGB. Channels are 0 to 255, alpha is 0 to 1. */
 export interface Rgba {
   /** Red, 0 to 255, gamma-encoded. */
   r: number;
@@ -15,12 +15,12 @@ export interface Rgba {
   g: number;
   /** Blue, 0 to 255, gamma-encoded. */
   b: number;
-  /** Opacity, 0 (clear) to 1 (opaque). A translucent colour is composited over a backdrop before its contrast is measured. */
+  /** Opacity, 0 (clear) to 1 (opaque). A translucent color is composited over a backdrop before its contrast is measured. */
   a: number;
 }
 
-/** A colour as the token files write it, or one already parsed. */
-export type ColourInput = string | Rgba;
+/** A color as the token files write it, or one already parsed. */
+export type ColorInput = string | Rgba;
 
 const HEX_RE = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 // The brackets hold anything but a closing bracket, which `readArguments`
@@ -34,8 +34,8 @@ const NUMBER_RE = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i;
 const OKLCH_CHROMA_AT_100_PERCENT = 0.4;
 const MAX_CHANNEL = 255;
 
-function cannotParse(colour: string): Error {
-  return new Error(`Cannot parse colour: ${colour}`);
+function cannotParse(color: string): Error {
+  return new Error(`Cannot parse color: ${color}`);
 }
 
 /** Reads a finite CSS number, or `undefined` when the text is not one. */
@@ -49,7 +49,7 @@ function readNumber(text: string): number | undefined {
 
 /**
  * Reads a number or a percentage as a fraction of `percentBasis`, then clamps
- * it to `[min, max]` the way CSS does for out-of-range colour components.
+ * it to `[min, max]` the way CSS does for out-of-range color components.
  * Returns `undefined` for anything else, including keywords such as `none`.
  */
 function readComponent(
@@ -79,8 +79,8 @@ function readHue(text: string): number | undefined {
   );
 }
 
-/** The arguments of a functional colour, tokenised. */
-interface ColourArguments {
+/** The arguments of a functional color, tokenized. */
+interface ColorArguments {
   components: [string, string, string];
   alpha: string | undefined;
   /** Whether the commas syntax was used. */
@@ -92,7 +92,7 @@ function isToken(text: string): boolean {
 }
 
 /** `r, g, b` or `r, g, b, alpha`: exactly the right commas, no slash. */
-function readLegacyArguments(text: string): ColourArguments | undefined {
+function readLegacyArguments(text: string): ColorArguments | undefined {
   const parts = text.split(",").map((part) => part.trim());
   const [first, second, third, alpha] = parts;
   if (
@@ -108,7 +108,7 @@ function readLegacyArguments(text: string): ColourArguments | undefined {
 }
 
 /** `a b c` or `a b c / alpha`: spaces, and the slash only before the last argument. */
-function readModernArguments(text: string): ColourArguments | undefined {
+function readModernArguments(text: string): ColorArguments | undefined {
   const slash = text.indexOf("/");
   const alphaText = slash < 0 ? undefined : text.slice(slash + 1).trim();
   const [first, second, third, ...surplus] = (
@@ -137,7 +137,7 @@ function readModernArguments(text: string): ColourArguments | undefined {
 }
 
 /**
- * Tokenises the inside of a functional colour the way CSS does: the commas
+ * Tokenizes the inside of a functional color the way CSS does: the commas
  * syntax (only where `allowLegacy`) has exactly three or four comma-separated
  * values and no slash; the spaces syntax has three values and an optional
  * `/ alpha` as the last argument only. Empty arguments are refused.
@@ -145,7 +145,7 @@ function readModernArguments(text: string): ColourArguments | undefined {
 function readArguments(
   inner: string,
   allowLegacy: boolean,
-): ColourArguments | undefined {
+): ColorArguments | undefined {
   const text = inner.trim();
   if (!text.includes(",")) {
     return readModernArguments(text);
@@ -155,7 +155,7 @@ function readArguments(
     : undefined;
 }
 
-/** The text between the brackets of a matched functional colour. */
+/** The text between the brackets of a matched functional color. */
 function insideBrackets(text: string): string {
   return text.slice(text.indexOf("(") + 1, -1);
 }
@@ -196,7 +196,7 @@ function oklchToLinearSrgb(
   ];
 }
 
-/** An opaque colour in OKLCH: lightness 0 to 1, chroma, and hue in degrees. */
+/** An opaque color in OKLCH: lightness 0 to 1, chroma, and hue in degrees. */
 export interface Oklch {
   lightness: number;
   chroma: number;
@@ -207,12 +207,12 @@ const HALF_TURN = 180;
 const FULL_TURN = HALF_TURN * 2;
 /** Bisection steps that narrow the gamut edge to well under one 8-bit channel step. */
 const GAMUT_SEARCH_STEPS = 24;
-/** An upper bound for the chroma of any sRGB colour. */
+/** An upper bound for the chroma of any sRGB color. */
 const MAX_SRGB_CHROMA = 0.4;
 
-/** Converts an sRGB colour (0 to 255 channels, alpha ignored) to OKLCH. */
-export function toOklch(colour: Rgba): Oklch {
-  const [r, g, b] = [colour.r, colour.g, colour.b].map((channel) =>
+/** Converts an sRGB color (0 to 255 channels, alpha ignored) to OKLCH. */
+export function toOklch(color: Rgba): Oklch {
+  const [r, g, b] = [color.r, color.g, color.b].map((channel) =>
     srgbToLinear(channel / MAX_CHANNEL),
   ) as [number, number, number];
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
@@ -243,16 +243,16 @@ export function maxSrgbChroma(lightness: number, hue: number): number {
 }
 
 /** Reads the `L C H [/ alpha]` arguments of text already matched as `oklch()`. */
-function readOklch(colour: string): {
+function readOklch(color: string): {
   lightness: number;
   chroma: number;
   hue: number;
   alpha: number;
 } {
-  const text = colour.trim();
+  const text = color.trim();
   const args = readArguments(insideBrackets(text), false);
   if (args === undefined) {
-    throw cannotParse(colour);
+    throw cannotParse(color);
   }
   const [rawL, rawC, rawH] = args.components;
   const lightness = readComponent(rawL, 1, 0, 1);
@@ -265,22 +265,22 @@ function readOklch(colour: string): {
     hue === undefined ||
     alpha === undefined
   ) {
-    throw cannotParse(colour);
+    throw cannotParse(color);
   }
   return { lightness, chroma, hue, alpha };
 }
 
 /**
- * Whether an `oklch()` colour fits inside the sRGB gamut without clipping.
- * Token colours must, otherwise a wide-gamut display would render a colour
- * the contrast maths never measured. Non-OKLCH colours are always in gamut.
+ * Whether an `oklch()` color fits inside the sRGB gamut without clipping.
+ * Token colors must, otherwise a wide-gamut display would render a color
+ * the contrast math never measured. Non-OKLCH colors are always in gamut.
  */
-export function isInSrgbGamut(colour: string): boolean {
-  if (!OKLCH_RE.test(colour.trim())) {
-    parseColour(colour);
+export function isInSrgbGamut(color: string): boolean {
+  if (!OKLCH_RE.test(color.trim())) {
+    parseColor(color);
     return true;
   }
-  const { lightness, chroma, hue } = readOklch(colour);
+  const { lightness, chroma, hue } = readOklch(color);
   const epsilon = 1e-4;
   return oklchToLinearSrgb(lightness, chroma, hue).every(
     (channel) => channel >= -epsilon && channel <= 1 + epsilon,
@@ -288,16 +288,16 @@ export function isInSrgbGamut(colour: string): boolean {
 }
 
 /**
- * Parses a hex, `rgb()`/`rgba()` or `oklch()` colour to gamma-encoded sRGB.
+ * Parses a hex, `rgb()`/`rgba()` or `oklch()` color to gamma-encoded sRGB.
  * Numbers and percentages are read strictly: each component must be a finite
  * number or percentage, the argument count must be right, and an `oklch()`
  * hue may be plain or in degrees (other angle units are refused). Components
- * outside their range are clamped as CSS does. OKLCH colours that fall outside the gamut are clipped per channel; use
+ * outside their range are clamped as CSS does. OKLCH colors that fall outside the gamut are clipped per channel; use
  * `isInSrgbGamut` to keep tokens from relying on that.
  * @throws When the string is not in a supported syntax.
  */
-export function parseColour(colour: string): Rgba {
-  const text = colour.trim();
+export function parseColor(color: string): Rgba {
+  const text = color.trim();
   if (text.toLowerCase() === "transparent") {
     return { r: 0, g: 0, b: 0, a: 0 };
   }
@@ -319,11 +319,11 @@ export function parseColour(colour: string): Rgba {
   if (RGB_RE.test(text)) {
     const args = readArguments(insideBrackets(text), true);
     if (args === undefined) {
-      throw cannotParse(colour);
+      throw cannotParse(color);
     }
     const percents = args.components.filter((part) => part.endsWith("%"));
     if (args.legacy && percents.length % 3 !== 0) {
-      throw cannotParse(colour);
+      throw cannotParse(color);
     }
     const [r, g, b] = args.components.map((part) =>
       readComponent(part, MAX_CHANNEL, 0, MAX_CHANNEL),
@@ -335,7 +335,7 @@ export function parseColour(colour: string): Rgba {
       b === undefined ||
       a === undefined
     ) {
-      throw cannotParse(colour);
+      throw cannotParse(color);
     }
     return { r, g, b, a };
   }
@@ -352,12 +352,12 @@ export function parseColour(colour: string): Rgba {
     return { r, g, b, a: alpha };
   }
 
-  throw new Error(`Cannot parse colour: ${colour}`);
+  throw new Error(`Cannot parse color: ${color}`);
 }
 
-/** Coerces a string or parsed colour to {@link Rgba}. */
-function toRgba(colour: ColourInput): Rgba {
-  return typeof colour === "string" ? parseColour(colour) : colour;
+/** Coerces a string or parsed color to {@link Rgba}. */
+function toRgba(color: ColorInput): Rgba {
+  return typeof color === "string" ? parseColor(color) : color;
 }
 
 /**
@@ -366,8 +366,8 @@ function toRgba(colour: ColourInput): Rgba {
  * whenever the backdrop is.
  */
 export function compositeOver(
-  foreground: ColourInput,
-  backdrop: ColourInput,
+  foreground: ColorInput,
+  backdrop: ColorInput,
 ): Rgba {
   const top = toRgba(foreground);
   const bottom = toRgba(backdrop);
@@ -385,25 +385,25 @@ export function compositeOver(
   };
 }
 
-/** WCAG 2.x relative luminance of an opaque colour, from 0 (black) to 1. */
-export function relativeLuminance(colour: Rgba): number {
+/** WCAG 2.x relative luminance of an opaque color, from 0 (black) to 1. */
+export function relativeLuminance(color: Rgba): number {
   return (
-    0.2126 * srgbToLinear(colour.r / 255) +
-    0.7152 * srgbToLinear(colour.g / 255) +
-    0.0722 * srgbToLinear(colour.b / 255)
+    0.2126 * srgbToLinear(color.r / 255) +
+    0.7152 * srgbToLinear(color.g / 255) +
+    0.0722 * srgbToLinear(color.b / 255)
   );
 }
 
 /**
- * WCAG contrast ratio, from 1 to 21, between two opaque colours.
- * @throws When either colour is translucent. Composite it over a backdrop
+ * WCAG contrast ratio, from 1 to 21, between two opaque colors.
+ * @throws When either color is translucent. Composite it over a backdrop
  *   with {@link compositeOver} first, because the ratio depends on it.
  */
-export function contrastRatio(a: ColourInput, b: ColourInput): number {
+export function contrastRatio(a: ColorInput, b: ColorInput): number {
   const first = toRgba(a);
   const second = toRgba(b);
   if (first.a < 1 || second.a < 1) {
-    throw new Error("Cannot compute contrast for a translucent colour");
+    throw new Error("Cannot compute contrast for a translucent color");
   }
   const [lighter, darker] = [
     relativeLuminance(first),
@@ -412,12 +412,12 @@ export function contrastRatio(a: ColourInput, b: ColourInput): number {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
-/** Formats a colour as `#rrggbb`, or `#rrggbbaa` when it is translucent. */
-export function toHex(colour: Rgba): string {
+/** Formats a color as `#rrggbb`, or `#rrggbbaa` when it is translucent. */
+export function toHex(color: Rgba): string {
   const byte = (value: number): string =>
     Math.round(Math.min(255, Math.max(0, value)))
       .toString(16)
       .padStart(2, "0");
-  const alpha = colour.a < 1 ? byte(colour.a * 255) : "";
-  return `#${byte(colour.r)}${byte(colour.g)}${byte(colour.b)}${alpha}`;
+  const alpha = color.a < 1 ? byte(color.a * 255) : "";
+  return `#${byte(color.r)}${byte(color.g)}${byte(color.b)}${alpha}`;
 }

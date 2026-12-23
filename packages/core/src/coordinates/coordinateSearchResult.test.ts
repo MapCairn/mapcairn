@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
-import { FakeMessageCatalogue } from "../fakes/FakeMessageCatalogue";
+import { FakeMessageCatalog } from "../fakes/FakeMessageCatalog";
 import {
   coordinateSearchResult,
   isCoordinateText,
@@ -11,14 +11,14 @@ import {
   parseCoordinates,
 } from "./parseCoordinates";
 
-const messages = new FakeMessageCatalogue();
+const messages = new FakeMessageCatalog();
 
 describe("coordinateSearchResult", () => {
   it("names the place in words, with the hemisphere letters the formatters use", () => {
     expect(coordinateSearchResult("-26.2041, 28.0473", messages)).toEqual({
       id: "coordinates:-26.20410,28.04730",
       label: "Coordinates 26.20410° S, 28.04730° E",
-      centre: { lat: -26.2041, lng: 28.0473 },
+      center: { lat: -26.2041, lng: 28.0473 },
     });
   });
 
@@ -34,8 +34,8 @@ describe("coordinateSearchResult", () => {
 
   it("answers a UTM reference", () => {
     const result = coordinateSearchResult("31N 166021 0000000", messages);
-    expect(result?.centre?.lat).toBeCloseTo(0, 4);
-    expect(result?.centre?.lng).toBeCloseTo(0, 4);
+    expect(result?.center?.lat).toBeCloseTo(0, 4);
+    expect(result?.center?.lng).toBeCloseTo(0, 4);
     expect(result?.label).toBe(
       coordinateSearchResult("0.0, 0.0", messages)?.label,
     );
@@ -43,8 +43,8 @@ describe("coordinateSearchResult", () => {
 
   it("answers an MGRS reference", () => {
     const result = coordinateSearchResult("11S PA 72349 11844", messages);
-    expect(result?.centre?.lat).toBeCloseTo(36.2361322, 4);
-    expect(result?.centre?.lng).toBeCloseTo(-115.0820944, 4);
+    expect(result?.center?.lat).toBeCloseTo(36.2361322, 4);
+    expect(result?.center?.lng).toBeCloseTo(-115.0820944, 4);
   });
 
   it("returns null for a grid reference that names an area or is out of range", () => {
@@ -53,21 +53,21 @@ describe("coordinateSearchResult", () => {
     expect(coordinateSearchResult("33UXP", messages)).toBeNull();
   });
 
-  it("reads the hemisphere letters of the catalogue's language", () => {
-    const afrikaans = new FakeMessageCatalogue({
+  it("reads the hemisphere letters of the catalog's language", () => {
+    const afrikaans = new FakeMessageCatalog({
       language: "af",
       overrides: { "format.hemisphereEast": "O" },
     });
     expect(
-      coordinateSearchResult("26.2041° S, 28.0473° O", afrikaans)?.centre,
+      coordinateSearchResult("26.2041° S, 28.0473° O", afrikaans)?.center,
     ).toEqual({ lat: -26.2041, lng: 28.0473 });
     expect(
       coordinateSearchResult("26.2041° S, 28.0473° O", messages),
     ).toBeNull();
   });
 
-  it("reads the words of the catalogue's language", () => {
-    const afrikaans = new FakeMessageCatalogue({
+  it("reads the words of the catalog's language", () => {
+    const afrikaans = new FakeMessageCatalog({
       language: "af",
       overrides: {
         "format.wordSouth": "suid",
@@ -77,14 +77,14 @@ describe("coordinateSearchResult", () => {
     });
     expect(
       coordinateSearchResult("26.2041 grade suid, 28.0473 graad oos", afrikaans)
-        ?.centre,
+        ?.center,
     ).toEqual({ lat: -26.2041, lng: 28.0473 });
     expect(
       coordinateSearchResult("26.2041 suid, 28.0473 oos", messages),
     ).toBeNull();
   });
 
-  it("has no bounds, so the map centres on the point", () => {
+  it("has no bounds, so the map centers on the point", () => {
     expect(coordinateSearchResult("1.5 2.5", messages)).not.toHaveProperty(
       "bounds",
     );
@@ -96,7 +96,7 @@ describe("coordinateSearchResult", () => {
     expect(coordinateSearchResult("", messages)).toBeNull();
   });
 
-  it("writes a label that reads back as the same place to about a metre", () => {
+  it("writes a label that reads back as the same place to about a meter", () => {
     const result = coordinateSearchResult("-26.2041234, 28.0473456", messages);
     const readBack = parseCoordinates(result?.label ?? "");
     expect(readBack?.lat).toBeCloseTo(-26.2041234, 5);
@@ -109,8 +109,8 @@ describe("coordinateSearchResult", () => {
     );
   });
 
-  it("takes the hemisphere letters and the wording from the catalogue", () => {
-    const afrikaans = new FakeMessageCatalogue({
+  it("takes the hemisphere letters and the wording from the catalog", () => {
+    const afrikaans = new FakeMessageCatalog({
       language: "af",
       overrides: {
         "format.hemisphereEast": "O",
@@ -184,8 +184,8 @@ describe("isCoordinateText", () => {
     }
   });
 
-  it("reads the words of the catalogue's language", () => {
-    const afrikaans = new FakeMessageCatalogue({
+  it("reads the words of the catalog's language", () => {
+    const afrikaans = new FakeMessageCatalog({
       language: "af",
       overrides: { "format.wordSouth": "suid", "format.wordEast": "oos" },
     });
@@ -226,8 +226,8 @@ describe("isCoordinateText", () => {
     }
   });
 
-  it("is true for a pair in the words of the catalogue's language", () => {
-    const afrikaans = new FakeMessageCatalogue({
+  it("is true for a pair in the words of the catalog's language", () => {
+    const afrikaans = new FakeMessageCatalog({
       language: "af",
       overrides: {
         "format.wordSouth": "suid",

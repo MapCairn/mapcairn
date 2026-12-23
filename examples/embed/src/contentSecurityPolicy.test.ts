@@ -75,7 +75,7 @@ const TILE_LAYER: TileLayerDefinition = {
     kind: "tiles",
     tiles: "https://overlay.example.net/wms?BBOX={bbox-epsg-3857}",
     tileSize: 256,
-    maxzoom: 10,
+    maxZoom: 10,
   },
   identify: {
     url: "https://identify.example.net/query?x={lng}&y={lat}",
@@ -103,7 +103,7 @@ const QUERY_LAYER: HeatmapLayerDefinition = {
     radius: 20,
     intensity: 1,
     ramp: ["vermillion", "vermillion", "vermillion"],
-    words: ["Sparse", "Moderate", "Dense"],
+    labels: ["Sparse", "Moderate", "Dense"],
   },
   emptyText: "None.",
 };
@@ -115,7 +115,7 @@ const DETAIL_LAYER: FeedLayerDefinition = {
     urlField: "url",
     origins: ["https://detail.example.net"],
     decoder: "geojson",
-    colour: "vermillion",
+    color: "vermillion",
     label: "Detail",
     dataCost: "some",
   },

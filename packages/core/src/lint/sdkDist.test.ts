@@ -277,7 +277,7 @@ function committedTokenProperties(): string[] {
   ) as string[];
 }
 
-/** The custom properties a stylesheet sets, such as `--mapcairn-colour-text`. */
+/** The custom properties a stylesheet sets, such as `--mapcairn-color-text`. */
 function definedProperties(stylesheet: string): Set<string> {
   return new Set(
     [...stylesheet.matchAll(/(--[\w-]+)\s*:/g)].map((match) => match[1] ?? ""),
@@ -503,7 +503,7 @@ describe("@mapcairn/theme createThemeStylesheet", () => {
     };
     const result = createThemeStylesheet(
       {
-        colour: {
+        color: {
           light: {
             accent: "#0b5c3a",
             accentTint: "#d9efe4",

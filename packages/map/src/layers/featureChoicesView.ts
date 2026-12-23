@@ -3,7 +3,7 @@
 import {
   type FormatterRegistry,
   isFeedLayer,
-  type MessageCatalogue,
+  type MessageCatalog,
   resolveText,
 } from "@mapcairn/core";
 import type { SelectedFeature } from "./dataLayers";
@@ -18,7 +18,7 @@ export interface FeatureChoicesInput {
   /** The features found together, topmost first. */
   readonly choices: readonly SelectedFeature[];
   readonly formatters: FormatterRegistry;
-  readonly messages: MessageCatalogue;
+  readonly messages: MessageCatalog;
   /** The time the titles' formatters read, in milliseconds. */
   readonly now: number;
 }
@@ -48,7 +48,7 @@ export function featureChoicesView({
   messages,
   now,
 }: FeatureChoicesInput): FeatureChoicesView {
-  const context = { now, catalogue: messages };
+  const context = { now, catalog: messages };
   return {
     hint: messages.t("layers.choices.hint", {}),
     openDetails: messages.t("layers.choices.openDetails", {}),

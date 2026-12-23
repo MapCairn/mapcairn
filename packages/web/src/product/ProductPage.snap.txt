@@ -1,4 +1,4 @@
-  <div class="ProductPage_scroller" data-document-scroll="" data-testid="product-page" dir="ltr" lang="en-GB">
+  <div class="ProductPage_scroller" data-document-scroll="" data-testid="product-page" dir="ltr" lang="en-US">
     <script>
       "(function(){try{var hash=location.hash;if(/^#[^=]+=/.test(hash))location.replace(\"/map\"+location.search+hash)}catch(e){}})()"
     <a class="SkipLink_skipLink VisuallyHidden_visuallyHidden" href="#content">
@@ -133,12 +133,12 @@
               <li class="ProductPage_badge">
                 "Targets WCAG 2.2 AA"
               <li class="ProductPage_badge">
-                <a class="ProductPage_badgeLink ProductPage_link" href="#licence">
+                <a class="ProductPage_badgeLink ProductPage_link" href="#license">
                   "Apache-2.0"
               <li class="ProductPage_badge">
                 "MapLibre GL JS"
             <p class="ProductPage_trustLine" data-testid="hero-release">
-              "The latest release is 0.3.0, released on 1 December 2026. "
+              "The latest release is 0.3.0, released on December 1, 2026. "
               <a class="ProductPage_link" href="#readiness">
                 "How ready it is"
       <figure class="ProductPage_demo ProductPage_pageColumn" data-testid="demo">
@@ -208,7 +208,7 @@
               <li>
                 "wants to test its map interface without WebGL;"
               <li>
-                "needs the interface in its own language and can supply the words, which come from a message catalogue the host provides;"
+                "needs the interface in its own language and can supply the words, which come from a message catalog the host provides;"
               <li>
                 "needs right-to-left languages: the layout mirrors, and plurals, lists, numbers and units follow the language."
           <div class="ProductPage_group">
@@ -224,24 +224,24 @@
               <li>
                 "a bundler other than Vite or webpack that is checked with it: the consumer check builds with those two;"
               <li>
-                "translations or fonts in the box: the SDK ships British English, and the host supplies the words for any other language and a font for a script that IBM Plex Sans does not cover;"
+                "translations or fonts in the box: the SDK ships English, and the host supplies the words for any other language and a font for a script that IBM Plex Sans does not cover;"
               <li>
                 "more than one maintainer behind it: the project has one volunteer maintainer."
-      <section aria-labelledby="licence-heading" class="ProductPage_pageColumn ProductPage_section" id="licence">
-        <h2 class="ProductPage_sectionHeading" id="licence-heading">
-          "Licence and cost"
+      <section aria-labelledby="license-heading" class="ProductPage_pageColumn ProductPage_section" id="license">
+        <h2 class="ProductPage_sectionHeading" id="license-heading">
+          "License and cost"
         <div class="ProductPage_groups">
           <div class="ProductPage_group">
             <h3 class="ProductPage_subheading">
               "What Apache-2.0 asks of your app"
             <p class="ProductPage_paragraph">
-              "MapCairn is Apache-2.0, an open-source licence that allows commercial use: you may use it, change it, sell a product built on it and charge for services that run it."
+              "MapCairn is Apache-2.0, an open-source license that allows commercial use: you may use it, change it, sell a product built on it and charge for services that run it."
             <p class="ProductPage_paragraph">
-              "You do not have to publish or offer the source of your app. If you pass the SDK on, with or without changes, include a copy of the licence and the NOTICE file, keep its notices and say which files you changed."
+              "You do not have to publish or offer the source of your app. If you pass the SDK on, with or without changes, include a copy of the license and the NOTICE file, keep its notices and say which files you changed."
             <p class="ProductPage_paragraph">
               "The "
-              <a class="ProductPage_link" href="https://docs.mapcairn.org/guides/licence/">
-                "licence guide"
+              <a class="ProductPage_link" href="https://docs.mapcairn.org/guides/license/">
+                "license guide"
               " says it in plain words, with examples. It is not legal advice."
           <div class="ProductPage_group">
             <h3 class="ProductPage_subheading">
@@ -482,7 +482,7 @@
           <path d="M240,102c0,70-103.79,126.66-108.21,129a8,8,0,0,1-7.58,0C119.79,228.66,16,172,16,102A62.07,62.07,0,0,1,78,40c20.65,0,38.73,8.88,50,23.89C139.27,48.88,157.35,40,178,40A62.07,62.07,0,0,1,240,102Z">
         "Built with love in South Africa."
       <p class="ProductPage_footerLine">
-        "MapCairn is open source under the Apache-2.0 licence."
+        "MapCairn is open source under the Apache-2.0 license."
       <nav aria-label="Footer" class="ProductPage_footerNav">
         <ul class="ProductPage_footerLinks">
           <li>
@@ -498,8 +498,8 @@
             <a class="ProductPage_footerLink ProductPage_link" href="https://github.com/MapCairn/mapcairn/releases">
               "Release notes"
           <li>
-            <a class="ProductPage_footerLink ProductPage_link" href="https://docs.mapcairn.org/guides/licence/">
-              "Licence guide"
+            <a class="ProductPage_footerLink ProductPage_link" href="https://docs.mapcairn.org/guides/license/">
+              "License guide"
           <li>
             <a class="ProductPage_footerLink ProductPage_link" href="https://github.com/MapCairn/mapcairn/blob/main/.github/SECURITY.md">
               "Security"

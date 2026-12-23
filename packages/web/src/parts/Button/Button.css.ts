@@ -5,7 +5,7 @@ import { style } from "@vanilla-extract/css";
 
 /**
  * A filled accent text button with a leading icon slot, at least the control
- * size tall. It keeps a 1px transparent border so forced colours paints its
+ * size tall. It keeps a 1px transparent border so forced colors paints its
  * shape.
  */
 export const button = style({
@@ -20,8 +20,8 @@ export const button = style({
   paddingInline: tokens.space.md,
   border: "1px solid transparent",
   borderRadius: tokens.radius.control,
-  backgroundColor: tokens.colour.accentFill,
-  color: tokens.colour.accentContrast,
+  backgroundColor: tokens.color.accentFill,
+  color: tokens.color.accentContrast,
   fontFamily: tokens.type.family,
   fontWeight: tokens.type.weight.semibold,
   fontSize: tokens.type.body.size,

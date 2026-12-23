@@ -15,7 +15,7 @@ import {
 import { settleFrames } from "./support/timers";
 
 /*
- * Directions: stops from the map, the map centre, a place search and the
+ * Directions: stops from the map, the map center, a place search and the
  * dropped pin; a route and a travel-time area from the mocked routing
  * service; every failure; keyboard-only use; and one tool at a time. The
  * mocked service answers from the adapter's recorded fixtures, so the real
@@ -35,7 +35,7 @@ const panel = (page: Page) => page.getByTestId("directions-panel");
 const button = (page: Page, name: string | RegExp) =>
   page.getByRole("button", { name });
 const getRoute = (page: Page) => button(page, "Get route");
-const addAtCentre = (page: Page) => button(page, "Add stop at map centre");
+const addAtCenter = (page: Page) => button(page, "Add stop at map center");
 
 async function openDirections(mapPage: MapPage): Promise<void> {
   await mapPage.directionsButton.click();
@@ -68,15 +68,15 @@ async function tapTwoStops(mapPage: MapPage): Promise<void> {
   }
 }
 
-async function addTwoStopsAtCentre(
+async function addTwoStopsAtCenter(
   page: Page,
   mapPage: MapPage,
 ): Promise<void> {
-  await addAtCentre(page).click();
+  await addAtCenter(page).click();
   await mapPage.focusMap();
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowRight");
-  await addAtCentre(page).click();
+  await addAtCenter(page).click();
 }
 
 const stopRows = (page: Page): Locator =>
@@ -98,7 +98,7 @@ for (const viewport of VIEWPORTS) {
         routing = await mockRoutingService(page);
       });
 
-      test("opens a labelled panel with focus inside, and sends nothing until asked", async ({
+      test("opens a labeled panel with focus inside, and sends nothing until asked", async ({
         page,
         mapPage,
       }) => {
@@ -113,7 +113,7 @@ for (const viewport of VIEWPORTS) {
         await expect(page.getByTestId("directions-note")).toContainText(
           "Only when you ask",
         );
-        await addTwoStopsAtCentre(page, mapPage);
+        await addTwoStopsAtCenter(page, mapPage);
         expect(routing.requests).toEqual([]);
       });
 
@@ -147,7 +147,7 @@ for (const viewport of VIEWPORTS) {
       }) => {
         await mapPage.goto(START);
         await openDirections(mapPage);
-        await addTwoStopsAtCentre(page, mapPage);
+        await addTwoStopsAtCenter(page, mapPage);
         await getRoute(page).click();
 
         const card = page.getByTestId("directions-result");
@@ -325,7 +325,7 @@ for (const viewport of VIEWPORTS) {
       }) => {
         await mapPage.goto(START);
         await openDirections(mapPage);
-        await addTwoStopsAtCentre(page, mapPage);
+        await addTwoStopsAtCenter(page, mapPage);
         await mapPage.creditsButton.click();
         await expect(
           mapPage.creditsRegion.getByRole("link", { name: /Valhalla/ }),
@@ -355,7 +355,7 @@ for (const viewport of VIEWPORTS) {
         await mapPage.goto(START);
         await collapseCredits(mapPage);
         await openDirections(mapPage);
-        await addTwoStopsAtCentre(page, mapPage);
+        await addTwoStopsAtCenter(page, mapPage);
         await mapPage.creditsButton.click();
         await expect(
           mapPage.creditsRegion.getByRole("link", { name: "OpenMapTiles" }),
@@ -375,7 +375,7 @@ for (const viewport of VIEWPORTS) {
       test("sends the chosen travel mode", async ({ page, mapPage }) => {
         await mapPage.goto(START);
         await openDirections(mapPage);
-        await addTwoStopsAtCentre(page, mapPage);
+        await addTwoStopsAtCenter(page, mapPage);
         await page.getByRole("radio", { name: "Walk" }).click();
         await getRoute(page).click();
         await expect(page.getByTestId("directions-result")).toBeVisible();
@@ -396,12 +396,12 @@ for (const viewport of VIEWPORTS) {
       }) => {
         await mapPage.goto(START);
         await openDirections(mapPage);
-        await addAtCentre(page).click();
+        await addAtCenter(page).click();
         for (let stop = 0; stop < 2; stop += 1) {
           await mapPage.focusMap();
           await page.keyboard.press("ArrowRight");
           await page.keyboard.press("ArrowRight");
-          await addAtCentre(page).click();
+          await addAtCenter(page).click();
         }
         await expect(stopRows(page)).toHaveCount(3);
         await getRoute(page).click();
@@ -459,7 +459,7 @@ for (const viewport of VIEWPORTS) {
       }) => {
         await mapPage.goto(START);
         await openDirections(mapPage);
-        await addTwoStopsAtCentre(page, mapPage);
+        await addTwoStopsAtCenter(page, mapPage);
         const before = await stopRows(page).allTextContents();
         await button(page, "Move stop A down").click();
         const after = await stopRows(page).allTextContents();
@@ -481,7 +481,7 @@ for (const viewport of VIEWPORTS) {
       }) => {
         await mapPage.goto(START);
         await openDirections(mapPage);
-        await addAtCentre(page).click();
+        await addAtCenter(page).click();
         await button(page, "Show the area reachable in 15 min").click();
         await expect(page.getByTestId("directions-figures")).toHaveText(
           "15 min driving",
@@ -507,7 +507,7 @@ for (const viewport of VIEWPORTS) {
       }) => {
         await mapPage.goto(START);
         await openDirections(mapPage);
-        await addTwoStopsAtCentre(page, mapPage);
+        await addTwoStopsAtCenter(page, mapPage);
         await getRoute(page).click();
         await expect(page.getByTestId("directions-result")).toBeVisible();
         const hash = await page.evaluate(() => window.location.hash);
@@ -524,7 +524,7 @@ for (const viewport of VIEWPORTS) {
         );
         await mapPage.goto(START);
         await openDirections(mapPage);
-        await addTwoStopsAtCentre(page, mapPage);
+        await addTwoStopsAtCenter(page, mapPage);
         await mapPage.startDrawing();
         await expect(mapPage.directionsButton).toHaveAttribute(
           "aria-expanded",
@@ -552,7 +552,7 @@ test.describe("directions failures", () => {
     routing = await mockRoutingService(page);
     await mapPage.goto(START);
     await openDirections(mapPage);
-    await addTwoStopsAtCentre(page, mapPage);
+    await addTwoStopsAtCenter(page, mapPage);
   });
 
   test("a busy service says so, announces it and offers Try again", async ({
@@ -577,7 +577,7 @@ test.describe("directions failures", () => {
     page,
     mapPage,
   }) => {
-    routing.mode = "unauthorised";
+    routing.mode = "unauthorized";
     await getRoute(page).click();
     await expect(page.getByTestId("directions-error")).toContainText(
       "Access to the routing service was refused.",
@@ -639,9 +639,7 @@ test.describe("directions failures", () => {
     await expect(page.getByTestId("directions-loading")).toBeVisible();
     await page.getByTestId("directions-cancel").click();
     await expect(page.getByTestId("directions-loading")).toHaveCount(0);
-    await expect
-      .poll(() => mapPage.announcements())
-      .toContainEqual("Cancelled");
+    await expect.poll(() => mapPage.announcements()).toContainEqual("Canceled");
     // Wait for the service's late answer to be sent, then for a frame in
     // which it could have been drawn.
     await expect.poll(() => routing.answered).toBe(answered + 1);
@@ -657,7 +655,7 @@ test.describe("directions focus when a pressed button goes away", () => {
     routing = await mockRoutingService(page);
     await mapPage.goto(START);
     await openDirections(mapPage);
-    await addTwoStopsAtCentre(page, mapPage);
+    await addTwoStopsAtCenter(page, mapPage);
   });
 
   test("Cancel hands focus to Get route", async ({ page }) => {
@@ -727,12 +725,12 @@ test.describe("directions by keyboard", () => {
       mapPage.sheet.getByRole("heading", { name: "Directions", level: 2 }),
     ).toBeFocused();
 
-    await addAtCentre(page).focus();
+    await addAtCenter(page).focus();
     await page.keyboard.press("Enter");
     await mapPage.focusMap();
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("ArrowRight");
-    await addAtCentre(page).focus();
+    await addAtCenter(page).focus();
     await page.keyboard.press("Enter");
     await expect(stopRows(page)).toHaveCount(2);
 
@@ -770,7 +768,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       await page.emulateMedia({ colorScheme });
       await mapPage.goto(START);
       await openDirections(mapPage);
-      await addTwoStopsAtCentre(page, mapPage);
+      await addTwoStopsAtCenter(page, mapPage);
       await getRoute(page).click();
       await expect(page.getByTestId("directions-result")).toBeVisible();
       await waitForStableLayout(page);
@@ -864,7 +862,7 @@ test(
   },
 );
 
-test.describe("directions stops under forced colours", () => {
+test.describe("directions stops under forced colors", () => {
   test.use({ colorScheme: "light" });
 
   test("keep the route's fixed blue and casing, so the stops match the line @a11y", async ({
@@ -882,7 +880,7 @@ test.describe("directions stops under forced colours", () => {
       const letter = getComputedStyle(element.querySelector("text") as Element);
       return { disc: disc.fill, edge: disc.stroke, letter: letter.fill };
     });
-    const { mapRoute, mapRouteCasing } = tokenValues.themeValues.light.colour;
+    const { mapRoute, mapRouteCasing } = tokenValues.themeValues.light.color;
     expect(paint).toEqual({
       disc: mapRoute,
       edge: mapRouteCasing,

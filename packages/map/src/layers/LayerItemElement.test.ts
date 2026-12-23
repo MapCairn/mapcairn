@@ -3,7 +3,7 @@
 import {
   createFormatterRegistry,
   type DateTimeControlDefinition,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   type LayerDefinition,
   SAMPLE_ALERT_LAYER,
   SAMPLE_AREA_LAYER,
@@ -28,7 +28,7 @@ import type { DataLayerState } from "./layerTypes";
 
 const tags = definePrivateElements();
 const NOW = Date.UTC(2026, 10, 9, 12);
-const messages = new FakeMessageCatalogue();
+const messages = new FakeMessageCatalog();
 
 function layerOf(
   definition: LayerDefinition,
@@ -216,8 +216,8 @@ describe("the private layer item element", () => {
       expect(within(element).queryByRole("button")).toBeNull();
     });
 
-    it.each([["tiles-unavailable"], ["tiles-format"]] as const)(
-      "draws a %s problem in the danger colour beside a warning, with no way to retry",
+    it.each([["tiles-unavailable"], ["tiles-wrong-format"]] as const)(
+      "draws a %s problem in the danger color beside a warning, with no way to retry",
       async (kind) => {
         const { element } = await mountItem(
           layerOf(SAMPLE_TILE_LAYER, {
@@ -405,7 +405,7 @@ describe("the private layer item element", () => {
         controls: { date: "2026-11-05", opacity: "0.8" },
       });
 
-      it("is a labelled native input, bounded and set to the layer's day", async () => {
+      it("is a labeled native input, bounded and set to the layer's day", async () => {
         const { element } = await mountItem(dated);
 
         const input = date(element);
@@ -1137,7 +1137,7 @@ describe("the private layer item element", () => {
   });
 
   it("draws the words it is given, and none of its own", async () => {
-    const translated = new FakeMessageCatalogue({
+    const translated = new FakeMessageCatalog({
       overrides: {
         "app.tryAgain": "Probeer weer",
         "layers.list.summary": "Lys van {count} op die kaart",

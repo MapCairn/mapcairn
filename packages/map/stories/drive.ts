@@ -5,7 +5,7 @@
  * id, or by the message key its name comes from, so the step never copies a
  * word of the interface.
  */
-import { EN_GB_CATALOGUE, type SdkMessageKey } from "@mapcairn/core";
+import { EN_US_CATALOG, type SdkMessageKey } from "@mapcairn/core";
 import { userEvent, waitFor, within } from "storybook/test";
 
 /**
@@ -27,7 +27,7 @@ function escaped(text: string): string {
  * The accessible name a message key gives in English, as a pattern. Use it for a key whose text has no placeholder.
  */
 export function named(key: SdkMessageKey): RegExp {
-  return new RegExp(`^${escaped(EN_GB_CATALOGUE[key])}$`, "i");
+  return new RegExp(`^${escaped(EN_US_CATALOG[key])}$`, "i");
 }
 
 /** Finds the element with this test id, waiting for it to be drawn. */

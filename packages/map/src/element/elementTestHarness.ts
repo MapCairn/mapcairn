@@ -2,8 +2,8 @@
 // Copyright MapCairn contributors
 import {
   createFakeMapAdapterFactory,
-  createMessageCatalogue,
-  EN_GB_CATALOGUE,
+  createMessageCatalog,
+  EN_US_CATALOG,
   FakeClipboard,
   FakeDevicePreferences,
   FakeFileSaver,
@@ -76,7 +76,7 @@ export function testDefaults({
         fileSaver: new FakeFileSaver(),
         url: new MemoryUrlState(),
         theme: new FakeThemeSource(),
-        messages: createMessageCatalogue("en-GB", EN_GB_CATALOGUE),
+        messages: createMessageCatalog("en-US", EN_US_CATALOG),
         preferences: new FakeDevicePreferences(),
         layers,
         ...(languages === undefined ? {} : { languages }),
@@ -178,7 +178,7 @@ export function hasButton(element: HTMLElement, name: string): boolean {
 
 /**
  * The button with an accessible name, once the interface has drawn it: one
- * named by `aria-label`, or a labelled button of the bar, named by its text.
+ * named by `aria-label`, or a labeled button of the bar, named by its text.
  */
 export function button(
   element: HTMLElement,

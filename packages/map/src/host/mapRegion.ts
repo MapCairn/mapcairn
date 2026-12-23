@@ -6,7 +6,7 @@ import {
   type MapKeyEvent,
   type MapKeyHelpEntry,
   type MapKeyOptions,
-  type MessageCatalogue,
+  type MessageCatalog,
   mapKeyAction,
   type ViewState,
 } from "@mapcairn/core";
@@ -53,8 +53,8 @@ export interface MapRegionInputs {
     MapEngineInputs,
     "onMoveEnd" | "shouldDropClick" | "onUserZoom"
   >;
-  /** The catalogue the region's name, role and instructions are looked up in. */
-  readonly messages: MessageCatalogue;
+  /** The catalog the region's name, role and instructions are looked up in. */
+  readonly messages: MessageCatalog;
   /** The name of this map, for a page with more than one. */
   readonly label?: string;
   /** The pointer shown over the map. */

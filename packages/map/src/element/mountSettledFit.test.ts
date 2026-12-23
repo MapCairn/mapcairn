@@ -95,7 +95,7 @@ async function mountedWithShape(
   // The first measurement chooses the layout; the bar's reach counts in the next.
   observed.trigger();
   const fitBounds = vi.spyOn(tools.adapters[0] as FakeMapAdapter, "fitBounds");
-  handle.openPalette();
+  handle.openCommandPalette();
   const field = await vi.waitFor(() => {
     const found = element.querySelector<HTMLInputElement>(
       'input[role="combobox"]',
@@ -132,7 +132,7 @@ async function mountedWithShape(
   /** Lays the Draw toolbar's slot out as the grid would, and reports it. */
   const toolbarArrives = (height: number) => {
     const slot = root.querySelector<HTMLElement>(
-      '[data-chrome="bottom-centre"]',
+      '[data-chrome="bottom-center"]',
     );
     for (const [key, value] of Object.entries({
       offsetTop: DESKTOP.height - 12 - height,

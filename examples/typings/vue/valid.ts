@@ -46,7 +46,7 @@ export function listen(map: MapInstance["$el"]): void {
     event.detail.zoom.toFixed(2),
   );
   map.addEventListener(
-    "mapcairn-feature-tap",
+    "mapcairn-feature-click",
     (event) => event.detail.hits.length,
   );
   map.addEventListener("mapcairn-error", (event) => event.detail.message);

@@ -30,7 +30,7 @@ import { collapseCredits } from "./support/states";
  * WebKit are the engines whose parsing of the media queries is proved here.
  */
 
-/** The colours `src/designGuide/hostThemes.ts` gives each scope. */
+/** The colors `src/designGuide/hostThemes.ts` gives each scope. */
 const GREEN = {
   name: "green",
   testId: "probe-green",
@@ -55,10 +55,10 @@ const SAGE = {
 };
 const THEMES = [GREEN, BROWN, SAGE];
 
-// Transitions are off so a computed colour is read at its end value.
+// Transitions are off so a computed color is read at its end value.
 test.use({ reducedMotion: "reduce" });
 
-/** The `rgb()` a hex colour computes to. */
+/** The `rgb()` a hex color computes to. */
 function rgb(hex: string): string {
   const channel = (index: number): number =>
     Number.parseInt(hex.slice(1 + index * 2, 3 + index * 2), 16);
@@ -131,17 +131,17 @@ const edge = (locator: Locator): Promise<string> =>
 /** The sage probe's panel. */
 const panel = (page: Page): Locator => part(page, SAGE.testId, "panel");
 
-const textColour = (locator: Locator): Promise<string> =>
+const textColor = (locator: Locator): Promise<string> =>
   locator.evaluate((element) => getComputedStyle(element).color);
 
-/** The panel's text colour and surface, as the browser computes them. */
-interface PanelColours {
+/** The panel's text color and surface, as the browser computes them. */
+interface PanelColors {
   text: string;
   surface: string;
 }
 
-/** Reads both colours of a panel in one step. */
-function panelColours(locator: Locator): Promise<PanelColours> {
+/** Reads both colors of a panel in one step. */
+function panelColors(locator: Locator): Promise<PanelColors> {
   return locator.evaluate((element) => {
     const style = getComputedStyle(element);
     return { text: style.color, surface: style.backgroundColor };
@@ -155,8 +155,8 @@ function channelsOf(computed: string): number[] {
   return numbers.slice(0, 3).map((value) => value * scale);
 }
 
-/** Expects a computed colour to be a hex colour, give or take one step per channel. */
-function expectColour(computed: string, hex: string): void {
+/** Expects a computed color to be a hex color, give or take one step per channel. */
+function expectColor(computed: string, hex: string): void {
   const actual = channelsOf(computed);
   const wanted = channelsOf(rgb(hex));
   expect(actual, `${computed} is not ${hex}`).toHaveLength(3);
@@ -199,15 +199,15 @@ test.describe("a generated host theme", () => {
     const design = await openGuide(page);
     await applyThemes(page);
 
-    const light = await panelColours(panel(page));
-    expectColour(light.text, SAGE.light.text);
-    expectColour(light.surface, SAGE.light.surface);
+    const light = await panelColors(panel(page));
+    expectColor(light.text, SAGE.light.text);
+    expectColor(light.surface, SAGE.light.surface);
 
     await design.themeControl.getByText("Dark").click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-    const dark = await panelColours(panel(page));
-    expectColour(dark.text, SAGE.dark.text);
-    expectColour(dark.surface, SAGE.dark.surface);
+    const dark = await panelColors(panel(page));
+    expectColor(dark.text, SAGE.dark.text);
+    expectColor(dark.surface, SAGE.dark.surface);
   });
 
   test("gives a panel the font family and corners of its scope", async ({
@@ -224,7 +224,7 @@ test.describe("a generated host theme", () => {
     expect(radius).toBe("2px");
   });
 
-  test("leaves a panel with no scope in the default colours", async ({
+  test("leaves a panel with no scope in the default colors", async ({
     page,
   }) => {
     await page.emulateMedia({ colorScheme: "light" });
@@ -235,9 +235,9 @@ test.describe("a generated host theme", () => {
     });
 
     // The plain probe reads the same text token as the panel does.
-    const sdkText = await textColour(part(page, "probe-plain", "panel"));
+    const sdkText = await textColor(part(page, "probe-plain", "panel"));
     expect(sdkText).not.toBe(rgb(SAGE.light.text));
-    expect((await panelColours(panel(page))).text).toBe(sdkText);
+    expect((await panelColors(panel(page))).text).toBe(sdkText);
   });
 
   test("follows the system theme when the page has no data-theme attribute", async ({
@@ -259,7 +259,7 @@ test.describe("a generated host theme", () => {
 
   for (const emulation of [
     { name: "high contrast", media: { contrast: "more" } },
-    { name: "forced colours", media: { forcedColors: "active" } },
+    { name: "forced colors", media: { forcedColors: "active" } },
   ] as const) {
     test(`keeps the default values under ${emulation.name}`, async ({
       page,
@@ -355,10 +355,10 @@ test.describe("a generated host theme accessibility @a11y", () => {
       await openGuide(page);
       await applyThemes(page);
 
-      const { text, surface } = await panelColours(panel(page));
-      // The default colours also pass, so first prove the panel is themed.
-      expectColour(text, SAGE[colorScheme].text);
-      expectColour(surface, SAGE[colorScheme].surface);
+      const { text, surface } = await panelColors(panel(page));
+      // The default colors also pass, so first prove the panel is themed.
+      expectColor(text, SAGE[colorScheme].text);
+      expectColor(surface, SAGE[colorScheme].surface);
       for (const backdrop of ["#ffffff", "#000000"]) {
         const flattened = compositeOver(surface, backdrop);
         expect(contrastRatio(text, flattened)).toBeGreaterThanOrEqual(4.5);
@@ -428,17 +428,17 @@ test.describe("a generated host theme on the map element", () => {
     await collapseCredits(mapPage);
     await mapPage.creditsButton.click();
     await expect(mapPage.creditsRegion).toBeVisible();
-    const sdk = await panelColours(mapPage.creditsRegion);
+    const sdk = await panelColors(mapPage.creditsRegion);
     await mapPage.creditsButton.click();
     await expect(mapPage.creditsRegion).toBeHidden();
 
     await scopeMap(page, { name: SAGE.name, scope: "host-sage" });
     await mapPage.creditsButton.click();
     await expect(mapPage.creditsRegion).toBeVisible();
-    const scoped = await panelColours(mapPage.creditsRegion);
+    const scoped = await panelColors(mapPage.creditsRegion);
 
     expect(scoped.surface).not.toBe(sdk.surface);
-    expectColour(scoped.text, SAGE.light.text);
+    expectColor(scoped.text, SAGE.light.text);
     expect(sdk.text).not.toBe(scoped.text);
   });
 });

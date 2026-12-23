@@ -33,11 +33,11 @@ export interface InterfaceWiringInputs {
 
 /** The layers' state as the handle's store holds it. */
 function layersStateOf(
-  status: MapLayersState["catalogue"],
+  status: MapLayersState["catalog"],
   layers: readonly DataLayerState[],
 ): MapLayersState {
   return {
-    catalogue: status,
+    catalog: status,
     layers: layers.map(({ definition, enabled, status: layer }) => ({
       id: definition.id,
       enabled,
@@ -73,7 +73,7 @@ export function wireInterface({
       linked = read.urlValue;
       controller.layersChanged(read.urlValue);
     }
-    bridge.publishLayers(layersStateOf(read.catalogue.status, read.layers));
+    bridge.publishLayers(layersStateOf(read.catalog.status, read.layers));
   };
   const disconnect = bridge.connect({
     setLayerEnabled: layers.setEnabled,

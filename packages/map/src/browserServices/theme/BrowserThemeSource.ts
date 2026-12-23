@@ -64,7 +64,7 @@ function defaultDocument(): ThemeDocument | undefined {
  *
  *   `apply` mirrors the inline script in `app/themeBootstrap.ts` exactly: it sets
  *   `data-theme` on the root element, sets its `color-scheme` style, and
- *   updates every `<meta name="theme-color">` (the page has one per colour
+ *   updates every `<meta name="theme-color">` (the page has one per color
  *   scheme, and the browser uses the one whose media query matches the OS),
  *   or creates one if there is none. A parity test runs the
  *   script and this method against the same fake document. `apply` never

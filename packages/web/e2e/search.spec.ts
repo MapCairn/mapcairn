@@ -102,7 +102,7 @@ test.describe("search", () => {
     await expect(input).toBeFocused();
     await expect
       .poll(async () => (await mapPage.hashView())?.lat)
-      .toBeCloseTo(SAMPLE_RESULTS[0]?.centre.lat ?? 0, 2);
+      .toBeCloseTo(SAMPLE_RESULTS[0]?.center.lat ?? 0, 2);
     expect((await mapPage.hashView())?.zoom).toBe(14);
 
     // Filling the box with the label must not search for it again.
@@ -180,7 +180,7 @@ test.describe("search", () => {
     await mapPage.search("cape t");
     await expect(mapPage.searchOptions).toHaveText([/Cape Town/, /Cape Coast/]);
     expect(await searchedQueries(page)).toEqual(["cape", "cape t"]);
-    // Run the clock past the older search's answer, had it not been cancelled.
+    // Run the clock past the older search's answer, had it not been canceled.
     await page.clock.runFor(delayMs + TIMER_SLACK_MS);
     await settleFrames(page);
     await expect(mapPage.searchOptions).toHaveCount(2);

@@ -13,13 +13,13 @@ const CAPE_TOWN: CaptureView = {
 };
 
 describe("projectToPixel", () => {
-  it("puts the view's centre at the middle of the capture", () => {
+  it("puts the view's center at the middle of the capture", () => {
     const { x, y } = projectToPixel(CAPE_TOWN, -33.9365, 18.407);
     expect(x).toBeCloseTo(200, 6);
     expect(y).toBeCloseTo(260, 6);
   });
 
-  it("puts places north of the centre higher and east of it further along", () => {
+  it("puts places north of the center higher and east of it further along", () => {
     const north = projectToPixel(CAPE_TOWN, -33.9, 18.407);
     const east = projectToPixel(CAPE_TOWN, -33.93, 18.43);
     expect(north.y).toBeLessThan(260);

@@ -73,7 +73,7 @@ describe("the SDK packages job in sdk-packages.yml", () => {
    * Issue 1240. The browsers need two installs that fail in different ways:
    * the system libraries (apt, as root, through sudo) and the browser archives
    * (a download as the runner user). The slow, stall-prone part is apt: runs
-   * were cancelled and cut short while `apt-get` waited on the mirror, and
+   * were canceled and cut short while `apt-get` waited on the mirror, and
    * `timeout` cannot signal an apt-get that sudo started as root, so it kept
    * the dpkg lock and every later attempt failed at once (run 46991541560).
    */

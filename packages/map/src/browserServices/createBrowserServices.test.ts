@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import {
   createFakeMapAdapterFactory,
-  EN_GB_CATALOGUE,
+  EN_US_CATALOG,
   FakeSearchProvider,
   MemorySettingsStore,
   THEME_STORAGE_KEY,
@@ -64,9 +64,7 @@ describe("createBrowserServices", () => {
   it("speaks English and offers no layers until the host gives some", () => {
     const { messages, layers } = createBrowserServices({ createMapAdapter });
 
-    expect(messages.t("app.tryAgain", {})).toBe(
-      EN_GB_CATALOGUE["app.tryAgain"],
-    );
+    expect(messages.t("app.tryAgain", {})).toBe(EN_US_CATALOG["app.tryAgain"]);
     expect(layers.getState()).toMatchObject({ status: "ready", layers: [] });
   });
 

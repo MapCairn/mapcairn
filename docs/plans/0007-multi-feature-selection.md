@@ -9,8 +9,8 @@ A person can pick several features, see them marked on the map, count them and a
 ## Ground rules
 
 - **A selected set is not the open card.** `useDataLayers` already has `selection`, the feature whose card is open, and `ARCHITECTURE.md` "Data layers" calls it "Selection". That is unchanged and the bullet becomes "Open card". The new concept is the selected set: port `FeatureSelection`, hook `useFeatureSelection`.
-- **SDK first.** This assumes the reference site does not offer selection, pending open question 1 (`ROADMAP.md` reserves that decision to the maintainer). The example app shows it and e2e reaches it through the test seam. Behaviour on the site is unchanged, but the production bundle then carries the unused selection code (the host's hook, the highlights and the panel); step 3 measures its size and, if it matters, loads it lazily.
-- The port is optional. The set is never written to the permalink and never stored by the SDK. Every gesture has a keyboard or single-tap equivalent, and highlights use tokens and a second signal beside colour. No new dependency.
+- **SDK first.** This assumes the reference site does not offer selection, pending open question 1 (`ROADMAP.md` reserves that decision to the maintainer). The example app shows it and e2e reaches it through the test seam. Behavior on the site is unchanged, but the production bundle then carries the unused selection code (the host's hook, the highlights and the panel); step 3 measures its size and, if it matters, loads it lazily.
+- The port is optional. The set is never written to the permalink and never stored by the SDK. Every gesture has a keyboard or single-tap equivalent, and highlights use tokens and a second signal beside color. No new dependency.
 
 ## Design
 
@@ -36,19 +36,19 @@ interface FeatureSelection {
 
 ### What can be selected
 
-A layer is selectable when `isFeedLayer` is true: it has cards, and `featureTap` hits (`MapFeatureHit`) are feed layers' features. Heatmap, vector tile and raster layers are not (#47 may change raster). The decoder gives a feature with no usable id its list position (`decoders.ts`), which is not stable across loads, so there is no check. The guide tells hosts to supply real ids.
+A layer is selectable when `isFeedLayer` is true: it has cards, and `featureClick` hits (`MapFeatureHit`) are feed layers' features. Heatmap, vector tile and raster layers are not (#47 may change raster). The decoder gives a feature with no usable id its list position (`decoders.ts`), which is not stable across loads, so there is no check. The guide tells hosts to supply real ids.
 
 ### The hook, and who owns it
 
-`useFeatureSelection(layers)` holds React state (the select-mode flag, session snapshots, announcements), and its consumers sit in places that unmount (the sheet's sections), so it is called once by the host beside `useDataLayers` (`useMapApp.ts` and `ExampleApp.tsx`), returns null when `Services.selection` is absent, and is handed down through a small `SelectionProvider`. Consumers call `useSelection()`, which is undefined without it, and render nothing then: `SheetContent` (the panel), `LayerItem` and `FeatureCard` and `FeatureChoices` (toggles), `MapDataLayers` (taps), `ShapesSection` (the shape button) and `SelectionHighlights`. No prop is added to any of them. The `I` key (`identifyAtCentre`) and `ignoreTaps` are web host code and change there.
+`useFeatureSelection(layers)` holds React state (the select-mode flag, session snapshots, announcements), and its consumers sit in places that unmount (the sheet's sections), so it is called once by the host beside `useDataLayers` (`useMapApp.ts` and `ExampleApp.tsx`), returns null when `Services.selection` is absent, and is handed down through a small `SelectionProvider`. Consumers call `useSelection()`, which is undefined without it, and render nothing then: `SheetContent` (the panel), `LayerItem` and `FeatureCard` and `FeatureChoices` (toggles), `MapDataLayers` (taps), `ShapesSection` (the shape button) and `SelectionHighlights`. No prop is added to any of them. The `I` key (`identifyAtCenter`) and `ignoreTaps` are web host code and change there.
 
 - **Resolving.** A reference shows its layer's current feature when that layer is on and has it loaded, else a snapshot kept this session (taken when selected, refreshed when the layer next lists it), as the open card does for a query layer. Otherwise it is "not shown": it stays in the store and counts, and the panel says "2 selected features are not shown because their layers are off or still loading".
-- **Turning a layer off drops nothing.** References to it become "not shown", as at page load, and #103's Undo brings them back. Dropping would write to a host store unasked and Undo could not restore it. A reference is dropped only when its layer is removed from a ready catalogue (step 9). That is open question 2.
+- **Turning a layer off drops nothing.** References to it become "not shown", as at page load, and #103's Undo brings them back. Dropping would write to a host store unasked and Undo could not restore it. A reference is dropped only when its layer is removed from a ready catalog (step 9). That is open question 2.
 - **Titles.** The card title template moves out of `FeatureChoices` into one `featureTitle` helper the panel shares.
 
 ### Ways to select
 
-- **Select mode, not a surface.** A switch in the panel turns it on. While on, a tap that finds one feature toggles it and does not open the Layers sheet; a tap that finds several opens `FeatureChoices` and the sheet, as now, and its rows and the layer's list rows toggle (`aria-pressed`) instead of opening cards. `tapHits(hits)` on the hook returns whether it consumed the hits, and `MapDataLayers` and `identifyAtCentre` both call it, so the tap and the `I` key follow one route, and neither calls `onFeatureTap` after a toggle. Outside the mode, `FeatureCard` has a "Select" toggle, the single-tap equivalent. The mode ends when the switch goes off or measure, draw or directions opens. A touch screen has no cursor, so while the mode is on a status line, "Selecting on the map. 3 selected.", with a Done button, shows in the bottom-centre slot with the toasts and the tile-error banner, and the layout collision test gains that state. A surface in `core/surface` was rejected as costlier than a flag and a status line.
+- **Select mode, not a surface.** A switch in the panel turns it on. While on, a tap that finds one feature toggles it and does not open the Layers sheet; a tap that finds several opens `FeatureChoices` and the sheet, as now, and its rows and the layer's list rows toggle (`aria-pressed`) instead of opening cards. `tapHits(hits)` on the hook returns whether it consumed the hits, and `MapDataLayers` and `identifyAtCenter` both call it, so the tap and the `I` key follow one route, and neither calls `onFeatureClick` after a toggle. Outside the mode, `FeatureCard` has a "Select" toggle, the single-tap equivalent. The mode ends when the switch goes off or measure, draw or directions opens. A touch screen has no cursor, so while the mode is on a status line, "Selecting on the map. 3 selected.", with a Done button, shows in the bottom-center slot with the toasts and the tile-error banner, and the layout collision test gains that state. A surface in `core/surface` was rejected as costlier than a flag and a status line.
 - **A drawn shape.** `ShapesSection` gains "Select features inside" for the selected polygon or circle (`shapeGeometry` gives a circle's ring); a point or line has no inside and the button says so. It calls an optional host function, a port of its own so the store stays synchronous:
 
 ```ts
@@ -67,12 +67,12 @@ interface SelectionHit { layerId: string; feature: LayerFeature }  // doubles as
 `SelectionHighlights`, a new module beside the hook, draws in the existing overlay and leaves `MapDataLayers.tsx` and its private `outlinePath` alone. It places marks with `usePlacement`, `placePoint` and `placePath`, as `DrawOverlay` does, so the nearest copy of the world, great-circle curves and the horizon cut all apply. This departs from the issue's "through the adapter and overlay": the adapter is used only for placement, so no port change, second adapter or contract is needed, and it does not wait on #24.
 
 - **Cost.** Up to 200 features are drawn, each outline thinned to a lower cap than `MAX_OUTLINE_POINTS`, and only features whose bounds meet the view are drawn. A test with 200 polygons counts the nodes it renders.
-- **Two signals.** A point gets a ring and a check badge. A line or polygon gets a dashed, halo-backed outline, where the open card's ring is solid, and a badge at the placed vertex nearest the view centre, so it is on screen whenever any vertex is; with none in view the outline alone is drawn. The shapes differ, so colour is never the only signal.
+- **Two signals.** A point gets a ring and a check badge. A line or polygon gets a dashed, halo-backed outline, where the open card's ring is solid, and a badge at the placed vertex nearest the view center, so it is on screen whenever any vertex is; with none in view the outline alone is drawn. The shapes differ, so color is never the only signal.
 - **Contrast.** Existing `mapOverlayTokens`; a unit test checks ring against halo in both themes. It cannot check imagery, so the visual check does, over Bright, Streets and Dark. A saved image omits the highlight, as it omits the card's ring.
 
 ### The panel and announcements
 
-`SelectionSection`, a region named "Selection", is a new `SheetSection` in the Layers sheet after the layers, so it adds no floating element. It holds the select-mode switch, the count against the limit, a list of buttons that centre each feature with a Remove button each, "Zoom to selection" (`fitBounds`, `fitPadding`, `FIT_MAX_ZOOM`, as import does), "Clear selection" and the not-shown line.
+`SelectionSection`, a region named "Selection", is a new `SheetSection` in the Layers sheet after the layers, so it adds no floating element. It holds the select-mode switch, the count against the limit, a list of buttons that center each feature with a Remove button each, "Zoom to selection" (`fitBounds`, `fitPadding`, `FIT_MAX_ZOOM`, as import does), "Clear selection" and the not-shown line.
 
 One message per transition, built from the store after the call and sent through `LiveRegion`: "Added Gauge 4. 5 selected.", "12 features inside Polygon 1 added. 17 selected.", "Selection cleared.", "The selection holds 200 at most. Nothing was added." Each carries the total, so when the announcer's 600 ms throttle replaces a message the next is still true.
 
@@ -92,7 +92,7 @@ Steps 1 to 4 touch none of `useDataLayers`, `MapDataLayers`, `LayersSection` or 
 6. **Select mode and toggles,** after #100 and #103. Tests: one hit toggles without opening the sheet, several open choices, the `I` key, the mode ends when a tool opens, the status line and its layout collision case; Playwright, axe, screenshots.
 7. **`FeatureQuery` port.** Tests: contract (abort, limit plus one, named layers only) and the ripple.
 8. **Select inside a shape,** with the guide. Tests: enabled for polygon and circle, disabled with a reason otherwise, Cancel, Try again, abort on edit, over-room refusal, one message; Playwright, axe, screenshots.
-9. **A layer removed from the catalogue,** after plan 0005 step 2. Tests: its references are dropped once, in one message, and never at mount or while loading.
+9. **A layer removed from the catalog,** after plan 0005 step 2. Tests: its references are dropped once, in one message, and never at mount or while loading.
 
 ## Documents to update
 

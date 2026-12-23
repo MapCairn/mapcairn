@@ -2,9 +2,9 @@
 // Copyright MapCairn contributors
 import type {
   AttributionEntry,
-  BasemapCatalogue,
+  BasemapCatalog,
   LatLng,
-  MessageCatalogue,
+  MessageCatalog,
   MessageKey,
   ReadingDirection,
   SearchProvider,
@@ -14,7 +14,7 @@ import type {
 } from "@mapcairn/core";
 import {
   type AttributionProps,
-  type BottomCentreUse,
+  type BottomCenterUse,
   type ChromeState,
   creditsContent,
   type EndStackProps,
@@ -75,10 +75,10 @@ export interface ChromeWordsMemo {
 
 /** What {@link ChromeWords} are made from. */
 export interface WordsInputs {
-  readonly messages: MessageCatalogue;
+  readonly messages: MessageCatalog;
   /** The map's label, which names each landmark. */
   readonly label: string | undefined;
-  readonly basemap: ReturnType<BasemapCatalogue["resolve"]>;
+  readonly basemap: ReturnType<BasemapCatalog["resolve"]>;
   /** The credits the map adapter declares for its engine. */
   readonly engineCredits: readonly AttributionEntry[];
   readonly credits: DataLayers["credits"];
@@ -159,14 +159,14 @@ export interface ChromeSlotInputs {
   readonly controller: MapController;
   /** What the controller says: the surfaces, the tools in use and the banners. */
   readonly state: MapControllerState;
-  readonly basemaps: BasemapCatalogue;
+  readonly basemaps: BasemapCatalog;
   readonly tools: ReadonlySet<MapTool>;
   /** Whether the page gave layers, for the map key. */
   readonly hasLayers: boolean;
   readonly map: MapContextValue;
   /** The words and links the page gave, resolved. */
   readonly text: HostText;
-  readonly messages: MessageCatalogue;
+  readonly messages: MessageCatalog;
   readonly announce: Announce;
   readonly reducedMotion: boolean;
   readonly finePointer: boolean;
@@ -210,7 +210,7 @@ export interface ChromeSlotInputs {
   readonly words: ChromeWords;
 }
 
-export type { BottomCentreUse };
+export type { BottomCenterUse };
 
 /**
  * What each slot of one mounted map's chrome is given. A part whose values
@@ -226,8 +226,8 @@ export interface ChromeSlots {
   readonly endStack: (state: ChromeState) => EndStackProps;
   readonly bottomStart: (state: ChromeState) => MapReadoutProps;
   readonly bottomEnd: AttributionProps;
-  /** What the bottom centre draws, in order, or null when it draws nothing. */
-  readonly bottomCentre: readonly BottomCentreUse[] | null;
+  /** What the bottom center draws, in order, or null when it draws nothing. */
+  readonly bottomCenter: readonly BottomCenterUse[] | null;
 }
 
 /** The sheet's title, by what it holds. */
@@ -245,15 +245,15 @@ const SHEET_TITLES = {
  */
 export function sheetTitleOf(
   group: SheetGroup,
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
   label: string | undefined,
 ): string {
   const title = messages.t(SHEET_TITLES[group], {});
   return label ? `${title} (${label})` : title;
 }
 
-/** Whether anything is to be shown in the bottom centre: a banner, a toolbar or a line about a wait. */
-function showsBottomCentre({
+/** Whether anything is to be shown in the bottom center: a banner, a toolbar or a line about a wait. */
+function showsBottomCenter({
   state: { banner, drawing },
   lookingUp,
   findingLocation,
@@ -261,10 +261,10 @@ function showsBottomCentre({
   return banner !== null || drawing || lookingUp || findingLocation;
 }
 
-/** What the bottom centre draws, from what is in use. */
-function bottomCentreOf(
+/** What the bottom center draws, from what is in use. */
+function bottomCenterOf(
   inputs: ChromeSlotInputs,
-): readonly BottomCentreUse[] | null {
+): readonly BottomCenterUse[] | null {
   const {
     controller,
     state,
@@ -276,7 +276,7 @@ function bottomCentreOf(
     words,
     direction,
   } = inputs;
-  if (!showsBottomCentre(inputs)) {
+  if (!showsBottomCenter(inputs)) {
     return null;
   }
   const { t } = messages;
@@ -300,7 +300,7 @@ function bottomCentreOf(
     onNoticeAction: inputs.onNoticeAction,
     focusFallback: map.focusMap,
   });
-  const uses: BottomCentreUse[] = [];
+  const uses: BottomCenterUse[] = [];
   if (banner) {
     uses.push({ kind: "banner", banner });
   }
@@ -347,7 +347,7 @@ function bottomCentreOf(
 export function creditsOf(inputs: {
   readonly directions: DirectionsView;
   readonly routingCredits: unknown;
-  readonly messages: MessageCatalogue;
+  readonly messages: MessageCatalog;
   readonly layers: DataLayers;
 }): DataLayers["credits"] {
   return inputs.directions.result
@@ -486,7 +486,7 @@ export function chromeSlots(inputs: ChromeSlotInputs): ChromeSlots {
   const { controller, tools, map, messages, announce, words, ids } = inputs;
   const showPick = (result: SearchResult) => {
     if (tools.has("layers")) {
-      controller.markPlace(result.centre);
+      controller.markPlace(result.center);
     }
     if (map.adapter) {
       showResult(map.adapter, result);
@@ -511,7 +511,7 @@ export function chromeSlots(inputs: ChromeSlotInputs): ChromeSlots {
           focus: inputs.focus,
           onSelect: showPick,
           onClear: tools.has("layers")
-            ? (result) => controller.clearPlace(result.centre)
+            ? (result) => controller.clearPlace(result.center)
             : undefined,
           request: inputs.state.searchRequest,
           onRequestTaken: controller.searchTaken,
@@ -524,6 +524,6 @@ export function chromeSlots(inputs: ChromeSlotInputs): ChromeSlots {
       : undefined,
     bar: barOf(inputs),
     ...viewSlots(inputs),
-    bottomCentre: bottomCentreOf(inputs),
+    bottomCenter: bottomCenterOf(inputs),
   };
 }

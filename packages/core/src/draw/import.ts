@@ -94,7 +94,7 @@ export type ShapeImportRefusal =
   | "empty"
   | "too-large"
   | "too-deep"
-  | "not-recognised"
+  | "not-recognized"
   | "wkt-unreadable"
   | "gpx-unreadable"
   | "kml-unreadable"
@@ -151,8 +151,14 @@ export interface ShapeImportOptions {
 /** The header, compared without case or spaces, of a CSV column of WKT in a file from elsewhere. */
 const WKT_COLUMN = "wkt";
 
-/** The header of the CSV the draw tool wrote before circles carried their radius. */
-const LEGACY_CSV_HEADER = "id,type,area_m2,length_m,geometry";
+/** The headers of a CSV the draw tool writes, or wrote: people keep the files they export. */
+const DRAW_TOOL_CSV_HEADERS = [
+  SHAPES_CSV_HEADER,
+  "id,type,area_m2,length_m,geometry,radius_m,centre_lng,centre_lat",
+  "id,type,area_m2,length_m,geometry",
+];
+/** The members that hold a circle's center: the one the exporter writes, then the one it used to. */
+const CIRCLE_CENTER_MEMBERS = ["center", "centre"];
 
 /** A decimal number as `String(number)` writes it, and nothing looser such as `0x10` or an empty cell. */
 const DECIMAL = /^-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?$/;
@@ -406,17 +412,21 @@ function circleFromProperties(
     return null;
   }
   const radius = field(properties, "radius_m");
-  const centre = readPosition(field(properties, "centre"));
+  const center = readPosition(
+    CIRCLE_CENTER_MEMBERS.map((name) => field(properties, name)).find(
+      (value) => value !== undefined,
+    ),
+  );
   if (
     typeof radius !== "number" ||
     !(radius > 0) ||
     !Number.isFinite(radius) ||
-    typeof centre === "string" ||
+    typeof center === "string" ||
     !spend(collector, 1)
   ) {
     return null;
   }
-  return { kind: "circle", vertices: [centre], radiusMetres: radius };
+  return { kind: "circle", vertices: [center], radiusMeters: radius };
 }
 
 function addFeature(collector: Collector, feature: unknown): void {
@@ -569,7 +579,7 @@ function readRecord(
 }
 
 /**
- * A circle from the radius and centre cells, or null when they do not hold
+ * A circle from the radius and center cells, or null when they do not hold
  * numbers or the radius is not above zero (see {@link circleFromProperties}).
  */
 function circleFromCells(
@@ -586,11 +596,11 @@ function circleFromCells(
   ) {
     return null;
   }
-  const centre = readPosition([Number(lng), Number(lat)]);
-  if (typeof centre === "string" || !spend(collector, 1)) {
+  const center = readPosition([Number(lng), Number(lat)]);
+  if (typeof center === "string" || !spend(collector, 1)) {
     return null;
   }
-  return { kind: "circle", vertices: [centre], radiusMetres: Number(radius) };
+  return { kind: "circle", vertices: [center], radiusMeters: Number(radius) };
 }
 
 /** What a CSV of shapes looks like: how many columns a row has, and how a row is read. */
@@ -617,7 +627,7 @@ function addDrawToolRow(collector: Collector, fields: readonly string[]): void {
 
 /** The layout of a CSV the draw tool wrote, from its header, or null when the text is not one. */
 function drawToolLayout(text: string): CsvLayout | null {
-  for (const header of [SHAPES_CSV_HEADER, LEGACY_CSV_HEADER]) {
+  for (const header of DRAW_TOOL_CSV_HEADERS) {
     const after = text[header.length];
     if (
       text.startsWith(header) &&
@@ -722,7 +732,7 @@ function addGeoJsonText(
     json === "malformed" ||
     !addGeoJson(collector, json.value as JsonObject)
   ) {
-    return "not-recognised";
+    return "not-recognized";
   }
   return null;
 }
@@ -744,7 +754,7 @@ function addWktText(
     return null;
   }
   if (!startsLikeWkt(body)) {
-    return "not-recognised";
+    return "not-recognized";
   }
   collector.detail = (firstError as GeometryError).description;
   return "wkt-unreadable";
@@ -765,7 +775,7 @@ function addXmlText(
   }
   const kml = readKml(body, onGeometry);
   return kml === "not-kml"
-    ? "not-recognised"
+    ? "not-recognized"
     : refusalFor(kml, "kml-unreadable");
 }
 
@@ -779,7 +789,7 @@ function refusalFor(
       return "too-deep";
     case "not-gpx":
     case "not-kml":
-      return "not-recognised";
+      return "not-recognized";
     case "unreadable":
       return unreadable;
     case "ok":
@@ -825,9 +835,9 @@ function addFileBody(
  *   `FeatureCollection`, a `Feature` or a bare geometry; Multi geometries
  *   give one shape per part, a `GeometryCollection` is flattened once, and a
  *   polygon keeps its outer ring, its holes left out and counted. A feature
- *   whose properties name a circle with `radius_m` and `centre`, as the
+ *   whose properties name a circle with `radius_m` and `center`, as the
  *   exporter writes, is a circle again, and so is a CSV row with
- *   `radius_m`, `centre_lng` and `centre_lat`; where the radius is not above
+ *   `radius_m`, `center_lng` and `center_lat`; where the radius is not above
  *   zero, as an older export wrote for a circle under 5 mm, the shape is read
  *   from its geometry instead, as a polygon. Every shape must pass the
  *   draw tool's own rules with positions inside the world, or it is skipped
@@ -844,7 +854,7 @@ function addFileBody(
  *   in which not one geometry could be used is refused whole, as
  *   `wkt-unreadable`, with the reader's own words (and position, where it
  *   has one) for its first fault in `detail`; text that starts with neither a
- *   WKT type nor an `SRID=` prefix is `not-recognised`. A CSV that is not the
+ *   WKT type nor an `SRID=` prefix is `not-recognized`. A CSV that is not the
  *   draw tool's own is read as WKT when its header has a column named `wkt`
  *   (any case, comma-delimited only), whose cells are read as WKT in the same
  *   way, each stretch of a cell that cannot be used counting as one skip.
@@ -855,7 +865,7 @@ function addFileBody(
  *   scan, not an XML parser: entities are never expanded and nothing external
  *   is followed, and names, descriptions and extensions are never read. A
  *   route or segment with a position that is not a number is skipped as
- *   `malformed`; a `DOCTYPE` or any other XML is `not-recognised`, and GPX
+ *   `malformed`; a `DOCTYPE` or any other XML is `not-recognized`, and GPX
  *   whose elements are damaged is refused whole as `gpx-unreadable`.
  *
  *   KML (a tag with a `kml` root, tried after GPX; see `readKml`) gives a
@@ -870,7 +880,7 @@ function addFileBody(
  *   does not have exactly one position, or a position that is not plain
  *   decimal text (an entity, or a space after the comma), is skipped as
  *   `malformed`. A `gx:Track` or `gx:MultiTrack` is skipped and counted once
- *   as `unsupported`. KMZ, which is zipped, is `not-recognised`. KML whose
+ *   as `unsupported`. KMZ, which is zipped, is `not-recognized`. KML whose
  *   elements are damaged is refused whole as `kml-unreadable`.
  *
  *   The text is refused whole when it is longer than

@@ -191,7 +191,7 @@ const SIDE_EFFECTS: Readonly<Record<string, unknown>> = {
 /**
  * The repository URL npm's trusted publishing compares with the GitHub
  * repository the workflow runs in: it must match exactly, in npm's own
- * normalised form (`git+https`, ending `.git`, the owner's capitalisation).
+ * normalized form (`git+https`, ending `.git`, the owner's capitalization).
  */
 const REPOSITORY_URL = "git+https://github.com/MapCairn/mapcairn.git";
 
@@ -443,13 +443,13 @@ describe("SDK package manifests", () => {
   );
 
   it.each(BUILT_PACKAGES)(
-    "@mapcairn/%s carries the repository's licence text",
+    "@mapcairn/%s carries the repository's license text",
     (name) => {
-      const licence = readFileSync(
+      const license = readFileSync(
         path.join(REPO, "packages", name, "LICENSE"),
         "utf8",
       );
-      expect(licence).toBe(readFileSync(path.join(REPO, "LICENSE"), "utf8"));
+      expect(license).toBe(readFileSync(path.join(REPO, "LICENSE"), "utf8"));
     },
   );
 

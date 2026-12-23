@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import {
   defaultControlValues,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   type LayerDefinition,
   legendFor,
   SAMPLE_ALERT_LAYER,
@@ -17,7 +17,7 @@ import type { DataLayerState } from "./dataLayers";
 import { mapKeyBlocks } from "./mapKeyBlocks";
 
 const NOW = Date.UTC(2026, 10, 9, 12);
-const catalogue = new FakeMessageCatalogue();
+const catalog = new FakeMessageCatalog();
 
 function state(definition: LayerDefinition, enabled: boolean): DataLayerState {
   return {
@@ -39,7 +39,7 @@ describe("mapKeyBlocks", () => {
         state(SAMPLE_ALERT_LAYER, false),
         state(SAMPLE_HEATMAP_LAYER, true),
       ],
-      catalogue,
+      catalog,
     );
     expect(blocks.map((block) => block.id)).toEqual([
       SAMPLE_FEED_LAYER.id,
@@ -48,14 +48,14 @@ describe("mapKeyBlocks", () => {
     expect(blocks[0]).toMatchObject({
       name: SAMPLE_FEED_LAYER.name,
       definition: SAMPLE_FEED_LAYER,
-      entries: legendFor(SAMPLE_FEED_LAYER, catalogue).entries,
+      entries: legendFor(SAMPLE_FEED_LAYER, catalog).entries,
     });
   });
 
   it("keeps the order of the layers it is given, so a key follows the stack", () => {
     const blocks = mapKeyBlocks(
       [state(SAMPLE_HEATMAP_LAYER, true), state(SAMPLE_FEED_LAYER, true)],
-      catalogue,
+      catalog,
     );
     expect(blocks.map((block) => block.id)).toEqual([
       SAMPLE_HEATMAP_LAYER.id,
@@ -64,16 +64,14 @@ describe("mapKeyBlocks", () => {
   });
 
   it("leaves out a layer that is on but has no key", () => {
-    expect(mapKeyBlocks([state(SAMPLE_TILE_LAYER, true)], catalogue)).toEqual(
-      [],
-    );
+    expect(mapKeyBlocks([state(SAMPLE_TILE_LAYER, true)], catalog)).toEqual([]);
   });
 
   it("is empty when no layer is on", () => {
-    expect(mapKeyBlocks([state(SAMPLE_FEED_LAYER, false)], catalogue)).toEqual(
+    expect(mapKeyBlocks([state(SAMPLE_FEED_LAYER, false)], catalog)).toEqual(
       [],
     );
-    expect(mapKeyBlocks([], catalogue)).toEqual([]);
+    expect(mapKeyBlocks([], catalog)).toEqual([]);
   });
 
   it("says in words which day or time a layer is set to, and nothing for a layer with no date", () => {
@@ -82,15 +80,15 @@ describe("mapKeyBlocks", () => {
         state(
           {
             ...SAMPLE_TIME_LAYER,
-            legend: [{ label: "Heavy rain", colour: "ordinal-5" }],
+            legend: [{ label: "Heavy rain", color: "ordinal-5" }],
           },
           true,
         ),
         state(SAMPLE_FEED_LAYER, true),
       ],
-      catalogue,
+      catalog,
     );
-    expect(inEnglish(timed?.chosenTime)).toMatch(/UTC on \d{1,2} \w+ \d{4}$/);
+    expect(inEnglish(timed?.chosenTime)).toMatch(/UTC on \w+ \d{1,2}, \d{4}$/);
     expect(plain?.chosenTime).toBeNull();
   });
 });

@@ -1,49 +1,49 @@
 @media (not (prefers-contrast: more)) and (not (forced-colors: active)) {
   :root[data-theme="light"] .brand:not([data-theme]) {
-    --mapcairn-colour-accent: #0b5c3a;
-    --mapcairn-colour-accentTint: #d9efe4;
-    --mapcairn-colour-accentFill: #0b5c3a;
-    --mapcairn-colour-selectedRow: #d9efe4;
+    --mapcairn-color-accent: #0b5c3a;
+    --mapcairn-color-accentTint: #d9efe4;
+    --mapcairn-color-accentFill: #0b5c3a;
+    --mapcairn-color-selectedRow: #d9efe4;
   }
 }
 @media (not (prefers-color-scheme: dark)) and (not (prefers-contrast: more)) and (not (forced-colors: active)) {
   :root:not([data-theme]) .brand:not([data-theme]) {
-    --mapcairn-colour-accent: #0b5c3a;
-    --mapcairn-colour-accentTint: #d9efe4;
-    --mapcairn-colour-accentFill: #0b5c3a;
-    --mapcairn-colour-selectedRow: #d9efe4;
+    --mapcairn-color-accent: #0b5c3a;
+    --mapcairn-color-accentTint: #d9efe4;
+    --mapcairn-color-accentFill: #0b5c3a;
+    --mapcairn-color-selectedRow: #d9efe4;
   }
 }
 @media (not (prefers-contrast: more)) and (not (forced-colors: active)) {
   :root .brand[data-theme="light"] {
-    --mapcairn-colour-accent: #0b5c3a;
-    --mapcairn-colour-accentTint: #d9efe4;
-    --mapcairn-colour-accentFill: #0b5c3a;
-    --mapcairn-colour-selectedRow: #d9efe4;
+    --mapcairn-color-accent: #0b5c3a;
+    --mapcairn-color-accentTint: #d9efe4;
+    --mapcairn-color-accentFill: #0b5c3a;
+    --mapcairn-color-selectedRow: #d9efe4;
   }
 }
 @media (not (prefers-contrast: more)) and (not (forced-colors: active)) {
   :root[data-theme="dark"] .brand:not([data-theme]) {
-    --mapcairn-colour-accent: #7fd9aa;
-    --mapcairn-colour-accentTint: #17382a;
-    --mapcairn-colour-accentFill: #00ad71;
-    --mapcairn-colour-selectedRow: #003e25;
+    --mapcairn-color-accent: #7fd9aa;
+    --mapcairn-color-accentTint: #17382a;
+    --mapcairn-color-accentFill: #00ad71;
+    --mapcairn-color-selectedRow: #003e25;
   }
 }
 @media (prefers-color-scheme: dark) and (not (prefers-contrast: more)) and (not (forced-colors: active)) {
   :root:not([data-theme]) .brand:not([data-theme]) {
-    --mapcairn-colour-accent: #7fd9aa;
-    --mapcairn-colour-accentTint: #17382a;
-    --mapcairn-colour-accentFill: #00ad71;
-    --mapcairn-colour-selectedRow: #003e25;
+    --mapcairn-color-accent: #7fd9aa;
+    --mapcairn-color-accentTint: #17382a;
+    --mapcairn-color-accentFill: #00ad71;
+    --mapcairn-color-selectedRow: #003e25;
   }
 }
 @media (not (prefers-contrast: more)) and (not (forced-colors: active)) {
   :root .brand[data-theme="dark"] {
-    --mapcairn-colour-accent: #7fd9aa;
-    --mapcairn-colour-accentTint: #17382a;
-    --mapcairn-colour-accentFill: #00ad71;
-    --mapcairn-colour-selectedRow: #003e25;
+    --mapcairn-color-accent: #7fd9aa;
+    --mapcairn-color-accentTint: #17382a;
+    --mapcairn-color-accentFill: #00ad71;
+    --mapcairn-color-selectedRow: #003e25;
   }
 }
 :root .brand {

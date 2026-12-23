@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   SAMPLE_AREA_LAYER,
   SAMPLE_FEED_LAYER,
   SAMPLE_TILE_LAYER,
@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
 import { layerOrderView } from "./layerOrderView";
 import { layerOf } from "./layersTestUtils";
 
-const messages = new FakeMessageCatalogue({
+const messages = new FakeMessageCatalog({
   overrides: {
     "layers.order.title": "K-title",
     "layers.order.up": "K-up {name}",

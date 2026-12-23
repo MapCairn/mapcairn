@@ -14,10 +14,8 @@ export default meta;
 export const Loading = scenarioStory(scenarios.Loading);
 export const NoLayers = scenarioStory(scenarios.NoLayers);
 export const Offered = scenarioStory(scenarios.Offered);
-export const CatalogueNetworkError = scenarioStory(
-  scenarios.CatalogueNetworkError,
-);
-export const CatalogueInvalid = scenarioStory(scenarios.CatalogueInvalid);
+export const CatalogNetworkError = scenarioStory(scenarios.CatalogNetworkError);
+export const CatalogInvalid = scenarioStory(scenarios.CatalogInvalid);
 export const Refreshing = scenarioStory(scenarios.Refreshing);
 export const RefreshFailed = scenarioStory(scenarios.RefreshFailed);
 export const SomeSkipped = scenarioStory(scenarios.SomeSkipped);

@@ -67,7 +67,7 @@ function selectHits(
 }
 
 function abortedError(): FeatureQueryError {
-  return new FeatureQueryError("aborted", "The query was cancelled.");
+  return new FeatureQueryError("aborted", "The query was canceled.");
 }
 
 /**
@@ -87,7 +87,7 @@ function abortedError(): FeatureQueryError {
  *   least 1, or an `area` that is not a polygon with at least one closed ring
  *   on the globe, rejects as `invalid`. The check comes before any hold or failure, so a bad request
  *   never uses a script.
- * - Every query honours its `AbortSignal` by rejecting with a
+ * - Every query honors its `AbortSignal` by rejecting with a
  *   `FeatureQueryError` of kind `aborted`, before the call or while it is
  *   held.
  * - `calls` records what the ui asked.

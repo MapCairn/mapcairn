@@ -7,14 +7,14 @@ import {
   DEFAULT_BASEMAP_ID,
   DEFAULT_DARK_BASEMAP_ID,
   defaultBasemapFor,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   getBasemap,
   resolveText,
 } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
 import { BASEMAP_THUMBNAILS } from "./basemapThumbnails";
 import {
-  HOST_BASEMAP_CATALOGUE,
+  HOST_BASEMAP_CATALOG,
   HOST_BASEMAP_IDS,
   selectBasemaps,
 } from "./hostBasemaps";
@@ -32,38 +32,36 @@ describe("the reference host's basemaps", () => {
       "fiord",
       "dark",
     ]);
+    expect(HOST_BASEMAP_CATALOG.basemaps.map((basemap) => basemap.id)).toEqual([
+      ...HOST_BASEMAP_IDS,
+    ]);
+    const english = new FakeMessageCatalog();
     expect(
-      HOST_BASEMAP_CATALOGUE.basemaps.map((basemap) => basemap.id),
-    ).toEqual([...HOST_BASEMAP_IDS]);
-    const english = new FakeMessageCatalogue();
-    expect(
-      HOST_BASEMAP_CATALOGUE.basemaps.map((basemap) =>
+      HOST_BASEMAP_CATALOG.basemaps.map((basemap) =>
         resolveText(english, basemap.name),
       ),
     ).toEqual(["Bright", "Liberty", "Positron", "Streets", "Fiord", "Dark"]);
   });
 
   it("holds no basemap whose terms bar commercial use, in the host or the SDK", () => {
-    for (const basemap of [...HOST_BASEMAP_CATALOGUE.basemaps, ...BASEMAPS]) {
+    for (const basemap of [...HOST_BASEMAP_CATALOG.basemaps, ...BASEMAPS]) {
       expect(basemap.nonCommercial, basemap.id).not.toBe(true);
     }
   });
 
   it("makes Bright the default, and the light theme's default", () => {
-    expect(HOST_BASEMAP_CATALOGUE.defaultId).toBe(DEFAULT_BASEMAP_ID);
-    expect(HOST_BASEMAP_CATALOGUE.defaultId).toBe("bright");
-    expect(HOST_BASEMAP_CATALOGUE.basemaps[0]?.id).toBe("bright");
-    expect(defaultBasemapFor(HOST_BASEMAP_CATALOGUE, "light").id).toBe(
-      "bright",
-    );
+    expect(HOST_BASEMAP_CATALOG.defaultId).toBe(DEFAULT_BASEMAP_ID);
+    expect(HOST_BASEMAP_CATALOG.defaultId).toBe("bright");
+    expect(HOST_BASEMAP_CATALOG.basemaps[0]?.id).toBe("bright");
+    expect(defaultBasemapFor(HOST_BASEMAP_CATALOG, "light").id).toBe("bright");
   });
 
   it("makes Fiord the dark theme's default", () => {
     expect(DEFAULT_DARK_BASEMAP_ID).toBe("fiord");
-    expect(defaultBasemapFor(HOST_BASEMAP_CATALOGUE, "dark").id).toBe("fiord");
+    expect(defaultBasemapFor(HOST_BASEMAP_CATALOG, "dark").id).toBe("fiord");
   });
 
-  it("resolves an id the site does not offer to the catalogue's default, Bright, including the removed Satellite and Topographic (the viewer's theme default is chosen by `resolveBasemapFor`)", () => {
+  it("resolves an id the site does not offer to the catalog's default, Bright, including the removed Satellite and Topographic (the viewer's theme default is chosen by `resolveBasemapFor`)", () => {
     for (const id of [
       "satellite",
       "topographic",
@@ -73,13 +71,13 @@ describe("the reference host's basemaps", () => {
       "",
       "__proto__",
     ]) {
-      expect(HOST_BASEMAP_CATALOGUE.get(id), id).toBeUndefined();
-      expect(HOST_BASEMAP_CATALOGUE.resolve(id).id, id).toBe("bright");
+      expect(HOST_BASEMAP_CATALOG.get(id), id).toBeUndefined();
+      expect(HOST_BASEMAP_CATALOG.resolve(id).id, id).toBe("bright");
     }
   });
 
   it("names a preview for every basemap it offers, and the site serves each file", () => {
-    for (const basemap of HOST_BASEMAP_CATALOGUE.basemaps) {
+    for (const basemap of HOST_BASEMAP_CATALOG.basemaps) {
       expect(basemap.thumbnail, basemap.id).toBeDefined();
       const file = join(PUBLIC_DIRECTORY, basemap.thumbnail ?? "");
       expect(existsSync(file), `${basemap.id}: ${file}`).toBe(true);
@@ -88,18 +86,18 @@ describe("the reference host's basemaps", () => {
 
   it("resolves each offered id to itself", () => {
     for (const id of HOST_BASEMAP_IDS) {
-      expect(HOST_BASEMAP_CATALOGUE.resolve(id).id).toBe(id);
+      expect(HOST_BASEMAP_CATALOG.resolve(id).id).toBe(id);
     }
   });
 
   it("uses the SDK's definitions for all six, with the host's preview added and nothing else changed", () => {
     for (const id of HOST_BASEMAP_IDS) {
       expect(getBasemap(id)?.thumbnail, id).toBeUndefined();
-      expect(HOST_BASEMAP_CATALOGUE.get(id), id).toEqual({
+      expect(HOST_BASEMAP_CATALOG.get(id), id).toEqual({
         ...getBasemap(id),
         thumbnail: `/basemaps/${id}.jpg`,
       });
-      expect(HOST_BASEMAP_CATALOGUE.get(id), id).not.toBe(getBasemap(id));
+      expect(HOST_BASEMAP_CATALOG.get(id), id).not.toBe(getBasemap(id));
     }
   });
 

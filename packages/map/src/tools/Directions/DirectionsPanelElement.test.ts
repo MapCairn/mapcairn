@@ -56,7 +56,7 @@ const FAILED: DirectionsState = {
 
 function callbacks() {
   return {
-    addAtCentre: vi.fn(),
+    addAtCenter: vi.fn(),
     addPin: vi.fn(),
     moveStop: vi.fn(),
     removeStop: vi.fn(),
@@ -261,7 +261,7 @@ describe("the private directions panel element", () => {
     });
   });
 
-  it("offers each way of travelling with its own icon, hidden, and reports a choice", async () => {
+  it("offers each way of traveling with its own icon, hidden, and reports a choice", async () => {
     const { element, handlers } = await mountPanel();
 
     const group = screen.getByRole("radiogroup", { name: "Travel mode" });
@@ -386,7 +386,7 @@ describe("the private directions panel element", () => {
     expect(byId("directions-status").textContent).toBe("");
   });
 
-  it("hands focus to the area button for an area request that is cancelled or tried again", async () => {
+  it("hands focus to the area button for an area request that is canceled or tried again", async () => {
     const { element } = await mountPanel({
       stops: [STOP],
       state: { status: "loading", request: "area", minutes: 15 },
@@ -455,11 +455,11 @@ describe("the private directions panel element", () => {
   it("hands the stops group's presses on", async () => {
     const { handlers } = await mountPanel({ stops: [STOP, OTHER] });
 
-    byId("directions-add-centre").click();
+    byId("directions-add-center").click();
     byId("directions-add-pin").click();
     screen.getByRole("button", { name: "Move stop B up" }).click();
 
-    expect(handlers.addAtCentre).toHaveBeenCalledOnce();
+    expect(handlers.addAtCenter).toHaveBeenCalledOnce();
     expect(handlers.addPin).toHaveBeenCalledOnce();
     expect(handlers.moveStop).toHaveBeenCalledExactlyOnceWith("b", -1);
   });
@@ -474,7 +474,7 @@ describe("the private directions panel element", () => {
   });
 
   it("gives the place search its ports, its words and whether the list is full", async () => {
-    const place: SearchResult = { id: "n", label: "Nairobi", centre: PARIS };
+    const place: SearchResult = { id: "n", label: "Nairobi", center: PARIS };
     services.fakes.search.setDefaultResults([place]);
     const { element, handlers } = await mountPanel();
     const input = byId("directions-search-input");

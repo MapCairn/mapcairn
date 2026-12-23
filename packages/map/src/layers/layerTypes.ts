@@ -50,7 +50,7 @@ export interface DetailState {
 
 /** The batch of layers that was last turned off at once, which Undo would turn back on. */
 export interface TurnedOff {
-  /** How many layers Undo would turn back on: those of the batch that are still off and still in the catalogue. */
+  /** How many layers Undo would turn back on: those of the batch that are still off and still in the catalog. */
   readonly count: number;
   /** The ids Undo would turn back on, so the ui can find the group they belong to by its layers, whatever the language calls it. */
   readonly ids: readonly string[];

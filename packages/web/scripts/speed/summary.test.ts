@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
-import { measureOptions, runOrder, summarise, summaryTable } from "./summary";
+import { measureOptions, runOrder, summarize, summaryTable } from "./summary";
 
 describe("runOrder", () => {
   it("interleaves the two builds and swaps which goes first each round, so drift falls on both", () => {
@@ -16,18 +16,18 @@ describe("runOrder", () => {
   });
 });
 
-describe("summarise", () => {
+describe("summarize", () => {
   it("gives the median with the range", () => {
-    expect(summarise([30, 10, 20])).toEqual({ median: 20, low: 10, high: 30 });
-    expect(summarise([40, 10, 20, 30])).toEqual({
+    expect(summarize([30, 10, 20])).toEqual({ median: 20, low: 10, high: 30 });
+    expect(summarize([40, 10, 20, 30])).toEqual({
       median: 25,
       low: 10,
       high: 40,
     });
   });
 
-  it("refuses to summarise nothing", () => {
-    expect(() => summarise([])).toThrow("no samples");
+  it("refuses to summarize nothing", () => {
+    expect(() => summarize([])).toThrow("no samples");
   });
 });
 

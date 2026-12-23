@@ -44,7 +44,7 @@ runLocationProviderContract(
 
 const NEXT: LocationFix = {
   position: { lat: 1, lng: 2 },
-  accuracyMetres: 3,
+  accuracyMeters: 3,
   timestamp: 4,
 };
 

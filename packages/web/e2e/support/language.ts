@@ -1,22 +1,22 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  EN_GB_CATALOGUE,
+  EN_US_CATALOG,
   LANGUAGE_STORAGE_KEY,
   type MessageKey,
 } from "@mapcairn/core";
 import {
-  type CatalogueText,
-  expandedPseudoCatalogue,
-  mirroredPseudoCatalogue,
+  type CatalogText,
+  expandedPseudoCatalog,
+  mirroredPseudoCatalog,
 } from "../../src/testing/pseudoLocale";
 import { ARABIC_SAMPLE } from "./arabicSample";
 
-export type { CatalogueText } from "../../src/testing/pseudoLocale";
+export type { CatalogText } from "../../src/testing/pseudoLocale";
 
 /** The languages the reference site ships, by tag: English only. */
-export const SHIPPED_CATALOGUES: Readonly<Record<string, CatalogueText>> = {
-  "en-GB": EN_GB_CATALOGUE,
+export const SHIPPED_CATALOGS: Readonly<Record<string, CatalogText>> = {
+  "en-US": EN_US_CATALOG,
 };
 
 /** A sample language a test offers through the test seam: not shipped, and not a translation. */
@@ -39,13 +39,13 @@ export const SAMPLE_LANGUAGES: Readonly<Record<string, SampleLanguage>> = {
     tag: "en-XA",
     label: "English (expanded)",
     direction: "ltr",
-    messages: expandedPseudoCatalogue(),
+    messages: expandedPseudoCatalog(),
   },
   "en-XB": {
     tag: "en-XB",
     label: "English (mirrored)",
     direction: "rtl",
-    messages: mirroredPseudoCatalogue(),
+    messages: mirroredPseudoCatalog(),
   },
   ar: {
     tag: "ar",
@@ -65,14 +65,14 @@ export function offerSampleLanguages(samples: readonly SampleLanguage[]): void {
  * sample language falls back to English for a key it leaves out, as the app
  * does.
  */
-export function catalogueText(tag: string | null): CatalogueText {
+export function catalogText(tag: string | null): CatalogText {
   const sample = SAMPLE_LANGUAGES[tag ?? ""];
   if (sample !== undefined) {
-    return { ...EN_GB_CATALOGUE, ...sample.messages };
+    return { ...EN_US_CATALOG, ...sample.messages };
   }
-  const text = SHIPPED_CATALOGUES[tag ?? "en-GB"];
+  const text = SHIPPED_CATALOGS[tag ?? "en-US"];
   if (text === undefined) {
-    throw new Error(`The site ships no catalogue for "${tag}".`);
+    throw new Error(`The site ships no catalog for "${tag}".`);
   }
   return text;
 }
@@ -82,7 +82,7 @@ function escapeForPattern(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-/** The forms of a catalogue value: the parts between `|`, or the text inside each `category{...}`. */
+/** The forms of a catalog value: the parts between `|`, or the text inside each `category{...}`. */
 function formsOf(template: string): string[] {
   const keyed = [
     ...template.matchAll(
@@ -103,7 +103,7 @@ function tolerantOfIsolates(text: string): string {
 }
 
 /**
- * A pattern matching any form of a catalogue value, whole, with each
+ * A pattern matching any form of a catalog value, whole, with each
  * placeholder named in `numbers` as a whole number (in any script's digits)
  * and every other placeholder as any text, so a locator can find a name such
  * as "Key, 2 layers" in any language.
@@ -128,7 +128,7 @@ export function namePattern(
 }
 
 /**
- * A pattern matching a catalogue value with `values` filled in, as the app
+ * A pattern matching a catalog value with `values` filled in, as the app
  * shows it, with or without the isolate marks the app puts around a
  * substituted value, which a plain string would not match.
  */

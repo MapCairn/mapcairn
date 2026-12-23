@@ -19,7 +19,7 @@ export const STYLE_ORIGIN = "https://style.consumer-check.invalid";
 /** The style document's address. */
 export const BROWSER_STYLE_URL = `${STYLE_ORIGIN}/style.json`;
 
-/** The colour the style's background layer paints, which the leg looks for in the drawn map. */
+/** The color the style's background layer paints, which the leg looks for in the drawn map. */
 export const MAP_BACKGROUND = "#2e7d4f";
 
 /**
@@ -197,7 +197,7 @@ const PNG_SIGNATURE = Buffer.from([
   0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
 ]);
 
-/** Bytes for each pixel by PNG colour type: RGB and RGBA, the two Chromium writes. */
+/** Bytes for each pixel by PNG color type: RGB and RGBA, the two Chromium writes. */
 const CHANNELS = { 2: 3, 6: 4 };
 
 /** The Paeth predictor of PNG's filter 4. */
@@ -281,7 +281,7 @@ function unfilter(raw, height, stride, channels) {
 
 /**
  * Reads a PNG as a screenshot writes it: 8 bits a channel, RGB or RGBA, not
- * interlaced. Anything else throws, so the leg never reads colours off an
+ * interlaced. Anything else throws, so the leg never reads colors off an
  * image it did not understand.
  *
  * @param {Buffer} bytes
@@ -294,7 +294,7 @@ export function decodePng(bytes) {
   const channels = CHANNELS[header[9]];
   if (header[8] !== 8 || channels === undefined) {
     throw new Error(
-      `The PNG is not 8-bit RGB or RGBA (depth ${header[8]}, colour type ${header[9]}).`,
+      `The PNG is not 8-bit RGB or RGBA (depth ${header[8]}, color type ${header[9]}).`,
     );
   }
   if (header[12] !== 0) {
@@ -339,17 +339,17 @@ export function pixelAt(image, x, y) {
 /** What an element with no background computes to. */
 const TRANSPARENT = "rgba(0, 0, 0, 0)";
 
-/** How far a channel may differ from the style's colour: the rounding of a drawn frame. */
+/** How far a channel may differ from the style's color: the rounding of a drawn frame. */
 const CHANNEL_TOLERANCE = 2;
 
 /**
- * The problem with a pixel that should have the style's background colour.
+ * The problem with a pixel that should have the style's background color.
  *
  * @param {[number, number, number, number]} pixel Red, green, blue and alpha.
- * @param {string} hex The colour, as `#rrggbb`.
+ * @param {string} hex The color, as `#rrggbb`.
  * @returns {string[]}
  */
-export function colourProblems(pixel, hex) {
+export function colorProblems(pixel, hex) {
   const wanted = [1, 3, 5].map((start) =>
     Number.parseInt(hex.slice(start, start + 2), 16),
   );
@@ -414,7 +414,7 @@ export function staticFile(root, requestPath) {
 /**
  * The problems with how the engine's container and controls are styled. The
  * probe is an element the page gives the map background token, so the token
- * stylesheet must have resolved to a colour: a page with no stylesheet gives a
+ * stylesheet must have resolved to a color: a page with no stylesheet gives a
  * transparent probe and a transparent container, which must not pass for equal.
  *
  * @param {{ container: string | null, probe: string | null, controls: string | null }} computed Computed values.
@@ -424,7 +424,7 @@ export function engineStyleProblems({ container, probe, controls }) {
   const problems = [];
   if (!probe || probe === TRANSPARENT) {
     problems.push(
-      `the map background token did not resolve to a colour (${probe || "empty"}), so the token stylesheet did not reach the page`,
+      `the map background token did not resolve to a color (${probe || "empty"}), so the token stylesheet did not reach the page`,
     );
   } else if (container !== probe) {
     problems.push(

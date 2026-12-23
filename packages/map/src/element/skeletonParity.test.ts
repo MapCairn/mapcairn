@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   type LocationProvider,
   type RoutingProvider,
   type SearchProvider,
@@ -24,7 +24,7 @@ import type { MapTool } from "./tools";
  */
 afterEach(destroyMounted);
 
-const COPY = chromeSkeletonCopy(new FakeMessageCatalogue());
+const COPY = chromeSkeletonCopy(new FakeMessageCatalog());
 
 const PROVIDERS = {
   search: {

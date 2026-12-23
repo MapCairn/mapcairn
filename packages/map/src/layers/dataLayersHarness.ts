@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import {
   createFakeServices,
-  FakeLayerCatalogue,
+  FakeLayerCatalog,
   type FakeServices,
   type LayerDefinition,
   SAMPLE_LAYERS,
@@ -25,9 +25,9 @@ export function settled(): Promise<void> {
 
 /** The state the data layers hold, changed the way a session changes it, with what has been announced. */
 export interface DataLayersHarness {
-  /** The fake services the catalogue and source come from. */
+  /** The fake services the catalog and source come from. */
   readonly services: FakeServices;
-  /** The layers in the catalogue, in order. */
+  /** The layers in the catalog, in order. */
   readonly definitions: readonly LayerDefinition[];
   /** The state as it is now. */
   readonly getState: () => SessionState;
@@ -41,12 +41,12 @@ export interface DataLayersHarness {
   readonly said: () => { text: string; options: AnnounceOptions | undefined }[];
 }
 
-/** Starts a harness over a ready catalogue of `definitions`, with every layer off. */
+/** Starts a harness over a ready catalog of `definitions`, with every layer off. */
 export function createDataLayersHarness(
   definitions: readonly LayerDefinition[] = SAMPLE_LAYERS,
 ): DataLayersHarness {
   const services = createFakeServices({
-    layers: new FakeLayerCatalogue(definitions),
+    layers: new FakeLayerCatalog(definitions),
   });
   let state = initialState(undefined, services.layers.getState(), false, NOW);
   const spoken: { text: string; options: AnnounceOptions | undefined }[] = [];

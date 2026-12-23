@@ -8,7 +8,7 @@ const CSS = readFileSync(new URL("./custom.css", import.meta.url), "utf8");
 const RULES = CSS.replace(/\/\*[\s\S]*?\*\//g, "");
 
 describe("custom.css", () => {
-  it("holds no colour of its own: every colour is a token alias or a keyword", () => {
+  it("holds no color of its own: every color is a token alias or a keyword", () => {
     expect(RULES).not.toMatch(/#[0-9a-f]{3,8}\b/i);
     expect(RULES).not.toMatch(
       /\b(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb|color)\(/i,
@@ -61,7 +61,7 @@ describe("custom.css", () => {
     );
   });
 
-  it("colours every class a drawn diagram carries, and shrinks it to the column without a minimum width or a scroll box", () => {
+  it("colors every class a drawn diagram carries, and shrinks it to the column without a minimum width or a scroll box", () => {
     for (const name of ["group", "node", "edge", "arrow", "text", "title"]) {
       expect(RULES, name).toMatch(new RegExp(`\\.flowchart-${name}\\b`));
     }
@@ -87,7 +87,7 @@ describe("custom.css", () => {
     );
   });
 
-  it("colours every syntax role of the palette from its property, on the highlighter's token classes", async () => {
+  it("colors every syntax role of the palette from its property, on the highlighter's token classes", async () => {
     const { tokenValues } = await import("@mapcairn/theme");
     const roles = Object.keys(tokenValues.syntaxPalette.light);
     expect(roles.length).toBeGreaterThan(0);
@@ -103,7 +103,7 @@ describe("custom.css", () => {
 
   it("draws a highlighted line on the accent tint, whose contrast the palette test checks", () => {
     expect(RULES).toMatch(
-      /--docusaurus-highlighted-code-line-bg:\s*var\(--mc-colour-accent-tint\)/,
+      /--docusaurus-highlighted-code-line-bg:\s*var\(--mc-color-accent-tint\)/,
     );
   });
 

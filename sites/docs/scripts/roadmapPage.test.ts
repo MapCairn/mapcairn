@@ -169,10 +169,10 @@ describe("buildRoadmapPage", () => {
 
   it("states when the counts were fetched, and when they are older saved ones", () => {
     expect(page()).toContain(
-      "Issue counts were fetched from GitHub on 22 November 2026.",
+      "Issue counts were fetched from GitHub on November 22, 2026.",
     );
     expect(page(SNAPSHOT, "saved")).toContain(
-      "GitHub could not be reached when this site was built, so the issue counts are the last good read, from 22 November 2026.",
+      "GitHub could not be reached when this site was built, so the issue counts are the last good read, from November 22, 2026.",
     );
     const none = page(null, "none");
     expect(none).toContain(
@@ -182,7 +182,7 @@ describe("buildRoadmapPage", () => {
   });
 
   it("names when ROADMAP.md was last reviewed", () => {
-    expect(page()).toContain("last reviewed on 22 November 2026");
+    expect(page()).toContain("last reviewed on November 22, 2026");
   });
 
   it("makes a Markdown copy that carries the lanes, milestones and counts as text", () => {

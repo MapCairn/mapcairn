@@ -28,60 +28,60 @@ function problem(run: () => unknown): string {
 describe("buildLanguages", () => {
   it("offers no choice when there are no languages", () => {
     expect(buildLanguages(undefined, undefined)).toEqual({
-      catalogue: undefined,
+      catalog: undefined,
       initial: null,
     });
   });
 
   it("puts English first and the page's languages after it", () => {
-    const { catalogue } = buildLanguages([AFRIKAANS], undefined);
-    expect(catalogue?.languages.map(({ tag }) => tag)).toEqual(["en-GB", "af"]);
-    expect(catalogue?.languages[0]?.label).toBe("English");
-    expect(catalogue?.defaultLanguage).toBe("en-GB");
+    const { catalog } = buildLanguages([AFRIKAANS], undefined);
+    expect(catalog?.languages.map(({ tag }) => tag)).toEqual(["en-US", "af"]);
+    expect(catalog?.languages[0]?.label).toBe("English");
+    expect(catalog?.defaultLanguage).toBe("en-US");
   });
 
   it("loads a language over English, so a key it lacks reads in English", async () => {
-    const { catalogue } = buildLanguages([AFRIKAANS], undefined);
-    const messages = await catalogue?.load("af");
+    const { catalog } = buildLanguages([AFRIKAANS], undefined);
+    const messages = await catalog?.load("af");
     expect(messages?.language).toBe("af");
     expect(messages?.t("chrome.bar.layers", {})).toBe("Kaartopsies");
     expect(messages?.t("chrome.sheet.close", {})).toBe("Close");
   });
 
   it("loads English as it is", async () => {
-    const { catalogue } = buildLanguages([AFRIKAANS], undefined);
-    expect((await catalogue?.load("en-GB"))?.t("chrome.sheet.close", {})).toBe(
+    const { catalog } = buildLanguages([AFRIKAANS], undefined);
+    expect((await catalog?.load("en-US"))?.t("chrome.sheet.close", {})).toBe(
       "Close",
     );
   });
 
   it("has no messages for a tag it does not offer", () => {
-    const { catalogue } = buildLanguages([AFRIKAANS], undefined);
-    expect(() => catalogue?.load("fr")).toThrow(
+    const { catalog } = buildLanguages([AFRIKAANS], undefined);
+    expect(() => catalog?.load("fr")).toThrow(
       'The language "fr" is not offered.',
     );
   });
 
   it("carries a direction", () => {
-    const { catalogue } = buildLanguages(
+    const { catalog } = buildLanguages(
       [{ tag: "ar", label: "العربية", direction: "rtl", messages: {} }],
       undefined,
     );
-    expect(catalogue?.languages[1]?.direction).toBe("rtl");
+    expect(catalog?.languages[1]?.direction).toBe("rtl");
   });
 
   it("starts on the language named, and follows the browser when none is", () => {
     expect(buildLanguages([AFRIKAANS], "af").initial).toBe("af");
-    expect(buildLanguages([AFRIKAANS], "en-GB").initial).toBe("en-GB");
+    expect(buildLanguages([AFRIKAANS], "en-US").initial).toBe("en-US");
     expect(buildLanguages([AFRIKAANS], undefined).initial).toBeNull();
   });
 
   it("names the fix for a language that is not offered", () => {
     expect(problem(() => buildLanguages([AFRIKAANS], "fr"))).toBe(
-      'language "fr" is not offered. Use one of: en-GB, af, or add it to languages.',
+      'language "fr" is not offered. Use one of: en-US, af, or add it to languages.',
     );
     expect(problem(() => buildLanguages(undefined, "af"))).toBe(
-      'language "af" is not offered. Use one of: en-GB, or add it to languages.',
+      'language "af" is not offered. Use one of: en-US, or add it to languages.',
     );
   });
 
@@ -131,20 +131,20 @@ describe("buildLanguages", () => {
 
   it("ignores a key this version has no message for, with one warning that names it", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const { catalogue } = buildLanguages(
+    const { catalog } = buildLanguages(
       [{ ...AFRIKAANS, messages: { "a.later.key": "x" } as never }],
       undefined,
     );
     expect(warn).toHaveBeenCalledTimes(1);
     expect(warn.mock.calls[0]?.[0]).toContain('"a.later.key"');
-    const messages = await catalogue?.load("af");
+    const messages = await catalog?.load("af");
     expect(messages?.t("chrome.sheet.close", {})).toBe("Close");
   });
 
   it("warns about no key a partial language leaves out", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const { catalogue } = buildLanguages([AFRIKAANS], undefined);
-    const messages = await catalogue?.load("af");
+    const { catalog } = buildLanguages([AFRIKAANS], undefined);
+    const messages = await catalog?.load("af");
     messages?.t("chrome.sheet.close", {});
     messages?.t("app.sheetTitle.settings", {});
     expect(warn).not.toHaveBeenCalled();
@@ -158,10 +158,10 @@ describe("buildLanguages", () => {
     );
     expect(
       problem(() =>
-        buildLanguages([{ ...AFRIKAANS, tag: "en-GB" }], undefined),
+        buildLanguages([{ ...AFRIKAANS, tag: "en-US" }], undefined),
       ),
     ).toBe(
-      'languages: the tag "en-GB" is used twice. Give each language its own tag. English (en-GB) is always offered, so leave it out.',
+      'languages: the tag "en-US" is used twice. Give each language its own tag. English (en-US) is always offered, so leave it out.',
     );
   });
 });

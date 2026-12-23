@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  type BasemapCatalogue,
+  type BasemapCatalog,
   type BasemapDefinition,
   type ResolvedTheme,
   resolveBasemapFor,
@@ -23,7 +23,7 @@ interface BasemapFailure {
 
 /** What a basemap choice is made from. */
 export interface BasemapChoiceOptions {
-  readonly basemaps: BasemapCatalogue;
+  readonly basemaps: BasemapCatalog;
   readonly settings: SettingsStore;
   /** The theme shown, which picks the default basemap. */
   readonly theme: () => ResolvedTheme;

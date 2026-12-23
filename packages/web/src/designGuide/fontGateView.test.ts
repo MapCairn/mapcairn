@@ -66,7 +66,7 @@ describe("showFontGate", () => {
     );
   });
 
-  it("gives each state its own icon, so the icon says it without the colour", () => {
+  it("gives each state its own icon, so the icon says it without the color", () => {
     expect(new Set(Object.values(GATE_ICON_PATHS)).size).toBe(3);
     expect(Object.values(GATE_ICON_PATHS).every((path) => path !== "")).toBe(
       true,

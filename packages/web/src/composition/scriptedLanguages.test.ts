@@ -27,10 +27,10 @@ describe("the scripted languages in the test seam", () => {
     window.__MAPCAIRN_TEST_LANGUAGES__ = [SAMPLE];
     const { languages } = createServices();
     expect(languages?.languages.map(({ tag }) => tag)).toEqual([
-      "en-GB",
+      "en-US",
       "en-XB",
     ]);
-    expect(languages?.defaultLanguage).toBe("en-GB");
+    expect(languages?.defaultLanguage).toBe("en-US");
     expect(languageDirection("en-XB", languages?.languages)).toBe("rtl");
   });
 
@@ -41,7 +41,7 @@ describe("the scripted languages in the test seam", () => {
     expect(scripted?.language).toBe("en-XB");
     expect(scripted?.t("layers.title", {})).toBe("Data");
     expect(scripted?.t("settings.theme.label", {})).toBe("Theme");
-    expect((await languages?.load("en-GB"))?.language).toBe("en-GB");
+    expect((await languages?.load("en-US"))?.language).toBe("en-US");
   });
 
   it("leaves the host's languages alone without a usable script", () => {
@@ -50,11 +50,11 @@ describe("the scripted languages in the test seam", () => {
       "x",
       [],
       [{ tag: 1 }],
-      [{ ...SAMPLE, tag: "en-GB" }],
+      [{ ...SAMPLE, tag: "en-US" }],
     ]) {
       window.__MAPCAIRN_TEST_LANGUAGES__ = script;
       const { languages } = createServices();
-      expect(languages?.languages.map(({ tag }) => tag)).toEqual(["en-GB"]);
+      expect(languages?.languages.map(({ tag }) => tag)).toEqual(["en-US"]);
     }
   });
 
@@ -62,6 +62,6 @@ describe("the scripted languages in the test seam", () => {
     vi.stubEnv("MODE", "production");
     window.__MAPCAIRN_TEST_LANGUAGES__ = [SAMPLE];
     const { languages } = createServices();
-    expect(languages?.languages.map(({ tag }) => tag)).toEqual(["en-GB"]);
+    expect(languages?.languages.map(({ tag }) => tag)).toEqual(["en-US"]);
   });
 });

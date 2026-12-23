@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { writeNotices } from "./bundleLicences.mjs";
+import { writeNotices } from "./bundleLicenses.mjs";
 import {
   mergedStylesheet,
   moduleIdsOf,
@@ -12,7 +12,7 @@ import {
   withoutSourceMapComment,
 } from "./bundleOutput.mjs";
 import { NOTICES_FILE, packageFileOf } from "./bundleSettings.mjs";
-import { ALLOWLIST_FILE } from "./sdkLicences.mjs";
+import { ALLOWLIST_FILE } from "./sdkLicenses.mjs";
 
 /** The stylesheet the engine's loader imports on demand, which the bundle merges into its own. */
 const ENGINE_STYLESHEET = "maplibre-gl/dist/maplibre-gl.css";
@@ -145,8 +145,8 @@ async function bundleModules({ folder, entries, stylesheet, embedded }) {
 /**
  * Builds the bundle of a package into `dist`: the modules and the stylesheet,
  * and `THIRD-PARTY-NOTICES.md` at the package root.
- * The build fails when a package that reached the bundle has a licence that is
- * not on `scripts/sdkLicences.allowlist.json`.
+ * The build fails when a package that reached the bundle has a license that is
+ * not on `scripts/sdkLicenses.allowlist.json`.
  *
  * @param {object} input
  * @param {string} input.folder The package folder.

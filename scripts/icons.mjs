@@ -14,16 +14,16 @@
  * The module is committed because tests and the host read the package's source
  * before anything is built. The package build fails when it differs from what
  * the dependency draws, and writes the notices file with the dependency's
- * licence, which the copied paths carry with them.
+ * license, which the copied paths carry with them.
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { assertBundledLicences, noticesOf } from "./bundleLicences.mjs";
+import { assertBundledLicenses, noticesOf } from "./bundleLicenses.mjs";
 import { inlinedPackagesOf } from "./bundleSettings.mjs";
 import { isEntryPoint } from "./entryPoint.mjs";
-import { ALLOWLIST_FILE } from "./sdkLicences.mjs";
+import { ALLOWLIST_FILE } from "./sdkLicenses.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -192,9 +192,9 @@ function inlinedFolders(folder, manifest) {
  */
 export function noticesIntroduction(manifest) {
   if (inlinedPackagesOf(manifest).length === 0) {
-    return `The icons that \`${manifest.name}\` draws are copied from the package below, under the licence shown.`;
+    return `The icons that \`${manifest.name}\` draws are copied from the package below, under the license shown.`;
   }
-  return `\`${manifest.name}\` copies the icons it draws, and writes code it runs into its own files, from the packages below, under the licences shown.`;
+  return `\`${manifest.name}\` copies the icons it draws, and writes code it runs into its own files, from the packages below, under the licenses shown.`;
 }
 
 /**
@@ -203,9 +203,9 @@ export function noticesIntroduction(manifest) {
  * package that inlines code and copies no icons gets no notices from this step).
  *
  * @param {string} folder The package folder.
- * @param {Parameters<typeof assertBundledLicences>[1]} allowlist
+ * @param {Parameters<typeof assertBundledLicenses>[1]} allowlist
  * @returns {{ module: string, notices: string }}
- * @throws {Error} When an icon cannot be copied or its licence is not allowed.
+ * @throws {Error} When an icon cannot be copied or its license is not allowed.
  */
 export function iconStep(folder, allowlist) {
   const manifest = JSON.parse(
@@ -224,12 +224,12 @@ export function iconStep(folder, allowlist) {
       return {
         name: source.name,
         version: source.version,
-        licence: source.license,
+        license: source.license,
         directory: packageFolder,
       };
     },
   );
-  assertBundledLicences(copied, allowlist);
+  assertBundledLicenses(copied, allowlist);
   return {
     module: iconModuleSource(
       settings.names,
@@ -244,7 +244,7 @@ export function iconStep(folder, allowlist) {
   };
 }
 
-/** The allowlist the notices' licences are judged against. */
+/** The allowlist the notices' licenses are judged against. */
 const readAllowlist = () =>
   JSON.parse(readFileSync(path.join(REPO, ALLOWLIST_FILE), "utf8"));
 

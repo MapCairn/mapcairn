@@ -3,13 +3,13 @@
 import {
   DEFAULT_MARKER_RADIUS,
   formatMessage,
-  type MessageCatalogue,
+  type MessageCatalog,
 } from "@mapcairn/core";
 import type { DataLayerState } from "./dataLayers";
 import { type GlyphSpec, legendGlyphSpec } from "./glyphSpec";
 import { type MapKeyBlock, mapKeyBlocks } from "./mapKeyBlocks";
 
-/** How many layers' glyphs the minimised chip shows; the count says the rest. */
+/** How many layers' glyphs the minimized chip shows; the count says the rest. */
 export const MAP_KEY_STRIP_LIMIT = 3;
 
 /** What the map key says about one layer that is on. */
@@ -28,18 +28,18 @@ export interface MapKeyBlockContent {
 
 /** Every word and row the map key draws. */
 export interface MapKeyContent {
-  /** The heading of the key, open or minimised. */
+  /** The heading of the key, open or minimized. */
   readonly title: string;
   /** The toggle's accessible name, which starts with the words the chip shows. */
   readonly toggleLabel: string;
-  /** The words on the minimised chip. */
+  /** The words on the minimized chip. */
   readonly chipText: string;
   /** The open body's name, given only while it scrolls. */
   readonly scrollingLabel: string;
   /** One block for each layer that is on and has a key. Never empty. */
   readonly blocks: readonly MapKeyBlockContent[];
   /**
-   * The first row of each of the first blocks, for the minimised chip. A block
+   * The first row of each of the first blocks, for the minimized chip. A block
    * whose first row is words only has no glyph, so it adds none.
    */
   readonly strip: readonly GlyphSpec[];
@@ -47,18 +47,18 @@ export interface MapKeyContent {
 
 function blockContent(
   block: MapKeyBlock,
-  catalogue: MessageCatalogue,
+  catalog: MessageCatalog,
 ): MapKeyBlockContent {
   const { id, name, chosenTime, entries } = block;
   return {
     id,
     name,
     when: chosenTime
-      ? catalogue.t("layers.key.showing", {
-          time: formatMessage(catalogue, chosenTime),
+      ? catalog.t("layers.key.showing", {
+          time: formatMessage(catalog, chosenTime),
         })
       : null,
-    label: catalogue.t("layers.key.nameKey", { name }),
+    label: catalog.t("layers.key.nameKey", { name }),
     entries,
   };
 }
@@ -70,19 +70,19 @@ function blockContent(
  */
 export function mapKeyContent(
   layers: readonly DataLayerState[],
-  catalogue: MessageCatalogue,
+  catalog: MessageCatalog,
 ): MapKeyContent | null {
-  const blocks = mapKeyBlocks(layers, catalogue);
+  const blocks = mapKeyBlocks(layers, catalog);
   if (blocks.length === 0) {
     return null;
   }
   const count = blocks.length;
   return {
-    title: catalogue.t("layers.key.title", {}),
-    toggleLabel: catalogue.plural("layers.key.toggle", { count }),
-    chipText: catalogue.plural("layers.key.chip", { count }),
-    scrollingLabel: catalogue.t("layers.key.scrolling", {}),
-    blocks: blocks.map((block) => blockContent(block, catalogue)),
+    title: catalog.t("layers.key.title", {}),
+    toggleLabel: catalog.plural("layers.key.toggle", { count }),
+    chipText: catalog.plural("layers.key.chip", { count }),
+    scrollingLabel: catalog.t("layers.key.scrolling", {}),
+    blocks: blocks.map((block) => blockContent(block, catalog)),
     strip: blocks
       .slice(0, MAP_KEY_STRIP_LIMIT)
       .flatMap(({ entries: [first] }) => {

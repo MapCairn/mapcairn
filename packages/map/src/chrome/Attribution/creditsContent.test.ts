@@ -4,7 +4,7 @@ import {
   type BasemapDefinition,
   buildAttribution,
   FAKE_VECTOR_BASEMAP,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
 } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
 import { type CreditsContentInputs, creditsContent } from "./creditsContent";
@@ -27,15 +27,15 @@ function content(inputs: Partial<CreditsContentInputs> = {}) {
     engineCredits: ENGINE_CREDITS,
     layerCredits: [],
     aboutLink: undefined,
-    messages: new FakeMessageCatalogue(),
+    messages: new FakeMessageCatalog(),
     regionName: "Map credits",
     ...inputs,
   });
 }
 
 describe("creditsContent", () => {
-  it("names the button from the catalogue and the region as given", () => {
-    const messages = new FakeMessageCatalogue();
+  it("names the button from the catalog and the region as given", () => {
+    const messages = new FakeMessageCatalog();
 
     const words = content({ messages, regionName: "Map credits (Pine)" });
 

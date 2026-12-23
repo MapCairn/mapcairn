@@ -8,7 +8,7 @@ export const scroller = style({
   height: "100%",
   overflowY: "auto",
   overscrollBehavior: "contain",
-  backgroundColor: tokens.colour.pageBackground,
+  backgroundColor: tokens.color.pageBackground,
 });
 
 /** The reading column. */
@@ -19,7 +19,7 @@ export const page = style({
   maxWidth: "42rem",
   margin: "0 auto",
   padding: `${tokens.space.xl} ${tokens.space.inset}`,
-  color: tokens.colour.text,
+  color: tokens.color.text,
 });
 
 /** The `h1`, in the same title type as the error page's, so the full pages match. */
@@ -53,20 +53,20 @@ export const body = style({
 export const updated = style([
   body,
   {
-    color: tokens.colour.textMuted,
+    color: tokens.color.textMuted,
     fontVariantNumeric: "tabular-nums",
   },
 ]);
 
 /** A link in running text, with no extra line box or target-size expansion. */
 export const inlineLink = style({
-  color: tokens.colour.accent,
+  color: tokens.color.accent,
   textUnderlineOffset: "0.2em",
   borderRadius: tokens.radius.inner,
   selectors: { "&:focus-visible": focusRingStyle },
 });
 
-/** A standalone link: a full-size target (WCAG 2.5.8), its text centred in it. */
+/** A standalone link: a full-size target (WCAG 2.5.8), its text centered in it. */
 export const link = style([
   inlineLink,
   {

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { FakeMessageCatalogue, type WktAxisOrder } from "@mapcairn/core";
+import { FakeMessageCatalog, type WktAxisOrder } from "@mapcairn/core";
 import { screen, within } from "@testing-library/dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mountElement, unmountElements } from "../../elementTestUtils";
@@ -16,7 +16,7 @@ import {
 } from "./shapesContent";
 
 const tags = definePrivateElements();
-const content = shapesContent(new FakeMessageCatalogue(), {
+const content = shapesContent(new FakeMessageCatalog(), {
   canCopyLink: true,
 });
 

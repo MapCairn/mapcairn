@@ -3,7 +3,7 @@
 import {
   createFormatterRegistry,
   type DateTimeControlDefinition,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   type LayerDefinition,
   SAMPLE_ALERT_LAYER,
   SAMPLE_FEED_LAYER,
@@ -28,7 +28,7 @@ import type { DataLayerState } from "./layerTypes";
 
 const NOW = Date.UTC(2026, 10, 9, 12);
 const UPDATED = Date.UTC(2026, 10, 9, 11, 5);
-const messages = new FakeMessageCatalogue();
+const messages = new FakeMessageCatalog();
 const formatters = createFormatterRegistry();
 
 function layerOf(
@@ -99,7 +99,7 @@ describe("layerItemView", () => {
         name: { key: "host.points.name", text: "Sample points" },
         description: { key: "host.points.description", text: "A sample." },
       };
-      const translated = new FakeMessageCatalogue({
+      const translated = new FakeMessageCatalog({
         definitionTexts: {
           "host.points.name": "Voorbeeldpunte",
           "host.points.description": "'n Voorbeeld.",
@@ -128,7 +128,7 @@ describe("layerItemView", () => {
     });
 
     it("says when it updated and how many features show, or that the first are drawn", () => {
-      const time = new Intl.DateTimeFormat("en-GB", {
+      const time = new Intl.DateTimeFormat("en-US", {
         hour: "2-digit",
         minute: "2-digit",
       }).format(UPDATED);
@@ -184,7 +184,7 @@ describe("layerItemView", () => {
         }),
       ).status;
       const wrongFormat = details(
-        layerOf(SAMPLE_TILE_LAYER, { status: { kind: "tiles-format" } }),
+        layerOf(SAMPLE_TILE_LAYER, { status: { kind: "tiles-wrong-format" } }),
       ).status;
 
       expect(unavailable).toMatchObject({ kind: "problem" });
@@ -203,7 +203,7 @@ describe("layerItemView", () => {
       expect(statusOf({ kind: "error", error: "network" })).toMatchObject({
         text: messages.t("layers.status.loadFailedNetwork", {}),
       });
-      expect(statusOf({ kind: "error", error: "unauthorised" })).toMatchObject({
+      expect(statusOf({ kind: "error", error: "unauthorized" })).toMatchObject({
         text: "Could not load: access was refused.",
         tryAgain: "Try again",
       });

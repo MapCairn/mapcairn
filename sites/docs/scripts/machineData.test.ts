@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import type { ApiEntry } from "./api/catalogue";
+import type { ApiEntry } from "./api/catalog";
 import {
   apiJson,
   headingsOf,

@@ -5,7 +5,7 @@ import type { ResolvedTheme } from "../ports/settings";
 
 /**
  * The basemap shown in the light theme when nobody has chosen one, and the
- * one a catalogue that names no per-theme default falls back to. An unknown or
+ * one a catalog that names no per-theme default falls back to. An unknown or
  * retired id (such as the old "auto") gets the theme's default instead.
  */
 export const DEFAULT_BASEMAP_ID = "bright";
@@ -14,20 +14,20 @@ export const DEFAULT_BASEMAP_ID = "bright";
 export const DEFAULT_DARK_BASEMAP_ID = "fiord";
 
 /**
- * The default basemap's background (land) colour: the `background` layer of
+ * The default basemap's background (land) color: the `background` layer of
  * the OpenFreeMap Bright style, written as that style writes it (Liberty's is
- * the same). The server paints the map region in this colour before the map
- * loads, in both themes, so the first view does not flash a different colour
+ * the same). The server paints the map region in this color before the map
+ * loads, in both themes, so the first view does not flash a different color
  * before Bright draws.
  */
 export const DEFAULT_BASEMAP_BACKGROUND = "#f8f4f0";
 
 /**
- * The dark default basemap's background (land) colour: the `background` layer
+ * The dark default basemap's background (land) color: the `background` layer
  * of the OpenFreeMap Fiord style (checked 2026-11-11). In the dark theme the
- * server paints the map region in this colour before the map loads, so a
+ * server paints the map region in this color before the map loads, so a
  * first visit that follows the theme does not flash the light default's
- * colour before Fiord draws. It is also Fiord's picker swatch.
+ * color before Fiord draws. It is also Fiord's picker swatch.
  */
 export const DEFAULT_DARK_BASEMAP_BACKGROUND = "#45516e";
 
@@ -52,7 +52,7 @@ const OPEN_FREE_MAP_STYLES = "https://tiles.openfreemap.org/styles";
 // (CC BY 4.0)". The land cover tiles also carry ESA's own wording, which the
 // tilesets page (docs.versatiles.org/basics/tilesets.html) and ESA's download
 // page give as the required credit when the data is shown in a map, so that
-// longer text is shown in full, with the licence linked as CC BY 4.0 asks. The
+// longer text is shown in full, with the license linked as CC BY 4.0 asks. The
 // image export wraps long credits onto more lines. VersaTiles asks for no credit
 // of its own; it is named as the provider.
 const VERSATILES_CREDITS: readonly AttributionEntry[] = [
@@ -68,7 +68,7 @@ const VERSATILES_CREDITS: readonly AttributionEntry[] = [
   },
 ];
 
-// Normalised (256 px) zoom limits. MapLibre's own maximum of 22 counts 512 px
+// Normalized (256 px) zoom limits. MapLibre's own maximum of 22 counts 512 px
 // tiles, which is 23 on this scale, so vector styles are capped at 22 here
 // to stay inside what the styles publish.
 const VECTOR_MAX_ZOOM = 22;
@@ -95,8 +95,8 @@ const LIBERTY: BasemapDefinition = {
   attribution: OPEN_FREE_MAP_CREDITS,
   appearance: "light",
   // No `swatch`: the `background` layer of its style is #f8f4f0, the default's
-  // land colour (checked 2026-11-12), so the picker's plain tile needs no
-  // colour of its own.
+  // land color (checked 2026-11-12), so the picker's plain tile needs no
+  // color of its own.
 };
 
 const COLORFUL: BasemapDefinition = {
@@ -110,8 +110,8 @@ const COLORFUL: BasemapDefinition = {
   maxZoom: VECTOR_MAX_ZOOM,
   attribution: VERSATILES_CREDITS,
   appearance: "light",
-  // No `swatch`: its background, rgb(248,244,240), is the default land colour,
-  // so the picker's plain tile needs no colour of its own.
+  // No `swatch`: its background, rgb(248,244,240), is the default land color,
+  // so the picker's plain tile needs no color of its own.
 };
 
 const FIORD: BasemapDefinition = {
@@ -122,7 +122,7 @@ const FIORD: BasemapDefinition = {
   maxZoom: VECTOR_MAX_ZOOM,
   attribution: OPEN_FREE_MAP_CREDITS,
   appearance: "dark",
-  // Fiord's own land colour (the `background` layer of its style), so the
+  // Fiord's own land color (the `background` layer of its style), so the
   // plain tile the picker shows (the SDK names no preview image) reads as a
   // dark map, not as Bright's.
   swatch: DEFAULT_DARK_BASEMAP_BACKGROUND,
@@ -144,7 +144,7 @@ const DARK: BasemapDefinition = {
   maxZoom: VECTOR_MAX_ZOOM,
   attribution: OPEN_FREE_MAP_CREDITS,
   appearance: "dark",
-  // Dark's own land colour (the `background` layer of its style, rgb(12,12,12)),
+  // Dark's own land color (the `background` layer of its style, rgb(12,12,12)),
   // so the plain tile the picker shows reads as a dark map.
   swatch: "#0c0c0c",
 };
@@ -194,8 +194,8 @@ export function getBasemap(id: string): BasemapDefinition | undefined {
 }
 
 /**
- * The ids of the basemaps a catalogue shows by default in each interface
- * theme. A theme left out uses the catalogue's `defaultId`.
+ * The ids of the basemaps a catalog shows by default in each interface
+ * theme. A theme left out uses the catalog's `defaultId`.
  */
 export interface ThemeDefaultIds {
   /** The basemap to show in the light theme. */
@@ -207,9 +207,9 @@ export interface ThemeDefaultIds {
 /**
  * The basemaps a host offers, with the one used when nothing, or nothing
  * known, has been chosen. Plain data: a host builds one with
- * {@link createBasemapCatalogue} and passes it as `Services.basemaps`.
+ * {@link createBasemapCatalog} and passes it as `Services.basemaps`.
  */
-export interface BasemapCatalogue {
+export interface BasemapCatalog {
   /** Every basemap, in the order the picker shows them. */
   readonly basemaps: readonly BasemapDefinition[];
   /** The id of the default basemap, which is in `basemaps`. */
@@ -231,7 +231,7 @@ export interface BasemapCatalogue {
 }
 
 /**
- * Builds a {@link BasemapCatalogue}.
+ * Builds a {@link BasemapCatalog}.
  * @param basemaps - At least one basemap, with unique ids.
  * @param defaultId - The default basemap's id. Defaults to the first basemap.
  * @param themeDefaultIds - The basemap to show by default in each theme, for a
@@ -239,11 +239,11 @@ export interface BasemapCatalogue {
  * @throws When the list is empty, repeats an id, or does not hold `defaultId`
  *   or a per-theme default.
  */
-export function createBasemapCatalogue(
+export function createBasemapCatalog(
   basemaps: readonly BasemapDefinition[],
   defaultId: string | undefined = basemaps[0]?.id,
   themeDefaultIds?: ThemeDefaultIds,
-): BasemapCatalogue {
+): BasemapCatalog {
   const byId = new Map<string, BasemapDefinition>();
   for (const basemap of basemaps) {
     if (byId.has(basemap.id)) {
@@ -255,13 +255,13 @@ export function createBasemapCatalogue(
   if (fallback === undefined) {
     throw new Error(
       defaultId === undefined
-        ? "A basemap catalogue needs at least one basemap."
-        : `The default basemap "${defaultId}" is not in the catalogue.`,
+        ? "A basemap catalog needs at least one basemap."
+        : `The default basemap "${defaultId}" is not in the catalog.`,
     );
   }
   for (const id of Object.values(themeDefaultIds ?? {})) {
     if (id !== undefined && !byId.has(id)) {
-      throw new Error(`The default basemap "${id}" is not in the catalogue.`);
+      throw new Error(`The default basemap "${id}" is not in the catalog.`);
     }
   }
   return {
@@ -274,42 +274,42 @@ export function createBasemapCatalogue(
 }
 
 /**
- * The basemap a catalogue shows in a theme when nobody has chosen one: the
- * host's default for that theme, else the catalogue's default.
+ * The basemap a catalog shows in a theme when nobody has chosen one: the
+ * host's default for that theme, else the catalog's default.
  */
 export function defaultBasemapFor(
-  catalogue: BasemapCatalogue,
+  catalog: BasemapCatalog,
   theme: ResolvedTheme,
 ): BasemapDefinition {
-  return catalogue.resolve(
-    catalogue.themeDefaultIds?.[theme] ?? catalogue.defaultId,
-  );
+  return catalog.resolve(catalog.themeDefaultIds?.[theme] ?? catalog.defaultId);
 }
 
 /**
  * Turns a stored or linked id into a basemap for a theme. No id (nothing
- * chosen), or one that names no basemap in the catalogue (a removed one, or
+ * chosen), or one that names no basemap in the catalog (a removed one, or
  * the retired "auto" choice), gives the theme's default.
  */
 export function resolveBasemapFor(
-  catalogue: BasemapCatalogue,
+  catalog: BasemapCatalog,
   id: string | null | undefined,
   theme: ResolvedTheme,
 ): BasemapDefinition {
-  const chosen =
-    id === null || id === undefined ? undefined : catalogue.get(id);
-  return chosen ?? defaultBasemapFor(catalogue, theme);
+  const chosen = id === null || id === undefined ? undefined : catalog.get(id);
+  return chosen ?? defaultBasemapFor(catalog, theme);
 }
 
 /**
- * The catalogue of the built-in basemaps: Bright the default in the light
+ * The catalog of the built-in basemaps: Bright the default in the light
  * theme and Fiord in the dark theme.
  */
-export const BUILT_IN_BASEMAP_CATALOGUE: BasemapCatalogue =
-  createBasemapCatalogue(BASEMAPS, DEFAULT_BASEMAP_ID, {
+export const BUILT_IN_BASEMAP_CATALOG: BasemapCatalog = createBasemapCatalog(
+  BASEMAPS,
+  DEFAULT_BASEMAP_ID,
+  {
     light: DEFAULT_BASEMAP_ID,
     dark: DEFAULT_DARK_BASEMAP_ID,
-  });
+  },
+);
 
 /**
  * The credits of a basemap, the engine that draws it and the layers drawn

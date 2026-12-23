@@ -709,9 +709,9 @@ describe("validateLayerDefinition", () => {
       "a max zoom out of range",
       SAMPLE_TILE_LAYER,
       (d) => {
-        (d.source as Json).maxzoom = 30;
+        (d.source as Json).maxZoom = 30;
       },
-      "source.maxzoom:",
+      "source.maxZoom:",
     ],
     [
       "bounds that are not four numbers",
@@ -826,26 +826,26 @@ describe("validateLayerDefinition", () => {
       "source.bounds:",
     ],
     [
-      "a tile legend with an unknown colour",
+      "a tile legend with an unknown color",
       SAMPLE_TILE_LAYER,
       (d) => {
-        d.legend = [{ label: "A", colour: "pink" }];
+        d.legend = [{ label: "A", color: "pink" }];
       },
-      "legend[0].colour:",
+      "legend[0].color:",
     ],
     [
-      "a tile legend entry with a colour that is not a name",
+      "a tile legend entry with a color that is not a name",
       SAMPLE_TILE_LAYER,
       (d) => {
-        d.legend = [{ label: "A", colour: 5 }];
+        d.legend = [{ label: "A", color: 5 }];
       },
-      "legend[0].colour:",
+      "legend[0].color:",
     ],
     [
       "a tile legend entry with no label",
       SAMPLE_TILE_LAYER,
       (d) => {
-        d.legend = [{ label: "", colour: "blue" }];
+        d.legend = [{ label: "", color: "blue" }];
       },
       "legend[0].label:",
     ],
@@ -866,153 +866,152 @@ describe("validateLayerDefinition", () => {
       "style:",
     ],
     [
-      "an unknown colour rule",
+      "an unknown color rule",
       SAMPLE_FEED_LAYER,
       (d) => {
-        (d.style as Json).colour = { kind: "gradient" };
+        (d.style as Json).color = { kind: "gradient" };
       },
-      "style.colour.kind:",
+      "style.color.kind:",
     ],
     [
-      "a step colour on an unknown field",
+      "a step color on an unknown field",
       SAMPLE_FEED_LAYER,
       (d) => {
-        ((d.style as Json).colour as Json).field = "nope";
+        ((d.style as Json).color as Json).field = "nope";
       },
-      "style.colour.field:",
+      "style.color.field:",
     ],
     [
       "steps out of order",
       SAMPLE_FEED_LAYER,
       (d) => {
-        (((d.style as Json).colour as Json).steps as Json[])[1].min = -5;
+        (((d.style as Json).color as Json).steps as Json[])[1].min = -5;
       },
-      "style.colour.steps:",
+      "style.color.steps:",
     ],
     [
-      "a step with an unknown colour",
+      "a step with an unknown color",
       SAMPLE_FEED_LAYER,
       (d) => {
-        (((d.style as Json).colour as Json).steps as Json[])[0].colour = "pink";
+        (((d.style as Json).color as Json).steps as Json[])[0].color = "pink";
       },
-      "style.colour.steps[0].colour:",
+      "style.color.steps[0].color:",
     ],
     [
       "a step with no label",
       SAMPLE_FEED_LAYER,
       (d) => {
-        (((d.style as Json).colour as Json).steps as Json[])[0].label = "";
+        (((d.style as Json).color as Json).steps as Json[])[0].label = "";
       },
-      "style.colour.steps[0].label:",
+      "style.color.steps[0].label:",
     ],
     [
-      "a step colour from the categorical palette",
+      "a step color from the categorical palette",
       SAMPLE_FEED_LAYER,
       (d) => {
-        (((d.style as Json).colour as Json).steps as Json[])[0].colour =
-          "orange";
+        (((d.style as Json).color as Json).steps as Json[])[0].color = "orange";
       },
-      "style.colour.steps[0].colour: use an ordinal colour",
+      "style.color.steps[0].color: use an ordinal color",
     ],
     [
       "no steps",
       SAMPLE_FEED_LAYER,
       (d) => {
-        ((d.style as Json).colour as Json).steps = [];
+        ((d.style as Json).color as Json).steps = [];
       },
-      "style.colour.steps:",
+      "style.color.steps:",
     ],
     [
-      "a category with an unknown colour",
+      "a category with an unknown color",
       SAMPLE_ALERT_LAYER,
       (d) => {
-        (((d.style as Json).colour as Json).categories as Json[])[0].colour =
+        (((d.style as Json).color as Json).categories as Json[])[0].color =
           "pink";
       },
-      "style.colour.categories[0].colour:",
+      "style.color.categories[0].color:",
     ],
     [
-      "a category with an ordinal colour",
+      "a category with an ordinal color",
       SAMPLE_ALERT_LAYER,
       (d) => {
-        (((d.style as Json).colour as Json).categories as Json[])[0].colour =
+        (((d.style as Json).color as Json).categories as Json[])[0].color =
           "ordinal-1";
       },
-      "style.colour.categories[0].colour: use a categorical colour",
+      "style.color.categories[0].color: use a categorical color",
     ],
     [
       "a category with an unknown shape",
       SAMPLE_ALERT_LAYER,
       (d) => {
-        (((d.style as Json).colour as Json).categories as Json[])[0].shape =
+        (((d.style as Json).color as Json).categories as Json[])[0].shape =
           "star";
       },
-      "style.colour.categories[0].shape:",
+      "style.color.categories[0].shape:",
     ],
     [
       "duplicate categories",
       SAMPLE_ALERT_LAYER,
       (d) => {
-        (((d.style as Json).colour as Json).categories as Json[])[1].value =
+        (((d.style as Json).color as Json).categories as Json[])[1].value =
           "Green";
       },
-      "style.colour.categories[1].value: duplicate",
+      "style.color.categories[1].value: duplicate",
     ],
     [
       "a category with no label",
       SAMPLE_ALERT_LAYER,
       (d) => {
-        (((d.style as Json).colour as Json).categories as Json[])[1].label = "";
+        (((d.style as Json).color as Json).categories as Json[])[1].label = "";
       },
-      "style.colour.categories[1].label:",
+      "style.color.categories[1].label:",
     ],
     [
       "no categories",
       SAMPLE_ALERT_LAYER,
       (d) => {
-        ((d.style as Json).colour as Json).categories = [];
+        ((d.style as Json).color as Json).categories = [];
       },
-      "style.colour.categories:",
+      "style.color.categories:",
     ],
     [
-      "two categories sharing a colour",
+      "two categories sharing a color",
       SAMPLE_ALERT_LAYER,
       (d) => {
-        (((d.style as Json).colour as Json).categories as Json[])[1].colour =
+        (((d.style as Json).color as Json).categories as Json[])[1].color =
           "bluish-green";
       },
-      "style.colour.categories[1].colour: duplicate",
+      "style.color.categories[1].color: duplicate",
     ],
     [
-      "an other entry with an unknown colour",
+      "an other entry with an unknown color",
       SAMPLE_ALERT_LAYER,
       (d) => {
-        ((d.style as Json).colour as Json).other = {
+        ((d.style as Json).color as Json).other = {
           label: "Other",
-          colour: "pink",
+          color: "pink",
         };
       },
-      "style.colour.other:",
+      "style.color.other:",
     ],
     [
-      "a fixed colour with no label",
+      "a fixed color with no label",
       SAMPLE_FEED_LAYER,
       (d) => {
-        (d.style as Json).colour = { kind: "fixed", colour: "blue", label: "" };
+        (d.style as Json).color = { kind: "fixed", color: "blue", label: "" };
       },
-      "style.colour.label:",
+      "style.color.label:",
     ],
     [
-      "a fixed colour that is unknown",
+      "a fixed color that is unknown",
       SAMPLE_FEED_LAYER,
       (d) => {
-        (d.style as Json).colour = {
+        (d.style as Json).color = {
           kind: "fixed",
-          colour: "pink",
+          color: "pink",
           label: "A",
         };
       },
-      "style.colour.colour:",
+      "style.color.color:",
     ],
     [
       "an unknown style shape",
@@ -1068,25 +1067,25 @@ describe("validateLayerDefinition", () => {
       "style.size:",
     ],
     [
-      "colour categories with no shape, size or words on the card",
+      "color categories with no shape, size or words on the card",
       SAMPLE_ALERT_LAYER,
       (d) => {
-        for (const category of ((d.style as Json).colour as Json)
+        for (const category of ((d.style as Json).color as Json)
           .categories as Json[]) {
           delete category.shape;
         }
         d.card = { title: "{title}", lines: ["{severity}"] };
       },
-      "style.colour: colour must not be the only signal",
+      "style.color: color must not be the only signal",
     ],
     [
-      "colour steps with no size or words on the card",
+      "color steps with no size or words on the card",
       SAMPLE_FEED_LAYER,
       (d) => {
         delete (d.style as Json).size;
         d.card = { title: "{title}", lines: ["{depth|km} deep"] };
       },
-      "style.colour: colour must not be the only signal",
+      "style.color: color must not be the only signal",
     ],
     [
       "a card with no title",
@@ -1241,12 +1240,12 @@ describe("validateLayerDefinition", () => {
       "detail.decoder:",
     ],
     [
-      "a detail with an unknown colour",
+      "a detail with an unknown color",
       SAMPLE_ALERT_LAYER,
       (d) => {
-        (d.detail as Json).colour = "pink";
+        (d.detail as Json).color = "pink";
       },
-      "detail.colour:",
+      "detail.color:",
     ],
     [
       "a detail with no label",
@@ -1273,16 +1272,16 @@ describe("validateLayerDefinition", () => {
     expect(found.some((problem) => problem.startsWith(expected))).toBe(true);
   });
 
-  it("accepts colour categories without shapes when the card names the category", () => {
+  it("accepts color categories without shapes when the card names the category", () => {
     const definition = copy(SAMPLE_ALERT_LAYER);
-    for (const category of ((definition.style as Json).colour as Json)
+    for (const category of ((definition.style as Json).color as Json)
       .categories as Json[]) {
       delete category.shape;
     }
     expect(problems(definition)).toEqual([]);
   });
 
-  it("accepts colour steps without sizes when the card names the value", () => {
+  it("accepts color steps without sizes when the card names the value", () => {
     const definition = copy(SAMPLE_FEED_LAYER);
     delete (definition.style as Json).size;
     expect(problems(definition)).toEqual([]);

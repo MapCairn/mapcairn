@@ -12,7 +12,7 @@ const FULL_TURN_DEGREES = 360;
 
 /**
  * Brings a bearing into [0, 360). Internal to core, so the package does not
- * grow a general maths export; longitudes use `wrapLongitude`.
+ * grow a general math export; longitudes use `wrapLongitude`.
  */
 export function wrapBearing(degrees: number): number {
   return (

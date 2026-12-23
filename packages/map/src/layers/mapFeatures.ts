@@ -24,7 +24,7 @@ import {
   type MapStyledShapes,
   type MapVectorSourceLayer,
   type MapVectorTiles,
-  type MessageCatalogue,
+  type MessageCatalog,
   type PaletteSlot,
   type PointStyle,
   type ShapeAppearance,
@@ -45,12 +45,12 @@ const PALETTE: Readonly<Record<string, string>> = tokenValues.dataPalette;
  *
  * @internal
  */
-export function paletteColour(slot: PaletteSlot): string {
-  const colour = PALETTE[slot];
-  if (colour === undefined) {
-    throw new Error(`The data palette has no colour "${slot}".`);
+export function paletteColor(slot: PaletteSlot): string {
+  const color = PALETTE[slot];
+  if (color === undefined) {
+    throw new Error(`The data palette has no color "${slot}".`);
   }
-  return colour;
+  return color;
 }
 
 const toPath = (line: readonly (readonly [number, number])[]): LatLng[] =>
@@ -148,7 +148,7 @@ export function featureBounds(feature: LayerFeature): Bounds | null {
 
 /**
  * Where a feature is: a point's own position, and for a polygon or line the
- * centre of its box. Null when the geometry has no coordinates.
+ * center of its box. Null when the geometry has no coordinates.
  *
  * @internal
  */
@@ -164,7 +164,7 @@ export function featurePosition(feature: LayerFeature): LatLng | null {
 
 function toMapLook(look: ShapeAppearance): MapShapeLook {
   return {
-    colour: paletteColour(look.colour),
+    color: paletteColor(look.color),
     fillOpacity: look.fillOpacity,
     pattern: look.pattern,
     dash: look.dash,
@@ -173,7 +173,7 @@ function toMapLook(look: ShapeAppearance): MapShapeLook {
 }
 
 /**
- * Turns a shape style's colour rule into the rule a vector tile engine
+ * Turns a shape style's color rule into the rule a vector tile engine
  * evaluates for each feature: categories become cases with the other class
  * as the fallback, and steps and equal intervals become ascending minimums.
  *
@@ -182,36 +182,36 @@ function toMapLook(look: ShapeAppearance): MapShapeLook {
 export function toLookRule(style: FeedShapeStyle): MapLookRule {
   const classes = shapeAppearances(style).map(toMapLook);
   const at = (index: number) => classes[index] as MapShapeLook;
-  const { colour } = style;
-  switch (colour.kind) {
+  const { color } = style;
+  switch (color.kind) {
     case "fixed":
       return { kind: "fixed", look: at(0) };
     case "category":
       return {
         kind: "category",
-        field: colour.field,
-        cases: colour.categories.map((category, index) => ({
+        field: color.field,
+        cases: color.categories.map((category, index) => ({
           value: category.value,
           look: at(index),
         })),
-        fallback: at(colour.categories.length),
+        fallback: at(color.categories.length),
       };
     case "steps":
       return {
         kind: "steps",
-        field: colour.field,
-        steps: colour.steps.map((step, index) => ({
+        field: color.field,
+        steps: color.steps.map((step, index) => ({
           min: step.min,
           look: at(index),
         })),
       };
     case "intervals": {
-      const width = (colour.max - colour.min) / colour.ramp.length;
+      const width = (color.max - color.min) / color.ramp.length;
       return {
         kind: "steps",
-        field: colour.field,
-        steps: colour.ramp.map((_, index) => ({
-          min: colour.min + index * width,
+        field: color.field,
+        steps: color.ramp.map((_, index) => ({
+          min: color.min + index * width,
           look: at(index),
         })),
       };
@@ -227,8 +227,8 @@ function toMapSource(
 ) {
   return {
     tiles: tileUrl(definition, controls, now),
-    minzoom: definition.source.minzoom ?? 0,
-    maxzoom: definition.source.maxzoom,
+    minZoom: definition.source.minZoom ?? 0,
+    maxZoom: definition.source.maxZoom,
     ...(definition.source.encoding
       ? { encoding: definition.source.encoding }
       : {}),
@@ -259,14 +259,14 @@ export function toMapVector(
           sourceLayer: layer.sourceLayer,
           geometry: style.geometry,
           rule: toLookRule(style),
-          ...(layer.minzoom !== undefined ? { minzoom: layer.minzoom } : {}),
-          ...(layer.maxzoom !== undefined ? { maxzoom: layer.maxzoom } : {}),
+          ...(layer.minZoom !== undefined ? { minZoom: layer.minZoom } : {}),
+          ...(layer.maxZoom !== undefined ? { maxZoom: layer.maxZoom } : {}),
           ...(style.label
             ? {
                 label: {
                   field: style.label.template.slice(1, -1),
-                  ...(style.label.minzoom !== undefined
-                    ? { minzoom: style.label.minzoom }
+                  ...(style.label.minZoom !== undefined
+                    ? { minZoom: style.label.minZoom }
                     : {}),
                 },
               }
@@ -274,11 +274,11 @@ export function toMapVector(
         },
       ];
     }),
-    ...(definition.minzoom !== undefined
-      ? { minzoom: definition.minzoom }
+    ...(definition.minZoom !== undefined
+      ? { minZoom: definition.minZoom }
       : {}),
-    ...(definition.maxzoom !== undefined
-      ? { maxzoom: definition.maxzoom }
+    ...(definition.maxZoom !== undefined
+      ? { maxZoom: definition.maxZoom }
       : {}),
   };
 }
@@ -289,7 +289,7 @@ function heatmapStyle(
 ): MapHeatmapStyle {
   return {
     ...heatmapSettings(spec, controls),
-    ramp: spec.ramp.map(paletteColour),
+    ramp: spec.ramp.map(paletteColor),
   };
 }
 
@@ -348,8 +348,8 @@ export function toVectorHeatmaps(
           ...(layer.heatmap.weightField
             ? { weightField: layer.heatmap.weightField }
             : {}),
-          ...(layer.minzoom !== undefined ? { minzoom: layer.minzoom } : {}),
-          ...(layer.maxzoom !== undefined ? { maxzoom: layer.maxzoom } : {}),
+          ...(layer.minZoom !== undefined ? { minZoom: layer.minZoom } : {}),
+          ...(layer.maxZoom !== undefined ? { maxZoom: layer.maxZoom } : {}),
         },
         style: heatmapStyle(layer.heatmap, controls),
       },
@@ -359,7 +359,7 @@ export function toVectorHeatmaps(
 
 /**
  * Works out how each polygon or line of a feed layer is drawn, with its label
- * text, so the map adapter gets plain colours, widths and patterns and needs
+ * text, so the map adapter gets plain colors, widths and patterns and needs
  * no style rule. Features of the geometry the style does not draw are skipped.
  *
  * @internal
@@ -369,10 +369,10 @@ export function toStyledShapes(
   features: readonly LayerFeature[],
   formatters: FormatterRegistry,
   now: number,
-  catalogue: MessageCatalogue,
+  catalog: MessageCatalog,
 ): MapStyledShapes {
   const { style } = definition;
-  const evaluate = shapeEvaluator(style, catalogue);
+  const evaluate = shapeEvaluator(style, catalog);
   const drawn =
     style.geometry === "area"
       ? ["Polygon", "MultiPolygon"]
@@ -385,7 +385,7 @@ export function toStyledShapes(
     const label = style.label
       ? formatTemplate(style.label.template, feature.fields, formatters, {
           now,
-          catalogue,
+          catalog,
         })
       : null;
     return [
@@ -393,7 +393,7 @@ export function toStyledShapes(
         id: feature.id,
         geometry: feature.geometry,
         look: {
-          colour: paletteColour(look.colour),
+          color: paletteColor(look.color),
           fillOpacity: look.fillOpacity,
           pattern: look.pattern,
           dash: look.dash,
@@ -406,15 +406,15 @@ export function toStyledShapes(
   return {
     geometry: style.geometry,
     shapes,
-    ...(style.label?.minzoom !== undefined
-      ? { labelMinZoom: style.label.minzoom }
+    ...(style.label?.minZoom !== undefined
+      ? { labelMinZoom: style.label.minZoom }
       : {}),
   };
 }
 
 /**
  * Works out how each point of a feed layer is drawn, so the map adapter gets
- * plain colours, sizes and shapes and needs no style rule.
+ * plain colors, sizes and shapes and needs no style rule.
  *
  * @internal
  */
@@ -433,7 +433,7 @@ export function toMapFeatures(
       {
         id: feature.id,
         position,
-        colour: paletteColour(marker.colour),
+        color: paletteColor(marker.color),
         radius: marker.radius,
         shape: marker.shape,
       },

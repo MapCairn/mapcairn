@@ -13,12 +13,12 @@ import {
 } from "./surveyGeometry";
 
 /*
- * The relief strip's inks. Every colour is a token, so the art follows the
+ * The relief strip's inks. Every color is a token, so the art follows the
  * theme: the survey marks (the cairn, the pin, the measured line) are the logo's
- * blue, which is a graphic colour and never text, the contours are the muted
- * ink and the two labels are the page's text colour. Lines keep their width at
- * any size (`non-scaling-stroke`). Nothing moves. In forced colours every mark
- * is drawn in the system's own colours.
+ * blue, which is a graphic color and never text, the contours are the muted
+ * ink and the two labels are the page's text color. Lines keep their width at
+ * any size (`non-scaling-stroke`). Nothing moves. In forced colors every mark
+ * is drawn in the system's own colors.
  */
 
 /** Line widths, in screen pixels. */
@@ -53,7 +53,7 @@ export const frame = style({
   gridTemplateRows: "minmax(0, 1fr)",
   overflow: "hidden",
   boxSizing: "content-box",
-  border: `1px solid ${tokens.colour.controlBoundary}`,
+  border: `1px solid ${tokens.color.controlBoundary}`,
   aspectRatio: String(WIDE_CROP.aspect),
   "@media": {
     [NARROW]: {
@@ -94,7 +94,7 @@ const stroke = (width: number) =>
 /** An ordinary contour. */
 export const contour = style({
   ...stroke(HAIR),
-  stroke: tokens.colour.textMuted,
+  stroke: tokens.color.textMuted,
   strokeOpacity: CONTOUR_OPACITY,
   strokeLinejoin: "round",
   "@media": {
@@ -105,7 +105,7 @@ export const contour = style({
 /** An index contour, every fifth. */
 export const indexContour = style({
   ...stroke(FINE),
-  stroke: tokens.colour.textMuted,
+  stroke: tokens.color.textMuted,
   strokeOpacity: INDEX_CONTOUR_OPACITY,
   strokeLinejoin: "round",
   "@media": {
@@ -113,10 +113,10 @@ export const indexContour = style({
   },
 });
 
-/** The line around each stone, in the halo colour, as the brand mark draws it. */
+/** The line around each stone, in the halo color, as the brand mark draws it. */
 export const halo = style({
-  fill: tokens.colour.mapHalo,
-  stroke: tokens.colour.mapHalo,
+  fill: tokens.color.mapHalo,
+  stroke: tokens.color.mapHalo,
   "@media": {
     [FORCED]: { fill: "Canvas", stroke: "Canvas" },
   },
@@ -124,8 +124,8 @@ export const halo = style({
 
 /** A stone of the cairn, in the logo's blue. */
 export const stone = style({
-  fill: tokens.colour.mapPin,
-  stroke: tokens.colour.mapPin,
+  fill: tokens.color.mapPin,
+  stroke: tokens.color.mapPin,
   "@media": {
     [FORCED]: { fill: "CanvasText", stroke: "CanvasText" },
   },
@@ -133,8 +133,8 @@ export const stone = style({
 
 /** The pin's body, in the blue of the playground's own pin. */
 export const pinBody = style({
-  fill: tokens.colour.mapPin,
-  stroke: tokens.colour.mapHalo,
+  fill: tokens.color.mapPin,
+  stroke: tokens.color.mapHalo,
   strokeWidth: BOLD,
   vectorEffect: "non-scaling-stroke",
   "@media": {
@@ -144,7 +144,7 @@ export const pinBody = style({
 
 /** The dot in the pin's head. */
 export const pinDot = style({
-  fill: tokens.colour.mapHalo,
+  fill: tokens.color.mapHalo,
   "@media": {
     [FORCED]: { fill: "Canvas" },
   },
@@ -153,7 +153,7 @@ export const pinDot = style({
 /** The measured line itself. */
 export const measureLine = style({
   ...stroke(BOLD),
-  stroke: tokens.colour.mapPin,
+  stroke: tokens.color.mapPin,
   strokeDasharray: DASH,
   strokeLinecap: "round",
   "@media": {
@@ -163,7 +163,7 @@ export const measureLine = style({
 
 /**
  * A label: HTML at the small step, so it is 13 px at every width, in the
- * page's text colour on a plate of the page's own ground, which knocks the
+ * page's text color on a plate of the page's own ground, which knocks the
  * contours out behind the figures.
  */
 const label = style({
@@ -171,8 +171,8 @@ const label = style({
   justifySelf: "start",
   alignSelf: "start",
   paddingInline: tokens.space.xxs,
-  color: tokens.colour.text,
-  backgroundColor: tokens.colour.pageBackground,
+  color: tokens.color.text,
+  backgroundColor: tokens.color.pageBackground,
   fontFamily: tokens.type.family,
   fontSize: tokens.type.small.size,
   fontWeight: tokens.type.weight.semibold,

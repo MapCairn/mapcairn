@@ -33,15 +33,15 @@ export const DRAW_NUDGE_PX_LARGE = 32;
 /**
  * What a key press asks of the draw tool. `nudge` is in screen pixels with y
  * pointing down, which the caller turns into a position with the map.
- * `placeAtCentre` adds a point, or moves the selected vertex, to the map
- * centre, which the caller also resolves.
+ * `placeAtCenter` adds a point, or moves the selected vertex, to the map
+ * center, which the caller also resolves.
  *
  * @internal
  */
 export type DrawKeyCommand =
   | { readonly type: "dispatch"; readonly action: DrawAction }
   | { readonly type: "nudge"; readonly dx: number; readonly dy: number }
-  | { readonly type: "placeAtCentre" };
+  | { readonly type: "placeAtCenter" };
 
 /**
  * The keyboard shortcuts of the draw tool, in display order, as message keys.
@@ -150,7 +150,7 @@ export function drawKeyCommand(
         ? dispatch({ type: "stepVertex", delta: event.key === "]" ? 1 : -1 })
         : null;
     case " ":
-      return { type: "placeAtCentre" };
+      return { type: "placeAtCenter" };
     default:
       return null;
   }

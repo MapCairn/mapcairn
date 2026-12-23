@@ -15,9 +15,9 @@ import { formatUtm } from "./utm";
 
 /*
  * The round trip must also hold for a longitude that rounds across the
- * antimeridian, and for the way a one-metre reference is angularly very
+ * antimeridian, and for the way a one-meter reference is angularly very
  * wide near the poles, so longitudes are compared the short way round and
- * the round trip is judged in metres, not degrees.
+ * the round trip is judged in meters, not degrees.
  */
 
 /** The distance between two longitudes, in degrees, the short way round. */
@@ -25,8 +25,8 @@ function degreesApart(first: number, second: number): number {
   return Math.abs(((((first - second) % 360) + 540) % 360) - 180);
 }
 
-/** How far apart two positions are, in metres, on the larger of the two axes. */
-function metresApart(first: LatLng, second: LatLng): number {
+/** How far apart two positions are, in meters, on the larger of the two axes. */
+function metersApart(first: LatLng, second: LatLng): number {
   const north = Math.abs(first.lat - second.lat) * 111_320;
   const east =
     degreesApart(first.lng, second.lng) *
@@ -63,7 +63,7 @@ describe("UTM and MGRS properties", () => {
         expect(text).not.toBeNull();
         const parsed = parseCoordinates(text as string);
         expect(parsed).not.toBeNull();
-        expect(metresApart(parsed as LatLng, position)).toBeLessThan(2);
+        expect(metersApart(parsed as LatLng, position)).toBeLessThan(2);
       }),
       PROPERTY_PARAMETERS,
     );
@@ -77,7 +77,7 @@ describe("UTM and MGRS properties", () => {
         expect(text).not.toBeNull();
         const parsed = parseCoordinates(text as string);
         expect(parsed).not.toBeNull();
-        expect(metresApart(parsed as LatLng, position)).toBeLessThan(2);
+        expect(metersApart(parsed as LatLng, position)).toBeLessThan(2);
       }),
       PROPERTY_PARAMETERS,
     );

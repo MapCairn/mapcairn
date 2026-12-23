@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
-import { FakeMessageCatalogue } from "../fakes/FakeMessageCatalogue";
+import { FakeMessageCatalog } from "../fakes/FakeMessageCatalog";
 import {
   SAMPLE_ALERT_LAYER,
   SAMPLE_FEED_LAYER,
@@ -22,7 +22,7 @@ import {
 
 /** The English text of a message, as the live region would say it. */
 const english = (value: Message) =>
-  formatMessage(new FakeMessageCatalogue(), value);
+  formatMessage(new FakeMessageCatalog(), value);
 
 const NOW = Date.UTC(2026, 10, 9, 8, 30);
 
@@ -180,14 +180,14 @@ describe("describeChosenTime", () => {
     const chosen = describeChosenTime(SAMPLE_TILE_LAYER, {
       date: "2026-11-08",
     });
-    expect(chosen && english(chosen)).toBe("8 November 2026");
+    expect(chosen && english(chosen)).toBe("November 8, 2026");
   });
 
   it("names the UTC time and day a date and time control is set to", () => {
     const chosen = describeChosenTime(SAMPLE_TIME_LAYER, {
       time: "2026-11-11t1300",
     });
-    expect(chosen && english(chosen)).toBe("13:00 UTC on 11 November 2026");
+    expect(chosen && english(chosen)).toBe("13:00 UTC on November 11, 2026");
   });
 
   it("is null for a layer with no date or time to choose", () => {

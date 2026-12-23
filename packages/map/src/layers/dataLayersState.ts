@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  type CatalogueState,
+  type CatalogState,
   type ControlValues,
   isQueryLayer,
   isRasterTileLayer,
@@ -11,8 +11,8 @@ import {
   resolveControlValues,
   tileUrl,
 } from "@mapcairn/core";
-import { type CatalogueMessage, catalogueNotice } from "./catalogueNotice";
-import { type Link, type Reconciled, reconcile } from "./catalogueReconcile";
+import { type CatalogMessage, catalogNotice } from "./catalogNotice";
+import { type Link, type Reconciled, reconcile } from "./catalogReconcile";
 import { stillOff } from "./dataLayersView";
 import type { IdentifiedEntry } from "./identifyRun";
 import { insertAtTopOfBand } from "./layerStack";
@@ -26,8 +26,8 @@ import type {
 } from "./layerTypes";
 import type { WantedLoad } from "./loadRequests";
 
-/** A change to the catalogue that is to be said aloud, and the layers that went with it. */
-export interface CatalogueNotice extends CatalogueMessage {
+/** A change to the catalog that is to be said aloud, and the layers that went with it. */
+export interface CatalogNotice extends CatalogMessage {
   /** The ids of the enabled layers that went. */
   readonly gone: readonly string[];
 }
@@ -38,10 +38,10 @@ export interface SessionState extends LayersViewState {
   readonly link: Link;
   /** The list the choices were last reconciled with. */
   readonly known: readonly LayerDefinition[];
-  /** The catalogue state last reconciled, so each change is applied once. */
-  readonly reconciled: CatalogueState | null;
-  /** What the last change to the catalogue asks to be said and forgotten once it is committed. */
-  readonly notice: CatalogueNotice | null;
+  /** The catalog state last reconciled, so each change is applied once. */
+  readonly reconciled: CatalogState | null;
+  /** What the last change to the catalog asks to be said and forgotten once it is committed. */
+  readonly notice: CatalogNotice | null;
   readonly retries: Readonly<Record<string, number>>;
   /** How many times the page has refreshed each layer (`DataLayersActions.refresh`). */
   readonly refreshes: Readonly<Record<string, number>>;
@@ -68,7 +68,7 @@ export interface SessionState extends LayersViewState {
 }
 
 /**
- * The offer without the layers a refresh removed from the catalogue, so a
+ * The offer without the layers a refresh removed from the catalog, so a
  * layer that is listed again later is not one Undo would turn on. Null when
  * nothing is left.
  */
@@ -85,19 +85,19 @@ function withoutRemoved(
 
 /**
  * The state at mount: the link's layers wait, and are resolved at once when
- * the catalogue is ready already (a static one), as they are when a list
- * arrives later. `awaited` says the catalogue was not ready at mount, so its
+ * the catalog is ready already (a static one), as they are when a list
+ * arrives later. `awaited` says the catalog was not ready at mount, so its
  * list arrives later: only then is a link layer the list lacks said aloud, and
  * an empty list, because a host whose layers are there from the start has no
  * list to wait for.
  */
 export function initialState(
   initial: LayersUrlState | undefined,
-  catalogue: CatalogueState,
+  catalog: CatalogState,
   awaited: boolean,
   now: number,
 ): SessionState {
-  return applyCatalogue(
+  return applyCatalog(
     {
       enabled: [],
       controls: {},
@@ -126,7 +126,7 @@ export function initialState(
       detail: null,
       undo: null,
     },
-    catalogue,
+    catalog,
     awaited,
     now,
   );
@@ -215,7 +215,7 @@ export function withLayersOff(
 
 /**
  * The state with the layers of an offer turned on again, those of them that
- * are still in the catalogue and still off, and the offer let go. They return
+ * are still in the catalog and still off, and the offer let go. They return
  * to the places they had in the stack before they were turned off, and a layer
  * that came since goes on top. Asking again adds nothing twice.
  */
@@ -300,16 +300,16 @@ function withoutStaleIdentified(
  * it: the choices `reconcile` works out, the layers that went cleared as
  * turning them off clears them, and the list remembered as the one the
  * choices match. Anything else (the list already taken in, a loading or
- * failed catalogue) changes no choice, and has no result.
+ * failed catalog) changes no choice, and has no result.
  */
 function takeIn(
   state: SessionState,
-  catalogue: CatalogueState,
+  catalog: CatalogState,
   now: number,
 ): { readonly taken: SessionState; readonly result: Reconciled | null } {
   if (
-    catalogue.status !== "ready" ||
-    (catalogue.layers === state.known && state.link.waiting.length === 0)
+    catalog.status !== "ready" ||
+    (catalog.layers === state.known && state.link.waiting.length === 0)
   ) {
     return { taken: state, result: null };
   }
@@ -317,7 +317,7 @@ function takeIn(
     chosen: { enabled: state.enabled, controls: state.controls },
     link: state.link,
     known: state.known,
-    next: catalogue.layers,
+    next: catalog.layers,
     now,
   });
   const gone = result.switchedOff.map(({ id }) => id);
@@ -326,7 +326,7 @@ function takeIn(
       ...(gone.length > 0 ? withoutTraces(state, new Set(gone)) : state),
       ...result.chosen,
       link: result.link,
-      known: catalogue.layers,
+      known: catalog.layers,
       undo: withoutRemoved(state.undo, result.removed),
     },
     result,
@@ -334,30 +334,30 @@ function takeIn(
 }
 
 /**
- * The state once it has taken in a catalogue state. Only a ready list changes
- * the choices (see `takeIn`): while the catalogue loads or has failed the
+ * The state once it has taken in a catalog state. Only a ready list changes
+ * the choices (see `takeIn`): while the catalog loads or has failed the
  * link's layers keep waiting. A list that is the one already taken in changes
  * no choice, though its skipped count or refresh state may. Whatever the state
- * says aloud is kept as a notice for whoever says it (see `catalogueNotice`),
+ * says aloud is kept as a notice for whoever says it (see `catalogNotice`),
  * so every transition is said once.
  */
-export function applyCatalogue(
+export function applyCatalog(
   state: SessionState,
-  catalogue: CatalogueState,
+  catalog: CatalogState,
   awaited: boolean,
   now: number,
 ): SessionState {
-  const { taken, result } = takeIn(state, catalogue, now);
-  const message = catalogueNotice({
+  const { taken, result } = takeIn(state, catalog, now);
+  const message = catalogNotice({
     previous: state.reconciled,
-    next: catalogue,
+    next: catalog,
     linkWaiting: state.link.waiting.length,
     awaited,
     change: result,
   });
   return {
     ...taken,
-    reconciled: catalogue,
+    reconciled: catalog,
     notice: message
       ? { ...message, gone: result?.switchedOff.map(({ id }) => id) ?? [] }
       : taken.notice,

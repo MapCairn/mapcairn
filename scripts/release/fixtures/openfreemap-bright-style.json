@@ -41,7 +41,7 @@
       "filter": [
         "match",
         ["get", "class"],
-        ["neighbourhood", "residential"],
+        ["neighborhood", "residential"],
         true,
         false
       ],

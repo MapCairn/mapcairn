@@ -88,7 +88,7 @@ function describeChart(chart: Flowchart): string {
 
 /**
  * Draws the Mermaid flowchart in a document as inline SVG, at build time, so
- * the page needs no script and no inline style. The colours come from classes
+ * the page needs no script and no inline style. The colors come from classes
  * the site's stylesheet defines (`flowchart-*`), so both themes follow the
  * site's own. The picture has a title and a description that lists every
  * frame and arrow, and shrinks to the column, so it never scrolls: a diagram

@@ -53,7 +53,7 @@ function sameObjects<T>(a: readonly T[], b: readonly T[]): boolean {
  * does not throw: every entry is validated by `validateLayerDefinition`, and
  * an entry that fails is returned as a {@link SkippedDefinition} with its
  * problems and, when it had a text `id`, that id. (`raw` itself must be a
- * readable array: the runtime catalogue checks that.)
+ * readable array: the runtime catalog checks that.)
  *
  * - A definition whose id a definition already kept has is skipped with the
  *   problem `id: duplicate`: the first valid one wins.

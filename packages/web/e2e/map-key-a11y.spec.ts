@@ -20,7 +20,7 @@ test.describe("the map key @a11y", () => {
 
   for (const viewport of VIEWPORTS) {
     for (const colorScheme of ["light", "dark"] as const) {
-      test(`passes axe open and minimised in ${colorScheme} at ${viewport.width}px @a11y`, async ({
+      test(`passes axe open and minimized in ${colorScheme} at ${viewport.width}px @a11y`, async ({
         page,
         mapPage,
       }) => {
@@ -30,7 +30,7 @@ test.describe("the map key @a11y", () => {
         await mapPage.goto("#layers=earthquakes,fire-alerts,cyclones");
         await collapseCredits(mapPage);
 
-        for (const state of ["open", "minimised"] as const) {
+        for (const state of ["open", "minimized"] as const) {
           const expanded = state === "open";
           if (
             (await mapPage.mapKeyToggle.getAttribute("aria-expanded")) !==

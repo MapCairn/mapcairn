@@ -11,7 +11,7 @@ const MIN_NON_TEXT_RATIO = 3;
 const BACKDROPS = { "a light basemap": "#ffffff", "a dark basemap": "#000000" };
 
 interface Measured {
-  /** The glyph colour's relative luminance. */
+  /** The glyph color's relative luminance. */
   glyph: number;
   /** The button's own surface, painted over the backdrop, as luminance. */
   surface: number;
@@ -20,9 +20,9 @@ interface Measured {
 }
 
 /**
- * Paints the computed colours on a canvas so any syntax the browser computes
- * (oklch, system colours) reads as the sRGB the screen shows, and flattens the
- * button's translucent surface over a backdrop colour.
+ * Paints the computed colors on a canvas so any syntax the browser computes
+ * (oklch, system colors) reads as the sRGB the screen shows, and flattens the
+ * button's translucent surface over a backdrop color.
  */
 async function measure(button: Locator, backdrop: string): Promise<Measured> {
   return button.evaluate((element, fill) => {
@@ -39,11 +39,11 @@ async function measure(button: Locator, backdrop: string): Promise<Measured> {
         ? value / 12.92
         : ((value + 0.055) / 1.055) ** 2.4;
     };
-    const luminanceOver = (base: string, colour: string): number => {
+    const luminanceOver = (base: string, color: string): number => {
       context.clearRect(0, 0, 1, 1);
       context.fillStyle = base;
       context.fillRect(0, 0, 1, 1);
-      context.fillStyle = colour;
+      context.fillStyle = color;
       context.fillRect(0, 0, 1, 1);
       const [r = 0, g = 0, b = 0] = context.getImageData(0, 0, 1, 1).data;
       return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
@@ -164,7 +164,7 @@ test.describe("credits button contrast @a11y", () => {
     );
   });
 
-  test("forced colours keep the button's surface and glyph apart", async ({
+  test("forced colors keep the button's surface and glyph apart", async ({
     page,
     mapPage,
   }) => {

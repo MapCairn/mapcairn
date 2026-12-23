@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  type CatalogueState,
+  type CatalogState,
   type LayerDefinition,
   SAMPLE_FEED_LAYER,
   SAMPLE_QUERY_LAYER,
@@ -10,7 +10,7 @@ import {
 } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
 import {
-  applyCatalogue,
+  applyCatalog,
   initialState,
   reportedTilesFor,
   type SessionState,
@@ -35,7 +35,7 @@ const TILES = SAMPLE_TILE_LAYER.id;
 const READY = { kind: "ready", count: 1, updatedAt: NOW } as const;
 const BY_ID = new Map(LAYERS.map((layer) => [layer.id, layer]));
 
-function ready(layers: readonly LayerDefinition[]): CatalogueState {
+function ready(layers: readonly LayerDefinition[]): CatalogState {
   return { status: "ready", layers, skipped: [], refresh: "idle" };
 }
 
@@ -192,7 +192,7 @@ describe("withUndone", () => {
     expect(withUndone(once, offer, BY_ID).enabled).toEqual([FEED, TILES]);
   });
 
-  it("leaves out a layer the catalogue no longer has", () => {
+  it("leaves out a layer the catalog no longer has", () => {
     const next = withUndone(
       started(),
       { ids: [FEED, "gone"], before: [FEED, "gone"], group: null },
@@ -375,8 +375,8 @@ describe("reportedTilesFor", () => {
   });
 });
 
-describe("applyCatalogue", () => {
-  it("starts with the layers the catalogue has, off, with their defaults", () => {
+describe("applyCatalog", () => {
+  it("starts with the layers the catalog has, off, with their defaults", () => {
     const state = started();
     expect(state.enabled).toEqual([]);
     expect(state.known).toBe(LAYERS);
@@ -384,7 +384,7 @@ describe("applyCatalogue", () => {
   });
 
   it("drops an enabled layer the next list lacks and keeps the notice for it", () => {
-    const next = applyCatalogue(
+    const next = applyCatalog(
       { ...started(), enabled: [FEED, TILES] },
       ready([SAMPLE_TILE_LAYER]),
       true,
@@ -400,7 +400,7 @@ describe("applyCatalogue", () => {
       before: [FEED, TILES],
       group: "Imagery",
     };
-    const next = applyCatalogue(
+    const next = applyCatalog(
       { ...started(), undo: offer },
       ready([SAMPLE_TILE_LAYER]),
       true,
@@ -414,7 +414,7 @@ describe("applyCatalogue", () => {
   });
 
   it("lets an Undo offer go when a refresh removes every layer in it", () => {
-    const next = applyCatalogue(
+    const next = applyCatalog(
       { ...started(), undo: { ids: [FEED], before: [FEED], group: null } },
       ready([SAMPLE_TILE_LAYER]),
       true,
@@ -425,7 +425,7 @@ describe("applyCatalogue", () => {
 
   it("keeps an Undo offer when a refresh removes none of its layers", () => {
     const offer = { ids: [TILES], before: [TILES], group: null };
-    const next = applyCatalogue(
+    const next = applyCatalog(
       { ...started(), undo: offer },
       ready([SAMPLE_TILE_LAYER, SAMPLE_FEED_LAYER]),
       true,
@@ -436,7 +436,7 @@ describe("applyCatalogue", () => {
 
   it("takes a list in once: the same state again changes no choice", () => {
     const state = started();
-    const again = applyCatalogue(state, ready(LAYERS), false, NOW);
+    const again = applyCatalog(state, ready(LAYERS), false, NOW);
     expect(again.enabled).toBe(state.enabled);
     expect(again.known).toBe(state.known);
   });

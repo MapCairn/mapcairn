@@ -21,9 +21,9 @@ const SAMPLE_MIN_WIDTH = "9rem";
 
 /** The framework variables that read the page's theme, set again in a block so its own theme's values reach them. */
 const BLOCK_PROPERTIES: ReadonlyArray<readonly [string, string]> = [
-  ["background", tokens.colour.pageBackground],
-  ["color", tokens.colour.text],
-  ["border", `1px solid ${tokens.colour.hairline}`],
+  ["background", tokens.color.pageBackground],
+  ["color", tokens.color.text],
+  ["border", `1px solid ${tokens.color.hairline}`],
   ["border-radius", tokens.radius.control],
   ["padding", tokens.space.md],
   ["margin-block", tokens.space.md],
@@ -39,9 +39,9 @@ function rule(selector: string, declarations: readonly Declaration[]): string {
   return `${selector} {\n${lines.join("\n")}\n}\n`;
 }
 
-/** A role's fill and text colour classes. */
+/** A role's fill and text color classes. */
 function roleRules(): string[] {
-  return Object.entries(tokens.colour).flatMap(([role, value]) => [
+  return Object.entries(tokens.color).flatMap(([role, value]) => [
     rule(`.dt-bg-${kebab(role)}`, [["background", value]]),
     rule(`.dt-fg-${kebab(role)}`, [["color", value]]),
   ]);
@@ -87,7 +87,7 @@ function specimenRule(specimen: Specimen): string {
   );
 }
 
-/** The syntax colours of one theme, each role under the theme's own block. */
+/** The syntax colors of one theme, each role under the theme's own block. */
 function syntaxRules(source: ThemeSource): string[] {
   return (["light", "dark"] as const).flatMap((theme) =>
     Object.entries(source.syntaxPalette[theme]).map(
@@ -99,24 +99,24 @@ function syntaxRules(source: ThemeSource): string[] {
 
 /** The layout of the drawn parts: what no token names, such as that a swatch is a box. */
 function layoutRules(): string[] {
-  const { colour, size, space, type } = tokens;
+  const { color, size, space, type } = tokens;
   return [
     rule(`.${THEME_CLASS} h3, .${THEME_CLASS} h4`, [
-      ["color", colour.text],
+      ["color", color.text],
       ["margin-block-start", "0"],
     ]),
     rule(`.${THEME_CLASS} table th, .${THEME_CLASS} table td`, [
-      ["border-color", colour.hairline],
+      ["border-color", color.hairline],
       ["padding", `${space.xxs} ${space.xs}`],
       ["font-size", type.small.size],
     ]),
-    rule(`.${THEME_CLASS} table th`, [["background", colour.surfaceRaised]]),
+    rule(`.${THEME_CLASS} table th`, [["background", color.surfaceRaised]]),
     rule(".dt-swatch", [
       ["display", "inline-block"],
       ["width", size.icon],
       ["height", size.icon],
       ["margin-inline-end", space.xs],
-      ["border", `1px solid ${colour.controlBoundary}`],
+      ["border", `1px solid ${color.controlBoundary}`],
       ["border-radius", tokens.radius.inner],
       ["vertical-align", "middle"],
     ]),
@@ -131,7 +131,7 @@ function layoutRules(): string[] {
     ]),
     rule(".dt-sample", [
       ["padding", space.sm],
-      ["border", `1px solid ${colour.hairline}`],
+      ["border", `1px solid ${color.hairline}`],
       ["border-radius", tokens.radius.inner],
       ["font-size", type.small.size],
       ["font-weight", type.weight.semibold],
@@ -144,7 +144,7 @@ function layoutRules(): string[] {
       ["display", "block"],
       ["height", space.xs],
       ["margin-block-end", space.xxs],
-      ["background", colour.accent],
+      ["background", color.accent],
       ["border-radius", tokens.radius.inner],
     ]),
     rule(".dt-radius-box", [
@@ -152,8 +152,8 @@ function layoutRules(): string[] {
       ["width", size.control],
       ["height", size.control],
       ["margin-block-end", space.xxs],
-      ["background", colour.accentTint],
-      ["border", `2px solid ${colour.accent}`],
+      ["background", color.accentTint],
+      ["border", `2px solid ${color.accent}`],
     ]),
     rule(".dt-specimens", [
       ["display", "flex"],
@@ -172,8 +172,8 @@ function layoutRules(): string[] {
     ]),
     rule(".dt-focus", [
       ["padding", space.sm],
-      ["background", colour.surface],
-      ["color", colour.text],
+      ["background", color.surface],
+      ["color", color.text],
       ["border-radius", tokens.radius.control],
     ]),
     rule(".dt-syn", [["font-family", type.familyMono]]),
@@ -186,7 +186,7 @@ function layoutRules(): string[] {
  * the dark theme show side by side whatever the reader chose; the variables the
  * site's own rules read are written again under the block (`buildThemeRule`),
  * because a variable that reads another is worked out where it is declared.
- * Every colour, length and shadow is a token reference, except the syntax
+ * Every color, length and shadow is a token reference, except the syntax
  * palette, which has no custom properties and so is written per theme. The
  * page draws only `class`es, so the site's policy, which allows no style
  * attribute, holds.

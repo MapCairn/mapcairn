@@ -14,7 +14,7 @@
     "kind": "vector-tiles",
     "encoding": "mlt",
     "tiles": "https://vector.test/mlt/{z}/{x}/{y}.mlt",
-    "maxzoom": 14
+    "maxZoom": 14
   },
   "sourceLayers": [
     {
@@ -22,9 +22,9 @@
       "style": {
         "kind": "shapes",
         "geometry": "area",
-        "colour": {
+        "color": {
           "kind": "fixed",
-          "colour": "bluish-green",
+          "color": "bluish-green",
           "label": "Area"
         }
       }

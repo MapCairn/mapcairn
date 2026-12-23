@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  createMessageCatalogue,
-  EN_GB_CATALOGUE,
+  createMessageCatalog,
+  EN_US_CATALOG,
   resolveText,
 } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
@@ -10,7 +10,7 @@ import { HOST_MESSAGES } from "../i18n/hostMessages";
 import { ROUTING_CREDITS } from "./routingCredits";
 
 const FIX_THE_MAP = "https://www.openstreetmap.org/fixthemap";
-const english = createMessageCatalogue("en-GB", EN_GB_CATALOGUE);
+const english = createMessageCatalog("en-US", EN_US_CATALOG);
 
 describe("ROUTING_CREDITS", () => {
   it("names OpenStreetMap and the service, and links to Fix the map", () => {

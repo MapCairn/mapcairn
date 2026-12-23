@@ -3,7 +3,7 @@
 import {
   createFormatterRegistry,
   FakeMapAdapter,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   SAMPLE_ALERT_LAYER,
   SAMPLE_IDENTIFY_LAYER,
   SAMPLE_TILE_LAYER,
@@ -27,7 +27,7 @@ const PHONE: RevealGeometry = {
 };
 
 const layersState = layersStates(() => vi.fn());
-const messages = new FakeMessageCatalogue();
+const messages = new FakeMessageCatalog();
 const formatters = createFormatterRegistry();
 
 type Properties = Partial<
@@ -316,7 +316,7 @@ describe("FoundElement", () => {
         feature: samplePoint("a", { title: "Brand", level: "Green" }),
       });
       await mount({
-        messages: new FakeMessageCatalogue({
+        messages: new FakeMessageCatalog({
           overrides: { "basemap.osm.name": "Brandwaarskuwings" },
         }),
         layers: found([named("basemap.osm.name"), named("Plain layer")]),

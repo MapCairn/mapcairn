@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
-import { FakeMessageCatalogue } from "../fakes/FakeMessageCatalogue";
+import { FakeMessageCatalog } from "../fakes/FakeMessageCatalog";
 import { SAMPLE_TIME_LAYER } from "../fakes/layerFixtures";
 import { formatMessage } from "../messages/formatMessage";
 import type { Message } from "../ports/messages";
@@ -28,7 +28,7 @@ const control = SAMPLE_TIME_LAYER.controls[0] as DateTimeControlDefinition;
 
 /** The English text of a message, as the live region would say it. */
 const english = (value: Message) =>
-  formatMessage(new FakeMessageCatalogue(), value);
+  formatMessage(new FakeMessageCatalog(), value);
 
 describe("slot values", () => {
   it("reads a real day and time as YYYY-MM-DDtHHMM", () => {
@@ -185,33 +185,33 @@ describe("slotsOnDay", () => {
 describe("describeSlot", () => {
   it("names the half hour shown, with its time zone", () => {
     expect(english(describeSlot("2026-11-11t1430", 30))).toBe(
-      "14:30 to 15:00 UTC on 11 November 2026",
+      "14:30 to 15:00 UTC on November 11, 2026",
     );
   });
 
   it("names when a slot starts", () => {
     expect(english(describeSlotStart("2026-11-11t1430"))).toBe(
-      "14:30 UTC on 11 November 2026",
+      "14:30 UTC on November 11, 2026",
     );
   });
 
   it("ends a slot at midnight with the next day's time", () => {
     expect(english(describeSlot("2026-12-31t2330", 30))).toBe(
-      "23:30 to 00:00 UTC on 31 December 2026",
+      "23:30 to 00:00 UTC on December 31, 2026",
     );
   });
 });
 
 describe("describing a slot in another language", () => {
-  it("keeps UTC as it is while the day and the joining word are the catalogue's", () => {
-    const afrikaans = new FakeMessageCatalogue({
+  it("keeps UTC as it is while the day and the joining word are the catalog's", () => {
+    const afrikaans = new FakeMessageCatalog({
       language: "af",
       overrides: { "format.timeOnDay": "{time} op {day}" },
     });
     expect(formatMessage(afrikaans, describeSlotStart("2026-11-11t1430"))).toBe(
       "14:30 UTC op 11 November 2026",
     );
-    const german = new FakeMessageCatalogue({ language: "de" });
+    const german = new FakeMessageCatalog({ language: "de" });
     expect(formatMessage(german, describeSlot("2026-11-11t1430", 30))).toBe(
       "14:30 to 15:00 UTC on 11. November 2026",
     );

@@ -232,7 +232,7 @@ module.exports = {
       name: "core-uses-only-pure-packages",
       severity: "error",
       comment:
-        "core is pure logic. It may import only maths libraries (@turf/*, @types/geojson): no React, map engine, DOM library or Node built-in.",
+        "core is pure logic. It may import only math libraries (@turf/*, @types/geojson): no React, map engine, DOM library or Node built-in.",
       from: {
         path: "^packages/core/src",
         // Contract suites and property-test generators are test code shipped

@@ -6,7 +6,7 @@ import {
   joinMessages,
   message,
 } from "../messages/formatMessage";
-import type { Message, MessageCatalogue } from "../ports/messages";
+import type { Message, MessageCatalog } from "../ports/messages";
 import type { UnitSystem } from "../ports/settings";
 import {
   describeArea,
@@ -29,9 +29,9 @@ import type { DrawIssue, DrawKind, DrawShape } from "./types";
 
 /*
  * Every piece of text the draw tool shows or announces is a message here (a
- * key and its parameters), so the wording lives in the catalogue, is reviewed
- * in one place and can be translated. The English is in `messages/en-GB.ts`;
- * plain British English, each refusal saying what to do next.
+ * key and its parameters), so the wording lives in the catalog, is reviewed
+ * in one place and can be translated. The English is in `messages/en-US.ts`;
+ * plain English, each refusal saying what to do next.
  */
 
 /**
@@ -81,23 +81,23 @@ export function hintFor(kind: DrawKind): Message {
 export function formatShapeMeasure(
   shape: DrawShape,
   units: UnitSystem,
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
 ): string {
-  const { areaMetres, lengthMetres } = measureShape(shape);
+  const { areaSquareMeters, lengthMeters } = measureShape(shape);
   if (shape.kind === "circle") {
-    return shape.radiusMetres === undefined || areaMetres === null
+    return shape.radiusMeters === undefined || areaSquareMeters === null
       ? ""
       : messages.t("draw.measure.radiusAndArea", {
-          radius: formatDistance(shape.radiusMetres, units, messages),
-          area: formatArea(areaMetres, units, messages),
+          radius: formatDistance(shape.radiusMeters, units, messages),
+          area: formatArea(areaSquareMeters, units, messages),
         });
   }
   const parts: string[] = [];
-  if (areaMetres !== null) {
-    parts.push(formatArea(areaMetres, units, messages));
+  if (areaSquareMeters !== null) {
+    parts.push(formatArea(areaSquareMeters, units, messages));
   }
-  if (lengthMetres !== null) {
-    parts.push(formatDistance(lengthMetres, units, messages));
+  if (lengthMeters !== null) {
+    parts.push(formatDistance(lengthMeters, units, messages));
   }
   const [first, second] = parts;
   if (first === undefined || second === undefined) {
@@ -108,7 +108,7 @@ export function formatShapeMeasure(
 
 /**
  * A shape's measures in words for a screen reader, for example "area 1.2
- * hectares, perimeter 480 metres". Null for a point.
+ * hectares, perimeter 480 meters". Null for a point.
  *
  * @internal
  */
@@ -116,63 +116,63 @@ export function describeShapeMeasure(
   shape: DrawShape,
   units: UnitSystem,
 ): Message | null {
-  const { areaMetres, lengthMetres } = measureShape(shape);
+  const { areaSquareMeters, lengthMeters } = measureShape(shape);
   if (shape.kind === "circle") {
-    return shape.radiusMetres === undefined || areaMetres === null
+    return shape.radiusMeters === undefined || areaSquareMeters === null
       ? null
       : message("draw.measure.circle", {
-          radius: describeDistance(shape.radiusMetres, units),
-          area: describeArea(areaMetres, units),
+          radius: describeDistance(shape.radiusMeters, units),
+          area: describeArea(areaSquareMeters, units),
         });
   }
   if (shape.kind === "line") {
-    return lengthMetres === null
+    return lengthMeters === null
       ? null
       : message("draw.measure.line", {
-          length: describeDistance(lengthMetres, units),
+          length: describeDistance(lengthMeters, units),
         });
   }
-  if (areaMetres === null) {
+  if (areaSquareMeters === null) {
     return null;
   }
-  return lengthMetres === null
+  return lengthMeters === null
     ? message("draw.measure.polygonArea", {
-        area: describeArea(areaMetres, units),
+        area: describeArea(areaSquareMeters, units),
       })
     : message("draw.measure.polygon", {
-        area: describeArea(areaMetres, units),
-        perimeter: describeDistance(lengthMetres, units),
+        area: describeArea(areaSquareMeters, units),
+        perimeter: describeDistance(lengthMeters, units),
       });
 }
 
 /** The measures of a shape as a sentence that follows another, or null when there are none. */
 function measureSentence(shape: DrawShape, units: UnitSystem): Message | null {
-  const { areaMetres, lengthMetres } = measureShape(shape);
+  const { areaSquareMeters, lengthMeters } = measureShape(shape);
   if (shape.kind === "circle") {
-    return shape.radiusMetres === undefined || areaMetres === null
+    return shape.radiusMeters === undefined || areaSquareMeters === null
       ? null
       : message("draw.sentence.circle", {
-          radius: describeDistance(shape.radiusMetres, units),
-          area: describeArea(areaMetres, units),
+          radius: describeDistance(shape.radiusMeters, units),
+          area: describeArea(areaSquareMeters, units),
         });
   }
   if (shape.kind === "line") {
-    return lengthMetres === null
+    return lengthMeters === null
       ? null
       : message("draw.sentence.line", {
-          length: describeDistance(lengthMetres, units),
+          length: describeDistance(lengthMeters, units),
         });
   }
-  if (areaMetres === null) {
+  if (areaSquareMeters === null) {
     return null;
   }
-  return lengthMetres === null
+  return lengthMeters === null
     ? message("draw.sentence.polygonArea", {
-        area: describeArea(areaMetres, units),
+        area: describeArea(areaSquareMeters, units),
       })
     : message("draw.sentence.polygon", {
-        area: describeArea(areaMetres, units),
-        perimeter: describeDistance(lengthMetres, units),
+        area: describeArea(areaSquareMeters, units),
+        perimeter: describeDistance(lengthMeters, units),
       });
 }
 
@@ -319,8 +319,8 @@ function describeRefusal(refusal: ShapeImportRefusal): Message {
       });
     case "too-deep":
       return message("draw.import.refusal.too-deep", {});
-    case "not-recognised":
-      return message("draw.import.refusal.not-recognised", {});
+    case "not-recognized":
+      return message("draw.import.refusal.not-recognized", {});
     case "wkt-unreadable":
       return message("draw.import.refusal.wkt-unreadable", {});
     case "gpx-unreadable":

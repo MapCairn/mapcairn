@@ -8,14 +8,14 @@ import { globalStyle, style } from "@vanilla-extract/css";
  * match the line the engine draws. A host's accent does not reach it.
  */
 export const stopDisc = style({
-  fill: tokens.colour.mapRoute,
-  stroke: tokens.colour.mapRouteCasing,
+  fill: tokens.color.mapRoute,
+  stroke: tokens.color.mapRouteCasing,
   strokeWidth: tokens.focus.outerWidth,
 });
 
-/** The letter inside a stop's disc, in the casing colour, so the stops are told apart without colour. */
+/** The letter inside a stop's disc, in the casing color, so the stops are told apart without color. */
 export const stopLetter = style({
-  fill: tokens.colour.mapRouteCasing,
+  fill: tokens.color.mapRouteCasing,
   fontFamily: tokens.type.family,
   fontSize: tokens.type.small.size,
   fontWeight: tokens.type.weight.semibold,
@@ -31,7 +31,7 @@ export const panel = style({
   boxSizing: "border-box",
   width: "100%",
   minWidth: 0,
-  color: tokens.colour.text,
+  color: tokens.color.text,
   fontFamily: tokens.type.family,
   fontSize: tokens.type.body.size,
   lineHeight: tokens.type.body.lineHeight,
@@ -60,7 +60,7 @@ export const groupHeading = style({
 /** Quiet explanatory text. */
 export const hint = style({
   margin: 0,
-  color: tokens.colour.textMuted,
+  color: tokens.color.textMuted,
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
   letterSpacing: tokens.type.small.tracking,
@@ -81,7 +81,7 @@ export const stopRow = style({
   alignItems: "center",
   gap: tokens.space.sm,
   minHeight: tokens.size.minTarget,
-  borderBottom: `1px solid ${tokens.colour.hairline}`,
+  borderBottom: `1px solid ${tokens.color.hairline}`,
   selectors: { "&:last-child": { borderBottom: "none" } },
 });
 
@@ -94,8 +94,8 @@ export const badge = style({
   width: tokens.space.lg,
   height: tokens.space.lg,
   borderRadius: tokens.radius.round,
-  background: tokens.colour.accentFill,
-  color: tokens.colour.accentContrast,
+  background: tokens.color.accentFill,
+  color: tokens.color.accentContrast,
   fontWeight: tokens.type.weight.semibold,
   fontVariantNumeric: "tabular-nums",
 });
@@ -160,10 +160,10 @@ export const searchInput = style({
   paddingBlock: 0,
   paddingInlineStart: tokens.space.xs,
   paddingInlineEnd: `calc(${tokens.size.minTarget} + ${tokens.space.xxs})`,
-  border: `1px solid ${tokens.colour.controlBoundary}`,
+  border: `1px solid ${tokens.color.controlBoundary}`,
   borderRadius: tokens.radius.control,
-  background: tokens.colour.surface,
-  color: tokens.colour.text,
+  background: tokens.color.surface,
+  color: tokens.color.text,
   fontFamily: tokens.type.family,
   fontSize: tokens.type.large.size,
   lineHeight: tokens.type.large.lineHeight,
@@ -186,7 +186,7 @@ export const result = style({
   gap: tokens.space.xs,
   padding: tokens.space.md,
   borderRadius: tokens.radius.control,
-  background: tokens.colour.accentTint,
+  background: tokens.color.accentTint,
 });
 
 /** The headline figures of a route or area. */
@@ -224,7 +224,7 @@ globalStyle(`${statusLine} > button`, { flexShrink: 0 });
 /** The icon of an error line. */
 export const errorIcon = style({
   flexShrink: 0,
-  color: tokens.colour.danger,
+  color: tokens.color.danger,
 });
 
 /**

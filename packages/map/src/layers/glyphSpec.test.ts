@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   type LegendEntry,
   SAMPLE_ALERT_LAYER,
   SAMPLE_AREA_LAYER,
@@ -10,10 +10,10 @@ import {
 import { describe, expect, it } from "vitest";
 import { featureClass, featureGlyphSpec, legendGlyphSpec } from "./glyphSpec";
 
-const messages = new FakeMessageCatalogue();
+const messages = new FakeMessageCatalog();
 
 describe("featureClass", () => {
-  it("gives the words for a point's colour", () => {
+  it("gives the words for a point's color", () => {
     expect(featureClass(SAMPLE_ALERT_LAYER, { level: "Red" }, messages)).toBe(
       "Red alert",
     );
@@ -43,7 +43,7 @@ describe("featureGlyphSpec", () => {
     }
     expect(spec.radius).toBeGreaterThan(0);
     expect(spec.shape).toBeDefined();
-    expect(spec.colour).toBeDefined();
+    expect(spec.color).toBeDefined();
   });
 
   it("draws a point at exactly `radius` when it is given", () => {
@@ -113,7 +113,7 @@ describe("featureGlyphSpec", () => {
     });
   });
 
-  it("gives a line its colour and dash", () => {
+  it("gives a line its color and dash", () => {
     const spec = featureGlyphSpec(
       SAMPLE_LINE_LAYER,
       { kind: "side" },
@@ -123,7 +123,7 @@ describe("featureGlyphSpec", () => {
     expect(spec).toMatchObject({
       kind: "shape",
       swatch: "line",
-      colour: "blue",
+      color: "blue",
       dash: "dashed",
     });
   });
@@ -132,7 +132,7 @@ describe("featureGlyphSpec", () => {
 describe("legendGlyphSpec", () => {
   const base: LegendEntry = {
     label: "Entry",
-    colour: "blue",
+    color: "blue",
     shape: "diamond",
     radius: 6,
   };
@@ -141,13 +141,13 @@ describe("legendGlyphSpec", () => {
     expect(legendGlyphSpec(base)).toEqual({
       kind: "marker",
       shape: "diamond",
-      colour: "blue",
+      color: "blue",
       radius: 6,
     });
   });
 
   it("draws nothing for a words-only entry", () => {
-    const { colour: _colour, ...wordsOnly } = base;
+    const { color: _color, ...wordsOnly } = base;
 
     expect(legendGlyphSpec({ ...wordsOnly, swatch: "none" })).toBeNull();
   });
@@ -159,7 +159,7 @@ describe("legendGlyphSpec", () => {
       ).toEqual({
         kind: "marker",
         shape: "diamond",
-        colour: "blue",
+        color: "blue",
         radius: 6,
       });
     }
@@ -177,7 +177,7 @@ describe("legendGlyphSpec", () => {
     ).toEqual({
       kind: "shape",
       swatch: "area",
-      colour: "blue",
+      color: "blue",
       pattern: "dots",
       dash: "dotted",
       width: 2,
@@ -188,7 +188,7 @@ describe("legendGlyphSpec", () => {
     expect(legendGlyphSpec({ ...base, swatch: "line", width: 4 })).toEqual({
       kind: "shape",
       swatch: "line",
-      colour: "blue",
+      color: "blue",
       pattern: undefined,
       dash: undefined,
       width: 4,

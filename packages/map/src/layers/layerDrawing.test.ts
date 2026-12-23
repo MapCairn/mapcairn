@@ -4,7 +4,7 @@ import {
   createFormatterRegistry,
   DEFAULT_HEATMAP_OPACITY,
   FakeMapAdapter,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   type LayerDefinition,
   type LayerFeature,
   SAMPLE_ALERT_LAYER,
@@ -34,7 +34,7 @@ function context(overrides: Partial<DrawContext> = {}): DrawContext {
   return {
     now: () => NOW,
     formatters: createFormatterRegistry(),
-    catalogue: new FakeMessageCatalogue(),
+    catalog: new FakeMessageCatalog(),
     refreshes: {},
     ...overrides,
   };
@@ -131,7 +131,7 @@ describe("drawLayers: feed layers", () => {
     expect(spies.feature).toHaveBeenCalledTimes(2);
   });
 
-  it("writes a shape layer's labels again for another message catalogue, but not a point layer's", () => {
+  it("writes a shape layer's labels again for another message catalog, but not a point layer's", () => {
     const spies = adapterWithSpies();
     const english = context();
     const shapes = layer(SAMPLE_AREA_LAYER, { features: AREAS });
@@ -143,13 +143,13 @@ describe("drawLayers: feed layers", () => {
       NOTHING,
       english,
     );
-    expect(first.get(SAMPLE_AREA_LAYER.id)?.catalogue).toBe(english.catalogue);
-    expect(first.get(SAMPLE_FEED_LAYER.id)?.catalogue).toBeUndefined();
+    expect(first.get(SAMPLE_AREA_LAYER.id)?.catalog).toBe(english.catalog);
+    expect(first.get(SAMPLE_FEED_LAYER.id)?.catalog).toBeUndefined();
 
     drawLayers(spies.adapter, [shapes, points], null, first, english);
     expect(spies.styled).toHaveBeenCalledTimes(1);
 
-    const afrikaans = context({ catalogue: new FakeMessageCatalogue() });
+    const afrikaans = context({ catalog: new FakeMessageCatalog() });
     drawLayers(spies.adapter, [shapes, points], null, first, afrikaans);
     expect(spies.styled).toHaveBeenCalledTimes(2);
     expect(spies.feature).toHaveBeenCalledTimes(1);
@@ -578,7 +578,7 @@ describe("drawLayers: the affected area", () => {
   const alerts = layer(SAMPLE_ALERT_LAYER, { features: POINTS });
   const AREA = [sampleArea("zone")];
 
-  it("draws a shown area once, in the colour of the layer's detail", () => {
+  it("draws a shown area once, in the color of the layer's detail", () => {
     const spies = adapterWithSpies();
     const first = drawLayers(
       spies.adapter,

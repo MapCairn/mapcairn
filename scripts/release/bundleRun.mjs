@@ -113,7 +113,7 @@ async function twoMapCycles(page) {
         await Promise.all([one.ready, two.ready]);
         const both = hold();
         const moved = new Promise((resolve) =>
-          two.on("viewchange", (view) => resolve(view.zoom)),
+          two.on("viewChange", (view) => resolve(view.zoom)),
         );
         one.destroy();
         const afterFirst = {

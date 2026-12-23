@@ -19,10 +19,10 @@ import { isEntryPoint } from "./entryPoint.mjs";
  * tokens:update` and `pnpm run tokens:check` build the SDK packages first.
  *
  * The file has three token sets. `light` and `dark` hold what changes with the
- * theme (colour roles, shadows, the backdrop blur); `global` holds the rest
+ * theme (color roles, shadows, the backdrop blur); `global` holds the rest
  * (space, radius, type, size, focus, motion and layers). A token's path in
  * its set is the path of the same token in the `tokens` contract
- * (`colour.surface`, `space.md`, `type.body.size`), which is also how the
+ * (`color.surface`, `space.md`, `type.body.size`), which is also how the
  * custom properties are named in the source; the custom property names the
  * build generates are private and change between releases.
  *
@@ -63,8 +63,8 @@ const RATIO_DECIMALS = 2;
 /**
  * @typedef {object} TokenInputs What the generator reads from `@mapcairn/theme`.
  * @property {Record<string, any>} tokenValues The package's `tokenValues` export.
- * @property {(colour: string) => { r: number, g: number, b: number, a: number }} parseColour
- * @property {(colour: { r: number, g: number, b: number, a: number }) => string} toHex
+ * @property {(color: string) => { r: number, g: number, b: number, a: number }} parseColor
+ * @property {(color: { r: number, g: number, b: number, a: number }) => string} toHex
  * @property {readonly {
  *   theme: string,
  *   foreground: string,
@@ -142,16 +142,16 @@ export function splitTopLevel(text) {
 }
 
 /**
- * A DTCG colour value: the colour in its own space (`oklch` for the theme's
- * colours, `srgb` for hex) with a six-digit hex fallback for tools that read
+ * A DTCG color value: the color in its own space (`oklch` for the theme's
+ * colors, `srgb` for hex) with a six-digit hex fallback for tools that read
  * only sRGB, and an `alpha` when it is translucent.
  *
- * @param {string} css An `oklch()` colour, a hex colour or `transparent`.
- * @param {Pick<TokenInputs, "parseColour" | "toHex">} colours
+ * @param {string} css An `oklch()` color, a hex color or `transparent`.
+ * @param {Pick<TokenInputs, "parseColor" | "toHex">} colors
  * @returns {Record<string, unknown>}
  */
-export function colourOf(css, { parseColour, toHex }) {
-  const rgba = parseColour(css);
+export function colorOf(css, { parseColor, toHex }) {
+  const rgba = parseColor(css);
   const hex = toHex({ ...rgba, a: 1 });
   const oklch = /^oklch\(\s*(\S+)\s+(\S+)\s+(\S+)(?:\s*\/\s*(\S+))?\s*\)$/.exec(
     css,
@@ -183,11 +183,11 @@ export function colourOf(css, { parseColour, toHex }) {
 /**
  * A DTCG shadow value, one object for each layer of a CSS `box-shadow`.
  *
- * @param {string} css Layers of `offset-x offset-y blur [spread] colour`, with an optional leading `inset`.
- * @param {Pick<TokenInputs, "parseColour" | "toHex">} colours
+ * @param {string} css Layers of `offset-x offset-y blur [spread] color`, with an optional leading `inset`.
+ * @param {Pick<TokenInputs, "parseColor" | "toHex">} colors
  * @returns {Record<string, unknown>[]}
  */
-export function shadowOf(css, colours) {
+export function shadowOf(css, colors) {
   return splitTopLevel(css).map((layer) => {
     const match =
       /^(inset\s+)?(\S+)\s+(\S+)\s+(\S+)(?:\s+(\S+))?\s+(oklch\(.*\))$/.exec(
@@ -196,11 +196,11 @@ export function shadowOf(css, colours) {
     if (match === null) {
       throw new Error(`"${layer}" is not a shadow layer`);
     }
-    const [, inset, x, y, blur, fourth, colour] = match;
-    // With three lengths the fourth group is empty and the colour follows.
+    const [, inset, x, y, blur, fourth, color] = match;
+    // With three lengths the fourth group is empty and the color follows.
     const spread = fourth === undefined ? "0" : fourth;
     return {
-      color: colourOf(colour, colours),
+      color: colorOf(color, colors),
       offsetX: dimensionOf(x),
       offsetY: dimensionOf(y),
       blur: dimensionOf(blur),
@@ -283,7 +283,7 @@ function fontFamilyOf(css) {
 }
 
 /**
- * The contrast measured for each colour role, as the extension and the
+ * The contrast measured for each color role, as the extension and the
  * description the role carries. A pair is measured over every map backdrop
  * where the surface is translucent, so the ratio is the lowest of them,
  * rounded down so the file never claims more than was measured.
@@ -331,7 +331,7 @@ function contrastOf(findings, theme, role) {
 }
 
 /**
- * One theme's set: the colour roles with their measured contrast, the two
+ * One theme's set: the color roles with their measured contrast, the two
  * shadows and the backdrop blur.
  *
  * @param {TokenInputs} inputs
@@ -340,13 +340,13 @@ function contrastOf(findings, theme, role) {
  */
 function themeSet(inputs, theme) {
   const { tokenValues } = inputs;
-  const { colour, shadow } = tokenValues.themeValues[theme];
-  const colours = Object.fromEntries(
-    tokenValues.colourRoleNames.map((role) => [
+  const { color, shadow } = tokenValues.themeValues[theme];
+  const colors = Object.fromEntries(
+    tokenValues.colorRoleNames.map((role) => [
       role,
       token(
         "color",
-        colourOf(colour[role], inputs),
+        colorOf(color[role], inputs),
         contrastOf(inputs.findings, theme, role),
       ),
     ]),
@@ -356,7 +356,7 @@ function themeSet(inputs, theme) {
     throw new Error(`"${tokenValues.blurValue}" does not start with a blur()`);
   }
   return {
-    colour: colours,
+    color: colors,
     shadow: Object.fromEntries(
       Object.entries(shadow).map(([name, css]) => [
         name,
@@ -492,7 +492,7 @@ export function buildDesignTokens(inputs) {
  * @param {Record<string, unknown>} tokens
  * @returns {string}
  */
-export function serialiseDesignTokens(tokens) {
+export function serializeDesignTokens(tokens) {
   return `${JSON.stringify(tokens, null, 2)}\n`;
 }
 
@@ -507,7 +507,7 @@ export async function loadInputs(root = ROOT) {
   const theme = await import(pathToFileURL(entry).href);
   return {
     tokenValues: theme.tokenValues,
-    parseColour: theme.parseColour,
+    parseColor: theme.parseColor,
     toHex: theme.toHex,
     findings: theme.checkThemeContrast({}).findings,
   };
@@ -524,7 +524,7 @@ export async function loadInputs(root = ROOT) {
  */
 export function run({ mode, root = ROOT, inputs }) {
   const file = path.join(root, TOKENS_FILE);
-  const text = serialiseDesignTokens(buildDesignTokens(inputs));
+  const text = serializeDesignTokens(buildDesignTokens(inputs));
   if (mode === "update") {
     writeFileSync(file, text);
     return { ok: true, message: `${TOKENS_FILE} written` };

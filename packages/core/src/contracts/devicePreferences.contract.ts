@@ -24,7 +24,7 @@ export interface DevicePreferencesSubject {
 }
 
 /**
- * Runs the shared behavioural suite for `DevicePreferences`. Every test
+ * Runs the shared behavioral suite for `DevicePreferences`. Every test
  * calls `create` for a fresh subject.
  */
 export function runDevicePreferencesContract(

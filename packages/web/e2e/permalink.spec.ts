@@ -160,7 +160,7 @@ test.describe("permalink", () => {
     await mapPage.focusMap();
     await page.keyboard.press("+");
     await page.keyboard.press("-");
-    // The engine round-trips the centre through floating point, so compare
+    // The engine round-trips the center through floating point, so compare
     // numbers, not text.
     await expect
       .poll(async () => {
@@ -173,7 +173,7 @@ test.describe("permalink", () => {
       .toBe(true);
     await mapPage.goto();
     await expect(mapPage.host).toHaveAttribute("data-zoom", "7.00");
-    // The address is only written after the next move; P reads the centre now.
+    // The address is only written after the next move; P reads the center now.
     await mapPage.focusMap();
     await page.keyboard.press("p");
     const [lat] = ((await mapPage.pinCoordinates.textContent()) ?? "")

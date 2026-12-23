@@ -5,29 +5,29 @@ import {
   MAX_MERCATOR_LATITUDE,
   mercatorProject,
   mercatorUnproject,
-  metresPerPixel,
+  metersPerPixel,
 } from "./zoom";
 
-describe("metresPerPixel", () => {
+describe("metersPerPixel", () => {
   it("is about 156.5 km per pixel at zoom 0 on the equator", () => {
-    expect(metresPerPixel(0, 0)).toBeCloseTo(156_543.03, 1);
+    expect(metersPerPixel(0, 0)).toBeCloseTo(156_543.03, 1);
   });
 
   it("halves with each zoom level", () => {
-    expect(metresPerPixel(0, 5)).toBeCloseTo(metresPerPixel(0, 4) / 2, 6);
+    expect(metersPerPixel(0, 5)).toBeCloseTo(metersPerPixel(0, 4) / 2, 6);
   });
 
   it("shrinks with the cosine of latitude", () => {
-    expect(metresPerPixel(60, 10)).toBeCloseTo(metresPerPixel(0, 10) / 2, 6);
+    expect(metersPerPixel(60, 10)).toBeCloseTo(metersPerPixel(0, 10) / 2, 6);
   });
 
   it("matches known values at Johannesburg's latitude", () => {
-    expect(metresPerPixel(-26.2, 12)).toBeCloseTo(34.29, 1);
+    expect(metersPerPixel(-26.2, 12)).toBeCloseTo(34.29, 1);
   });
 
   it("clamps latitude beyond the Mercator limit", () => {
-    expect(metresPerPixel(90, 3)).toBe(
-      metresPerPixel(MAX_MERCATOR_LATITUDE, 3),
+    expect(metersPerPixel(90, 3)).toBe(
+      metersPerPixel(MAX_MERCATOR_LATITUDE, 3),
     );
   });
 });
@@ -39,7 +39,7 @@ describe("Web Mercator projection", () => {
     expect(point.y).toBeCloseTo(0, 4);
   });
 
-  it("puts the equator and prime meridian at the world centre", () => {
+  it("puts the equator and prime meridian at the world center", () => {
     const point = mercatorProject({ lat: 0, lng: 0 }, 1);
     expect(point.x).toBeCloseTo(256, 6);
     expect(point.y).toBeCloseTo(256, 6);

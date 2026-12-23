@@ -22,12 +22,12 @@ export const DESIGN_TOKENS_SLUG = "/design/visual-tokens";
 
 /** The page's one-line description, which search, the Markdown copy and `llms.txt` carry. */
 export const DESIGN_TOKENS_DESCRIPTION =
-  "The colour roles, type scale, spacing, radii and component specimens of the design system, drawn in the light and the dark theme from the SDK's own token values, with the contrast of each pair.";
+  "The color roles, type scale, spacing, radii and component specimens of the design system, drawn in the light and the dark theme from the SDK's own token values, with the contrast of each pair.";
 
 const THEMES: readonly Theme[] = ["light", "dark"];
 
 /** `light` becomes `Light`. */
-function capitalised(word: string): string {
+function capitalized(word: string): string {
   return `${word.charAt(0).toUpperCase()}${word.slice(1)}`;
 }
 
@@ -63,9 +63,9 @@ function pairSection(source: ThemeSource, theme: Theme): string {
       row.label,
     ),
   );
-  const name = capitalised(theme);
+  const name = capitalized(theme);
   return themeBlock(theme, [
-    `### ${name} theme colours`,
+    `### ${name} theme colors`,
     `Each sample below is the pair as the interface draws it. The table gives its measured contrast ratio and whether it meets the ${TEXT_RATIO}:1 limit for text and the ${NON_TEXT_RATIO}:1 limit for icons, control edges and the focus ring. Surfaces are flattened over the theme's page background, as they are on this page.`,
     [
       '<div className="dt-samples">',
@@ -84,10 +84,10 @@ function pairSection(source: ThemeSource, theme: Theme): string {
         verdict(row.ratio, NON_TEXT_RATIO),
       ]),
     ),
-    `#### Every colour role, ${theme} theme`,
+    `#### Every color role, ${theme} theme`,
     table(
       ["Role", "Value"],
-      Object.entries(source.themeValues[theme].colour).map(([role, value]) => [
+      Object.entries(source.themeValues[theme].color).map(([role, value]) => [
         `${drawn("span", `dt-swatch dt-bg-${kebab(role)}`)} \`${role}\``,
         `\`${value}\``,
       ]),
@@ -103,7 +103,7 @@ function typeSection(source: ThemeSource): string {
     drawn(
       "div",
       `dt-type dt-type-${step}`,
-      `${capitalised(step)}: ${SAMPLE_TEXT}`,
+      `${capitalized(step)}: ${SAMPLE_TEXT}`,
     ),
   );
   return [
@@ -160,7 +160,7 @@ function specimenSection(theme: Theme): string {
   const all = [...SPECIMENS, FOCUS_SPECIMEN];
   return themeBlock(theme, [
     `### Specimens, ${theme} theme`,
-    "These are plain markup styled by the tokens alone, with no script, so they show the colours and shapes but do not respond.",
+    "These are plain markup styled by the tokens alone, with no script, so they show the colors and shapes but do not respond.",
     [
       '<div className="dt-specimens">',
       "",
@@ -189,7 +189,7 @@ const SYNTAX_SAMPLES = new Map([
 
 function syntaxSection(source: ThemeSource, theme: Theme): string {
   return themeBlock(theme, [
-    `### Code colours, ${theme} theme`,
+    `### Code colors, ${theme} theme`,
     "On the pages, code is the one place hues beyond the accent appear; on the map, the map identity roles do. The ratio is measured on the code block's background, the raised surface over the page.",
     table(
       ["Role", "Value", "Ratio", `${TEXT_RATIO}:1`],
@@ -227,9 +227,9 @@ export function buildDesignTokensPage(
     "",
     "This page is the visual companion to the [Design system](generated/design.md) pages. It draws the tokens in both themes at once, whichever theme you chose for the site, and gives every value as text in a table beside the drawing.",
     "",
-    "It is generated when the site is built, from the values `@mapcairn/theme` exports. The contrast ratios use the same maths the SDK's tests use.",
+    "It is generated when the site is built, from the values `@mapcairn/theme` exports. The contrast ratios use the same math the SDK's tests use.",
     "",
-    "## Colour",
+    "## Color",
     "",
     ...THEMES.flatMap((theme) => [pairSection(source, theme), ""]),
     typeSection(source),
@@ -239,7 +239,7 @@ export function buildDesignTokensPage(
     "## Component specimens",
     "",
     ...THEMES.flatMap((theme) => [specimenSection(theme), ""]),
-    "## Code colours",
+    "## Code colors",
     "",
     ...THEMES.flatMap((theme) => [syntaxSection(source, theme), ""]),
   ].join("\n")}`;

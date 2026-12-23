@@ -9,7 +9,7 @@ import {
   formatLatLng,
   MAX_DIRECTION_STOPS,
   type Message,
-  type MessageCatalogue,
+  type MessageCatalog,
   message,
   type RoutingRequestKind,
   routingErrorMessage,
@@ -26,7 +26,7 @@ import type {
   DirectionsState,
 } from "./directionsSession";
 
-/** Words the catalogue writes for a whole message. */
+/** Words the catalog writes for a whole message. */
 type Format = (said: Message) => string;
 
 /**
@@ -36,7 +36,7 @@ type Format = (said: Message) => string;
  * itself.
  */
 export interface SlottedText {
-  /** The sentence as the catalogue words it, with a `{name}` where a figure goes. */
+  /** The sentence as the catalog words it, with a `{name}` where a figure goes. */
   readonly template: string;
   /** The text for each slot. */
   readonly slots: Readonly<Record<string, string>>;
@@ -65,7 +65,7 @@ export interface StopRowContent {
   readonly remove: { readonly label: string };
 }
 
-/** A way of travelling the person can choose. */
+/** A way of traveling the person can choose. */
 export interface ModeOption {
   readonly value: TravelMode;
   readonly label: string;
@@ -160,7 +160,7 @@ const FINAL: ReadonlySet<DirectionsFailure> = new Set([
 
 /** The rows of the stop list, with every word looked up by key. */
 export function stopRows(
-  { t }: MessageCatalogue,
+  { t }: MessageCatalog,
   stops: readonly DirectionStop[],
 ): StopRowContent[] {
   return stops.map((stop, index) => {
@@ -194,8 +194,8 @@ export interface StopsContent {
   readonly hint: string;
   /** The rows of the list, none while there are no stops. */
   readonly rows: readonly StopRowContent[];
-  /** The text of the button that adds a stop at the map centre. */
-  readonly addAtCentre: string;
+  /** The text of the button that adds a stop at the map center. */
+  readonly addAtCenter: string;
   /** The text of the button that adds the dropped pin, or null when there is no pin. */
   readonly addPin: string | null;
   /** Whether no stop can be added: the adding buttons are disabled. */
@@ -214,7 +214,7 @@ export interface StopsOptions {
 
 /** The Stops group, with every word looked up by key. */
 export function stopsContent(
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
   stops: readonly DirectionStop[],
   { full, hasPin }: StopsOptions,
 ): StopsContent {
@@ -223,7 +223,7 @@ export function stopsContent(
     heading: t("tools.directions.stops", {}),
     hint: t("tools.directions.stopsHint", {}),
     rows: stopRows(messages, stops),
-    addAtCentre: t("tools.directions.addAtCentre", {}),
+    addAtCenter: t("tools.directions.addAtCenter", {}),
     addPin: hasPin ? t("tools.directions.addPin", {}) : null,
     full,
     fullHint: full
@@ -232,7 +232,7 @@ export function stopsContent(
   };
 }
 
-/** The ways of travelling, in the order the choice shows them. */
+/** The ways of traveling, in the order the choice shows them. */
 export function modeOptions(format: Format): ModeOption[] {
   return TRAVEL_MODES.map((value) => ({
     value,
@@ -241,7 +241,7 @@ export function modeOptions(format: Format): ModeOption[] {
 }
 
 /** The travel times the area can be asked for. */
-export function areaOptions({ plural, t }: MessageCatalogue): AreaOption[] {
+export function areaOptions({ plural, t }: MessageCatalog): AreaOption[] {
   return AREA_MINUTES.map((minutes) => {
     const label = plural("duration.short.minute", { count: minutes });
     return {
@@ -279,7 +279,7 @@ export function areaButton(
 
 /** What is said while a request runs. */
 export function loadingText(
-  { t }: MessageCatalogue,
+  { t }: MessageCatalog,
   request: RoutingRequestKind,
 ): string {
   return request === "route"
@@ -300,7 +300,7 @@ export function errorContent(
 }
 
 function routeContent(
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
   format: Format,
   result: Extract<DirectionsOutcome, { kind: "route" }>,
   units: UnitSystem,
@@ -336,7 +336,10 @@ function routeContent(
                 distance: "{distance}",
                 duration: "{duration}",
               }),
-              slots: figures(leg.properties.distance, leg.properties.duration),
+              slots: figures(
+                leg.properties.distanceMeters,
+                leg.properties.durationSeconds,
+              ),
             })),
           }
         : null,
@@ -344,7 +347,7 @@ function routeContent(
 }
 
 function areaContent(
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
   format: Format,
   result: Extract<DirectionsOutcome, { kind: "area" }>,
   units: UnitSystem,
@@ -373,10 +376,10 @@ function areaContent(
 /**
  * What the result says: the figures of a route or an area as sentences with a
  * slot for each, in the units given, every word looked up by key in the
- * catalogue.
+ * catalog.
  */
 export function resultContent(
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
   format: Format,
   result: DirectionsOutcome,
   units: UnitSystem,
@@ -388,10 +391,10 @@ export function resultContent(
 
 /**
  * The panel's fixed words, looked up by key. A host's own `note` takes the
- * place of the catalogue's, which does not name the service.
+ * place of the catalog's, which does not name the service.
  */
 export function panelContent(
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
   format: Format,
   note: string | undefined,
 ): PanelContent {
@@ -414,7 +417,7 @@ export function panelContent(
 
 /** What the status block says of where the directions stand. */
 export function panelStatus(
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
   format: Format,
   state: DirectionsState,
   units: UnitSystem,

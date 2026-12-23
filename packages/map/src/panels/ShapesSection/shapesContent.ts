@@ -3,7 +3,7 @@
 import {
   type DrawShape,
   formatShapeMeasure,
-  type MessageCatalogue,
+  type MessageCatalog,
   type UnitSystem,
   type WktAxisOrder,
 } from "@mapcairn/core";
@@ -51,9 +51,9 @@ export interface ShapesContentOptions {
   readonly canCopyLink: boolean;
 }
 
-/** Every word of the Shapes section, looked up by key in the catalogue. */
+/** Every word of the Shapes section, looked up by key in the catalog. */
 export function shapesContent(
-  { t }: MessageCatalogue,
+  { t }: MessageCatalog,
   { canCopyLink }: ShapesContentOptions,
 ): ShapesContent {
   return {
@@ -103,7 +103,7 @@ export function shapeRows(
   shapes: readonly DrawShape[],
   selectedId: string | null,
   units: UnitSystem,
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
 ): readonly ShapeRow[] {
   return shapes.map((shape) => ({
     id: shape.id,

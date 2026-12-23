@@ -20,12 +20,12 @@ import {
 const CAPE_TOWN: SearchResult = {
   id: "ct",
   label: "Cape Town",
-  centre: { lat: -33.9249, lng: 18.4241 },
+  center: { lat: -33.9249, lng: 18.4241 },
 };
 const CAPRICORN: SearchResult = {
   id: "cp",
   label: "Capricorn",
-  centre: { lat: -23.9, lng: 29.4 },
+  center: { lat: -23.9, lng: 29.4 },
 };
 const COORDINATES = "-26.2041, 28.0473";
 
@@ -94,7 +94,7 @@ describe("createSearchSession", () => {
     expect(services.fakes.search.searchCalls).toHaveLength(0);
   });
 
-  it("reads the provider and the catalogue it is handed afresh for each search", async () => {
+  it("reads the provider and the catalog it is handed afresh for each search", async () => {
     const first = createFakeServices();
     const second = createFakeServices();
     let current = first;
@@ -330,7 +330,7 @@ describe("createSearchSession", () => {
 
   it.each([
     ["network", "Search service not reachable. Check your connection."],
-    ["unauthorised", "Access to search was refused."],
+    ["unauthorized", "Access to search was refused."],
     ["rate-limited", "Too many searches. Wait a moment."],
     ["server", "Search had a problem. Try later."],
     ["invalid", "Search failed. Try again."],
@@ -627,7 +627,7 @@ describe("createSearchSession", () => {
       expect(state.status).toBe("results");
       if (state.status === "results") {
         expect(state.results).toHaveLength(1);
-        expect(state.results[0]?.centre.lat).toBeCloseTo(-26.2041, 4);
+        expect(state.results[0]?.center.lat).toBeCloseTo(-26.2041, 4);
       }
       expect(services.fakes.search.searchCalls).toHaveLength(0);
       expect(spoken).toEqual([
@@ -648,7 +648,7 @@ describe("createSearchSession", () => {
       expect(session.getSnapshot().state.status).toBe("results");
     });
 
-    it("words the label with the catalogue it is handed each time", () => {
+    it("words the label with the catalog it is handed each time", () => {
       const services = createFakeServices();
       const { session } = setup(
         { messages: () => services.messages },

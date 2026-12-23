@@ -11,7 +11,7 @@ type OwnParts = "id" | "name" | "description" | "group" | "emptyText";
  * 100, of every hazard), split into layers by event type with a filter. The
  * feed sends no `max-age`, so `cacheSeconds` lets the layers share one
  * response for five minutes. Cards show GDACS's own severity text, and the
- * alert level is a colour, a shape and words. An event's affected area loads
+ * alert level is a color, a shape and words. An event's affected area loads
  * only when someone asks for it.
  */
 export const GDACS_ALERTS: Omit<FeedLayerDefinition, OwnParts> = {
@@ -43,30 +43,30 @@ export const GDACS_ALERTS: Omit<FeedLayerDefinition, OwnParts> = {
     },
   },
   style: {
-    colour: {
+    color: {
       kind: "category",
       field: "level",
       categories: [
         {
           value: "Green",
           label: hostText("layer.gdacs.key.1"),
-          colour: "bluish-green",
+          color: "bluish-green",
           shape: "circle",
         },
         {
           value: "Orange",
           label: hostText("layer.gdacs.key.2"),
-          colour: "orange",
+          color: "orange",
           shape: "square",
         },
         {
           value: "Red",
           label: hostText("layer.gdacs.key.3"),
-          colour: "vermillion",
+          color: "vermillion",
           shape: "triangle",
         },
       ],
-      other: { label: hostText("layer.gdacs.key.4"), colour: "sky-blue" },
+      other: { label: hostText("layer.gdacs.key.4"), color: "sky-blue" },
     },
   },
   card: {
@@ -103,7 +103,7 @@ export const GDACS_ALERTS: Omit<FeedLayerDefinition, OwnParts> = {
     urlField: "area",
     origins: ["https://www.gdacs.org"],
     decoder: "geojson",
-    colour: "blue",
+    color: "blue",
     label: hostText("layer.gdacs.detail.label"),
     dataCost: hostText("layer.gdacs.detail.dataCost"),
   },

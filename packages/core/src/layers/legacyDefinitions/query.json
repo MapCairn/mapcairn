@@ -20,12 +20,12 @@
       "value": "properties.value"
     },
     "maxFeatures": 3,
-    "minzoom": 4
+    "minZoom": 4
   },
   "style": {
-    "colour": {
+    "color": {
       "kind": "fixed",
-      "colour": "blue",
+      "color": "blue",
       "label": "Item"
     }
   },

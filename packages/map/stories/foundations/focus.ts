@@ -16,7 +16,7 @@ export function focusPage(): HTMLElement {
   const { focusWidth, focusWidthContrastMore } = tokenValues;
   return page(
     "Focus ring",
-    "Every interactive element draws this ring on keyboard focus: an outline in the ring colour over a shadow in the surface colour, so it shows on any map and in forced colours.",
+    "Every interactive element draws this ring on keyboard focus: an outline in the ring color over a shadow in the surface color, so it shows on any map and in forced colors.",
     section("Sample", make("div", styles.grid, ringSample())),
     section(
       "Widths",

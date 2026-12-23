@@ -42,7 +42,7 @@ export const FAKE_RASTER_BASEMAP: BasemapDefinition =
 
 /**
  * A hybrid basemap (image tiles under the labels of a vector style), with
- * real detail to tile level 14 and zoom limits 0 to 17. Its licence is
+ * real detail to tile level 14 and zoom limits 0 to 17. Its license is
  * non-commercial, as a host's satellite imagery may be, and its swatch is
  * dark.
  *

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { EN_GB_CATALOGUE, PANEL_MIN_WIDTH } from "@mapcairn/core";
+import { EN_US_CATALOG, PANEL_MIN_WIDTH } from "@mapcairn/core";
 import { expect, type Locator, test } from "@playwright/test";
 import type { MapPage } from "../pages/MapPage";
 import { tabKey } from "../support/keys";
@@ -73,10 +73,10 @@ test.describe("the browser route, languages @a11y", () => {
       ]),
     );
     for (const { messages } of built) {
-      expect(Object.keys(messages)).toEqual(Object.keys(EN_GB_CATALOGUE));
+      expect(Object.keys(messages)).toEqual(Object.keys(EN_US_CATALOG));
       // The walk finds controls by these texts, so English would prove nothing.
       expect(messages["host.map.label"]).not.toBe(
-        EN_GB_CATALOGUE["host.map.label"],
+        EN_US_CATALOG["host.map.label"],
       );
     }
   });
@@ -148,24 +148,24 @@ test.describe("the browser route, keyboard walk @a11y", () => {
             });
             await mapPage.focusMap();
             const start = await currentView(page, route);
-            const centre = async () => (await currentView(page, route)).center;
+            const center = async () => (await currentView(page, route)).center;
             await page.keyboard.press("ArrowRight");
             await expect
-              .poll(async () => (await centre()).lng)
+              .poll(async () => (await center()).lng)
               .toBeGreaterThan(start.center.lng);
-            const east = (await centre()).lng;
+            const east = (await center()).lng;
             await page.keyboard.press("ArrowUp");
             await expect
-              .poll(async () => (await centre()).lat)
+              .poll(async () => (await center()).lat)
               .toBeGreaterThan(start.center.lat);
-            const north = (await centre()).lat;
+            const north = (await center()).lat;
             await page.keyboard.press("ArrowLeft");
             await expect
-              .poll(async () => (await centre()).lng)
+              .poll(async () => (await center()).lng)
               .toBeLessThan(east);
             await page.keyboard.press("ArrowDown");
             await expect
-              .poll(async () => (await centre()).lat)
+              .poll(async () => (await center()).lat)
               .toBeLessThan(north);
             await expect(mapPage.region).toBeFocused();
           });

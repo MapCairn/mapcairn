@@ -61,7 +61,7 @@ export function chooseLayout(viewport: {
  * Whether a viewport is a phone's, in either orientation: narrower than
  * {@link PANEL_MIN_WIDTH} (the bottom sheet) or shorter than
  * {@link PANEL_MAX_HEIGHT_EXCLUSIVE} (a phone on its side, which gets the side
- * panel). A short desktop window counts too. The map key starts minimised
+ * panel). A short desktop window counts too. The map key starts minimized
  * here, because the screen is small.
  *
  * @internal

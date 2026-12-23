@@ -166,7 +166,7 @@ describe("the web package's scripts", () => {
     "e2e",
     "a11y",
     "perf:pan-zoom",
-    "catalogue:check",
+    "catalog:check",
   ])("run %s only after the SDK packages are built", (name) => {
     expect(scripts[name]).toMatch(/^pnpm --dir \.\.\/\.\. run build:sdk && /);
   });

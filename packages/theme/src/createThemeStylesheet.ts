@@ -5,7 +5,7 @@ import {
   type AccentFailure,
   type DerivedRole,
   FILL_INPUTS,
-  type FillColours,
+  type FillColors,
   fillFailure,
   fillRolesFor,
   resolveAccent,
@@ -17,17 +17,17 @@ import {
   type ThemeOverride,
 } from "./checkThemeContrast";
 import type {
-  InvalidColour,
-  InvalidColourReason,
-  ThemeColours,
-} from "./colourReason";
-import { compositeOver, parseColour, toHex } from "./contrast";
+  InvalidColor,
+  InvalidColorReason,
+  ThemeColors,
+} from "./colorReason";
+import { compositeOver, parseColor, toHex } from "./contrast";
 import { readFontFamily } from "./fontFamily";
 import type { ThemeName } from "./names";
 import { readShape, SHAPE_RADIUS_ROLES } from "./shape";
 import { surfaceBlurSupported, tokens } from "./tokens.css";
 import {
-  colourRoleNames,
+  colorRoleNames,
   fontFamily as sdkFontFamily,
   themeValues,
 } from "./tokenValues";
@@ -43,7 +43,7 @@ export interface ThemeStylesheetOptions {
    * from the root element, which is where the SDK sets it for a page. A theme
    * change reaches the scope without any script. The scope element's own
    * `data-theme` must be `light`, `dark` or absent: any other value matches no
-   * context, so the host's colours do not apply.
+   * context, so the host's colors do not apply.
    *
    * A `#id` or `.class` scope is matched as a descendant of `:root`, so a class
    * on `<html>` itself does nothing: use `:root` to theme the whole page.
@@ -59,11 +59,11 @@ export interface ThemeStylesheetCreated {
   ok: true;
   /**
    * The stylesheet text, to serve as a same-origin file. It is empty when the
-   * override sets no colour, font or shape.
+   * override sets no color, font or shape.
    */
   css: string;
   /**
-   * One finding for each pair, theme and backdrop, measured on the colours
+   * One finding for each pair, theme and backdrop, measured on the colors
    * written to `css` with the surface as written (translucent). Every one
    * passes. The opaque surfaces written for reduced transparency are checked
    * as well, and a failure there refuses the theme, so no finding for them is
@@ -75,7 +75,7 @@ export interface ThemeStylesheetCreated {
    * written and whether it is the accent as given, the accent moved to reach
    * AA, or derived from it; and the filled control and selected row
    * (`accentFill`, `selectedRow`) in each theme where they were written,
-   * from the shorthand or from roles set under `colour`. Empty when neither
+   * from the shorthand or from roles set under `color`. Empty when neither
    * is set.
    */
   derived: DerivedRole[];
@@ -88,24 +88,24 @@ export interface ThemeStylesheetRefused {
   /** Always `undefined`: a refused theme produces no CSS. */
   css: undefined;
   /**
-   * The pairs that could be measured, passing and failing. Where a colour
-   * or the scope could not be used, the pairs that depend on a colour are
+   * The pairs that could be measured, passing and failing. Where a color
+   * or the scope could not be used, the pairs that depend on a color are
    * missing, as in {@link checkThemeContrast}.
    */
   findings: ContrastFinding[];
   /**
-   * The colours and keys that could not be used, and why. A `fontFamily` that
+   * The colors and keys that could not be used, and why. A `fontFamily` that
    * could not be used is listed here with the role `fontFamily` and no theme:
    * the reason is `malformed` when it is not a string and `unparseable` when
    * it is anything but a list of family names (see
    * {@link ThemeOverride.fontFamily}).
    */
-  invalid: InvalidColour[];
+  invalid: InvalidColor[];
   /** True when `scope` is not `:root`, `#id` or `.class`, or could not be read. */
   invalidScope: boolean;
   /**
    * The accent roles that cannot reach WCAG 2.2 AA, each with the nearest
-   * colour that does, or none when no lightness passes (see
+   * color that does, or none when no lightness passes (see
    * {@link resolveAccent}). Empty unless `accent` is set and it, or a role the
    * host set beside it, fails, in which case `findings` measure the accent
    * unmoved; or unless no filled control or selected row holds against the
@@ -117,8 +117,8 @@ export interface ThemeStylesheetRefused {
 /** The result of {@link createThemeStylesheet}. */
 export type ThemeStylesheet = ThemeStylesheetCreated | ThemeStylesheetRefused;
 
-/** A colour set for one theme, as the roles the host chose. */
-type ColourSet = Partial<ThemeColours>;
+/** A color set for one theme, as the roles the host chose. */
+type ColorSet = Partial<ThemeColors>;
 
 const themeNames: readonly ThemeName[] = ["light", "dark"];
 
@@ -126,7 +126,7 @@ const themeNames: readonly ThemeName[] = ["light", "dark"];
 const SCOPE_PATTERN = /^(?::root|[#.][A-Za-z_][A-Za-z0-9_-]*)$/;
 
 /**
- * High-contrast and forced-colours users keep the SDK's own values, so every
+ * High-contrast and forced-colors users keep the SDK's own values, so every
  * rule is written inside these conditions. A browser that does not know a
  * feature treats the negated condition as false, and so does not apply the
  * override either.
@@ -166,7 +166,7 @@ const NO_ATTRIBUTE = ":not([data-theme])";
  * overlap, so a role set for one theme cannot show in the other: a
  * declaration on the scope element would otherwise beat the SDK's own value
  * however the theme was chosen. The first two apply only while the scope has
- * no attribute of its own, so a map showing one theme never takes the colours
+ * no attribute of its own, so a map showing one theme never takes the colors
  * of the page's other.
  */
 const contexts: Record<ThemeName, readonly Context[]> = {
@@ -222,38 +222,36 @@ function customPropertyName(reference: string): string {
   return name;
 }
 
-/** The custom property behind a colour role, taken from the built contract. */
-function propertyName(role: keyof ThemeColours): string {
-  return customPropertyName(tokens.colour[role]);
+/** The custom property behind a color role, taken from the built contract. */
+function propertyName(role: keyof ThemeColors): string {
+  return customPropertyName(tokens.color[role]);
 }
 
-/** Writes every colour the host gave as `#rrggbb` or `#rrggbbaa`. */
-function normalise(override: ThemeOverride): Record<ThemeName, ColourSet> {
-  const sets: Record<ThemeName, ColourSet> = { light: {}, dark: {} };
+/** Writes every color the host gave as `#rrggbb` or `#rrggbbaa`. */
+function normalize(override: ThemeOverride): Record<ThemeName, ColorSet> {
+  const sets: Record<ThemeName, ColorSet> = { light: {}, dark: {} };
   for (const theme of themeNames) {
-    for (const [role, value] of Object.entries(
-      override.colour?.[theme] ?? {},
-    )) {
+    for (const [role, value] of Object.entries(override.color?.[theme] ?? {})) {
       if (value !== undefined) {
-        Object.assign(sets[theme], { [role]: toHex(parseColour(value)) });
+        Object.assign(sets[theme], { [role]: toHex(parseColor(value)) });
       }
     }
   }
   return sets;
 }
 
-/** The colour flattened over the theme's page background, which a host cannot change. */
-function flatten(theme: ThemeName, colour: string): string {
-  return toHex(compositeOver(colour, themeValues[theme].colour.pageBackground));
+/** The color flattened over the theme's page background, which a host cannot change. */
+function flatten(theme: ThemeName, color: string): string {
+  return toHex(compositeOver(color, themeValues[theme].color.pageBackground));
 }
 
 /** The roles one theme writes: the host's and the accent's, and the fill pair. */
-type WrittenSet = ColourSet & Partial<FillColours>;
+type WrittenSet = ColorSet & Partial<FillColors>;
 
-/** What one theme writes: the colours, and the opaque surfaces for where blur is off. */
-interface ThemeColourSets {
-  colours: WrittenSet;
-  opaque: ColourSet;
+/** What one theme writes: the colors, and the opaque surfaces for where blur is off. */
+interface ThemeColorSets {
+  colors: WrittenSet;
+  opaque: ColorSet;
 }
 
 /**
@@ -261,31 +259,31 @@ interface ThemeColourSets {
  * set over the page background, and defaults the inner focus ring to the
  * opaque surface so the two-tone ring follows a changed surface.
  */
-function derive(theme: ThemeName, set: ColourSet): ThemeColourSets {
-  const opaque: ColourSet = {};
+function derive(theme: ThemeName, set: ColorSet): ThemeColorSets {
+  const opaque: ColorSet = {};
   for (const role of surfaceRoles) {
-    const colour = set[role];
-    if (colour !== undefined) {
-      opaque[role] = flatten(theme, colour);
+    const color = set[role];
+    if (color !== undefined) {
+      opaque[role] = flatten(theme, color);
     }
   }
-  const colours = { ...set };
+  const colors = { ...set };
   if (opaque.surface !== undefined && set.focusRingInner === undefined) {
-    colours.focusRingInner = opaque.surface;
+    colors.focusRingInner = opaque.surface;
   }
-  return { colours, opaque };
+  return { colors, opaque };
 }
 
-function checkSets(sets: Record<ThemeName, ColourSet>): ThemeContrastCheck {
-  return checkThemeContrast({ colour: sets });
+function checkSets(sets: Record<ThemeName, ColorSet>): ThemeContrastCheck {
+  return checkThemeContrast({ color: sets });
 }
 
 function declarationsOf(set: WrittenSet): string[] {
-  return colourRoleNames.flatMap((role) => {
+  return colorRoleNames.flatMap((role) => {
     const value = (set as Partial<Record<string, string>>)[role];
     return value === undefined
       ? []
-      : [`${propertyName(role as keyof ThemeColours)}: ${value};`];
+      : [`${propertyName(role as keyof ThemeColors)}: ${value};`];
   });
 }
 
@@ -328,11 +326,11 @@ function mediaRule(context: Context, ...extra: string[]): string {
   return `@media ${[...context.media, ...extra, ...HIGH_CONTRAST_GUARDS].join(" and ")}`;
 }
 
-/** The rules for one theme: its colours, then its opaque surfaces where blur is off. */
+/** The rules for one theme: its colors, then its opaque surfaces where blur is off. */
 function renderTheme(
   theme: ThemeName,
   scope: string,
-  { colours, opaque }: ThemeColourSets,
+  { colors, opaque }: ThemeColorSets,
 ): string[] {
   const rules: string[] = [];
   const places = contexts[theme].filter(
@@ -340,7 +338,7 @@ function renderTheme(
   );
   for (const context of places) {
     const selector = selectorFor(scope, context);
-    const base = declarationsOf(colours);
+    const base = declarationsOf(colors);
     const flat = declarationsOf(opaque);
     if (base.length > 0) {
       rules.push(renderRule([mediaRule(context)], selector, base));
@@ -355,10 +353,10 @@ function renderTheme(
   return rules;
 }
 
-/** The declarations the non-colour fields write, or why one was refused. */
+/** The declarations the non-color fields write, or why one was refused. */
 interface StaticReading {
   declarations: string[];
-  invalid: InvalidColour[];
+  invalid: InvalidColor[];
 }
 
 /** One field of an override that may be anything, or `undefined` when it has none. */
@@ -374,7 +372,7 @@ function fieldOf(
 function refusedField(
   role: "fontFamily" | "shape",
   value: unknown,
-  reason: InvalidColourReason,
+  reason: InvalidColorReason,
 ): StaticReading {
   return {
     declarations: [],
@@ -429,7 +427,7 @@ function readShapeField(value: unknown): StaticReading {
   };
 }
 
-/** Reads the fields that are not colours: the font family and the shape. */
+/** Reads the fields that are not colors: the font family and the shape. */
 function readStaticFields(override: unknown): StaticReading {
   const readings = [
     readFont(fieldOf(override, "fontFamily")),
@@ -451,7 +449,7 @@ function renderStatic(scope: string, declarations: string[]): string[] {
 
 function refused(
   findings: ContrastFinding[],
-  invalid: InvalidColour[],
+  invalid: InvalidColor[],
   invalidScope: boolean,
   failures: AccentFailure[] = [],
 ): ThemeStylesheetRefused {
@@ -467,7 +465,7 @@ function refused(
 }
 
 /**
- * Generates the stylesheet that applies a colour override to the SDK's
+ * Generates the stylesheet that applies a color override to the SDK's
  * interface inside `options.scope`, or refuses.
  *
  * The host serves the result as a same-origin file, linked after the SDK's
@@ -477,7 +475,7 @@ function refused(
  * applying through `1.x`, and the host never writes one.
  *
  * A theme below WCAG 2.2 AA is refused: the result carries the findings and
- * no CSS, so a host fixes its colours first. The check measures the colours
+ * no CSS, so a host fixes its colors first. The check measures the colors
  * as written to the stylesheet, with the inner focus ring and the opaque
  * surfaces derived. The opaque surface is the surface flattened over the
  * theme's page background, used where `backdrop-filter` is not supported and
@@ -485,20 +483,20 @@ function refused(
  * roles and the data palette are not overridable.
  *
  * Every rule is written for `(not (prefers-contrast: more))` and
- * `(not (forced-colors: active))`, so high-contrast and forced-colours users
- * keep the SDK's own values. A colour is written back as `#rrggbb` or
+ * `(not (forced-colors: active))`, so high-contrast and forced-colors users
+ * keep the SDK's own values. A color is written back as `#rrggbb` or
  * `#rrggbbaa`, parsed with the same strict reader as
  * {@link checkThemeContrast}, so nothing else can enter the stylesheet.
  *
- * `accent` is one brand colour for both themes. The tint, the text on the
+ * `accent` is one brand color for both themes. The tint, the text on the
  * accent and the focus ring are derived from it, and in a theme where it falls
  * below AA its lightness moves to the nearest value that passes, with the hue
  * kept. The filled control and selected row are written whenever a theme sets
  * a role they are measured against: in light the accent and its tint, in dark
  * a stronger fill and a deeper row in the accent's hue that hold AA.
  * `derived` on the result lists each role and the value written. A role
- * set in `colour` is never moved: a failing one refuses the override, and
- * `failures` names the nearest colour that passes (see {@link resolveAccent}).
+ * set in `color` is never moved: a failing one refuses the override, and
+ * `failures` names the nearest color that passes (see {@link resolveAccent}).
  *
  * `shape` (`square`, `default` or `round`) sets the pill, sheet, control and
  * inner radii once for the scope, in the same rule as the font. `default`
@@ -521,7 +519,7 @@ function refused(
  *
  * Total: it never throws.
  *
- * @param override - The accent or the colours to change, per theme, and the font family.
+ * @param override - The accent or the colors to change, per theme, and the font family.
  * @param options - The scope to apply them in.
  * @returns The stylesheet and the findings, or the reasons it was refused.
  */
@@ -541,22 +539,22 @@ export function createThemeStylesheet(
   } catch {
     return refused(
       [],
-      [{ theme: null, role: "colour", value: undefined, reason: "unreadable" }],
+      [{ theme: null, role: "color", value: undefined, reason: "unreadable" }],
       scope === undefined,
     );
   }
 }
 
 /**
- * Adds the filled control and selected row to each theme whose colours write
+ * Adds the filled control and selected row to each theme whose colors write
  * one of the roles the pair is measured against (`FILL_INPUTS`), worked out
- * from those colours over the SDK's own, so the accent shorthand and a
+ * from those colors over the SDK's own, so the accent shorthand and a
  * role-by-role override give the same pair. Returns the sets with the pair,
  * the `derived` entries for what it wrote, and a failure for each theme where
  * no lightness holds.
  */
-function withFills(sets: Record<ThemeName, ThemeColourSets>): {
-  sets: Record<ThemeName, ThemeColourSets>;
+function withFills(sets: Record<ThemeName, ThemeColorSets>): {
+  sets: Record<ThemeName, ThemeColorSets>;
   derived: DerivedRole[];
   failures: AccentFailure[];
 } {
@@ -564,17 +562,17 @@ function withFills(sets: Record<ThemeName, ThemeColourSets>): {
   const derived: DerivedRole[] = [];
   const failures: AccentFailure[] = [];
   for (const theme of themeNames) {
-    const { colours } = sets[theme];
-    if (!FILL_INPUTS[theme].some((role) => colours[role] !== undefined)) {
+    const { colors } = sets[theme];
+    if (!FILL_INPUTS[theme].some((role) => colors[role] !== undefined)) {
       continue;
     }
-    const roles = { ...themeValues[theme].colour, ...colours };
+    const roles = { ...themeValues[theme].color, ...colors };
     const fills = fillRolesFor(theme, roles);
     if (typeof fills === "string") {
       failures.push(fillFailure(theme, fills, roles.accent));
       continue;
     }
-    result[theme] = { ...sets[theme], colours: { ...colours, ...fills } };
+    result[theme] = { ...sets[theme], colors: { ...colors, ...fills } };
     for (const role of ["accentFill", "selectedRow"] as const) {
       derived.push({ theme, role, value: fills[role], source: "derived" });
     }
@@ -595,15 +593,15 @@ function create(
   fields: string[],
   initialFindings: ContrastFinding[],
 ): ThemeStylesheet {
-  const sets = normalise(override);
+  const sets = normalize(override);
   const accent = fieldOf(override, "accent");
   const resolution =
     accent === undefined
       ? undefined
       : resolveAccent(accent, {
           explicit: {
-            light: derive("light", sets.light).colours,
-            dark: derive("dark", sets.dark).colours,
+            light: derive("light", sets.light).colors,
+            dark: derive("dark", sets.dark).colors,
           },
         });
   if (resolution?.ok === false) {
@@ -615,19 +613,19 @@ function create(
     );
   }
   for (const theme of themeNames) {
-    sets[theme] = { ...resolution?.colour[theme], ...sets[theme] };
+    sets[theme] = { ...resolution?.color[theme], ...sets[theme] };
   }
   const themeSets = {
     light: derive("light", sets.light),
     dark: derive("dark", sets.dark),
   };
   const check = checkSets({
-    light: themeSets.light.colours,
-    dark: themeSets.dark.colours,
+    light: themeSets.light.colors,
+    dark: themeSets.dark.colors,
   });
   const opaqueCheck = checkSets({
-    light: { ...themeSets.light.colours, ...themeSets.light.opaque },
-    dark: { ...themeSets.dark.colours, ...themeSets.dark.opaque },
+    light: { ...themeSets.light.colors, ...themeSets.light.opaque },
+    dark: { ...themeSets.dark.colors, ...themeSets.dark.opaque },
   });
   const findings = [
     ...check.findings,

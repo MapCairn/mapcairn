@@ -18,7 +18,7 @@ export function wrapLongitude(lng: number): number {
  * The copy of `lng` (it plus or minus whole turns) nearest `reference`.
  * @remarks A flat map draws copies of the world side by side, and the
  *   engine's `project` places a longitude on the copy it names: 190 is one
- *   world east of -170. Choosing the copy nearest the view centre keeps a
+ *   world east of -170. Choosing the copy nearest the view center keeps a
  *   mark near the antimeridian on screen.
  *
  * @internal

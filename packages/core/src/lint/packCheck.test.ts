@@ -379,7 +379,7 @@ describe("the files every tarball needs", () => {
   );
 });
 
-describe("the licence", () => {
+describe("the license", () => {
   it.each([undefined, "MIT", "GPL-3.0-or-later", ""])(
     "fails when it is %j",
     (license) => {
@@ -415,7 +415,7 @@ describe("the metadata the npm page shows", () => {
       /repository\.url/,
     ],
     [
-      "a url in another capitalisation",
+      "a url in another capitalization",
       repository({ url: "git+https://github.com/mapcairn/mapcairn.git" }),
       /repository\.url/,
     ],

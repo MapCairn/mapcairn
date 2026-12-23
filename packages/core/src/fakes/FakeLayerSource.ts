@@ -33,7 +33,7 @@ export type RecordedLayerRequest<T> = T & { readonly url: string };
  * layer wins. `requests` and `detailRequests` record what was asked, with the
  * URL the real source would have requested, worked out by the core URL
  * helpers. A detail URL off the definition's declared origins is refused
- * with `invalid`, as the real source does. Aborts are honoured before and
+ * with `invalid`, as the real source does. Aborts are honored before and
  * after a hold.
  *
  * `identify` is scripted apart from `load`, also per layer id, so a layer

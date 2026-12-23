@@ -1,7 +1,7 @@
 /** @jsxImportSource hono/jsx */
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { MessageCatalogue } from "@mapcairn/core";
+import type { MessageCatalog } from "@mapcairn/core";
 import { PrivacyPage } from "../app/PrivacyPage";
 import { ENGLISH } from "../i18n/hostLanguages";
 import { renderFragment } from "../server/render";
@@ -17,8 +17,8 @@ import { renderFragment } from "../server/render";
  * another), with `alternatives` in templates, and parsed into a detached element.
  */
 export async function privacyPageDom(
-  messages: MessageCatalogue = ENGLISH,
-  alternatives: readonly MessageCatalogue[] = [],
+  messages: MessageCatalog = ENGLISH,
+  alternatives: readonly MessageCatalog[] = [],
 ): Promise<HTMLElement> {
   const container = document.createElement("div");
   container.innerHTML = await renderFragment(

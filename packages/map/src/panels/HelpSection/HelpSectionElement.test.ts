@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import {
   DRAW_KEY_HELP,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   MAP_KEY_HELP,
   resolveText,
 } from "@mapcairn/core";
@@ -15,7 +15,7 @@ import type { HelpAbout } from "./helpAbout";
 import { type HelpContentOptions, helpContent } from "./helpContent";
 
 const tags = definePrivateElements();
-const english = new FakeMessageCatalogue();
+const english = new FakeMessageCatalog();
 const words = (text: string) => resolveText(english, text);
 
 const ALL: HelpContentOptions = {
@@ -46,7 +46,7 @@ async function mountHelp(
 
 const about: HelpAbout = {
   heading: "About this map",
-  text: "Open source, released under a licence.",
+  text: "Open source, released under a license.",
   link: { href: "https://example.org/source", label: "Read the source" },
 };
 

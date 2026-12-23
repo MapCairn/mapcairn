@@ -4,7 +4,7 @@ import {
   createFormatterRegistry,
   FakeFileSaver,
   FakeMapAdapter,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   formatMessage,
   type LayerDefinition,
   type Message,
@@ -16,7 +16,7 @@ import {
 } from "@mapcairn/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { elementHost } from "../panels/Section/Section.css";
-import { CatalogueStatusElement } from "./CatalogueStatusElement";
+import { CatalogStatusElement } from "./CatalogStatusElement";
 import type { DataLayers } from "./dataLayers";
 import { LayerItemElement } from "./LayerItemElement";
 import * as styles from "./Layers.css";
@@ -42,7 +42,7 @@ const FEATURES = [
 ];
 
 const layersState = layersStates(() => vi.fn());
-const messages = new FakeMessageCatalogue();
+const messages = new FakeMessageCatalog();
 const formatters = createFormatterRegistry();
 const say = (said: unknown) => formatMessage(messages, said as Message);
 
@@ -170,13 +170,13 @@ describe("LayersSectionElement", () => {
       expect(element.heading).toBeNull();
     });
 
-    it("draws nothing for a host with no layers, and the section once a catalogue loads", async () => {
+    it("draws nothing for a host with no layers, and the section once a catalog loads", async () => {
       const element = await mount({ layers: layersState([]) });
       expect(element.querySelector("*")).toBeNull();
 
       await update(element, {
         layers: layersState([], {
-          catalogue: {
+          catalog: {
             status: "loading",
             skipped: 0,
             refresh: "idle",
@@ -190,7 +190,7 @@ describe("LayersSectionElement", () => {
       expect(section).not.toHaveAttribute("aria-labelledby");
       expect(element.querySelector("h2, h3, h4, h5, h6")).toBeNull();
       expect(element.heading).toBeNull();
-      expect(byTestId("catalogue-status")).toHaveTextContent("Loading layers");
+      expect(byTestId("catalog-status")).toHaveTextContent("Loading layers");
       expect(button(/Turn off all/)).toBeUndefined();
     });
 
@@ -375,7 +375,7 @@ describe("LayersSectionElement", () => {
     const prototypes = {
       item: LayerItemElement,
       row: TurnOffRowElement,
-      status: CatalogueStatusElement,
+      status: CatalogStatusElement,
     };
     const spyOnDraws = () =>
       Object.values(prototypes).map((prototype) =>
@@ -397,9 +397,9 @@ describe("LayersSectionElement", () => {
       expect(draws.map((draw) => draw.mock.calls.length)).toEqual(drawn);
     });
 
-    it("draw the new words of the catalogue's status and a group's action", async () => {
+    it("draw the new words of the catalog's status and a group's action", async () => {
       const layers = layersState([layerOf(SAMPLE_FEED_LAYER)], {
-        catalogue: {
+        catalog: {
           status: "ready",
           skipped: 1,
           refresh: "idle",
@@ -410,7 +410,7 @@ describe("LayersSectionElement", () => {
       const element = await mount({ layers });
 
       await update(element, {
-        messages: new FakeMessageCatalogue({
+        messages: new FakeMessageCatalog({
           overrides: {
             "describe.layersSkipped": "{count} oorgeslaan|{count} oorgeslaan",
             "layers.turnOff.group":
@@ -419,7 +419,7 @@ describe("LayersSectionElement", () => {
         }),
       });
 
-      expect(get("catalogue-skipped")).toHaveTextContent("1 oorgeslaan");
+      expect(get("catalog-skipped")).toHaveTextContent("1 oorgeslaan");
       expect(button("1 af in Samples")).toBeDefined();
     });
 
@@ -441,11 +441,11 @@ describe("LayersSectionElement", () => {
       expect(button(/^Turn off all/)).toHaveTextContent("2 on");
     });
 
-    it("draw the new words when the catalogue changes", async () => {
+    it("draw the new words when the catalog changes", async () => {
       const element = await mount({ layers: state() });
 
       await update(element, {
-        messages: new FakeMessageCatalogue({
+        messages: new FakeMessageCatalog({
           overrides: { "layers.turnOff.all": "Alles af" },
         }),
       });
@@ -662,7 +662,7 @@ describe("LayersSectionElement", () => {
       input(date(), "2026-11-09");
 
       expect(say(announce.mock.calls[0]?.[0])).toBe(
-        "Time moved to 06:00 UTC on 9 November 2026, the nearest available.",
+        "Time moved to 06:00 UTC on November 9, 2026, the nearest available.",
       );
     });
 
@@ -928,7 +928,7 @@ describe("LayersSectionElement", () => {
     });
   });
 
-  describe("the catalogue's status", () => {
+  describe("the catalog's status", () => {
     const failed = {
       status: "failed",
       skipped: 0,
@@ -937,13 +937,13 @@ describe("LayersSectionElement", () => {
       awaited: true,
     } as const;
 
-    it("asks the catalogue to load again, and takes focus to its heading once Try again has gone", async () => {
-      const layers = layersState([], { catalogue: failed });
+    it("asks the catalog to load again, and takes focus to its heading once Try again has gone", async () => {
+      const layers = layersState([], { catalog: failed });
       const element = await mount({ layers });
       const retry = button("Try again") as HTMLButtonElement;
       retry.focus();
       retry.click();
-      expect(layers.retryCatalogue).toHaveBeenCalledOnce();
+      expect(layers.retryCatalog).toHaveBeenCalledOnce();
 
       await update(element, {
         layers: layersState([layerOf(SAMPLE_FEED_LAYER)]),
@@ -961,24 +961,24 @@ describe("LayersSectionElement", () => {
         awaited: true,
       } as const;
       const element = await mount({
-        layers: layersState([], { catalogue: awaited }),
+        layers: layersState([], { catalog: awaited }),
       });
-      expect(get("catalogue-status")).toHaveTextContent(
+      expect(get("catalog-status")).toHaveTextContent(
         "No layers are available.",
       );
 
       await update(element, {
         layers: layersState([layerOf(SAMPLE_FEED_LAYER)], {
-          catalogue: awaited,
+          catalog: awaited,
         }),
       });
-      expect(byTestId("catalogue-status")).toBeNull();
+      expect(byTestId("catalog-status")).toBeNull();
     });
 
     it("counts the definitions left out", async () => {
       await mount({
         layers: layersState([layerOf(SAMPLE_FEED_LAYER)], {
-          catalogue: {
+          catalog: {
             status: "ready",
             skipped: 3,
             refresh: "idle",
@@ -987,7 +987,7 @@ describe("LayersSectionElement", () => {
           },
         }),
       });
-      expect(get("catalogue-skipped")).toHaveTextContent(
+      expect(get("catalog-skipped")).toHaveTextContent(
         "3 layers could not be shown",
       );
     });

@@ -19,7 +19,7 @@ const START_VIEW: ViewState = {
   bearing: 0,
 };
 
-/** The basemap the map starts with, by its id in the built-in catalogue. */
+/** The basemap the map starts with, by its id in the built-in catalog. */
 export const START_BASEMAP_ID = "bright";
 
 /** The id of the one data layer the page draws. */
@@ -34,7 +34,7 @@ const COORDINATE_DECIMALS = 3;
 /** The decimal places of the zoom in the status line. */
 const ZOOM_DECIMALS = 1;
 
-const PLACE_COLOUR = "#b34700";
+const PLACE_COLOR = "#b34700";
 const PLACE_RADIUS = 9;
 
 /** A place the page draws. Invented for this example. */
@@ -48,7 +48,7 @@ export interface Place {
 /** The places the data layer draws. */
 export const PLACES: readonly Place[] = [
   { id: "north-cairn", name: "North cairn", lat: -33.88, lng: 18.4 },
-  { id: "harbour-cairn", name: "Harbour cairn", lat: -33.92, lng: 18.43 },
+  { id: "harbor-cairn", name: "Harbor cairn", lat: -33.92, lng: 18.43 },
   { id: "ridge-cairn", name: "Ridge cairn", lat: -33.96, lng: 18.46 },
 ];
 
@@ -57,7 +57,7 @@ export function placeFeatures(): MapFeature[] {
   return PLACES.map((place) => ({
     id: place.id,
     position: { lat: place.lat, lng: place.lng },
-    colour: PLACE_COLOUR,
+    color: PLACE_COLOR,
     radius: PLACE_RADIUS,
     shape: "circle",
   }));
@@ -92,11 +92,11 @@ export interface ShowMapOptions {
 
 /** A map that is showing, and what the page can do to it. */
 export interface HeadlessMap {
-  /** Swaps the basemap for one in the built-in catalogue. Rejects for an id it does not hold; says on the page when the swap fails. */
+  /** Swaps the basemap for one in the built-in catalog. Rejects for an id it does not hold; says on the page when the swap fails. */
   switchBasemap(id: string): Promise<void>;
   /**
    * Moves the map for an arrow key, zooms it for plus or minus and names the
-   * places at its centre for Enter. False, and nothing done, for any other
+   * places at its center for Enter. False, and nothing done, for any other
    * key and for any key pressed with ctrl, meta or alt, which belong to the
    * browser.
    */
@@ -110,13 +110,13 @@ export interface HeadlessMap {
 /** The status line for a view. */
 export function describeView(view: ViewState): string {
   const { lat, lng } = view.center;
-  return `Centre ${lat.toFixed(COORDINATE_DECIMALS)}, ${lng.toFixed(COORDINATE_DECIMALS)}, zoom ${view.zoom.toFixed(ZOOM_DECIMALS)}.`;
+  return `Center ${lat.toFixed(COORDINATE_DECIMALS)}, ${lng.toFixed(COORDINATE_DECIMALS)}, zoom ${view.zoom.toFixed(ZOOM_DECIMALS)}.`;
 }
 
 function basemapNamed(id: string): BasemapDefinition {
   const basemap = getBasemap(id);
   if (!basemap) {
-    throw new Error(`There is no basemap "${id}" in the built-in catalogue.`);
+    throw new Error(`There is no basemap "${id}" in the built-in catalog.`);
   }
   return basemap;
 }
@@ -126,7 +126,7 @@ function listen(adapter: MapAdapter, page: Page): () => void {
   const stops = [
     adapter.on("moveEnd", (view) => page.setStatus(describeView(view))),
     adapter.on("loading", (busy) => page.setBusy(busy)),
-    adapter.on("featureTap", ({ featureId }) => {
+    adapter.on("featureClick", ({ featureId }) => {
       const place = PLACES.find((each) => each.id === featureId);
       if (place) {
         page.setStatus(`Selected ${place.name}.`);
@@ -202,7 +202,7 @@ export async function showMap({
       return (
         pan(adapter, press.key) ||
         zoom(adapter, press.key) ||
-        nameCentre(adapter, page, press.key)
+        nameCenter(adapter, page, press.key)
       );
     },
     setReducedMotion(reduced) {
@@ -243,8 +243,8 @@ function zoom(adapter: MapAdapter, key: string): boolean {
   return false;
 }
 
-/** On Enter, says which places are at the centre of the map: the keyboard route to a feature. */
-function nameCentre(adapter: MapAdapter, page: Page, key: string): boolean {
+/** On Enter, says which places are at the center of the map: the keyboard route to a feature. */
+function nameCenter(adapter: MapAdapter, page: Page, key: string): boolean {
   if (key !== "Enter") {
     return false;
   }
@@ -256,8 +256,8 @@ function nameCentre(adapter: MapAdapter, page: Page, key: string): boolean {
     .filter((name) => name !== undefined);
   page.setStatus(
     names.length === 0
-      ? "No place at the centre of the map."
-      : `At the centre of the map: ${names.join(", ")}.`,
+      ? "No place at the center of the map."
+      : `At the center of the map: ${names.join(", ")}.`,
   );
   return true;
 }

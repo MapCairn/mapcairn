@@ -18,7 +18,7 @@ function marksTemplate(marks: PatternMarks): TemplateResult {
 /**
  * What a polygon or line looks like on the map, as a Lit template, drawn from
  * `shapeGlyphGeometry`. An area is drawn on the light ground, with its fill,
- * hatching and outline over it. Decorative, with colours and dashes as SVG
+ * hatching and outline over it. Decorative, with colors and dashes as SVG
  * attributes, never styles.
  *
  * @param patternId - The `id` of the hatching pattern, used only for a

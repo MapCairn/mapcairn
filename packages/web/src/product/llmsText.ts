@@ -29,7 +29,7 @@ import { productMarkdown } from "./productMarkdown";
  * one-sentence summary as a blockquote, a few plain paragraphs, then sections
  * of links with a note each. The product comes first and the playground
  * second. Both files are built from the product page's own content and the
- * catalogue's English text, so they cannot drift from what the pages say.
+ * catalog's English text, so they cannot drift from what the pages say.
  */
 
 /** A file in the repository as raw Markdown, which a model reads best. */
@@ -44,7 +44,7 @@ function docsPage(path: string): string {
 
 /** The one-sentence summary. */
 const SUMMARY =
-  "MapCairn is an open-source SDK, under the Apache-2.0 licence, for building accessible, privacy-respecting map applications on MapLibre GL JS, as one standard custom element that works in any framework or none.";
+  "MapCairn is an open-source SDK, under the Apache-2.0 license, for building accessible, privacy-respecting map applications on MapLibre GL JS, as one standard custom element that works in any framework or none.";
 
 /** What MapCairn is, what it is not, and how to use it today, in plain words. */
 const DETAILS = `It gives a team a complete map interface, open data layers defined as data, measuring and drawing tools, and a design system, with every service behind a small interface (a port) that a host implements with its own adapter. It is not a hosted service, a dataset or a GIS analysis engine, and MapLibre GL JS is its only map engine.
@@ -55,7 +55,7 @@ It is installed as one package, \`@mapcairn/sdk\`, with the package manager you 
 ${INSTALL_OPTIONS.map((option) => option.command).join("\n")}
 \`\`\`
 
-The package re-exports the map element, the logic and the design tokens from its root, and the MapLibre adapter at \`@mapcairn/sdk/adapter-maplibre\`; \`maplibre-gl\` is a required peer, and the root never imports the engine. The individual packages (\`@mapcairn/core\`, \`@mapcairn/map\`, \`@mapcairn/theme\` and \`@mapcairn/adapter-maplibre\`) are the advanced option, for a host that wants fewer dependencies. The source is on GitHub (linked below), with an example app in \`examples/embed\` (${EXAMPLE_APP_LINK.href}). The licence allows commercial use, and an app built with the SDK keeps its own source and licence. ${STATUS_LINE}`;
+The package re-exports the map element, the logic and the design tokens from its root, and the MapLibre adapter at \`@mapcairn/sdk/adapter-maplibre\`; \`maplibre-gl\` is a required peer, and the root never imports the engine. The individual packages (\`@mapcairn/core\`, \`@mapcairn/map\`, \`@mapcairn/theme\` and \`@mapcairn/adapter-maplibre\`) are the advanced option, for a host that wants fewer dependencies. The source is on GitHub (linked below), with an example app in \`examples/embed\` (${EXAMPLE_APP_LINK.href}). The license allows commercial use, and an app built with the SDK keeps its own source and license. ${STATUS_LINE}`;
 
 /** The playground's description, the same words its page renders for crawlers. */
 const PLAYGROUND_SUMMARY = hostMessage("host.map.summary");
@@ -93,8 +93,8 @@ const DOCUMENTS: readonly (readonly [string, string, string])[] = [
     "the directives a page hosting the SDK needs, and why",
   ],
   [
-    "Licence guide",
-    docsPage("guides/licence"),
+    "License guide",
+    docsPage("guides/license"),
     "what Apache-2.0 means for an app that uses the SDK",
   ],
   [
@@ -141,7 +141,7 @@ function linkSections(): string {
   ).join("\n");
   return `## Product
 
-- [MapCairn](${SITE_URL}/): the product page: what the SDK is, who it is for, the embedding example, when it fits and the licence.
+- [MapCairn](${SITE_URL}/): the product page: what the SDK is, who it is for, the embedding example, when it fits and the license.
 - [Product page as Markdown](${SITE_URL}/index.md): the same page as plain Markdown.
 
 ## Playground
@@ -155,13 +155,13 @@ function linkSections(): string {
 - [Documentation index](${DOCS_URL}llms.txt): every documentation page as a plain Markdown file, with a one-line description and its size, and the documentation's full text split by area into files of a bounded size.
 - [Documentation pages as data](${DOCS_URL}pages.json): every page with its title, address, description, headings and Markdown, as JSON.
 - [${STORYBOOK_LINK.text}](${STORYBOOK_LINK.href}): the workbench of the map element's interface, drawn state by state.
-- [API catalogue as data](${DOCS_URL}api.json): every export of the SDK packages with its signature and first sentence, as JSON.
+- [API catalog as data](${DOCS_URL}api.json): every export of the SDK packages with its signature and first sentence, as JSON.
 ${docs}
 
 ## Policies and source
 
 - [Privacy policy](${SITE_URL}/privacy): what the reference site stores and sends, and to whom.
-- [Source code](${SOURCE_REPOSITORY_URL}): the repository, open source under the Apache-2.0 licence, which allows commercial use.
+- [Source code](${SOURCE_REPOSITORY_URL}): the repository, open source under the Apache-2.0 license, which allows commercial use.
 - [${RELEASE_NOTES_LINK.text}](${RELEASE_NOTES_LINK.href}): what changed in each release.
 - [${SECURITY_LINK.text}](${SECURITY_LINK.href}): how to report a vulnerability.
 - [${DISCUSSIONS_LINK.text}](${DISCUSSIONS_LINK.href}): questions and answers in public.

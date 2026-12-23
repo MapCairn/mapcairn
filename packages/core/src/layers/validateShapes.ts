@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import { parseTemplate } from "./template";
 import {
-  checkColourSlot,
+  checkColorSlot,
   checkTemplate,
   isDefinitionText,
   isObject,
@@ -85,7 +85,7 @@ function checkField(
       : fields.includes(field as string);
   if (!known) {
     problems.add(
-      "style.colour.field",
+      "style.color.field",
       fields === null ? "must be a tile property name" : "is not a field",
     );
   }
@@ -112,60 +112,60 @@ function allDistinct(values: readonly unknown[]): boolean {
 
 function checkCategories(
   problems: Problems,
-  colour: Json,
+  color: Json,
   geometry: unknown,
   fields: FieldNames,
 ): ClassMarks | null {
-  checkField(problems, colour.field, fields);
-  if (!problems.list(colour.categories, "style.colour.categories")) {
+  checkField(problems, color.field, fields);
+  if (!problems.list(color.categories, "style.color.categories")) {
     return null;
   }
-  const categories = colour.categories.map((item) =>
+  const categories = color.categories.map((item) =>
     isObject(item) ? item : {},
   );
   categories.forEach((category, index) => {
-    const path = `style.colour.categories[${index}]`;
-    checkColourSlot(problems, category.colour, `${path}.colour`, "categorical");
+    const path = `style.color.categories[${index}]`;
+    checkColorSlot(problems, category.color, `${path}.color`, "categorical");
     problems.definitionText(category.label, `${path}.label`);
     checkMarks(problems, category, path, geometry);
   });
-  for (const key of ["value", "colour"]) {
+  for (const key of ["value", "color"]) {
     problems.unique(
       categories.map((category) => category[key]),
-      (index) => `style.colour.categories[${index}].${key}`,
+      (index) => `style.color.categories[${index}].${key}`,
     );
   }
-  const other = isObject(colour.other) ? colour.other : {};
-  checkColourSlot(
+  const other = isObject(color.other) ? color.other : {};
+  checkColorSlot(
     problems,
-    other.colour,
-    "style.colour.other.colour",
+    other.color,
+    "style.color.other.color",
     "categorical",
   );
-  if (!isDefinitionText(other.label) || !isObject(colour.other)) {
+  if (!isDefinitionText(other.label) || !isObject(color.other)) {
     problems.add(
-      "style.colour.other",
-      "must have a label and a categorical colour",
+      "style.color.other",
+      "must have a label and a categorical color",
     );
   }
-  checkMarks(problems, other, "style.colour.other", geometry);
+  checkMarks(problems, other, "style.color.other", geometry);
   return marksOf([...categories, other]);
 }
 
 function checkSteps(
   problems: Problems,
-  colour: Json,
+  color: Json,
   geometry: unknown,
   fields: FieldNames,
 ): ClassMarks | null {
-  checkField(problems, colour.field, fields);
-  if (!problems.list(colour.steps, "style.colour.steps")) {
+  checkField(problems, color.field, fields);
+  if (!problems.list(color.steps, "style.color.steps")) {
     return null;
   }
-  const steps = colour.steps.map((step) => (isObject(step) ? step : {}));
+  const steps = color.steps.map((step) => (isObject(step) ? step : {}));
   steps.forEach((step, index) => {
-    const path = `style.colour.steps[${index}]`;
-    checkColourSlot(problems, step.colour, `${path}.colour`, "ordinal");
+    const path = `style.color.steps[${index}]`;
+    checkColorSlot(problems, step.color, `${path}.color`, "ordinal");
     problems.definitionText(step.label, `${path}.label`);
     checkMarks(problems, step, path, geometry);
   });
@@ -175,7 +175,7 @@ function checkSteps(
       (index === 0 || (steps[index - 1]?.min as number) < step.min),
   );
   if (!ascending) {
-    problems.add("style.colour.steps", "minimums must be ascending numbers");
+    problems.add("style.color.steps", "minimums must be ascending numbers");
   }
   return marksOf(steps);
 }
@@ -183,16 +183,16 @@ function checkSteps(
 /** Checks one per-class list of marks against the ramp's length. */
 function checkMarkList(
   problems: Problems,
-  colour: Json,
+  color: Json,
   key: "patterns" | "dashes" | "widths",
   length: number,
   geometry: unknown,
 ): void {
-  const value = colour[key];
+  const value = color[key];
   if (value === undefined) {
     return;
   }
-  const path = `style.colour.${key}`;
+  const path = `style.color.${key}`;
   if (!Array.isArray(value) || value.length !== length) {
     problems.add(path, "must have one entry for each class of the ramp");
     return;
@@ -214,45 +214,42 @@ function checkMarkList(
 
 function checkIntervals(
   problems: Problems,
-  colour: Json,
+  color: Json,
   geometry: unknown,
   fields: FieldNames,
 ): ClassMarks | null {
-  checkField(problems, colour.field, fields);
-  const { min, max } = colour;
+  checkField(problems, color.field, fields);
+  const { min, max } = color;
   if (typeof min !== "number" || typeof max !== "number") {
-    problems.add("style.colour", "min and max must be numbers");
+    problems.add("style.color", "min and max must be numbers");
   } else if (!(min < max)) {
-    problems.add("style.colour", "min must be below max");
+    problems.add("style.color", "min must be below max");
   }
-  if (
-    colour.unit !== undefined &&
-    layerTextSource(colour.unit, true) === null
-  ) {
-    problems.add("style.colour.unit", "must be text");
+  if (color.unit !== undefined && layerTextSource(color.unit, true) === null) {
+    problems.add("style.color.unit", "must be text");
   }
-  const ramp = list(colour.ramp);
+  const ramp = list(color.ramp);
   if (ramp.length < MIN_CLASSES || ramp.length > MAX_CLASSES) {
     problems.add(
-      "style.colour.ramp",
+      "style.color.ramp",
       `must have ${MIN_CLASSES} to ${MAX_CLASSES} classes`,
     );
     return null;
   }
   ramp.forEach((slot, index) => {
-    checkColourSlot(problems, slot, `style.colour.ramp[${index}]`, "ordinal");
+    checkColorSlot(problems, slot, `style.color.ramp[${index}]`, "ordinal");
   });
   for (const key of ["patterns", "dashes", "widths"] as const) {
-    checkMarkList(problems, colour, key, ramp.length, geometry);
+    checkMarkList(problems, color, key, ramp.length, geometry);
   }
   return {
-    patterns: ramp.map((_, index) => list(colour.patterns)[index] ?? "solid"),
-    dashes: ramp.map((_, index) => list(colour.dashes)[index] ?? "solid"),
-    widths: ramp.map((_, index) => list(colour.widths)[index] ?? null),
+    patterns: ramp.map((_, index) => list(color.patterns)[index] ?? "solid"),
+    dashes: ramp.map((_, index) => list(color.dashes)[index] ?? "solid"),
+    widths: ramp.map((_, index) => list(color.widths)[index] ?? null),
   };
 }
 
-/** Whether a label template shows the field the colour rule reads. */
+/** Whether a label template shows the field the color rule reads. */
 function labelNames(label: unknown, field: unknown): boolean {
   if (!isObject(label)) {
     return false;
@@ -265,9 +262,9 @@ function labelNames(label: unknown, field: unknown): boolean {
 
 /**
  * Checks a polygon or line style: its geometry, widths, dashes and label,
- * and its colour rule. Colour is never the only signal: a rule with several
+ * and its color rule. Color is never the only signal: a rule with several
  * classes needs a pattern, a width or a dash that is different in every
- * class, or a label that names the field the colour reads.
+ * class, or a label that names the field the color reads.
  */
 export function checkShapeStyle(
   problems: Problems,
@@ -312,41 +309,41 @@ export function checkShapeStyle(
         options,
       );
     }
-    const { minzoom } = style.label;
+    const { minZoom } = style.label;
     if (
-      minzoom !== undefined &&
-      (typeof minzoom !== "number" || minzoom < 0 || minzoom > MAX_LABEL_ZOOM)
+      minZoom !== undefined &&
+      (typeof minZoom !== "number" || minZoom < 0 || minZoom > MAX_LABEL_ZOOM)
     ) {
       problems.add(
-        "style.label.minzoom",
+        "style.label.minZoom",
         `must be from 0 to ${MAX_LABEL_ZOOM}`,
       );
     }
   }
 
-  const colour = style.colour;
-  if (!problems.object(colour, "style.colour")) {
+  const color = style.color;
+  if (!problems.object(color, "style.color")) {
     return;
   }
   let marks: ClassMarks | null = null;
-  switch (colour.kind) {
+  switch (color.kind) {
     case "fixed":
-      checkColourSlot(problems, colour.colour, "style.colour.colour");
-      problems.definitionText(colour.label, "style.colour.label");
-      checkMarks(problems, colour, "style.colour", geometry);
+      checkColorSlot(problems, color.color, "style.color.color");
+      problems.definitionText(color.label, "style.color.label");
+      checkMarks(problems, color, "style.color", geometry);
       return;
     case "category":
-      marks = checkCategories(problems, colour, geometry, fields);
+      marks = checkCategories(problems, color, geometry, fields);
       break;
     case "steps":
-      marks = checkSteps(problems, colour, geometry, fields);
+      marks = checkSteps(problems, color, geometry, fields);
       break;
     case "intervals":
-      marks = checkIntervals(problems, colour, geometry, fields);
+      marks = checkIntervals(problems, color, geometry, fields);
       break;
     default:
       problems.add(
-        "style.colour.kind",
+        "style.color.kind",
         "must be fixed, category, steps or intervals",
       );
       return;
@@ -356,11 +353,11 @@ export function checkShapeStyle(
     !allDistinct(marks.patterns) &&
     !allDistinct(marks.dashes) &&
     !allDistinct(marks.widths) &&
-    !labelNames(style.label, colour.field)
+    !labelNames(style.label, color.field)
   ) {
     problems.add(
-      "style.colour",
-      "colour must not be the only signal: give every class its own pattern, width or dash, or add a label that names the field",
+      "style.color",
+      "color must not be the only signal: give every class its own pattern, width or dash, or add a label that names the field",
     );
   }
 }

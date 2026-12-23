@@ -37,5 +37,5 @@ it("links the reference site's pages by full address and this site's pages by pa
   expect(hrefs["Try the playground"]).toBe(`${HOST_ORIGIN}/map`);
   expect(hrefs["Privacy policy"]).toBe(`${HOST_ORIGIN}/privacy`);
   expect(hrefs.Blog).toBe(`${BASE_URL}blog/`);
-  expect(hrefs["Licence guide"]).toBe(`${BASE_URL}guides/licence/`);
+  expect(hrefs["License guide"]).toBe(`${BASE_URL}guides/license/`);
 });

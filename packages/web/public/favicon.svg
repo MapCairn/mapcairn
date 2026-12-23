@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <title>MapCairn</title>
   <!-- Adaptive favicon: the small cut of the cairn (docs/brand/logo-mark-small.svg). Light: #0d70d4
-       tile, white stones. Dark: #94c1fa tile, #062d59 stones. A halo in the tile colour draws the
+       tile, white stones. Dark: #94c1fa tile, #062d59 stones. A halo in the tile color draws the
        line between stones. -->
   <style>
     .tile { fill: #0d70d4; }

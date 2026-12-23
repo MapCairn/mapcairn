@@ -127,13 +127,13 @@ export function isHeadlessAppFile(file) {
   return !APP_EXCLUDED.some((pattern) => pattern.test(file));
 }
 
-/** How the example's status line starts once the map has moved, and once Enter has named its centre. */
-const MOVED_STATUS = /^Centre -?\d/;
-const CENTRE_STATUS = /at the centre of the map/i;
+/** How the example's status line starts once the map has moved, and once Enter has named its center. */
+const MOVED_STATUS = /^Center -?\d/;
+const CENTER_STATUS = /at the center of the map/i;
 
 /**
  * What is wrong with the headless page's keyboard: an arrow key must move the
- * map and so change the status line, and Enter must say what is at its centre.
+ * map and so change the status line, and Enter must say what is at its center.
  *
  * @param {{ start: string, afterArrow: string, afterEnter: string }} status The status line before a key, after an arrow key and after Enter.
  * @returns {string[]}
@@ -145,9 +145,9 @@ export function headlessKeyProblems({ start, afterArrow, afterEnter }) {
       `an arrow key on the map region did not move the map: the status line went from "${start}" to "${afterArrow}"`,
     );
   }
-  if (!CENTRE_STATUS.test(afterEnter)) {
+  if (!CENTER_STATUS.test(afterEnter)) {
     problems.push(
-      `Enter on the map region did not say what is at the centre: the status line reads "${afterEnter}"`,
+      `Enter on the map region did not say what is at the center: the status line reads "${afterEnter}"`,
     );
   }
   return problems;

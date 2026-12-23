@@ -2,8 +2,8 @@
 // Copyright MapCairn contributors
 import {
   createFakeServices,
-  EN_GB_CATALOGUE,
-  FakeMessageCatalogue,
+  EN_US_CATALOG,
+  FakeMessageCatalog,
   type LatLng,
 } from "@mapcairn/core";
 import { describe, expect, it, vi } from "vitest";
@@ -47,7 +47,7 @@ function inputs(
     pin: null,
     headingLevel: 3,
     units: "metric",
-    centre: () => null,
+    center: () => null,
     direction: "ltr",
     reducedMotion: false,
     searchProvider: createFakeServices().search,
@@ -58,7 +58,7 @@ function inputs(
 
 const context = {
   headingId: "panel",
-  messages: new FakeMessageCatalogue(),
+  messages: new FakeMessageCatalog(),
   announce: () => {},
 };
 
@@ -128,7 +128,7 @@ describe("createDirectionsPanelBinding", () => {
   it("shows the host's note in place of the default", () => {
     const { draw } = drawn();
     expect(draw(inputs()).content.note).toBe(
-      EN_GB_CATALOGUE["tools.directions.note"],
+      EN_US_CATALOG["tools.directions.note"],
     );
     expect(draw(inputs({ note: "Sent to Example." })).content.note).toBe(
       "Sent to Example.",
@@ -152,13 +152,13 @@ describe("createDirectionsPanelBinding", () => {
     expect(after.status).toBe(before.status);
   });
 
-  it("rebuilds every set of words for another catalogue", () => {
+  it("rebuilds every set of words for another catalog", () => {
     const { draw } = drawn();
     const first = inputs();
     const before = draw(first);
     const after = draw(first, {
       ...context,
-      messages: new FakeMessageCatalogue(),
+      messages: new FakeMessageCatalog(),
     });
     expect(after.content).not.toBe(before.content);
     expect(after.stopsWords).not.toBe(before.stopsWords);
@@ -201,15 +201,15 @@ describe("createDirectionsPanelBinding", () => {
     expect(loading.status).not.toBe(miles.status);
   });
 
-  it("adds a stop at the free centre of the map, read when asked", () => {
+  it("adds a stop at the free center of the map, read when asked", () => {
     const { panel, draw } = drawn();
     const directions = fakeDirections();
-    let centre: LatLng | null = null;
-    draw(inputs({ directions, centre: () => centre }));
-    panel.addAtCentre?.();
+    let center: LatLng | null = null;
+    draw(inputs({ directions, center: () => center }));
+    panel.addAtCenter?.();
     expect(directions.addStop).not.toHaveBeenCalled();
-    centre = PARIS;
-    panel.addAtCentre?.();
+    center = PARIS;
+    panel.addAtCenter?.();
     expect(directions.addStop).toHaveBeenCalledExactlyOnceWith(PARIS);
   });
 
@@ -223,7 +223,7 @@ describe("createDirectionsPanelBinding", () => {
     panel.addPin?.();
     expect(directions.addStop).toHaveBeenCalledExactlyOnceWith(
       PARIS,
-      EN_GB_CATALOGUE["tools.directions.droppedPin"],
+      EN_US_CATALOG["tools.directions.droppedPin"],
     );
   });
 });

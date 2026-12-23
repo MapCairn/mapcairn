@@ -6,7 +6,7 @@ import { CONNECTION_SETTLE_MS, TIMER_SLACK_MS } from "../support/timers";
 import { openRoute, ROUTE_VIEWPORTS, type RouteLanguage } from "./route";
 
 /*
- * The status banners and a toolbar share the bottom-centre slot of the
+ * The status banners and a toolbar share the bottom-center slot of the
  * element, and what the slot holds decides how much room the end stack has
  * for its zoom buttons. With the draw toolbar open, the element shows one
  * banner at a time, the most recently raised, so a location error and the

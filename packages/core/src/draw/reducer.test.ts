@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
-import { FakeMessageCatalogue } from "../fakes/FakeMessageCatalogue";
+import { FakeMessageCatalog } from "../fakes/FakeMessageCatalog";
 import {
   canRemoveVertex,
   createDrawReducer,
@@ -78,13 +78,13 @@ describe("setMode", () => {
 });
 
 describe("createDrawReducer", () => {
-  const afrikaans = new FakeMessageCatalogue({
+  const afrikaans = new FakeMessageCatalog({
     language: "af",
     overrides: { "draw.shapeLabel.polygon": "Veelhoek {serial}" },
   });
   const reduce = createDrawReducer(afrikaans);
 
-  it("names a shape it starts in the words of the catalogue", () => {
+  it("names a shape it starts in the words of the catalog", () => {
     const state = TRIANGLE.reduce(
       (current, action) => reduce(current, action),
       POLYGONS,
@@ -159,18 +159,18 @@ describe("addVertex", () => {
     ]);
     const shape = onlyShape(state);
     expect(shape.done).toBe(true);
-    expect(shape.radiusMetres).toBeGreaterThan(1000);
-    expect(shape.radiusMetres).toBeLessThan(1200);
+    expect(shape.radiusMeters).toBeGreaterThan(1000);
+    expect(shape.radiusMeters).toBeLessThan(1200);
     expect(shape.vertices).toEqual([p(36.82, -1.29)]);
   });
 
-  it("rejects a circle radius of nothing and keeps the centre", () => {
+  it("rejects a circle radius of nothing and keeps the center", () => {
     const state = run([
       { type: "setMode", kind: "circle" },
       add(36.82, -1.29),
       add(36.82, -1.29),
     ]);
-    expect(draftOf(state)?.radiusMetres).toBeUndefined();
+    expect(draftOf(state)?.radiusMeters).toBeUndefined();
     expect(state.lastEvent).toEqual({
       type: "rejected",
       issue: "degenerate",
@@ -393,7 +393,7 @@ describe("moveVertex", () => {
     expect(second.past.length).toBe(triangle.past.length + 2);
   });
 
-  it("moves a circle's centre", () => {
+  it("moves a circle's center", () => {
     const circle = run([
       { type: "setMode", kind: "circle" },
       add(0, 0),
@@ -407,7 +407,7 @@ describe("moveVertex", () => {
       to: p(5, 5),
     });
     expect(onlyShape(moved).vertices[0]).toEqual(p(5, 5));
-    expect(onlyShape(moved).radiusMetres).toBe(onlyShape(circle).radiusMetres);
+    expect(onlyShape(moved).radiusMeters).toBe(onlyShape(circle).radiusMeters);
   });
 });
 
@@ -423,20 +423,20 @@ describe("setRadius", () => {
     const state = drawReducer(circle, {
       type: "setRadius",
       shapeId: id,
-      metres: 250,
+      meters: 250,
     });
-    expect(onlyShape(state).radiusMetres).toBe(250);
+    expect(onlyShape(state).radiusMeters).toBe(250);
   });
 
   it("rejects a radius that is zero, negative, not finite or too large", () => {
-    for (const metres of [0, -5, Number.NaN, 20_000_000]) {
+    for (const meters of [0, -5, Number.NaN, 20_000_000]) {
       const state = drawReducer(circle, {
         type: "setRadius",
         shapeId: id,
-        metres,
+        meters,
       });
-      expect(onlyShape(state).radiusMetres).toBe(
-        onlyShape(circle).radiusMetres,
+      expect(onlyShape(state).radiusMeters).toBe(
+        onlyShape(circle).radiusMeters,
       );
       expect(state.lastEvent?.type).toBe("rejected");
     }
@@ -448,7 +448,7 @@ describe("setRadius", () => {
       drawReducer(polygon, {
         type: "setRadius",
         shapeId: onlyShape(polygon).id,
-        metres: 5,
+        meters: 5,
       }),
     ).toBe(polygon);
   });
@@ -456,8 +456,8 @@ describe("setRadius", () => {
   it("coalesces nudges of one radius into one undo step", () => {
     const state = run(
       [
-        { type: "setRadius", shapeId: id, metres: 300, coalesceKey: "r" },
-        { type: "setRadius", shapeId: id, metres: 310, coalesceKey: "r" },
+        { type: "setRadius", shapeId: id, meters: 300, coalesceKey: "r" },
+        { type: "setRadius", shapeId: id, meters: 310, coalesceKey: "r" },
       ],
       circle,
     );
@@ -592,7 +592,7 @@ describe("canRemoveVertex", () => {
 });
 
 describe("removeVertex", () => {
-  it("removes a vertex from a polygon of four and selects its neighbour", () => {
+  it("removes a vertex from a polygon of four and selects its neighbor", () => {
     const square = run([
       add(0, 0),
       add(1, 0),
@@ -921,7 +921,7 @@ describe("load", () => {
         type: "load",
         shapes: [
           { kind: "polygon", vertices: [p(0, 0), p(1, 0), p(0, 1)] },
-          { kind: "circle", vertices: [p(36.8, -1.3)], radiusMetres: 400 },
+          { kind: "circle", vertices: [p(36.8, -1.3)], radiusMeters: 400 },
           { kind: "point", vertices: [p(2.35, 48.85)] },
         ],
       },

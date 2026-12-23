@@ -8,7 +8,7 @@ import { hostText } from "../../i18n/hostMessages";
  * combines the period and whether smaller quakes are included, so it is a
  * derived variable. The hour is offered unfiltered only (its 2.5 feed is
  * usually empty) and the week at 2.5 and above only (the full week is over
- * 1 MB). USGS sends `max-age=60`, which the source honours.
+ * 1 MB). USGS sends `max-age=60`, which the source honors.
  *
  * Saving is allowed: the USGS copyrights and credits page says USGS-authored
  * or produced data are in the US public domain and asks only for the credit
@@ -84,34 +84,34 @@ const earthquakes: FeedLayerDefinition = {
     },
   },
   style: {
-    colour: {
+    color: {
       kind: "steps",
       field: "magnitude",
       steps: [
         {
           min: -10,
           label: hostText("layer.earthquakes.key.1"),
-          colour: "ordinal-1",
+          color: "ordinal-1",
         },
         {
           min: 2.5,
           label: hostText("layer.earthquakes.key.2"),
-          colour: "ordinal-2",
+          color: "ordinal-2",
         },
         {
           min: 4.5,
           label: hostText("layer.earthquakes.key.3"),
-          colour: "ordinal-3",
+          color: "ordinal-3",
         },
         {
           min: 6,
           label: hostText("layer.earthquakes.key.4"),
-          colour: "ordinal-4",
+          color: "ordinal-4",
         },
         {
           min: 7,
           label: hostText("layer.earthquakes.key.5"),
-          colour: "ordinal-5",
+          color: "ordinal-5",
         },
       ],
     },

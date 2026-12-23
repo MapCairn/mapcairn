@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
-import { FakeMessageCatalogue } from "../fakes/FakeMessageCatalogue";
+import { FakeMessageCatalog } from "../fakes/FakeMessageCatalog";
 import { formatMessage } from "../messages/formatMessage";
 import { cpuMillis } from "../propertyTesting/cpuMillis";
 import { shapesToCsv, shapesToGeoJson, shapesToWkt } from "./export";
@@ -27,7 +27,7 @@ function readable(result: ShapeImport) {
     ? result
     : {
         ...result,
-        detail: formatMessage(new FakeMessageCatalogue(), result.detail),
+        detail: formatMessage(new FakeMessageCatalog(), result.detail),
       };
 }
 
@@ -208,11 +208,25 @@ describe("parseShapeFile with GeoJSON", () => {
       kind: "circle",
       label: "Circle 1",
       vertices: [p(36.8219, -1.2921)],
-      radiusMetres: 500,
+      radiusMeters: 500,
       done: true,
     };
     expect(shapesOf(parseShapeFile(json(shapesToGeoJson([circle]))))).toEqual([
-      { kind: "circle", vertices: [p(36.8219, -1.2921)], radiusMetres: 500 },
+      { kind: "circle", vertices: [p(36.8219, -1.2921)], radiusMeters: 500 },
+    ]);
+  });
+
+  it("reads a circle from a GeoJSON file written when the exporter spelled its center differently", () => {
+    const result = parseShapeFile(
+      json(
+        feature(
+          { type: "Polygon", coordinates: [SQUARE] },
+          { type: "circle", radius_m: 500, centre: [36.8219, -1.2921] },
+        ),
+      ),
+    );
+    expect(shapesOf(result)).toEqual([
+      { kind: "circle", vertices: [p(36.8219, -1.2921)], radiusMeters: 500 },
     ]);
   });
 
@@ -221,7 +235,7 @@ describe("parseShapeFile with GeoJSON", () => {
       json(
         feature(
           { type: "Polygon", coordinates: [SQUARE] },
-          { type: "circle", radius_m: "500", centre: [1, 1] },
+          { type: "circle", radius_m: "500", center: [1, 1] },
         ),
       ),
     );
@@ -235,7 +249,7 @@ describe("parseShapeFile with GeoJSON", () => {
         json(
           feature(
             { type: "Polygon", coordinates: [SQUARE] },
-            { type: "circle", radius_m: radius, centre: [0.5, 0.5] },
+            { type: "circle", radius_m: radius, center: [0.5, 0.5] },
           ),
         ),
       );
@@ -244,20 +258,20 @@ describe("parseShapeFile with GeoJSON", () => {
     }
   });
 
-  it("reads a circle of a few centimetres back exactly, from where it was written", () => {
+  it("reads a circle of a few centimeters back exactly, from where it was written", () => {
     const circle: DrawShape = {
       id: "shape-1",
       kind: "circle",
       label: "Circle 1",
       vertices: [p(36.82190123456789, -1.29210987654321)],
-      radiusMetres: 0.0123,
+      radiusMeters: 0.0123,
       done: true,
     };
     expect(shapesOf(parseShapeFile(json(shapesToGeoJson([circle]))))).toEqual([
       {
         kind: "circle",
         vertices: [p(36.82190123456789, -1.29210987654321)],
-        radiusMetres: 0.0123,
+        radiusMeters: 0.0123,
       },
     ]);
   });
@@ -291,7 +305,7 @@ describe("parseShapeFile with GeoJSON", () => {
         feature({ type: "Point", coordinates: [1, 2] }),
         feature(
           { type: "Point", coordinates: [0, 0] },
-          { type: "circle", radius_m: 20_000_000, centre: [0, 0] },
+          { type: "circle", radius_m: 20_000_000, center: [0, 0] },
         ),
         { type: "Topology" },
       ),
@@ -400,10 +414,10 @@ describe("parseShapeFile with GeoJSON", () => {
     expect(({} as Record<string, unknown>).type).toBeUndefined();
     expect(
       parseShapeFile('{"type":"constructor","coordinates":[1,1]}'),
-    ).toEqual({ ok: false, kind: "not-recognised" });
+    ).toEqual({ ok: false, kind: "not-recognized" });
     expect(parseShapeFile('{"type":"FeatureCollection"}')).toEqual({
       ok: false,
-      kind: "not-recognised",
+      kind: "not-recognized",
     });
   });
 
@@ -419,7 +433,7 @@ describe("parseShapeFile with GeoJSON", () => {
     ]) {
       expect(parseShapeFile(text)).toEqual({
         ok: false,
-        kind: "not-recognised",
+        kind: "not-recognized",
       });
     }
   });
@@ -526,7 +540,7 @@ describe("parseShapeFile refusals", () => {
   it("refuses text that is neither GeoJSON nor the draw tool's CSV", () => {
     expect(parseShapeFile("name,lat,lng\r\nA,1,2")).toEqual({
       ok: false,
-      kind: "not-recognised",
+      kind: "not-recognized",
     });
   });
 });
@@ -543,19 +557,33 @@ describe("parseShapeFile with CSV", () => {
       2,
     ),
     finished(
-      { kind: "circle", vertices: [p(36.8219, -1.2921)], radiusMetres: 500 },
+      { kind: "circle", vertices: [p(36.8219, -1.2921)], radiusMeters: 500 },
       3,
     ),
   ];
 
   it("reads back every kind of shape the exporter wrote, circles included", () => {
     expect(shapesOf(parseShapeFile(shapesToCsv(SHAPES)))).toEqual(
-      SHAPES.map(({ kind, vertices, radiusMetres }) =>
-        radiusMetres === undefined
+      SHAPES.map(({ kind, vertices, radiusMeters }) =>
+        radiusMeters === undefined
           ? { kind, vertices }
-          : { kind, vertices, radiusMetres },
+          : { kind, vertices, radiusMeters },
       ),
     );
+  });
+
+  it("reads a CSV written when the exporter spelled a circle's center differently", () => {
+    const result = parseShapeFile(
+      [
+        "id,type,area_m2,length_m,geometry,radius_m,centre_lng,centre_lat",
+        'shape-1,point,,,"{""type"":""Point"",""coordinates"":[18.4,-33.9]}",,,',
+        'shape-2,circle,785398,3142,"{""type"":""Polygon"",""coordinates"":[]}",500,36.8219,-1.2921',
+      ].join("\n"),
+    );
+    expect(shapesOf(result)).toEqual([
+      { kind: "point", vertices: [p(18.4, -33.9)] },
+      { kind: "circle", vertices: [p(36.8219, -1.2921)], radiusMeters: 500 },
+    ]);
   });
 
   it("reads the older five-column CSV, where a circle comes back as its polygon", () => {
@@ -596,7 +624,7 @@ describe("parseShapeFile with CSV", () => {
     });
   });
 
-  it("reads a circle row whose centre is outside the world as its geometry", () => {
+  it("reads a circle row whose center is outside the world as its geometry", () => {
     const header = shapesToCsv([]);
     const row =
       'c,circle,,,"{""type"":""Point"",""coordinates"":[1,2]}",500,200,0';
@@ -622,12 +650,12 @@ describe("parseShapeFile with CSV", () => {
     });
   });
 
-  it("reads a circle of a few centimetres back exactly, from where it was written", () => {
+  it("reads a circle of a few centimeters back exactly, from where it was written", () => {
     const circle = finished(
       {
         kind: "circle",
         vertices: [p(36.82190123456789, -1.29210987654321)],
-        radiusMetres: 0.004,
+        radiusMeters: 0.004,
       },
       0,
     );
@@ -635,7 +663,7 @@ describe("parseShapeFile with CSV", () => {
       {
         kind: "circle",
         vertices: [p(36.82190123456789, -1.29210987654321)],
-        radiusMetres: 0.004,
+        radiusMeters: 0.004,
       },
     ]);
   });
@@ -952,7 +980,7 @@ describe("parseShapeFile with WKT text", () => {
     for (const text of ["name,lat,lng\nA,1,2", "(1 2)"]) {
       expect(parseShapeFile(text)).toEqual({
         ok: false,
-        kind: "not-recognised",
+        kind: "not-recognized",
       });
     }
   });
@@ -1111,7 +1139,7 @@ describe("parseShapeFile with a WKT column", () => {
     ]) {
       expect(parseShapeFile(text)).toEqual({
         ok: false,
-        kind: "not-recognised",
+        kind: "not-recognized",
       });
     }
   });
@@ -1126,7 +1154,7 @@ describe("export then import", () => {
         { kind: "polygon", vertices: [p(0, 0), p(1, 0), p(1, 1), p(0, 1)] },
         2,
       ),
-      finished({ kind: "circle", vertices: [p(1, 2)], radiusMetres: 100 }, 3),
+      finished({ kind: "circle", vertices: [p(1, 2)], radiusMeters: 100 }, 3),
     ];
     const read = shapesOf(parseShapeFile(shapesToWkt(shapes)));
     expect(read.map((shape) => shape.kind)).toEqual([
@@ -1140,22 +1168,22 @@ describe("export then import", () => {
     ).toEqual(shapesToGeoJson(shapes).features.map((f) => f.geometry));
   });
 
-  it("brings back a circle of half a metre, from WKT and CSV, as a polygon that is kept", () => {
+  it("brings back a circle of half a meter, from WKT and CSV, as a polygon that is kept", () => {
     const shapes: DrawShape[] = [
-      finished({ kind: "circle", vertices: [p(1, 2)], radiusMetres: 0.5 }, 0),
+      finished({ kind: "circle", vertices: [p(1, 2)], radiusMeters: 0.5 }, 0),
     ];
     const fromWkt = parseShapeFile(shapesToWkt(shapes));
     expect(fromWkt).toMatchObject({ ok: true, skipped: {} });
     expect(shapesOf(fromWkt).map((shape) => shape.kind)).toEqual(["polygon"]);
     expect(shapesOf(parseShapeFile(shapesToCsv(shapes)))).toEqual([
-      { kind: "circle", vertices: [p(1, 2)], radiusMetres: 0.5 },
+      { kind: "circle", vertices: [p(1, 2)], radiusMeters: 0.5 },
     ]);
   });
 
   it("brings GeoJSON back as the same shapes", () => {
     const shapes: DrawShape[] = [
       finished({ kind: "point", vertices: [p(1, 2)] }, 0),
-      finished({ kind: "circle", vertices: [p(1, 2)], radiusMetres: 100 }, 1),
+      finished({ kind: "circle", vertices: [p(1, 2)], radiusMeters: 100 }, 1),
     ];
     const read = shapesOf(parseShapeFile(json(shapesToGeoJson(shapes))));
     expect(shapesToGeoJson(read.map(finished))).toEqual(
@@ -1168,7 +1196,7 @@ describe("shapeInputBounds", () => {
   it("holds every vertex, and the whole of a circle", () => {
     const bounds = shapeInputBounds([
       { kind: "point", vertices: [p(1, 2)] },
-      { kind: "circle", vertices: [p(10, 0)], radiusMetres: 111_195 },
+      { kind: "circle", vertices: [p(10, 0)], radiusMeters: 111_195 },
     ]);
     expect(bounds?.south).toBeCloseTo(-1, 3);
     expect(bounds?.north).toBeCloseTo(2, 6);
@@ -1263,7 +1291,7 @@ describe("suggestWktAxisOrder", () => {
     expect(used).toBeLessThan(200);
   });
 
-  it("makes no suggestion for a parenthesised pair that is not WKT", () => {
+  it("makes no suggestion for a parenthesized pair that is not WKT", () => {
     expect(
       suggestWktAxisOrder("name,notes\nSite (-33.9 151.2),visited", "lng-lat"),
     ).toBeNull();
@@ -1441,18 +1469,18 @@ describe("parseShapeFile with GPX", () => {
     });
   });
 
-  it("refuses damaged GPX whole, and leaves other XML to be not recognised", () => {
+  it("refuses damaged GPX whole, and leaves other XML to be not recognized", () => {
     expect(parseShapeFile(gpx('<wpt lat="1" lon="2">'))).toEqual({
       ok: false,
       kind: "gpx-unreadable",
     });
     expect(parseShapeFile("<svg><path/></svg>")).toEqual({
       ok: false,
-      kind: "not-recognised",
+      kind: "not-recognized",
     });
     expect(parseShapeFile("<")).toEqual({
       ok: false,
-      kind: "not-recognised",
+      kind: "not-recognized",
     });
   });
 
@@ -1466,7 +1494,7 @@ describe("parseShapeFile with GPX", () => {
         parseShapeFile(
           `<!DOCTYPE gpx [<!ENTITY lol "lol">${laughs}]>${gpx('<wpt lat="1" lon="2"><name>&lol9;</name></wpt>')}`,
         ),
-      ).toEqual({ ok: false, kind: "not-recognised" });
+      ).toEqual({ ok: false, kind: "not-recognized" });
       expect(
         parseShapeFile(gpx('<wpt lat="1" lon="2"><name>&lol9;</name></wpt>')),
       ).toMatchObject({ ok: true, shapes: [{ kind: "point" }] });
@@ -1662,7 +1690,7 @@ describe("parseShapeFile with KML", () => {
     ).toMatchObject({ ok: true, shapes: [], skipped: { malformed: 3 } });
   });
 
-  it("refuses damaged KML whole, and anything that is not KML or GPX is not recognised", () => {
+  it("refuses damaged KML whole, and anything that is not KML or GPX is not recognized", () => {
     expect(parseShapeFile(kml("<Placemark><Point><coordinates>1,2"))).toEqual({
       ok: false,
       kind: "kml-unreadable",
@@ -1678,7 +1706,7 @@ describe("parseShapeFile with KML", () => {
     ]) {
       expect(parseShapeFile(text), text).toEqual({
         ok: false,
-        kind: "not-recognised",
+        kind: "not-recognized",
       });
     }
   });
@@ -1692,7 +1720,7 @@ describe("parseShapeFile with KML", () => {
       parseShapeFile(
         `<!DOCTYPE kml [<!ENTITY lol "lol">${laughs}<!ENTITY ext SYSTEM "file:///etc/passwd">]>${kml(mark("<Point><coordinates>&ext;</coordinates></Point>"))}`,
       ),
-    ).toEqual({ ok: false, kind: "not-recognised" });
+    ).toEqual({ ok: false, kind: "not-recognized" });
     expect(
       parseShapeFile(
         kml(mark("<Point><coordinates>&lol9;,&ext;</coordinates></Point>")),

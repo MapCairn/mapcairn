@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
+  type CommandRegistry,
+  createCommandRegistry,
   createMessageStore,
-  createPaletteRegistry,
-  emptyLayerCatalogue,
+  emptyLayerCatalog,
   type MapAdapter,
   type MapEngineError,
-  type PaletteRegistry,
   type SearchProvider,
   type Services,
   type ViewState,
@@ -63,7 +63,7 @@ function warnAboutLabels(
 ): void {
   if (
     label === undefined &&
-    document.querySelector(`[${MARKER}="unlabelled"]`) !== null
+    document.querySelector(`[${MARKER}="unlabeled"]`) !== null
   ) {
     console.warn(
       "There is more than one map on this page without a label, so their landmarks share a name. Give each map a label.",
@@ -94,7 +94,7 @@ export interface HostSlots {
    *
    * @internal
    */
-  readonly commands?: PaletteRegistry;
+  readonly commands?: CommandRegistry;
 }
 
 /**
@@ -140,11 +140,11 @@ export function mountMapCairnWith(
     defaults.standIns?.(provided) ?? new Set();
 
   const listeners: Listeners = {
-    viewchange: new Set(),
+    viewChange: new Set(),
     click: new Set(),
-    featuretap: new Set(),
+    featureClick: new Set(),
     error: new Set(),
-    noticeaction: new Set(),
+    noticeAction: new Set(),
   };
   function emit<K extends keyof MapHandleEvents>(
     type: K,
@@ -174,10 +174,8 @@ export function mountMapCairnWith(
       element,
       provided,
       basemaps: valid.basemaps,
-      layers: valid.tools.has("layers")
-        ? layers.catalogue
-        : emptyLayerCatalogue,
-      languages: valid.languages.catalogue,
+      layers: valid.tools.has("layers") ? layers.catalog : emptyLayerCatalog,
+      languages: valid.languages.catalog,
       theme: options.theme,
       language: valid.languages.initial,
     });
@@ -186,7 +184,7 @@ export function mountMapCairnWith(
     layers.dispose();
     throw error;
   }
-  const commands = slots.commands ?? createPaletteRegistry();
+  const commands = slots.commands ?? createCommandRegistry();
   const bridge = createInterfaceBridge();
   const tap = createAdapterTap(valid.view);
   const controller = createMapController({
@@ -194,7 +192,7 @@ export function mountMapCairnWith(
     basemaps: valid.basemaps,
     pageView: valid.view,
     pageBasemapId: valid.basemapId,
-    centre: () => tap.mountedAdapter()?.getView().center ?? null,
+    center: () => tap.mountedAdapter()?.getView().center ?? null,
   });
   tap.rememberView(controller.initialView);
   const standIns: ReadonlySet<keyof Services> =
@@ -256,7 +254,7 @@ export function mountMapCairnWith(
     warnAboutLabels(element, valid.label);
     element.setAttribute(
       MARKER,
-      valid.label === undefined ? "unlabelled" : "labelled",
+      valid.label === undefined ? "unlabeled" : "labeled",
     );
     const wire = () =>
       wireInterface({
@@ -285,15 +283,15 @@ export function mountMapCairnWith(
       brand: slots.brand,
       content: options,
       readCommands: commands.commands,
-      onNoticeAction: () => emit("noticeaction", { notice: "engine" }),
+      onNoticeAction: () => emit("noticeAction", { notice: "engine" }),
       onDrawn: wire,
       onViewChange: (view: ViewState) => {
         tap.rememberView(view);
         controller.viewChanged(view);
-        emit("viewchange", view);
+        emit("viewChange", view);
       },
       onClick: (position) => emit("click", position),
-      onFeatureTap: (featureTap) => emit("featuretap", featureTap),
+      onFeatureClick: (featureClick) => emit("featureClick", featureClick),
       onEngineError: (error: MapEngineError) => {
         // A no-op once the engine's own mount has settled `ready`.
         tap.fail(error);
@@ -427,9 +425,9 @@ export function mountMapCairnWith(
       }
       return commands.register("host", source);
     },
-    openPalette: () => {
+    openCommandPalette: () => {
       if (!destroyed) {
-        map.openPalette();
+        map.openCommandPalette();
       }
     },
     on: (type, listener) => {

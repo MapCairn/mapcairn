@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { LanguageOption, MessageCatalogue } from "@mapcairn/core";
+import type { LanguageOption, MessageCatalog } from "@mapcairn/core";
 import { isHostLink } from "../../ui/linkAddress";
 import { languageItems } from "./languageControl";
 
@@ -14,7 +14,7 @@ export interface ChoiceItem {
   readonly dir?: "ltr" | "rtl";
 }
 
-/** A labelled single-choice field. */
+/** A labeled single-choice field. */
 export interface ChoiceField {
   readonly label: string;
   readonly options: readonly ChoiceItem[];
@@ -65,7 +65,7 @@ export interface SettingsContentOptions {
    */
   readonly privacyHref: string;
   /**
-   * The host's privacy statement. `undefined` is the catalogue's default,
+   * The host's privacy statement. `undefined` is the catalog's default,
    * which names no provider; `null` or an empty text says nothing.
    */
   readonly privacyNote: string | null | undefined;
@@ -77,7 +77,7 @@ function acceptedAddress(href: string): string {
 }
 
 function privacyContent(
-  t: MessageCatalogue["t"],
+  t: MessageCatalog["t"],
   { privacyHref, privacyNote }: SettingsContentOptions,
 ): PrivacyContent | undefined {
   const href = acceptedAddress(privacyHref);
@@ -98,10 +98,10 @@ function privacyContent(
  * What Settings says: the section's words, the choices of each field, and which
  * parts it has (the Language field for a host with more than one language, the
  * not-saved note when storage is blocked, the Privacy subsection when it has a
- * statement or a link), every word looked up by key in the catalogue.
+ * statement or a link), every word looked up by key in the catalog.
  */
 export function settingsContent(
-  { t }: MessageCatalogue,
+  { t }: MessageCatalog,
   options: SettingsContentOptions,
 ): SettingsContent {
   return {

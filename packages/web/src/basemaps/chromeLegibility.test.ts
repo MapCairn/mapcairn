@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { BUILT_IN_BASEMAP_CATALOGUE } from "@mapcairn/core";
+import { BUILT_IN_BASEMAP_CATALOG } from "@mapcairn/core";
 import { compositeOver, contrastRatio, tokenValues } from "@mapcairn/theme";
 import { describe, expect, it } from "vitest";
-import { HOST_BASEMAP_CATALOGUE } from "./hostBasemaps";
+import { HOST_BASEMAP_CATALOG } from "./hostBasemaps";
 
 const AA_TEXT = 4.5;
 const AA_NON_TEXT = 3;
 
 /**
- * The colour chrome that has no surface of its own would sit on, per basemap:
- * the land colour of its style, which is the largest area behind the bottom
+ * The color chrome that has no surface of its own would sit on, per basemap:
+ * the land color of its style, which is the largest area behind the bottom
  * corners. It lists every built-in basemap, not only the ones the site offers,
  * so a host that offers Liberty, Colorful or Fiord is covered too. A new
  * built-in basemap needs one more entry here, and the first test below fails
@@ -27,7 +27,7 @@ const basemapBackdrops: Record<string, string> = {
 };
 
 /**
- * Typical colours of satellite imagery, from dark sea to snow, which the
+ * Typical colors of satellite imagery, from dark sea to snow, which the
  * imagery data layer draws, because chrome and markers sit on whichever is
  * under them.
  */
@@ -40,11 +40,11 @@ const imageryBackdrops: Record<string, string> = {
   imagerySnow: "#f2f4f6",
 };
 
-/** Colours that bracket any map a host might add. */
+/** Colors that bracket any map a host might add. */
 const extremeBackdrops: Record<string, string> = {
   white: "#ffffff",
   black: "#000000",
-  midGrey: "#808080",
+  midGray: "#808080",
 };
 
 const allBackdrops = {
@@ -53,23 +53,23 @@ const allBackdrops = {
   ...extremeBackdrops,
 };
 const themes = ["light", "dark"] as const;
-const colourSets = ["colour", "opaque", "contrastMore"] as const;
+const colorSets = ["color", "opaque", "contrastMore"] as const;
 
 describe("chrome legibility over every basemap", () => {
   it("has a backdrop for every built-in basemap, which a host may offer", () => {
     expect(Object.keys(basemapBackdrops).sort()).toEqual(
-      BUILT_IN_BASEMAP_CATALOGUE.basemaps.map((basemap) => basemap.id).sort(),
+      BUILT_IN_BASEMAP_CATALOG.basemaps.map((basemap) => basemap.id).sort(),
     );
   });
 
   it("covers every basemap the site offers", () => {
-    for (const basemap of HOST_BASEMAP_CATALOGUE.basemaps) {
+    for (const basemap of HOST_BASEMAP_CATALOG.basemaps) {
       expect(basemapBackdrops, basemap.id).toHaveProperty(basemap.id);
     }
   });
 
   describe.each(themes)("%s chrome", (theme) => {
-    describe.each(colourSets)("%s colours", (set) => {
+    describe.each(colorSets)("%s colors", (set) => {
       const roles = tokenValues.themeValues[theme][set];
 
       describe.each(Object.entries(allBackdrops))("over %s", (_name, map) => {
@@ -112,7 +112,7 @@ const GLOBE_EDGE = 1.2;
 
 describe("the space around a globe", () => {
   describe.each(themes)("%s theme", (theme) => {
-    describe.each(colourSets)("%s colours", (set) => {
+    describe.each(colorSets)("%s colors", (set) => {
       const roles = tokenValues.themeValues[theme][set];
       const space = roles.mapGlobeSpace;
 
@@ -142,16 +142,16 @@ describe("the space around a globe", () => {
 
   it("is darker than the pale placeholder, and darkest in the dark theme", () => {
     const { light, dark } = tokenValues.themeValues;
-    const lightness = (colour: string) =>
+    const lightness = (color: string) =>
       contrastRatio(
-        compositeOver(colour, "#ffffff"),
+        compositeOver(color, "#ffffff"),
         compositeOver("#ffffff", "#ffffff"),
       );
-    expect(lightness(light.colour.mapGlobeSpace)).toBeGreaterThan(
-      lightness(light.colour.mapBackground),
+    expect(lightness(light.color.mapGlobeSpace)).toBeGreaterThan(
+      lightness(light.color.mapBackground),
     );
-    expect(lightness(dark.colour.mapGlobeSpace)).toBeGreaterThan(
-      lightness(light.colour.mapGlobeSpace),
+    expect(lightness(dark.color.mapGlobeSpace)).toBeGreaterThan(
+      lightness(light.color.mapGlobeSpace),
     );
   });
 });

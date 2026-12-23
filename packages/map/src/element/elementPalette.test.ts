@@ -2,8 +2,8 @@
 // Copyright MapCairn contributors
 import {
   createFakeServices,
-  type PaletteCommand,
-  type PaletteGroup,
+  type MapCommand,
+  type MapCommandGroup,
 } from "@mapcairn/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { defineMapCairnElement } from "./defineMapCairnElement";
@@ -14,9 +14,9 @@ afterEach(destroyMounted);
 
 let counter = 0;
 
-const GROUP: PaletteGroup = { id: "tools", title: "Tools", order: 0 };
+const GROUP: MapCommandGroup = { id: "tools", title: "Tools", order: 0 };
 
-const command = (id: string, title: string): PaletteCommand => ({
+const command = (id: string, title: string): MapCommand => ({
   id,
   title,
   group: GROUP,
@@ -53,7 +53,7 @@ describe("the command palette on the element", () => {
     document.body.append(element);
     await vi.waitFor(() => expect(element.map).toBeDefined());
 
-    element.openPalette();
+    element.openCommandPalette();
 
     expect(await optionTexts(element)).toEqual([
       expect.stringContaining("Go north"),
@@ -74,7 +74,7 @@ describe("the command palette on the element", () => {
         element.querySelector('[data-testid="map-chrome"]'),
       ).not.toBeNull(),
     );
-    element.openPalette();
+    element.openCommandPalette();
 
     expect(await optionTexts(element)).toEqual([
       expect.stringContaining("Go north"),
@@ -90,7 +90,7 @@ describe("the command palette on the element", () => {
 
     stop();
     stop();
-    element.openPalette();
+    element.openCommandPalette();
 
     expect(await optionTexts(element)).toEqual([
       expect.stringContaining("Stay put"),
@@ -99,7 +99,7 @@ describe("the command palette on the element", () => {
 
   it("does nothing while it has no map", () => {
     const element = newElement();
-    expect(() => element.openPalette()).not.toThrow();
+    expect(() => element.openCommandPalette()).not.toThrow();
     expect(element.querySelector("dialog")).toBeNull();
   });
 });

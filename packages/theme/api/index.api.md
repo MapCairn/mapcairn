@@ -17,7 +17,7 @@ export interface AccentFailure {
 // @public
 export interface AccentPair {
     background: ContrastBackground;
-    foreground: ThemeColourRole;
+    foreground: ThemeColorRole;
     ratio: number;
     required: number;
 }
@@ -25,12 +25,12 @@ export interface AccentPair {
 // @public
 export type AccentResolution = {
     ok: true;
-    colour: Record<ThemeName, Partial<ThemeColours>>;
-    fill: Partial<Record<ThemeName, FillColours>>;
+    color: Record<ThemeName, Partial<ThemeColors>>;
+    fill: Partial<Record<ThemeName, FillColors>>;
     derived: DerivedRole[];
 } | {
     ok: false;
-    invalid: InvalidColour[];
+    invalid: InvalidColor[];
     failures: AccentFailure[];
 };
 
@@ -48,19 +48,19 @@ export { blur_2 as blur }
 export function checkThemeContrast(override: ThemeOverride): ThemeContrastCheck;
 
 // @public
-export type ColourInput = string | Rgba;
+export type ColorInput = string | Rgba;
 
 // @public
-export function compositeOver(foreground: ColourInput, backdrop: ColourInput): Rgba;
+export function compositeOver(foreground: ColorInput, backdrop: ColorInput): Rgba;
 
 // @public
-export type ContrastBackground = ThemeColourRole | "pageBackground" | "mapHalo" | "map";
+export type ContrastBackground = ThemeColorRole | "pageBackground" | "mapHalo" | "map";
 
 // @public
 export interface ContrastFinding {
     backdrop: BackdropName | null;
     background: ContrastBackground;
-    foreground: ThemeColourRole;
+    foreground: ThemeColorRole;
     kind: PairKind;
     passes: boolean;
     ratio: number;
@@ -69,7 +69,7 @@ export interface ContrastFinding {
 }
 
 // @public
-export function contrastRatio(a: ColourInput, b: ColourInput): number;
+export function contrastRatio(a: ColorInput, b: ColorInput): number;
 
 // @public
 export function createThemeStylesheet(override: ThemeOverride, options: ThemeStylesheetOptions): ThemeStylesheet;
@@ -86,7 +86,7 @@ export interface DerivedRole {
 export type DerivedSource = "given" | "moved" | "derived";
 
 // @beta
-export interface FillColours {
+export interface FillColors {
     accentFill: string;
     selectedRow: string;
 }
@@ -99,15 +99,15 @@ export const focusRingStyle: {
 };
 
 // @public
-export interface InvalidColour {
-    reason: InvalidColourReason;
+export interface InvalidColor {
+    reason: InvalidColorReason;
     role: string;
     theme: ThemeName | null;
     value: unknown;
 }
 
 // @public
-export type InvalidColourReason = "unknown-role" | "unparseable" | "out-of-gamut" | "translucent" | "unknown-key" | "malformed" | "unreadable";
+export type InvalidColorReason = "unknown-role" | "unparseable" | "out-of-gamut" | "translucent" | "unknown-key" | "malformed" | "unreadable";
 
 // @public
 export const mapOverlayTokens: {
@@ -133,14 +133,14 @@ export const mapOverlayTokens: {
 export type PairKind = "text" | "non-text";
 
 // @public
-export function parseColour(colour: string): Rgba;
+export function parseColor(color: string): Rgba;
 
 // @public
 export function resolveAccent(accent: unknown, options?: ResolveAccentOptions): AccentResolution;
 
 // @public
 export interface ResolveAccentOptions {
-    explicit?: Partial<Record<ThemeName, Partial<ThemeColours>>>;
+    explicit?: Partial<Record<ThemeName, Partial<ThemeColors>>>;
     themes?: readonly ThemeName[];
 }
 
@@ -163,15 +163,15 @@ export const surfaceBlurStyle: {
 export const surfaceBlurSupported = "(backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))";
 
 // @public
-export type ThemeColourRole = "surface" | "surfaceRaised" | "text" | "textMuted" | "accent" | "accentTint" | "accentContrast" | "hairline" | "controlBoundary" | "danger" | "dangerTint" | "scrim" | "focusRing" | "focusRingInner";
+export type ThemeColorRole = "surface" | "surfaceRaised" | "text" | "textMuted" | "accent" | "accentTint" | "accentContrast" | "hairline" | "controlBoundary" | "danger" | "dangerTint" | "scrim" | "focusRing" | "focusRingInner";
 
 // @public
-export type ThemeColours = Record<ThemeColourRole, string>;
+export type ThemeColors = Record<ThemeColorRole, string>;
 
 // @public
 export interface ThemeContrastCheck {
     findings: ContrastFinding[];
-    invalid: InvalidColour[];
+    invalid: InvalidColor[];
     passes: boolean;
 }
 
@@ -181,9 +181,9 @@ export type ThemeName = "light" | "dark";
 // @public
 export interface ThemeOverride {
     accent?: string;
-    colour?: {
-        light?: Partial<ThemeColours>;
-        dark?: Partial<ThemeColours>;
+    color?: {
+        light?: Partial<ThemeColors>;
+        dark?: Partial<ThemeColors>;
     };
     // @beta
     fontFamily?: string;
@@ -215,17 +215,17 @@ export interface ThemeStylesheetRefused {
     css: undefined;
     failures: AccentFailure[];
     findings: ContrastFinding[];
-    invalid: InvalidColour[];
+    invalid: InvalidColor[];
     invalidScope: boolean;
     ok: false;
 }
 
 // @public
-export function toHex(colour: Rgba): string;
+export function toHex(color: Rgba): string;
 
 // @public
 export const tokens: {
-    colour: {
+    color: {
         surface: `var(--${string})`;
         surfaceRaised: `var(--${string})`;
         text: `var(--${string})`;
@@ -366,8 +366,8 @@ export namespace tokenValues {
         SyntaxRoles,
         syntaxPalette,
         representativeBackdrops,
-        ColourRoles,
-        colourRoleNames,
+        ColorRoles,
+        colorRoleNames,
         ThemeValues,
         themeValues,
         forcedColors,

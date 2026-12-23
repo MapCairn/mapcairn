@@ -6,7 +6,7 @@ import { collapseCredits, waitForCreditsCollapsed } from "./support/states";
 test.describe("map credits", () => {
   test.use({ reducedMotion: "reduce", fastCredits: true });
 
-  test("opens a labelled region of real links and returns focus on Escape", async ({
+  test("opens a labeled region of real links and returns focus on Escape", async ({
     page,
     mapPage,
   }) => {

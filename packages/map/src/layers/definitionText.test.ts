@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  announceCatalogueChange,
+  announceCatalogChange,
   createFormatterRegistry,
   defaultControlValues,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   type FeedLayerDefinition,
   formatMessage,
   type LayerDefinition,
@@ -18,7 +18,7 @@ import {
   samplePoint,
 } from "@mapcairn/core";
 import { describe, expect, it, vi } from "vitest";
-import { reconcile } from "./catalogueReconcile";
+import { reconcile } from "./catalogReconcile";
 import { featureTitle } from "./featureTitle";
 import { featureClass } from "./glyphSpec";
 import { type IdentifyAnswer, outcomeOf } from "./identifyRun";
@@ -26,7 +26,7 @@ import { outcomeOfFailure, outcomeOfFeatures } from "./loadOutcome";
 import { reportZoomLimits } from "./loadReport";
 import { mapKeyBlocks } from "./mapKeyBlocks";
 
-const scripted = new FakeMessageCatalogue({
+const scripted = new FakeMessageCatalog({
   overrides: {
     "basemap.bright.name": "Aardbewings",
     "layers.theFeature": "Geen aardbewings nie.",
@@ -119,7 +119,7 @@ describe("definition text in pure helpers", () => {
     expect(text).toContain("Aardbewings and Plain");
   });
 
-  it("names a layer the catalogue dropped, from a key", () => {
+  it("names a layer the catalog dropped, from a key", () => {
     const result = reconcile({
       chosen: { enabled: [SAMPLE_FEED_LAYER.id], controls: {} },
       link: { waiting: [], controls: {} },
@@ -127,7 +127,7 @@ describe("definition text in pure helpers", () => {
       next: [],
       now: 0,
     });
-    const message = announceCatalogueChange({
+    const message = announceCatalogChange({
       turnedOff: result.switchedOff.map(({ name }) => name),
       linkUnavailable: 0,
       skipped: 0,
@@ -142,9 +142,9 @@ describe("definition text in pure helpers", () => {
     const layer: FeedLayerDefinition<PointStyle> = {
       ...keyed(SAMPLE_ALERT_LAYER),
       style: {
-        colour: {
+        color: {
           kind: "fixed",
-          colour: "blue",
+          color: "blue",
           label: "layers.title",
         },
       },
@@ -169,7 +169,7 @@ describe("definition text in pure helpers", () => {
 
   it("falls back to a keyed layer's name for a card title, and keeps a plain one", () => {
     const formatters = createFormatterRegistry();
-    const context = { now: 0, catalogue: scripted };
+    const context = { now: 0, catalog: scripted };
     const feature = samplePoint("a", { title: null });
     expect(
       featureTitle(keyed(SAMPLE_FEED_LAYER), feature, formatters, context),
@@ -187,17 +187,17 @@ describe("definition text in pure helpers", () => {
     const layer: FeedLayerDefinition<PointStyle> = {
       ...SAMPLE_ALERT_LAYER,
       style: {
-        colour: {
+        color: {
           kind: "category",
           field: "level",
           categories: [
             {
               value: "Green",
               label: "layers.title",
-              colour: "bluish-green",
+              color: "bluish-green",
             },
           ],
-          other: { label: "Other", colour: "sky-blue" },
+          other: { label: "Other", color: "sky-blue" },
         },
       },
     };

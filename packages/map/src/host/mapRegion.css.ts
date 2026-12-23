@@ -42,9 +42,9 @@ const hostBase = style({
       pointerEvents: "none",
     },
     "&:focus-visible::after": {
-      outline: `${tokens.focus.outerWidth} solid ${tokens.colour.focusRing}`,
+      outline: `${tokens.focus.outerWidth} solid ${tokens.color.focusRing}`,
       outlineOffset: `calc(-1 * ${tokens.focus.outerWidth})`,
-      boxShadow: `inset 0 0 0 calc(${tokens.focus.outerWidth} + ${tokens.focus.innerWidth}) ${tokens.colour.focusRingInner}`,
+      boxShadow: `inset 0 0 0 calc(${tokens.focus.outerWidth} + ${tokens.focus.innerWidth}) ${tokens.color.focusRingInner}`,
     },
   },
 });

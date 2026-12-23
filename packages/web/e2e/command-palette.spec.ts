@@ -174,7 +174,7 @@ test.describe("a drawn shape in the palette", () => {
 /** The edge of Web Mercator's world at a zoom, in pixels, for the 512 px tiles the map draws. */
 const WORLD_TILE_PX = 512;
 
-/** Pixels down the map, from its centre, of a latitude at a zoom. */
+/** Pixels down the map, from its center, of a latitude at a zoom. */
 function mercatorY(lat: number, zoom: number): number {
   const radians = (lat * Math.PI) / 180;
   const y = Math.log(Math.tan(Math.PI / 4 + radians / 2));

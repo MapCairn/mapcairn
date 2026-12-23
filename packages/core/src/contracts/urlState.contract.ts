@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
 import type { UrlState } from "../ports/url";
-import { serialiseUrlHash } from "../urlHash/urlHash";
+import { serializeUrlHash } from "../urlHash/urlHash";
 
 /** What the url contract needs besides the port itself. */
 export interface UrlStateControls {
@@ -28,7 +28,7 @@ const VIEW = {
 };
 
 /**
- * Runs the shared behavioural suite for a `UrlState`. Every test calls
+ * Runs the shared behavioral suite for a `UrlState`. Every test calls
  * `create` for a fresh subject. Positions are compared to two decimals
  * because a real adapter may round what it puts in the address.
  */
@@ -86,7 +86,7 @@ export function runUrlStateContract(
       await controls.settle();
       const link = url.link({ view: VIEW, shapes: "pAAAA" });
       expect(link).toBe(
-        `${link.slice(0, link.indexOf("#"))}${serialiseUrlHash({ view: VIEW, shapes: "pAAAA" })}`,
+        `${link.slice(0, link.indexOf("#"))}${serializeUrlHash({ view: VIEW, shapes: "pAAAA" })}`,
       );
       expect(link).toContain("#map=12.00/-33.92490/18.42410");
       expect(link).toContain("&shapes=pAAAA");

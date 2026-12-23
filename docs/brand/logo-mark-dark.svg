@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <title>MapCairn</title>
-  <!-- The cairn mark for a dark page, with the halo set to GitHub's dark page colour. Same shapes as logo-mark.svg. -->
+  <!-- The cairn mark for a dark page, with the halo set to GitHub's dark page color. Same shapes as logo-mark.svg. -->
   <style>
     .stone { fill: #94c1fa; stroke: #94c1fa; }
     .halo { fill: #0d1117; stroke: #0d1117; }

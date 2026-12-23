@@ -64,16 +64,16 @@ describe("DesignGuide", () => {
     );
   });
 
-  it("shows every colour role with light and dark hex values", () => {
+  it("shows every color role with light and dark hex values", () => {
     renderGuide();
-    const colour = screen.getByRole("region", { name: "Colour" });
-    for (const role of tokenValues.colourRoleNames) {
-      expect(within(colour).getByTestId(`colour-${role}`)).toHaveTextContent(
+    const color = screen.getByRole("region", { name: "Color" });
+    for (const role of tokenValues.colorRoleNames) {
+      expect(within(color).getByTestId(`color-${role}`)).toHaveTextContent(
         role,
       );
     }
-    expect(within(colour).getAllByText(/^#[0-9a-f]{6,8}$/).length).toBe(
-      tokenValues.colourRoleNames.length * 2,
+    expect(within(color).getAllByText(/^#[0-9a-f]{6,8}$/).length).toBe(
+      tokenValues.colorRoleNames.length * 2,
     );
   });
 
@@ -141,7 +141,7 @@ describe("DesignGuide", () => {
     }
   });
 
-  it("leaves one box for the map element, labelled for the script to read, with its loading text", () => {
+  it("leaves one box for the map element, labeled for the script to read, with its loading text", () => {
     renderGuide();
     const section = screen.getByRole("region", { name: "Map element" });
     const slots = section.querySelectorAll("[data-example-map]");

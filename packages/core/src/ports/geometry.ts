@@ -30,7 +30,7 @@ export interface Bounds {
 
 /**
  * The visible part of the map.
- * @remarks `zoom` is always the normalised zoom: the 256 px tile convention
+ * @remarks `zoom` is always the normalized zoom: the 256 px tile convention
  *   used by OpenStreetMap tile numbering. MapLibre counts 512 px tiles, so
  *   its adapter subtracts one on the way in and adds one on the way out.
  *   `bearing` is degrees clockwise from north, in the range [0, 360).
@@ -38,7 +38,7 @@ export interface Bounds {
 export interface ViewState {
   /** The position at the middle of the map. */
   readonly center: LatLng;
-  /** The normalised zoom: the 256 px tile convention, the same for every engine. */
+  /** The normalized zoom: the 256 px tile convention, the same for every engine. */
   readonly zoom: number;
   /** Degrees clockwise from north that the top of the map points to, in the range [0, 360). */
   readonly bearing: number;

@@ -77,8 +77,8 @@ export type ControlValues = Readonly<Record<string, string>>;
  */
 export interface IdentifyTarget {
   /** The tapped place, with longitude wrapped to -180 up to 180. */
-  readonly latlng: LatLng;
-  /** The normalised zoom the map was at: the 256 px tile convention of the URL and the saved view. */
+  readonly position: LatLng;
+  /** The normalized zoom the map was at: the 256 px tile convention of the URL and the saved view. */
   readonly zoom: number;
 }
 
@@ -168,7 +168,7 @@ export interface LayerLoadResult {
  *
  * @remarks `load` and `loadDetail` reject only with a `LayerError`:
  *   `network` when no answer came, the kind `failureKindForStatus` gives for
- *   an error status (`unauthorised`, `rate-limited`, `server` or `invalid`),
+ *   an error status (`unauthorized`, `rate-limited`, `server` or `invalid`),
  *   with that status, `invalid` when the response could not be decoded or is
  *   larger than the source's limit on the size of an answer, `empty` when it
  *   decoded to no features, and `aborted` when the signal fired first.
@@ -203,7 +203,7 @@ export interface LayerSource {
 export interface LayersLoadContext {
   /**
    * Fires when the map that asked is destroyed. Pass it to `fetch` so a
-   * request nobody waits for any more is cancelled.
+   * request nobody waits for any more is canceled.
    */
   readonly signal: AbortSignal;
 }
@@ -218,20 +218,20 @@ export type LayersLoader = (
 ) => Promise<readonly LayerDefinition[]>;
 
 /**
- * Why a catalogue could not be loaded: the kind of the `ServiceError` its
+ * Why a catalog could not be loaded: the kind of the `ServiceError` its
  * loader threw, `network` for any other throw, or `invalid` when the payload
  * was not a list. More may be added in a minor release, so a reader treats a
  * failure it does not know as `network`.
  */
-export type CatalogueFailure = RequestFailureKind;
+export type CatalogFailure = RequestFailureKind;
 
 /**
- * Where a refresh of a catalogue that already has a list has got to. A failed
+ * Where a refresh of a catalog that already has a list has got to. A failed
  * refresh keeps the list it had.
  */
-export type CatalogueRefresh = "idle" | "loading" | "failed";
+export type CatalogRefresh = "idle" | "loading" | "failed";
 
-/** A definition a catalogue left out, with what was wrong with it. */
+/** A definition a catalog left out, with what was wrong with it. */
 export interface SkippedDefinition {
   /** The definition's own `id`, when it had a text one. */
   readonly id?: string;
@@ -240,40 +240,40 @@ export interface SkippedDefinition {
 }
 
 /**
- * What a {@link LayerCatalogue} holds. `ready` with no layers is a catalogue
+ * What a {@link LayerCatalog} holds. `ready` with no layers is a catalog
  * that is empty, which is not the same as one still `loading`.
  */
-export type CatalogueState =
+export type CatalogState =
   | { readonly status: "loading" }
-  | { readonly status: "failed"; readonly reason: CatalogueFailure }
+  | { readonly status: "failed"; readonly reason: CatalogFailure }
   | {
       readonly status: "ready";
       readonly layers: readonly LayerDefinition[];
       /** Values the host supplied that were not valid definitions. */
       readonly skipped: readonly SkippedDefinition[];
-      readonly refresh: CatalogueRefresh;
+      readonly refresh: CatalogRefresh;
     };
 
 /**
  * The layers that exist, as definitions, and what is known about getting
  * them. It is a store that `useSyncExternalStore` can read: `getState` is
- * also the server snapshot, so a catalogue must answer it with no
+ * also the server snapshot, so a catalog must answer it with no
  * subscription and without a browser.
  *
  * @remarks `getState` returns the same object until the state changes, and a
  *   subscriber is told once for each change. `refresh` never rejects: a
- *   failure is the state. A static catalogue never changes, so it is ready
+ *   failure is the state. A static catalog never changes, so it is ready
  *   from the first read, never calls a subscriber and refreshes to nothing.
  *   No method uses `this`, so a caller may pass `getState` and `subscribe`
- *   on without the catalogue.
+ *   on without the catalog.
  */
-export interface LayerCatalogue {
-  /** The catalogue's state now: loading, ready with its layers, or failed. It returns the same object until the state changes. */
-  getState(): CatalogueState;
+export interface LayerCatalog {
+  /** The catalog's state now: loading, ready with its layers, or failed. It returns the same object until the state changes. */
+  getState(): CatalogState;
   /** Calls `listener` after each change. Returns the function that stops it. */
   subscribe(listener: () => void): () => void;
   /**
-   * Asks the catalogue to load again. Resolves when that attempt is over. The
+   * Asks the catalog to load again. Resolves when that attempt is over. The
    * state may change to `loading` before this returns or some time after, so a
    * caller must not read `getState()` straight after the call and expect it.
    */

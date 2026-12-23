@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { LanguageOption } from "./languageCatalogue";
+import type { LanguageOption } from "./languageCatalog";
 
 /**
  * Resolves a language's reading direction, preferring the host's override.

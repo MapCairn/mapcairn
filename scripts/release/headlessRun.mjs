@@ -79,7 +79,7 @@ export async function runHeadless(folder, executablePath, policy) {
     }
     return [
       "the page drew the default basemap, with no interface package: ok",
-      "an arrow key moved the map and Enter named its centre, in the status line: ok",
+      "an arrow key moved the map and Enter named its center, in the status line: ok",
       "no policy violation, console error, uncaught error or request outside the page and the basemap's origin: ok",
     ];
   } finally {

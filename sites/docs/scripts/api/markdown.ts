@@ -4,7 +4,7 @@
 /**
  * A node of a parsed TSDoc comment, in the little this module reads. The
  * parser's own classes are not imported, so the site depends only on the
- * API model package and a node is recognised by its `kind`.
+ * API model package and a node is recognized by its `kind`.
  */
 export interface DocNodeLike {
   readonly kind: string;

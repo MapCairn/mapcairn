@@ -19,7 +19,7 @@ export const section = style({
   gap: tokens.space.md,
   margin: 0,
   padding: 0,
-  color: tokens.colour.text,
+  color: tokens.color.text,
   fontFamily: tokens.type.family,
 });
 
@@ -70,7 +70,7 @@ export const note = style({
   alignItems: "flex-start",
   gap: tokens.space.xs,
   margin: 0,
-  color: tokens.colour.textMuted,
+  color: tokens.color.textMuted,
   fontWeight: tokens.type.weight.regular,
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
@@ -85,7 +85,7 @@ export const link = style({
   display: "inline-flex",
   alignItems: "center",
   minHeight: tokens.size.minTarget,
-  color: tokens.colour.accent,
+  color: tokens.color.accent,
   textDecoration: "underline",
   borderRadius: tokens.radius.inner,
   selectors: { "&:focus-visible": focusRingStyle },

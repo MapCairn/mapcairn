@@ -3,11 +3,11 @@
 import {
   createDecoderRegistry,
   createFormatterRegistry,
-  createRuntimeLayerCatalogue,
-  createStaticLayerCatalogue,
-  emptyLayerCatalogue,
+  createRuntimeLayerCatalog,
+  createStaticLayerCatalog,
+  emptyLayerCatalog,
   isIdentifiable,
-  type LayerCatalogue,
+  type LayerCatalog,
   type LayerDefinition,
   type LayerSource,
   type LayersLoader,
@@ -25,19 +25,19 @@ export interface LayersInput {
    * reads. Asked only when the page gave layers to check.
    */
   readonly urlPlaceholders: () => readonly string[];
-  /** The catalogue the page's services offer, when they offer one. */
-  readonly offered?: LayerCatalogue | undefined;
+  /** The catalog the page's services offer, when they offer one. */
+  readonly offered?: LayerCatalog | undefined;
   /** Hands the mount a problem found after the map is drawing. */
   readonly report: (error: MapCairnError) => void;
 }
 
 /** What {@link buildLayers} makes from the `layers` option. */
 export interface BuiltLayers {
-  /** The catalogue the interface reads, empty when the page gave no layers. */
-  readonly catalogue: LayerCatalogue;
+  /** The catalog the interface reads, empty when the page gave no layers. */
+  readonly catalog: LayerCatalog;
   /** Whether the page gave layers, which only the layers tool can turn on. */
   readonly present: boolean;
-  /** Stops what the catalogue and the checks on it started. */
+  /** Stops what the catalog and the checks on it started. */
   readonly dispose: () => void;
 }
 
@@ -69,11 +69,11 @@ function buildStatic(
   definitions: readonly LayerDefinition[],
   input: LayersInput,
 ): BuiltLayers {
-  let catalogue: LayerCatalogue;
+  let catalog: LayerCatalog;
   try {
-    catalogue = createStaticLayerCatalogue(definitions, registries(input));
+    catalog = createStaticLayerCatalog(definitions, registries(input));
   } catch (error) {
-    // The static catalogue throws one `Error` that lists every problem.
+    // The static catalog throws one `Error` that lists every problem.
     return invalid(
       `layers: ${(error as Error).message}\nFix each one, or remove it from layers.`,
     );
@@ -85,7 +85,7 @@ function buildStatic(
       `layers: ${ids} need services.layerSource to load their features. Pass services.layerSource, or remove them from layers.`,
     );
   }
-  return { catalogue, present: true, dispose: () => {} };
+  return { catalog, present: true, dispose: () => {} };
 }
 
 function skippedMessage({ id, problems }: SkippedDefinition): MapCairnError {
@@ -110,9 +110,9 @@ function lackingSourceMessage(id: string): MapCairnError {
 
 /**
  * What a loader returned, less the layers that need a layer source when the
- * page gave none. Each is reported and never reaches the catalogue, so it is
+ * page gave none. Each is reported and never reaches the catalog, so it is
  * not shown only to fail as empty. A payload that is not a list is the
- * catalogue's to judge.
+ * catalog's to judge.
  */
 function withoutLacking(
   payload: unknown,
@@ -124,7 +124,7 @@ function withoutLacking(
     return payload;
   }
   return payload.filter((entry) => {
-    // An entry with no source is the catalogue's to skip as not valid.
+    // An entry with no source is the catalog's to skip as not valid.
     const candidate = entry as LayerDefinition;
     if (!isObject(entry) || !isObject(candidate.source)) {
       return true;
@@ -138,9 +138,9 @@ function withoutLacking(
 }
 
 /**
- * Runs the page's function, reporting a failure before the catalogue shows it
+ * Runs the page's function, reporting a failure before the catalog shows it
  * as one. A failure after the map was destroyed, such as the `AbortError` of a
- * cancelled `fetch`, is not reported.
+ * canceled `fetch`, is not reported.
  */
 async function loaded(
   load: LayersLoader,
@@ -165,7 +165,7 @@ async function loaded(
 }
 
 function buildRuntime(load: LayersLoader, input: LayersInput): BuiltLayers {
-  const catalogue = createRuntimeLayerCatalogue({
+  const catalog = createRuntimeLayerCatalog({
     load: async (signal) =>
       withoutLacking(await loaded(load, signal, input), signal, input),
     options: registries(input),
@@ -175,12 +175,12 @@ function buildRuntime(load: LayersLoader, input: LayersInput): BuiltLayers {
       }
     },
   });
-  return { catalogue, present: true, dispose: () => catalogue.dispose() };
+  return { catalog, present: true, dispose: () => catalog.dispose() };
 }
 
 /**
- * Builds the layer catalogue from the `layers` option: a list goes through
- * the static catalogue, which refuses an invalid definition at once, and a
+ * Builds the layer catalog from the `layers` option: a list goes through
+ * the static catalog, which refuses an invalid definition at once, and a
  * function through the runtime one, which leaves out what is wrong and says
  * so through `report`.
  *
@@ -189,9 +189,9 @@ function buildRuntime(load: LayersLoader, input: LayersInput): BuiltLayers {
  */
 export function buildLayers(layers: unknown, input: LayersInput): BuiltLayers {
   if (layers === undefined) {
-    // A catalogue the services offer is the host's, so the map never disposes it.
+    // A catalog the services offer is the host's, so the map never disposes it.
     return {
-      catalogue: input.offered ?? emptyLayerCatalogue,
+      catalog: input.offered ?? emptyLayerCatalog,
       present: input.offered !== undefined,
       dispose: () => {},
     };

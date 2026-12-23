@@ -3,7 +3,7 @@
 import {
   announceBasemap,
   announceProjection,
-  type BasemapCatalogue,
+  type BasemapCatalog,
   type MapProjection,
   resolveText,
 } from "@mapcairn/core";
@@ -18,7 +18,7 @@ import {
 /** What the basemap picker is drawn from. */
 export interface BasemapInputs {
   /** The basemaps on offer. */
-  readonly catalogue: BasemapCatalogue;
+  readonly catalog: BasemapCatalog;
   /**
    * The chosen basemap id. An id that names no basemap on offer is shown as
    * the default basemap.
@@ -49,15 +49,15 @@ export function createBasemapBinding(): PartBinding<
   const memo = memoLast<BasemapPickerContent>();
   return {
     draw(picker, inputs, { headingId, messages, announce }) {
-      const { catalogue, value, unavailable, onChange } = inputs;
+      const { catalog, value, unavailable, onChange } = inputs;
       picker.headingId = headingId;
       picker.groupName = `${headingId}-group`;
-      picker.content = memo([messages, catalogue, value, unavailable], () =>
-        basemapPickerContent(messages, catalogue, value, unavailable),
+      picker.content = memo([messages, catalog, value, unavailable], () =>
+        basemapPickerContent(messages, catalog, value, unavailable),
       );
       picker.choose = (id) => {
         announce(
-          announceBasemap(resolveText(messages, catalogue.resolve(id).name)),
+          announceBasemap(resolveText(messages, catalog.resolve(id).name)),
         );
         onChange(id);
       };

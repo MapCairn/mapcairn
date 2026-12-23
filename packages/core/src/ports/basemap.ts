@@ -28,8 +28,8 @@ export type BasemapSource =
       /** A URL template with `{z}`, `{x}` and `{y}` placeholders. */
       readonly tileUrl: string;
       /**
-       * Raster tiles are 256 px, the normalised zoom convention, so a tile's
-       * `{z}` equals the normalised zoom it is drawn at.
+       * Raster tiles are 256 px, the normalized zoom convention, so a tile's
+       * `{z}` equals the normalized zoom it is drawn at.
        */
       readonly tileSize: 256;
     }
@@ -45,13 +45,13 @@ export type BasemapSource =
        * the style, keeps only its line and symbol layers that draw from
        * `labelSourceLayers` (so its land, water, buildings and road areas do
        * not cover the imagery) and puts the imagery under them, over a plain
-       * ground in the basemap's `swatch` colour, if it has one, so the map is
+       * ground in the basemap's `swatch` color, if it has one, so the map is
        * not pale before the imagery draws.
        */
       readonly kind: "hybrid";
       /** A URL template with `{z}`, `{x}` and `{y}` placeholders. */
       readonly tileUrl: string;
-      /** 256 px tiles, so a tile's `{z}` equals the normalised zoom. */
+      /** 256 px tiles, so a tile's `{z}` equals the normalized zoom. */
       readonly tileSize: 256;
       /**
        * The deepest tile level with real detail. Deeper than this the engine
@@ -79,7 +79,7 @@ export interface BasemapDefinition {
   /** Unique among the basemaps a host offers. It is the value kept in settings and the address as `basemapId`. */
   readonly id: string;
   /**
-   * What the picker calls the basemap: a `MessageKey` the active catalogue
+   * What the picker calls the basemap: a `MessageKey` the active catalog
    * translates (the SDK's own basemaps use one, such as `basemap.bright.name`),
    * or a plain string shown as written, as a host's own basemap may use.
    */
@@ -87,29 +87,29 @@ export interface BasemapDefinition {
   /** Where the basemap's tiles or style come from. */
   readonly source: BasemapSource;
   /**
-   * Normalised zoom limits (256 px tile convention). For a raster source,
+   * Normalized zoom limits (256 px tile convention). For a raster source,
    * `maxZoom` is also the deepest tile level the provider serves.
    */
   readonly minZoom: number;
-  /** The deepest normalised zoom the basemap allows. For a raster source it is also the deepest tile level the provider serves. */
+  /** The deepest normalized zoom the basemap allows. For a raster source it is also the deepest tile level the provider serves. */
   readonly maxZoom: number;
   /**
    * Root-relative path of a preview image that the host serves. The SDK ships
    * no image files, so its own definitions name none and a host that has
    * previews adds the path to the definitions it offers. A basemap with none
-   * is shown in the picker as a plain colour swatch, and
+   * is shown in the picker as a plain color swatch, and
    * so is one whose image fails to load.
    */
   readonly thumbnail?: string;
   /**
-   * A six-digit hex colour (`#rrggbb`) for the picker's plain swatch, which a
+   * A six-digit hex color (`#rrggbb`) for the picker's plain swatch, which a
    * basemap with no preview image shows.
-   * Without it the swatch is the interface's map background colour, the
-   * default basemap's land colour. Set it for a basemap that is not light, so
-   * its tile does not look like the default one. It colours the tile in the
+   * Without it the swatch is the interface's map background color, the
+   * default basemap's land color. Set it for a basemap that is not light, so
+   * its tile does not look like the default one. It colors the tile in the
    * picker, and a hybrid basemap's ground before its imagery draws, and is the
-   * host's choice. It may be the style's own land colour
-   * where the provider's terms allow it, and is otherwise a colour of the
+   * host's choice. It may be the style's own land color
+   * where the provider's terms allow it, and is otherwise a color of the
    * host's own, never one sampled from the provider's map or screenshots.
    */
   readonly swatch?: string;
@@ -118,12 +118,12 @@ export interface BasemapDefinition {
   /** Whether the basemap itself is light or dark, used for chrome contrast. */
   readonly appearance: "light" | "dark";
   /**
-   * True when the provider's licence allows only non-commercial use. The SDK's
+   * True when the provider's license allows only non-commercial use. The SDK's
    * own basemaps have none, so it stays free for commercial use; a host that
-   * accepts such terms may add one to its own catalogue. A host must leave
+   * accepts such terms may add one to its own catalog. A host must leave
    * such a basemap out of any tool an agent can call, as the reference
    * host's `basemapChoices` does, because an agent must not accept a
-   * provider's licence on a person's behalf.
+   * provider's license on a person's behalf.
    */
   readonly nonCommercial?: boolean;
 }

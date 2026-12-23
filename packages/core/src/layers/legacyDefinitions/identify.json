@@ -1,7 +1,7 @@
 {
   "id": "sample-flood",
   "name": "Sample flood depth",
-  "description": "Modelled sample flood depth.",
+  "description": "Modeled sample flood depth.",
   "group": "Imagery",
   "dataCost": "about 200 KB per screen",
   "attribution": [
@@ -31,7 +31,7 @@
     "kind": "tiles",
     "tiles": "https://tiles.test/flood/{period}/{z}/{y}/{x}.png",
     "tileSize": 256,
-    "maxzoom": 12
+    "maxZoom": 12
   },
   "identify": {
     "url": "https://api.test/identify/{period}?bbox={bbox}&width={width}&height={height}&i={x}&j={y}",

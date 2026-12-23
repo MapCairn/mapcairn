@@ -11,11 +11,11 @@ export function createReaderLink() {
   let connected: MapReader | undefined;
   const reader: MapReader = {
     announce: (message, options) => connected?.announce(message, options),
-    freeCentre: () => connected?.freeCentre() ?? null,
+    freeCenter: () => connected?.freeCenter() ?? null,
     identification: {
       drawnAt: (point) => connected?.identification.drawnAt(point) ?? 0,
-      openDrawnAtCentre: () =>
-        connected?.identification.openDrawnAtCentre() ?? 0,
+      openDrawnAtCenter: () =>
+        connected?.identification.openDrawnAtCenter() ?? 0,
       lookUp: (place) =>
         connected?.identification.lookUp(place) ?? Promise.resolve(null),
       cancel: () => connected?.identification.cancel() ?? false,

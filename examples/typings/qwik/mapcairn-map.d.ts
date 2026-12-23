@@ -9,7 +9,7 @@ import type {
 } from "@mapcairn/sdk";
 
 /**
- * Qwik serialises what a component renders, so only attributes reach the
+ * Qwik serializes what a component renders, so only attributes reach the
  * element: set the properties (`services`, `layers`, `about` and the rest) from
  * a `ref` once the element is defined.
  */

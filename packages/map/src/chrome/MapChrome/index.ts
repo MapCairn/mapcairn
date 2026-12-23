@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 
 export {
-  type BottomCentreUse,
+  type BottomCenterUse,
   type ChromePartProps,
   chromePart,
 } from "./chromePart";

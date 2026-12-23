@@ -7,7 +7,7 @@ const notDisabled = ':not([aria-disabled="true"])';
 
 /**
  * A text button with a leading icon slot. Every variant keeps a 1px border
- * (transparent unless the variant draws one) so forced colours paints the
+ * (transparent unless the variant draws one) so forced colors paints the
  * shape and the variants share one box size.
  */
 export const button = primitiveRecipe({
@@ -40,8 +40,8 @@ export const button = primitiveRecipe({
   variants: {
     variant: {
       primary: {
-        backgroundColor: tokens.colour.accentFill,
-        color: tokens.colour.accentContrast,
+        backgroundColor: tokens.color.accentFill,
+        color: tokens.color.accentContrast,
         "@media": {
           "(hover: hover)": {
             selectors: { [`&:hover${notDisabled}`]: { opacity: 0.9 } },
@@ -49,14 +49,14 @@ export const button = primitiveRecipe({
         },
       },
       secondary: {
-        backgroundColor: tokens.colour.surfaceRaised,
-        borderColor: tokens.colour.controlBoundary,
-        color: tokens.colour.text,
+        backgroundColor: tokens.color.surfaceRaised,
+        borderColor: tokens.color.controlBoundary,
+        color: tokens.color.text,
         "@media": {
           "(hover: hover)": {
             selectors: {
               [`&:hover${notDisabled}`]: {
-                backgroundColor: tokens.colour.accentTint,
+                backgroundColor: tokens.color.accentTint,
               },
             },
           },
@@ -64,12 +64,12 @@ export const button = primitiveRecipe({
       },
       quiet: {
         backgroundColor: "transparent",
-        color: tokens.colour.accent,
+        color: tokens.color.accent,
         "@media": {
           "(hover: hover)": {
             selectors: {
               [`&:hover${notDisabled}`]: {
-                backgroundColor: tokens.colour.accentTint,
+                backgroundColor: tokens.color.accentTint,
               },
             },
           },

@@ -8,7 +8,7 @@ import {
   cycleDetent,
   type DetentHeights,
   inlineDistanceToFarEdge,
-  type MessageCatalogue,
+  type MessageCatalog,
   nextDetent,
   resolveSnap,
   type SheetDetent,
@@ -98,7 +98,7 @@ interface BrandPlacement {
  * what it holds (`body`); it composes the private elements that fill it.
  *
  * @remarks
- * Sheet layout: a `dialog` labelled by its heading. It is non-modal at peek
+ * Sheet layout: a `dialog` labeled by its heading. It is non-modal at peek
  * and half, so the map stays usable. At full it sets `aria-modal`, reports
  * `onModalChange(true)` and loops Tab inside itself. Safari's default Tab
  * skips links and buttons, so the keydown loop cannot see focus reach the
@@ -110,7 +110,7 @@ interface BrandPlacement {
  * release. Detent changes are announced. The top edge and detent are
  * published for the bottom slots, once per animation frame while dragging.
  *
- * Panel layout: a `complementary` region labelled by its heading, never
+ * Panel layout: a `complementary` region labeled by its heading, never
  * modal, with no handle. It publishes its right edge so bottom-start can move
  * clear of it.
  *
@@ -163,8 +163,8 @@ export class SheetElement extends PrivateElement {
   declare viewportHeight: number;
   /** The names of the handle and of Close, or null before the parent has handed them over. */
   declare words: SheetWords | null;
-  /** The active catalogue, which the content is drawn with, or null before it is handed over. */
-  declare messages: MessageCatalogue | null;
+  /** The active catalog, which the content is drawn with, or null before it is handed over. */
+  declare messages: MessageCatalog | null;
   /**
    * The host's decorative brand container. It is drawn in a row above the
    * side panel's title while it holds something to see, and the element never
@@ -412,7 +412,7 @@ export class SheetElement extends PrivateElement {
     return html`${this.#takeover(body, messages)}${this.#content(body, messages)}${this.#directionsPanel(body, messages)}`;
   }
 
-  #takeover(body: SheetBody, messages: MessageCatalogue): unknown {
+  #takeover(body: SheetBody, messages: MessageCatalog): unknown {
     if (body.takeover === undefined) {
       return nothing;
     }
@@ -428,7 +428,7 @@ export class SheetElement extends PrivateElement {
     return takeover;
   }
 
-  #content(body: SheetBody, messages: MessageCatalogue): unknown {
+  #content(body: SheetBody, messages: MessageCatalog): unknown {
     if (body.content === undefined) {
       return nothing;
     }
@@ -446,7 +446,7 @@ export class SheetElement extends PrivateElement {
     return content;
   }
 
-  #directionsPanel(body: SheetBody, messages: MessageCatalogue): unknown {
+  #directionsPanel(body: SheetBody, messages: MessageCatalog): unknown {
     if (body.directions === undefined) {
       return nothing;
     }

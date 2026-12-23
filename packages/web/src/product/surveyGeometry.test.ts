@@ -2,9 +2,9 @@
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
 import {
-  CONTOUR_INTERVAL_METRES,
+  CONTOUR_INTERVAL_METERS,
   CONTOURS,
-  INDEX_CONTOUR_METRES,
+  INDEX_CONTOUR_METERS,
   SUMMIT,
 } from "./contours";
 import {
@@ -15,7 +15,7 @@ import {
   EASTINGS,
   MEASURE,
   MEASURE_LABEL,
-  MEASURE_METRES,
+  MEASURE_METERS,
   MEASURE_UNITS,
   NARROW_CROP,
   NORTHINGS,
@@ -49,17 +49,17 @@ describe("the relief strip's geometry", () => {
     expect(PIN_PATH.endsWith("0 0Z")).toBe(true);
   });
 
-  it("stands the cairn on its foot: its lowest point is the summit, centred", () => {
+  it("stands the cairn on its foot: its lowest point is the summit, centered", () => {
     expect(CAIRN_BOX.bottom).toBe(CAIRN_FOOT.y);
     expect((CAIRN_BOX.left + CAIRN_BOX.right) / 2).toBeCloseTo(CAIRN_FOOT.x, 6);
   });
 
   it("labels the line with its own length on the sheet's scale, at the line's middle", () => {
-    const metres = (MEASURE_UNITS / UNITS_PER_KM) * 1000;
-    expect(MEASURE_METRES).toBe(metres);
+    const meters = (MEASURE_UNITS / UNITS_PER_KM) * 1000;
+    expect(MEASURE_METERS).toBe(meters);
     const km = Number(MEASURE_LABEL.text.replace(" km", ""));
     expect(MEASURE_LABEL.text.endsWith(" km")).toBe(true);
-    expect(Math.abs(km * 1000 - metres)).toBeLessThan(10);
+    expect(Math.abs(km * 1000 - meters)).toBeLessThan(10);
     expect(MEASURE_LABEL.at.x).toBe((PIN_TIP.x + CAIRN_FOOT.x) / 2);
     expect(MEASURE_LABEL.at.y).toBe((PIN_TIP.y + CAIRN_FOOT.y) / 2);
   });
@@ -71,7 +71,7 @@ describe("the relief strip's geometry", () => {
     expect(MEASURE.to.x).toBeGreaterThan(MEASURE.from.x);
   });
 
-  it("puts the grid ticks a kilometre apart inside the sheet", () => {
+  it("puts the grid ticks a kilometer apart inside the sheet", () => {
     expect(EASTINGS.map((tick) => tick.at)).toEqual(
       Array.from({ length: EASTINGS.length }, (_, i) => (i + 1) * UNITS_PER_KM),
     );
@@ -87,18 +87,18 @@ describe("the relief strip's geometry", () => {
 
   it("marks every fifth contour from the base as an index contour, and gives the summit a height just above the highest", () => {
     for (const level of CONTOURS) {
-      expect(level.index).toBe(level.metres % INDEX_CONTOUR_METRES === 0);
+      expect(level.index).toBe(level.meters % INDEX_CONTOUR_METERS === 0);
     }
-    const heights = CONTOURS.map((level) => level.metres);
-    for (const [i, metres] of heights.entries()) {
+    const heights = CONTOURS.map((level) => level.meters);
+    for (const [i, meters] of heights.entries()) {
       if (i > 0) {
-        expect(metres - (heights[i - 1] ?? 0)).toBe(CONTOUR_INTERVAL_METRES);
+        expect(meters - (heights[i - 1] ?? 0)).toBe(CONTOUR_INTERVAL_METERS);
       }
     }
     const highest = heights.at(-1) ?? 0;
-    expect(SUMMIT.metres).toBeGreaterThanOrEqual(highest);
-    expect(SUMMIT.metres).toBeLessThan(highest + CONTOUR_INTERVAL_METRES);
-    expect(SPOT_HEIGHT.text).toBe(SUMMIT.metres.toLocaleString("en-GB"));
+    expect(SUMMIT.meters).toBeGreaterThanOrEqual(highest);
+    expect(SUMMIT.meters).toBeLessThan(highest + CONTOUR_INTERVAL_METERS);
+    expect(SPOT_HEIGHT.text).toBe(SUMMIT.meters.toLocaleString("en-US"));
   });
 
   it("sets the spot height on the cairn's start side, in the middle of its height", () => {

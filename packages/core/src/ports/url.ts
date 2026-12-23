@@ -43,7 +43,7 @@ export interface UrlStateValue {
 /**
  * Reads and writes the shareable state in the page address, using the hash
  * and `history.replaceState` only, so history is never spammed. Writes are
- * debounced inside the real adapter. Parsing and serialising live in core.
+ * debounced inside the real adapter. Parsing and serializing live in core.
  */
 export interface UrlState {
   /** The shareable state the address holds now. A part that is missing or unreadable is left out. */

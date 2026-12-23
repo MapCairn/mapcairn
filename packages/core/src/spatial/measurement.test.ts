@@ -10,7 +10,7 @@ describe("measureLineDistance", () => {
     expect(measureLineDistance([[28.0, -26.0]])).toBeNull();
   });
 
-  it("returns the distance in kilometres along a two-point line", () => {
+  it("returns the distance in kilometers along a two-point line", () => {
     const positions: Position[] = [
       [28.0, -26.0],
       [28.0, -25.99],
@@ -47,7 +47,7 @@ describe("measurePolygonArea", () => {
       [30, 10],
       [10, 10],
     ]);
-    // Twenty degrees by ten at the equator: about 2.46 million square kilometres.
+    // Twenty degrees by ten at the equator: about 2.46 million square kilometers.
     expect(elsewhere).toBeCloseTo(2.460_333_6e12, -7);
     expect(across).toBeCloseTo(elsewhere ?? 0, -3);
   });
@@ -62,7 +62,7 @@ describe("measurePolygonArea", () => {
     ).toBeNull();
   });
 
-  it("returns the area in square metres of a closed ring, without requiring the caller to close it", () => {
+  it("returns the area in square meters of a closed ring, without requiring the caller to close it", () => {
     const positions: Position[] = [
       [28.0, -26.0],
       [28.01, -26.0],

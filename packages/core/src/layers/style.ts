@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import { resolveText } from "../messages/resolveText";
 import type { FieldValue } from "../ports/layers";
-import type { DefinitionText, MessageCatalogue } from "../ports/messages";
+import type { DefinitionText, MessageCatalog } from "../ports/messages";
 import {
   type FeedShapeStyle,
   type FillPattern,
@@ -34,13 +34,13 @@ export const DEFAULT_MARKER_RADIUS = 6;
  */
 export interface MarkerStyle {
   /** The palette slot the marker is filled with. */
-  readonly colour: PaletteSlot;
+  readonly color: PaletteSlot;
   /** The marker's radius in CSS pixels. */
   readonly radius: number;
   /** The marker's shape. */
   readonly shape: MarkerShape;
   /**
-   * The words for the colour, such as `Orange alert`, for the list and card,
+   * The words for the color, such as `Orange alert`, for the list and card,
    * as the definition writes them: a message key, a host text or a plain
    * string, which `resolveText` turns into text in the active language.
    */
@@ -54,7 +54,7 @@ export interface LegendEntry {
   /** The row's words. */
   readonly label: string;
   /** The palette slot of the glyph. Absent for a words-only row. */
-  readonly colour?: PaletteSlot;
+  readonly color?: PaletteSlot;
   /** The marker shape of the glyph. */
   readonly shape: MarkerShape;
   /** The glyph's radius in CSS pixels. */
@@ -63,7 +63,7 @@ export interface LegendEntry {
    * What the swatch draws. A marker (the default) uses `shape` and `radius`;
    * an area or a line also uses `pattern`, `dash` and `width`, so the key
    * shows every signal the map does. `none` is a words-only row, for imagery
-   * whose provider draws the colours.
+   * whose provider draws the colors.
    */
   readonly swatch?: "marker" | "area" | "line" | "density" | "none";
   /** The hatching of an area glyph. */
@@ -88,7 +88,7 @@ function radiusFor(style: PointStyle, value: number | null): number {
 }
 
 /**
- * Works out a feature's colour, size, shape and label from a point style.
+ * Works out a feature's color, size, shape and label from a point style.
  *
  * @internal
  */
@@ -99,33 +99,33 @@ export function evaluatePointStyle(
   const shape = style.shape ?? "circle";
   const size = style.size ? toNumber(fields[style.size.field]) : null;
   const radius = radiusFor(style, size);
-  const { colour } = style;
-  switch (colour.kind) {
+  const { color } = style;
+  switch (color.kind) {
     case "fixed":
-      return { colour: colour.colour, radius, shape, label: colour.label };
+      return { color: color.color, radius, shape, label: color.label };
     case "steps": {
       const step = stepFor(
-        colour.steps,
+        color.steps,
         (item) => item.min,
-        toNumber(fields[colour.field]),
+        toNumber(fields[color.field]),
       );
-      return { colour: step.colour, radius, shape, label: step.label };
+      return { color: step.color, radius, shape, label: step.label };
     }
     case "category": {
-      const value = fields[colour.field];
-      const category = colour.categories.find((item) => item.value === value);
+      const value = fields[color.field];
+      const category = color.categories.find((item) => item.value === value);
       return category
         ? {
-            colour: category.colour,
+            color: category.color,
             radius,
             shape: category.shape ?? shape,
             label: category.label,
           }
         : {
-            colour: colour.other.colour,
+            color: color.other.color,
             radius,
             shape,
-            label: colour.other.label,
+            label: color.other.label,
           };
     }
   }
@@ -133,41 +133,41 @@ export function evaluatePointStyle(
 
 function pointLegend(
   style: PointStyle,
-  catalogue: MessageCatalogue,
+  catalog: MessageCatalog,
 ): LegendEntry[] {
   const shape = style.shape ?? "circle";
-  const { colour } = style;
-  switch (colour.kind) {
+  const { color } = style;
+  switch (color.kind) {
     case "fixed":
       return [
         {
-          label: resolveText(catalogue, colour.label),
-          colour: colour.colour,
+          label: resolveText(catalog, color.label),
+          color: color.color,
           shape,
           radius: DEFAULT_MARKER_RADIUS,
         },
       ];
     case "steps":
-      return colour.steps.map((step) => ({
-        label: resolveText(catalogue, step.label),
-        colour: step.colour,
+      return color.steps.map((step) => ({
+        label: resolveText(catalog, step.label),
+        color: step.color,
         shape,
         radius:
-          style.size?.field === colour.field
+          style.size?.field === color.field
             ? radiusFor(style, step.min)
             : DEFAULT_MARKER_RADIUS,
       }));
     case "category":
       return [
-        ...colour.categories.map((category) => ({
-          label: resolveText(catalogue, category.label),
-          colour: category.colour,
+        ...color.categories.map((category) => ({
+          label: resolveText(catalog, category.label),
+          color: category.color,
           shape: category.shape ?? shape,
           radius: DEFAULT_MARKER_RADIUS,
         })),
         {
-          label: resolveText(catalogue, colour.other.label),
-          colour: colour.other.colour,
+          label: resolveText(catalog, color.other.label),
+          color: color.other.color,
           shape,
           radius: DEFAULT_MARKER_RADIUS,
         },
@@ -177,11 +177,11 @@ function pointLegend(
 
 function heatmapLegend(
   heatmap: HeatmapSpec,
-  catalogue: MessageCatalogue,
+  catalog: MessageCatalog,
 ): LegendEntry[] {
-  return heatmap.ramp.map((colour, index) => ({
-    label: resolveText(catalogue, heatmap.words[index] ?? ""),
-    colour,
+  return heatmap.ramp.map((color, index) => ({
+    label: resolveText(catalog, heatmap.labels[index] ?? ""),
+    color,
     shape: "square" as const,
     radius: DEFAULT_MARKER_RADIUS,
     swatch: "density" as const,
@@ -190,11 +190,11 @@ function heatmapLegend(
 
 function shapeLegend(
   style: FeedShapeStyle,
-  catalogue: MessageCatalogue,
+  catalog: MessageCatalog,
 ): LegendEntry[] {
-  return shapeClasses(style, catalogue).map((item) => ({
+  return shapeClasses(style, catalog).map((item) => ({
     label: item.label,
-    colour: item.colour,
+    color: item.color,
     shape: "square" as const,
     radius: DEFAULT_MARKER_RADIUS,
     swatch: style.geometry,
@@ -205,41 +205,41 @@ function shapeLegend(
 }
 
 /**
- * A layer's legend. For a feed it lists each colour with its words, its
+ * A layer's legend. For a feed it lists each color with its words, its
  * shape and the size it draws; for a tile layer it is the definition's own
  * legend, drawn as squares, or nothing. The words for an interval are written
- * in `catalogue`'s language.
+ * in `catalog`'s language.
  */
 export function legendFor(
   definition: LayerDefinition,
-  catalogue: MessageCatalogue,
+  catalog: MessageCatalog,
 ): Legend {
   if (isFeedLayer(definition)) {
     const { style } = definition;
     return {
       entries: isShapeStyle(style)
-        ? shapeLegend(style, catalogue)
-        : pointLegend(style, catalogue),
+        ? shapeLegend(style, catalog)
+        : pointLegend(style, catalog),
     };
   }
   if (isHeatmapLayer(definition)) {
-    return { entries: heatmapLegend(definition.heatmap, catalogue) };
+    return { entries: heatmapLegend(definition.heatmap, catalog) };
   }
   if (isVectorTileLayer(definition)) {
     return {
       entries: definition.sourceLayers.flatMap((layer) =>
         "heatmap" in layer
-          ? heatmapLegend(layer.heatmap, catalogue)
-          : shapeLegend(layer.style, catalogue),
+          ? heatmapLegend(layer.heatmap, catalog)
+          : shapeLegend(layer.style, catalog),
       ),
     };
   }
   return {
     entries: (definition.legend ?? []).map((entry) => ({
-      label: resolveText(catalogue, entry.label),
-      ...(entry.colour === undefined
+      label: resolveText(catalog, entry.label),
+      ...(entry.color === undefined
         ? { swatch: "none" as const }
-        : { colour: entry.colour }),
+        : { color: entry.color }),
       shape: "square" as const,
       radius: DEFAULT_MARKER_RADIUS,
     })),

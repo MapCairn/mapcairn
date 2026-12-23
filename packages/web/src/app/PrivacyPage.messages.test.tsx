@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { createMessageCatalogue } from "@mapcairn/core";
+import { createMessageCatalog } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
 import { applyPageLanguage } from "../host/pageLanguage";
 import { HOST_MESSAGES } from "../i18n/hostMessages";
 import { heading, privacyPageDom } from "../testing/privacyPageDom";
-import { PSEUDO_CATALOGUE, PSEUDO_TAG } from "../testing/pseudoLocale";
+import { PSEUDO_CATALOG, PSEUDO_TAG } from "../testing/pseudoLocale";
 import { LAST_UPDATED } from "./PrivacyPage";
 
-const PSEUDO = createMessageCatalogue(PSEUDO_TAG, PSEUDO_CATALOGUE);
+const PSEUDO = createMessageCatalog(PSEUDO_TAG, PSEUDO_CATALOG);
 
 /** The `privacy.*` keys that name a section, with the heading each shows. */
 const SECTION_HEADINGS = Object.entries(HOST_MESSAGES).filter(([key]) =>

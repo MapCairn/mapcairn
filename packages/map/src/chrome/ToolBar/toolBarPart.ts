@@ -8,7 +8,7 @@ import type { ToolBarProps } from "./toolBarProps";
 export type ToolBarPartProps = Omit<ToolBarProps, "focus">;
 
 /**
- * The bar's slot content: a landmark of labelled buttons, Layers, Directions,
+ * The bar's slot content: a landmark of labeled buttons, Layers, Directions,
  * Draw, Settings and Commands, each drawn only when the host passes it, and no landmark
  * when it passes none.
  *

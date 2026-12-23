@@ -177,14 +177,14 @@ describe("outcomeOfFailure", () => {
       inEnglish(
         outcomeOfFailure(
           SAMPLE_FEED_LAYER,
-          new LayerError("unauthorised"),
+          new LayerError("unauthorized"),
           NOW,
           true,
         ),
       ),
     ).toEqual({
       result: {
-        status: { kind: "error", error: "unauthorised" },
+        status: { kind: "error", error: "unauthorized" },
         features: [],
       },
       spoken: {
@@ -310,7 +310,7 @@ describe("loadOutcome", () => {
 });
 
 describe("loadOutcome messages are keys and parameters", () => {
-  it("names the layer and the count for the catalogue to word", () => {
+  it("names the layer and the count for the catalog to word", () => {
     expect(
       outcomeOfFeatures(SAMPLE_FEED_LAYER, { features: points(5) }, NOW).spoken,
     ).toEqual({

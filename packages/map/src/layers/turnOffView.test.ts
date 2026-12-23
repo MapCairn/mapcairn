@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { FakeMessageCatalogue } from "@mapcairn/core";
+import { FakeMessageCatalog } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
 import * as styles from "./Layers.css";
 import type { TurnedOff } from "./layerTypes";
 import { turnOffAllView, turnOffGroupView } from "./turnOffView";
 
-const messages = new FakeMessageCatalogue({
+const messages = new FakeMessageCatalog({
   overrides: {
     "layers.turnOff.all": "K-all",
     "layers.turnOff.count": "K-count {count}",

@@ -3,7 +3,7 @@
 import {
   computeScaleBar,
   FakeMapAdapter,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   formatLatLng,
   formatMessage,
 } from "@mapcairn/core";
@@ -17,14 +17,14 @@ import {
 
 const adapter = new FakeMapAdapter();
 adapter.setView({ zoom: 12, center: { lat: -33.9, lng: 18.4 } });
-const METRES_PER_PIXEL = adapter.metresPerPixel();
+const METERS_PER_PIXEL = adapter.metersPerPixel();
 const LATLNG = { lat: -26.2041, lng: 28.0473 };
 
 function content(inputs: Partial<ReadoutContentInputs> = {}) {
   return readoutContent({
-    messages: new FakeMessageCatalogue(),
+    messages: new FakeMessageCatalog(),
     landmarkName: "Map scale",
-    metresPerPixel: METRES_PER_PIXEL,
+    metersPerPixel: METERS_PER_PIXEL,
     units: "metric",
     latlng: null,
     zoom: undefined,
@@ -34,10 +34,10 @@ function content(inputs: Partial<ReadoutContentInputs> = {}) {
 
 function expectedBar(units: "metric" | "imperial") {
   return computeScaleBar({
-    metresPerPixel: METRES_PER_PIXEL,
+    metersPerPixel: METERS_PER_PIXEL,
     maxWidthPx: SCALE_BAR_MAX_WIDTH_PX,
     units,
-    messages: new FakeMessageCatalogue(),
+    messages: new FakeMessageCatalog(),
   });
 }
 
@@ -52,7 +52,7 @@ describe("readoutContent: the scale bar", () => {
       expect(scale).toEqual({
         label: bar.label,
         spokenLabel: formatMessage(
-          new FakeMessageCatalogue(),
+          new FakeMessageCatalog(),
           bar.accessibleLabel,
         ),
         ratio: bar.widthPx / SCALE_BAR_MAX_WIDTH_PX,
@@ -61,8 +61,8 @@ describe("readoutContent: the scale bar", () => {
     },
   );
 
-  it("asks the catalogue for the wording and writes the figure in its language", () => {
-    const messages = new FakeMessageCatalogue({
+  it("asks the catalog for the wording and writes the figure in its language", () => {
+    const messages = new FakeMessageCatalog({
       language: "de",
       overrides: { "scale.label": "Maßstab: {distance}" },
     });
@@ -74,11 +74,11 @@ describe("readoutContent: the scale bar", () => {
   });
 
   it.each([
-    ["Latin digits when the catalogue asks for them", "latn", false],
+    ["Latin digits when the catalog asks for them", "latn", false],
     ["the language's own digits otherwise", undefined, true],
   ])("writes the figure in %s", (_name, numberingSystem, native) => {
     const { scale } = content({
-      messages: new FakeMessageCatalogue({ language: "fa", numberingSystem }),
+      messages: new FakeMessageCatalog({ language: "fa", numberingSystem }),
     });
 
     expect(/[۰-۹]/u.test(scale?.label ?? "")).toBe(native);
@@ -86,7 +86,7 @@ describe("readoutContent: the scale bar", () => {
   });
 
   it("is left out while there is no map to measure", () => {
-    expect(content({ metresPerPixel: null }).scale).toBeNull();
+    expect(content({ metersPerPixel: null }).scale).toBeNull();
   });
 });
 
@@ -109,7 +109,7 @@ describe("readoutContent: the coordinates and the zoom", () => {
   });
 
   it("has the zoom alone, drawn short and spoken in full, with one decimal at most", () => {
-    const messages = new FakeMessageCatalogue();
+    const messages = new FakeMessageCatalog();
 
     const { coordinates } = content({ messages, zoom: 12.46 });
 
@@ -126,7 +126,7 @@ describe("readoutContent: the coordinates and the zoom", () => {
   });
 
   it("asks for the spoken zoom that follows a position, so the comma moves with the language", () => {
-    const messages = new FakeMessageCatalogue();
+    const messages = new FakeMessageCatalog();
 
     const { coordinates } = content({ messages, latlng: LATLNG, zoom: 12.4 });
 
@@ -137,25 +137,25 @@ describe("readoutContent: the coordinates and the zoom", () => {
     });
   });
 
-  it("writes the zoom in Latin digits when the catalogue asks for them", () => {
+  it("writes the zoom in Latin digits when the catalog asks for them", () => {
     const { coordinates } = content({
-      messages: new FakeMessageCatalogue({
+      messages: new FakeMessageCatalog({
         language: "fa",
         numberingSystem: "latn",
       }),
       zoom: 12.5,
     });
 
-    // A right-to-left catalogue isolates the figure inside the sentence.
+    // A right-to-left catalog isolates the figure inside the sentence.
     expect(coordinates?.zoom?.shown).toBe("z ⁨12.5⁩");
   });
 });
 
 describe("createReadoutContent", () => {
   const inputs: ReadoutContentInputs = {
-    messages: new FakeMessageCatalogue(),
+    messages: new FakeMessageCatalog(),
     landmarkName: "Map scale",
-    metresPerPixel: METRES_PER_PIXEL,
+    metersPerPixel: METERS_PER_PIXEL,
     units: "metric",
     latlng: LATLNG,
     zoom: 12,
@@ -170,9 +170,9 @@ describe("createReadoutContent", () => {
   });
 
   it.each([
-    ["the catalogue", { messages: new FakeMessageCatalogue() }],
+    ["the catalog", { messages: new FakeMessageCatalog() }],
     ["the landmark's name", { landmarkName: "Scale" }],
-    ["the resolution", { metresPerPixel: METRES_PER_PIXEL * 2 }],
+    ["the resolution", { metersPerPixel: METERS_PER_PIXEL * 2 }],
     ["the units", { units: "imperial" }],
     ["the position", { latlng: null }],
     ["the zoom", { zoom: undefined }],

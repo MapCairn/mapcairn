@@ -23,7 +23,7 @@ import { drawing } from "./draw";
 const ADDRESS: SearchResult = {
   id: "address",
   label: "12 Long Street, Cape Town",
-  centre: { lat: -33.9249, lng: 18.4241 },
+  center: { lat: -33.9249, lng: 18.4241 },
 };
 
 /** Points of the line the shapes list shows. */
@@ -38,7 +38,7 @@ async function openSheet({ element }: Steps): Promise<void> {
   await untilShown(element, "sheet-section-pin");
 }
 
-/** Opens the sheet and drops a pin at the map's centre. */
+/** Opens the sheet and drops a pin at the map's center. */
 async function dropPin(steps: Steps): Promise<void> {
   await openSheet(steps);
   await pressTestId(steps.element, "drop-pin-button");

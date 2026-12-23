@@ -75,7 +75,7 @@ function releasePush(overrides: Partial<PushSources> = {}) {
 }
 
 describe("decidePush", () => {
-  it("releases the version a merged, labelled Release pull request set", () => {
+  it("releases the version a merged, labeled Release pull request set", () => {
     expect(decidePush(releasePush())).toMatchObject({
       release: true,
       version: "0.1.0-rc.1",

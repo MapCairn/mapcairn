@@ -7,7 +7,7 @@ import {
   describeSlot,
   describeSlotStart,
   formatMessage,
-  type MessageCatalogue,
+  type MessageCatalog,
   resolveText,
   slotsOnDay,
 } from "@mapcairn/core";
@@ -41,16 +41,16 @@ const DAY_LENGTH = 10;
 
 /**
  * Every word and choice of a date and time control, looked up in the
- * catalogue: the labels, the bounds of the date input, the times on the shown
+ * catalog: the labels, the bounds of the date input, the times on the shown
  * day and the sentence that says which slot is shown and which is newest.
  *
- * @param messages The active catalogue.
+ * @param messages The active catalog.
  * @param control The date and time control.
  * @param value The slot shown, already resolved against the control.
  * @param now The clock's time, which fixes the newest slot on offer.
  */
 export function dateTimeContent(
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
   control: DateTimeControlDefinition,
   value: string,
   now: number,

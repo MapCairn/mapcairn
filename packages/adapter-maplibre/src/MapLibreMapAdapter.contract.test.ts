@@ -193,7 +193,7 @@ for (const [name, basemap] of [
           });
         },
         simulateUserZoom: (zoom) => {
-          // MapLibre zooms by 512 px tiles: one level below the normalised zoom.
+          // MapLibre zooms by 512 px tiles: one level below the normalized zoom.
           latestMap().gesture({ zoom: zoom - 1 }, new WheelEvent("wheel"));
         },
         simulateFatalError: () => {
@@ -208,7 +208,7 @@ for (const [name, basemap] of [
             ),
           });
         },
-        simulateFeatureTap: (layerId, featureId) => {
+        simulateFeatureClick: (layerId, featureId) => {
           simulateFeatureHits(latestMap(), [{ layerId, featureId }]);
         },
         simulateFeatureHits: (hits) => {

@@ -2,13 +2,13 @@
 // Copyright MapCairn contributors
 /**
  * Styles for the brand exploration page. A surface carries its theme's
- * colours as custom properties, set from the token values, so the artwork
+ * colors as custom properties, set from the token values, so the artwork
  * inside it takes them whichever theme the toolbar has chosen.
  */
 import { tokens } from "@mapcairn/theme";
 import { globalStyle, style } from "@vanilla-extract/css";
 
-/** The custom property each artwork colour reads. */
+/** The custom property each artwork color reads. */
 export const VARS = {
   stone: "--brand-stone",
   halo: "--brand-halo",
@@ -17,7 +17,7 @@ export const VARS = {
   line: "--brand-line",
 } as const;
 
-/** A surface the artwork is shown on: a themed band with its own colours. */
+/** A surface the artwork is shown on: a themed band with its own colors. */
 export const surface = style({
   display: "flex",
   flexWrap: "wrap",
@@ -25,7 +25,7 @@ export const surface = style({
   gap: tokens.space.md,
   padding: tokens.space.md,
   borderRadius: tokens.radius.control,
-  border: `1px solid ${tokens.colour.controlBoundary}`,
+  border: `1px solid ${tokens.color.controlBoundary}`,
   backgroundColor: `var(${VARS.halo})`,
   color: `var(${VARS.ink})`,
   minInlineSize: 0,
@@ -33,7 +33,7 @@ export const surface = style({
 
 /**
  * A busy backdrop: roads and water drawn with gradients in the theme's own
- * line and tint colours, so the artwork is judged over detail and not over a
+ * line and tint colors, so the artwork is judged over detail and not over a
  * flat fill.
  */
 export const busy = style({
@@ -98,7 +98,7 @@ export const cell = style({
 });
 
 globalStyle(`${cell} figcaption`, {
-  color: tokens.colour.textMuted,
+  color: tokens.color.textMuted,
   fontSize: tokens.type.small.size,
 });
 

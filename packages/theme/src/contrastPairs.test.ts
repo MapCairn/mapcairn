@@ -51,7 +51,7 @@ describe("the focus ring on the bare map", () => {
 
   it("shows on a mid-dark map in the dark theme by the outer tone, and in the light theme by the inner one", () => {
     for (const theme of ["light", "dark"] as const) {
-      const roles = themeValues[theme].colour;
+      const roles = themeValues[theme].color;
       expect(
         measurePair(
           roles,
@@ -64,7 +64,7 @@ describe("the focus ring on the bare map", () => {
   });
 
   it("takes the foreground alone when no alternate is named", () => {
-    const roles = themeValues.light.colour;
+    const roles = themeValues.light.color;
     const plain = {
       ...(pair as NonNullable<typeof pair>),
       alternate: undefined,

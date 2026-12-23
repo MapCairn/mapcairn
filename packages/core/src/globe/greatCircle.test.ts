@@ -24,7 +24,7 @@ describe("globeRadiusPixels", () => {
     expect(globeRadiusPixels(6, 0)).toBeCloseTo(2607.5946, 3);
   });
 
-  it("grows by 1 / cos(latitude) so the centre matches the flat map, like MapLibre", () => {
+  it("grows by 1 / cos(latitude) so the center matches the flat map, like MapLibre", () => {
     expect(globeRadiusPixels(4, 60)).toBeCloseTo(1303.7973, 3);
     expect(globeRadiusPixels(4, -60)).toBeCloseTo(1303.7973, 3);
   });
@@ -91,7 +91,7 @@ describe("greatCirclePoints", () => {
     });
   });
 
-  it("bows towards the pole, as a great circle does on a flat map", () => {
+  it("bows toward the pole, as a great circle does on a flat map", () => {
     const points = greatCirclePoints(LONDON, NEW_YORK, 0.1);
     expect(points[0]).toBe(LONDON);
     expect(points.at(-1)).toBe(NEW_YORK);

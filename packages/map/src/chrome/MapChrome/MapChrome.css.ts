@@ -50,7 +50,7 @@ export const panelLayoutQuery = `(min-width: ${PANEL_MIN_WIDTH}px), (min-width: 
 
 /**
  * The chrome container. It fills its parent, is its own stacking context, and
- * lays the slots out on a grid with token gaps, so neighbours push apart
+ * lays the slots out on a grid with token gaps, so neighbors push apart
  * rather than overlap. Padding is the 12 px inset plus the safe area on every
  * side, which also covers the left and right notch in landscape.
  *
@@ -183,7 +183,7 @@ const panelBar = {
 } as const;
 
 /**
- * The bar of labelled tool buttons. Sheet layout: along the bottom edge, in a
+ * The bar of labeled tool buttons. Sheet layout: along the bottom edge, in a
  * row under the bottom row. Panel layout: under the search pill, above the
  * panel, which starts below it. It is left out of the layout (`display: none`)
  * while an open sheet or the drawing toolbar takes the bottom edge.
@@ -241,7 +241,7 @@ const bottomBase = {
 const whenHidden = `${root}[data-hide-bottom="true"] &`;
 
 /**
- * A bottom slot's rise above the bottom-centre slot, which is zero while the
+ * A bottom slot's rise above the bottom-center slot, which is zero while the
  * two share no width. It is the `translate` property, which the slots'
  * transitions do not list, so it follows the slot's height in the frame the
  * slot changes, while `transform` slides with the sheet. Each slot has its own,
@@ -266,12 +266,12 @@ export const bottomStart = style({
 });
 
 /**
- * Measure toolbar, toasts and the tile-error banner, centred across the
+ * Measure toolbar, toasts and the tile-error banner, centered across the
  * bottom row. It rides above the sheet only; the start and end slots ride
- * above it in turn. In the panel layout it is centred in the space beside
+ * above it in turn. In the panel layout it is centered in the space beside
  * the panel.
  */
-export const bottomCentre = style({
+export const bottomCenter = style({
   ...bottomBase,
   gridRow: 3,
   gridColumn: "1 / -1",

@@ -30,7 +30,7 @@ describe("titleProblem", () => {
       "fix",
       "fix:",
       "fix: ",
-      "Fix: capitalised type",
+      "Fix: capitalized type",
       "fixes(core): not a type",
       "feat(core) missing colon",
       "feat(core)!missing: colon placement",

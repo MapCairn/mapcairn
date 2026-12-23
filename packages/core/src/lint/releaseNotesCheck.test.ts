@@ -413,7 +413,7 @@ describe("checkChangelog", () => {
       ).toHaveLength(1);
     });
 
-    it("passes bullet entries and emphasised labels", () => {
+    it("passes bullet entries and emphasized labels", () => {
       const bulleted = `${PREAMBLE}## 0.1.0 (2026-12-01)\n\n### What to change when you upgrade\n\n- Rename \`a\` to \`b\`.\n\n_Before_\n\n\`\`\`ts\na();\n\`\`\`\n\n_After_\n\n\`\`\`ts\nb();\n\`\`\`\n`;
       expect(messages(bulleted)).toEqual([]);
     });
@@ -1117,7 +1117,7 @@ describe("published text", () => {
      * Doubles the size until one run costs at least the floor, so a cheap shape
      * is measured on a run long enough to tell linear from quadratic work. The
      * sizing run is a single sample, and load can only make it look slower, so
-     * the error is towards a bigger size, never a smaller one. A shape whose
+     * the error is toward a bigger size, never a smaller one. A shape whose
      * size is a line count is costly per unit and stays at the start size.
      */
     function sizeToMeasure(

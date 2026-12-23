@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { MessageCatalogue } from "@mapcairn/core";
+import type { MessageCatalog } from "@mapcairn/core";
 
 /** Every word of the end stack. */
 export interface EndStackContent {
@@ -17,9 +17,9 @@ export interface EndStackContent {
   readonly zoomOut: string;
 }
 
-/** The end stack's words from the catalogue, around the landmark's name. */
+/** The end stack's words from the catalog, around the landmark's name. */
 export function endStackContent(
-  { t }: MessageCatalogue,
+  { t }: MessageCatalog,
   landmarkName: string,
 ): EndStackContent {
   return {

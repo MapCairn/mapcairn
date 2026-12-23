@@ -6,8 +6,8 @@ import type { LoadContext, Plugin } from "@docusaurus/types";
 import {
   API_FILE,
   apiJson,
-  CATALOGUE_FILE_NAME,
-  type CatalogueData,
+  CATALOG_FILE_NAME,
+  type CatalogData,
   headingsOf,
   PAGES_FILE,
   type PageHeading,
@@ -19,37 +19,35 @@ import { readSitePages } from "./markdownCopiesPlugin";
 
 /**
  * Reads what the API generator left for the build.
- * @param file - The catalogue file.
+ * @param file - The catalog file.
  */
-export function readCatalogueData(file: string): CatalogueData {
+export function readCatalogData(file: string): CatalogData {
   if (!existsSync(file)) {
     throw new Error(
       `${file} is missing. Run "pnpm --filter @mapcairn/docs run generate" to write the API reference.`,
     );
   }
-  const data = JSON.parse(readFileSync(file, "utf8")) as Partial<CatalogueData>;
+  const data = JSON.parse(readFileSync(file, "utf8")) as Partial<CatalogData>;
   if (!Array.isArray(data.packages) || !Array.isArray(data.entries)) {
-    throw new Error(
-      `${file} is not a catalogue: it needs packages and entries.`,
-    );
+    throw new Error(`${file} is not a catalog: it needs packages and entries.`);
   }
-  return data as CatalogueData;
+  return data as CatalogData;
 }
 
 /**
  * Writes `pages.json` and `api.json` into a finished build. Both are static
  * files made from the sources the build already holds: the page manifest from
- * the sidebar's pages and their built headings, the API catalogue from the
+ * the sidebar's pages and their built headings, the API catalog from the
  * model the API pages are written from.
  * @param outDir - The build folder.
  * @param pages - Every page, in sidebar order.
- * @param catalogue - The API generator's data.
+ * @param catalog - The API generator's data.
  * @param context - The site's origin, base path and version.
  */
 export function writeMachineData(
   outDir: string,
   pages: readonly DocPage[],
-  catalogue: CatalogueData,
+  catalog: CatalogData,
   context: CopyContext,
 ): void {
   const headings = new Map<string, PageHeading[]>(
@@ -65,11 +63,11 @@ export function writeMachineData(
   );
   writeFileSync(
     join(outDir, PAGES_FILE),
-    JSON.stringify(pagesJson(pages, headings, catalogue.packages, context)),
+    JSON.stringify(pagesJson(pages, headings, catalog.packages, context)),
   );
   writeFileSync(
     join(outDir, API_FILE),
-    JSON.stringify(apiJson(catalogue.entries, catalogue.packages, context)),
+    JSON.stringify(apiJson(catalog.entries, catalog.packages, context)),
   );
 }
 
@@ -84,7 +82,7 @@ export default function machineDataPlugin({
       writeMachineData(
         outDir,
         readSitePages(siteDir),
-        readCatalogueData(join(siteDir, "docs", "api", CATALOGUE_FILE_NAME)),
+        readCatalogData(join(siteDir, "docs", "api", CATALOG_FILE_NAME)),
         {
           origin: siteConfig.url,
           baseUrl: siteConfig.baseUrl,

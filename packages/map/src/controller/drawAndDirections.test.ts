@@ -30,7 +30,7 @@ describe("a click on the map", () => {
       ["toggleDraw", "toggleSettings"],
       { drawn: 0, stops: 0 },
     ],
-    ["a pin's place", ["dropPinAtCentre"], { drawn: 0, stops: 0 }],
+    ["a pin's place", ["dropPinAtCenter"], { drawn: 0, stops: 0 }],
     ["search", ["searchFocused"], { drawn: 0, stops: 0 }],
   ] as const)(
     "with %s goes where that surface sends it",
@@ -86,7 +86,7 @@ describe("a click on the map", () => {
       ["Layers", "toggleMapOptions", "sheet"],
       ["Settings", "toggleSettings", "sheet"],
       ["search", "searchFocused", "search"],
-      ["a pin's card", "dropPinAtCentre", "pin"],
+      ["a pin's card", "dropPinAtCenter", "pin"],
     ] as const)(
       "does not replace %s, an open panel: the click goes to the layers as before",
       (_name, open, surface) => {
@@ -115,7 +115,7 @@ describe("whether a tool takes the map's taps", () => {
     ["toggleDirections", true],
     ["toggleSettings", false],
     ["searchFocused", false],
-    ["dropPinAtCentre", false],
+    ["dropPinAtCenter", false],
   ] as const)("is what %s says", (step, takes) => {
     const { controller } = testController();
     expect(controller.getState().takesTaps).toBe(false);

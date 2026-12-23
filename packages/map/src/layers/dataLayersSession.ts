@@ -11,12 +11,12 @@ import {
   announceTilesUnavailable,
   announceTilesWrongFormat,
   type Bounds,
-  type CatalogueState,
+  type CatalogState,
   describeChosenTime,
   type IdentifyTarget,
   isRasterTileLayer,
   isVectorTileLayer,
-  type LayerCatalogue,
+  type LayerCatalog,
   type LayerDefinition,
   type LayerSource,
   type LayersUrlState,
@@ -26,10 +26,10 @@ import {
 } from "@mapcairn/core";
 import { createSessionStore } from "../session/sessionPlumbing";
 import type { Announce, AnnounceOptions } from "../ui/LiveRegion";
-import { loadFailed } from "./catalogueView";
+import { loadFailed } from "./catalogView";
 import {
-  applyCatalogue,
-  type CatalogueNotice,
+  applyCatalog,
+  type CatalogNotice,
   initialState,
   reportedTilesFor,
   type SessionState,
@@ -49,24 +49,24 @@ import { type MoveDirection, moveInStack } from "./layerStack";
 import type { LimitedLayer } from "./loadReport";
 import { viewZoomLimit, wantedLoads } from "./loadRequests";
 
-/** What a data layers session holds: its state and the catalogue it took in. */
+/** What a data layers session holds: its state and the catalog it took in. */
 export interface DataLayersSnapshot {
   /** Everything the layers hold: the choices, what loaded and what a tap found. */
   readonly state: SessionState;
-  /** The catalogue state the choices in `state` match. */
-  readonly catalogue: CatalogueState;
-  /** True when the catalogue was not ready as the session began, so its first list was waited for. */
+  /** The catalog state the choices in `state` match. */
+  readonly catalog: CatalogState;
+  /** True when the catalog was not ready as the session began, so its first list was waited for. */
   readonly awaited: boolean;
-  /** The layers the catalogue lists while it is ready, in order. */
+  /** The layers the catalog lists while it is ready, in order. */
   readonly definitions: readonly LayerDefinition[];
   /** `definitions` by id. */
   readonly byId: ReadonlyMap<string, LayerDefinition>;
 }
 
-/** What a {@link DataLayersSession} is made from. The catalogue and the source are fixed for its life. */
+/** What a {@link DataLayersSession} is made from. The catalog and the source are fixed for its life. */
 export interface DataLayersSessionInputs {
-  /** The layer catalogue the session takes its layers from. */
-  readonly catalogue: LayerCatalogue;
+  /** The layer catalog the session takes its layers from. */
+  readonly catalog: LayerCatalog;
   /** Where layers load their features, tap answers and affected areas from. */
   readonly layerSource: LayerSource;
   /** Layers and control values from a permalink, taken in at the start. */
@@ -81,8 +81,8 @@ export interface DataLayersSessionInputs {
 
 /** The actions on the layers; each is `DataLayers`' action of the same name. */
 export interface DataLayersActions {
-  /** Asks the catalogue to load again after a failed load or refresh. */
-  readonly retryCatalogue: () => void;
+  /** Asks the catalog to load again after a failed load or refresh. */
+  readonly retryCatalog: () => void;
   /** Turns a layer on or off. */
   readonly setEnabled: (id: string, enabled: boolean) => void;
   /** Turns several layers off as one change, offering Undo. */
@@ -106,7 +106,7 @@ export interface DataLayersActions {
    * what it shows until the answer comes, and a tile or vector tile layer is
    * counted in the state, for the map binding to have the adapter request its
    * tiles again. A layer that is off loads fresh when it is next turned on. An
-   * id the catalogue does not hold is ignored.
+   * id the catalog does not hold is ignored.
    */
   readonly refresh: (id: string) => void;
   /** Records that a tile layer's tiles are slow. */
@@ -156,7 +156,7 @@ export interface DataLayersSession extends DataLayersActions {
   /** The clock the session uses, for relative times in cards and lists. */
   readonly now: () => number;
   /**
-   * Starts the session's effects: it takes in the catalogue as it is now and
+   * Starts the session's effects: it takes in the catalog as it is now and
    * follows it and makes the loads the layers that are on ask for.
    * Returns how to stop, which cancels every request. It can be called again after it stopped, and starts afresh.
    * One reader connects it: connecting again before it stopped follows twice.
@@ -252,20 +252,20 @@ const WRONG_FORMAT_REPORT: TilesReport = {
 
 /**
  * The state of every data layer and the actions on it, driven entirely by the
- * definitions in the catalogue: nothing here names a layer. A list that
+ * definitions in the catalog: nothing here names a layer. A list that
  * arrives is taken in as the state changes, before anyone is told, so no
  * reader sees a layer without its controls and choices. Nothing is requested
  * until a layer is on.
  *
- * @remarks The catalogue, the source and `initial` are read when the session
- *   is made; a catalogue that was not ready then is the only one that makes a
+ * @remarks The catalog, the source and `initial` are read when the session
+ *   is made; a catalog that was not ready then is the only one that makes a
  *   note of a link layer it does not have or says its first list is empty.
  *   While connected, the effects run when a call or an answer that changed
  *   the state has finished: a feed layer is loaded when it is turned on, when
  *   a control changes and on retry, and the request for the previous URL is
- *   cancelled; a layer outside its zoom window is told once which way to zoom;
+ *   canceled; a layer outside its zoom window is told once which way to zoom;
  *   a tap's request for a layer that is off or has other tiles is aborted; a change to
- *   the catalogue is said once. A call that does several things (turning on a
+ *   the catalog is said once. A call that does several things (turning on a
  *   layer and saying so) finishes before the effects run. On the paths that
  *   answer later (a tap, a load, an affected area) the effects run as the
  *   answer settles, before the message that follows it, and no effect speaks
@@ -274,12 +274,12 @@ const WRONG_FORMAT_REPORT: TilesReport = {
 export function createDataLayersSession(
   inputs: DataLayersSessionInputs,
 ): DataLayersSession {
-  const { catalogue, layerSource, now } = inputs;
-  const awaited = catalogue.getState().status !== "ready";
-  let catalogueState = catalogue.getState();
-  let definitions = readyLayers(catalogueState);
+  const { catalog, layerSource, now } = inputs;
+  const awaited = catalog.getState().status !== "ready";
+  let catalogState = catalog.getState();
+  let definitions = readyLayers(catalogState);
   let byId = byIdOf(definitions);
-  let state = initialState(inputs.initial, catalogueState, awaited, now());
+  let state = initialState(inputs.initial, catalogState, awaited, now());
   const store = createSessionStore<DataLayersSnapshot>(snapshot());
 
   let connected = false;
@@ -290,7 +290,7 @@ export function createDataLayersSession(
   let running = false;
   let seen = unseen();
   let unsubscribe: (() => void) | null = null;
-  let spokenNotice: CatalogueNotice | null = null;
+  let spokenNotice: CatalogNotice | null = null;
 
   const say = (message: Parameters<Announce>[0], options?: AnnounceOptions) =>
     inputs.announce()(message, options);
@@ -298,7 +298,7 @@ export function createDataLayersSession(
   function snapshot(): DataLayersSnapshot {
     return {
       state,
-      catalogue: catalogueState,
+      catalog: catalogState,
       awaited,
       definitions,
       byId,
@@ -372,16 +372,16 @@ export function createDataLayersSession(
     }
   }
 
-  /** Takes in the catalogue's state if it is a new one. */
+  /** Takes in the catalog's state if it is a new one. */
   function follow(): void {
-    const next = catalogue.getState();
-    if (next === catalogueState) {
+    const next = catalog.getState();
+    if (next === catalogState) {
       return;
     }
-    catalogueState = next;
+    catalogState = next;
     definitions = readyLayers(next);
     byId = byIdOf(definitions);
-    commit(applyCatalogue(state, next, awaited, now()));
+    commit(applyCatalog(state, next, awaited, now()));
   }
 
   /** Lets go of what is held outside the state for these layers: their open request for an affected area, and what they last said. */
@@ -440,7 +440,7 @@ export function createDataLayersSession(
     sayNotice();
   }
 
-  /** Says a change to the catalogue once, and lets go of what the layers that went had in flight. */
+  /** Says a change to the catalog once, and lets go of what the layers that went had in flight. */
   function sayNotice(): void {
     const { notice } = state;
     if (!notice || spokenNotice === notice) {
@@ -717,16 +717,16 @@ export function createDataLayersSession(
     now,
     connect() {
       connected = true;
-      unsubscribe = catalogue.subscribe(() => batch(follow));
+      unsubscribe = catalog.subscribe(() => batch(follow));
       batch(() => {
         follow();
         changed = true;
       });
       return stop;
     },
-    retryCatalogue() {
-      if (loadFailed(catalogue.getState())) {
-        void catalogue.refresh();
+    retryCatalog() {
+      if (loadFailed(catalog.getState())) {
+        void catalog.refresh();
       }
     },
     setEnabled,

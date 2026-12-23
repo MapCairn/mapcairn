@@ -168,7 +168,7 @@ test.describe("other pages", () => {
   }) => {
     await page.goto("/privacy");
     await expect(page).toHaveTitle("Privacy policy | MapCairn");
-    await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en-US");
     await expect(
       page.getByRole("heading", { level: 1, name: "Privacy policy" }),
     ).toBeVisible();
@@ -189,7 +189,7 @@ test.describe("the privacy page after a language the site no longer offers was s
       page.getByRole("heading", { level: 1, name: "Privacy policy" }),
     ).toBeVisible();
     await expect(page).toHaveTitle("Privacy policy | MapCairn");
-    await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en-US");
     await expect(page.getByTestId("privacy-page")).toContainText(
       "The site sets no cookies.",
     );

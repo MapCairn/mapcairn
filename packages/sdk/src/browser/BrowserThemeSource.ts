@@ -9,7 +9,7 @@ import {
 const DARK_QUERY = "(prefers-color-scheme: dark)";
 
 /**
- * A {@link ThemeSource} that follows the device's colour scheme and writes the
+ * A {@link ThemeSource} that follows the device's color scheme and writes the
  * resolved theme on one element, not on the page, so two maps can differ and
  * a mount changes nothing outside its own element.
  */

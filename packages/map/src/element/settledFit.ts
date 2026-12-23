@@ -42,7 +42,7 @@ function sameEdges(
 
 /**
  * Fits the map clear of the chrome as it is now, and fits once more if the
- * bottom-centre slot, the search pill, the bar or the end stack moves within
+ * bottom-center slot, the search pill, the bar or the end stack moves within
  * `frames` animation frames (before the first measurement the pill, bar and end
  * stack are not known, so the first measurement fits again). Nothing is fitted or
  * watched once `alive` says the map is gone. A caller that has

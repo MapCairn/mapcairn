@@ -10,7 +10,7 @@ import {
   TEST_ADAPTER_OPTIONS,
 } from "./maplibreTestEngine";
 
-// Characterises what the adapter does with its data layers over time: which
+// Characterizes what the adapter does with its data layers over time: which
 // engine calls it makes and in what order, what it keeps across a style swap,
 // and what it forgets. The same expectations held before the store moved out
 // of the adapter, so they pin that nothing changed.
@@ -47,7 +47,7 @@ const OTHER: BasemapDefinition = { ...STREETS, id: "other", name: "Other" };
 const POINT: MapFeature = {
   id: "a",
   position: { lat: 48.86, lng: 2.35 },
-  colour: "#e69f00",
+  color: "#e69f00",
   radius: 6,
   shape: "circle",
 };
@@ -66,13 +66,13 @@ const SHAPES = {
       ] as const,
     },
   ],
-  colour: "#d55e00",
+  color: "#d55e00",
 };
 
 const OVERLAY = {
   tiles: "https://t.test/{z}/{x}/{y}.png",
   tileSize: 256 as const,
-  maxzoom: 9,
+  maxZoom: 9,
 };
 
 const HEAT_STYLE: MapHeatmap["style"] = {
@@ -179,8 +179,8 @@ describe("MapLibreMapAdapter data layer store", () => {
       adapter.setVectorLayer("regions", {
         source: {
           tiles: "https://v.test/{z}/{x}/{y}.pbf",
-          minzoom: 0,
-          maxzoom: 9,
+          minZoom: 0,
+          maxZoom: 9,
         },
         layers: [
           {
@@ -189,7 +189,7 @@ describe("MapLibreMapAdapter data layer store", () => {
             rule: {
               kind: "fixed",
               look: {
-                colour: "#d55e00",
+                color: "#d55e00",
                 fillOpacity: 0.5,
                 pattern: "solid",
                 dash: "solid",
@@ -285,8 +285,8 @@ describe("MapLibreMapAdapter data layer store", () => {
       adapter.setVectorLayer("regions", {
         source: {
           tiles: "https://v.test/{z}/{x}/{y}.pbf",
-          minzoom: 0,
-          maxzoom: 9,
+          minZoom: 0,
+          maxZoom: 9,
         },
         layers: [
           {
@@ -295,7 +295,7 @@ describe("MapLibreMapAdapter data layer store", () => {
             rule: {
               kind: "fixed",
               look: {
-                colour: "#d55e00",
+                color: "#d55e00",
                 fillOpacity: 0.5,
                 pattern: "solid",
                 dash: "solid",
@@ -321,8 +321,8 @@ describe("MapLibreMapAdapter data layer store", () => {
           kind: "vector",
           source: {
             tiles: "https://h.test/{z}/{x}/{y}.pbf",
-            minzoom: 0,
-            maxzoom: 9,
+            minZoom: 0,
+            maxZoom: 9,
           },
           sourceLayer: "points",
         },
@@ -391,7 +391,7 @@ describe("MapLibreMapAdapter data layer store", () => {
       adapter.setShapeLayer("area", SHAPES);
       const layers = map.styleLayers.map((layer) => String(layer.id));
       log.length = 0;
-      adapter.setShapeLayer("area", { ...SHAPES, colour: "#0072b2" });
+      adapter.setShapeLayer("area", { ...SHAPES, color: "#0072b2" });
       expect(log).toEqual([
         ...layers.map((id) => `removeLayer ${id}`),
         "removeSource mapcairn:area",
@@ -473,7 +473,7 @@ describe("MapLibreMapAdapter data layer store", () => {
         adapter.setTileLayer("imagery", OVERLAY);
         adapter.setLayerOrder(["pts", "imagery"]);
         adapter.setFeatureLayer("pts", [POINT, { ...POINT, id: "b" }]);
-        adapter.setTileLayer("imagery", { ...OVERLAY, maxzoom: 10 });
+        adapter.setTileLayer("imagery", { ...OVERLAY, maxZoom: 10 });
         expect(dataLayerIds(map)).toEqual(["pts", "imagery"]);
         void adapter.setBasemap(OTHER).catch(() => undefined);
         map.styleLayers = [];
@@ -519,7 +519,7 @@ describe("MapLibreMapAdapter data layer store", () => {
       adapter.setTileLayer("imagery", OVERLAY);
       for (const next of [
         { ...OVERLAY, tileSize: 512 as const },
-        { ...OVERLAY, maxzoom: 10 },
+        { ...OVERLAY, maxZoom: 10 },
         { ...OVERLAY, tiles: "https://t.test/2/{z}/{x}/{y}.png" },
       ]) {
         log.length = 0;
@@ -721,7 +721,7 @@ describe("MapLibreMapAdapter data layer store", () => {
       requested(map);
       vi.advanceTimersByTime(10_000);
       expect(slow).toHaveBeenCalledTimes(1);
-      adapter.setTileLayer("imagery", { ...OVERLAY, maxzoom: 10 });
+      adapter.setTileLayer("imagery", { ...OVERLAY, maxZoom: 10 });
       map.fire("sourcedata", {
         sourceId: "mapcairn:imagery",
         tile: {},
@@ -758,10 +758,10 @@ describe("MapLibreMapAdapter data layer store", () => {
       map.fire("style.load");
       adapter.setFeatureLayer("pts", [POINT]);
       const order: string[] = [];
-      adapter.on("featureTap", () => order.push("featureTap"));
+      adapter.on("featureClick", () => order.push("featureClick"));
       adapter.on("click", () => order.push("click"));
       simulateFeatureHits(map, [{ layerId: "pts", featureId: "a" }]);
-      expect(order).toEqual(["featureTap", "click"]);
+      expect(order).toEqual(["featureClick", "click"]);
       adapter.removeLayer("pts");
       order.length = 0;
       map.fire("click", {

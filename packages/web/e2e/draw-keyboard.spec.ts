@@ -5,7 +5,7 @@ import { expect, test } from "./fixtures";
 import type { MapPage } from "./pages/MapPage";
 import { tabKey } from "./support/keys";
 
-/** Paris, at a zoom where a few hundred pixels is a few hundred metres. */
+/** Paris, at a zoom where a few hundred pixels is a few hundred meters. */
 const START = "#map=15.00/48.85660/2.35220";
 
 test.use({ reducedMotion: "reduce", fastCredits: true });
@@ -29,7 +29,7 @@ async function tabTo(
 }
 
 /** The arrow key that moves to the next shape type: the type row follows the reading direction, so it is Left when the page is mirrored. */
-function towardsNextType(direction: "ltr" | "rtl"): "ArrowLeft" | "ArrowRight" {
+function towardNextType(direction: "ltr" | "rtl"): "ArrowLeft" | "ArrowRight" {
   return direction === "rtl" ? "ArrowLeft" : "ArrowRight";
 }
 
@@ -84,7 +84,7 @@ test.describe("drawing with the keyboard alone", () => {
     await mapPage.goto(START);
     await openDrawWithKeyboard(page, mapPage);
 
-    await page.keyboard.press(towardsNextType(direction));
+    await page.keyboard.press(towardNextType(direction));
     await page.keyboard.press("Space");
     await expect(
       mapPage.drawToolbar.getByRole("radio", { name: "Area" }),
@@ -140,7 +140,7 @@ test.describe("drawing with the keyboard alone", () => {
     await mapPage.goto(START);
     await openDrawWithKeyboard(page, mapPage);
     for (const kind of ["Area", "Circle", "Point"]) {
-      await page.keyboard.press(towardsNextType(direction));
+      await page.keyboard.press(towardNextType(direction));
       await expect(
         mapPage.drawToolbar.getByRole("radio", { name: kind }),
       ).toBeFocused();

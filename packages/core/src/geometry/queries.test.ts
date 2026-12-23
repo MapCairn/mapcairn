@@ -313,7 +313,7 @@ describe("pointInPolygon", () => {
 });
 
 describe("geometryLength", () => {
-  it("measures a line in metres, as measureLineDistance does in kilometres", () => {
+  it("measures a line in meters, as measureLineDistance does in kilometers", () => {
     const expected = (measureLineDistance(LINE.coordinates) ?? 0) * 1000;
     expect(geometryLength(LINE)).toBeCloseTo(expected, 6);
     expect(geometryLength(LINE)).toBeGreaterThan(2000);
@@ -379,7 +379,7 @@ describe("geometryLength", () => {
 });
 
 describe("geometryArea", () => {
-  it("measures a polygon in square metres, as measurePolygonArea does", () => {
+  it("measures a polygon in square meters, as measurePolygonArea does", () => {
     const square = rectangle(2.3, 48.85, 2.31, 48.86);
     const ring = square.coordinates[0] ?? [];
     expect(geometryArea(square)).toBeCloseTo(measurePolygonArea(ring) ?? 0, 3);

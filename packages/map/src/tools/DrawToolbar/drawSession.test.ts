@@ -7,7 +7,7 @@ import {
   encodeShapes,
   FakeMapAdapter,
   FakeMapHost,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   type FakeServices,
   formatMessage,
   type LatLng,
@@ -25,7 +25,7 @@ import {
   type DrawSessionInputs,
 } from "./drawSession";
 
-const CENTRE: LatLng = { lat: 48.8566, lng: 2.3522 };
+const CENTER: LatLng = { lat: 48.8566, lng: 2.3522 };
 const p = (lng: number, lat: number): LatLng => ({ lat, lng });
 const TRIANGLE = [p(2.35, 48.85), p(2.36, 48.85), p(2.35, 48.86)];
 
@@ -41,7 +41,7 @@ const OPTIONS = {
     appearance: "light",
   } as const,
   reducedMotion: true,
-  view: { center: CENTRE, zoom: 14, bearing: 0 },
+  view: { center: CENTER, zoom: 14, bearing: 0 },
 };
 
 interface Spoken {
@@ -283,24 +283,24 @@ describe("createDrawSession", () => {
       ]);
     });
 
-    it("adds a point at the map centre, or moves the selected vertex there", async () => {
+    it("adds a point at the map center, or moves the selected vertex there", async () => {
       const rig = await setup();
-      rig.session.placeAtCentre();
-      expectNear(rig.shapes()[0]?.vertices[0], CENTRE);
+      rig.session.placeAtCenter();
+      expectNear(rig.shapes()[0]?.vertices[0], CENTER);
       rig.draw([p(2.36, 48.85), p(2.35, 48.86)]);
       rig.session.finish();
       rig.session.select(rig.shapes()[0]?.id ?? "", 1);
       rig.adapter.setView({ center: p(2.5, 48.9) });
-      rig.session.placeAtCentre();
+      rig.session.placeAtCenter();
       expect(rig.shapes()[0]?.vertices[1]?.lng).toBeCloseTo(2.5, 4);
       expect(rig.shapes()[0]?.vertices).toHaveLength(3);
     });
 
-    it("places nothing at the centre when there is no map", async () => {
+    it("places nothing at the center when there is no map", async () => {
       const rig = await setup();
       rig.live.adapter = null;
-      rig.session.placeAtCentre();
-      rig.session.insertAtCentre();
+      rig.session.placeAtCenter();
+      rig.session.insertAtCenter();
       expect(rig.shapes()).toEqual([]);
     });
 
@@ -327,8 +327,8 @@ describe("createDrawSession", () => {
     it("sets a circle's radius from the second point", async () => {
       const rig = await setup();
       rig.session.setMode("circle");
-      rig.draw([CENTRE, p(2.3622, 48.8566)]);
-      expect(rig.shapes()[0]?.radiusMetres).toBeGreaterThan(500);
+      rig.draw([CENTER, p(2.3622, 48.8566)]);
+      expect(rig.shapes()[0]?.radiusMeters).toBeGreaterThan(500);
     });
 
     it("cancels the shape being drawn and says it was discarded", async () => {
@@ -361,8 +361,8 @@ describe("createDrawSession", () => {
       expect(rig.shapes()).toHaveLength(1);
     });
 
-    it("names new shapes in the catalogue that is current when they are drawn", async () => {
-      const af = new FakeMessageCatalogue({
+    it("names new shapes in the catalog that is current when they are drawn", async () => {
+      const af = new FakeMessageCatalog({
         language: "af",
         overrides: { "draw.shapeLabel.polygon": "Veelhoek {serial}" },
       });
@@ -450,13 +450,13 @@ describe("createDrawSession", () => {
       expect(rig.shapes()[0]?.vertices[0]).toEqual(TRIANGLE[0]);
     });
 
-    it("steps through vertices, inserts one at the map centre and removes one", async () => {
+    it("steps through vertices, inserts one at the map center and removes one", async () => {
       const { rig } = await withSelectedVertex();
       rig.session.stepVertex(1);
       expect(rig.snap().state.selection?.vertex).toBe(1);
-      rig.session.insertAtCentre();
+      rig.session.insertAtCenter();
       expect(rig.shapes()[0]?.vertices).toHaveLength(4);
-      expectNear(rig.shapes()[0]?.vertices[2], CENTRE);
+      expectNear(rig.shapes()[0]?.vertices[2], CENTER);
       rig.session.removeVertex();
       expect(rig.shapes()[0]?.vertices).toHaveLength(3);
     });
@@ -465,9 +465,9 @@ describe("createDrawSession", () => {
       const rig = await setup();
       await drawTriangle(rig);
       rig.session.deselect();
-      rig.session.insertAtCentre();
+      rig.session.insertAtCenter();
       rig.session.removeVertex();
-      rig.session.moveSelectedTo(CENTRE);
+      rig.session.moveSelectedTo(CENTER);
       expect(rig.shapes()[0]?.vertices).toEqual(TRIANGLE);
     });
 
@@ -483,7 +483,7 @@ describe("createDrawSession", () => {
       rig.session.deselect();
       expect(rig.session.keyCommand(key(" "))).toBe(true);
       expect(rig.shapes()).toHaveLength(2);
-      expectNear(rig.shapes()[1]?.vertices[0], CENTRE);
+      expectNear(rig.shapes()[1]?.vertices[0], CENTER);
     });
 
     it("leaves a key that is not a command to the caller", async () => {
@@ -499,8 +499,8 @@ describe("createDrawSession", () => {
       expect(rig.session.keyCommand(key("Enter"))).toBe(false);
       expect(rig.session.keyCommand(key(" "))).toBe(false);
       rig.session.onMapClick({
-        latlng: CENTRE,
-        point: rig.adapter.project(CENTRE),
+        position: CENTER,
+        point: rig.adapter.project(CENTER),
       });
       expect(rig.shapes()).toEqual([]);
     });
@@ -508,7 +508,10 @@ describe("createDrawSession", () => {
 
   describe("pointer", () => {
     const click = (rig: Rig, latlng: LatLng) =>
-      rig.session.onMapClick({ latlng, point: rig.adapter.project(latlng) });
+      rig.session.onMapClick({
+        position: latlng,
+        point: rig.adapter.project(latlng),
+      });
 
     it("starts a shape on a click and adds to it on the next", async () => {
       const rig = await setup();
@@ -558,7 +561,7 @@ describe("createDrawSession", () => {
     it("adds a vertex with no map to pick against", async () => {
       const rig = await setup();
       rig.live.adapter = null;
-      rig.session.onMapClick({ latlng: CENTRE, point: { x: 0, y: 0 } });
+      rig.session.onMapClick({ position: CENTER, point: { x: 0, y: 0 } });
       expect(rig.shapes()).toHaveLength(1);
     });
 
@@ -609,7 +612,7 @@ describe("createDrawSession", () => {
     it("selects the one vertex of a point or a circle, and the whole of any other shape", async () => {
       const rig = await setup();
       rig.session.setMode("point");
-      rig.draw([CENTRE]);
+      rig.draw([CENTER]);
       rig.session.select(rig.shapes()[0]?.id ?? "");
       expect(rig.snap().state.selection).toEqual({
         shapeId: rig.shapes()[0]?.id,
@@ -637,7 +640,7 @@ describe("createDrawSession", () => {
         phase: "start" | "move" | "end",
         latlng: LatLng,
         moved: boolean,
-      ) => rig.session.onHandleDrag({ id, phase, latlng, moved });
+      ) => rig.session.onHandleDrag({ id, phase, position: latlng, moved });
 
       it("moves a vertex while it is dragged, as one undo step, and selects it", async () => {
         const { rig, id } = await withPolygon();
@@ -702,7 +705,7 @@ describe("createDrawSession", () => {
           rig.session.onHandleDrag({
             id: `${id}:m:1`,
             phase,
-            latlng: at,
+            position: at,
             moved: false,
           });
         }
@@ -730,21 +733,21 @@ describe("createDrawSession", () => {
       it("changes a circle's radius when its handle is dragged", async () => {
         const rig = await setup();
         rig.session.setMode("circle");
-        rig.draw([CENTRE, p(2.3622, 48.8566)]);
+        rig.draw([CENTER, p(2.3622, 48.8566)]);
         const id = rig.shapes()[0]?.id ?? "";
-        const before = rig.shapes()[0]?.radiusMetres ?? 0;
+        const before = rig.shapes()[0]?.radiusMeters ?? 0;
         drag(rig, `${id}:r`, "start", p(2.3622, 48.8566), false);
         drag(rig, `${id}:r`, "move", p(2.3822, 48.8566), true);
         drag(rig, `${id}:r`, "end", p(2.3822, 48.8566), true);
-        expect(rig.shapes()[0]?.radiusMetres).toBeGreaterThan(before * 1.5);
+        expect(rig.shapes()[0]?.radiusMeters).toBeGreaterThan(before * 1.5);
       });
 
       it("ignores handle ids it does not know, and moves with no press", async () => {
         const { rig } = await withPolygon();
         const before = rig.snap();
-        drag(rig, "nonsense", "start", CENTRE, false);
-        drag(rig, "nonsense", "move", CENTRE, true);
-        drag(rig, "x:v:0", "end", CENTRE, true);
+        drag(rig, "nonsense", "start", CENTER, false);
+        drag(rig, "nonsense", "move", CENTER, true);
+        drag(rig, "x:v:0", "end", CENTER, true);
         expect(rig.snap()).toBe(before);
       });
 
@@ -771,47 +774,47 @@ describe("createDrawSession", () => {
     });
   });
 
-  describe("circles by radius from the map centre", () => {
-    it("sets the radius to the distance to the map centre, and scales it", async () => {
+  describe("circles by radius from the map center", () => {
+    it("sets the radius to the distance to the map center, and scales it", async () => {
       const rig = await setup();
       rig.session.setMode("circle");
       rig.draw([p(2.3, 48.85), p(2.31, 48.85)]);
       rig.session.select(rig.shapes()[0]?.id ?? "");
-      rig.session.setRadiusToCentre();
-      const radius = rig.shapes()[0]?.radiusMetres ?? 0;
+      rig.session.setRadiusToCenter();
+      const radius = rig.shapes()[0]?.radiusMeters ?? 0;
       expect(radius).toBeGreaterThan(3000);
       rig.session.scaleRadius(1.1);
-      expect(rig.shapes()[0]?.radiusMetres).toBeCloseTo(radius * 1.1, 3);
+      expect(rig.shapes()[0]?.radiusMeters).toBeCloseTo(radius * 1.1, 3);
       rig.session.scaleRadius(1 / 1.1);
-      expect(rig.shapes()[0]?.radiusMetres).toBeCloseTo(radius, 3);
+      expect(rig.shapes()[0]?.radiusMeters).toBeCloseTo(radius, 3);
     });
 
     it("joins repeated scaling into one undo step", async () => {
       const rig = await setup();
       rig.session.setMode("circle");
       rig.draw([p(2.3, 48.85), p(2.31, 48.85)]);
-      const radius = rig.shapes()[0]?.radiusMetres ?? 0;
+      const radius = rig.shapes()[0]?.radiusMeters ?? 0;
       rig.session.select(rig.shapes()[0]?.id ?? "");
       rig.session.scaleRadius(1.1);
       rig.session.scaleRadius(1.1);
       rig.session.undo();
-      expect(rig.shapes()[0]?.radiusMetres).toBeCloseTo(radius, 3);
+      expect(rig.shapes()[0]?.radiusMeters).toBeCloseTo(radius, 3);
     });
 
     it("leaves a shape that is not a circle, and a missing map, alone", async () => {
       const rig = await setup();
       await drawTriangle(rig);
-      rig.session.setRadiusToCentre();
+      rig.session.setRadiusToCenter();
       rig.session.scaleRadius(2);
-      expect(rig.shapes()[0]?.radiusMetres).toBeUndefined();
+      expect(rig.shapes()[0]?.radiusMeters).toBeUndefined();
       rig.session.setMode("circle");
       rig.draw([p(2.3, 48.85), p(2.31, 48.85)]);
       const id = rig.shapes()[1]?.id ?? "";
       rig.session.select(id);
-      const radius = rig.shapes()[1]?.radiusMetres;
+      const radius = rig.shapes()[1]?.radiusMeters;
       rig.live.adapter = null;
-      rig.session.setRadiusToCentre();
-      expect(rig.shapes()[1]?.radiusMetres).toBe(radius);
+      rig.session.setRadiusToCenter();
+      expect(rig.shapes()[1]?.radiusMeters).toBe(radius);
     });
   });
 
@@ -820,7 +823,7 @@ describe("createDrawSession", () => {
       const rig = await setup();
       await drawTriangle(rig);
       rig.session.setMode("point");
-      rig.draw([CENTRE]);
+      rig.draw([CENTER]);
       expect(rig.shapes()).toHaveLength(2);
       rig.session.deleteSelected();
       expect(rig.shapes()).toHaveLength(1);
@@ -851,7 +854,7 @@ describe("createDrawSession", () => {
       });
     });
 
-    it("asks the catalogue for the point and the refusal, by key", async () => {
+    it("asks the catalog for the point and the refusal, by key", async () => {
       const rig = await setup();
       rig.draw(TRIANGLE);
       await settle();
@@ -1050,7 +1053,7 @@ describe("createDrawSession", () => {
       const rig = await setup();
       await drawTriangle(rig);
       rig.session.setMode("line");
-      rig.draw([CENTRE]);
+      rig.draw([CENTER]);
       await rig.session.exportGeoJson();
       expect(
         JSON.parse(rig.services.fakes.fileSaver.saved[0]?.content ?? "{}")
@@ -1083,8 +1086,8 @@ describe("createDrawSession", () => {
       ]);
     });
 
-    it("words what it reports in the catalogue that is current", async () => {
-      const af = new FakeMessageCatalogue({
+    it("words what it reports in the catalog that is current", async () => {
+      const af = new FakeMessageCatalog({
         language: "af",
         overrides: { "tools.draw.nothingToExport": "Niks om uit te voer nie." },
       });
@@ -1138,7 +1141,7 @@ describe("createDrawSession", () => {
       return done;
     }
 
-    it("asks for GeoJSON, GPX, KML, CSV and WKT within the size cap, and does nothing when cancelled", async () => {
+    it("asks for GeoJSON, GPX, KML, CSV and WKT within the size cap, and does nothing when canceled", async () => {
       const rig = await setup();
       expect(await importFile(rig, null)).toBeNull();
       const [options] = rig.services.fakes.fileOpener.opens;
@@ -1283,7 +1286,7 @@ describe("createDrawSession", () => {
       );
     });
 
-    it("counts only finished shapes towards the link's limit, not one still being drawn", async () => {
+    it("counts only finished shapes toward the link's limit, not one still being drawn", async () => {
       const rig = await setup();
       rig.session.setMode("point");
       for (let index = 0; index < 48; index += 1) {
@@ -1358,7 +1361,7 @@ describe("createDrawSession", () => {
       it("has no file to read again once the shapes changed", async () => {
         const rig = await setup();
         await importFile(rig, SWAPPED);
-        rig.draw([CENTRE]);
+        rig.draw([CENTER]);
         expect(rig.snap().importFeedback).toBeNull();
         expect(rig.session.rereadImport("lat-lng")).toBeNull();
         expect(rig.snap().wktAxisOrder).toBe("lat-lng");
@@ -1467,10 +1470,10 @@ describe("createDrawSession", () => {
       expect(failing.spoken.at(-1)?.priority).toBe("assertive");
     });
 
-    describe("a circle under a metre", () => {
+    describe("a circle under a meter", () => {
       function drawTinyCircle(rig: Rig) {
         rig.session.setMode("circle");
-        rig.draw([CENTRE, p(CENTRE.lng + 0.0000095, CENTRE.lat)]);
+        rig.draw([CENTER, p(CENTER.lng + 0.0000095, CENTER.lat)]);
       }
 
       it("is left out of the link and the person is told, with the rest copied", async () => {
@@ -1533,8 +1536,8 @@ describe("createDrawSession showPoints", () => {
     expect(shapes()[0]).toMatchObject({ kind: "line", done: false });
     expect(shapes()[0]?.vertices).toHaveLength(1);
     expect(measureShape(shapes()[0] as DrawShape)).toEqual({
-      areaMetres: null,
-      lengthMetres: null,
+      areaSquareMeters: null,
+      lengthMeters: null,
     });
   });
 
@@ -1552,8 +1555,8 @@ describe("createDrawSession showPoints", () => {
     session.showPoints("polygon", LINE.slice(0, 2));
     expect(shapes()[0]).toMatchObject({ kind: "polygon", done: false });
     const measure = measureShape(shapes()[0] as DrawShape);
-    expect(measure.areaMetres).toBeNull();
-    expect(measure.lengthMetres).toBeGreaterThan(0);
+    expect(measure.areaSquareMeters).toBeNull();
+    expect(measure.lengthMeters).toBeGreaterThan(0);
   });
 
   it("shows a crossed outline with its area, which Finish refuses and keeps", async () => {
@@ -1561,7 +1564,7 @@ describe("createDrawSession showPoints", () => {
     session.showPoints("polygon", BOW_TIE);
     const shape = shapes()[0] as DrawShape;
     expect(shape.vertices).toHaveLength(4);
-    expect(measureShape(shape).areaMetres).toBe(
+    expect(measureShape(shape).areaSquareMeters).toBe(
       measurePolygonArea(BOW_TIE.map((at) => [at.lng, at.lat])),
     );
     session.finish();
@@ -1709,7 +1712,7 @@ describe("createDrawSession announcing a draft that is dropped", () => {
       expect(rig.shapes().filter((shape) => shape.done)).toHaveLength(kept);
       expect(rig.spoken).toEqual([
         {
-          text: "Point 2 added to Line 1. Length 732 metres.",
+          text: "Point 2 added to Line 1. Length 732 meters.",
           priority: "polite",
         },
       ]);

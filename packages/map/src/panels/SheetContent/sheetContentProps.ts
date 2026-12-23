@@ -15,7 +15,7 @@ import type { PinDetails } from "../PinSection/pinBinding";
  * of its own, followed by its failure note and the Map shape control. For the
  * `settings` and `help` sections that is Settings and Help. Otherwise it is
  * Map style (a row that opens to the basemaps, with the Map shape under it),
- * Layers (only when the host has layers or a catalogue that loads), Pin and
+ * Layers (only when the host has layers or a catalog that loads), Pin and
  * Save image. The draw tool's Shapes have a sheet of their own.
  */
 export interface SheetContentProps {
@@ -25,7 +25,7 @@ export interface SheetContentProps {
   readonly onBasemapChange: (id: string) => void;
   /** The pin on the map. With one, the Pin section offers to show its card. */
   readonly pin?: PinDetails;
-  /** Drops a pin at the centre of the map. */
+  /** Drops a pin at the center of the map. */
   readonly onDropPin: () => void;
   /** Shows the card of the pin on the map, in place of the content. */
   readonly onShowPin: () => void;
@@ -40,8 +40,8 @@ export interface SheetContentProps {
   readonly section?: SheetSection;
   /**
    * What the Layers section is drawn from (`layersPart`). Without it, or for a
-   * host whose catalogue was ready with no layers at mount, there is no Layers
-   * section; a catalogue that loads shows its state there (loading, failed,
+   * host whose catalog was ready with no layers at mount, there is no Layers
+   * section; a catalog that loads shows its state there (loading, failed,
    * empty).
    */
   readonly layersPart?: LayersInputs;

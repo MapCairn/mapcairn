@@ -18,7 +18,7 @@ export interface PaletteShortcut {
   readonly platform: PaletteKeyPlatform;
   /** The value of `aria-keyshortcuts`, which names the modifier as the ARIA specification does. */
   readonly keyShortcuts: string;
-  /** The catalogue key for the keys as a person reads them. */
+  /** The catalog key for the keys as a person reads them. */
   readonly keys: MessageKey;
 }
 

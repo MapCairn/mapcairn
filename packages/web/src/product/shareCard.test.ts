@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { contrastRatio, parseColour, tokenValues } from "@mapcairn/theme";
+import { contrastRatio, parseColor, tokenValues } from "@mapcairn/theme";
 import { describe, expect, it } from "vitest";
 import { PREVIEW_IMAGES } from "../buildPageMeta";
 import { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH } from "../constants/siteConfig";
@@ -79,21 +79,21 @@ describe("the link preview cards' words", () => {
 });
 
 describe("the link preview cards' look", () => {
-  const paper = parseColour(INKS.paper);
+  const paper = parseColor(INKS.paper);
 
   it.each([
     ["text", INKS.text],
     ["muted text", INKS.muted],
     ["link text", INKS.link],
   ])("sets %s on the paper at 4.5:1 or more", (_name, ink) => {
-    expect(contrastRatio(parseColour(ink), paper)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(parseColor(ink), paper)).toBeGreaterThanOrEqual(4.5);
   });
 
   it.each([
     ["the survey marks", INKS.mark],
     ["the neatline", INKS.neatline],
   ])("sets %s on the paper at 3:1 or more", (_name, ink) => {
-    expect(contrastRatio(parseColour(ink), paper)).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(parseColor(ink), paper)).toBeGreaterThanOrEqual(3);
   });
 
   it("keeps the headline readable at 300 px wide", () => {
@@ -209,13 +209,13 @@ describe("the link preview cards' markup", () => {
     );
   });
 
-  it("draws no second hue: every colour is one of the card's inks", () => {
+  it("draws no second hue: every color is one of the card's inks", () => {
     const html = shareCardHtml(PRODUCT_CARD, ASSETS, INKS);
     const allowed = new Set<string>(Object.values(INKS));
     const used = html.match(/(?:#[0-9a-f]{3,8}\b|oklch\([^)]*\))/gi) ?? [];
     expect(used.length).toBeGreaterThan(0);
-    for (const colour of used) {
-      expect(allowed.has(colour)).toBe(true);
+    for (const color of used) {
+      expect(allowed.has(color)).toBe(true);
     }
   });
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
-import { FakeMessageCatalogue } from "../fakes/FakeMessageCatalogue";
+import { FakeMessageCatalog } from "../fakes/FakeMessageCatalog";
 import { formatMessage } from "../messages/formatMessage";
 import { announceIdentified, type IdentifyReport } from "./index";
 
@@ -11,7 +11,7 @@ function said(report: IdentifyReport) {
   return result === null
     ? null
     : {
-        message: formatMessage(new FakeMessageCatalogue(), result.message),
+        message: formatMessage(new FakeMessageCatalog(), result.message),
         priority: result.priority,
       };
 }
@@ -108,7 +108,7 @@ describe("announceIdentified", () => {
         available: 4,
         failed: ["Rain", "Flood", "Wind"],
       })?.message,
-    ).toBe("Nothing found here. Rain, Flood and Wind did not answer.");
+    ).toBe("Nothing found here. Rain, Flood, and Wind did not answer.");
   });
 
   it("says how many layers were asked when more could have been", () => {
@@ -138,7 +138,7 @@ describe("announceIdentified", () => {
 });
 
 describe("announceIdentified as keys", () => {
-  it("names the layers that failed as a list, for the catalogue to join", () => {
+  it("names the layers that failed as a list, for the catalog to join", () => {
     expect(
       announceIdentified({
         found: 3,

@@ -124,7 +124,7 @@ function toEngineError(reason: unknown): MapEngineError {
  *   (seeded from `initialView`), never from one that had not finished
  *   mounting. A basemap chosen while the engine is still mounting is applied
  *   as soon as the mount finishes.
- * - Every `mount` result is checked against a per-mount `cancelled` flag, so
+ * - Every `mount` result is checked against a per-mount `canceled` flag, so
  *   late mounts are ignored. Taking the engine down always destroys the
  *   adapter, mounted or not.
  * - If focus was inside the engine element, it moves to the region before
@@ -307,7 +307,7 @@ export function createMapEngineSession(
     const element = document.createElement("div");
     element.className = config.engineClassName;
     slot.append(element);
-    let cancelled = false;
+    let canceled = false;
     cycleError = false;
     loaded = false;
     busy = false;
@@ -389,7 +389,7 @@ export function createMapEngineSession(
       })
       .then(
         () => {
-          if (cancelled) {
+          if (canceled) {
             return;
           }
           adapter = next;
@@ -410,7 +410,7 @@ export function createMapEngineSession(
           settle();
         },
         (reason: unknown) => {
-          if (cancelled) {
+          if (canceled) {
             return;
           }
           const engineError = toEngineError(reason);
@@ -423,7 +423,7 @@ export function createMapEngineSession(
       );
 
     endMount = () => {
-      cancelled = true;
+      canceled = true;
       for (const off of unsubscribe) {
         off();
       }

@@ -36,23 +36,23 @@ function reported() {
 
 describe("buildLayers with definitions", () => {
   it("has none when left out", () => {
-    const { catalogue, present } = buildLayers(undefined, {
+    const { catalog, present } = buildLayers(undefined, {
       layerSource: undefined,
       urlPlaceholders: FAKE_PLACEHOLDERS,
       report: () => {},
     });
     expect(present).toBe(false);
-    expect(readyLayers(catalogue.getState())).toEqual([]);
+    expect(readyLayers(catalog.getState())).toEqual([]);
   });
 
   it("holds valid definitions", () => {
-    const { catalogue, present } = buildLayers([SAMPLE_TILE_LAYER], {
+    const { catalog, present } = buildLayers([SAMPLE_TILE_LAYER], {
       layerSource: undefined,
       urlPlaceholders: FAKE_PLACEHOLDERS,
       report: () => {},
     });
     expect(present).toBe(true);
-    expect(readyLayers(catalogue.getState()).map(({ id }) => id)).toEqual([
+    expect(readyLayers(catalog.getState()).map(({ id }) => id)).toEqual([
       SAMPLE_TILE_LAYER.id,
     ]);
   });
@@ -126,21 +126,21 @@ describe("buildLayers with a function", () => {
   });
 
   it("loads the definitions it returns", async () => {
-    const { catalogue, present } = buildLayers(
+    const { catalog, present } = buildLayers(
       () => Promise.resolve([SAMPLE_TILE_LAYER]),
       options(),
     );
     expect(present).toBe(true);
-    catalogue.subscribe(() => {});
+    catalog.subscribe(() => {});
     await vi.waitFor(() =>
-      expect(readyLayers(catalogue.getState())).toHaveLength(1),
+      expect(readyLayers(catalog.getState())).toHaveLength(1),
     );
   });
 
   it("reports a definition it left out through the callback, and keeps the rest", async () => {
     const seen = options();
     const broken = { ...SAMPLE_TILE_LAYER, id: "broken", name: 3 };
-    const { catalogue } = buildLayers(
+    const { catalog } = buildLayers(
       () =>
         Promise.resolve([
           SAMPLE_TILE_LAYER,
@@ -148,24 +148,24 @@ describe("buildLayers with a function", () => {
         ] as unknown as LayerDefinition[]),
       seen,
     );
-    catalogue.subscribe(() => {});
+    catalog.subscribe(() => {});
     await vi.waitFor(() => expect(seen.errors).toHaveLength(1));
     expect(seen.errors[0]?.kind).toBe("invalid-option");
     expect(seen.errors[0]?.message).toMatch(
       /^layers: "broken" was left out because it is not valid: .+ Fix the definition\.$/,
     );
-    expect(readyLayers(catalogue.getState()).map(({ id }) => id)).toEqual([
+    expect(readyLayers(catalog.getState()).map(({ id }) => id)).toEqual([
       SAMPLE_TILE_LAYER.id,
     ]);
   });
 
   it("names a definition that has no id as such", async () => {
     const seen = options();
-    const { catalogue } = buildLayers(
+    const { catalog } = buildLayers(
       () => Promise.resolve([{ name: "No id" } as unknown as LayerDefinition]),
       seen,
     );
-    catalogue.subscribe(() => {});
+    catalog.subscribe(() => {});
     await vi.waitFor(() => expect(seen.errors).toHaveLength(1));
     expect(seen.errors[0]?.message).toMatch(
       /^layers: "\(no id\)" was left out/,
@@ -174,17 +174,17 @@ describe("buildLayers with a function", () => {
 
   it("leaves out, and reports, a loaded layer that needs a layer source when there is none", async () => {
     const seen = options();
-    const { catalogue } = buildLayers(
+    const { catalog } = buildLayers(
       () => Promise.resolve([SAMPLE_TILE_LAYER, SAMPLE_FEED_LAYER]),
       seen,
     );
-    catalogue.subscribe(() => {});
+    catalog.subscribe(() => {});
     await vi.waitFor(() => expect(seen.errors).toHaveLength(1));
     expect(seen.errors[0]?.message).toBe(
       `layers: "${SAMPLE_FEED_LAYER.id}" was left out because it needs services.layerSource to load its features. Pass services.layerSource, or remove it from layers.`,
     );
     await vi.waitFor(() =>
-      expect(readyLayers(catalogue.getState()).map(({ id }) => id)).toEqual([
+      expect(readyLayers(catalog.getState()).map(({ id }) => id)).toEqual([
         SAMPLE_TILE_LAYER.id,
       ]),
     );
@@ -192,41 +192,41 @@ describe("buildLayers with a function", () => {
 
   it("keeps a loaded layer that needs a layer source when there is one", async () => {
     const seen = options(SOURCE);
-    const { catalogue } = buildLayers(
+    const { catalog } = buildLayers(
       () => Promise.resolve([SAMPLE_FEED_LAYER]),
       seen,
     );
-    catalogue.subscribe(() => {});
+    catalog.subscribe(() => {});
     await vi.waitFor(() =>
-      expect(readyLayers(catalogue.getState())).toHaveLength(1),
+      expect(readyLayers(catalog.getState())).toHaveLength(1),
     );
     expect(seen.errors).toEqual([]);
   });
 
-  it("reports a function that fails, and shows the catalogue as failed", async () => {
+  it("reports a function that fails, and shows the catalog as failed", async () => {
     const seen = options();
-    const { catalogue } = buildLayers(
+    const { catalog } = buildLayers(
       () => Promise.reject(new Error("offline")),
       seen,
     );
-    catalogue.subscribe(() => {});
+    catalog.subscribe(() => {});
     await vi.waitFor(() => expect(seen.errors).toHaveLength(1));
     expect(seen.errors[0]?.kind).toBe("layers-unavailable");
     expect(seen.errors[0]?.message).toBe(
       "layers: the function could not load the layers (offline). Fix it, or pass the definitions as a list.",
     );
-    await vi.waitFor(() => expect(catalogue.getState().status).toBe("failed"));
+    await vi.waitFor(() => expect(catalog.getState().status).toBe("failed"));
   });
 
   it("is given a new context for each load and one signal for the life of the map", async () => {
     const contexts: { readonly signal: AbortSignal }[] = [];
-    const { catalogue, dispose } = buildLayers((context: LayersLoadContext) => {
+    const { catalog, dispose } = buildLayers((context: LayersLoadContext) => {
       contexts.push(context);
       return Promise.resolve([SAMPLE_TILE_LAYER]);
     }, options());
-    catalogue.subscribe(() => {});
-    await vi.waitFor(() => expect(catalogue.getState().status).toBe("ready"));
-    await catalogue.refresh();
+    catalog.subscribe(() => {});
+    await vi.waitFor(() => expect(catalog.getState().status).toBe("ready"));
+    await catalog.refresh();
     expect(contexts).toHaveLength(2);
     expect(contexts[1]).not.toBe(contexts[0]);
     expect(contexts[1]?.signal).toBe(contexts[0]?.signal);
@@ -238,25 +238,25 @@ describe("buildLayers with a function", () => {
   it("says nothing of a load that answers after dispose, even with a layer that needs a source", async () => {
     const seen = options();
     let answer: (layers: readonly LayerDefinition[]) => void = () => {};
-    const { catalogue, dispose } = buildLayers(
+    const { catalog, dispose } = buildLayers(
       () =>
         new Promise<readonly LayerDefinition[]>((resolve) => {
           answer = resolve;
         }),
       seen,
     );
-    catalogue.subscribe(() => {});
-    await vi.waitFor(() => expect(catalogue.getState().status).toBe("loading"));
+    catalog.subscribe(() => {});
+    await vi.waitFor(() => expect(catalog.getState().status).toBe("loading"));
     dispose();
     answer([SAMPLE_FEED_LAYER]);
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(seen.errors).toEqual([]);
-    expect(catalogue.getState().status).toBe("loading");
+    expect(catalog.getState().status).toBe("loading");
   });
 
   it("says nothing of a load that fails with an AbortError after dispose", async () => {
     const seen = options();
-    const { catalogue, dispose } = buildLayers(
+    const { catalog, dispose } = buildLayers(
       ({ signal }: LayersLoadContext) =>
         new Promise<readonly LayerDefinition[]>((_resolve, reject) => {
           signal.addEventListener("abort", () =>
@@ -267,22 +267,22 @@ describe("buildLayers with a function", () => {
         }),
       seen,
     );
-    catalogue.subscribe(() => {});
-    await vi.waitFor(() => expect(catalogue.getState().status).toBe("loading"));
+    catalog.subscribe(() => {});
+    await vi.waitFor(() => expect(catalog.getState().status).toBe("loading"));
     dispose();
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(seen.errors).toEqual([]);
-    expect(catalogue.getState().status).toBe("loading");
+    expect(catalog.getState().status).toBe("loading");
   });
 
   it("stops reporting after dispose", async () => {
     const seen = options();
-    const { catalogue, dispose } = buildLayers(
+    const { catalog, dispose } = buildLayers(
       () => Promise.resolve([SAMPLE_FEED_LAYER]),
       seen,
     );
     dispose();
-    catalogue.subscribe(() => {});
+    catalog.subscribe(() => {});
     await Promise.resolve();
     await Promise.resolve();
     expect(seen.errors).toEqual([]);

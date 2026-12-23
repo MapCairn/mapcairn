@@ -125,7 +125,7 @@ describe("holding the announcer while the page is inert", () => {
 });
 
 describe("announceThrough", () => {
-  const { messages: catalogue } = createFakeServices();
+  const { messages: catalog } = createFakeServices();
   const said: [string, unknown][] = [];
   const say = (text: string, options?: unknown) => {
     said.push([text, options]);
@@ -138,31 +138,31 @@ describe("announceThrough", () => {
   it("passes text on as it is, with its options", () => {
     announceThrough(
       say,
-      () => catalogue,
+      () => catalog,
       () => undefined,
     )("Zoomed in", { priority: "assertive" });
 
     expect(said).toEqual([["Zoomed in", { priority: "assertive" }]]);
   });
 
-  it("words a message with the catalogue current when it is said", () => {
+  it("words a message with the catalog current when it is said", () => {
     const announce = announceThrough(
       say,
-      () => catalogue,
+      () => catalog,
       () => undefined,
     );
 
     const locating = message("tools.locate.locating", {});
     announce(locating);
 
-    expect(said[0]?.[0]).toBe(formatMessage(catalogue, locating));
+    expect(said[0]?.[0]).toBe(formatMessage(catalog, locating));
   });
 
   it("puts what the format makes of the text first, and asks for it each time", () => {
     let label = "Alpha";
     const announce = announceThrough(
       say,
-      () => catalogue,
+      () => catalog,
       () => (text) => `${label}: ${text}`,
     );
 

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <title>Direction B, on the trail, small-size cut: three heavy stones and a waypoint ring for 16 and 32 pixels</title>
   <!-- The cut of direction B for favicon sizes: the dotted route is dropped, the cairn grows and
-       the waypoint ring stays. Colours come from the custom properties named stone and halo, with
+       the waypoint ring stays. Colors come from the custom properties named stone and halo, with
        the brand blue and white as the fallbacks. -->
   <style>
     .stone { fill: var(--stone, #0d70d4); stroke: var(--stone, #0d70d4); }

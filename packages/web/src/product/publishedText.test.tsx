@@ -29,8 +29,8 @@ const RELEASE = { version: "0.1.0", date: "2026-11-21" } as const;
  * about npm beyond the install commands (and the package managers' names that
  * choose them) and, in `/llms.txt`, the link to the package (`NPM_ACTION`);
  * say nothing about commercial terms beyond the phrase "allows commercial
- * use" (what the licence allows, in the READMEs' own words) and nothing at
- * all about any licensing or terms other than the Apache-2.0 licence; link into the
+ * use" (what the license allows, in the READMEs' own words) and nothing at
+ * all about any licensing or terms other than the Apache-2.0 license; link into the
  * repository no further than its front page and the named set below; and hold
  * no fact that is true only for a while (a percentage, a "coming soon"), so
  * the page stays true as the SDK changes. The latest release is the one
@@ -41,7 +41,7 @@ const RELEASE = { version: "0.1.0", date: "2026-11-21" } as const;
 const TRACKER =
   /github\.com\/[\w.-]+\/[\w.-]+\/(issues|pull|pulls|milestones?)\b|(^|[^\w&/=.])#\d+\b/i;
 
-/** Wording about licensing or terms other than the Apache-2.0 licence, which the project does not publish. */
+/** Wording about licensing or terms other than the Apache-2.0 license, which the project does not publish. */
 const OTHER_LICENSING =
   /closed-source|separate terms|other terms|not on offer|alternative licen|licen[cs]e for/i;
 
@@ -78,7 +78,7 @@ const SOURCES: ReadonlyArray<readonly [string, () => Promise<string>]> = [
   ["/llms-full.txt", async () => llmsFullText()],
 ];
 
-/** The one phrase about commercial terms the page may use: what the licence allows. */
+/** The one phrase about commercial terms the page may use: what the license allows. */
 const COMMERCIAL_PHRASE = "allows commercial use";
 
 /** Every link into the repository, front page or deeper, as written in a text. */
@@ -89,7 +89,7 @@ const REPOSITORY_LINK =
 const FRONT_PAGE = "https://github.com/MapCairn/mapcairn";
 
 /** A link as compared: with its scheme, no `www.`, no trailing punctuation and in lower case. */
-function normalised(link: string): string {
+function normalized(link: string): string {
   const bare = link.replace(/^(?:https?:\/\/)?(?:www\.)?/i, "");
   return `https://${bare.replace(/[.,;:]+$/, "")}`.toLowerCase();
 }
@@ -123,10 +123,10 @@ const ALLOWED_PAGES: ReadonlyArray<readonly [string, string]> = [
 /** The links a text makes into the repository that are neither its front page nor in the named set. */
 function unlistedRepositoryLinks(text: string): string[] {
   const allowed = new Set(
-    [FRONT_PAGE, ...ALLOWED_PAGES.map(([url]) => url)].map(normalised),
+    [FRONT_PAGE, ...ALLOWED_PAGES.map(([url]) => url)].map(normalized),
   );
   return (text.match(REPOSITORY_LINK) ?? []).filter(
-    (url) => !allowed.has(normalised(url)),
+    (url) => !allowed.has(normalized(url)),
   );
 }
 
@@ -147,7 +147,7 @@ describe.each(SOURCES)("%s", (_name, read) => {
     expect(unlistedRepositoryLinks(await read())).toEqual([]);
   });
 
-  it("says nothing about npm beyond the install command and the link to the package, and nothing about commercial terms beyond what the licence allows", async () => {
+  it("says nothing about npm beyond the install command and the link to the package, and nothing about commercial terms beyond what the license allows", async () => {
     const text = await read();
     expect(
       INSTALL_OPTIONS.reduce(
@@ -160,7 +160,7 @@ describe.each(SOURCES)("%s", (_name, read) => {
     expect(text.replaceAll(COMMERCIAL_PHRASE, "")).not.toMatch(/commercial/i);
   });
 
-  it("says nothing about licensing or terms other than the Apache-2.0 licence", async () => {
+  it("says nothing about licensing or terms other than the Apache-2.0 license", async () => {
     expect(await read()).not.toMatch(OTHER_LICENSING);
   });
 
@@ -217,7 +217,7 @@ describe("links to the repository's front page", () => {
   });
 
   it.each([
-    "https://github.com/MapCairn/mapcairn#licence",
+    "https://github.com/MapCairn/mapcairn#license",
     "github.com/MapCairn/mapcairn/issues/1",
     "http://www.github.com/MapCairn/mapcairn/pull/2",
     "HTTPS://GITHUB.COM/MAPCAIRN/MAPCAIRN/Blob/main/README.md",

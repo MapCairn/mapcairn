@@ -163,12 +163,12 @@ export function findCornerClipping(page: Page): Promise<string[]> {
       box: DOMRect,
       { corner, radius }: RoundedCorner,
     ): boolean => {
-      const centreX =
+      const centerX =
         corner.xSign === 1 ? box.left + radius.x : box.right - radius.x;
-      const centreY =
+      const centerY =
         corner.ySign === 1 ? box.top + radius.y : box.bottom - radius.y;
-      const dx = (point.x - centreX) * corner.xSign;
-      const dy = (point.y - centreY) * corner.ySign;
+      const dx = (point.x - centerX) * corner.xSign;
+      const dy = (point.y - centerY) * corner.ySign;
       const slack = TOLERANCE_PX / Math.min(radius.x, radius.y);
       return (
         dx < 0 && dy < 0 && Math.hypot(dx / radius.x, dy / radius.y) > 1 + slack

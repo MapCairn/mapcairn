@@ -10,7 +10,7 @@ function setup() {
   const harness = createDataLayersHarness();
   const { services } = harness;
   const session = createDataLayersSession({
-    catalogue: services.layers,
+    catalog: services.layers,
     layerSource: services.fakes.layerSource,
     now: () => NOW,
     announce: () => harness.announce,
@@ -24,23 +24,23 @@ describe("createDataLayersReader", () => {
     const { session, reader } = setup();
     session.connect();
 
-    const first = reader.read("en-GB");
+    const first = reader.read("en-US");
 
-    expect(reader.read("en-GB")).toBe(first);
+    expect(reader.read("en-US")).toBe(first);
   });
 
   it("gives a new view when the session's state changes, and keeps the parts that did not move", async () => {
     const { session, reader } = setup();
     session.connect();
     await settled();
-    const before = reader.read("en-GB");
+    const before = reader.read("en-US");
 
     session.setEnabled(SAMPLE_TILE_LAYER.id, true);
-    const after = reader.read("en-GB");
+    const after = reader.read("en-US");
 
     expect(after).not.toBe(before);
     expect(after.urlValue).not.toBe(before.urlValue);
-    expect(after.catalogue).toBe(before.catalogue);
+    expect(after.catalog).toBe(before.catalog);
     expect(
       after.layers.find(
         ({ definition }) => definition.id === SAMPLE_TILE_LAYER.id,
@@ -57,7 +57,7 @@ describe("createDataLayersReader", () => {
     const ids = (view: ReturnType<typeof reader.read>) =>
       view.order.map(({ definition }) => definition.id);
 
-    const first = reader.read("en-GB");
+    const first = reader.read("en-US");
     expect(ids(first)).toEqual([SAMPLE_FEED_LAYER.id, SAMPLE_TILE_LAYER.id]);
     expect(first.urlValue.enabled).toEqual([
       SAMPLE_TILE_LAYER.id,
@@ -65,10 +65,10 @@ describe("createDataLayersReader", () => {
     ]);
 
     session.setControl(SAMPLE_TILE_LAYER.id, "date", "2026-11-08");
-    expect(reader.read("en-GB").order).not.toBe(first.order);
+    expect(reader.read("en-US").order).not.toBe(first.order);
 
     session.moveLayer(SAMPLE_FEED_LAYER.id, "down");
-    const moved = reader.read("en-GB");
+    const moved = reader.read("en-US");
     expect(ids(moved)).toEqual([SAMPLE_TILE_LAYER.id, SAMPLE_FEED_LAYER.id]);
     expect(moved.urlValue.enabled).toEqual([
       SAMPLE_FEED_LAYER.id,
@@ -79,7 +79,7 @@ describe("createDataLayersReader", () => {
   it("gives a new view for another language, with the same actions", () => {
     const { session, reader } = setup();
     session.connect();
-    const english = reader.read("en-GB");
+    const english = reader.read("en-US");
 
     const afrikaans = reader.read("af");
 
@@ -90,7 +90,7 @@ describe("createDataLayersReader", () => {
 
   it("hands on every action of the session as its own, not a copy", () => {
     const { session, reader } = setup();
-    const read = reader.read("en-GB");
+    const read = reader.read("en-US");
 
     const shared = Object.entries(read).filter(
       ([name, value]) =>
@@ -119,17 +119,17 @@ describe("createDataLayersReader", () => {
   it("reads the focus request as pending only while it is ahead of what was acted on", () => {
     const { session, reader } = setup();
     session.connect();
-    const before = reader.read("en-GB");
+    const before = reader.read("en-US");
     expect(before.focusRequest).toBe(0);
     expect(before.focusPending).toBe(false);
 
     session.select(SAMPLE_TILE_LAYER.id, "missing", { focus: true });
-    const requested = reader.read("en-GB");
+    const requested = reader.read("en-US");
     expect(requested.focusRequest).toBe(1);
     expect(requested.focusPending).toBe(true);
 
     requested.consumeFocus();
-    const handled = reader.read("en-GB");
+    const handled = reader.read("en-US");
     expect(handled.focusRequest).toBe(1);
     expect(handled.focusPending).toBe(false);
   });
@@ -138,7 +138,7 @@ describe("createDataLayersReader", () => {
     const { session, reader } = setup();
     const connect = vi.spyOn(session, "connect");
 
-    reader.read("en-GB");
+    reader.read("en-US");
 
     expect(connect).not.toHaveBeenCalled();
   });

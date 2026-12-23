@@ -3,7 +3,7 @@
 import {
   DEFAULT_FAKE_VIEW,
   FakeMapAdapter,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   formatLatLng,
 } from "@mapcairn/core";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
@@ -25,7 +25,7 @@ beforeAll(() => {
 const LATLNG = { lat: -26.2041, lng: 28.0473 };
 
 const INPUTS: MapReadoutProps = {
-  messages: new FakeMessageCatalogue(),
+  messages: new FakeMessageCatalog(),
   landmarkName: "Map scale",
   adapter: null,
   view: { ...DEFAULT_FAKE_VIEW, zoom: 12.4 },

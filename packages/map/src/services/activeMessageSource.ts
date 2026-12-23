@@ -3,7 +3,7 @@
 import {
   type ConfigurableMessageStore,
   createMessageStore,
-  type MessageCatalogue,
+  type MessageCatalog,
   type MessageStore,
   type MessageStoreState,
   type Services,
@@ -24,14 +24,14 @@ export interface LanguageLoad {
 }
 
 /**
- * The catalogue the ui speaks, given what a message store holds: the store's
+ * The catalog the ui speaks, given what a message store holds: the store's
  * while the host offers languages, and else the services' own, which no store
  * state replaces.
  */
 export function activeMessages(
   { messages, languages }: Pick<Services, "messages" | "languages">,
   state: MessageStoreState,
-): MessageCatalogue {
+): MessageCatalog {
   return languages === undefined ? messages : state.messages;
 }
 
@@ -43,8 +43,8 @@ type MessageServices = Pick<
 
 /** What the interface reads of the language, for one state of the store. */
 export interface ActiveMessagesView {
-  /** The catalogue the interface speaks. */
-  readonly messages: MessageCatalogue;
+  /** The catalog the interface speaks. */
+  readonly messages: MessageCatalog;
   /** The state of the load, or null for a host with no `Services.languages`. */
   readonly load: LanguageLoad | null;
 }
@@ -59,7 +59,7 @@ export interface ActiveMessageSource {
    */
   readonly sync: (services: MessageServices) => void;
   /**
-   * The catalogue and the load for `state`. The same object, and the same
+   * The catalog and the load for `state`. The same object, and the same
    * `load`, until what they hold changes, so a reader can compare them.
    */
   readonly read: (

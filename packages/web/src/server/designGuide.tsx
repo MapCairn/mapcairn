@@ -16,7 +16,7 @@ import { DesignDocument, TwoMapsDocument } from "./pages/DesignDocument";
  * The query that leaves the two maps without a `label`, so a browser test can
  * show what a page gets without it.
  */
-export const UNLABELLED_QUERY = "unlabelled";
+export const UNLABELED_QUERY = "unlabeled";
 
 const NOT_FOUND = 404;
 const SERVER_ERROR = 500;
@@ -47,7 +47,7 @@ export const registerDesignGuide: RegisterRoutes = (app, kit) => {
       <TwoMapsDocument
         nonce={nonce}
         assets={kit.assetsFor("design")}
-        unlabelled={new URL(c.req.url).searchParams.has(UNLABELLED_QUERY)}
+        unlabeled={new URL(c.req.url).searchParams.has(UNLABELED_QUERY)}
       />
     )),
   );

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <title>Direction A, hand-stacked, small-size cut: three heavy stones for 16 and 32 pixels</title>
   <!-- The cut of direction A for favicon sizes: three stones that fill the box, with a wider
-       halo so the joints survive at 16 pixels. Colours come from the custom properties named stone
+       halo so the joints survive at 16 pixels. Colors come from the custom properties named stone
        and halo, with the brand blue and white as the fallbacks. -->
   <style>
     .stone { fill: var(--stone, #0d70d4); stroke: var(--stone, #0d70d4); }

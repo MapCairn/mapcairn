@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 /**
- * The names of the data palette's colours. Definitions name a colour by slot
+ * The names of the data palette's colors. Definitions name a color by slot
  * and never write a value; `@mapcairn/theme` holds the values
  * (`dataPalette` in `tokenValues.ts`).
  *
- * Categorical slots are the Okabe-Ito colours. Black is left out because it
+ * Categorical slots are the Okabe-Ito colors. Black is left out because it
  * vanishes on a dark basemap. Ordinal slots are an ordered ramp, light to
- * dark, for values with a natural order such as magnitude. Colour is never
+ * dark, for values with a natural order such as magnitude. Color is never
  * the only signal: validation requires a shape, a size or words beside it.
  */
 export const CATEGORICAL_SLOTS = [
@@ -30,7 +30,7 @@ export const ORDINAL_SLOTS = [
 ] as const;
 
 /**
- * One categorical colour.
+ * One categorical color.
  *
  * @internal
  */
@@ -44,7 +44,7 @@ export type CategoricalSlot = (typeof CATEGORICAL_SLOTS)[number];
 export type OrdinalSlot = (typeof ORDINAL_SLOTS)[number];
 
 /**
- * Every colour a definition may name.
+ * Every color a definition may name.
  *
  * @internal
  */
@@ -54,7 +54,7 @@ export const PALETTE_SLOTS: readonly (CategoricalSlot | OrdinalSlot)[] = [
 ];
 
 /**
- * Whether a value names a categorical colour.
+ * Whether a value names a categorical color.
  *
  * @internal
  */
@@ -72,7 +72,7 @@ export function isOrdinalSlot(value: unknown): value is OrdinalSlot {
 }
 
 /**
- * Whether a value names any palette colour.
+ * Whether a value names any palette color.
  *
  * @internal
  */

@@ -6,7 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { isEntryPoint } from "./entryPoint.mjs";
 import { readLockfile } from "./lockfile.mjs";
-import { checkSdkLicences } from "./sdkLicences.mjs";
+import { checkSdkLicenses } from "./sdkLicenses.mjs";
 import { SDK_PACKAGES } from "./sdkPackages.mjs";
 
 const require = createRequire(import.meta.url);
@@ -332,17 +332,17 @@ export function findReactOffenders(
 /**
  * The React-only packages an install of the SDK packages brings: the ones the
  * production dependencies reach, and the required peers of those, as the
- * licence check walks them. A peer an SDK package declares for its host is
+ * license check walks them. A peer an SDK package declares for its host is
  * not walked (the manifest check reads it).
  *
  * @param {{ lockfile: { packages: Record<string, any> }, manifests: Record<string, any> }} input The lockfile as `readLockfile` returns it, and the parsed manifest of each SDK package by workspace path (`packages/map`).
  * @returns {string[]} The names, once each.
  */
 export function findReactInProductionTree({ lockfile, manifests }) {
-  const { reached } = checkSdkLicences({
+  const { reached } = checkSdkLicenses({
     lockfile,
     manifests,
-    allowlist: { licences: {}, packages: {} },
+    allowlist: { licenses: {}, packages: {} },
   });
   return reached.filter((name) => REACT_ONLY_PACKAGES.has(name));
 }

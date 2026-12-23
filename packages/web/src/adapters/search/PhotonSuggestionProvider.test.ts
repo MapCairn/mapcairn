@@ -24,7 +24,7 @@ const FAILURE_STATUS: Readonly<
   Record<Exclude<SearchErrorKind, "network">, number>
 > = {
   "rate-limited": 429,
-  unauthorised: 401,
+  unauthorized: 401,
   server: 500,
   invalid: 404,
 };
@@ -34,7 +34,7 @@ function toPhoton(result: SearchResult) {
     type: "Feature",
     geometry: {
       type: "Point",
-      coordinates: [result.centre.lng, result.centre.lat],
+      coordinates: [result.center.lng, result.center.lat],
     },
     properties: {
       osm_type: "N",
@@ -167,7 +167,7 @@ describe("PhotonSuggestionProvider", () => {
     expect(params?.has("lon")).toBe(false);
   });
 
-  it("honours a limit, an endpoint and a default limit", async () => {
+  it("honors a limit, an endpoint and a default limit", async () => {
     const { scripted, provider } = setup({
       endpoint: "https://geo.example.org/photon",
       defaultLimit: 3,
@@ -212,7 +212,7 @@ describe("PhotonSuggestionProvider", () => {
       return provider.suggest("cape");
     }
 
-    it("reads the centre as longitude then latitude, and the extent as west, north, east, south", async () => {
+    it("reads the center as longitude then latitude, and the extent as west, north, east, south", async () => {
       const [result] = await read(
         featureFor({
           osm_type: "R",
@@ -227,7 +227,7 @@ describe("PhotonSuggestionProvider", () => {
         id: "photon:R79604",
         label: "Cape Town",
         secondaryLabel: "Western Cape, South Africa",
-        centre: { lat: -33.9249, lng: 18.4241 },
+        center: { lat: -33.9249, lng: 18.4241 },
         bounds: { west: 18.3, north: -33.8, east: 18.9, south: -34.4 },
       });
     });
@@ -345,8 +345,8 @@ describe("PhotonSuggestionProvider", () => {
     });
 
     it.each([
-      [401, "unauthorised"],
-      [403, "unauthorised"],
+      [401, "unauthorized"],
+      [403, "unauthorized"],
       [404, "invalid"],
       [429, "rate-limited"],
       [503, "server"],

@@ -19,7 +19,7 @@ export function CityMap(props: { services: MapCairnMapProps["services"] }) {
       }}
       onmapcairn-click={(event) => event.detail.lat.toFixed(2)}
       onmapcairn-view-change={(event) => event.detail.zoom.toFixed(2)}
-      onmapcairn-feature-tap={(event) => event.detail.hits.length}
+      onmapcairn-feature-click={(event) => event.detail.hits.length}
       onmapcairn-error={(event) => event.detail.message}
       onmapcairn-notice-action={(event) => event.detail.notice}
       onmapcairn-ready={(event) => event.detail}

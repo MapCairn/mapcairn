@@ -217,8 +217,8 @@ describe("LocalStorageSettingsStore", () => {
   });
 
   it("reads a stored language tag, and ignores anything that is not a tag", () => {
-    expect(setup({ "mapcairn:language": '"en-GB"' }).store.get().language).toBe(
-      "en-GB",
+    expect(setup({ "mapcairn:language": '"en-US"' }).store.get().language).toBe(
+      "en-US",
     );
     for (const raw of ["af", "1", "true", '""', '"x"', '"a b"', "{not json"]) {
       expect(setup({ "mapcairn:language": raw }).store.get().language).toBe(
@@ -406,7 +406,7 @@ describe("LocalStorageSettingsStore", () => {
       ["projection", "mapcairn:projection", '"globe"', "globe"],
       ["basemapId", "mapcairn:basemapId", '"positron"', "positron"],
       ["basemapId", "mapcairn:basemapId", "null", null],
-      ["language", "mapcairn:language", '"en-GB"', "en-GB"],
+      ["language", "mapcairn:language", '"en-US"', "en-US"],
       ["language", "mapcairn:language", "null", null],
     ];
 

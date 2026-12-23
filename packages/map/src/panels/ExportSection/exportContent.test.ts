@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { FakeMessageCatalogue } from "@mapcairn/core";
+import { FakeMessageCatalog } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
 import { exportContent } from "./exportContent";
 
 describe("exportContent", () => {
   it("looks each word up by its own key", () => {
-    const messages = new FakeMessageCatalogue({
+    const messages = new FakeMessageCatalog({
       overrides: {
         "panels.export.title": "title-word",
         "panels.export.description": "description-word",
@@ -23,8 +23,8 @@ describe("exportContent", () => {
     });
   });
 
-  it("asks the catalogue for those four keys and no others", () => {
-    const messages = new FakeMessageCatalogue();
+  it("asks the catalog for those four keys and no others", () => {
+    const messages = new FakeMessageCatalog();
 
     exportContent(messages);
 
@@ -37,6 +37,6 @@ describe("exportContent", () => {
   });
 
   it("speaks English by default", () => {
-    expect(exportContent(new FakeMessageCatalogue()).title).toBe("Map image");
+    expect(exportContent(new FakeMessageCatalog()).title).toBe("Map image");
   });
 });

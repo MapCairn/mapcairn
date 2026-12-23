@@ -27,12 +27,12 @@ import {
 /*
  * The link preview cards. Both are one survey sheet: warm paper, ink type, and
  * the product page's relief strip as a plate with a neatline and grid ticks,
- * its pin, measured line and cairn in the logo's blue (a graphic colour, never
+ * its pin, measured line and cairn in the logo's blue (a graphic color, never
  * text). The product page's card and the playground's differ only in their two
  * lines of words, so a link to either reads as the same site.
  * `scripts/generateSdkOgImage.ts` and `scripts/generateOgImage.ts` give this
  * module's markup to a browser and keep its screenshot. The geometry is the
- * page's own (`surveyGeometry.ts`), the colours are the light theme's token
+ * page's own (`surveyGeometry.ts`), the colors are the light theme's token
  * values, and `shareCard.test.ts` holds the contrast, the sizes and the
  * agreement between the two cards.
  */
@@ -67,7 +67,7 @@ export interface ShareCardAssets {
   readonly markUrl: string;
 }
 
-/** Every colour on the cards. */
+/** Every color on the cards. */
 export interface ShareCardInks {
   readonly paper: string;
   readonly text: string;
@@ -130,7 +130,7 @@ export const SHARE_CARD_LAYOUT = {
 /** The clear space round the marks that the plate's crop keeps, in view box units. */
 const CROP_MARGIN = 20;
 
-/** The crop of the sheet the plate shows: the marks, centred, in the plate's own shape. */
+/** The crop of the sheet the plate shows: the marks, centered, in the plate's own shape. */
 export function shareCardCrop(): Crop {
   const { plate } = SHARE_CARD_LAYOUT;
   const width = CAIRN_BOX.right - PIN_BOX.left + 2 * CROP_MARGIN;
@@ -258,7 +258,7 @@ const URL_LABEL = SITE_URL.replace(/^https?:\/\//, "");
  * screenshot.
  * @param words - The headline and the lede, the only parts that differ.
  * @param assets - The font and the brand mark, as URLs the browser can load.
- * @param inks - The colours, from {@link shareCardInks}.
+ * @param inks - The colors, from {@link shareCardInks}.
  */
 export function shareCardHtml(
   words: ShareCardWords,
@@ -269,7 +269,7 @@ export function shareCardHtml(
     SHARE_CARD_LAYOUT;
   const textWidth = plate.left - margin * 2;
   return `<!doctype html>
-<html lang="en-GB">
+<html lang="en-US">
 <head>
 <meta charset="utf-8" />
 <style>

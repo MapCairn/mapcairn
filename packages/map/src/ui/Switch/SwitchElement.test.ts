@@ -145,7 +145,7 @@ describe("the private switch element", () => {
     expect(control().getAttribute("data-state")).toBe("checked");
   });
 
-  it("shows a tick on the thumb only when on, so the state is not colour or position alone", async () => {
+  it("shows a tick on the thumb only when on, so the state is not color or position alone", async () => {
     const element = await mountSwitch();
     const tickIn = () => element.querySelector("svg");
     expect(tickIn()).toBeNull();

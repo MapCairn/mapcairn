@@ -20,7 +20,7 @@ export type EngineValue = unknown;
  * properties of vector tile features.
  */
 export interface LookExpressions {
-  readonly colour: EngineValue;
+  readonly color: EngineValue;
   readonly fillOpacity: EngineValue;
   readonly width: EngineValue;
   readonly pattern: EngineValue;
@@ -34,7 +34,7 @@ export interface LookExpressions {
 /** The look of each feature, read from properties the adapter wrote into its own GeoJSON. */
 export function propertyLook(): LookExpressions {
   return {
-    colour: ["get", "colour"],
+    color: ["get", "color"],
     fillOpacity: ["get", "fillOpacity"],
     width: ["get", "width"],
     pattern: ["get", "pattern"],
@@ -127,7 +127,7 @@ export function ruleLook(rule: MapLookRule): LookExpressions | undefined {
     return undefined;
   }
   return {
-    colour: compile(rule, (look) => look.colour),
+    color: compile(rule, (look) => look.color),
     fillOpacity: compile(rule, (look) => look.fillOpacity),
     width: compile(rule, (look) => look.width),
     pattern: compile(rule, (look) => look.pattern),

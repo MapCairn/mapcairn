@@ -130,7 +130,7 @@ describe("the public surface the API reports freeze", () => {
     for (const name of [
       // Tuning constants.
       "GLOBE_CHORD_TOLERANCE_PX",
-      "NORMALISED_TILE_SIZE",
+      "NORMALIZED_TILE_SIZE",
       "MAX_GREAT_CIRCLE_STEPS",
       "MIN_IDENTIFY_TOLERANCE_PX",
       "PANEL_MIN_WIDTH",
@@ -237,7 +237,7 @@ describe("the public surface the API reports freeze", () => {
     expect(tagged).toHaveLength(members.length);
   });
 
-  it("tags the theme's font and corner options @beta, and leaves the colour options public", () => {
+  it("tags the theme's font and corner options @beta, and leaves the color options public", () => {
     const theme = report("packages/theme/api/index.api.md");
     const override = /export interface ThemeOverride \{[\s\S]*?\n\}/.exec(
       theme,
@@ -246,7 +246,7 @@ describe("the public surface the API reports freeze", () => {
     expect(override).toMatch(/\/\/ @beta\n\s+fontFamily\?: string;/);
     expect(override).toMatch(/\/\/ @beta\n\s+shape\?: /);
     expect(override).not.toMatch(/\/\/ @beta\n\s+accent\?:/);
-    expect(override).not.toMatch(/\/\/ @beta\n\s+colour\?:/);
+    expect(override).not.toMatch(/\/\/ @beta\n\s+color\?:/);
   });
 
   it("names the element's mount helper for the bundle after the element's definition helper", () => {
@@ -297,7 +297,7 @@ describe("the public surface the API reports freeze", () => {
         beta: ["attempts", "failWith", "saved", "succeed"],
         kept: ["save"],
       },
-      FakeLayerCatalogue: {
+      FakeLayerCatalog: {
         beta: ["refreshes", "setLayers", "setState"],
         kept: ["getState", "refresh", "subscribe", "constructor"],
       },
@@ -330,7 +330,7 @@ describe("the public surface the API reports freeze", () => {
         ],
         kept: ["locate", "watch", "constructor"],
       },
-      FakeMessageCatalogue: {
+      FakeMessageCatalog: {
         beta: ["calls"],
         kept: [
           "t",
@@ -442,7 +442,7 @@ describe("the public surface the API reports freeze", () => {
         "RecordedReverseCall",
         "RecordedSearchCall",
         "RecordedSuggestCall",
-        "MessageCatalogueCall",
+        "MessageCatalogCall",
       ]) {
         expect(tagOf(core, name), name).toBe("beta");
       }

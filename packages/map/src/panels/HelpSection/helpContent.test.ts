@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import {
   DRAW_KEY_HELP,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   MAP_KEY_HELP,
   type MessageKey,
   resolveText,
@@ -10,7 +10,7 @@ import {
 import { describe, expect, it } from "vitest";
 import { type HelpContentOptions, helpContent } from "./helpContent";
 
-const english = new FakeMessageCatalogue();
+const english = new FakeMessageCatalog();
 const words = (text: string) => resolveText(english, text);
 
 const ALL: HelpContentOptions = {
@@ -130,26 +130,26 @@ describe("helpContent", () => {
     ...DRAW_KEY_HELP,
   ].flatMap((entry) => [entry.keys, entry.description]);
 
-  it("asks the catalogue for exactly these keys, each with no parameters", () => {
-    const catalogue = new FakeMessageCatalogue();
-    helpContent(catalogue, ALL);
+  it("asks the catalog for exactly these keys, each with no parameters", () => {
+    const catalog = new FakeMessageCatalog();
+    helpContent(catalog, ALL);
 
-    expect(
-      [...new Set(catalogue.calls.map((call) => call.key))].sort(),
-    ).toEqual([...new Set([...HELP_KEYS, ...SHORTCUT_KEYS])].sort());
-    for (const call of catalogue.calls) {
+    expect([...new Set(catalog.calls.map((call) => call.key))].sort()).toEqual(
+      [...new Set([...HELP_KEYS, ...SHORTCUT_KEYS])].sort(),
+    );
+    for (const call of catalog.calls) {
       expect(call.params).toEqual({});
     }
   });
 
-  it("writes no copy of its own: every string it returns is the catalogue's", () => {
+  it("writes no copy of its own: every string it returns is the catalog's", () => {
     const marked = (key: string) => `[${key}]`;
     const overrides = Object.fromEntries(
       [...HELP_KEYS, ...SHORTCUT_KEYS].map((key) => [key, marked(key)]),
     ) as Partial<Record<MessageKey, string>>;
-    const catalogue = new FakeMessageCatalogue({ overrides });
+    const catalog = new FakeMessageCatalog({ overrides });
 
-    const content = helpContent(catalogue, ALL);
+    const content = helpContent(catalog, ALL);
 
     const strings = [
       content.title,
@@ -169,15 +169,15 @@ describe("helpContent", () => {
     }
   });
 
-  it("speaks in the language the catalogue has", () => {
-    const catalogue = new FakeMessageCatalogue({
+  it("speaks in the language the catalog has", () => {
+    const catalog = new FakeMessageCatalog({
       overrides: {
         "keyHelp.keys.arrowKeys": "Pyltoetse",
         "keyHelp.map.pan": "Skuif die kaart",
       },
     });
 
-    const keyboard = helpContent(catalogue, ALL).subsections.find(
+    const keyboard = helpContent(catalog, ALL).subsections.find(
       (subsection) => subsection.testId === "help-keyboard",
     );
 

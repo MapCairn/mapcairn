@@ -27,7 +27,7 @@ function turningOn(...layerIds: readonly string[]): Scenario["play"] {
   };
 }
 
-/** Sets the key open or minimised, whichever it started as. */
+/** Sets the key open or minimized, whichever it started as. */
 async function setKeyExpanded(
   { element }: Steps,
   expanded: boolean,
@@ -64,7 +64,7 @@ export const KEY_SCENARIOS = {
       await setKeyExpanded(steps, true);
     },
   },
-  Minimised: {
+  Minimized: {
     tools: "layers",
     script: withLayers,
     play: async (steps) => {

@@ -19,7 +19,7 @@ export const ALLOW_LIST = [
     file: "packages/map/src/host/mapRegion.css.ts",
     contains: 'outline: "none"',
     reason:
-      "The map region draws its focus ring inside its own edge, on a pseudo-element above the engine canvas (the two-tone colour roles, not focusRingStyle), because an outline on the host would sit under the canvas.",
+      "The map region draws its focus ring inside its own edge, on a pseudo-element above the engine canvas (the two-tone color roles, not focusRingStyle), because an outline on the host would sit under the canvas.",
   },
   {
     rule: "spacing",

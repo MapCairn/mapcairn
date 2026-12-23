@@ -139,7 +139,7 @@ describe("the product page's structured data", () => {
         "url",
       ].sort(),
     );
-    // The licence the structured data names is the one in the repository.
+    // The license the structured data names is the one in the repository.
     expect(readFileSync(path.join(REPO_ROOT, "LICENSE"), "utf8")).toContain(
       "Apache License",
     );
@@ -163,7 +163,7 @@ describe("the product page's structured data", () => {
     expect(questions).toEqual(faqEntries());
   });
 
-  it("claims no organisation, rating, offer, other profile or npm package", () => {
+  it("claims no organization, rating, offer, other profile or npm package", () => {
     const text = JSON.stringify(nodes);
     expect(text).not.toMatch(
       /Organization|AggregateRating|Review|Offer|sameAs|npm/i,

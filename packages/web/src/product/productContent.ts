@@ -26,7 +26,7 @@ import { EMBED_EXAMPLE_FILES } from "./embedExampleFiles";
  * `scripts/copy-check/allowlist.mjs`).
  *
  * It is ordered by what an evaluator needs to decide: what it is and how to
- * try it, the playground at work, what you get, when it fits, the licence
+ * try it, the playground at work, what you get, when it fits, the license
  * and its cost, how ready it is, the mount, then the questions that remain.
  * Each thing is said once. It describes the design rather than counts or
  * plans. The facts that change with each release, the latest version and its
@@ -38,7 +38,7 @@ import { EMBED_EXAMPLE_FILES } from "./embedExampleFiles";
  * the hero's View on GitHub and the footer's Source code), a short named set
  * of its pages (`REPOSITORY_PAGES` in the footer, with the capability matrix,
  * the embedding walkthrough and the example app where the text needs them),
- * its own sections (the licence badge and the release line link them),
+ * its own sections (the license badge and the release line link them),
  * the GitHub Sponsors page from the cost answer (`SPONSOR_LINK`), and
  * otherwise only this site's own pages. Never an issue, a pull request or a
  * milestone, and no other page of the repository.
@@ -140,12 +140,12 @@ export const RELEASE_NOTES_LINK: InlineLink = {
 };
 
 /** What Apache-2.0 means for an app that uses the SDK, in plain words. */
-export const LICENCE_GUIDE_LINK: InlineLink = {
-  text: "Licence guide",
-  href: `${GUIDES_URL}/licence/`,
+export const LICENSE_GUIDE_LINK: InlineLink = {
+  text: "License guide",
+  href: `${GUIDES_URL}/license/`,
 };
 
-/** GitHub Sponsors, which the licence and cost answer links in one sentence; a plain outbound link. */
+/** GitHub Sponsors, which the license and cost answer links in one sentence; a plain outbound link. */
 export const SPONSOR_LINK: InlineLink = {
   text: "sponsor its upkeep on GitHub",
   href: "https://github.com/sponsors/MapCairn",
@@ -179,7 +179,7 @@ export const EXAMPLE_APP_LINK: InlineLink = {
 export const REPOSITORY_PAGES: readonly InlineLink[] = [
   DOCUMENTATION_LINK,
   RELEASE_NOTES_LINK,
-  LICENCE_GUIDE_LINK,
+  LICENSE_GUIDE_LINK,
   SECURITY_LINK,
   DISCUSSIONS_LINK,
 ];
@@ -243,14 +243,14 @@ export const CAIRN_LINE: Line = [
   "A cairn is a pile of stones that walkers add to, marking the way for whoever comes next.",
 ];
 
-/** One badge: its words and, for the licence, the section it leads to. */
+/** One badge: its words and, for the license, the section it leads to. */
 export interface Badge {
   readonly text: string;
   readonly href?: string;
 }
 
-/** The id of the section on the licence and its cost, which the licence badge links. */
-export const LICENCE_ID = "licence";
+/** The id of the section on the license and its cost, which the license badge links. */
+export const LICENSE_ID = "license";
 
 /** The id of the section on how ready the SDK is, which the hero's release line links. */
 export const READINESS_ID = "readiness";
@@ -258,12 +258,12 @@ export const READINESS_ID = "readiness";
 /**
  * The hero's three badges, plain text drawn by the page's own CSS (no image,
  * so no request to another site). Accessibility is a target the project
- * tests against, so the badge says "Targets", as the text does. The licence
- * badge links the licence section.
+ * tests against, so the badge says "Targets", as the text does. The license
+ * badge links the license section.
  */
 export const BADGES: readonly Badge[] = [
   { text: "Targets WCAG 2.2 AA" },
-  { text: "Apache-2.0", href: `#${LICENCE_ID}` },
+  { text: "Apache-2.0", href: `#${LICENSE_ID}` },
   { text: "MapLibre GL JS" },
 ];
 
@@ -532,7 +532,7 @@ export const SECTIONS: readonly Section[] = [
               ],
               ["wants to test its map interface without WebGL;"],
               [
-                "needs the interface in its own language and can supply the words, which come from a message catalogue the host provides;",
+                "needs the interface in its own language and can supply the words, which come from a message catalog the host provides;",
               ],
               [
                 "needs right-to-left languages: the layout mirrors, and plurals, lists, numbers and units follow the language.",
@@ -552,7 +552,7 @@ export const SECTIONS: readonly Section[] = [
                 "a bundler other than Vite or webpack that is checked with it: the consumer check builds with those two;",
               ],
               [
-                "translations or fonts in the box: the SDK ships British English, and the host supplies the words for any other language and a font for a script that IBM Plex Sans does not cover;",
+                "translations or fonts in the box: the SDK ships English, and the host supplies the words for any other language and a font for a script that IBM Plex Sans does not cover;",
               ],
               [
                 "more than one maintainer behind it: the project has one volunteer maintainer.",
@@ -564,8 +564,8 @@ export const SECTIONS: readonly Section[] = [
     ],
   },
   {
-    id: LICENCE_ID,
-    heading: "Licence and cost",
+    id: LICENSE_ID,
+    heading: "License and cost",
     blocks: [
       {
         kind: "groups",
@@ -574,14 +574,14 @@ export const SECTIONS: readonly Section[] = [
             heading: "What Apache-2.0 asks of your app",
             text: [
               [
-                "MapCairn is Apache-2.0, an open-source licence that allows commercial use: you may use it, change it, sell a product built on it and charge for services that run it.",
+                "MapCairn is Apache-2.0, an open-source license that allows commercial use: you may use it, change it, sell a product built on it and charge for services that run it.",
               ],
               [
-                "You do not have to publish or offer the source of your app. If you pass the SDK on, with or without changes, include a copy of the licence and the NOTICE file, keep its notices and say which files you changed.",
+                "You do not have to publish or offer the source of your app. If you pass the SDK on, with or without changes, include a copy of the license and the NOTICE file, keep its notices and say which files you changed.",
               ],
               [
                 "The ",
-                { text: "licence guide", href: LICENCE_GUIDE_LINK.href },
+                { text: "license guide", href: LICENSE_GUIDE_LINK.href },
                 " says it in plain words, with examples. It is not legal advice.",
               ],
             ],

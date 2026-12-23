@@ -2,9 +2,9 @@
 // Copyright MapCairn contributors
 import {
   createFakeServices,
-  createMessageCatalogue,
-  EN_GB_CATALOGUE,
-  FakeMessageCatalogue,
+  createMessageCatalog,
+  EN_US_CATALOG,
+  FakeMessageCatalog,
 } from "@mapcairn/core";
 import type { MapCairnMapElement } from "@mapcairn/map";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -19,7 +19,7 @@ import {
   START_VIEW,
 } from "../app/mapElementContent";
 import { HOST_MESSAGES } from "../i18n/hostMessages";
-import { PSEUDO_CATALOGUE, PSEUDO_TAG } from "../testing/pseudoLocale";
+import { PSEUDO_CATALOG, PSEUDO_TAG } from "../testing/pseudoLocale";
 import { startMapPage } from "./startMapPage";
 
 /** What the page the server writes holds, as far as the script reads it. */
@@ -180,7 +180,7 @@ describe("the playground's script", () => {
 
   it("reads the language from one message store, the one the page follows and the element reads", async () => {
     const services = createFakeServices({
-      messages: createMessageCatalogue(PSEUDO_TAG, PSEUDO_CATALOGUE),
+      messages: createMessageCatalog(PSEUDO_TAG, PSEUDO_CATALOG),
     });
     const { element } = start(services);
 
@@ -193,7 +193,7 @@ describe("the playground's script", () => {
   it("is given the page's reading direction, which it follows, so the element writes none of its own", async () => {
     const { element } = start(
       createFakeServices({
-        messages: new FakeMessageCatalogue({ language: "ar" }),
+        messages: new FakeMessageCatalog({ language: "ar" }),
       }),
     );
     expect(document.documentElement.dir).toBe("rtl");
@@ -231,12 +231,12 @@ describe("the playground's script", () => {
   });
 
   it.each([
-    ["en-GB", EN_GB_CATALOGUE],
-    [PSEUDO_TAG, PSEUDO_CATALOGUE],
-  ] as const)("mounts the map in %s", (language, catalogue) => {
+    ["en-US", EN_US_CATALOG],
+    [PSEUDO_TAG, PSEUDO_CATALOG],
+  ] as const)("mounts the map in %s", (language, catalog) => {
     const { element } = start(
       createFakeServices({
-        messages: createMessageCatalogue(language, catalogue),
+        messages: createMessageCatalog(language, catalog),
       }),
     );
 
@@ -318,7 +318,7 @@ describe("a start-up failure after error reporting is installed", () => {
       '[data-testid="map-start-failure"]',
     );
     expect(notice?.textContent).toContain(
-      EN_GB_CATALOGUE["app.banner.engineFailed"],
+      EN_US_CATALOG["app.banner.engineFailed"],
     );
     expect(placeholder?.children).toHaveLength(1);
   });
@@ -346,7 +346,7 @@ describe("a start-up failure after error reporting is installed", () => {
 
   it("speaks the visitor's language once the message store exists", () => {
     const services = createFakeServices({
-      messages: createMessageCatalogue(PSEUDO_TAG, PSEUDO_CATALOGUE),
+      messages: createMessageCatalog(PSEUDO_TAG, PSEUDO_CATALOG),
     });
     document
       .querySelector("[data-map-stage]")
@@ -357,7 +357,7 @@ describe("a start-up failure after error reporting is installed", () => {
 
     expect(
       document.querySelector('[data-testid="map-start-failure"]')?.textContent,
-    ).toContain(PSEUDO_CATALOGUE["app.banner.engineFailed"]);
+    ).toContain(PSEUDO_CATALOG["app.banner.engineFailed"]);
   });
 
   it("shows nothing when the page has no placeholder, and still throws", () => {

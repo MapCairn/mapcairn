@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 /** The figures of the pan and zoom measurement that need no browser. */
-import { summarise } from "./summary";
+import { summarize } from "./summary";
 
 /** One scripted gesture, as the page and the browser reported it. */
 export interface GestureRun {
@@ -58,14 +58,14 @@ export function percentile(values: readonly number[], rank: number): number {
   return sorted[Math.max(0, index)] as number;
 }
 
-const medianOf = (values: readonly number[]) => summarise(values).median;
+const medianOf = (values: readonly number[]) => summarize(values).median;
 
 /**
  * Pools the gaps of every run, so the median, the 95th percentile and the
  * worst are over all frames, and takes the median over the runs of each
  * per-run count, so one slow run does not decide it.
  */
-export function summariseRuns(runs: readonly GestureRun[]): GestureSummary {
+export function summarizeRuns(runs: readonly GestureRun[]): GestureSummary {
   const gaps = runs.flatMap((run) => run.gaps);
   return {
     frames: gaps.length,

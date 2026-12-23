@@ -4,7 +4,7 @@
  * Finds user-facing literal text in JSX and in Lit templates: text nodes, and
  * the attributes (in a Lit template, also the properties) that assistive
  * technology or the browser shows to a person. Copy belongs in the message
- * catalogue, looked up by key, so a host can translate it.
+ * catalog, looked up by key, so a host can translate it.
  *
  * It builds on the harmony lexer and its Lit template reader and is not a full
  * parser. It reads the children of each element, skips `{...}` and `${...}`
@@ -610,7 +610,7 @@ export function findCopyIn(file, source) {
  * `packages/map/src` and `packages/web/src`, without tests, stories and
  * declaration files. The browser specs (`packages/web/e2e`), `examples/` and
  * `sites/docs` lie outside those folders: the docs site is written in English
- * only and has no message catalogue to look text up in.
+ * only and has no message catalog to look text up in.
  * @param {string} [root]
  * @returns {string[]} Repository relative paths with forward slashes.
  */

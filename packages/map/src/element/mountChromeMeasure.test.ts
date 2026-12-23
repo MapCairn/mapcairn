@@ -21,7 +21,7 @@ import {
   stubResizeObserver,
 } from "../chrome/MapChrome/chromeTestHarness";
 import type { MapChromeElement } from "../chrome/MapChrome/MapChromeElement";
-import { fitPadding, freeCentre } from "../layers/reveal";
+import { fitPadding, freeCenter } from "../layers/reveal";
 import { STOP_DISC_RADIUS_PX } from "../tools/Directions/directionsMapBinding";
 import {
   button,
@@ -183,9 +183,9 @@ const find = (element: HTMLElement, selector: string) =>
     return found as HTMLElement;
   });
 
-const addAtCentre = (element: HTMLElement) =>
+const addAtCenter = (element: HTMLElement) =>
   [...element.querySelectorAll("button")].find(
-    (candidate) => candidate.textContent?.trim() === "Add stop at map centre",
+    (candidate) => candidate.textContent?.trim() === "Add stop at map center",
   );
 
 describe.each(CASES)("the directions on a mounted map in $name", (chrome) => {
@@ -197,7 +197,7 @@ describe.each(CASES)("the directions on a mounted map in $name", (chrome) => {
     const lines = (
       await find(element, '[data-testid="directions-crosshair"]')
     ).querySelectorAll("line");
-    const free = freeCentre(geometryOf(chrome));
+    const free = freeCenter(geometryOf(chrome));
     await vi.waitFor(() => {
       expect(Number(lines[0]?.getAttribute("y1"))).toBe(free?.y);
       expect(Number(lines[1]?.getAttribute("x1"))).toBe(free?.x);
@@ -210,8 +210,8 @@ describe.each(CASES)("the directions on a mounted map in $name", (chrome) => {
     (await button(element, "Directions")).click();
     await find(element, '[data-testid="directions-panel"]');
 
-    await vi.waitFor(() => expect(addAtCentre(element)).toBeDefined());
-    addAtCentre(element)?.click();
+    await vi.waitFor(() => expect(addAtCenter(element)).toBeDefined());
+    addAtCenter(element)?.click();
     adapter.simulateClick({ lat: 1, lng: 1 });
     await vi.waitFor(() =>
       expect(
@@ -220,7 +220,7 @@ describe.each(CASES)("the directions on a mounted map in $name", (chrome) => {
     );
     (await find(element, '[data-testid="directions-get-route"]')).click();
 
-    const free = freeCentre(geometryOf(chrome));
+    const free = freeCenter(geometryOf(chrome));
     await vi.waitFor(() =>
       expect(routing.routeCalls[0]?.stops[0]).toEqual(
         adapter.unproject(free as { x: number; y: number }),
@@ -310,7 +310,7 @@ describe("the key of a mounted map, with the chrome measured", () => {
       services: { layerSource: new FakeLayerSource() },
     });
     await vi.waitFor(() =>
-      expect(handle.layersState.getState().catalogue).toBe("ready"),
+      expect(handle.layersState.getState().catalog).toBe("ready"),
     );
     handle.setLayerEnabled(SAMPLE_ALERT_LAYER.id, true);
     const chip = await find(
@@ -320,7 +320,7 @@ describe("the key of a mounted map, with the chrome measured", () => {
     return chip.getAttribute("aria-expanded");
   }
 
-  it("starts open at the chrome's desktop size, and minimised at its phone size", async () => {
+  it("starts open at the chrome's desktop size, and minimized at its phone size", async () => {
     expect(await opensAt({ width: 1280, height: 720 })).toBe("true");
     destroyMounted();
     expect(await opensAt(PHONE)).toBe("false");
@@ -428,7 +428,7 @@ async function pinMap(chrome: ChromeCase) {
   });
   // Close enough in that no place on screen is also a world's width away.
   map.adapter.setView({ zoom: 8 });
-  const free = freeCentre(geometryOf(chrome)) as { x: number; y: number };
+  const free = freeCenter(geometryOf(chrome)) as { x: number; y: number };
   return { ...map, free };
 }
 
@@ -448,13 +448,13 @@ describe.each(CASES)("a pin on a mounted map in $name", (chrome) => {
     expect(map.adapter.getView().center).toEqual(before);
   });
 
-  it("is dropped by P at the centre of a map nothing covers", async () => {
+  it("is dropped by P at the center of a map nothing covers", async () => {
     const map = await pinMap(chrome);
-    const centre = map.adapter.getView().center;
+    const center = map.adapter.getView().center;
 
     await pressDropKey(map.element);
 
-    expect(await coordinates(map.element)).toContain(formatLatLng(centre));
+    expect(await coordinates(map.element)).toContain(formatLatLng(center));
   });
 });
 
@@ -463,12 +463,12 @@ describe("a pin under the sheet it opens", () => {
 
   it("is brought into the free part of a phone's map after P", async () => {
     const map = await pinMap(phone);
-    const centre = map.adapter.getView().center;
+    const center = map.adapter.getView().center;
 
     await pressDropKey(map.element);
 
     await vi.waitFor(() => {
-      expect(map.adapter.project(centre).y).toBeCloseTo(map.free.y, 3);
+      expect(map.adapter.project(center).y).toBeCloseTo(map.free.y, 3);
     });
   });
 

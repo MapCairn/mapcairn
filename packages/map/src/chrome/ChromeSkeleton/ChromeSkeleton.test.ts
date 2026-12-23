@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   PANEL_MAX_HEIGHT_EXCLUSIVE,
   PANEL_MIN_WIDTH,
   SHORT_PANEL_MIN_WIDTH,
@@ -13,7 +13,7 @@ import { panelLayoutQuery } from "../MapChrome/MapChrome.css";
 import * as toolBar from "../ToolBar/ToolBar.css";
 import { chromeSkeletonCopy, chromeSkeletonHtml } from "./ChromeSkeleton";
 
-const COPY = chromeSkeletonCopy(new FakeMessageCatalogue());
+const COPY = chromeSkeletonCopy(new FakeMessageCatalog());
 
 /** The skeleton's markup, parsed as a browser would parse the server's page. */
 function parse(html: string): HTMLElement {
@@ -286,9 +286,9 @@ describe("chromeSkeletonHtml", () => {
 });
 
 describe("chromeSkeletonHtml words", () => {
-  it("takes every visible and accessible word from the copy it is given, which the host reads from the catalogue", () => {
+  it("takes every visible and accessible word from the copy it is given, which the host reads from the catalog", () => {
     const words = chromeSkeletonCopy(
-      new FakeMessageCatalogue({
+      new FakeMessageCatalog({
         overrides: {
           "tools.search.places": "Soek plekke",
           "tools.search.label": "Soek",
@@ -330,9 +330,9 @@ describe("chromeSkeletonHtml words", () => {
   });
 
   it("reads the same keys as the live controls, so the two say the same words", () => {
-    const catalogue = new FakeMessageCatalogue();
-    chromeSkeletonCopy(catalogue);
-    expect(catalogue.calls.map((call) => call.key)).toEqual(
+    const catalog = new FakeMessageCatalog();
+    chromeSkeletonCopy(catalog);
+    expect(catalog.calls.map((call) => call.key)).toEqual(
       expect.arrayContaining([
         "tools.search.places",
         "chrome.bar.layers",
@@ -347,7 +347,7 @@ describe("chromeSkeletonHtml escaping", () => {
 
   const planted = () =>
     chromeSkeletonCopy(
-      new FakeMessageCatalogue({
+      new FakeMessageCatalog({
         overrides: {
           "tools.search.places": PLANTED,
           "tools.search.label": PLANTED,

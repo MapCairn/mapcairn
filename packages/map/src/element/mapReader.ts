@@ -13,7 +13,7 @@ export interface MapReaderInputs {
   readonly directions: Pick<DirectionsView, "addStop">;
   readonly layers: Pick<DataLayers, "identifyAt" | "choose" | "cancelIdentify">;
   /** The middle of what the sheet or side panel leaves free of the map, read when asked. */
-  readonly freeCentre: MapReader["freeCentre"];
+  readonly freeCenter: MapReader["freeCenter"];
   /** The map's adapter, or null while the engine is not there. */
   readonly adapter: MapAdapter | null;
   /** Whether a tap on a layer, and the I key, look for features. */
@@ -32,11 +32,11 @@ export function createMapReader({
   layers,
   adapter,
   identifies,
-  freeCentre,
+  freeCenter,
 }: MapReaderInputs): MapReader {
   return {
     announce,
-    freeCentre,
+    freeCenter,
     drawing: {
       onMapClick: draw.onMapClick,
       selectAt: draw.selectAt,
@@ -46,7 +46,7 @@ export function createMapReader({
     identification: {
       drawnAt: (point) =>
         identifies ? (adapter?.featuresAt(point).length ?? 0) : 0,
-      openDrawnAtCentre: () => {
+      openDrawnAtCenter: () => {
         if (!identifies || !adapter) {
           return 0;
         }
@@ -63,7 +63,7 @@ export function createMapReader({
           return null;
         }
         return layers.identifyAt(
-          { latlng: place, zoom: adapter.getView().zoom },
+          { position: place, zoom: adapter.getView().zoom },
           { focus: true },
         );
       },

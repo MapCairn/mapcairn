@@ -93,7 +93,7 @@ describe("a locate request that has to wait", () => {
 
     held.resolve({
       position: { lat: 1, lng: 2 },
-      accuracyMetres: 10,
+      accuracyMeters: 10,
       timestamp: 0,
     });
     await pass(100);

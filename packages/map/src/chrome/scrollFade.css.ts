@@ -18,7 +18,7 @@ function fade(start: boolean, end: boolean): string {
  * more content behind it, so a control cut off there reads as "scroll for
  * more" and not as the end of the group. `scrollEdges` sets
  * `data-scroll-more` on the container. The fade is a mask, so it takes no room
- * and the controls under it stay clickable. Where forced colours are active
+ * and the controls under it stay clickable. Where forced colors are active
  * the mask is removed, so every edge is at full strength, and the browser's
  * own focus ring and borders show as they are. Put it on a scroller inside the
  * element that carries the shadow, which a mask would cut away.

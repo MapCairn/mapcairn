@@ -58,7 +58,7 @@ describe("EditHandleController", () => {
         {
           id: "v0",
           phase: "start",
-          latlng: { lat: 50, lng: 100 },
+          position: { lat: 50, lng: 100 },
           moved: false,
         },
       ]);
@@ -90,7 +90,7 @@ describe("EditHandleController", () => {
     it("reports the position with its longitude brought into [-180, 180)", () => {
       const { controller, drags } = setup();
       controller.press(pointer(100, 50, 190), "mouse");
-      expect(drags()[0]?.latlng.lng).toBe(-170);
+      expect(drags()[0]?.position.lng).toBe(-170);
     });
   });
 

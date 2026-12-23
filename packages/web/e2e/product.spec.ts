@@ -118,7 +118,7 @@ test.describe("the product page", () => {
     await expect(page).toHaveTitle(
       "MapCairn | Open-source SDK for accessible map applications",
     );
-    await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en-US");
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       "href",
       `${SITE}/`,
@@ -156,10 +156,10 @@ test.describe("the product page", () => {
     test("stays in English", async ({ page }) => {
       const product = new ProductPage(page);
       await product.goto();
-      await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
+      await expect(page.locator("html")).toHaveAttribute("lang", "en-US");
       await expect(page.getByTestId("product-page")).toHaveAttribute(
         "lang",
-        "en-GB",
+        "en-US",
       );
       await expect(product.heroGitHub).toBeVisible();
     });
@@ -337,7 +337,7 @@ test.describe("the product page", () => {
     }
   });
 
-  test("links the documentation, release notes, licence guide, security policy and Discussions from the footer", async ({
+  test("links the documentation, release notes, license guide, security policy and Discussions from the footer", async ({
     page,
   }) => {
     const product = new ProductPage(page);
@@ -361,9 +361,9 @@ test.describe("the product page", () => {
     expect((await documentation.boundingBox())?.height).toBeGreaterThanOrEqual(
       44,
     );
-    const licence = product.footer.getByRole("link", { name: "Licence guide" });
-    await expect(licence).toHaveAttribute("href", `${DOCS_URL}guides/licence/`);
-    expect((await licence.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+    const license = product.footer.getByRole("link", { name: "License guide" });
+    await expect(license).toHaveAttribute("href", `${DOCS_URL}guides/license/`);
+    expect((await license.boundingBox())?.height).toBeGreaterThanOrEqual(44);
     const storybook = product.footer.getByRole("link", { name: "Storybook" });
     await expect(storybook).toHaveAttribute("href", STORYBOOK_URL);
     expect((await storybook.boundingBox())?.height).toBeGreaterThanOrEqual(44);
@@ -497,7 +497,7 @@ test.describe("the product page", () => {
   }
 
   for (const width of [320, 360, 390, 430, 1440]) {
-    test(`keeps every header link a 44 px target with 8 px to its neighbour at ${width}px`, async ({
+    test(`keeps every header link a 44 px target with 8 px to its neighbor at ${width}px`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: 700 });
@@ -532,7 +532,7 @@ test.describe("the product page", () => {
 
   for (const [hash, name] of [
     ["#questions", "Questions"],
-    ["#licence", "Licence and cost"],
+    ["#license", "License and cost"],
     ["#readiness", "How ready it is"],
   ] as const) {
     test(`lands ${hash} just below the header, not under it and not far below it`, async ({
@@ -553,33 +553,33 @@ test.describe("the product page", () => {
     });
   }
 
-  test("asks teams to sponsor the upkeep from the licence and cost section, with a plain link and no promise of anything in return", async ({
+  test("asks teams to sponsor the upkeep from the license and cost section, with a plain link and no promise of anything in return", async ({
     page,
   }) => {
     const product = new ProductPage(page);
     await product.goto();
-    const licence = page.locator("#licence");
-    const sponsor = licence.getByRole("link", {
+    const license = page.locator("#license");
+    const sponsor = license.getByRole("link", {
       name: "sponsor its upkeep on GitHub",
     });
     await expect(sponsor).toHaveAttribute(
       "href",
       "https://github.com/sponsors/MapCairn",
     );
-    await expect(licence).toContainText(
+    await expect(license).toContainText(
       "Sponsoring buys no features, priority or access.",
     );
   });
 
-  test("follows the licence badge and the release line to their sections", async ({
+  test("follows the license badge and the release line to their sections", async ({
     page,
   }) => {
     const product = new ProductPage(page);
     await product.goto();
     await product.main.getByRole("link", { name: "Apache-2.0" }).click();
-    await expect(page).toHaveURL(/#licence$/);
+    await expect(page).toHaveURL(/#license$/);
     await expect(
-      page.getByRole("heading", { level: 2, name: "Licence and cost" }),
+      page.getByRole("heading", { level: 2, name: "License and cost" }),
     ).toBeInViewport();
     await product.main.getByRole("link", { name: "How ready it is" }).click();
     await expect(page).toHaveURL(/#readiness$/);
@@ -902,7 +902,7 @@ test.describe("the product page", () => {
       await expect.poll(() => copiedTexts(page)).toEqual([]);
     });
 
-    test("mark the chosen manager with an underline as well as the text colour, and only that one", async ({
+    test("mark the chosen manager with an underline as well as the text color, and only that one", async ({
       page,
     }) => {
       const product = new ProductPage(page);
@@ -921,7 +921,7 @@ test.describe("the product page", () => {
       }
     });
 
-    test("keep the chosen manager's underline in forced colours, and only on that one", async ({
+    test("keep the chosen manager's underline in forced colors, and only on that one", async ({
       page,
     }) => {
       await page.emulateMedia({ forcedColors: "active" });
@@ -1068,7 +1068,7 @@ test.describe("the product page", () => {
         .toBe("matrix(1, 0, 0, 1, 0, -1)");
       const hovered = await interactionStyle(product.heroPlayground);
       expect(hovered.boxShadow).not.toBe("none");
-      // The colours stay the AA pair they were.
+      // The colors stay the AA pair they were.
       expect(hovered.color).toBe(resting.color);
       expect(hovered.backgroundColor).toBe(resting.backgroundColor);
 
@@ -1107,7 +1107,7 @@ test.describe("the product page", () => {
       }
     });
 
-    test("in forced colours the hero's text link and the header's links stay visible and underlined", async ({
+    test("in forced colors the hero's text link and the header's links stay visible and underlined", async ({
       page,
     }) => {
       await page.emulateMedia({ forcedColors: "active" });
@@ -1145,7 +1145,7 @@ test.describe("the product page", () => {
       );
     });
 
-    test("in forced colours a hovered action is underlined, since its shadow is gone", async ({
+    test("in forced colors a hovered action is underlined, since its shadow is gone", async ({
       page,
       isMobile,
     }) => {
@@ -1168,9 +1168,9 @@ test.describe("the product page", () => {
       );
     });
 
-    // Forced colours paint a Canvas backplate behind text, so an action
-    // that fills itself with another system colour hides its own label.
-    test("in forced colours every action's label sits on Canvas, at rest, hovered and pressed", async ({
+    // Forced colors paint a Canvas backplate behind text, so an action
+    // that fills itself with another system color hides its own label.
+    test("in forced colors every action's label sits on Canvas, at rest, hovered and pressed", async ({
       page,
       isMobile,
     }) => {
@@ -1182,9 +1182,9 @@ test.describe("the product page", () => {
         probe.style.backgroundColor = "Canvas";
         probe.style.forcedColorAdjust = "none";
         document.body.append(probe);
-        const colour = getComputedStyle(probe).backgroundColor;
+        const color = getComputedStyle(probe).backgroundColor;
         probe.remove();
-        return colour;
+        return color;
       });
       // The filled button becomes an outlined link on Canvas. The copy button
       // has no fill of its own, so its icon sits on its code box, which is Canvas.

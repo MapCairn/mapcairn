@@ -25,7 +25,7 @@ function record(url: string, heading: string, text: string): SearchRecord {
 
 const SECTIONS: Record<string, SearchRecord[]> = {
   "guides/theming": [
-    record("/guides/theming/", "", "Change the colours."),
+    record("/guides/theming/", "", "Change the colors."),
     record("/guides/theming/#accent", "Accent", "The accent fills controls."),
     record("/guides/theming/#accent~1", "Accent", "A second heading."),
   ],
@@ -60,7 +60,7 @@ describe("buildMcpIndex", () => {
 
   it("keeps each section with its page's place in the list, its heading and its anchor", () => {
     expect(index.sections).toEqual([
-      { page: 0, heading: "", anchor: "", text: "Change the colours." },
+      { page: 0, heading: "", anchor: "", text: "Change the colors." },
       {
         page: 0,
         heading: "Accent",

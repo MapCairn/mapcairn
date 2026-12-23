@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <title>Mascot 3, the family: three cairns of different heights standing close, the outer two leaning in, each with two dot eyes</title>
   <!-- Mascot 3 is a tall, a middle and a small cairn standing close together, leaning in, with
-       two dot eyes on one stone of each. Colours come from the custom properties named stone
+       two dot eyes on one stone of each. Colors come from the custom properties named stone
        and halo, with the brand blue and white as the fallbacks. -->
   <style>
     .stone { fill: var(--stone, #0d70d4); stroke: var(--stone, #0d70d4); }

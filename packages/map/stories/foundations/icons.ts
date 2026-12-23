@@ -35,7 +35,7 @@ function iconItem(name: string): HTMLElement {
   const mark = make("span", undefined);
   mark.dataset.sample = "";
   if (drawing !== undefined) {
-    render(iconTemplate({ icon: drawing, className: styles.iconColour }), mark);
+    render(iconTemplate({ icon: drawing, className: styles.iconColor }), mark);
   }
   return make("li", styles.gridItem, mark, name);
 }

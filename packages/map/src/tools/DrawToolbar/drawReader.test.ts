@@ -2,8 +2,8 @@
 // Copyright MapCairn contributors
 import {
   createFakeServices,
-  EN_GB_CATALOGUE,
-  FakeMessageCatalogue,
+  EN_US_CATALOG,
+  FakeMessageCatalog,
   type LatLng,
 } from "@mapcairn/core";
 import { describe, expect, it, vi } from "vitest";
@@ -53,14 +53,14 @@ describe("createDrawReader", () => {
     expect(reader.read({ ...inputs, units: "imperial" })).not.toBe(first);
   });
 
-  it("gives a new object for another catalogue, which words the status", () => {
+  it("gives a new object for another catalog, which words the status", () => {
     const { reader, inputs } = setup();
     const first = reader.read(inputs);
 
     expect(
       reader.read({
         ...inputs,
-        messages: new FakeMessageCatalogue({ language: "af" }),
+        messages: new FakeMessageCatalog({ language: "af" }),
       }),
     ).not.toBe(first);
   });
@@ -69,7 +69,7 @@ describe("createDrawReader", () => {
     const { reader, inputs } = setup();
 
     expect(reader.read(inputs)).toMatchObject({
-      status: EN_GB_CATALOGUE["tools.draw.status.empty"],
+      status: EN_US_CATALOG["tools.draw.status.empty"],
       canUndo: false,
       canRedo: false,
       measure: "",

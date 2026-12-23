@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 /**
  * The command palette state: the map of `paletteMap.ts` with a page control
- * that calls `openPalette()`.
+ * that calls `openCommandPalette()`.
  */
 
 import * as styles from "./palette.css";
@@ -16,5 +16,5 @@ const opener = document.createElement("button");
 opener.type = "button";
 opener.textContent = "Commands";
 opener.className = styles.opener;
-opener.addEventListener("click", () => element.openPalette());
+opener.addEventListener("click", () => element.openCommandPalette());
 document.body.append(element, opener);

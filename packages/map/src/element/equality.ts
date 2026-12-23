@@ -39,7 +39,7 @@ export function samePlainData(a: unknown, b: unknown): boolean {
 
 /**
  * Whether two sets of providers are the same: the same names, each with the
- * same provider object. A provider is an object with behaviour, so it is
+ * same provider object. A provider is an object with behavior, so it is
  * compared by identity and never by its contents.
  */
 export function sameServices(

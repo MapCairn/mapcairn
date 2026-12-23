@@ -24,7 +24,7 @@ function drawnElement() {
   return element;
 }
 
-const CENTRE = { lat: -33.9, lng: 18.4 };
+const CENTER = { lat: -33.9, lng: 18.4 };
 
 describe("showResult on the element", () => {
   it("shows the result through the map it draws", async () => {
@@ -32,17 +32,17 @@ describe("showResult on the element", () => {
     document.body.append(element);
     await vi.waitFor(() => expect(element.map).toBeDefined());
 
-    element.showResult({ centre: CENTRE });
+    element.showResult({ center: CENTER });
 
     await vi.waitFor(() => expect(element.map?.getView().zoom).toBe(14));
-    expect(element.map?.getView().center).toEqual(CENTRE);
+    expect(element.map?.getView().center).toEqual(CENTER);
   });
 
   it("does nothing while it has no map", () => {
-    expect(() => drawnElement().showResult({ centre: CENTRE })).not.toThrow();
+    expect(() => drawnElement().showResult({ center: CENTER })).not.toThrow();
   });
 
-  it("sends mapcairn-error, and does not throw, for a centre that is not a position", async () => {
+  it("sends mapcairn-error, and does not throw, for a center that is not a position", async () => {
     const element = drawnElement();
     document.body.append(element);
     await vi.waitFor(() => expect(element.map).toBeDefined());
@@ -51,7 +51,7 @@ describe("showResult on the element", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
 
     expect(() =>
-      element.showResult({ centre: { lat: 91, lng: 0 } }),
+      element.showResult({ center: { lat: 91, lng: 0 } }),
     ).not.toThrow();
 
     expect(errors).toHaveBeenCalledTimes(1);

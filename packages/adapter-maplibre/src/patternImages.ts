@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import type { FillPattern } from "@mapcairn/core";
 import { tokenValues } from "@mapcairn/theme";
-import { type MarkerBitmap, parseHexColour } from "./markerImages";
+import { type MarkerBitmap, parseHexColor } from "./markerImages";
 
 /** The engine image name of a fill pattern, as a data-driven `fill-pattern` builds it. */
 export const PATTERN_IMAGE_PREFIX = "mapcairn-pattern:";
@@ -44,7 +44,7 @@ function coverage(
   x: number,
   y: number,
 ) {
-  // Pixel centres sit half a pixel in, so a diagonal's offset is x + y + 1 or x - y.
+  // Pixel centers sit half a pixel in, so a diagonal's offset is x + y + 1 or x - y.
   const diagonal = (offset: number) =>
     Math.min(
       1,
@@ -75,13 +75,13 @@ function coverage(
 
 /**
  * Draws one fill pattern as a small tile of the palette's ink on a
- * transparent background, so it hatches over any fill colour. Pure, so it
+ * transparent background, so it hatches over any fill color. Pure, so it
  * runs in tests without a canvas. The tile repeats without a seam.
  */
 export function patternImage(
   pattern: Exclude<FillPattern, "solid">,
 ): MarkerBitmap {
-  const [red, green, blue] = parseHexColour(tokenValues.dataMarker.edge);
+  const [red, green, blue] = parseHexColor(tokenValues.dataMarker.edge);
   const data = new Uint8Array(PATTERN_SIZE * PATTERN_SIZE * 4);
   for (let y = 0; y < PATTERN_SIZE; y += 1) {
     for (let x = 0; x < PATTERN_SIZE; x += 1) {

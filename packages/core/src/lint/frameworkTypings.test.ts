@@ -17,12 +17,12 @@ import {
  * `examples/typings/<framework>`; the guide quotes that file, so what these
  * tests compile is what a reader copies. Each folder has a `valid` file that
  * must compile, reading the `detail` of every event, and an `invalid` file with
- * one mistake for each thing a declaration must refuse: a misspelt property, a
- * wrong value for `theme`, `zoom`, `services` and `about`, and a misspelt field
+ * one mistake for each thing a declaration must refuse: a misspelled property, a
+ * wrong value for `theme`, `zoom`, `services` and `about`, and a misspelled field
  * or event name where the framework types them. Each mistake is pinned to its
  * message, so a declaration that widens a type to `any` fails here. TypeScript
  * does not check a hyphenated JSX attribute that a declaration lacks, so a
- * misspelt event name is refused only where the framework types events as call
+ * misspelled event name is refused only where the framework types events as call
  * arguments (Vue) or as object keys (Svelte). The framework's own type
  * packages are development dependencies of that example only. `npm test` and
  * `pnpm run test:coverage` build the SDK first, and `assertBuilt` stops this
@@ -52,7 +52,7 @@ const OBJECTS = [
   "Type 'string' is not assignable to type 'MapCairnAbout'",
 ];
 
-/** A misspelt field of an event's `detail`. */
+/** A misspelled field of an event's `detail`. */
 const EVENT_FIELD = ["Property 'nope' does not exist on type 'LatLng'"];
 
 interface Framework {

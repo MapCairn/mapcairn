@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { UrlState, UrlStateValue } from "../ports/url";
-import { serialiseUrlHash } from "../urlHash/urlHash";
+import { serializeUrlHash } from "../urlHash/urlHash";
 
 /** The address {@link MemoryUrlState.link} puts links on. */
 const MEMORY_URL_BASE = "https://mapcairn.example/";
@@ -40,6 +40,6 @@ export class MemoryUrlState implements UrlState {
 
   /** The memory address base followed by the hash `value` makes. It has no side effect. */
   link(value: UrlStateValue): string {
-    return `${MEMORY_URL_BASE}${serialiseUrlHash(value)}`;
+    return `${MEMORY_URL_BASE}${serializeUrlHash(value)}`;
   }
 }

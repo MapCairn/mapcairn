@@ -2,9 +2,9 @@
 // Copyright MapCairn contributors
 import {
   announceBasemap,
-  type BasemapCatalogue,
-  type MessageCatalogue,
-  type PaletteCommand,
+  type BasemapCatalog,
+  type MapCommand,
+  type MessageCatalog,
   resolveText,
 } from "@mapcairn/core";
 import type { Announce } from "../../ui/LiveRegion";
@@ -13,15 +13,15 @@ import { MAP_STYLE_GROUP } from "./sdkGroups";
 /** What the map style commands read and call. */
 export interface MapStyleCommandInputs {
   /** The basemaps the map offers. */
-  readonly basemaps: BasemapCatalogue;
+  readonly basemaps: BasemapCatalog;
   /** The id of the basemap the picker shows as chosen. */
   readonly chosenId: () => string;
   /** Chooses a basemap, as a tile of the picker does. */
   readonly choose: (id: string) => void;
   /** Says a message, as the picker says the basemap chosen. */
   readonly announce: Announce;
-  /** The catalogue in use, for the name the announcement gives. */
-  readonly messages: () => MessageCatalogue;
+  /** The catalog in use, for the name the announcement gives. */
+  readonly messages: () => MessageCatalog;
 }
 
 /**
@@ -36,7 +36,7 @@ export function mapStyleCommands({
   choose,
   announce,
   messages,
-}: MapStyleCommandInputs): readonly PaletteCommand[] {
+}: MapStyleCommandInputs): readonly MapCommand[] {
   const shown = basemaps.resolve(chosenId()).id;
   return basemaps.basemaps.map((basemap) => ({
     id: `mapcairn.basemap.${basemap.id}`,

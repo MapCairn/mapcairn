@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { FakeMessageCatalogue } from "@mapcairn/core";
+import { FakeMessageCatalog } from "@mapcairn/core";
 import { screen } from "@testing-library/dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mountElement, unmountElements } from "../../elementTestUtils";
@@ -9,7 +9,7 @@ import type { PinSectionElement } from "./PinSectionElement";
 import { pinSectionContent } from "./pinSectionContent";
 
 const tags = definePrivateElements();
-const content = pinSectionContent(new FakeMessageCatalogue());
+const content = pinSectionContent(new FakeMessageCatalog());
 
 async function mountPin(hasPin: boolean, headingLevel: 2 | 3 | 4 | 5 | 6 = 3) {
   const element = document.createElement(tags.pin) as PinSectionElement;
@@ -50,7 +50,7 @@ describe("the private pin section element", () => {
   it("drops a pin from the button, with or without one on the map", async () => {
     const { element, calls } = await mountPin(false);
     const button = screen.getByRole("button", {
-      name: "Drop pin at map centre",
+      name: "Drop pin at map center",
     });
     expect(button).toBe(screen.getByTestId("drop-pin-button"));
     button.click();

@@ -102,7 +102,7 @@ describe("the privacy page", () => {
     const html = await (await get("/privacy")).text();
 
     expect(html.startsWith("<!DOCTYPE html>")).toBe(true);
-    expect(html).toContain('<html lang="en-GB" dir="ltr">');
+    expect(html).toContain('<html lang="en-US" dir="ltr">');
     expect(html).toContain("<title>Privacy policy | MapCairn</title>");
     expect(html).toContain(`src="${testAssets.privacy.script}"`);
     expect(html).toContain(`href="${testAssets.privacy.css[0]}"`);
@@ -175,7 +175,7 @@ describe("the product page", () => {
 
     expect(html.startsWith("<!DOCTYPE html>")).toBe(true);
     expect(html).toContain(
-      '<html lang="en-GB" dir="ltr" data-fixed-language="true">',
+      '<html lang="en-US" dir="ltr" data-fixed-language="true">',
     );
     expect(html).not.toContain("<template");
   });
@@ -318,7 +318,7 @@ describe("the playground page", () => {
     const { html } = await mapPage();
 
     expect(html).toContain("<title>MapCairn | Interactive map</title>");
-    expect(html).toContain('<html lang="en-GB" dir="ltr">');
+    expect(html).toContain('<html lang="en-US" dir="ltr">');
     expect(html).not.toContain("data-fixed-language");
     expect(
       parse(html)
@@ -356,7 +356,7 @@ describe("the playground page", () => {
     );
   });
 
-  it("writes a busy main with the map region's id in the map's colour, with the skeleton once, and the no-script notice inside it", async () => {
+  it("writes a busy main with the map region's id in the map's color, with the skeleton once, and the no-script notice inside it", async () => {
     const { page } = await mapPage();
     const mains = page.querySelectorAll("main");
     const main = mains[0];

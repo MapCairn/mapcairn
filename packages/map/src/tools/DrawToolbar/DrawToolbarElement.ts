@@ -65,7 +65,7 @@ const SHAPES_FOCUS_TARGET = "draw-shapes";
  * The draw toolbar, drawn as a private element: a `section` landmark that holds
  * a `toolbar` with a switch for the kind of shape, the name and measures of the
  * shape under way or selected, why an edit left it invalid, buttons to add a
- * point at the map centre, undo, redo, cancel or delete, open the list of shapes
+ * point at the map center, undo, redo, cancel or delete, open the list of shapes
  * and finish, a group of controls for the selected shape, and the hint. The
  * switch is a private element of this copy of the package, made once by its
  * name and drawn by this element's template. It draws a microtask after this
@@ -138,7 +138,7 @@ export class DrawToolbarElement extends PrivateElement {
 
   /** Called with the kind a person picked. */
   setMode: ((kind: DrawKind) => void) | undefined = undefined;
-  /** Called by the button that adds a point at the map centre, or moves the selected one there. */
+  /** Called by the button that adds a point at the map center, or moves the selected one there. */
   addPoint: (() => void) | undefined = undefined;
   /** Called by undo, unless there is nothing to undo. */
   undo: (() => void) | undefined = undefined;
@@ -162,8 +162,8 @@ export class DrawToolbarElement extends PrivateElement {
   removePoint: (() => void) | undefined = undefined;
   /** Called with the factor a circle's radius is multiplied by. */
   scaleRadius: ((factor: number) => void) | undefined = undefined;
-  /** Called by the button that sets a circle's radius to the map centre. */
-  radiusToCentre: (() => void) | undefined = undefined;
+  /** Called by the button that sets a circle's radius to the map center. */
+  radiusToCenter: (() => void) | undefined = undefined;
   /** Runs a key as a draw command, and says whether it was one. */
   keyCommand: ((event: DrawKeyEvent) => boolean) | undefined = undefined;
 
@@ -209,8 +209,8 @@ export class DrawToolbarElement extends PrivateElement {
       smallerRadiusLabel: "",
       largerRadius: "",
       largerRadiusLabel: "",
-      radiusToCentre: "",
-      radiusToCentreLabel: "",
+      radiusToCenter: "",
+      radiusToCenterLabel: "",
       hints: { point: "", line: "", polygon: "", circle: "" },
       selectedHint: "",
     };
@@ -424,7 +424,7 @@ export class DrawToolbarElement extends PrivateElement {
 
   /**
    * The controls for the selected shape: step between its points, move one to
-   * the map centre, add or remove one, or change a circle's radius. Each is a
+   * the map center, add or remove one, or change a circle's radius. Each is a
    * single tap, and the arrow keys move the selected point.
    */
   #selectedGroup(): unknown {
@@ -536,11 +536,11 @@ export class DrawToolbarElement extends PrivateElement {
       onClick: () => this.scaleRadius?.(RADIUS_STEP),
     })}${buttonTemplate({
       variant: "secondary",
-      label: content.radiusToCentreLabel,
-      ariaLabel: content.radiusToCentre,
+      label: content.radiusToCenterLabel,
+      ariaLabel: content.radiusToCenter,
       icon: CROSSHAIR_ICON,
-      testId: "draw-radius-centre",
-      onClick: () => this.radiusToCentre?.(),
+      testId: "draw-radius-center",
+      onClick: () => this.radiusToCenter?.(),
     })}`;
   }
 

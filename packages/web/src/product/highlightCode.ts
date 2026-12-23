@@ -49,7 +49,7 @@ const KEYWORDS: ReadonlySet<string> = new Set([
 const TOKEN =
   /(?<comment>\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(?<string>"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`)|(?<number>\b\d+(?:\.\d+)?\b)|(?<word>[A-Za-z_$][\w$]*)|[\s\S]/g;
 
-/** The kind of a word: a keyword, a capitalised name (a component or a type), or none. */
+/** The kind of a word: a keyword, a capitalized name (a component or a type), or none. */
 function wordKind(word: string): CodeTokenKind | undefined {
   if (KEYWORDS.has(word)) {
     return "keyword";
@@ -81,7 +81,7 @@ function matchKind(
 
 /**
  * Splits TypeScript or TSX source into runs for syntax highlighting, with
- * neighbouring plain text merged into one string. Joined back, the runs are
+ * neighboring plain text merged into one string. Joined back, the runs are
  * the source exactly.
  *
  * @remarks A small lexical pass, not a parser: it is for the product page's

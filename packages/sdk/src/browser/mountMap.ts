@@ -19,7 +19,7 @@ export const BUNDLE_DEFAULTS = bundleDefaults(() =>
 /**
  * Draws a map in `element` and returns the handle to move, change and remove
  * it. Every option is optional: `mountMap(element)` draws a world map on the
- * built-in basemap, in the device's colour scheme, with zoom, a compass, the
+ * built-in basemap, in the device's color scheme, with zoom, a compass, the
  * credits and the scale. Name more in `tools`, and give `layers` and
  * `languages` as plain data. The element needs a height in CSS.
  *
@@ -29,7 +29,7 @@ export const BUNDLE_DEFAULTS = bundleDefaults(() =>
  * @example
  * ```ts
  * const map = mountMap(document.getElementById("map"));
- * map.on("viewchange", (view) => console.log(view.zoom));
+ * map.on("viewChange", (view) => console.log(view.zoom));
  * map.destroy();
  * ```
  */

@@ -42,8 +42,8 @@ const REPO = "https://github.com/MapCairn/mapcairn";
 const SPONSORS = "https://github.com/sponsors/MapCairn";
 const NPM_PACKAGE = "https://www.npmjs.com/package/@mapcairn/sdk";
 
-/** The licence guide's path on the documentation site, which the footer and the licence answer link. */
-const LICENCE_GUIDE_PATH = `${DOCS_URL}guides/licence/`;
+/** The license guide's path on the documentation site, which the footer and the license answer link. */
+const LICENSE_GUIDE_PATH = `${DOCS_URL}guides/license/`;
 
 /**
  * The pages the footer links, in its order, each with the
@@ -53,7 +53,7 @@ const LICENCE_GUIDE_PATH = `${DOCS_URL}guides/licence/`;
 const FOOTER_REPOSITORY_PAGES = [
   ["Documentation", DOCS_URL],
   ["Release notes", `${REPO}/releases`],
-  ["Licence guide", LICENCE_GUIDE_PATH],
+  ["License guide", LICENSE_GUIDE_PATH],
   ["Security", `${REPO}/blob/main/.github/SECURITY.md`],
   ["Discussions", `${REPO}/discussions`],
 ] as const;
@@ -193,14 +193,14 @@ describe("the product page stands on its own", () => {
     }
   });
 
-  it("has one order, by what an evaluator needs to decide: what you get, fit, licence and cost, readiness, the mount, then the questions", () => {
+  it("has one order, by what an evaluator needs to decide: what you get, fit, license and cost, readiness, the mount, then the questions", () => {
     renderPage();
     expect(
       screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent),
     ).toEqual([
       "What you get",
       "When it fits, and when it does not",
-      "Licence and cost",
+      "License and cost",
       "How ready it is",
       "Embed a map",
       "Questions",
@@ -372,7 +372,7 @@ describe("the product page stands on its own", () => {
     expect(github.className).not.toContain(styles.primaryAction);
   });
 
-  it("shows three badges as text drawn by the page, accessibility as a target, and the licence badge leads to the licence section", () => {
+  it("shows three badges as text drawn by the page, accessibility as a target, and the license badge leads to the license section", () => {
     renderPage();
     const badges = screen.getByRole("list", { name: "At a glance" });
     expect(
@@ -384,9 +384,9 @@ describe("the product page stands on its own", () => {
     const links = within(badges).getAllByRole("link");
     expect(
       links.map((link) => [link.textContent, link.getAttribute("href")]),
-    ).toEqual([["Apache-2.0", "#licence"]]);
-    expect(document.getElementById("licence")).toBe(
-      section("Licence and cost"),
+    ).toEqual([["Apache-2.0", "#license"]]);
+    expect(document.getElementById("license")).toBe(
+      section("License and cost"),
     );
   });
 
@@ -397,7 +397,7 @@ describe("the product page stands on its own", () => {
     });
     const line = screen.getByTestId("hero-release");
     expect(line).toHaveTextContent(
-      "The latest release is 9.8.7, released on 3 February 2030. How ready it is",
+      "The latest release is 9.8.7, released on February 3, 2030. How ready it is",
     );
     expect(
       within(line).getByRole("link", { name: "How ready it is" }),
@@ -467,7 +467,7 @@ describe("the product page stands on its own", () => {
     ]);
   });
 
-  it("opens the header's links from a labelled menu button with the browser's own popover, so the page needs no script", () => {
+  it("opens the header's links from a labeled menu button with the browser's own popover, so the page needs no script", () => {
     renderPage();
     const header = screen.getByRole("banner");
     const button = within(header).getByRole("button", { name: "Menu" });
@@ -501,34 +501,34 @@ describe("the product page stands on its own", () => {
     );
   });
 
-  it("answers the licence and the cost in plain prose that is always shown, in short groups", () => {
+  it("answers the license and the cost in plain prose that is always shown, in short groups", () => {
     renderPage();
-    const licence = section("Licence and cost");
-    expect(licence.querySelector("details")).toBeNull();
+    const license = section("License and cost");
+    expect(license.querySelector("details")).toBeNull();
     expect(
-      within(licence)
+      within(license)
         .getAllByRole("heading", { level: 3 })
         .map((heading) => heading.textContent),
     ).toEqual(["What Apache-2.0 asks of your app", "What it costs"]);
-    expect(licence.querySelector(`.${styles.groups}`)).not.toBeNull();
+    expect(license.querySelector(`.${styles.groups}`)).not.toBeNull();
   });
 
-  it("states the licence in the guide's words: Apache-2.0, which allows commercial use and keeps your app's source yours", () => {
+  it("states the license in the guide's words: Apache-2.0, which allows commercial use and keeps your app's source yours", () => {
     renderPage();
-    const licence = section("Licence and cost");
-    expect(licence).toHaveTextContent(
-      "MapCairn is Apache-2.0, an open-source licence that allows commercial use",
+    const license = section("License and cost");
+    expect(license).toHaveTextContent(
+      "MapCairn is Apache-2.0, an open-source license that allows commercial use",
     );
-    expect(licence).toHaveTextContent(
+    expect(license).toHaveTextContent(
       "You do not have to publish or offer the source of your app.",
     );
-    expect(licence).toHaveTextContent(
-      "include a copy of the licence and the NOTICE file, keep its notices and say which files you changed",
+    expect(license).toHaveTextContent(
+      "include a copy of the license and the NOTICE file, keep its notices and say which files you changed",
     );
     expect(
-      within(licence).getByRole("link", { name: "licence guide" }),
-    ).toHaveAttribute("href", LICENCE_GUIDE_PATH);
-    expect(licence).toHaveTextContent("It is not legal advice.");
+      within(license).getByRole("link", { name: "license guide" }),
+    ).toHaveAttribute("href", LICENSE_GUIDE_PATH);
+    expect(license).toHaveTextContent("It is not legal advice.");
   });
 
   it("says nothing about other licensing or terms, anywhere on the page", () => {
@@ -540,22 +540,22 @@ describe("the product page stands on its own", () => {
 
   it("says what it costs: nothing to install or use, each provider's own terms, and permissive dependencies", () => {
     renderPage();
-    const licence = section("Licence and cost");
-    expect(licence).toHaveTextContent(
+    const license = section("License and cost");
+    expect(license).toHaveTextContent(
       "The SDK costs nothing to install or use.",
     );
-    expect(licence).toHaveTextContent(
+    expect(license).toHaveTextContent(
       "The services a map uses, such as tiles, search and routing, are yours to choose, and each provider has its own terms.",
     );
-    expect(licence).toHaveTextContent(
+    expect(license).toHaveTextContent(
       "The SDK's production dependencies are all permissively licensed, and the project's checks fail if one is not.",
     );
   });
 
   it("asks teams that ship a product on it to sponsor its upkeep, in one line with one plain link, and says sponsoring buys nothing", () => {
     renderPage();
-    const licence = section("Licence and cost");
-    const link = within(licence).getByRole("link", {
+    const license = section("License and cost");
+    const link = within(license).getByRole("link", {
       name: "sponsor its upkeep on GitHub",
     });
     expect(link).toHaveAttribute("href", SPONSORS);
@@ -566,7 +566,7 @@ describe("the product page stands on its own", () => {
       "If your team ships a product on MapCairn, sponsor its upkeep on GitHub. Sponsoring buys no features, priority or access.",
     );
     expect(
-      within(licence).getAllByRole("link", { name: /sponsor/i }),
+      within(license).getAllByRole("link", { name: /sponsor/i }),
     ).toHaveLength(1);
   });
 
@@ -677,13 +677,13 @@ describe("the product page stands on its own", () => {
     expect(EMBED_GUIDE_LINK.href).toBe(GET_STARTED_URL);
   });
 
-  it("ends with a quiet line that says where it is made, then the licence and its links, and nothing else", () => {
+  it("ends with a quiet line that says where it is made, then the license and its links, and nothing else", () => {
     renderPage();
     const footer = screen.getByRole("contentinfo");
     const lines = [...footer.querySelectorAll("p")].map((p) => p.textContent);
     expect(lines).toEqual([
       "Built with love in South Africa.",
-      "MapCairn is open source under the Apache-2.0 licence.",
+      "MapCairn is open source under the Apache-2.0 license.",
     ]);
     expect(footer.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
     expect(
@@ -695,7 +695,7 @@ describe("the product page stands on its own", () => {
       "Documentation",
       "Blog",
       "Release notes",
-      "Licence guide",
+      "License guide",
       "Security",
       "Discussions",
       "Storybook",
@@ -757,8 +757,8 @@ describe("the product page stands on its own", () => {
           /^[/#]/.test(href),
         href,
       ).toBe(true);
-      // The page's own #licence section is linked; the README's is not.
-      expect(href).not.toMatch(/github\.com.*#licence$|\/contribute/);
+      // The page's own #license section is linked; the README's is not.
+      expect(href).not.toMatch(/github\.com.*#license$|\/contribute/);
     }
   });
 
@@ -793,7 +793,7 @@ describe("the product page stands on its own", () => {
 
   it("is English only, and says so on its own root", () => {
     renderPage();
-    expect(screen.getByTestId("product-page")).toHaveAttribute("lang", "en-GB");
+    expect(screen.getByTestId("product-page")).toHaveAttribute("lang", "en-US");
   });
 
   it("starts with the old map link redirect, exactly as its CSP hash allows", () => {

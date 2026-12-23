@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { CatalogueText } from "../../src/testing/pseudoLocale";
+import type { CatalogText } from "../../src/testing/pseudoLocale";
 
 /**
  * A small Arabic sample, for browser tests only: the chrome's names and one
@@ -13,7 +13,7 @@ import type { CatalogueText } from "../../src/testing/pseudoLocale";
  * The drawing status key is left out on purpose: the page object reads it by
  * splitting on `|`, and that key is covered by the English forms.
  */
-export const ARABIC_SAMPLE: Readonly<Partial<CatalogueText>> = {
+export const ARABIC_SAMPLE: Readonly<Partial<CatalogText>> = {
   "app.sheetTitle.directions": "الاتجاهات",
   "app.sheetTitle.layers": "الطبقات",
   "app.sheetTitle.settings": "الإعدادات والمساعدة",
@@ -41,8 +41,8 @@ export const ARABIC_SAMPLE: Readonly<Partial<CatalogueText>> = {
   "layers.turnOff.undo": "تراجع",
   "panels.basemap.groupLabel": "الخريطة الأساسية",
   "panels.pin.drop": "ضع دبوسًا في وسط الخريطة",
-  "tools.addPointAtCentre": "أضف نقطة في وسط الخريطة",
-  "tools.directions.addAtCentre": "أضف محطة في وسط الخريطة",
+  "tools.addPointAtCenter": "أضف نقطة في وسط الخريطة",
+  "tools.directions.addAtCenter": "أضف محطة في وسط الخريطة",
   "tools.directions.remove": "إزالة المحطة {letter}",
   "tools.done": "تم",
   "tools.draw.redo": "إعادة",
@@ -58,8 +58,8 @@ export const ARABIC_SAMPLE: Readonly<Partial<CatalogueText>> = {
   "tools.search.places": "البحث عن أماكن",
   "tools.search.results": "نتائج البحث",
   "app.tryAgain": "حاول مرة أخرى",
-  "units.metre":
+  "units.meter":
     "zero{{count} متر} one{{count} متر} two{{count} مترين} few{{count} أمتار} many{{count} مترًا} other{{count} متر}",
-  "units.kilometre":
+  "units.kilometer":
     "zero{{count} كيلومتر} one{{count} كيلومتر} two{{count} كيلومترين} few{{count} كيلومترات} many{{count} كيلومترًا} other{{count} كيلومتر}",
 };

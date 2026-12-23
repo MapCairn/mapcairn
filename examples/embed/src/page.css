@@ -1,5 +1,5 @@
 /* The page's base styles. The chrome fills its container, so the page gives it
-   the whole viewport. The theme's colours and type come from `tokens`, which
+   the whole viewport. The theme's colors and type come from `tokens`, which
    `main.tsx` applies to the body: the custom property names in tokens.css are
    generated, so a plain stylesheet does not name them. */
 *,

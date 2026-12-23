@@ -32,7 +32,7 @@ afterEach(() => {
 const published = `${BUNDLED_NOTICE_HOLDERS.join("\n")}\nPermission is hereby granted, free of charge`;
 
 describe("noticeFiles", () => {
-  it("lists the licence notice files a bundler wrote, relative to the build", () => {
+  it("lists the license notice files a bundler wrote, relative to the build", () => {
     const root = site({
       "assets/js/main.abc.js": "x",
       "assets/js/main.abc.js.LICENSE.txt": "notice",
@@ -66,10 +66,10 @@ describe("noticeFindings", () => {
     ]);
   });
 
-  it("flags attributions with no licence text", () => {
+  it("flags attributions with no license text", () => {
     const names = BUNDLED_NOTICE_HOLDERS.join("\n");
     expect(noticeFindings(site({ "index.html": "" }), names)).toEqual([
-      expect.stringContaining("licence text"),
+      expect.stringContaining("license text"),
     ]);
   });
 });

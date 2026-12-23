@@ -13,7 +13,7 @@ import {
  * The open map key on a small phone: clear of the search pill and the bar.
  * Where the content is taller than the room, the key scrolls inside itself,
  * reaches its first and last rows, and its focus ring is drawn inside its edge,
- * so it is not cut off, in forced colours too.
+ * so it is not cut off, in forced colors too.
  */
 
 test.use({ reducedMotion: "reduce", fastCredits: true });
@@ -200,7 +200,7 @@ for (const viewport of [{ width: 640, height: 360 }] as const) {
   });
 }
 
-test("the key's focus ring stays drawn, inside its edge, in forced colours, with the key scrolled", async ({
+test("the key's focus ring stays drawn, inside its edge, in forced colors, with the key scrolled", async ({
   page,
   mapPage,
 }) => {
@@ -220,7 +220,7 @@ test("the key's focus ring stays drawn, inside its edge, in forced colours, with
   await expect(body).toBeFocused();
 
   const ring = await readRing(body);
-  expect(ring.outlineStyle, "an outline, which forced colours keep").not.toBe(
+  expect(ring.outlineStyle, "an outline, which forced colors keep").not.toBe(
     "none",
   );
   expect(ring.width).toBeGreaterThan(0);

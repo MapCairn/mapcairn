@@ -12,7 +12,7 @@
 [![CI](https://github.com/MapCairn/mapcairn/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MapCairn/mapcairn/actions/workflows/ci.yml)
 [![GitHub Release](https://img.shields.io/github/v/release/MapCairn/mapcairn)](https://github.com/MapCairn/mapcairn/releases)
 [![npm version](https://img.shields.io/npm/v/@mapcairn/sdk)](https://www.npmjs.com/package/@mapcairn/sdk)
-[![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue)](LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/16543/badge)](https://www.bestpractices.dev/projects/16543)
 [![Sponsor MapCairn](https://img.shields.io/badge/sponsor-MapCairn-ea4aaa?logo=githubsponsors)](https://github.com/sponsors/MapCairn)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/MapCairn/mapcairn/badge)](https://scorecard.dev/viewer/?uri=github.com/MapCairn/mapcairn)
@@ -30,7 +30,7 @@ npm install @mapcairn/sdk maplibre-gl
 <p>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/playground-dark.png">
-    <img src="docs/images/playground-light.png" alt="The playground showing Africa with the earthquakes layer turned on for the past week and a straight line drawn from Angola to Kenya with the Draw tool, 3,448 kilometres long, with the search box and toolbar at the top left, the Draw panel at the bottom and the map credits open at the bottom right" width="100%">
+    <img src="docs/images/playground-light.png" alt="The playground showing Africa with the earthquakes layer turned on for the past week and a straight line drawn from Angola to Kenya with the Draw tool, 3,448 kilometers long, with the search box and toolbar at the top left, the Draw panel at the bottom and the map credits open at the bottom right" width="100%">
   </picture>
 </p>
 
@@ -51,7 +51,7 @@ Then load the stylesheet and the module that registers the element, and write th
 
 ```html
 <!doctype html>
-<html lang="en-GB">
+<html lang="en-US">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -94,7 +94,7 @@ A map that shows is three files in a Vite project: the page, a style sheet that 
 
 ```html
 <!doctype html>
-<html lang="en-GB">
+<html lang="en-US">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -163,7 +163,7 @@ root.append(createMap());
 
 The first line of `main.ts`, `/// <reference types="vite/client" />`, gives TypeScript the types of the `?worker&url` import and of a plain CSS import. Vite's `vanilla-ts` template (`npm create vite@latest -- --template vanilla-ts`, whose `index.html` and `src/main.ts` you replace with the two above) already gives TypeScript the `vite/client` types, so the line is only needed when your project does not. Without the types, `tsc --noEmit` reports TS2307 for the worker import, always, and TS2882 for `import "./page.css"` when `noUncheckedSideEffectImports` is on, as it is by default in the TypeScript 7.0 checked here.
 
-`createBrowserServices` fills the ports a browser can fill: the device's position, the clipboard, files, the system theme, the page address and settings kept between visits. It brings no search, suggestion or routing service, because whose to use is your decision, so the interface offers neither search nor directions until you pass a provider, and nothing but the map is requested. It keeps settings in `localStorage` under `mapcairn:` and writes the view to the address after the `#`; pass your own `settings` or `url` to change that. Another bundler must serve `maplibre-gl/dist/maplibre-gl-worker.mjs` as a same-origin file and resolve `loadWorkerUrl` to its address. The adapter makes no request until a map mounts, and then asks only for what the basemap names. The basemap shown follows the theme: the element draws the built-in catalogue's Bright in the light theme and Fiord in the dark theme, so the map and its placeholder colour agree in both. Both are served by a public tile provider (OpenFreeMap), so choose the basemap whose terms and privacy you accept. To show one basemap in every theme, set the `basemap` attribute to its id; an id the catalogue does not hold is a `MapCairnError`, reported as a `mapcairn-error` event.
+`createBrowserServices` fills the ports a browser can fill: the device's position, the clipboard, files, the system theme, the page address and settings kept between visits. It brings no search, suggestion or routing service, because whose to use is your decision, so the interface offers neither search nor directions until you pass a provider, and nothing but the map is requested. It keeps settings in `localStorage` under `mapcairn:` and writes the view to the address after the `#`; pass your own `settings` or `url` to change that. Another bundler must serve `maplibre-gl/dist/maplibre-gl-worker.mjs` as a same-origin file and resolve `loadWorkerUrl` to its address. The adapter makes no request until a map mounts, and then asks only for what the basemap names. The basemap shown follows the theme: the element draws the built-in catalog's Bright in the light theme and Fiord in the dark theme, so the map and its placeholder color agree in both. Both are served by a public tile provider (OpenFreeMap), so choose the basemap whose terms and privacy you accept. To show one basemap in every theme, set the `basemap` attribute to its id; an id the catalog does not hold is a `MapCairnError`, reported as a `mapcairn-error` event.
 
 Under a strict Content Security Policy, this page needs only the default basemaps' origin (Bright and Fiord share it), `https://tiles.openfreemap.org`, in `connect-src` and `img-src`, with the worker served from the page's own origin. A policy line to start from. The release's consumer check builds this page from the blocks above as written and runs it in Chromium under exactly this line, with the default basemap's real Bright style document and stand-in tiles, sprite and glyphs answered locally. It fails on any violation, and fails if the page still draws with `https://tiles.openfreemap.org` taken out of `connect-src` or `'self'` out of `worker-src`. The `img-src` entry is not proved by it: Bright's layers load no raster tiles and taking the origin out raised no violation, so it stays for a basemap that does.
 
@@ -194,7 +194,7 @@ The playground at [mapcairn.org/map](https://mapcairn.org/map) is a complete map
 
 **A finished interface.** Search with optional suggestions as you type, zoom and compass controls, a bottom sheet that becomes a side panel on wide screens, measuring, drawing and editing shapes with GeoJSON, CSV and WKT import and export, directions through your own routing provider, a layers panel with keys, feature cards, saving the map as an image, and links that carry the view, the basemap, the layers and drawn shapes.
 
-**Layers as data.** A layer is one definition: a feed, raster or vector tiles, a heatmap, or a query for what is in view. The SDK draws it, builds its key, card and list, keeps words beside every colour, and validates the definition. A host can list its layers or load them at runtime, and a runtime definition that fails validation is left out with the reasons. See [A layer is data](#a-layer-is-data) below.
+**Layers as data.** A layer is one definition: a feed, raster or vector tiles, a heatmap, or a query for what is in view. The SDK draws it, builds its key, card and list, keeps words beside every color, and validates the definition. A host can list its layers or load them at runtime, and a runtime definition that fails validation is left out with the reasons. See [A layer is data](#a-layer-is-data) below.
 
 **Accessibility.** WCAG 2.2 AA is the target in both themes, every gesture has a keyboard or single-tap equivalent, announcements go through one live region, and the layout mirrors for right-to-left languages.
 
@@ -202,9 +202,9 @@ The playground at [mapcairn.org/map](https://mapcairn.org/map) is a complete map
 
 **Ports and fakes.** The interface never imports MapLibre or an adapter, and reaches a browser service only through a port. Search, suggestions, routing, geolocation, storage, the clipboard, URL state, layers and the map engine are small interfaces (ports), each with an in-memory fake and a shared contract suite. You can test the whole interface without WebGL or a network, and check your own adapter against the same suite as the fake.
 
-**A design system.** Typed tokens only, light and dark themes, one accent for the chrome and a small set of map colour roles beside it, IBM Plex Sans and Phosphor icons. The contrast of every token pair is calculated in a test, and a style scanner rejects raw colours, off-scale spacing and unnamed controls.
+**A design system.** Typed tokens only, light and dark themes, one accent for the chrome and a small set of map color roles beside it, IBM Plex Sans and Phosphor icons. The contrast of every token pair is calculated in a test, and a style scanner rejects raw colors, off-scale spacing and unnamed controls.
 
-**Translation.** The interface's text is looked up by key in a message catalogue, so a host can translate or replace it, in a language written left to right or right to left. A host can also translate its layer templates, unit symbols, coordinate words and its own definition labels. The SDK sets the page direction from the language tag, formats numbers, lists and days for the language, reads coordinates typed with other digits, isolates coordinates and names inside right-to-left text, and adjusts type tracking and line height for non-Latin scripts. English is the only language the SDK and the reference site support (British English); a host supplies its own catalogue for any other language, and a font for a script IBM Plex Sans does not cover. Settings offers a choice when a host offers more than one language. The [translation guide](https://docs.mapcairn.org/guides/translate-the-sdk/) says what the SDK supplies, what a host supplies and what is not covered.
+**Translation.** The interface's text is looked up by key in a message catalog, so a host can translate or replace it, in a language written left to right or right to left. A host can also translate its layer templates, unit symbols, coordinate words and its own definition labels. The SDK sets the page direction from the language tag, formats numbers, lists and days for the language, reads coordinates typed with other digits, isolates coordinates and names inside right-to-left text, and adjusts type tracking and line height for non-Latin scripts. English is the only language the SDK and the reference site support; a host supplies its own catalog for any other language, and a font for a script IBM Plex Sans does not cover. Settings offers a choice when a host offers more than one language. The [translation guide](https://docs.mapcairn.org/guides/translate-the-sdk/) says what the SDK supplies, what a host supplies and what is not covered.
 
 **Server rendering.** The map host, chrome, sheet and readout are tested to render no style attributes on the server, so a server-rendered page can keep a Content Security Policy with no `unsafe-inline`. The playground renders its page and a placeholder of the chrome on the server; the map itself is drawn in the browser. The [Content Security Policy guide](https://docs.mapcairn.org/guides/content-security-policy/) lists what a host page needs.
 
@@ -228,7 +228,7 @@ const example: TileLayerDefinition = {
     kind: "tiles",
     tiles: "https://tiles.example.org/{z}/{x}/{y}.png",
     tileSize: 256,
-    maxzoom: 12,
+    maxZoom: 12,
   },
 };
 
@@ -244,7 +244,7 @@ It fits a team that:
 - wants a complete, accessible map interface in its pages, as one element, rather than a blank canvas;
 - shows open data from providers the browser can reach directly, and wants each layer requested only when a person turns it on;
 - wants to test its map interface without a browser or WebGL, against fakes;
-- can ship its app under Apache-2.0, which allows commercial use and asks only that you keep the licence and notices (see [Licence](#licence)).
+- can ship its app under Apache-2.0, which allows commercial use and asks only that you keep the license and notices (see [License](#license)).
 
 It is not the right choice today if you need:
 
@@ -252,7 +252,7 @@ It is not the right choice today if you need:
 - GIS analysis. MapCairn is not a GIS analysis engine: it measures, draws and has geometry helpers, but does no overlay analysis or geoprocessing;
 - a map engine other than MapLibre GL JS, or tilt, terrain and 3D buildings;
 - to mount it in a page without React with `0.2.0` or an earlier release, or to reach layers behind a login;
-- your own font with `0.2.0` or an earlier release, colours beyond the 14 interface roles, clustering of dense points or offline use.
+- your own font with `0.2.0` or an earlier release, colors beyond the 14 interface roles, clustering of dense points or offline use.
 
 A map renderer on its own leaves every interface decision to you, which is the better choice when your interface has little in common with a map application. The [capability matrix](https://docs.mapcairn.org/guides/capability-matrix/) lists what MapCairn has, partly has and lacks, with the issue for each gap that has one, and [`ROADMAP.md`](ROADMAP.md) says what comes next.
 
@@ -278,7 +278,7 @@ pnpm run dev
 | Coverage              | `pnpm run test:coverage` fails below 95% of statements, branches, functions and lines across the SDK packages, and below 80% across the scripts.                                                                                                  |
 | Ports                 | Each port has one contract suite, run against its fake and, where the playground has one, its real adapter.                                                                                                                                       |
 | Accessibility         | Automated axe checks for WCAG 2.0 A and AA and WCAG 2.1 and 2.2 AA run in the required `e2e` check on every pull request.                                                                                                                         |
-| Security and licences | CodeQL, a secret scan, OpenSSF Scorecard, and a lint check that every production dependency of an SDK package has a permissive licence.                                                                                                           |
+| Security and licenses | CodeQL, a secret scan, OpenSSF Scorecard, and a lint check that every production dependency of an SDK package has a permissive license.                                                                                                           |
 
 ## Packages
 
@@ -308,7 +308,7 @@ The [documentation site](https://docs.mapcairn.org/) is built from [`sites/docs`
 | [Embed a map](https://docs.mapcairn.org/guides/embed-a-map/)                                    | What each part of the Get started app does, and a Content Security Policy to start from; the product page links it      |
 | [Extending MapCairn](https://docs.mapcairn.org/guides/extending/)                               | Embedding the SDK, and adding a basemap, a data layer, a search or routing provider, an adapter                         |
 | [Layer definitions](https://docs.mapcairn.org/guides/layer-definitions/)                        | What a data layer definition holds, with a working example for each kind of layer                                       |
-| [What the Apache-2.0 licence means for your project](https://docs.mapcairn.org/guides/licence/) | What Apache-2.0 means for your project, for people who know MIT and GPL-3.0                                             |
+| [What the Apache-2.0 license means for your project](https://docs.mapcairn.org/guides/license/) | What Apache-2.0 means for your project, for people who know MIT and GPL-3.0                                             |
 | [Translate the SDK](https://docs.mapcairn.org/guides/translate-the-sdk/)                        | Another language, a choice of languages, translating definitions, your own message-format library                       |
 | [Serving layers to MapCairn](https://docs.mapcairn.org/guides/serving-layers/)                  | Which layer kind to serve from your own server, what each costs, and OGC API Features, WMS and WMTS layers              |
 | [Content Security Policy](https://docs.mapcairn.org/guides/content-security-policy/)            | The Content Security Policy a page hosting the SDK needs, and why                                                       |
@@ -342,10 +342,10 @@ MapCairn is free and stays free, and it is built and kept up by one small team. 
 
 Sponsoring buys no features, priority or access: the code, the documentation and the reference site are the same for everyone.
 
-## Licence
+## License
 
-MapCairn is licensed under [Apache-2.0](LICENSE), an open-source licence that allows commercial use, and each SDK package (`packages/core`, `packages/map`, `packages/theme`, `packages/adapter-maplibre` and `packages/sdk`) carries its own copy and a `NOTICE` file. If you redistribute the SDK, with or without changes, include a copy of the licence and the NOTICE file, keep its copyright, patent and attribution notices, and say which files you changed. You do not have to publish the source of an app you build with it. [What the licence means for your project](https://docs.mapcairn.org/guides/licence/) says it in plain words and is not legal advice.
+MapCairn is licensed under [Apache-2.0](LICENSE), an open-source license that allows commercial use, and each SDK package (`packages/core`, `packages/map`, `packages/theme`, `packages/adapter-maplibre` and `packages/sdk`) carries its own copy and a `NOTICE` file. If you redistribute the SDK, with or without changes, include a copy of the license and the NOTICE file, keep its copyright, patent and attribution notices, and say which files you changed. You do not have to publish the source of an app you build with it. [What the license means for your project](https://docs.mapcairn.org/guides/license/) says it in plain words and is not legal advice.
 
-The SDK packages depend only on permissively licensed packages (MIT, BSD, Apache-2.0, ISC and similar), and `pnpm run lint` fails when a new production dependency of one has any other licence.
+The SDK packages depend only on permissively licensed packages (MIT, BSD, Apache-2.0, ISC and similar), and `pnpm run lint` fails when a new production dependency of one has any other license.
 
 See [`ATTRIBUTIONS.md`](ATTRIBUTIONS.md) for software and basemap credits and [`PRIVACY.md`](PRIVACY.md) for the privacy policy.

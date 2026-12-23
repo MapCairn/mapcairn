@@ -21,7 +21,7 @@ import {
   type LegendEntry,
   legendFor,
   loadsFeatures,
-  type MessageCatalogue,
+  type MessageCatalog,
   resolveDateBound,
   resolveLayerTemplate,
   resolveText,
@@ -212,7 +212,7 @@ export interface LayerItemView {
 /** What {@link layerItemView} reads. */
 export interface LayerItemViewInput {
   readonly layer: DataLayerState;
-  readonly messages: MessageCatalogue;
+  readonly messages: MessageCatalog;
   /** Whether the device says it is online. */
   readonly online: boolean;
   /** The formatters the layer's list templates may name. */
@@ -248,15 +248,15 @@ function percent(value: number): string {
 function errorText(
   status: Extract<LayerStatus, { kind: "error" }>,
   online: boolean,
-  { t }: MessageCatalogue,
+  { t }: MessageCatalog,
 ): string {
   switch (status.error) {
     case "network":
       return status.offline === true && !online
         ? t("layers.status.loadFailedOffline", {})
         : t("layers.status.loadFailedNetwork", {});
-    case "unauthorised":
-      return t("layers.status.loadFailedUnauthorised", {});
+    case "unauthorized":
+      return t("layers.status.loadFailedUnauthorized", {});
     case "rate-limited":
       return t("layers.status.loadFailedRateLimited", {});
     case "server":
@@ -271,7 +271,7 @@ function errorText(
 function plainText(
   status: LayerStatus,
   emptyText: string,
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
 ): string | null {
   const { t } = messages;
   const locale = formatLocale(messages);
@@ -307,7 +307,7 @@ function plainText(
 function statusView(
   layer: DataLayerState,
   online: boolean,
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
 ): StatusView | null {
   const { definition, status } = layer;
   const emptyText = loadsFeatures(definition)
@@ -333,7 +333,7 @@ function statusView(
           ),
         ),
       };
-    case "tiles-format":
+    case "tiles-wrong-format":
       return {
         kind: "problem",
         text: formatMessage(messages, describeTilesWrongFormat()),
@@ -354,7 +354,7 @@ function rangeSlider(
   control: Extract<LayerControlDefinition, { kind: "range" }>,
   value: string,
   disabled: boolean,
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
 ): SliderView {
   const unit =
     control.unit === undefined
@@ -380,7 +380,7 @@ function opacitySlider(
   control: Extract<LayerControlDefinition, { kind: "opacity" }>,
   value: string,
   disabled: boolean,
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
 ): SliderView {
   return {
     kind: "slider",
@@ -401,7 +401,7 @@ function opacitySlider(
 function controlView(
   layer: DataLayerState,
   control: LayerControlDefinition,
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
   now: number,
 ): ControlView {
   const value = layer.controls[control.id] ?? "";
@@ -467,7 +467,7 @@ function listView(input: LayerItemViewInput): FeatureListView | null {
   if (!isFeedLayer(definition) || sorted.length === 0) {
     return null;
   }
-  const context = { now, catalogue: messages };
+  const context = { now, catalog: messages };
   const fallback = resolveText(messages, definition.name);
   const rows = (showAll ? sorted : sorted.slice(0, LIST_PAGE)).map(
     (feature): FeatureRowView => ({
@@ -587,11 +587,11 @@ export function clockKey(definition: LayerDefinition, now: number): string {
 }
 
 /**
- * Everything one layer in the Layers section says, looked up in the catalogue
+ * Everything one layer in the Layers section says, looked up in the catalog
  * by key: the switch's words, and while the layer is on, its status line, its
  * controls, key, hint, disclaimer, list of features and save buttons, and the
  * disclosure that holds all but the status and the disclaimer. The element that draws it holds no
- * copy and calls no catalogue.
+ * copy and calls no catalog.
  */
 export function layerItemView(input: LayerItemViewInput): LayerItemView {
   const { layer, messages } = input;

@@ -22,7 +22,7 @@ export type RoutingMode =
   /** HTTP 503, as when the service is overloaded. */
   | "unavailable"
   /** HTTP 401, as when a service behind a login refuses the credentials. */
-  | "unauthorised"
+  | "unauthorized"
   /** HTTP 400 with the service's "no path" error. */
   | "no-route"
   /** The connection fails, as when the visitor is offline. */
@@ -85,7 +85,7 @@ async function answer(route: Route, script: RoutingScript): Promise<void> {
     case "unavailable":
       await route.fulfill({ status: 503, headers: cors, body: "Unavailable" });
       return;
-    case "unauthorised":
+    case "unauthorized":
       await route.fulfill({ status: 401, headers: cors, body: "Sign in" });
       return;
     case "no-route":

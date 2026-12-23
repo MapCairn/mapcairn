@@ -1,13 +1,13 @@
 ---
 name: review-tests
-description: "Review the tests of a MapCairn change adversarially: read each assertion for strength, find tests that pass without the change, break the code on purpose in a scratch worktree (a threshold, a branch, an ordering, a factor) to see whether a test fails, check for flakiness, read coverage as behaviour proved, and triage a flaky test to its cause. Use before a pull request with new or changed tests merges, when someone asks whether tests are good enough, and when a test fails intermittently. Designing tests before the code is design-tests; the rest of a pull request review is land-pr."
+description: "Review the tests of a MapCairn change adversarially: read each assertion for strength, find tests that pass without the change, break the code on purpose in a scratch worktree (a threshold, a branch, an ordering, a factor) to see whether a test fails, check for flakiness, read coverage as behavior proved, and triage a flaky test to its cause. Use before a pull request with new or changed tests merges, when someone asks whether tests are good enough, and when a test fails intermittently. Designing tests before the code is design-tests; the rest of a pull request review is land-pr."
 ---
 
 # Review the tests
 
 An adversarial review of a change's tests. `land-pr` section 2 reviews the whole pull request and names "a test that cannot fail without the fix" as a common miss; this skill is the method for finding it, by running the tests against code that is wrong on purpose. It changes nothing on the branch: the edits happen in a scratch worktree and are thrown away. The `test-reviewer` agent runs it.
 
-Example: on #463 the contrast check flattened a translucent text colour over its surface before measuring it. Deleting that step left all 442 theme tests green, because no case used a translucent foreground. Section 4 is that experiment: change one thing, run the tests, and report the survivor with the case that would kill it.
+Example: on #463 the contrast check flattened a translucent text color over its surface before measuring it. Deleting that step left all 442 theme tests green, because no case used a translucent foreground. Section 4 is that experiment: change one thing, run the tests, and report the survivor with the case that would kill it.
 
 ## Inputs
 
@@ -24,7 +24,7 @@ Example: on #463 the contrast check flattened a translucent text colour over its
 
 ## 2. Read the claims and the assertions
 
-List every behaviour the change claims: the issue's acceptance criteria, the pull request description, changed documents and TSDoc. Next to each, write the test that proves it, or "none". A claim with no test, or a test looser than the sentence that describes it, is a finding.
+List every behavior the change claims: the issue's acceptance criteria, the pull request description, changed documents and TSDoc. Next to each, write the test that proves it, or "none". A claim with no test, or a test looser than the sentence that describes it, is a finding.
 
 Then read each new or changed test for these. The first three apply to any test; the next three mostly to components and browser specs.
 
@@ -36,16 +36,16 @@ Then read each new or changed test for these. The first three apply to any test;
 - **Negative only**: "nothing happens" with no positive control through the same helper, so a helper that never fires the event passes.
 - **Wrong moment**: an accessibility scan or an assertion run after the state under test has gone, or before an async step finished.
 - **Mock instead of result**: a call count or a `vi.mock` of the project's own module, where a fake and an observable result exist (`design-tests` section 4).
-- **Parser cases**: for code that reads text from outside, list from the format's own specification the valid forms it allows (spacing, case, legacy and modern syntax, every unit, percentages, keywords such as `none`, optional and clamped parts) and the invalid ones (`design-tests` section 6). Then run each form no case covers through the parser in a temporary test (section 4 says how) and report what it returns: a valid form misread, and an invalid form accepted, are both findings. On a colour parser this found `rgb()` channel percentages read as 0 to 100, hue units other than degrees ignored and `none` giving `NaN`.
+- **Parser cases**: for code that reads text from outside, list from the format's own specification the valid forms it allows (spacing, case, legacy and modern syntax, every unit, percentages, keywords such as `none`, optional and clamped parts) and the invalid ones (`design-tests` section 6). Then run each form no case covers through the parser in a temporary test (section 4 says how) and report what it returns: a valid form misread, and an invalid form accepted, are both findings. On a color parser this found `rgb()` channel percentages read as 0 to 100, hue units other than degrees ignored and `none` giving `NaN`.
 - **Hand-rolled HTML or tag patterns** in a test or a check: CodeQL flags them as `js/bad-tag-filter`. Parse, or match case-insensitively with tolerant whitespace.
 
 ## 3. Without the change
 
 In the scratch worktree, put the changed code files back as they were at the base and keep the new tests: `git restore --source=<base> -- <changed code files>`. Leave out new files (they do not exist at the base, and their tests fail on the import, which proves nothing) and documents. Run the new and changed tests.
 
-Each test written for the change should fail, for the reason its name gives. One that passes is either a guard (it keeps behaviour that already held, such as "leaves focus alone"): list it as a guard; or it claims the change and proves nothing about it: report it. Then `git restore --source=<head-sha> -- <the same files>` and check `git status` is clean.
+Each test written for the change should fail, for the reason its name gives. One that passes is either a guard (it keeps behavior that already held, such as "leaves focus alone"): list it as a guard; or it claims the change and proves nothing about it: report it. Then `git restore --source=<head-sha> -- <the same files>` and check `git status` is clean.
 
-For a refactor that claims no change in behaviour, a change made only of new files, or tests that fail at the base only because a name they use was renamed, skip this for those tests and say so; section 4 carries the weight.
+For a refactor that claims no change in behavior, a change made only of new files, or tests that fail at the base only because a name they use was renamed, skip this for those tests and say so; section 4 carries the weight.
 
 ## 4. Break it on purpose
 

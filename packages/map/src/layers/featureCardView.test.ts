@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import {
   createFormatterRegistry,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   type FeedLayerDefinition,
   SAMPLE_ALERT_LAYER,
   SAMPLE_IDENTIFY_LAYER,
@@ -18,9 +18,8 @@ import {
 } from "./featureCardView";
 
 const NOW = Date.UTC(2026, 10, 9, 12);
-const messages = new FakeMessageCatalogue();
-const t = (key: Parameters<FakeMessageCatalogue["t"]>[0]) =>
-  messages.t(key, {});
+const messages = new FakeMessageCatalog();
+const t = (key: Parameters<FakeMessageCatalog["t"]>[0]) => messages.t(key, {});
 
 const WITH_LINK: FeedLayerDefinition = {
   ...SAMPLE_ALERT_LAYER,
@@ -78,7 +77,7 @@ describe("featureCardView", () => {
       glyph: expect.objectContaining({
         kind: "marker",
         shape: "triangle",
-        colour: "vermillion",
+        color: "vermillion",
         radius: CARD_GLYPH_RADIUS,
       }),
       text: "Red alert",
@@ -138,7 +137,7 @@ describe("featureCardView", () => {
   });
 
   it("looks up each fixed word by its own key", () => {
-    const words = new FakeMessageCatalogue({
+    const words = new FakeMessageCatalog({
       overrides: {
         "layers.card.showOnMap": "show-word",
         "layers.card.select": "select-word",
@@ -169,8 +168,8 @@ describe("featureCardView", () => {
     expect(view(detailOf("error"))?.note).toBe("failed-word");
   });
 
-  it("asks the catalogue for nothing it does not draw", () => {
-    const words = new FakeMessageCatalogue();
+  it("asks the catalog for nothing it does not draw", () => {
+    const words = new FakeMessageCatalog();
 
     featureCardView(input({ messages: words }));
 

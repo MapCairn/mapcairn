@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import {
   createFakeServices,
-  FakeLayerCatalogue,
+  FakeLayerCatalog,
   FakeLayerSource,
   type LayerGeometry,
   SAMPLE_TILE_LAYER,
@@ -29,7 +29,7 @@ function drawnElement() {
   const tool = harness();
   element.services = createFakeServices({
     createMapAdapter: tool.dependencies.createMapAdapter,
-    layers: new FakeLayerCatalogue([SAMPLE_TILE_LAYER]),
+    layers: new FakeLayerCatalog([SAMPLE_TILE_LAYER]),
     layerSource: new FakeLayerSource(),
   });
   return { element, adapters: tool.adapters };
@@ -77,7 +77,7 @@ describe("refreshLayer, setOverlay and clearOverlay on the element", () => {
     await vi.waitFor(() => expect(adapters).toHaveLength(1));
     const adapter = adapters[0];
     await vi.waitFor(() =>
-      expect(element.layersState.getState().catalogue).toBe("ready"),
+      expect(element.layersState.getState().catalog).toBe("ready"),
     );
 
     element.setOverlay("a", { geometries: [LINE] });

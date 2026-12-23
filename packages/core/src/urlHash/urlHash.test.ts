@@ -2,12 +2,12 @@
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
 import type { UrlStateValue } from "../ports/url";
-import { parseUrlHash, serialiseUrlHash } from "./index";
+import { parseUrlHash, serializeUrlHash } from "./index";
 
-describe("serialiseUrlHash", () => {
+describe("serializeUrlHash", () => {
   it("writes zoom with 2 decimals and lat/lng with 5", () => {
     expect(
-      serialiseUrlHash({
+      serializeUrlHash({
         view: {
           center: { lat: -26.2041, lng: 28.0473 },
           zoom: 12.3456,
@@ -22,37 +22,37 @@ describe("serialiseUrlHash", () => {
     const view = (bearing: number) => ({
       view: { center: { lat: 1, lng: 2 }, zoom: 3, bearing },
     });
-    expect(serialiseUrlHash(view(0))).toBe("#map=3.00/1.00000/2.00000");
-    expect(serialiseUrlHash(view(90.4))).toBe("#map=3.00/1.00000/2.00000/90");
-    expect(serialiseUrlHash(view(359.6))).toBe("#map=3.00/1.00000/2.00000");
-    expect(serialiseUrlHash(view(-90))).toBe("#map=3.00/1.00000/2.00000/270");
-    expect(serialiseUrlHash(view(720.2))).toBe("#map=3.00/1.00000/2.00000");
+    expect(serializeUrlHash(view(0))).toBe("#map=3.00/1.00000/2.00000");
+    expect(serializeUrlHash(view(90.4))).toBe("#map=3.00/1.00000/2.00000/90");
+    expect(serializeUrlHash(view(359.6))).toBe("#map=3.00/1.00000/2.00000");
+    expect(serializeUrlHash(view(-90))).toBe("#map=3.00/1.00000/2.00000/270");
+    expect(serializeUrlHash(view(720.2))).toBe("#map=3.00/1.00000/2.00000");
   });
 
   it("writes only the parts that are present", () => {
-    expect(serialiseUrlHash({ basemapId: "some-basemap" })).toBe(
+    expect(serializeUrlHash({ basemapId: "some-basemap" })).toBe(
       "#basemap=some-basemap",
     );
     expect(
-      serialiseUrlHash({
+      serializeUrlHash({
         view: { center: { lat: 0, lng: 0 }, zoom: 1, bearing: 0 },
       }),
     ).toBe("#map=1.00/0.00000/0.00000");
   });
 
   it("returns an empty string for an empty value", () => {
-    expect(serialiseUrlHash({})).toBe("");
+    expect(serializeUrlHash({})).toBe("");
   });
 
   it("drops a view with a non-finite number and a basemap id with bad characters", () => {
     expect(
-      serialiseUrlHash({
+      serializeUrlHash({
         view: { center: { lat: Number.NaN, lng: 0 }, zoom: 1, bearing: 0 },
         basemapId: "Bad Id!",
       }),
     ).toBe("");
     expect(
-      serialiseUrlHash({
+      serializeUrlHash({
         view: {
           center: { lat: 0, lng: 0 },
           zoom: 1,
@@ -64,7 +64,7 @@ describe("serialiseUrlHash", () => {
 
   it("never prints a negative zero", () => {
     expect(
-      serialiseUrlHash({
+      serializeUrlHash({
         view: { center: { lat: -0.000001, lng: 0 }, zoom: 1, bearing: 0 },
       }),
     ).toBe("#map=1.00/0.00000/0.00000");
@@ -187,7 +187,7 @@ describe("parseUrlHash", () => {
 });
 
 describe("round trip", () => {
-  it("restores what was serialised", () => {
+  it("restores what was serialized", () => {
     const values: UrlStateValue[] = [
       {},
       { basemapId: "osm-positron" },
@@ -208,20 +208,20 @@ describe("round trip", () => {
       },
     ];
     for (const value of values) {
-      expect(parseUrlHash(serialiseUrlHash(value))).toEqual(value);
+      expect(parseUrlHash(serializeUrlHash(value))).toEqual(value);
     }
   });
 
-  it("is stable when serialised twice", () => {
+  it("is stable when serialized twice", () => {
     const hash = "#map=12.35/-26.20410/28.04730/45&basemap=osm-liberty";
-    expect(serialiseUrlHash(parseUrlHash(hash))).toBe(hash);
+    expect(serializeUrlHash(parseUrlHash(hash))).toBe(hash);
   });
 });
 
 describe("layers in the hash", () => {
   it("writes the layers that are on and their control values", () => {
     expect(
-      serialiseUrlHash({
+      serializeUrlHash({
         basemapId: "liberty",
         layers: {
           enabled: ["earthquakes", "imagery"],
@@ -243,18 +243,18 @@ describe("layers in the hash", () => {
     ]) {
       const hash = `#layers=${enabled.join(",")}`;
       expect(parseUrlHash(hash).layers?.enabled).toEqual(enabled);
-      expect(serialiseUrlHash({ layers: { enabled, controls: {} } })).toBe(
+      expect(serializeUrlHash({ layers: { enabled, controls: {} } })).toBe(
         hash,
       );
     }
   });
 
   it("writes nothing for no layers, and no values for layers that are off", () => {
-    expect(serialiseUrlHash({ layers: { enabled: [], controls: {} } })).toBe(
+    expect(serializeUrlHash({ layers: { enabled: [], controls: {} } })).toBe(
       "",
     );
     expect(
-      serialiseUrlHash({
+      serializeUrlHash({
         layers: { enabled: ["a"], controls: { b: { window: "day" } } },
       }),
     ).toBe("#layers=a");
@@ -262,7 +262,7 @@ describe("layers in the hash", () => {
 
   it("leaves out ids and values it could not read back", () => {
     expect(
-      serialiseUrlHash({
+      serializeUrlHash({
         layers: {
           enabled: ["Bad Id", "ok"],
           controls: {
@@ -296,7 +296,7 @@ describe("layers in the hash", () => {
     expect(value.layers?.controls["rainfall-half-hourly"]).toEqual({
       time: "2026-11-11t1430",
     });
-    expect(serialiseUrlHash(value)).toBe(hash);
+    expect(serializeUrlHash(value)).toBe(hash);
   });
 
   it("drops bad ids, duplicates, values for layers that are off and odd values", () => {
@@ -354,28 +354,28 @@ describe("layers in the hash", () => {
   it("never writes the count back into the address", () => {
     const ids = Array.from({ length: 25 }, (_, index) => `l${index}`);
     const { layers } = parseUrlHash(`#layers=${ids.join(",")}`);
-    const hash = serialiseUrlHash({ layers });
+    const hash = serializeUrlHash({ layers });
     expect(hash).toBe(`#layers=${ids.slice(0, 20).join(",")}`);
     expect(parseUrlHash(hash).layers).not.toHaveProperty("dropped");
   });
 
   it("writes at most 20 layers, the same ones it reads back", () => {
     const enabled = Array.from({ length: 25 }, (_, index) => `l${index}`);
-    const hash = serialiseUrlHash({
+    const hash = serializeUrlHash({
       layers: { enabled, controls: { l24: { window: "day" } } },
     });
     expect(hash).toBe(`#layers=${enabled.slice(0, 20).join(",")}`);
     expect(parseUrlHash(hash).layers?.enabled).toEqual(enabled.slice(0, 20));
   });
 
-  it("counts a repeated id once towards the 20 layers it writes", () => {
+  it("counts a repeated id once toward the 20 layers it writes", () => {
     const enabled = [
       "a",
       "a",
       ...Array.from({ length: 19 }, (_, i) => `b${i}`),
       "c",
     ];
-    const hash = serialiseUrlHash({ layers: { enabled, controls: {} } });
+    const hash = serializeUrlHash({ layers: { enabled, controls: {} } });
     expect(parseUrlHash(hash).layers?.enabled).toEqual([
       "a",
       ...Array.from({ length: 19 }, (_, i) => `b${i}`),
@@ -389,6 +389,6 @@ describe("layers in the hash", () => {
         controls: { imagery: { date: "2026-11-08", opacity: "0.5" } },
       },
     };
-    expect(parseUrlHash(serialiseUrlHash(value))).toEqual(value);
+    expect(parseUrlHash(serializeUrlHash(value))).toEqual(value);
   });
 });

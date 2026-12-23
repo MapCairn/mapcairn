@@ -1,7 +1,7 @@
 /** @jsxImportSource hono/jsx */
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { MessageCatalogue } from "@mapcairn/core";
+import type { MessageCatalog } from "@mapcairn/core";
 import * as styles from "../../app/NoScriptNotice.css";
 import {
   PRIVACY_PATH,
@@ -21,7 +21,7 @@ import { hostMessage } from "../../i18n/hostMessages";
 export function NoScriptNotice({
   messages,
 }: {
-  readonly messages: MessageCatalogue;
+  readonly messages: MessageCatalog;
 }) {
   const { t } = messages;
   return (

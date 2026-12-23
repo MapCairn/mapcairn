@@ -4,7 +4,7 @@ import {
   formatMessage,
   type LayersUrlState,
   type Message,
-  type MessageCatalogue,
+  type MessageCatalog,
   type MessageStore,
   type Services,
   type UnitSystem,
@@ -116,7 +116,7 @@ export interface MountSessions {
 
 /**
  * Makes the sessions of one mounted map over its services, reading the
- * catalogue and the units as they are when a session needs them.
+ * catalog and the units as they are when a session needs them.
  */
 export function createMountSessions({
   services,
@@ -127,12 +127,12 @@ export function createMountSessions({
 }: MountSessionsInputs): MountSessions {
   // A store follows its services only while something listens to it.
   const stopStore = messageStore.subscribe(() => {});
-  const catalogue = (): MessageCatalogue =>
+  const catalog = (): MessageCatalog =>
     activeMessages(services, messageStore.getState());
   const units = (): UnitSystem => services.settings.get().units;
   const live = createLiveAnnouncer();
-  const announce = announceThrough(live.announce, catalogue, () =>
-    announcementFormat(label, catalogue()),
+  const announce = announceThrough(live.announce, catalog, () =>
+    announcementFormat(label, catalog()),
   );
   const directions = createDirectionsSession({
     provider: () => services.routing,
@@ -142,14 +142,14 @@ export function createMountSessions({
   const locate = createLocateSession({
     provider: () => services.location,
     announce: () => announce,
-    format: () => (said: Message) => formatMessage(catalogue(), said),
+    format: () => (said: Message) => formatMessage(catalog(), said),
     units,
     timeoutMs: () => undefined,
     announceErrors: () => false,
   });
   const draw = createDrawSession({
     ...drawInputs,
-    messages: catalogue,
+    messages: catalog,
     units,
     announce: () => announce,
     projection: () => services.settings.get().projection,
@@ -159,7 +159,7 @@ export function createMountSessions({
     fileOpener: () => services.fileOpener,
   });
   const layers = createDataLayersSession({
-    catalogue: services.layers,
+    catalog: services.layers,
     layerSource: services.layerSource,
     initial: layersInputs.initial,
     now: () => Date.now(),
@@ -169,7 +169,7 @@ export function createMountSessions({
   const selection = createSelectionSession({
     store: services.selection ?? NO_SELECTION_STORE,
     announce: () => announce,
-    messages: catalogue,
+    messages: catalog,
     formatters: () => DEFAULT_FORMATTERS,
     now: layers.now,
   });

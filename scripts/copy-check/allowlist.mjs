@@ -2,12 +2,12 @@
 // Copyright MapCairn contributors
 /**
  * English-only text the interface may write inline. Every entry names a file,
- * says why the text is not looked up through the message catalogue, and may
+ * says why the text is not looked up through the message catalog, and may
  * name one exact text; an entry without `text` covers the whole file. A stale
  * entry (one that matches nothing) fails the test, so the list cannot outlive
  * the text it excuses.
  *
- * Everything a visitor can see in the host app is in the catalogue, the
+ * Everything a visitor can see in the host app is in the catalog, the
  * privacy page included, except the product page at `/`, which is English
  * only by decision. The design guide entries stay: that guide and its test page are built
  * only in development and test builds, so no visitor sees it. The other
@@ -52,7 +52,7 @@ export const COPY_ALLOWLIST = [
     file: "packages/web/src/server/pages/MapDocument.tsx",
     text: "MapCairn",
     reason:
-      "The product name in the visually hidden page heading, spelt the same in every language.",
+      "The product name in the visually hidden page heading, spelled the same in every language.",
   },
   {
     file: "packages/web/src/product/ProductPage.tsx",

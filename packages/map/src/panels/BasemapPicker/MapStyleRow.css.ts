@@ -22,10 +22,10 @@ export const summary = style({
   boxSizing: "border-box",
   minHeight: tokens.size.minTarget,
   paddingInline: tokens.space.sm,
-  border: `1px solid ${tokens.colour.controlBoundary}`,
+  border: `1px solid ${tokens.color.controlBoundary}`,
   borderRadius: tokens.radius.inner,
   cursor: "pointer",
-  color: tokens.colour.text,
+  color: tokens.color.text,
   fontFamily: tokens.type.family,
   fontSize: tokens.type.body.size,
   lineHeight: tokens.type.body.lineHeight,
@@ -56,7 +56,7 @@ export const label = style({
 
 /** The basemap now shown. */
 export const value = style({
-  color: tokens.colour.textMuted,
+  color: tokens.color.textMuted,
 });
 
 /** The caret, which turns over while the row is open. */

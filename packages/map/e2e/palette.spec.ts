@@ -37,7 +37,7 @@ const A11Y_VIEWPORTS = [
  * The command palette in a real browser, in the fixture's third page
  * (e2e/fixture/palette.html): a whole map over fake services with five
  * commands and a page button that opens the dialog. The unit tests run in a
- * DOM that has no top layer and no inert page, so the modal behaviour is
+ * DOM that has no top layer and no inert page, so the modal behavior is
  * proved here.
  */
 test.describe("command palette dialog", () => {
@@ -110,7 +110,7 @@ test.describe("command palette dialog", () => {
     await page.evaluate(() =>
       (
         document.querySelector("mapcairn-map") as MapCairnMapElement | null
-      )?.openPalette(),
+      )?.openCommandPalette(),
     );
     await expect(palette.dialog).toBeVisible();
     await expect(palette.input).toBeFocused();
@@ -483,7 +483,7 @@ test.describe("command palette dialog", () => {
     expect(await findLongMotion(page)).toEqual([]);
   });
 
-  test("passes axe in forced colours and with more contrast @a11y", async ({
+  test("passes axe in forced colors and with more contrast @a11y", async ({
     page,
   }) => {
     const palette = new PalettePage(page);

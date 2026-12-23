@@ -16,7 +16,7 @@ async function setup(withStore = true) {
   const harness = createDataLayersHarness();
   const { services } = harness;
   const layersSession = createDataLayersSession({
-    catalogue: services.layers,
+    catalog: services.layers,
     layerSource: services.fakes.layerSource,
     now: () => NOW,
     announce: () => harness.announce,
@@ -24,7 +24,7 @@ async function setup(withStore = true) {
   });
   layersSession.connect();
   await settled();
-  const layers = createDataLayersReader(layersSession).read("en-GB");
+  const layers = createDataLayersReader(layersSession).read("en-US");
   const store = new MemoryFeatureSelection();
   const session = createSelectionSession({
     store: withStore ? store : NO_SELECTION_STORE,
@@ -74,7 +74,7 @@ describe("createFeatureSelectionReader", () => {
     }
   });
 
-  it("gives the session the layers once, and again only when they or the catalogue's readiness change", async () => {
+  it("gives the session the layers once, and again only when they or the catalog's readiness change", async () => {
     const { session, reader, layers } = await setup();
     const setLayers = vi.spyOn(session, "setLayers");
 
@@ -85,10 +85,10 @@ describe("createFeatureSelectionReader", () => {
     reader.follow({ ...layers, layers: [...layers.layers] });
     expect(setLayers).toHaveBeenCalledTimes(2);
 
-    const loading = { ...layers.catalogue, status: "loading" } as const;
+    const loading = { ...layers.catalog, status: "loading" } as const;
     const states = [...layers.layers];
-    reader.follow({ ...layers, layers: states, catalogue: loading });
-    reader.follow({ ...layers, layers: states, catalogue: loading });
+    reader.follow({ ...layers, layers: states, catalog: loading });
+    reader.follow({ ...layers, layers: states, catalog: loading });
     expect(setLayers).toHaveBeenCalledTimes(3);
   });
 

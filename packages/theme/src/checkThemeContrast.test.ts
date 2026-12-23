@@ -28,7 +28,7 @@ describe("checkThemeContrast", () => {
 
   it("passes a brand override that keeps every pair above its threshold", () => {
     const override: ThemeOverride = {
-      colour: {
+      color: {
         light: { text: "#111111", accent: "#1a4fa0" },
         dark: { accent: "#8db4f0" },
       },
@@ -42,7 +42,7 @@ describe("checkThemeContrast", () => {
 
   it("reports a text pair that fails in the dark theme only", () => {
     const check = checkThemeContrast({
-      colour: { dark: { textMuted: "#555555" } },
+      color: { dark: { textMuted: "#555555" } },
     });
 
     expect(check.passes).toBe(false);
@@ -64,7 +64,7 @@ describe("checkThemeContrast", () => {
 
   it("reports a focus ring that cannot be seen on the bare map", () => {
     const check = checkThemeContrast({
-      colour: { light: { focusRing: "#f0f0f0" } },
+      color: { light: { focusRing: "#f0f0f0" } },
     });
 
     expect(check.passes).toBe(false);
@@ -83,7 +83,7 @@ describe("checkThemeContrast", () => {
 
   it("checks a translucent surface over a black map", () => {
     const check = checkThemeContrast({
-      colour: { light: { surface: "oklch(1 0 0 / 0.1)" } },
+      color: { light: { surface: "oklch(1 0 0 / 0.1)" } },
     });
 
     const failing = check.findings.filter((finding) => !finding.passes);
@@ -123,7 +123,7 @@ describe("checkThemeContrast", () => {
 
   it("keeps the default for a role that is left out", () => {
     const withText = checkThemeContrast({
-      colour: { light: { text: "#222222" } },
+      color: { light: { text: "#222222" } },
     });
     const bare = checkThemeContrast({});
 
@@ -142,9 +142,9 @@ describe("checkThemeContrast", () => {
     expect(withText.findings).not.toEqual(bare.findings);
   });
 
-  it("reports an unparseable colour as data and skips its pairs", () => {
+  it("reports an unparseable color as data and skips its pairs", () => {
     const check = checkThemeContrast({
-      colour: { light: { accent: "not-a-colour" } },
+      color: { light: { accent: "not-a-color" } },
     });
 
     expect(check.passes).toBe(false);
@@ -152,7 +152,7 @@ describe("checkThemeContrast", () => {
       {
         theme: "light",
         role: "accent",
-        value: "not-a-colour",
+        value: "not-a-color",
         reason: "unparseable",
       },
     ]);
@@ -166,9 +166,9 @@ describe("checkThemeContrast", () => {
     expect(check.findings.some((f) => f.theme === "dark")).toBe(true);
   });
 
-  it("reports a translucent colour where the role must be opaque", () => {
+  it("reports a translucent color where the role must be opaque", () => {
     const check = checkThemeContrast({
-      colour: { dark: { accentTint: "rgba(0, 0, 0, 0.5)" } },
+      color: { dark: { accentTint: "rgba(0, 0, 0, 0.5)" } },
     });
 
     expect(check.invalid).toEqual([
@@ -182,7 +182,7 @@ describe("checkThemeContrast", () => {
 
   it("reports a role that cannot be overridden and a value that is not a string", () => {
     const check = checkThemeContrast({
-      colour: {
+      color: {
         light: { pageBackground: "#fff", text: 12 },
       },
     } as unknown as ThemeOverride);
@@ -203,16 +203,16 @@ describe("checkThemeContrast", () => {
     ]);
   });
 
-  it("treats a colour set or a theme set to undefined as left out", () => {
+  it("treats a color set or a theme set to undefined as left out", () => {
     const bare = checkThemeContrast({});
 
-    expect(checkThemeContrast({ colour: undefined })).toEqual(bare);
-    expect(checkThemeContrast({ colour: { light: undefined } })).toEqual(bare);
+    expect(checkThemeContrast({ color: undefined })).toEqual(bare);
+    expect(checkThemeContrast({ color: { light: undefined } })).toEqual(bare);
   });
 
   it("treats a role set to undefined as left out", () => {
     expect(
-      checkThemeContrast({ colour: { light: { text: undefined } } }),
+      checkThemeContrast({ color: { light: { text: undefined } } }),
     ).toEqual(checkThemeContrast({}));
   });
 
@@ -220,8 +220,8 @@ describe("checkThemeContrast", () => {
     ["null", null],
     ["a string", "dark"],
     ["an array", []],
-    ["colour set to null", { colour: null }],
-    ["a theme set to a number", { colour: { light: 3 } }],
+    ["color set to null", { color: null }],
+    ["a theme set to a number", { color: { light: 3 } }],
   ])("does not throw when the override is %s", (_name, override) => {
     expect(() =>
       checkThemeContrast(override as unknown as ThemeOverride),
@@ -230,7 +230,7 @@ describe("checkThemeContrast", () => {
 
   it("reads an rgb() percentage correctly, so white text on a light surface fails", () => {
     const check = checkThemeContrast({
-      colour: { light: { text: "rgb(100% 100% 100%)" } },
+      color: { light: { text: "rgb(100% 100% 100%)" } },
     });
 
     const textOnSurface = check.findings.filter(
@@ -252,7 +252,7 @@ describe("checkThemeContrast", () => {
     "oklch(0.3 0.1 0.5turn)",
     `rgb(1,1,1${",1".repeat(50_000)})`,
   ])("reports %.30s as unparseable and never as a NaN finding", (value) => {
-    const check = checkThemeContrast({ colour: { light: { text: value } } });
+    const check = checkThemeContrast({ color: { light: { text: value } } });
 
     expect(check.invalid).toEqual([
       { theme: "light", role: "text", value, reason: "unparseable" },
@@ -260,9 +260,9 @@ describe("checkThemeContrast", () => {
     expect(check.findings.every((f) => Number.isFinite(f.ratio))).toBe(true);
   });
 
-  it("reports an oklch() colour outside the sRGB gamut instead of measuring it clipped", () => {
+  it("reports an oklch() color outside the sRGB gamut instead of measuring it clipped", () => {
     const check = checkThemeContrast({
-      colour: { light: { accent: "oklch(0.9 0.3 255)" } },
+      color: { light: { accent: "oklch(0.9 0.3 255)" } },
     });
 
     expect(check.invalid).toEqual([
@@ -291,9 +291,9 @@ describe("checkThemeContrast", () => {
     );
   });
 
-  it("fails a text colour that clears every surface but not the tint or the page", () => {
+  it("fails a text color that clears every surface but not the tint or the page", () => {
     const check = checkThemeContrast({
-      colour: {
+      color: {
         light: {
           surface: "#ffffff",
           surfaceRaised: "#ffffff",
@@ -319,7 +319,7 @@ describe("checkThemeContrast", () => {
 
   it("refuses a tint that leaves selected rows' secondary text and the switch edge below AA", () => {
     const check = checkThemeContrast({
-      colour: { light: { accentTint: "#709080", accent: "#000000" } },
+      color: { light: { accentTint: "#709080", accent: "#000000" } },
     });
 
     expect(check.passes).toBe(false);
@@ -345,12 +345,12 @@ describe("checkThemeContrast", () => {
 
     it("passes text at #767676 on white (4.54:1) and fails #777777 (4.48:1)", () => {
       const pass = ratioOf(
-        { colour: { light: { accent: "#ffffff", accentContrast: "#767676" } } },
+        { color: { light: { accent: "#ffffff", accentContrast: "#767676" } } },
         "accentContrast",
         "accent",
       );
       const fail = ratioOf(
-        { colour: { light: { accent: "#ffffff", accentContrast: "#777777" } } },
+        { color: { light: { accent: "#ffffff", accentContrast: "#777777" } } },
         "accentContrast",
         "accent",
       );
@@ -365,7 +365,7 @@ describe("checkThemeContrast", () => {
     it("passes a non-text pair at #949494 on white (3.03:1) and fails #959595 (2.99:1)", () => {
       const pass = ratioOf(
         {
-          colour: {
+          color: {
             light: { focusRing: "#ffffff", focusRingInner: "#949494" },
           },
         },
@@ -374,7 +374,7 @@ describe("checkThemeContrast", () => {
       );
       const fail = ratioOf(
         {
-          colour: {
+          color: {
             light: { focusRing: "#ffffff", focusRingInner: "#959595" },
           },
         },
@@ -398,9 +398,9 @@ describe("checkThemeContrast", () => {
 
     it.each([
       [
-        "a getter for the colour set",
+        "a getter for the color set",
         {
-          get colour() {
+          get color() {
             return throwing();
           },
         },
@@ -408,7 +408,7 @@ describe("checkThemeContrast", () => {
       [
         "a getter for a theme",
         {
-          colour: {
+          color: {
             get light() {
               return throwing();
             },
@@ -418,7 +418,7 @@ describe("checkThemeContrast", () => {
       [
         "a getter for a role",
         {
-          colour: {
+          color: {
             light: {
               get text() {
                 return throwing();
@@ -429,14 +429,14 @@ describe("checkThemeContrast", () => {
       ],
       [
         "a proxy that throws on ownKeys",
-        { colour: { light: new Proxy({}, { ownKeys: throwing }) } },
+        { color: { light: new Proxy({}, { ownKeys: throwing }) } },
       ],
       [
         "a revoked proxy",
         (() => {
           const revoked = Proxy.revocable({}, {});
           revoked.revoke();
-          return { colour: { light: revoked.proxy } };
+          return { color: { light: revoked.proxy } };
         })(),
       ],
     ])("%s", (_name, override) => {
@@ -449,7 +449,7 @@ describe("checkThemeContrast", () => {
 
   describe("a wrong-shaped override is reported, never passed", () => {
     class Override {
-      colour = {};
+      color = {};
     }
 
     it.each([
@@ -461,17 +461,17 @@ describe("checkThemeContrast", () => {
       ["a class instance", new Override(), "override", "malformed"],
       [
         "inherited properties",
-        Object.create({ colour: { light: { text: "#000" } } }),
+        Object.create({ color: { light: { text: "#000" } } }),
         "override",
         "malformed",
       ],
-      ["a colour set that is a string", { colour: "x" }, "colour", "malformed"],
-      ["a colour set that is null", { colour: null }, "colour", "malformed"],
-      ["a colour set that is an array", { colour: [] }, "colour", "malformed"],
-      ["a misspelt colour key", { colours: {} }, "colours", "unknown-key"],
+      ["a color set that is a string", { color: "x" }, "color", "malformed"],
+      ["a color set that is null", { color: null }, "color", "malformed"],
+      ["a color set that is an array", { color: [] }, "color", "malformed"],
+      ["a misspelled color key", { colors: {} }, "colors", "unknown-key"],
       [
         "a miscased theme key",
-        { colour: { Light: {} } },
+        { color: { Light: {} } },
         "Light",
         "unknown-key",
       ],
@@ -491,12 +491,12 @@ describe("checkThemeContrast", () => {
       ["an array", []],
     ])("reports a theme that is %s and skips its findings", (_name, light) => {
       const check = checkThemeContrast({
-        colour: { light },
+        color: { light },
       } as unknown as ThemeOverride);
 
       expect(check.passes).toBe(false);
       expect(check.invalid).toEqual([
-        { theme: "light", role: "colour", value: light, reason: "malformed" },
+        { theme: "light", role: "color", value: light, reason: "malformed" },
       ]);
       expect(check.findings.some((f) => f.theme === "light")).toBe(false);
       expect(check.findings.some((f) => f.theme === "dark")).toBe(true);
@@ -505,13 +505,13 @@ describe("checkThemeContrast", () => {
     it("accepts an object with no prototype", () => {
       const light = Object.assign(Object.create(null), { text: "#111111" });
 
-      expect(checkThemeContrast({ colour: { light } }).invalid).toEqual([]);
+      expect(checkThemeContrast({ color: { light } }).invalid).toEqual([]);
     });
   });
 
   it("measures a translucent foreground over what is under it", () => {
     const check = checkThemeContrast({
-      colour: { light: { text: "rgba(0, 0, 0, 0.5)" } },
+      color: { light: { text: "rgba(0, 0, 0, 0.5)" } },
     });
     const ratio = (backdrop: string): number | undefined =>
       check.findings.find(
@@ -532,7 +532,7 @@ describe("checkThemeContrast with an accent", () => {
     return check.findings.filter((finding) => !finding.passes);
   }
 
-  it.each(["not a colour", "", 42, "#0b5c3a80", "oklch(0.7 0.4 150)"])(
+  it.each(["not a color", "", 42, "#0b5c3a80", "oklch(0.7 0.4 150)"])(
     "lists an accent of %j as invalid and does not pass",
     (accent) => {
       const check = checkThemeContrast({ accent } as unknown as ThemeOverride);
@@ -552,7 +552,7 @@ describe("checkThemeContrast with an accent", () => {
     expect(failingPairs(check)).toEqual([]);
   });
 
-  it("measures the same colours the accent resolves to", () => {
+  it("measures the same colors the accent resolves to", () => {
     const viaAccent = checkThemeContrast({ accent: "#2e8b57" });
     const light = {
       accent: "#137846",
@@ -560,17 +560,17 @@ describe("checkThemeContrast with an accent", () => {
       accentContrast: "#ffffff",
       focusRing: "#137846",
     };
-    const written = checkThemeContrast({ colour: { light } });
+    const written = checkThemeContrast({ color: { light } });
 
     expect(
       viaAccent.findings.filter((finding) => finding.theme === "light"),
     ).toEqual(written.findings.filter((finding) => finding.theme === "light"));
   });
 
-  it("lets a role set in colour win, and fails when it fails", () => {
+  it("lets a role set in color win, and fails when it fails", () => {
     const check = checkThemeContrast({
       accent: "#0b5c3a",
-      colour: { light: { accent: "#0b5c3a", accentContrast: "#888888" } },
+      color: { light: { accent: "#0b5c3a", accentContrast: "#888888" } },
     });
 
     expect(check.passes).toBe(false);
@@ -586,7 +586,7 @@ describe("checkThemeContrast with an accent", () => {
   it("measures an accent no lightness can fix unmoved, so its failing pairs show", () => {
     const check = checkThemeContrast({
       accent: "#0b5c3a",
-      colour: { light: { surface: "#595959", surfaceRaised: "#595959" } },
+      color: { light: { surface: "#595959", surfaceRaised: "#595959" } },
     });
 
     expect(check.passes).toBe(false);
@@ -598,7 +598,7 @@ describe("checkThemeContrast with an accent", () => {
   it("leaves an unreadable accent alone for the other roles", () => {
     const check = checkThemeContrast({
       accent: "nope",
-      colour: { light: { text: "#111111" } },
+      color: { light: { text: "#111111" } },
     });
 
     expect(check.invalid).toHaveLength(1);

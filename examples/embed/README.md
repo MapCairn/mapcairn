@@ -11,7 +11,7 @@ pnpm --filter @mapcairn/example-embed run test
 
 ## Two themed maps
 
-The page shows two maps, each inside a wrapper with its own class (`map-pine` and `map-heather`), with a different accent colour and typeface. `src/exampleThemes.ts` holds the two themes and calls `createThemeStylesheet` once for each, with the class as its scope, and joins the results into one stylesheet. `src/themeStylesheetPlugin.ts` serves that text as `example-themes.css`, in the dev server and in the build, and links it after the SDK's stylesheet. It is a file, never an inline `<style>`, so a policy with `style-src 'self'` allows it, and a theme below WCAG 2.2 AA fails the build with an error. The faces are families a device already has, so no font file is loaded. `src/exampleThemes.test.ts` fails if the stylesheet stops holding the rules of either scope. Light and dark stay one choice for the whole page: the SDK reads `data-theme` from the document element, so both maps follow it together. The page holds the one `main` landmark, so the elements do not draw their own (`main-landmark` is left off), and each element has a `label` (the theme's title) and a `region-id`, so the landmarks of the two maps have distinct names ("Map (Pine)" and "Map (Heather)"). `src/ExampleApp.test.tsx` checks that no two share a role and name.
+The page shows two maps, each inside a wrapper with its own class (`map-pine` and `map-heather`), with a different accent color and typeface. `src/exampleThemes.ts` holds the two themes and calls `createThemeStylesheet` once for each, with the class as its scope, and joins the results into one stylesheet. `src/themeStylesheetPlugin.ts` serves that text as `example-themes.css`, in the dev server and in the build, and links it after the SDK's stylesheet. It is a file, never an inline `<style>`, so a policy with `style-src 'self'` allows it, and a theme below WCAG 2.2 AA fails the build with an error. The faces are families a device already has, so no font file is loaded. `src/exampleThemes.test.ts` fails if the stylesheet stops holding the rules of either scope. Light and dark stay one choice for the whole page: the SDK reads `data-theme` from the document element, so both maps follow it together. The page holds the one `main` landmark, so the elements do not draw their own (`main-landmark` is left off), and each element has a `label` (the theme's title) and a `region-id`, so the landmarks of the two maps have distinct names ("Map (Pine)" and "Map (Heather)"). `src/ExampleApp.test.tsx` checks that no two share a role and name.
 
 ## The element
 
@@ -19,7 +19,7 @@ The page shows two maps, each inside a wrapper with its own class (`map-pine` an
 
 ## Layers
 
-The example's layers come from a runtime layer catalogue, built by `createExampleCatalogue` in `src/exampleServices.ts`.
+The example's layers come from a runtime layer catalog, built by `createExampleCatalog` in `src/exampleServices.ts`.
 
 | File                        | What it holds                                                                                                                                                                               |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -28,7 +28,7 @@ The example's layers come from a runtime layer catalogue, built by `createExampl
 | `src/sampleServerLayers.ts` | That server's answer for four layers, a constant that nothing requests, and the features the fake source returns for two of them.                                                           |
 | `src/mapServerLayers.ts`    | The sample mapper: server metadata to layer definitions. Read [Supply layers at runtime](https://docs.mapcairn.org/guides/extending/#supply-layers-at-runtime) for what it maps.            |
 
-One of the four sample layers, `survey-notes`, has no text field to title a feature with, so the catalogue skips it and the example logs the reason to the console, one line with the path of each problem.
+One of the four sample layers, `survey-notes`, has no text field to title a feature with, so the catalog skips it and the example logs the reason to the console, one line with the path of each problem.
 
 ## Search
 

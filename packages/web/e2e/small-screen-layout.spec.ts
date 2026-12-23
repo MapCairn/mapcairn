@@ -79,23 +79,23 @@ function sizeOf(scroller: Locator) {
 }
 
 /**
- * The cue of a scroller sits in a row of its own under it, centred across its
+ * The cue of a scroller sits in a row of its own under it, centered across its
  * surface, so it covers no control, and lets a tap through.
  */
 async function expectCueUnder(
   cue: Locator,
   scroller: Locator,
-  centredIn: Locator,
+  centeredIn: Locator,
 ): Promise<void> {
   const cueBox = await box(cue);
   const scrollerBox = await box(scroller);
-  const centreBox = await box(centredIn);
+  const centerBox = await box(centeredIn);
   expect(cueBox.width, "the cue's width").toBeCloseTo(CUE_PX, 0);
   expect(cueBox.height, "the cue's height").toBeCloseTo(CUE_PX, 0);
   expect(
     cueBox.x + cueBox.width / 2,
-    "the cue is centred across its surface",
-  ).toBeCloseTo(centreBox.x + centreBox.width / 2, 0);
+    "the cue is centered across its surface",
+  ).toBeCloseTo(centerBox.x + centerBox.width / 2, 0);
   expect(
     cueBox.y - (scrollerBox.y + scrollerBox.height),
     "the cue sits just under the scroller's bottom edge, in a row of its own",
@@ -160,7 +160,7 @@ async function expectTabbedControlClearOfCue(
   );
 }
 
-async function openPalette(page: Page, mapPage: MapPage): Promise<void> {
+async function openCommandPalette(page: Page, mapPage: MapPage): Promise<void> {
   await mapPage.commandsButton.evaluate((button) => {
     button.scrollIntoView();
   });
@@ -231,7 +231,7 @@ for (const language of [null, "en-XA"] as const) {
           "The expanded test language is 40 percent longer than English, more than this 200% text check at 320 wide is designed to hold.",
         );
         await openSmall(page, mapPage, percent);
-        await openPalette(page, mapPage);
+        await openCommandPalette(page, mapPage);
         const edges = await page.getByTestId("palette").evaluate((element) => {
           const heading = element.querySelector("h2");
           const close = element.querySelector('[data-testid="palette-close"]');
@@ -280,7 +280,7 @@ for (const language of [null, "en-XA"] as const) {
       mapPage,
     }) => {
       await openSmall(page, mapPage, 200);
-      await openPalette(page, mapPage);
+      await openCommandPalette(page, mapPage);
       await expect(page.getByTestId("palette-footer")).toBeHidden();
       const list = await box(page.getByTestId("palette-list"));
       const row = await box(page.getByTestId("palette-option").first());
@@ -294,7 +294,7 @@ for (const language of [null, "en-XA"] as const) {
       mapPage,
     }) => {
       await openSmall(page, mapPage, 100);
-      await openPalette(page, mapPage);
+      await openCommandPalette(page, mapPage);
       await page.setViewportSize(SOFT_KEYBOARD_PHONE);
       const list = await box(page.getByTestId("palette-list"));
       const row = await box(page.getByTestId("palette-option").first());
@@ -391,10 +391,9 @@ test("the end stack says it scrolls, and draws its controls solid, with the Draw
   const stack = page.getByTestId("end-stack");
   const surfaceOf = () =>
     mapPage.locateButton.evaluate((button) => {
-      const alphaOf = (colour: string) => {
+      const alphaOf = (color: string) => {
         const match =
-          colour.match(/\/\s*([\d.]+)\s*\)$/) ??
-          colour.match(/,\s*([\d.]+)\)$/);
+          color.match(/\/\s*([\d.]+)\s*\)$/) ?? color.match(/,\s*([\d.]+)\)$/);
         return match === null ? 1 : Number(match[1]);
       };
       const rows: {
@@ -453,7 +452,7 @@ test("the end stack says it scrolls, and draws its controls solid, with the Draw
   ).toBeCloseTo(CUE_INSET_PX + STACK_PADDING_PX, 0);
 });
 
-test("the cue's chevron is drawn in a system colour in forced colours", async ({
+test("the cue's chevron is drawn in a system color in forced colors", async ({
   page,
   mapPage,
 }) => {
@@ -463,16 +462,16 @@ test("the cue's chevron is drawn in a system colour in forced colours", async ({
     const style = getComputedStyle(cue, "::after");
     return {
       width: style.borderBottomWidth,
-      colour: style.borderBottomColor,
+      color: style.borderBottomColor,
       background: getComputedStyle(cue).backgroundColor,
     };
   });
   expect(chevron.width, "the stroke is drawn").toBe("2px");
-  expect(chevron.colour, "the stroke is not transparent").not.toBe(
+  expect(chevron.color, "the stroke is not transparent").not.toBe(
     "rgba(0, 0, 0, 0)",
   );
   expect(
-    chevron.colour,
+    chevron.color,
     "the stroke differs from the cue's background",
   ).not.toBe(chevron.background);
 });

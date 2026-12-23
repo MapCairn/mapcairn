@@ -14,15 +14,15 @@ import type {
  * @returns `minimum` when the resolution is not a positive number or the
  *   distance is negative or not finite.
  */
-export function screenRadiusForMetres(
-  metres: number,
-  metresPerPixel: number,
+export function screenRadiusForMeters(
+  meters: number,
+  metersPerPixel: number,
   minimum = 0,
 ): number {
-  if (!(metresPerPixel > 0) || !(metres >= 0) || !Number.isFinite(metres)) {
+  if (!(metersPerPixel > 0) || !(meters >= 0) || !Number.isFinite(meters)) {
     return minimum;
   }
-  return Math.max(minimum, metres / metresPerPixel);
+  return Math.max(minimum, meters / metersPerPixel);
 }
 
 /** The part of the map port an overlay needs to place and hide its marks. */

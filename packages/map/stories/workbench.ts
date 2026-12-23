@@ -14,7 +14,7 @@ import {
 } from "./scenarios/directions";
 import { DRAW_KINDS, DRAW_SCENARIOS } from "./scenarios/draw";
 import { KEY_SCENARIOS } from "./scenarios/key";
-import { CATALOGUE_STATES, LAYERS_SCENARIOS } from "./scenarios/layers";
+import { CATALOG_STATES, LAYERS_SCENARIOS } from "./scenarios/layers";
 import {
   COMMANDS_SCENARIOS,
   LOCATE_FAILURES,
@@ -88,9 +88,9 @@ export interface StateList {
   readonly notShown: Readonly<Record<string, string>>;
 }
 
-/** The catalogue draws one view for every way it fails. */
-const CATALOGUE_VIEW =
-  "The catalogue's view does not read the reason, so it draws what Catalogue network error draws.";
+/** The catalog draws one view for every way it fails. */
+const CATALOG_VIEW =
+  "The catalog's view does not read the reason, so it draws what Catalog network error draws.";
 
 /** Every list of states that the stories must cover. */
 export const STATE_LISTS: readonly StateList[] = [
@@ -110,17 +110,17 @@ export const STATE_LISTS: readonly StateList[] = [
     },
   },
   {
-    name: "CATALOGUE_STATES.failures",
-    states: CATALOGUE_STATES.failures,
+    name: "CATALOG_STATES.failures",
+    states: CATALOG_STATES.failures,
     notShown: {
-      unauthorised: CATALOGUE_VIEW,
-      "rate-limited": CATALOGUE_VIEW,
-      server: CATALOGUE_VIEW,
+      unauthorized: CATALOG_VIEW,
+      "rate-limited": CATALOG_VIEW,
+      server: CATALOG_VIEW,
     },
   },
   {
-    name: "CATALOGUE_STATES.refreshes",
-    states: CATALOGUE_STATES.refreshes,
+    name: "CATALOG_STATES.refreshes",
+    states: CATALOG_STATES.refreshes,
     notShown: {
       idle: "A refresh that is not running draws what Offered draws.",
     },

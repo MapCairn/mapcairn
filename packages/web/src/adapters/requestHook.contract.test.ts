@@ -170,13 +170,13 @@ describe.each(ADAPTERS)("the request hook of $name", ({ request }) => {
     setItem.mockRestore();
   });
 
-  it("maps a 401 and a 403 to unauthorised, and the error and its report hold no header", async () => {
+  it("maps a 401 and a 403 to unauthorized, and the error and its report hold no header", async () => {
     for (const status of [401, 403]) {
       const net = recordingFetch(status);
       const error = (await request(net.fetch, () => ({
         headers: { Authorization: `Bearer ${SECRET}` },
       })).catch((caught: unknown) => caught)) as ServiceError;
-      expect(error).toMatchObject({ kind: "unauthorised", status });
+      expect(error).toMatchObject({ kind: "unauthorized", status });
       expect(readableFrom(error)).not.toContain(SECRET);
       expect(reportedBody(error)).not.toContain(SECRET);
     }

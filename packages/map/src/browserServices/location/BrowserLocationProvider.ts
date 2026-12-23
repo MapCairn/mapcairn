@@ -74,7 +74,7 @@ function toFix(position: GeolocationPosition): LocationFix {
       lat: position.coords.latitude,
       lng: position.coords.longitude,
     },
-    accuracyMetres: position.coords.accuracy,
+    accuracyMeters: position.coords.accuracy,
     timestamp: position.timestamp,
   };
 }
@@ -91,7 +91,7 @@ function toFix(position: GeolocationPosition): LocationFix {
  *   anything unexpected is `unavailable`. A synchronous `SecurityError` (an
  *   insecure page, or a permissions policy that blocks geolocation) is
  *   `denied`. Safari reports "location services are off for the device" as
- *   code 1 too, so `denied` can mean either. Geolocation cannot be cancelled
+ *   code 1 too, so `denied` can mean either. Geolocation cannot be canceled
  *   once asked, so an abort rejects at once and a late answer is ignored.
  *   Watches ask for no timeout, because a timeout error on a watch would
  *   repeat for as long as the signal is live.

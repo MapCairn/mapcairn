@@ -10,7 +10,7 @@ import { failureOf } from "../propertyTesting/failureOf";
 import { responseBody } from "../propertyTesting/layerArbitraries";
 import { PROPERTY_PARAMETERS } from "../propertyTesting/propertyParameters";
 import {
-  EQUATOR_METRES_PER_PIXEL_AT_ZOOM_0,
+  EQUATOR_METERS_PER_PIXEL_AT_ZOOM_0,
   MAX_MERCATOR_LATITUDE,
 } from "../zoom/zoom";
 import { createDecoderRegistry } from "./decoders";
@@ -24,8 +24,8 @@ import {
 
 const NOW = Date.UTC(2026, 10, 12, 12, 0, 0);
 
-/** Rounding each edge to a millimetre moves the centre or the width by at most this many metres. */
-const ROUNDING_METRES = 0.002;
+/** Rounding each edge to a millimeter moves the center or the width by at most this many meters. */
+const ROUNDING_METERS = 0.002;
 
 const MAX_ZOOM = 24;
 
@@ -47,7 +47,7 @@ const insideTheWorld = fc.record({
 
 /** A tap anywhere a map can report, poles included. */
 const anyTap: fc.Arbitrary<IdentifyTarget> = fc.record({
-  latlng: fc.record({
+  position: fc.record({
     lat: fc.double({ min: -90, max: 90, noNaN: true }),
     lng: fc.double({ min: -180, max: 180, noNaN: true }),
   }),
@@ -57,7 +57,10 @@ const anyTap: fc.Arbitrary<IdentifyTarget> = fc.record({
 function layerWith(toleranceValue: number) {
   return {
     ...SAMPLE_IDENTIFY_LAYER,
-    identify: { ...SAMPLE_IDENTIFY_LAYER.identify, tolerance: toleranceValue },
+    identify: {
+      ...SAMPLE_IDENTIFY_LAYER.identify,
+      tolerancePx: toleranceValue,
+    },
   };
 }
 
@@ -76,23 +79,26 @@ describe("identifyUrl", () => {
     );
   });
 
-  it("centres a box of 2t+1 pixels on the tap, whatever the zoom and tolerance", () => {
+  it("centers a box of 2t+1 pixels on the tap, whatever the zoom and tolerance", () => {
     fc.assert(
       fc.property(insideTheWorld, zoom, tolerance, (latlng, z, t) => {
-        const url = identifyUrl(layerWith(t), {}, NOW, { latlng, zoom: z });
+        const url = identifyUrl(layerWith(t), {}, NOW, {
+          position: latlng,
+          zoom: z,
+        });
         const [minx, miny, maxx, maxy] = boxOf(url) as [
           number,
           number,
           number,
           number,
         ];
-        const centre = wgs84ToWebMercator(latlng);
-        expect((minx + maxx) / 2).toBeCloseTo(centre.x, 2);
-        expect((miny + maxy) / 2).toBeCloseTo(centre.y, 2);
+        const center = wgs84ToWebMercator(latlng);
+        expect((minx + maxx) / 2).toBeCloseTo(center.x, 2);
+        expect((miny + maxy) / 2).toBeCloseTo(center.y, 2);
         const side =
-          ((2 * t + 1) * EQUATOR_METRES_PER_PIXEL_AT_ZOOM_0) / 2 ** z;
-        expect(Math.abs(maxx - minx - side)).toBeLessThan(ROUNDING_METRES);
-        expect(Math.abs(maxy - miny - side)).toBeLessThan(ROUNDING_METRES);
+          ((2 * t + 1) * EQUATOR_METERS_PER_PIXEL_AT_ZOOM_0) / 2 ** z;
+        expect(Math.abs(maxx - minx - side)).toBeLessThan(ROUNDING_METERS);
+        expect(Math.abs(maxy - miny - side)).toBeLessThan(ROUNDING_METERS);
       }),
       PROPERTY_PARAMETERS,
     );
@@ -123,7 +129,7 @@ describe("decodeIdentify", () => {
       fields: { id: "properties.id", title: "properties.name" },
     },
   };
-  const at: IdentifyTarget = { latlng: { lat: 0, lng: 0 }, zoom: 5 };
+  const at: IdentifyTarget = { position: { lat: 0, lng: 0 }, zoom: 5 };
 
   it("returns a few features or refuses with a layer error, for any response body", () => {
     fc.assert(

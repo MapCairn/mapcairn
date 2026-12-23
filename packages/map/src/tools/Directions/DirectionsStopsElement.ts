@@ -38,7 +38,7 @@ import type { StopRowContent, StopsContent } from "./directionsContent";
 /**
  * The Stops group of the Directions panel, drawn as a private element: a
  * `section` named by its heading, the list of stops (each row has Move up,
- * Move down and Remove), and the buttons that add a stop at the map centre or
+ * Move down and Remove), and the buttons that add a stop at the map center or
  * from the dropped pin.
  *
  * It holds no copy and keeps no stops: its parent hands it the words and rows
@@ -60,8 +60,8 @@ export class DirectionsStopsElement extends SectionElement {
   /** The words, rows and adding buttons of the group. */
   declare content: StopsContent;
 
-  /** Called by the button that adds a stop at the map centre. */
-  addAtCentre: (() => void) | undefined = undefined;
+  /** Called by the button that adds a stop at the map center. */
+  addAtCenter: (() => void) | undefined = undefined;
   /** Called by the button that adds the dropped pin. */
   addPin: (() => void) | undefined = undefined;
   /** Called by a row's Move up (`-1`) and Move down (`1`) with the stop's id. */
@@ -75,7 +75,7 @@ export class DirectionsStopsElement extends SectionElement {
       heading: "",
       hint: "",
       rows: [],
-      addAtCentre: "",
+      addAtCenter: "",
       addPin: null,
       full: false,
       fullHint: null,
@@ -103,10 +103,10 @@ export class DirectionsStopsElement extends SectionElement {
         ${buttonTemplate({
           variant: "secondary",
           icon: CROSSHAIR_ICON,
-          label: content.addAtCentre,
+          label: content.addAtCenter,
           disabled: content.full,
-          testId: "directions-add-centre",
-          onClick: () => this.addAtCentre?.(),
+          testId: "directions-add-center",
+          onClick: () => this.addAtCenter?.(),
         })}
         ${
           content.addPin === null

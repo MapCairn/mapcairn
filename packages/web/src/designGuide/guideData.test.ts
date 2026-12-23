@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { APP_ICONS, appIconPath } from "./appIcons";
 import {
   CONTRAST_PAIRS,
-  colourRoleRows,
+  colorRoleRows,
   contrastRows,
   formatRatio,
   measurePair,
@@ -16,7 +16,7 @@ import {
 } from "./guideData";
 import { litIconNames } from "./litMirroringFaults";
 
-const { themeValues, representativeBackdrops, colourRoleNames } = tokenValues;
+const { themeValues, representativeBackdrops, colorRoleNames } = tokenValues;
 
 describe("contrastRows", () => {
   it("measures every pair in both themes and none fails AA", () => {
@@ -40,7 +40,7 @@ describe("contrastRows", () => {
     if (!pair) {
       return;
     }
-    const roles = themeValues.light.colour;
+    const roles = themeValues.light.color;
     const over = (backdrop: string) => {
       const under = compositeOver(roles.surface, backdrop);
       return contrastRatio(compositeOver(roles.text, under), under);
@@ -60,7 +60,7 @@ describe("contrastRows", () => {
     if (!pair) {
       return;
     }
-    const roles = themeValues.light.colour;
+    const roles = themeValues.light.color;
     const worst = Math.min(
       ...Object.values(representativeBackdrops).map((backdrop) =>
         Math.max(
@@ -87,7 +87,7 @@ describe("contrastRows", () => {
     }
     expect(pair.halo).toBe("mapRouteCasing");
     const roles = {
-      ...themeValues.dark.colour,
+      ...themeValues.dark.color,
       mapHalo: representativeBackdrops.defaultDarkBasemap,
     };
     const worst = Math.min(
@@ -109,7 +109,7 @@ describe("contrastRows", () => {
     if (!pair) {
       throw new Error("missing pair");
     }
-    const roles = themeValues.light.colour;
+    const roles = themeValues.light.color;
     expect(pair.drawnWithHalo).toBe(true);
     expect(measurePair({ ...pair, drawnWithHalo: false }, roles)).toBeLessThan(
       pair.minimum,
@@ -130,7 +130,7 @@ describe("contrastRows", () => {
     if (!pair) {
       throw new Error("missing pair");
     }
-    const roles = { ...themeValues.light.colour, text: "#ffffff" };
+    const roles = { ...themeValues.light.color, text: "#ffffff" };
     expect(measurePair(pair, roles)).toBeLessThan(pair.minimum);
   });
 });
@@ -142,10 +142,10 @@ describe("formatRatio", () => {
   });
 });
 
-describe("colourRoleRows", () => {
-  it("lists every colour role with its light and dark hex", () => {
-    const rows = colourRoleRows();
-    expect(rows.map((row) => row.role)).toEqual([...colourRoleNames]);
+describe("colorRoleRows", () => {
+  it("lists every color role with its light and dark hex", () => {
+    const rows = colorRoleRows();
+    expect(rows.map((row) => row.role)).toEqual([...colorRoleNames]);
     for (const row of rows) {
       expect(row.lightHex).toMatch(/^#[0-9a-f]{6}([0-9a-f]{2})?$/);
       expect(row.darkHex).toMatch(/^#[0-9a-f]{6}([0-9a-f]{2})?$/);
@@ -153,7 +153,7 @@ describe("colourRoleRows", () => {
   });
 
   it("gives each role a measured pair or a reason it has none", () => {
-    for (const row of colourRoleRows()) {
+    for (const row of colorRoleRows()) {
       const entry = ROLE_PAIRS[row.role];
       if (typeof entry === "string") {
         expect(CONTRAST_PAIRS.some((pair) => pair.id === entry)).toBe(true);

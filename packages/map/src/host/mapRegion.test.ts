@@ -2,8 +2,8 @@
 // Copyright MapCairn contributors
 import {
   createFakeMapAdapterFactory,
-  createMessageCatalogue,
-  EN_GB_CATALOGUE,
+  createMessageCatalog,
+  EN_US_CATALOG,
   FAKE_RASTER_BASEMAP,
   type FakeMapAdapter,
   type MapAdapter,
@@ -18,7 +18,7 @@ import {
 
 const VIEW = { center: { lat: 0, lng: 0 }, zoom: 3, bearing: 0 };
 const HELP_ID = "help";
-const messages = createMessageCatalogue("en-GB", EN_GB_CATALOGUE);
+const messages = createMessageCatalog("en-US", EN_US_CATALOG);
 
 afterEach(() => {
   document.body.replaceChildren();
@@ -405,7 +405,7 @@ describe("a map region's pointer wiring", () => {
       "pointerMove",
     ],
     ["is released", () => ({ pointerId: 1 }), "pointerUp"],
-    ["is cancelled", () => ({ pointerId: 1 }), "pointerCancel"],
+    ["is canceled", () => ({ pointerId: 1 }), "pointerCancel"],
   ] as const)(
     "does not fire when the pointer %s first",
     async (_name, init, event) => {
@@ -522,8 +522,8 @@ describe("a map region's words and pointer", () => {
     region.mount(container);
     const section = container.querySelector("section") as HTMLElement;
     const before = section.className;
-    const other = createMessageCatalogue("af", {
-      ...EN_GB_CATALOGUE,
+    const other = createMessageCatalog("af", {
+      ...EN_US_CATALOG,
       "host.map.label": "Kaart",
       "host.map.roleDescription": "kaartstreek",
     });

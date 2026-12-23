@@ -26,14 +26,14 @@ export const listRow = style({
   padding: 0,
   listStyle: "none",
   selectors: {
-    "& + &": { borderBlockStart: `1px solid ${tokens.colour.hairline}` },
+    "& + &": { borderBlockStart: `1px solid ${tokens.color.hairline}` },
   },
 });
 
 /**
  * The row body: a full-width button. Selection adds the selected-row tint and
  * an accent edge at its start here, and a check icon in the markup, so it never
- * relies on colour. Under forced colours the tint is `Canvas` and the edge
+ * relies on color. Under forced colors the tint is `Canvas` and the edge
  * `Highlight`, which carries the selection.
  */
 export const row = primitiveRecipe({
@@ -43,7 +43,7 @@ export const row = primitiveRecipe({
     width: "100%",
     margin: 0,
     backgroundColor: "transparent",
-    color: tokens.colour.text,
+    color: tokens.color.text,
     fontFamily: tokens.type.family,
     fontWeight: tokens.type.weight.regular,
     fontSize: tokens.type.body.size,
@@ -53,30 +53,30 @@ export const row = primitiveRecipe({
     cursor: "pointer",
     selectors: {
       "&:focus-visible": focusRingStyle,
-      "&:active": { backgroundColor: tokens.colour.hairline },
+      "&:active": { backgroundColor: tokens.color.hairline },
     },
     "@media": {
       "(hover: hover)": {
         selectors: {
-          "&:hover": { backgroundColor: tokens.colour.hairline },
+          "&:hover": { backgroundColor: tokens.color.hairline },
         },
       },
-      // Forced colours would draw every row's clear edge in the text colour.
+      // Forced colors would draw every row's clear edge in the text color.
       "(forced-colors: active)": { borderInlineStartColor: "Canvas" },
     },
   },
   variants: {
     selected: {
       true: {
-        backgroundColor: tokens.colour.selectedRow,
-        borderInlineStartColor: tokens.colour.accent,
+        backgroundColor: tokens.color.selectedRow,
+        borderInlineStartColor: tokens.color.accent,
         selectors: {
-          "&:active": { backgroundColor: tokens.colour.selectedRow },
+          "&:active": { backgroundColor: tokens.color.selectedRow },
         },
         "@media": {
           "(hover: hover)": {
             selectors: {
-              "&:hover": { backgroundColor: tokens.colour.selectedRow },
+              "&:hover": { backgroundColor: tokens.color.selectedRow },
             },
           },
           "(forced-colors: active)": { borderInlineStartColor: "Highlight" },
@@ -98,11 +98,11 @@ export const text = style({
 
 /** The secondary line under the label. */
 export const secondary = style({
-  color: tokens.colour.textMuted,
+  color: tokens.color.textMuted,
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
   letterSpacing: tokens.type.small.tracking,
 });
 
 /** The selected check. */
-export const check = style({ color: tokens.colour.accent });
+export const check = style({ color: tokens.color.accent });

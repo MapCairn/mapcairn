@@ -4,9 +4,9 @@ import type { TileLayerDefinition } from "@mapcairn/core";
 import { hostText } from "../../../i18n/hostMessages";
 
 /**
- * The colour scale of the NASA GIBS IMERG precipitation rate, which both
- * rainfall layers draw. GIBS draws the colours and the key's swatches only
- * take the interface's own data palette, so each row names its colours in
+ * The color scale of the NASA GIBS IMERG precipitation rate, which both
+ * rainfall layers draw. GIBS draws the colors and the key's swatches only
+ * take the interface's own data palette, so each row names its colors in
  * words and has no swatch.
  */
 export const RAINFALL_KEY: NonNullable<TileLayerDefinition["legend"]> = [

@@ -69,7 +69,7 @@ test.describe("rainfall layer", () => {
     await mapPage.openMapOptions();
     const status = page.getByTestId("layer-status-rainfall");
     await expect(status).toHaveText(
-      "No data was found for 15 June 2026. Try another.",
+      "No data was found for June 15, 2026. Try another.",
     );
     await expect(page.getByTestId("tile-error")).toHaveCount(0);
     await mapPage.openLayerDetails("rainfall");
@@ -93,7 +93,7 @@ test.describe("rainfall layer", () => {
       await mapPage.goto("#layers=rainfall&rainfall.date=2026-06-15");
       await mapPage.openMapOptions();
       await expect(page.getByTestId("layer-status-rainfall")).toHaveText(
-        "No data was found for 15 June 2026. Try another.",
+        "No data was found for June 15, 2026. Try another.",
       );
       await expect(page.getByTestId("tile-error")).toHaveCount(0);
     });
@@ -129,7 +129,7 @@ test.describe("rainfall layer", () => {
       .toContain("Rainfall: tiles are showing again.");
   });
 
-  test("says what it is, names its colour scale in words and carries the credits", async ({
+  test("says what it is, names its color scale in words and carries the credits", async ({
     page,
     mapPage,
   }) => {

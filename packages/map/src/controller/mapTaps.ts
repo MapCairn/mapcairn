@@ -15,7 +15,7 @@ type TapHandlers = Readonly<
 export function createMapTaps({ drawing, directions }: MapReader) {
   const handlers: TapHandlers = {
     draw: (event) => drawing.onMapClick(event),
-    directions: (event) => directions.addStop(event.latlng),
+    directions: (event) => directions.addStop(event.position),
   };
   return {
     /** Whether the open surface is a tool that takes the map's taps. */

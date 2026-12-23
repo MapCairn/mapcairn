@@ -198,7 +198,7 @@ export function slotsOnDay(
 }
 
 /**
- * Words for a UTC day, such as "11 November 2026". Expects a real `YYYY-MM-DD` day.
+ * Words for a UTC day, such as "November 11, 2026". Expects a real `YYYY-MM-DD` day.
  *
  * @internal
  */
@@ -207,7 +207,7 @@ export function describeDay(day: string): Message<"format.day"> {
 }
 
 /**
- * Words for when a slot starts, with its time zone, such as "14:30 UTC on 11 November 2026". Expects a valid slot.
+ * Words for when a slot starts, with its time zone, such as "14:30 UTC on November 11, 2026". Expects a valid slot.
  *
  * @internal
  */
@@ -219,7 +219,7 @@ export function describeSlotStart(value: string): Message<"format.timeOnDay"> {
 }
 
 /**
- * Words for the slot shown, with its time zone, such as "14:30 to 15:00 UTC on 11 November 2026". Expects a valid slot.
+ * Words for the slot shown, with its time zone, such as "14:30 to 15:00 UTC on November 11, 2026". Expects a valid slot.
  *
  * @internal
  */

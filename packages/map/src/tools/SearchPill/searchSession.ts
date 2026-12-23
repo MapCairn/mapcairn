@@ -10,7 +10,7 @@ import {
   coordinateSearchResult,
   isRequestFailureKind,
   type Message,
-  type MessageCatalogue,
+  type MessageCatalog,
   PortAbortError,
   SearchError,
   type SearchFailure,
@@ -63,7 +63,7 @@ export interface SearchSnapshot {
 
 /**
  * What a search session reads each time it needs it, so a caller can hand over
- * the latest value (a provider, a catalogue, a handler) without rebuilding the
+ * the latest value (a provider, a catalog, a handler) without rebuilding the
  * session.
  */
 export interface SearchSessionInputs {
@@ -71,9 +71,9 @@ export interface SearchSessionInputs {
   readonly provider: () => SearchProvider;
   /** Speaks a message through the app-wide announcer. */
   readonly announce: () => Announce;
-  /** The catalogue that words a coordinate result's label. */
-  readonly messages: () => MessageCatalogue;
-  /** The box to favour results inside, read once as each search starts. */
+  /** The catalog that words a coordinate result's label. */
+  readonly messages: () => MessageCatalog;
+  /** The box to favor results inside, read once as each search starts. */
   readonly getBias: () => Bounds | undefined;
   /**
    * The host's handler for a search that finds exactly one place, or

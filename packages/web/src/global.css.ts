@@ -3,7 +3,7 @@
 /**
  * The page's base styles: the one global stylesheet besides the tokens and
  * the engine style file. Imported by each page's client entry, so it is linked in the server
- * HTML and the first paint already has the theme's colours and type.
+ * HTML and the first paint already has the theme's colors and type.
  *
  * Importing `tokens` here (and using it) also pulls the token stylesheet into
  * the page, because `@mapcairn/theme` is side-effect free and only a used import
@@ -63,14 +63,14 @@ globalStyle(`${SCROLLING_DOCUMENT} [${DOCUMENT_SCROLL_ATTRIBUTE}]`, {
 
 globalStyle("html", {
   colorScheme: "light",
-  backgroundColor: tokens.colour.pageBackground,
+  backgroundColor: tokens.color.pageBackground,
   WebkitTextSizeAdjust: "100%",
   textSizeAdjust: "100%",
   // Pinch zoom stays available; this only removes the double-tap delay. The
   // map region sets its own `touch-action: none` and handles gestures itself.
   touchAction: "manipulation",
   WebkitTapHighlightColor: "transparent",
-  scrollbarColor: `${tokens.colour.textMuted} transparent`,
+  scrollbarColor: `${tokens.color.textMuted} transparent`,
   "@media": {
     "(forced-colors: active)": {
       scrollbarColor: "auto",
@@ -96,8 +96,8 @@ globalStyle("body", {
   lineHeight: tokens.type.body.lineHeight,
   letterSpacing: tokens.type.body.tracking,
   fontWeight: tokens.type.weight.regular,
-  color: tokens.colour.text,
-  backgroundColor: tokens.colour.pageBackground,
+  color: tokens.color.text,
+  backgroundColor: tokens.color.pageBackground,
   WebkitFontSmoothing: "antialiased",
   MozOsxFontSmoothing: "grayscale",
 });
@@ -109,8 +109,8 @@ globalStyle(":where(body > *, [data-chrome-root] > *)", {
 });
 
 globalStyle("::selection", {
-  backgroundColor: tokens.colour.accentTint,
-  color: tokens.colour.text,
+  backgroundColor: tokens.color.accentTint,
+  color: tokens.color.text,
 });
 
 // The default ring for anything a component has not styled. `:where` keeps

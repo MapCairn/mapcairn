@@ -39,7 +39,7 @@ const clientErrorReportSchema = z.object({
  *   after Locate me is the visitor's position.
  * @remarks `navigator.sendBeacon` (`BeaconErrorReporter`'s primary send
  *   path) is exempt from CORS preflight even cross-origin, so an `Origin`
- *   check is this route's only defence against a third-party page beaconing
+ *   check is this route's only defense against a third-party page beaconing
  *   arbitrary text into this app's Workers Logs; a request carrying an
  *   `Origin` other than this app's own is rejected outright. A request with
  *   no `Origin` header at all is still accepted, since some same-origin

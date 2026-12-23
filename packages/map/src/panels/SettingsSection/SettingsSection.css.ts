@@ -3,7 +3,7 @@
 import { tokens } from "@mapcairn/theme";
 import { style } from "@vanilla-extract/css";
 
-/** A labelled control: the visible label, then the control. */
+/** A labeled control: the visible label, then the control. */
 export const field = style({
   display: "flex",
   flexDirection: "column",
@@ -38,10 +38,10 @@ export const languageStatus = style({
   letterSpacing: tokens.type.small.tracking,
 });
 
-/** The words of the failure, in the danger colour beside their icon. */
+/** The words of the failure, in the danger color beside their icon. */
 export const languageStatusError = style({
   display: "inline-flex",
   alignItems: "center",
   gap: tokens.space.xxs,
-  color: tokens.colour.danger,
+  color: tokens.color.danger,
 });

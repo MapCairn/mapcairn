@@ -18,7 +18,7 @@ function path(
   };
 }
 
-const CENTRE = { x: 0, y: 0 };
+const CENTER = { x: 0, y: 0 };
 
 describe("nearestVisibleVertex", () => {
   it("picks the nearest vertex across every path", () => {
@@ -30,7 +30,7 @@ describe("nearestVisibleVertex", () => {
       ],
       [true, true],
     );
-    expect(nearestVisibleVertex([near, far], CENTRE)).toEqual({ x: 2, y: 1 });
+    expect(nearestVisibleVertex([near, far], CENTER)).toEqual({ x: 2, y: 1 });
   });
 
   it("skips a vertex that is out of sight", () => {
@@ -41,7 +41,7 @@ describe("nearestVisibleVertex", () => {
       ],
       [false, true],
     );
-    expect(nearestVisibleVertex([partly], CENTRE)).toEqual({ x: 30, y: 30 });
+    expect(nearestVisibleVertex([partly], CENTER)).toEqual({ x: 30, y: 30 });
   });
 
   it("skips the points a curve added between the vertices", () => {
@@ -54,7 +54,7 @@ describe("nearestVisibleVertex", () => {
       [true, true, true],
       [0, 2],
     );
-    expect(nearestVisibleVertex([curved], CENTRE)).toEqual({ x: 1, y: 1 });
+    expect(nearestVisibleVertex([curved], CENTER)).toEqual({ x: 1, y: 1 });
     const added = path(
       [
         [1, 1],
@@ -63,7 +63,7 @@ describe("nearestVisibleVertex", () => {
       [true, true],
       [1],
     );
-    expect(nearestVisibleVertex([added], CENTRE)).toEqual({ x: 20, y: 20 });
+    expect(nearestVisibleVertex([added], CENTER)).toEqual({ x: 20, y: 20 });
   });
 
   it("gives null when no vertex is in sight", () => {
@@ -78,9 +78,9 @@ describe("nearestVisibleVertex", () => {
             [false, false],
           ),
         ],
-        CENTRE,
+        CENTER,
       ),
     ).toBeNull();
-    expect(nearestVisibleVertex([], CENTRE)).toBeNull();
+    expect(nearestVisibleVertex([], CENTER)).toBeNull();
   });
 });

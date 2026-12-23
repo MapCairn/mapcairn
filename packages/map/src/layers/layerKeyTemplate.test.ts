@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   legendFor,
   SAMPLE_ALERT_LAYER,
   SAMPLE_AREA_LAYER,
@@ -19,7 +19,7 @@ import {
 } from "./Layers.css";
 import { layerKeyTemplate } from "./layerKeyTemplate";
 
-const messages = new FakeMessageCatalogue();
+const messages = new FakeMessageCatalog();
 const hosts: HTMLElement[] = [];
 
 function draw(
@@ -80,7 +80,7 @@ describe("layerKeyTemplate", () => {
       ...SAMPLE_TILE_LAYER,
       legend: [
         { label: "Drawn by the provider" },
-        { label: "Drawn by us", colour: "blue" },
+        { label: "Drawn by us", color: "blue" },
       ],
     });
 
@@ -100,7 +100,7 @@ describe("layerKeyTemplate", () => {
 
     const rows = [...host.querySelectorAll("li")];
     expect(rows.map((row) => row.textContent)).toEqual(
-      SAMPLE_HEATMAP_LAYER.heatmap.words,
+      SAMPLE_HEATMAP_LAYER.heatmap.labels,
     );
   });
 
@@ -130,22 +130,22 @@ describe("layerKeyTemplate", () => {
   });
 
   it("keeps a long translated interval unit in both legend layouts", () => {
-    const sourceColour = SAMPLE_AREA_LAYER.style.colour;
-    if (sourceColour.kind !== "intervals") {
+    const sourceColor = SAMPLE_AREA_LAYER.style.color;
+    if (sourceColor.kind !== "intervals") {
       throw new Error("The sample area layer must use intervals.");
     }
     const definition = {
       ...SAMPLE_AREA_LAYER,
       style: {
         ...SAMPLE_AREA_LAYER.style,
-        colour: {
-          ...sourceColour,
+        color: {
+          ...sourceColor,
           unit: { key: "sample.area.unit", text: " per km²" },
         },
       },
     };
     const unit = ` ${"translatedunit".repeat(12)}`;
-    const translated = new FakeMessageCatalogue({
+    const translated = new FakeMessageCatalog({
       layerTemplates: { "sample.area.unit": unit },
     });
 

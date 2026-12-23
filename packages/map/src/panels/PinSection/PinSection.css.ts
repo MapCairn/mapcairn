@@ -11,7 +11,7 @@ export const card = style({
   boxSizing: "border-box",
   width: "100%",
   minWidth: 0,
-  color: tokens.colour.text,
+  color: tokens.color.text,
   fontFamily: tokens.type.family,
   fontSize: tokens.type.body.size,
   lineHeight: tokens.type.body.lineHeight,
@@ -36,7 +36,7 @@ export const coordinates = style({
  */
 export const address = style({
   margin: 0,
-  color: tokens.colour.textMuted,
+  color: tokens.color.textMuted,
   overflowWrap: "anywhere",
   selectors: { "&:focus-visible": focusRingStyle },
 });
@@ -52,7 +52,7 @@ export const lookup = style({
 /** The note under the lookup button, saying what is sent and to whom. */
 export const note = style({
   margin: 0,
-  color: tokens.colour.textMuted,
+  color: tokens.color.textMuted,
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
   letterSpacing: tokens.type.small.tracking,
@@ -75,7 +75,7 @@ export const feedback = style({
 });
 
 /** The icon in front of a successful copy. */
-export const feedbackOk = style({ color: tokens.colour.accent });
+export const feedbackOk = style({ color: tokens.color.accent });
 
 /** The icon in front of a failed copy. */
-export const feedbackError = style({ color: tokens.colour.danger });
+export const feedbackError = style({ color: tokens.color.danger });

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  BUILT_IN_BASEMAP_CATALOGUE,
+  BUILT_IN_BASEMAP_CATALOG,
   createFakeServices,
   FakeClipboard,
   FakeMapAdapter,
@@ -28,7 +28,7 @@ describe("the parts of the sheet", () => {
       basemapPart(
         { value: "b", onChange },
         {
-          catalogue: BUILT_IN_BASEMAP_CATALOGUE,
+          catalog: BUILT_IN_BASEMAP_CATALOG,
           unavailable,
           clearUnavailable,
           projection: "globe",
@@ -36,7 +36,7 @@ describe("the parts of the sheet", () => {
         },
       ),
     ).toStrictEqual({
-      catalogue: BUILT_IN_BASEMAP_CATALOGUE,
+      catalog: BUILT_IN_BASEMAP_CATALOG,
       value: "b",
       unavailable,
       onChange,
@@ -71,7 +71,7 @@ describe("the parts of the sheet", () => {
   });
 
   it("hand the Save image section the map with the credits and the drawing", () => {
-    const drawing = { colour: "#123456", halo: "#ffffff", marks: [] };
+    const drawing = { color: "#123456", halo: "#ffffff", marks: [] };
     const map = new FakeMapAdapter();
 
     expect(exportPart({ credits: "Credits", drawing }, { map })).toStrictEqual({
@@ -109,7 +109,7 @@ describe("the parts of the sheet", () => {
       persistent: true,
       finePointer: true,
       offered: [],
-      automatic: "en-GB",
+      automatic: "en-US",
       direction: "ltr",
     };
 

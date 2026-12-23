@@ -9,7 +9,7 @@ test.describe("app shell", () => {
     await mapPage.goto();
 
     await expect(page).toHaveTitle(/mapcairn/i);
-    await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en-US");
     await expect(mapPage.heading).toHaveText("MapCairn");
     await expect(page.getByRole("main")).toHaveCount(1);
     await expect(mapPage.searchLandmark).toBeVisible();
@@ -57,7 +57,7 @@ test.describe("app shell", () => {
     await mapPage.goto();
 
     await expect(mapPage.region).toHaveAccessibleDescription(
-      /Arrow keys: Pan\..*P: Drop a pin at the centre\..*Escape: Close the panel\./,
+      /Arrow keys: Pan\..*P: Drop a pin at the center\..*Escape: Close the panel\./,
     );
   });
 

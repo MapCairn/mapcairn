@@ -184,7 +184,7 @@ describe("FakeLayerSource", () => {
 
   describe("identify", () => {
     const at: IdentifyTarget = {
-      latlng: { lat: -33.9249, lng: 18.4241 },
+      position: { lat: -33.9249, lng: 18.4241 },
       zoom: 10,
     };
     const ask = (source: FakeLayerSource) =>

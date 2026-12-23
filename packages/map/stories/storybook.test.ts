@@ -142,7 +142,7 @@ describe("the Storybook workbench", () => {
   it("sets the theme from the toolbar and the language of the page", () => {
     applyPageGlobals({ theme: "dark" });
     expect(document.documentElement.dataset.theme).toBe("dark");
-    expect(document.documentElement.lang).toBe("en-GB");
+    expect(document.documentElement.lang).toBe("en-US");
     expect(document.documentElement.style.colorScheme).toBe("dark");
   });
 
@@ -164,7 +164,7 @@ describe("the Storybook workbench", () => {
     const foundations = await import("./foundations/Foundations.stories");
     expect(Object.keys(foundations).filter((key) => key !== "default")).toEqual(
       [
-        "Colour",
+        "Color",
         "FocusRing",
         "ElevationAndShape",
         "Spacing",
@@ -632,7 +632,7 @@ describe("the typeface", () => {
     expect(faces[0]?.textContent).not.toMatch(/https?:/);
   });
 
-  it("sets the docs pages in the design system's typeface and the system colour scheme", () => {
+  it("sets the docs pages in the design system's typeface and the system color scheme", () => {
     for (const prefersDark of [false, true]) {
       const theme = managerThemes.docsThemeForScheme(prefersDark);
       expect(theme.base).toBe(prefersDark ? "dark" : "light");

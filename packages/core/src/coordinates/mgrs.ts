@@ -10,28 +10,28 @@ import {
   inverse,
   latInBand,
   placeOnGrid,
-  roundToCentimetre,
+  roundToCentimeter,
   truncatedNorthing,
 } from "./utm";
 
 /**
  * The 100 km column letters of a zone, in the order zone 1, 2 and 3, then
  * repeating: the letter for the easting's 100 km column, so that columns
- * of neighbouring zones never share a letter.
+ * of neighboring zones never share a letter.
  */
 const COLUMN_SETS = ["ABCDEFGH", "JKLMNPQR", "STUVWXYZ"] as const;
 
 /**
- * The 100 km row letters from 0 to 2 000 000 metres north, then repeating
- * every 2 000 000 metres. I and O are not used.
+ * The 100 km row letters from 0 to 2 000 000 meters north, then repeating
+ * every 2 000 000 meters. I and O are not used.
  */
 const ROW_LETTERS = "ABCDEFGHJKLMNPQRSTUV";
 
-/** The side of a 100 km square, in metres: the row and column stride. */
+/** The side of a 100 km square, in meters: the row and column stride. */
 const SQUARE_SIDE = 100_000;
 
 /**
- * The digits of a one-metre reference, the finest MGRS writes.
+ * The digits of a one-meter reference, the finest MGRS writes.
  */
 const FINEST_DIGITS = 5;
 
@@ -52,7 +52,7 @@ const MIN_DIGITS = 4;
 const MIN_DIGITS_UNSPACED = 6;
 
 /**
- * The northing cycle of the row letters, in metres: the letters repeat
+ * The northing cycle of the row letters, in meters: the letters repeat
  * every 2 000 km of northing.
  */
 const ROW_CYCLE = 2_000_000;
@@ -60,10 +60,10 @@ const ROW_CYCLE = 2_000_000;
 /**
  * How far beyond the top or bottom of a band's northing range the grid
  * distortion carries a northing: about 12 000 m in the twelve-degree band X.
- * North of the equator the northing grows towards the zone edge, and south of
+ * North of the equator the northing grows toward the zone edge, and south of
  * it the northing falls.
  */
-const BAND_SLAB_METRES = 12_000;
+const BAND_SLAB_METERS = 12_000;
 
 /**
  * The 100 km column letters of a zone: set 1, 2 or 0 in order, repeating.
@@ -80,7 +80,7 @@ function columnSet(zone: number): string {
 }
 
 /**
- * Writes a position as an MGRS reference to the metre, with the zone, band
+ * Writes a position as an MGRS reference to the meter, with the zone, band
  * letter, 100 km square and the digits of the easting and northing, for
  * example "31U CT 12345 67890". The zone carries the documented
  * exceptions: in band V (56 to 64 degrees north) the zone line moves to
@@ -99,7 +99,7 @@ export function formatMgrs(position: LatLng): string | null {
   }
   const band = bandLetterFor(place.lat) as string;
   const point = forward(place);
-  // The digits are truncated, not rounded: the reference names the one-metre
+  // The digits are truncated, not rounded: the reference names the one-meter
   // square that holds the point, as the MGRS convention has it.
   const easting = Math.floor(point.easting);
   const northing = truncatedNorthing(point.northing);
@@ -140,7 +140,7 @@ const MGRS_PATTERN = /^(\d{1,2})([A-Z])(\s*)([A-Z]{2})\s*([\d\s]{4,11})$/i;
  * or square letters are not MGRS letters, the square letters do not belong
  * to the zone's set, the digits are not of equal count, or the position it
  * names is outside the band the reference names, which bounds it to the
- * MGRS grid, 80° S to 84° N. A reference written on a neighbouring zone's
+ * MGRS grid, 80° S to 84° N. A reference written on a neighboring zone's
  * grid still reads, because the reference suite of the proj4js mgrs
  * package publishes one.
  *
@@ -201,19 +201,19 @@ export function parseMgrs(text: string): LatLng | null {
   if (!latInBand(corner.lat, bandIndex)) {
     return null;
   }
-  // A reference coarser than a metre names a square, not a point, so the
-  // answer is the centre of the square, as the reference suite's toPoint
+  // A reference coarser than a meter names a square, not a point, so the
+  // answer is the center of the square, as the reference suite's toPoint
   // returns it. The band is checked on the corner, which the reference
   // names whatever the precision.
-  const centre = inverse(
+  const center = inverse(
     zone,
     easting + step / 2,
     cornerNorthing + step / 2,
     band < "N",
   );
-  return roundToCentimetre({
-    lat: centre.lat,
-    lng: wrapLongitude(centre.lng),
+  return roundToCentimeter({
+    lat: center.lat,
+    lng: wrapLongitude(center.lng),
   });
 }
 
@@ -225,8 +225,8 @@ export function parseMgrs(text: string): LatLng | null {
  */
 function cycleNorthing(rowNorthing: number, band: string): number | null {
   const range = bandRange(band);
-  const lowest = range.min - SQUARE_SIDE - BAND_SLAB_METRES;
-  const highest = range.max + BAND_SLAB_METRES;
+  const lowest = range.min - SQUARE_SIDE - BAND_SLAB_METERS;
+  const highest = range.max + BAND_SLAB_METERS;
   const cycles = Math.ceil((lowest - rowNorthing) / ROW_CYCLE);
   const candidate = rowNorthing + cycles * ROW_CYCLE;
   return candidate >= lowest && candidate <= highest ? candidate : null;

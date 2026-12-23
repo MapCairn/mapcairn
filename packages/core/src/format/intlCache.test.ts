@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createMessageCatalogue } from "../messages/createMessageCatalogue";
+import { createMessageCatalog } from "../messages/createMessageCatalog";
 import { formatDay, formatNumber } from "./format";
 
 afterEach(() => {
@@ -13,7 +13,7 @@ describe("formatters are built once for each locale and set of options", () => {
     const build = vi.spyOn(Intl, "NumberFormat");
     expect(formatNumber(1234.5, "de-DE")).toBe("1.234,5");
     expect(formatNumber(9876.5, "de-DE")).toBe("9.876,5");
-    expect(formatNumber(1234.5, "en-GB")).toBe("1,234.5");
+    expect(formatNumber(1234.5, "en-US")).toBe("1,234.5");
     expect(formatNumber(1.26, "de-DE", { maximumFractionDigits: 1 })).toBe(
       "1,3",
     );
@@ -34,17 +34,17 @@ describe("formatters are built once for each locale and set of options", () => {
   it("reuses plural rules and list formats across messages", () => {
     const plural = vi.spyOn(Intl, "PluralRules");
     const list = vi.spyOn(Intl, "ListFormat");
-    const catalogue = createMessageCatalogue("ru", {
+    const catalog = createMessageCatalog("ru", {
       "common.itemCount":
         "one{{count} предмет} few{{count} предмета} many{{count} предметов} other{{count} предмета}",
       "settings.notSaved": "Из {names}",
     } as never);
     for (let round = 0; round < 3; round += 1) {
-      expect(catalogue.plural("common.itemCount", { count: 3 })).toBe(
+      expect(catalog.plural("common.itemCount", { count: 3 })).toBe(
         "3 предмета",
       );
       expect(
-        catalogue.t("settings.notSaved", { names: ["а", "б"] } as never),
+        catalog.t("settings.notSaved", { names: ["а", "б"] } as never),
       ).toBe("Из а и б");
     }
     expect(plural).toHaveBeenCalledTimes(1);

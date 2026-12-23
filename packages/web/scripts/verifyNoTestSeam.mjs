@@ -13,7 +13,7 @@
 // It searches the Build Output (.cloudflare/output: the Worker bundle and the
 // static assets, whatever the output version) for each group's strings:
 // - test seam: the marker in src/composition/testSeam.ts and the three window
-//   properties it reads (the services, the scripted layer catalogue and the
+//   properties it reads (the services, the scripted layer catalog and the
 //   sample languages);
 // - design guide: the marker the style guide page renders
 //   (src/designGuide/marker.ts), and the style guide's client entry, an asset
@@ -36,7 +36,7 @@ const groups = [
     needles: [
       "MAPCAIRN_TEST_SEAM_MARKER",
       "__MAPCAIRN_TEST_SERVICES__",
-      "__MAPCAIRN_TEST_CATALOGUE__",
+      "__MAPCAIRN_TEST_CATALOG__",
       "__MAPCAIRN_TEST_LANGUAGES__",
     ],
   },

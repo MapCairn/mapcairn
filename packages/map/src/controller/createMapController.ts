@@ -28,7 +28,7 @@ export function createMapController({
   basemaps,
   pageView,
   pageBasemapId,
-  centre,
+  center,
 }: MapControllerOptions): MapController {
   const { url, settings, theme, preferences } = services;
   const link = url.read();
@@ -43,7 +43,7 @@ export function createMapController({
     surfaces,
     reader: readerLink.reader,
     takesTaps: () => taps.takes(surfaces.current().surface),
-    centre,
+    center,
     changed: () => sync(),
   });
   const choice = createBasemapChoice({
@@ -136,11 +136,11 @@ export function createMapController({
     takeFocusReturn: surfaces.takeFocusReturn,
 
     dropPin: andSync(pin.drop),
-    // Under a sheet or side panel, "the centre" is the middle of what it
-    // leaves free, never the hidden centre.
-    dropPinAtCentre: andSync(() => {
+    // Under a sheet or side panel, "the center" is the middle of what it
+    // leaves free, never the hidden center.
+    dropPinAtCenter: andSync(() => {
       const covered = surfaces.view().sheetOpen;
-      const at = (covered ? readerLink.reader.freeCentre() : null) ?? centre();
+      const at = (covered ? readerLink.reader.freeCenter() : null) ?? center();
       if (at !== null) {
         pin.drop(at);
       }
@@ -179,8 +179,8 @@ export function createMapController({
       identifying.cancel();
       andSync(pin.drop)(position);
     },
-    identifyAtCentre: () => void identifying.atCentre(),
-    featureTapped: identifying.openFeature,
+    identifyAtCenter: () => void identifying.atCenter(),
+    featureClickped: identifying.openFeature,
     revealMap: identifying.revealMap,
 
     chooseBasemap: andSync(choice.choose),
