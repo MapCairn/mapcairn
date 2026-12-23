@@ -60,7 +60,9 @@ export const PACKAGES = SDK_PACKAGES;
  * outside the bundle (see `BUNDLE_CEILINGS`). `theme` was raised from 66,000
  * by the opt-in IBM Plex Sans files it ships (`fonts.css` and two woff2 files,
  * 76,676 bytes, which do not compress further, and the licence text); the
- * rest of the package is the size it was. Raising one is a deliberate edit
+ * rest of the package is the size it was. `map` was raised from 461,000 by its
+ * second entry point, `browser-services` (about 28,000 bytes), which moved
+ * there from the reference host. Raising one is a deliberate edit
  * in a pull request.
  *
  * @type {Record<string, number>}
@@ -68,7 +70,7 @@ export const PACKAGES = SDK_PACKAGES;
 export const SIZE_CEILINGS = {
   core: 486_000,
   theme: 148_000,
-  map: 461_000,
+  map: 493_000,
   "adapter-maplibre": 68_000,
   sdk: 25_000,
 };

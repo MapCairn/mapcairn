@@ -1,11 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-/** The slice of `window` that the media query adapters use. */
+/**
+ * The slice of `window` that the media query adapters use.
+ *
+ * @internal
+ */
 export interface MediaQueryWindow {
   matchMedia(query: string): MediaQueryLike;
 }
 
-/** The slice of a `MediaQueryList` that {@link observeMediaQuery} uses. */
+/**
+ * The slice of a `MediaQueryList` that {@link observeMediaQuery} uses.
+ *
+ * @internal
+ */
 export interface MediaQueryLike {
   readonly matches: boolean;
   addEventListener?(type: "change", listener: () => void): void;

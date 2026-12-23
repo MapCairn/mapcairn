@@ -149,6 +149,7 @@ export class FetchLayerSource implements LayerSource {
       options.maxResponseBytes ?? DEFAULT_MAX_RESPONSE_BYTES;
   }
 
+  /** Loads the features of a feed or query layer, from the answer that is kept when it is still fresh. */
   async load(request: LayerLoadRequest): Promise<LayerLoadResult> {
     const { definition, controls, now, signal, area, fresh } = request;
     const cacheSeconds =
@@ -193,6 +194,7 @@ export class FetchLayerSource implements LayerSource {
     }
   }
 
+  /** Loads a feature's detail, only from an `https` address on an origin the definition declares. */
   async loadDetail(
     request: LayerDetailRequest,
   ): Promise<readonly LayerFeature[]> {
@@ -204,6 +206,7 @@ export class FetchLayerSource implements LayerSource {
     return decodeDetail(request.definition, raw, this.#decoders);
   }
 
+  /** Asks a raster layer what is at a place. The answer is never kept. */
   async identify(
     request: LayerIdentifyRequest,
   ): Promise<readonly LayerFeature[]> {

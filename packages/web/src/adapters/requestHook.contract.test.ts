@@ -6,9 +6,9 @@ import {
   SAMPLE_FEED_LAYER,
   type ServiceError,
 } from "@mapcairn/core";
+import { FetchLayerSource } from "@mapcairn/map/browser-services";
 import { describe, expect, it, vi } from "vitest";
 import { BeaconErrorReporter } from "./errorReporting/BeaconErrorReporter";
-import { FetchLayerSource } from "./layers/FetchLayerSource";
 import { ValhallaRoutingProvider } from "./routing/ValhallaRoutingProvider";
 import { NominatimSearchProvider } from "./search/NominatimSearchProvider";
 import { PhotonSuggestionProvider } from "./search/PhotonSuggestionProvider";

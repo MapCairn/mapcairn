@@ -129,21 +129,21 @@ A translation is often longer than English. Before you ship, look at the map at 
 
 ## Use one language of your own
 
-A host that speaks one language, other than English, gives the element its own `messages`, as a member of the `services` it sets. This changes the search box's placeholder to French and leaves every other word English:
+A host that speaks one language, other than English, gives the element its own `messages`, as a member of the `services` it sets. This changes the Draw toolbar's name to French and leaves every other word English:
 
 ```ts check
 /// <reference types="vite/client" />
 import {
-  createFakeServices,
   createMessageCatalogue,
   defineMapCairnElement,
   type MapCairnMapElement,
   type MessageKey,
 } from "@mapcairn/sdk";
 import { createMapLibreMapAdapter } from "@mapcairn/sdk/adapter-maplibre";
+import { createBrowserServices } from "@mapcairn/sdk/browser-services";
 
 const FR_CATALOGUE: Partial<Record<MessageKey, string>> = {
-  "tools.search.places": "Rechercher un lieu",
+  "tools.draw.toolbar": "Dessiner",
 };
 
 export const messages = createMessageCatalogue("fr", FR_CATALOGUE);
@@ -164,8 +164,8 @@ export function createMap(): MapCairnMapElement {
   map.setAttribute("latitude", "-33.92");
   map.setAttribute("longitude", "18.42");
   map.setAttribute("zoom", "11");
-  map.setAttribute("tools", "search");
-  map.services = createFakeServices({ messages, createMapAdapter });
+  map.setAttribute("tools", "draw");
+  map.services = createBrowserServices({ messages, createMapAdapter });
   return map;
 }
 ```
@@ -186,12 +186,9 @@ A page that draws the element gives it `languages`, a list of the languages besi
 
 ```ts check
 /// <reference types="vite/client" />
-import {
-  createFakeServices,
-  defineMapCairnElement,
-  type MapCairnMapElement,
-} from "@mapcairn/sdk";
+import { defineMapCairnElement, type MapCairnMapElement } from "@mapcairn/sdk";
 import { createMapLibreMapAdapter } from "@mapcairn/sdk/adapter-maplibre";
+import { createBrowserServices } from "@mapcairn/sdk/browser-services";
 
 const createMapAdapter = () =>
   createMapLibreMapAdapter({
@@ -209,13 +206,13 @@ export function createMap(): MapCairnMapElement {
   map.setAttribute("latitude", "-33.92");
   map.setAttribute("longitude", "18.42");
   map.setAttribute("zoom", "11");
-  map.setAttribute("tools", "search settings");
-  map.services = createFakeServices({ createMapAdapter });
+  map.setAttribute("tools", "draw settings");
+  map.services = createBrowserServices({ createMapAdapter });
   map.languages = [
     {
       tag: "fr",
       label: "Français",
-      messages: { "tools.search.places": "Rechercher un lieu" },
+      messages: { "tools.draw.toolbar": "Dessiner" },
     },
   ];
   return map;

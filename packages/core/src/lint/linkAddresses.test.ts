@@ -92,6 +92,10 @@ const EXEMPT = new Map<string, string>([
     "panels/BasemapPicker/BasemapPickerElement.ts: src={loadable} is not checked in its function",
     "an image's `src` never runs script, and a thumbnail is an image address that a basemap definition of the host gives",
   ],
+  [
+    "browserServices/theme/BrowserThemeSource.ts: setAttribute of an address attribute",
+    "it writes the page's `theme-color`, a colour from a fixed table of two, which is not an address",
+  ],
 ]);
 
 type Node = Record<string, unknown> & { type?: string };

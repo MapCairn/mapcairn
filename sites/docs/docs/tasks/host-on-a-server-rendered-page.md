@@ -69,12 +69,9 @@ The browser script registers the element, which upgrades the tag the server sent
 
 ```ts check
 /// <reference types="vite/client" />
-import {
-  createFakeServices,
-  defineMapCairnElement,
-  type MapCairnMapElement,
-} from "@mapcairn/sdk";
+import { defineMapCairnElement, type MapCairnMapElement } from "@mapcairn/sdk";
 import { createMapLibreMapAdapter } from "@mapcairn/sdk/adapter-maplibre";
+import { createBrowserServices } from "@mapcairn/sdk/browser-services";
 
 const createMapAdapter = () =>
   createMapLibreMapAdapter({
@@ -91,7 +88,7 @@ const map = document.querySelector<MapCairnMapElement>("mapcairn-map");
 if (!map) {
   throw new Error("The page has no map element.");
 }
-map.services = createFakeServices({ createMapAdapter });
+map.services = createBrowserServices({ createMapAdapter });
 ```
 
 Define the element before the page sets an object on it, because an element that is not defined yet takes an object as text.

@@ -53,6 +53,9 @@ const EXAMPLE_SOURCE = "examples/embed/src";
 /** The umbrella's subpath for the MapLibre adapter, which `examples/embed` leaves on the fakes. */
 const ADAPTER_SUBPATH = "@mapcairn/sdk/adapter-maplibre";
 
+/** The umbrella's subpath for the browser's own services. */
+const BROWSER_SERVICES_SUBPATH = "@mapcairn/sdk/browser-services";
+
 /** The line that gives a Vite project the types of its `?worker&url` and CSS imports. */
 const VITE_TYPES_LINE = '/// <reference types="vite/client" />';
 
@@ -215,9 +218,11 @@ describe("README.md", () => {
         ({ specifier }) =>
           !specifier.startsWith("@mapcairn/") ||
           specifier === "@mapcairn/sdk" ||
-          specifier === ADAPTER_SUBPATH,
+          specifier === ADAPTER_SUBPATH ||
+          specifier === BROWSER_SERVICES_SUBPATH,
       ),
     ).toBe(true);
+    expect(snippet).not.toContain("Fake");
     expect(snippet).toContain("createMapLibreMapAdapter");
     expect(snippet).toContain("loadWorkerUrl");
     expect(snippet).toContain(
@@ -312,7 +317,7 @@ describe("README.md", () => {
     expect(section).toContain(`\`${VITE_TYPES_LINE}\``);
     expect(section).toContain("TS2307");
     expect(section).toContain("TS2882");
-    expect(section).toContain("search shows sample results");
+    expect(section).toContain("until you pass a provider");
     expect(section).toContain("The basemap shown follows the theme");
   });
 

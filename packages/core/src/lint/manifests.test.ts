@@ -78,6 +78,11 @@ const BUILT_ENTRY_POINTS: Readonly<
       types: "./dist/index.d.ts",
       default: "./dist/index.js",
     },
+    "./browser-services": {
+      [SOURCE_CONDITION]: "./src/browserServices/index.ts",
+      types: "./dist/browser-services.d.ts",
+      default: "./dist/browser-services.js",
+    },
     "./styles.css": {
       types: "./dist/styles.css.d.ts",
       default: "./dist/styles.css",
@@ -132,6 +137,11 @@ const BUILT_ENTRY_POINTS: Readonly<
       [SOURCE_CONDITION]: "./src/adapterMaplibre.ts",
       types: "./dist/adapterMaplibre.d.ts",
       default: "./dist/adapterMaplibre.js",
+    },
+    "./browser-services": {
+      [SOURCE_CONDITION]: "./src/browserServices.ts",
+      types: "./dist/browserServices.d.ts",
+      default: "./dist/browserServices.js",
     },
     "./theme": {
       [SOURCE_CONDITION]: "./src/theme.ts",

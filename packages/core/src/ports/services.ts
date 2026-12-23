@@ -30,8 +30,12 @@ export interface Services {
    * `createMapLibreMapAdapter`.
    */
   readonly createMapAdapter: MapAdapterFactory;
-  /** Finds places by name. */
-  readonly search: SearchProvider;
+  /**
+   * Finds places by name. Optional: a host that supplies none gets no search
+   * box and no address lookup, and the ui must not require it. What is typed
+   * is sent to the provider, so the host's privacy text must say so.
+   */
+  readonly search?: SearchProvider;
   /**
    * Suggests places while the person types. Optional: a host that supplies
    * none gets no suggestions and keeps submit-only search, and the ui must not

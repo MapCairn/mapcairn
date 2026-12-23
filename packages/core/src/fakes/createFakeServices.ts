@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
+import type { SearchProvider } from "../ports/search";
 import type { Services } from "../ports/services";
 import { FakeClipboard } from "./FakeClipboard";
 import { FakeDevicePreferences } from "./FakeDevicePreferences";
@@ -81,6 +82,8 @@ export interface FakeServiceHandles {
 
 /** A complete {@link Services} built from fakes, plus handles to script them. */
 export interface FakeServices extends Services {
+  /** The search provider, which a host may leave out and the fakes never do. */
+  readonly search: SearchProvider;
   /** The fakes behind the services, typed as themselves so a test can script them. */
   readonly fakes: FakeServiceHandles;
 }

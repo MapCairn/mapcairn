@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { resolveLanguage } from "@mapcairn/core";
-import { BrowserDevicePreferences } from "../adapters/preferences/BrowserDevicePreferences";
-import { LocalStorageSettingsStore } from "../adapters/settings/LocalStorageSettingsStore";
+import {
+  BrowserDevicePreferences,
+  LocalStorageSettingsStore,
+} from "@mapcairn/map/browser-services";
 import {
   DEFAULT_LANGUAGE,
   OFFERED_LANGUAGE_TAGS,

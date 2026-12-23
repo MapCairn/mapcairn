@@ -92,12 +92,15 @@ import type { SheetServices } from "./sheetServices";
 import type { MapTool } from "./tools";
 import { onlyTheViewDiffers } from "./viewChange";
 
+/** Services whose search is there, if only as the one that finds nothing. */
+export type SearchableServices = Services & Required<Pick<Services, "search">>;
+
 /** What one mounted map's interface is drawn from. */
 export interface MountedMapInputs {
   /** The element the interface is drawn in. */
   readonly element: HTMLElement;
-  /** The services the map draws with, with the engine's factory already tapped. */
-  readonly services: Services;
+  /** The services the map draws with, with the engine's factory already tapped and a search that stands in when the host gave none. */
+  readonly services: SearchableServices;
   /** The page's message store, which says which language the interface is in. */
   readonly messageStore: MessageStore;
   /** Which basemaps are not working, which the page made and disposes. */

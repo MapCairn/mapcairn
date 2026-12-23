@@ -677,7 +677,7 @@ export const SECTIONS: readonly Section[] = [
       {
         kind: "paragraph",
         text: [
-          "Search and the rest of the interface run on in-memory stand-ins until you add adapters, and the map asks a public tile provider for its tiles once it mounts, so choose the basemap whose terms and privacy you accept.",
+          "The services come from the browser, with no search or directions until you pass a provider, and the map asks a public tile provider for its tiles once it mounts, so choose the basemap whose terms and privacy you accept.",
         ],
       },
       {

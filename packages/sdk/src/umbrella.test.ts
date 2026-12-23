@@ -4,9 +4,11 @@ import * as adapter from "@mapcairn/adapter-maplibre";
 import * as core from "@mapcairn/core";
 import * as contracts from "@mapcairn/core/contracts";
 import * as map from "@mapcairn/map";
+import * as browserServices from "@mapcairn/map/browser-services";
 import * as theme from "@mapcairn/theme";
 import { describe, expect, it } from "vitest";
 import * as sdkAdapter from "./adapterMaplibre";
+import * as sdkBrowserServices from "./browserServices";
 import * as sdkCore from "./core";
 import * as sdkContracts from "./coreContracts";
 import * as sdk from "./index";
@@ -62,6 +64,7 @@ describe.each([
   ["@mapcairn/sdk/core", sdkCore, core],
   ["@mapcairn/sdk/core/contracts", sdkContracts, contracts],
   ["@mapcairn/sdk/adapter-maplibre", sdkAdapter, adapter],
+  ["@mapcairn/sdk/browser-services", sdkBrowserServices, browserServices],
   ["@mapcairn/sdk/theme", sdkTheme, theme],
 ] as const)("%s", (_name, subpath, original) => {
   it("exports the same names as the package it stands for", () => {

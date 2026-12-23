@@ -6,14 +6,19 @@
  * with an error before its end (`unreadable`, which includes a cancelled
  * request, so a caller that holds a signal checks it first), or it is not
  * JSON (`not-json`).
+ *
+ * @beta
  */
 export type ResponseBodyFailure = "too-large" | "unreadable" | "not-json";
 
 /**
  * The only error {@link readJsonWithin} rejects with. It names no port: each
  * adapter turns it into the error its own port reports.
+ *
+ * @beta
  */
 export class ResponseBodyError extends Error {
+  /** Why the body could not be read. */
   readonly reason: ResponseBodyFailure;
 
   constructor(reason: ResponseBodyFailure, message: string) {
@@ -26,12 +31,18 @@ export class ResponseBodyError extends Error {
 /**
  * The message of a {@link ResponseBodyError}, for an adapter to carry into its
  * own error, or `undefined` for any other value.
+ *
+ * @beta
  */
 export function bodyFailureMessage(error: unknown): string | undefined {
   return error instanceof ResponseBodyError ? error.message : undefined;
 }
 
-/** Why a read failed: the reason of a {@link ResponseBodyError}, or `unreadable` for any other value. */
+/**
+ * Why a read failed: the reason of a {@link ResponseBodyError}, or `unreadable` for any other value.
+ *
+ * @beta
+ */
 export function bodyFailureReason(error: unknown): ResponseBodyFailure {
   return error instanceof ResponseBodyError ? error.reason : "unreadable";
 }
@@ -81,6 +92,8 @@ async function readText(response: Response, maxBytes: number): Promise<string> {
  *   `unreadable` when it cannot be read to its end (a cancelled request's
  *   body stops with an error, which the caller reads from its own signal),
  *   `not-json` when it is not JSON.
+ *
+ * @beta
  */
 export async function readJsonWithin(
   response: Response,

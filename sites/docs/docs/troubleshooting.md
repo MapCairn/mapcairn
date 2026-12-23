@@ -101,7 +101,7 @@ These are thrown while your app starts, or reach you as a `mapcairn-error` event
 
 ### `services is missing <members>. Pass the whole of Services, with each required member as a property of the object itself.`
 
-Sent as `mapcairn-error` with a `MapCairnError`, and no map is drawn. `<mapcairn-map>` takes the whole of `Services`, and copies it, so a member that comes from a class's prototype is lost. Name each member the message lists as a property of the object you set, or start from `createFakeServices()` and replace the parts you have an adapter for.
+Sent as `mapcairn-error` with a `MapCairnError`, and no map is drawn. `<mapcairn-map>` takes the whole of `Services`, and copies it, so a member that comes from a class's prototype is lost. Name each member the message lists as a property of the object you set, or build them with `createBrowserServices({ createMapAdapter })` from `@mapcairn/sdk/browser-services` and pass the parts you have an adapter for.
 
 ### `A map needs a browser. Draw it from code that runs in the page, not on the server.`
 

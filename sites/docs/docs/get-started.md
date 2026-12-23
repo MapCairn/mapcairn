@@ -10,11 +10,11 @@ slug: /
 
 A cairn is a pile of stones that walkers add to, marking the way for whoever comes next.
 
-Build a Vite app of three files that draws a map with the SDK's interface around it and a search box at the top, and run it on your machine. The map is a `<mapcairn-map>` element: a standard custom element that your page gives properties and listens to, so it works in any framework or none, anywhere HTML and JavaScript run. A page with no build step can draw it from files copied out of the package: [A map on a server-rendered page](guides/browser-route.md) shows that route, and this page uses a bundler.
+Build a Vite app of three files that draws a map with the SDK's interface around it, with tools to draw, find your position and change the settings, and run it on your machine. The map is a `<mapcairn-map>` element: a standard custom element that your page gives properties and listens to, so it works in any framework or none, anywhere HTML and JavaScript run. A page with no build step can draw it from files copied out of the package: [A map on a server-rendered page](guides/browser-route.md) shows that route, and this page uses a bundler.
 
 An app that used the React components of `0.2.0` follows [Migrate from 0.2.0 to the map element](guides/migrate-to-the-element.md).
 
-The code on this page is compiled in CI against the built packages. It uses [`defineMapCairnElement`](api/map/defineMapCairnElement.md), the [`MapCairnMapElement`](api/map/MapCairnMapElement.md) type, [`createFakeServices`](api/core/createFakeServices.md) and [`createMapLibreMapAdapter`](api/adapter-maplibre/createMapLibreMapAdapter.md).
+The code on this page is compiled in CI against the built packages. It uses [`defineMapCairnElement`](api/map/defineMapCairnElement.md), the [`MapCairnMapElement`](api/map/MapCairnMapElement.md) type, [`createBrowserServices`](api/map/browser-services/createBrowserServices.md) and [`createMapLibreMapAdapter`](api/adapter-maplibre/createMapLibreMapAdapter.md).
 
 ## Before you start
 
@@ -81,12 +81,9 @@ The entry file builds the app's adapters once, in `services` (the composition ro
 /// <reference types="vite/client" />
 import "@mapcairn/sdk/styles.css";
 import "./page.css";
-import {
-  createFakeServices,
-  defineMapCairnElement,
-  type MapCairnMapElement,
-} from "@mapcairn/sdk";
+import { defineMapCairnElement, type MapCairnMapElement } from "@mapcairn/sdk";
 import { createMapLibreMapAdapter } from "@mapcairn/sdk/adapter-maplibre";
+import { createBrowserServices } from "@mapcairn/sdk/browser-services";
 
 const createMapAdapter = () =>
   createMapLibreMapAdapter({
@@ -104,8 +101,8 @@ function createMap(): MapCairnMapElement {
   map.setAttribute("latitude", "-33.92");
   map.setAttribute("longitude", "18.42");
   map.setAttribute("zoom", "11");
-  map.setAttribute("tools", "search");
-  map.services = createFakeServices({ createMapAdapter });
+  map.setAttribute("tools", "draw locate settings");
+  map.services = createBrowserServices({ createMapAdapter });
   return map;
 }
 
@@ -116,7 +113,7 @@ if (!root) {
 root.append(createMap());
 ```
 
-The attributes set the starting view and name the tools to add: here only search. The element draws zoom buttons, a compass, the map credits and a scale without being asked, and draws nothing else until you name it in `tools`. It waits for `services` before it draws, so set it after the element exists. [Embed a map](guides/embed-a-map.md) explains the rest of the file.
+The attributes set the starting view and name the tools to add: here drawing, Locate me and Settings. The element draws zoom buttons, a compass, the map credits and a scale without being asked, and draws nothing else until you name it in `tools`. It waits for `services` before it draws, so set it after the element exists. [Embed a map](guides/embed-a-map.md) explains the rest of the file.
 
 ## Add the font (optional)
 
@@ -135,7 +132,7 @@ It declares the Latin and Latin Extended subsets at weights 400 to 600, which th
 npm run dev
 ```
 
-Open the address Vite prints. You should see a map of Cape Town on the light basemap, Bright, with a "Search places" box at the top left, zoom buttons, a compass, a scale and a credits button. You can drag and zoom the map, and use the arrow keys when it has focus. Search shows sample results, because the services here are the SDK's in-memory fakes, and so is the theme: the fake reports a light theme, so the basemap stays Bright, even on a device set to dark, until [the page follows the system](tasks/follow-the-system-theme.md). The only requests the page makes are for the basemap, from `https://tiles.openfreemap.org`.
+Open the address Vite prints. You should see a map of Cape Town on the light basemap, Bright, or on the dark one, Fiord, on a device set to dark, with Draw, Locate me and Settings buttons, zoom buttons, a compass, a scale and a credits button. You can drag and zoom the map, and use the arrow keys when it has focus. The services come from the browser: Locate me asks for the device's position, a choice in Settings is there on the next visit, and the view is kept in the page's address. There is no search box, because the SDK brings no search service: whose server a person's words go to is your decision, and the box appears when you pass a provider and name the `search` tool. The only requests the page makes are for the basemap, from `https://tiles.openfreemap.org`.
 
 The credits button opens the map credits that the basemap's providers ask for, so they stay on the map when you publish it.
 
@@ -148,7 +145,7 @@ If the map stays blank, check that `src/page.css` is imported and that no other 
 - [Extending MapCairn](guides/extending.md) lists what an app provides around the SDK and how to add a basemap, a data layer, a search or routing provider, or an adapter of your own.
 - The [API reference](api/index.md) lists every export of the packages.
 - [Use the docs from your coding agent](guides/use-the-docs-from-a-coding-agent.md) connects an agent to these pages, so it can search them as it writes your code.
-- Search in this app shows sample results. To search real places, [write a search provider](guides/extending.md#write-a-search-provider); the reference site's search and directions run on public community services that are demos ([the reference site](guides/using-the-reference-site.md) says what that means for your own site).
+- To search places, [write a search provider](guides/extending.md#write-a-search-provider); the reference site's search and directions run on public community services that are demos ([the reference site](guides/using-the-reference-site.md) says what that means for your own site).
 - [Troubleshooting](troubleshooting.md) lists the error messages the SDK throws, with the cause and the fix of each, and what to check when the map is blank.
 
 ## Status

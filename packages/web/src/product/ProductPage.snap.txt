@@ -353,13 +353,13 @@
                 "\"tools\""
               ", "
               <span class="ProductPage_codeMuted">
-                "\"search\""
-              ");\n  map.services = createFakeServices({ createMapAdapter });\n  "
+                "\"draw locate settings\""
+              ");\n  map.services = createBrowserServices({ createMapAdapter });\n  "
               <span class="ProductPage_codeKeyword">
                 "return"
               " map;\n}"
         <p class="ProductPage_paragraph">
-          "Search and the rest of the interface run on in-memory stand-ins until you add adapters, and the map asks a public tile provider for its tiles once it mounts, so choose the basemap whose terms and privacy you accept."
+          "The services come from the browser, with no search or directions until you pass a provider, and the map asks a public tile provider for its tiles once it mounts, so choose the basemap whose terms and privacy you accept."
         <p class="ProductPage_paragraph">
           "The "
           <a class="ProductPage_link" href="https://docs.mapcairn.org/">

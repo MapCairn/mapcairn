@@ -17,7 +17,7 @@ A basemap is a `BasemapDefinition`: an id, a name and a source, which is a vecto
 
 ## The picker and the credits
 
-Name the `layers` tool and the sheet that Layers opens starts with a short "Map style" row, above the layers, that says which basemap is showing, such as "Bright". Press it and it opens to every basemap, as tiles with the one on screen marked. The Flat and Globe switch is on a line of its own under the row, always in view. The row starts closed. Once a basemap's provider is down, a note and "Try again" show under it, whether it is open or not. The credits the basemap's providers ask for are always on the map, in the credits button, so there is nothing to add. In `src/main.ts` from Get started, change the line that sets `tools` to `map.setAttribute("tools", "search layers");`.
+Name the `layers` tool and the sheet that Layers opens starts with a short "Map style" row, above the layers, that says which basemap is showing, such as "Bright". Press it and it opens to every basemap, as tiles with the one on screen marked. The Flat and Globe switch is on a line of its own under the row, always in view. The row starts closed. Once a basemap's provider is down, a note and "Try again" show under it, whether it is open or not. The credits the basemap's providers ask for are always on the map, in the credits button, so there is nothing to add. In `src/main.ts` from Get started, change the line that sets `tools` to `map.setAttribute("tools", "layers");`.
 With no `basemap` attribute the element shows Bright in the light theme and Fiord in the dark theme with the built-in catalogue. After a person picks one in the sheet, their choice stays, is saved through `services.settings` and is written to the link through `services.url`. The picker's tiles are plain colour swatches, because the built-in definitions name no preview image; a definition of your own can name one in `thumbnail`. An id saved earlier that the catalogue no longer holds opens on the catalogue's default.
 
 ## Start on one basemap
@@ -69,14 +69,18 @@ To keep a different default for each theme, with Bright in light and Fiord in da
 import {
   BASEMAPS,
   createBasemapCatalogue,
-  createFakeServices,
+  type MapAdapterFactory,
 } from "@mapcairn/sdk";
+import { createBrowserServices } from "@mapcairn/sdk/browser-services";
 
 const offered = BASEMAPS.filter(({ id }) => id === "bright" || id === "fiord");
 
-export const services = createFakeServices({
-  basemaps: createBasemapCatalogue(offered, "bright", { dark: "fiord" }),
-});
+export function servicesWithTwoBasemaps(createMapAdapter: MapAdapterFactory) {
+  return createBrowserServices({
+    createMapAdapter,
+    basemaps: createBasemapCatalogue(offered, "bright", { dark: "fiord" }),
+  });
+}
 ```
 
 `createBasemapCatalogue` throws, at start-up, if the list is empty, repeats an id or leaves out the default. The element reports the same mistakes in `basemaps` as a `mapcairn-error`.

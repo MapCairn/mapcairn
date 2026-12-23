@@ -1531,6 +1531,7 @@ export interface FakeServiceHandles {
 // @public
 export interface FakeServices extends Services {
     readonly fakes: FakeServiceHandles;
+    readonly search: SearchProvider;
 }
 
 // @public
@@ -4440,7 +4441,7 @@ export interface Services {
     readonly messages: MessageCatalogue;
     readonly preferences: DevicePreferences;
     readonly routing?: RoutingProvider;
-    readonly search: SearchProvider;
+    readonly search?: SearchProvider;
     readonly selection?: FeatureSelection;
     readonly settings: SettingsStore;
     readonly suggestions?: SuggestionProvider;

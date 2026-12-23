@@ -1,12 +1,9 @@
 /// <reference types="vite/client" />
 import "@mapcairn/sdk/styles.css";
 import "./page.css";
-import {
-  createFakeServices,
-  defineMapCairnElement,
-  type MapCairnMapElement,
-} from "@mapcairn/sdk";
+import { defineMapCairnElement, type MapCairnMapElement } from "@mapcairn/sdk";
 import { createMapLibreMapAdapter } from "@mapcairn/sdk/adapter-maplibre";
+import { createBrowserServices } from "@mapcairn/sdk/browser-services";
 
 const createMapAdapter = () =>
   createMapLibreMapAdapter({
@@ -24,8 +21,8 @@ function createMap(): MapCairnMapElement {
   map.setAttribute("latitude", "-33.92");
   map.setAttribute("longitude", "18.42");
   map.setAttribute("zoom", "11");
-  map.setAttribute("tools", "search");
-  map.services = createFakeServices({ createMapAdapter });
+  map.setAttribute("tools", "draw locate settings");
+  map.services = createBrowserServices({ createMapAdapter });
   return map;
 }
 

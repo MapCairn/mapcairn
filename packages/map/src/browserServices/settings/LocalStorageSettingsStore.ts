@@ -177,13 +177,21 @@ function defaultStorage(): Storage | undefined {
   return typeof localStorage === "undefined" ? undefined : localStorage;
 }
 
-/** The part of `window` the store listens to for changes made in other tabs. */
+/**
+ * The part of `window` the store listens to for changes made in other tabs.
+ *
+ * @internal
+ */
 export interface StorageEventTarget {
   addEventListener(type: "storage", listener: (event: Event) => void): void;
   removeEventListener(type: "storage", listener: (event: Event) => void): void;
 }
 
-/** Options for {@link LocalStorageSettingsStore}. */
+/**
+ * Options for {@link LocalStorageSettingsStore}.
+ *
+ * @internal
+ */
 export interface LocalStorageSettingsStoreOptions {
   /**
    * Returns the storage to use. Called on every access, because merely
@@ -216,6 +224,8 @@ export interface LocalStorageSettingsStoreOptions {
  *   While there is at least one subscriber, the store listens for `storage`
  *   events and adopts changes made in other tabs. It stops listening when the
  *   last subscriber leaves.
+ *
+ * @internal
  */
 export class LocalStorageSettingsStore implements SettingsStore {
   readonly #getStorage: () => Storage | undefined;

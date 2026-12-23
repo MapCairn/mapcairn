@@ -42,7 +42,7 @@ if (container) {
 }
 ```
 
-`./services` is your module. It builds the `Services` with adapters of your own in place of `createFakeServices()` (the [README](https://github.com/MapCairn/mapcairn/blob/main/README.md#embed-a-map) has the setup). The map adapter you write also loads the engine's stylesheet: the reference adapter imports `maplibre-gl/dist/maplibre-gl.css`. The element needs a height in your page's CSS. The server sends an empty container, so the element is created in the browser and there is nothing to hydrate.
+`./services` is your module. It builds the `Services` with `createBrowserServices` and any adapters of your own (the [README](https://github.com/MapCairn/mapcairn/blob/main/README.md#embed-a-map) has the setup). The map adapter you write also loads the engine's stylesheet: the reference adapter imports `maplibre-gl/dist/maplibre-gl.css`. The element needs a height in your page's CSS. The server sends an empty container, so the element is created in the browser and there is nothing to hydrate.
 
 ### What the build emits
 

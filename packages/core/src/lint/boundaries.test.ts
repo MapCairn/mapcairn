@@ -91,6 +91,16 @@ describe("dependency-cruiser boundaries", () => {
     "packages/web/src/adapters/clipboard/badRoot.ts":
       'import { x } from "../../composition/goodRoot";\nexport const y = x;\n',
 
+    // the browser services are an entry point the interface never imports.
+    "packages/map/src/browserServices/index.ts":
+      "export const clipboard = 1;\n",
+    "packages/map/src/browserServices/badUi.ts":
+      'import { ui } from "../ui/index";\nexport const x = ui;\n',
+    "packages/map/src/ui/badBrowserService.ts":
+      'import { clipboard } from "../browserServices/index";\nexport const x = clipboard;\n',
+    "packages/web/src/adapters/clipboard/goodShared.ts":
+      'import { clipboard } from "../../../../map/src/browserServices/index";\nexport const x = clipboard;\n',
+
     // the engine library stays in the engine adapter.
     "packages/map/src/ui/badMaplibre.ts":
       'import { Map } from "maplibre-gl";\nexport const x = Map;\n',
@@ -322,6 +332,14 @@ describe("dependency-cruiser boundaries", () => {
       "packages/web/src/adapters/clipboard/badUi.ts",
     ],
     [
+      "browser-services-use-core-only",
+      "packages/map/src/browserServices/badUi.ts",
+    ],
+    [
+      "interface-has-no-browser-services",
+      "packages/map/src/ui/badBrowserService.ts",
+    ],
+    [
       "composition-root-is-not-a-singleton",
       "packages/web/src/adapters/clipboard/badRoot.ts",
     ],
@@ -456,6 +474,7 @@ describe("dependency-cruiser boundaries", () => {
     "packages/core/src/good/importsTurf.ts",
     "packages/core/src/ports/goodType.ts",
     "packages/web/src/composition/goodRoot.ts",
+    "packages/web/src/adapters/clipboard/goodShared.ts",
     "packages/adapter-maplibre/src/goodMaplibre.ts",
     "packages/adapter-maplibre/src/goodCore.ts",
     "packages/web/src/adapters/maplibre/workerUrl.ts",
@@ -520,6 +539,7 @@ describe("Biome rules", () => {
     "packages/map/src/host/globals.ts": globals,
     "packages/map/src/host/cookie.ts": 'document.cookie = "a=b";\n',
     "packages/web/src/adapters/x/globals.ts": globals,
+    "packages/map/src/browserServices/x/globals.ts": globals,
     "packages/map/src/host/globals.test.ts": globals,
     "packages/core/src/pure/dom.ts": lines(
       "export const a = window;",
@@ -727,6 +747,7 @@ describe("Biome rules", () => {
     "sites/docs/src/Example/goodImports.tsx",
     "packages/map/src/ui/Example/goodA11y.tsx",
     "packages/web/src/adapters/x/globals.ts",
+    "packages/map/src/browserServices/x/globals.ts",
     "packages/map/src/host/globals.test.ts",
     "packages/core/src/pure/ok.ts",
     "packages/core/src/pure/dom.test.ts",

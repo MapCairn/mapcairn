@@ -19,18 +19,17 @@ There are tile, feed, vector tile, heatmap and query layers. A tile layer is the
 
 ## Define the layer and give it to the map
 
-Create `src/layers.ts` with this. It has its own `createMap`, which names the `layers` tool, the sheet where layers are listed, in place of the search box from Get started. The tile address is a placeholder: use the address of tiles you may use, and read the provider's terms first.
+Create `src/layers.ts` with this. It has its own `createMap`, which names the `layers` tool, the sheet where layers are listed, in place of the tools from Get started. The tile address is a placeholder: use the address of tiles you may use, and read the provider's terms first.
 
 ```ts check
 /// <reference types="vite/client" />
 import {
-  createFakeServices,
   defineMapCairnElement,
-  emptyLayerCatalogue,
   type MapCairnMapElement,
   type TileLayerDefinition,
 } from "@mapcairn/sdk";
 import { createMapLibreMapAdapter } from "@mapcairn/sdk/adapter-maplibre";
+import { createBrowserServices } from "@mapcairn/sdk/browser-services";
 
 const OVERLAY: TileLayerDefinition = {
   id: "example-overlay",
@@ -64,10 +63,7 @@ export function createMap(): MapCairnMapElement {
   map.setAttribute("longitude", "18.42");
   map.setAttribute("zoom", "9");
   map.setAttribute("tools", "layers");
-  map.services = createFakeServices({
-    layers: emptyLayerCatalogue,
-    createMapAdapter,
-  });
+  map.services = createBrowserServices({ createMapAdapter });
   map.layers = [OVERLAY];
   return map;
 }
@@ -79,7 +75,7 @@ Now change `src/main.ts`. Delete `createMapAdapter` and `createMap`, and the imp
 import { createMap } from "./layers";
 ```
 
-The element checks every definition when it draws and refuses the list with one `mapcairn-error` that lists each problem, prefixed with the layer's id, so a mistake in a definition shows at once and does not wait for someone to turn the layer on. A list of layers is given once: `createFakeServices` makes a layer catalogue of its own, and the element will not take plain `layers` as well, so the code passes `emptyLayerCatalogue` as `services.layers`, which counts as no catalogue.
+The element checks every definition when it draws and refuses the list with one `mapcairn-error` that lists each problem, prefixed with the layer's id, so a mistake in a definition shows at once and does not wait for someone to turn the layer on. A list of layers is given once: the element will not take plain `layers` when `services.layers` holds a catalogue of your own.
 
 ## Turn it on
 

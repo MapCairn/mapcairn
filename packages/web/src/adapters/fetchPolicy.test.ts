@@ -4,8 +4,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SAMPLE_FEED_LAYER } from "@mapcairn/core";
+import { FetchLayerSource } from "@mapcairn/map/browser-services";
 import { describe, expect, it, vi } from "vitest";
-import { FetchLayerSource } from "./layers/FetchLayerSource";
 import { ValhallaRoutingProvider } from "./routing/ValhallaRoutingProvider";
 import { NominatimSearchProvider } from "./search/NominatimSearchProvider";
 import { PhotonSuggestionProvider } from "./search/PhotonSuggestionProvider";
@@ -30,7 +30,8 @@ function recordingFetch() {
 }
 
 /**
- * Every fetch adapter in `packages/web/src/adapters`, with what it may send
+ * Every fetch adapter in `packages/web/src/adapters` and in the SDK's browser
+ * services, with what it may send
  * and how many requests the calls below make. The routing and Nominatim servers' terms ask for a valid Referer, so
  * they get the site's origin and never the page, the query or the fragment;
  * the layer and Photon requests send none. None sends a cookie. A change here
@@ -38,7 +39,7 @@ function recordingFetch() {
  */
 const POLICIES: readonly {
   readonly name: string;
-  /** The adapter's source file, in this folder, that the static check finds. */
+  /** The adapter's source file, in its own folder, that the static check finds. */
   readonly file: string;
   readonly count: number;
   readonly policy: FetchPolicy;
@@ -123,18 +124,24 @@ const NOT_PROVIDERS: ReadonlySet<string> = new Set([
   "errorReporting/BeaconErrorReporter.ts",
 ]);
 
-const ADAPTERS = path.dirname(fileURLToPath(import.meta.url));
+const HOST_ADAPTERS = path.dirname(fileURLToPath(import.meta.url));
 
-/** The source files below `dir`, as paths relative to the adapters folder. */
-function sourceFiles(dir: string): string[] {
+/** The folders that hold every fetch adapter: this one, and the SDK's browser services. */
+const ADAPTER_FOLDERS = [
+  HOST_ADAPTERS,
+  path.resolve(HOST_ADAPTERS, "../../../map/src/browserServices"),
+];
+
+/** The source files below `dir`, as paths relative to `root`. */
+function sourceFiles(root: string, dir = root): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
-      return sourceFiles(full);
+      return sourceFiles(root, full);
     }
     const isSource = /\.tsx?$/.test(entry.name) && !/\.test\./.test(entry.name);
     return isSource
-      ? [path.relative(ADAPTERS, full).split(path.sep).join("/")]
+      ? [path.relative(root, full).split(path.sep).join("/")]
       : [];
   });
 }
@@ -149,9 +156,12 @@ function withoutComments(source: string): string {
 describe("the table above", () => {
   it("lists every adapter file that calls fetch, once for each call site", () => {
     const calling = new Map<string, number>();
-    for (const file of sourceFiles(ADAPTERS)) {
+    const files = ADAPTER_FOLDERS.flatMap((root) =>
+      sourceFiles(root).map((file) => ({ root, file })),
+    );
+    for (const { root, file } of files) {
       const source = withoutComments(
-        readFileSync(path.join(ADAPTERS, file), "utf8"),
+        readFileSync(path.join(root, file), "utf8"),
       );
       const sites = source.match(
         /(?<![\w$])(?:this\.)?#?fetch\(|\.fetch\(|\bglobalThis\.fetch\(/g,

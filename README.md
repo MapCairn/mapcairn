@@ -88,7 +88,7 @@ The install command at the top of this page installs `@mapcairn/sdk`. It is the 
 
 `@mapcairn/sdk` re-exports `core`, `map` and `theme` from its root, and the MapLibre adapter at `@mapcairn/sdk/adapter-maplibre`. Its root never imports the engine, so an app that does not import the subpath carries none. Its stylesheet is the three the packages ship, in order: tokens, the map's, the engine's. The individual packages are the advanced option, for a host that wants fewer dependencies: `core` has no React or browser dependency, `theme` installs without the interface, and the adapter is a package of its own (see [Packages](#packages)). [`packages/sdk/README.md`](packages/sdk/README.md) lists the entry points and says how to keep one copy of a package when you also list it directly.
 
-A map that shows is three files in a Vite project: the page, a style sheet that gives the map a height, and the entry file. Together they are a whole app. It draws a `<mapcairn-map>` element, with the interface around the map and a search box at the top, and builds its services with the MapLibre adapter. The adapter needs the URL of the engine's worker file, which in a Vite app is the bundler's own worker URL import.
+A map that shows is three files in a Vite project: the page, a style sheet that gives the map a height, and the entry file. Together they are a whole app. It draws a `<mapcairn-map>` element, with the interface around the map and buttons to draw, find your position and change the settings, and builds its services with `createBrowserServices` and the MapLibre adapter. The adapter needs the URL of the engine's worker file, which in a Vite app is the bundler's own worker URL import.
 
 `index.html`:
 
@@ -129,12 +129,9 @@ mapcairn-map {
 /// <reference types="vite/client" />
 import "@mapcairn/sdk/styles.css";
 import "./page.css";
-import {
-  createFakeServices,
-  defineMapCairnElement,
-  type MapCairnMapElement,
-} from "@mapcairn/sdk";
+import { defineMapCairnElement, type MapCairnMapElement } from "@mapcairn/sdk";
 import { createMapLibreMapAdapter } from "@mapcairn/sdk/adapter-maplibre";
+import { createBrowserServices } from "@mapcairn/sdk/browser-services";
 
 const createMapAdapter = () =>
   createMapLibreMapAdapter({
@@ -152,8 +149,8 @@ function createMap(): MapCairnMapElement {
   map.setAttribute("latitude", "-33.92");
   map.setAttribute("longitude", "18.42");
   map.setAttribute("zoom", "11");
-  map.setAttribute("tools", "search");
-  map.services = createFakeServices({ createMapAdapter });
+  map.setAttribute("tools", "draw locate settings");
+  map.services = createBrowserServices({ createMapAdapter });
   return map;
 }
 
@@ -166,7 +163,7 @@ root.append(createMap());
 
 The first line of `main.ts`, `/// <reference types="vite/client" />`, gives TypeScript the types of the `?worker&url` import and of a plain CSS import. Vite's `vanilla-ts` template (`npm create vite@latest -- --template vanilla-ts`, whose `index.html` and `src/main.ts` you replace with the two above) already gives TypeScript the `vite/client` types, so the line is only needed when your project does not. Without the types, `tsc --noEmit` reports TS2307 for the worker import, always, and TS2882 for `import "./page.css"` when `noUncheckedSideEffectImports` is on, as it is by default in the TypeScript 7.0 checked here.
 
-Search and the rest of the interface run on the SDK's in-memory fakes, so search shows sample results until you add a search adapter, and nothing but the map is requested. Another bundler must serve `maplibre-gl/dist/maplibre-gl-worker.mjs` as a same-origin file and resolve `loadWorkerUrl` to its address. The adapter makes no request until a map mounts, and then asks only for what the basemap names. The basemap shown follows the theme: the element draws the built-in catalogue's Bright in the light theme and Fiord in the dark theme, so the map and its placeholder colour agree in both. Both are served by a public tile provider (OpenFreeMap), so choose the basemap whose terms and privacy you accept. To show one basemap in every theme, set the `basemap` attribute to its id; an id the catalogue does not hold is a `MapCairnError`, reported as a `mapcairn-error` event.
+`createBrowserServices` fills the ports a browser can fill: the device's position, the clipboard, files, the system theme, the page address and settings kept between visits. It brings no search, suggestion or routing service, because whose to use is your decision, so the interface offers neither search nor directions until you pass a provider, and nothing but the map is requested. It keeps settings in `localStorage` under `mapcairn:` and writes the view to the address after the `#`; pass your own `settings` or `url` to change that. Another bundler must serve `maplibre-gl/dist/maplibre-gl-worker.mjs` as a same-origin file and resolve `loadWorkerUrl` to its address. The adapter makes no request until a map mounts, and then asks only for what the basemap names. The basemap shown follows the theme: the element draws the built-in catalogue's Bright in the light theme and Fiord in the dark theme, so the map and its placeholder colour agree in both. Both are served by a public tile provider (OpenFreeMap), so choose the basemap whose terms and privacy you accept. To show one basemap in every theme, set the `basemap` attribute to its id; an id the catalogue does not hold is a `MapCairnError`, reported as a `mapcairn-error` event.
 
 Under a strict Content Security Policy, this page needs only the default basemaps' origin (Bright and Fiord share it), `https://tiles.openfreemap.org`, in `connect-src` and `img-src`, with the worker served from the page's own origin. A policy line to start from. The release's consumer check builds this page from the blocks above as written and runs it in Chromium under exactly this line, with the default basemap's real Bright style document and stand-in tiles, sprite and glyphs answered locally. It fails on any violation, and fails if the page still draws with `https://tiles.openfreemap.org` taken out of `connect-src` or `'self'` out of `worker-src`. The `img-src` entry is not proved by it: Bright's layers load no raster tiles and taking the origin out raised no violation, so it stays for a basemap that does.
 

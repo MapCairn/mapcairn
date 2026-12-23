@@ -40,7 +40,7 @@ const ENGINE_ADAPTERS =
 
 /** The code entry points of the three packages: the modules their `exports` point at under the source condition. */
 const THREE_PACKAGE_MODULES =
-  "(core|map|theme)/src/index\\.ts|core/src/contracts/index\\.ts";
+  "(core|map|theme)/src/index\\.ts|core/src/contracts/index\\.ts|map/src/browserServices/index\\.ts";
 
 /** The stylesheets of the three packages (`@mapcairn/theme/tokens.css` and its opt-in `fonts.css`, `@mapcairn/map/styles.css`), the first and last as compiled. */
 const THREE_PACKAGE_STYLESHEETS =
@@ -63,7 +63,7 @@ const ADAPTER_ENTRY_POINTS =
  * the root and one for each subpath, and its compiled stylesheet.
  */
 const UMBRELLA_ENTRY_POINTS =
-  "sdk/src/(index|core|coreContracts|adapterMaplibre|theme)\\.ts|sdk/dist/styles\\.css";
+  "sdk/src/(index|core|coreContracts|adapterMaplibre|browserServices|theme)\\.ts|sdk/dist/styles\\.css";
 
 /** Everything a site may import from `packages/`. */
 const SDK_ENTRY_POINTS = `^packages/(${THREE_PACKAGE_MODULES}|${THREE_PACKAGE_STYLESHEETS}|${UMBRELLA_ENTRY_POINTS})$`;
@@ -296,9 +296,34 @@ module.exports = {
       name: "adapters-do-not-reach-into-ui",
       severity: "error",
       comment:
-        "Adapters implement ports from core. They may not import the ui or the generic hooks.",
+        "Adapters implement ports from core. They may import the shared request helpers of the browser services entry point, never the ui.",
       from: { path: "^packages/web/src/adapters/" },
-      to: { path: "^packages/map/src" },
+      to: {
+        path: "^packages/map/src",
+        pathNot: "^packages/map/src/browserServices/index\\.ts$",
+      },
+    },
+    {
+      name: "interface-has-no-browser-services",
+      severity: "error",
+      comment:
+        "The map interface reaches a browser service through a port only. The browser services are an entry point of their own, so a host that brings its own loads none of them.",
+      from: {
+        path: "^packages/map/src",
+        pathNot: "^packages/map/src/browserServices/",
+      },
+      to: { path: "^packages/map/src/browserServices/" },
+    },
+    {
+      name: "browser-services-use-core-only",
+      severity: "error",
+      comment:
+        "The browser services implement ports from core. They may not import the interface.",
+      from: { path: "^packages/map/src/browserServices/" },
+      to: {
+        path: "^packages/",
+        pathNot: "^packages/(core/src/|map/src/browserServices/)",
+      },
     },
     {
       name: "composition-root-is-not-a-singleton",
