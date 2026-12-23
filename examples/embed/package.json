@@ -13,9 +13,9 @@
     "typecheck": "pnpm --dir ../.. run build:sdk && tsc --noEmit"
   },
   "dependencies": {
-    "@mapcairn/core": "1.0.0-rc.1",
-    "@mapcairn/map": "1.0.0-rc.1",
-    "@mapcairn/theme": "1.0.0-rc.1",
+    "@mapcairn/core": "1.0.0",
+    "@mapcairn/map": "1.0.0",
+    "@mapcairn/theme": "1.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

@@ -1,6 +1,6 @@
 {
   "name": "@mapcairn/sdk",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0",
   "description": "Mark the way. One install and one import for the MapCairn SDK: core, map and theme, with the MapLibre adapter and a browser build for pages with no build step at subpaths",
   "license": "Apache-2.0",
   "repository": {
@@ -114,10 +114,10 @@
     "typecheck": "pnpm --dir ../.. run build:sdk && tsc --noEmit"
   },
   "dependencies": {
-    "@mapcairn/adapter-maplibre": "1.0.0-rc.1",
-    "@mapcairn/core": "1.0.0-rc.1",
-    "@mapcairn/map": "1.0.0-rc.1",
-    "@mapcairn/theme": "1.0.0-rc.1"
+    "@mapcairn/adapter-maplibre": "1.0.0",
+    "@mapcairn/core": "1.0.0",
+    "@mapcairn/map": "1.0.0",
+    "@mapcairn/theme": "1.0.0"
   },
   "peerDependencies": {
     "maplibre-gl": "^6.21.0",

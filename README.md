@@ -36,7 +36,7 @@ npm install @mapcairn/sdk maplibre-gl
 
 The playground in its light and dark themes, with the earthquakes layer on and a line drawn. Map data and tile credits are in [`ATTRIBUTIONS.md`](ATTRIBUTIONS.md).
 
-**Status:** release candidate for 1.0.0, published under the `next` tag: until `1.0.0`, add `@next` to every `@mapcairn` package name in the install commands on this page. The public API is meant to stay as it is here; a problem found in the candidate is fixed in the next one. From `1.0.0` a `1.x` release only adds to the public API, apart from the parts marked `@beta`. The [changelog](CHANGELOG.md) says what changed, and [what counts as the public API](https://docs.mapcairn.org/guides/public-api/) says what is covered.
+**Status:** stable. A `1.x` release only adds to the public API, apart from the parts marked `@beta`, and a breaking change needs a new major version, so a caret range is safe to use. The [changelog](CHANGELOG.md) says what each release changes, and [what counts as the public API](https://docs.mapcairn.org/guides/public-api/) says what is covered.
 
 ## Use the element in a plain HTML page
 
