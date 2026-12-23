@@ -731,17 +731,19 @@ export interface MapEvents {
  *   call the methods below. {@link MapAdapter.setKeyboardEnabled} turns the
  *   engine's own key handling off for that reason.
  *
- * @beta The adapter port is still open: its members and the types they take
- *   can change in a minor release while more engines and hosts use it. Only a
- *   host that draws with `mountMap` avoids it in its own code: the element
- *   routes call `createMapLibreMapAdapter` and set `Services.createMapAdapter`,
- *   both `@beta`.
+ * A host passes an adapter on, from `createMapLibreMapAdapter` to
+ *   `Services.createMapAdapter`, and that is part of the public API. Every
+ *   member below is `@beta`: writing an adapter of your own, or calling one,
+ *   can need a change in a minor release while more engines and hosts use the
+ *   port.
  */
 export interface MapAdapter {
   /**
    * The credits for the engine that draws the map, which the interface shows
    * after the basemap's own. Fixed for the adapter's life and available before
    * `mount`.
+   *
+   * @beta See {@link MapAdapter}.
    */
   readonly credits: readonly AttributionEntry[];
   /**
@@ -750,56 +752,114 @@ export interface MapAdapter {
    * refuses any other name that has no control or variable. They are fixed for
    * the adapter's life and available before `mount`, and they must not repeat
    * the box edges or `limit`, which a query layer's request fills.
+   *
+   * @beta See {@link MapAdapter}.
    */
   readonly urlPlaceholders: readonly string[];
   /**
    * Creates the engine inside `host`. Rejects with a `MapEngineError` when the
    * engine cannot start (for example, no WebGL).
+   *
+   * @beta See {@link MapAdapter}.
    */
   mount(host: MapHostElement, options: MapMountOptions): Promise<void>;
-  /** Removes the engine and every listener it added. Safe to call twice. */
+  /**
+   * Removes the engine and every listener it added. Safe to call twice.
+   *
+   * @beta See {@link MapAdapter}.
+   */
   destroy(): void;
 
-  /** The view the map shows now. It is updated as the map moves. */
+  /**
+   * The view the map shows now. It is updated as the map moves.
+   *
+   * @beta See {@link MapAdapter}.
+   */
   getView(): ViewState;
-  /** Moves the map to the parts of the view that are given and keeps the rest. A move may animate unless animation is off. */
+  /**
+   * Moves the map to the parts of the view that are given and keeps the rest. A move may animate unless animation is off.
+   *
+   * @beta See {@link MapAdapter}.
+   */
   setView(view: Partial<ViewState>, options?: MapMoveOptions): void;
-  /** Zooms in by one level, towards the centre of the map. */
+  /**
+   * Zooms in by one level, towards the centre of the map.
+   *
+   * @beta See {@link MapAdapter}.
+   */
   zoomIn(options?: MapMoveOptions): void;
-  /** Zooms out by one level, from the centre of the map. */
+  /**
+   * Zooms out by one level, from the centre of the map.
+   *
+   * @beta See {@link MapAdapter}.
+   */
   zoomOut(options?: MapMoveOptions): void;
-  /** Moves the view by a number of screen pixels (positive x is right, positive y is down). */
+  /**
+   * Moves the view by a number of screen pixels (positive x is right, positive y is down).
+   *
+   * @beta See {@link MapAdapter}.
+   */
   panBy(dx: number, dy: number, options?: MapMoveOptions): void;
-  /** Rotates by degrees clockwise. */
+  /**
+   * Rotates by degrees clockwise.
+   *
+   * @beta See {@link MapAdapter}.
+   */
   rotateBy(degrees: number, options?: MapMoveOptions): void;
-  /** Sets the bearing to north. */
+  /**
+   * Sets the bearing to north.
+   *
+   * @beta See {@link MapAdapter}.
+   */
   resetBearing(options?: MapMoveOptions): void;
-  /** Moves and zooms so the box fills the map, inside the padding, and not past `maxZoom` when that is given. */
+  /**
+   * Moves and zooms so the box fills the map, inside the padding, and not past `maxZoom` when that is given.
+   *
+   * @beta See {@link MapAdapter}.
+   */
   fitBounds(bounds: Bounds, options?: MapFitOptions): void;
 
-  /** Normalised zoom limits of the active basemap. */
+  /**
+   * Normalised zoom limits of the active basemap.
+   *
+   * @beta See {@link MapAdapter}.
+   */
   getMinZoom(): number;
-  /** The deepest normalised zoom the active basemap allows. */
+  /**
+   * The deepest normalised zoom the active basemap allows.
+   *
+   * @beta See {@link MapAdapter}.
+   */
   getMaxZoom(): number;
 
   /**
    * The pixel of a position on the map host. On a flat map the longitude
    * names the copy of the world: 190 is one world east of -170, so the ui
    * picks the copy it draws (`placePoint`, `placePath`).
+   *
+   * @beta See {@link MapAdapter}.
    */
   project(latlng: LatLng): PixelPoint;
-  /** The position under a pixel, with its longitude in [-180, 180). */
+  /**
+   * The position under a pixel, with its longitude in [-180, 180).
+   *
+   * @beta See {@link MapAdapter}.
+   */
   unproject(point: PixelPoint): LatLng;
   /**
    * Whether a place is on the side of the map the person can see. Always true
    * on a flat map. On a globe it is false for a place beyond the horizon,
    * where `project` still returns a pixel that must not be drawn.
+   *
+   * @beta See {@link MapAdapter}.
    */
   isVisible(latlng: LatLng): boolean;
   /**
    * Ground resolution at a latitude (defaults to the view centre) at the
    * current zoom. On a globe it is the view centre's resolution wherever
    * asked, because the sphere has one scale (`mapMetresPerPixel`).
+   *
+   * @beta See {@link MapAdapter}.
    */
   metresPerPixel(lat?: number): number;
 
@@ -808,19 +868,35 @@ export interface MapAdapter {
    * style has loaded. If it cannot load, rejects with a `MapEngineError` and
    * leaves the previous basemap and its zoom limits in place, so the map
    * keeps working.
+   *
+   * @beta See {@link MapAdapter}.
    */
   setBasemap(basemap: BasemapDefinition): Promise<void>;
   /**
    * Draws the map flat or as a globe. The adapter applies it again after every
    * style load, so a basemap swap keeps it and a style's own request for a
    * different shape is ignored.
+   *
+   * @beta See {@link MapAdapter}.
    */
   setProjection(projection: MapProjection): void;
-  /** Turns every engine animation on or off (reduced motion). */
+  /**
+   * Turns every engine animation on or off (reduced motion).
+   *
+   * @beta See {@link MapAdapter}.
+   */
   setAnimationEnabled(enabled: boolean): void;
-  /** Turns the engine's own keyboard handling on or off. */
+  /**
+   * Turns the engine's own keyboard handling on or off.
+   *
+   * @beta See {@link MapAdapter}.
+   */
   setKeyboardEnabled(enabled: boolean): void;
-  /** Moves keyboard focus to the map host. */
+  /**
+   * Moves keyboard focus to the map host.
+   *
+   * @beta See {@link MapAdapter}.
+   */
   focus(): void;
 
   /**
@@ -829,28 +905,48 @@ export interface MapAdapter {
    * first set, until `setLayerOrder` says otherwise; setting a
    * layer again keeps its place. They survive `setBasemap`, and may be set
    * before `mount`, which draws them once the map has loaded.
+   *
+   * @beta See {@link MapAdapter}.
    */
   setFeatureLayer(id: string, features: readonly MapFeature[]): void;
-  /** Draws or updates a tile overlay under `id`. */
+  /**
+   * Draws or updates a tile overlay under `id`.
+   *
+   * @beta See {@link MapAdapter}.
+   */
   setTileLayer(id: string, overlay: MapTileOverlay): void;
-  /** Draws polygons and lines under `id`, replacing what was drawn under that id. */
+  /**
+   * Draws polygons and lines under `id`, replacing what was drawn under that id.
+   *
+   * @beta See {@link MapAdapter}.
+   */
   setShapeLayer(id: string, shapes: MapShapes): void;
   /**
    * Draws polygons or lines with a look each under `id`, replacing what was
    * drawn under that id. They survive `setBasemap` like the other data layers.
+   *
+   * @beta See {@link MapAdapter}.
    */
   setStyledShapes(id: string, layer: MapStyledShapes): void;
   /**
    * Draws a vector tile layer under `id`, replacing what was drawn under that
    * id. Its features are not tappable, because the ui never receives them.
+   *
+   * @beta See {@link MapAdapter}.
    */
   setVectorLayer(id: string, layer: MapVectorTiles): void;
   /**
    * Draws point density as a heatmap under `id`, replacing what was drawn
    * under that id.
+   *
+   * @beta See {@link MapAdapter}.
    */
   setHeatmapLayer(id: string, heatmap: MapHeatmap): void;
-  /** Removes whatever is drawn under `id`. Does nothing for an unknown id. */
+  /**
+   * Removes whatever is drawn under `id`. Does nothing for an unknown id.
+   *
+   * @beta See {@link MapAdapter}.
+   */
   removeLayer(id: string): void;
   /**
    * Asks the engine to request again what a tile layer, a vector tile layer or
@@ -904,9 +1000,15 @@ export interface MapAdapter {
    * first, each listed once. Empty when nothing is there or the map is not
    * ready. The ui calls it for the keyboard route to the list a multi-feature
    * tap opens.
+   *
+   * @beta See {@link MapAdapter}.
    */
   featuresAt(point: PixelPoint): readonly MapFeatureHit[];
-  /** The box of latitudes and longitudes the map shows now, covering a rotated map. */
+  /**
+   * The box of latitudes and longitudes the map shows now, covering a rotated map.
+   *
+   * @beta See {@link MapAdapter}.
+   */
   getBounds(): Bounds;
   /**
    * Draws the map with its data layers as a PNG.
@@ -944,6 +1046,8 @@ export interface MapAdapter {
    * memory pressure, on iOS especially) is an `export-failed` error without a
    * `kind`; and a tile that errors (a 404, a 429, a blocked response) still
    * lets the map settle, so the image is saved with a gap and no error.
+   *
+   * @beta See {@link MapAdapter}.
    */
   toImage(options?: MapImageOptions): Promise<Blob>;
 
@@ -954,10 +1058,16 @@ export interface MapAdapter {
    * An empty list turns handle gestures off. Handles belong to the adapter,
    * not to the style, so they survive `setBasemap`. A press already in
    * progress carries on with the handle it began on.
+   *
+   * @beta See {@link MapAdapter}.
    */
   setEditHandles(handles: readonly MapEditHandle[]): void;
 
-  /** Subscribes to an event. Returns the unsubscribe function. */
+  /**
+   * Subscribes to an event. Returns the unsubscribe function.
+   *
+   * @beta See {@link MapAdapter}.
+   */
   on<K extends keyof MapEvents>(
     event: K,
     handler: (payload: MapEvents[K]) => void,
@@ -967,7 +1077,5 @@ export interface MapAdapter {
 /**
  * Builds a fresh, unmounted map adapter. The composition root supplies this,
  * so the ui gets an engine without importing one.
- *
- * @beta See {@link MapAdapter}.
  */
 export type MapAdapterFactory = () => MapAdapter;

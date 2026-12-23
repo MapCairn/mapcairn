@@ -2333,49 +2333,87 @@ export const MAP_KEY_HELP: readonly ShippedKeyHelpEntry[];
 // @public
 export const MAP_SHAPE_ATTRIBUTE = "data-map-shape";
 
-// @beta
+// @public
 export interface MapAdapter {
+    // @beta
     readonly credits: readonly AttributionEntry[];
+    // @beta
     destroy(): void;
+    // @beta
     featuresAt(point: PixelPoint): readonly MapFeatureHit[];
+    // @beta
     fitBounds(bounds: Bounds, options?: MapFitOptions): void;
+    // @beta
     focus(): void;
+    // @beta
     getBounds(): Bounds;
+    // @beta
     getMaxZoom(): number;
+    // @beta
     getMinZoom(): number;
+    // @beta
     getView(): ViewState;
+    // @beta
     isVisible(latlng: LatLng): boolean;
+    // @beta
     metresPerPixel(lat?: number): number;
+    // @beta
     mount(host: MapHostElement, options: MapMountOptions): Promise<void>;
+    // @beta
     on<K extends keyof MapEvents>(event: K, handler: (payload: MapEvents[K]) => void): () => void;
+    // @beta
     panBy(dx: number, dy: number, options?: MapMoveOptions): void;
+    // @beta
     project(latlng: LatLng): PixelPoint;
+    // @beta
     refreshLayer(id: string): void;
+    // @beta
     removeLayer(id: string): void;
+    // @beta
     resetBearing(options?: MapMoveOptions): void;
+    // @beta
     rotateBy(degrees: number, options?: MapMoveOptions): void;
+    // @beta
     setAnimationEnabled(enabled: boolean): void;
+    // @beta
     setBasemap(basemap: BasemapDefinition): Promise<void>;
+    // @beta
     setEditHandles(handles: readonly MapEditHandle[]): void;
+    // @beta
     setFeatureLayer(id: string, features: readonly MapFeature[]): void;
+    // @beta
     setHeatmapLayer(id: string, heatmap: MapHeatmap): void;
+    // @beta
     setKeyboardEnabled(enabled: boolean): void;
+    // @beta
     setLayerOpacity(id: string, opacity: number): void;
+    // @beta
     setLayerOrder(ids: readonly string[]): void;
+    // @beta
     setProjection(projection: MapProjection): void;
+    // @beta
     setShapeLayer(id: string, shapes: MapShapes): void;
+    // @beta
     setStyledShapes(id: string, layer: MapStyledShapes): void;
+    // @beta
     setTileLayer(id: string, overlay: MapTileOverlay): void;
+    // @beta
     setVectorLayer(id: string, layer: MapVectorTiles): void;
+    // @beta
     setView(view: Partial<ViewState>, options?: MapMoveOptions): void;
+    // @beta
     toImage(options?: MapImageOptions): Promise<Blob>;
+    // @beta
     unproject(point: PixelPoint): LatLng;
+    // @beta
     readonly urlPlaceholders: readonly string[];
+    // @beta
     zoomIn(options?: MapMoveOptions): void;
+    // @beta
     zoomOut(options?: MapMoveOptions): void;
 }
 
-// @beta
+// @public
 export type MapAdapterFactory = () => MapAdapter;
 
 // @public
@@ -4390,7 +4428,6 @@ export interface ServiceErrorOptions extends PortErrorOptions {
 export interface Services {
     readonly basemaps?: BasemapCatalogue;
     readonly clipboard: ClipboardPort;
-    // @beta
     readonly createMapAdapter: MapAdapterFactory;
     // @beta
     readonly featureQuery?: FeatureQuery;

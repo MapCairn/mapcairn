@@ -26,9 +26,8 @@ import type { UrlState } from "./url";
  */
 export interface Services {
   /**
-   * Makes the map adapter the map view mounts.
-   *
-   * @beta The adapter port is still open. See {@link MapAdapter}.
+   * Makes the map adapter the map view mounts, such as one from
+   * `createMapLibreMapAdapter`.
    */
   readonly createMapAdapter: MapAdapterFactory;
   /** Finds places by name. */

@@ -17,7 +17,7 @@ The files are in [`examples/headless`](https://github.com/MapCairn/mapcairn/tree
 - `@mapcairn/adapter-maplibre` has `createMapLibreMapAdapter`, which returns a `MapAdapter` that draws with MapLibre GL JS. It adds no controls, markers, popups or credits, and it leaves the engine's own keyboard handling off.
 - `@mapcairn/theme` is the adapter's peer, at its own version. It is installed with the others, and this page imports nothing from it.
 
-The `MapAdapter` port, the types it takes, its fake and `createMapLibreMapAdapter` are `@beta`: the port can still change in a `1.x` release, and the release notes name each change ([What `@beta` means](public-api.md#what-beta-means)). Pin the `@mapcairn` packages as far as the minor if you build on it. Only `mountMap` from `@mapcairn/sdk/browser` leaves the port out of your code: the element routes call `createMapLibreMapAdapter` and set `Services.createMapAdapter`, both `@beta`.
+The members of the `MapAdapter` port, which this page calls, the types they take and the fake are `@beta`: they can still change in a `1.x` release, and the release notes name each change ([What `@beta` means](public-api.md#what-beta-means)). Pin the `@mapcairn` packages as far as the minor if you build on it. A page that draws with the element or with `mountMap` calls none of them: it passes the adapter from `createMapLibreMapAdapter` on, which is public.
 
 What you leave out is `@mapcairn/map` (the `<mapcairn-map>` element, with its chrome, sheet, search box and tools) and the umbrella `@mapcairn/sdk`. The port for search, routing and the other services is in `core` too, but the SDK ships no adapter for them: you write one, or leave the feature out.
 

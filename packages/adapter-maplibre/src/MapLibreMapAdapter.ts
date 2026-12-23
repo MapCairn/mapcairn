@@ -65,8 +65,6 @@ export { TILE_LAYER_SLOW_MS } from "./tileLayerTraffic";
 
 /**
  * Options for {@link createMapLibreMapAdapter}.
- * @beta The factory is `@beta` with the map adapter port, and nothing else
- *   takes these options, so they settle with it.
  */
 export interface MapLibreMapAdapterOptions {
   /**
@@ -800,9 +798,8 @@ export class MapLibreMapAdapter implements MapAdapter {
 /**
  * Builds a fresh MapLibre adapter, one for each map. It makes no request: the
  * engine, its stylesheet and the worker load when the first map mounts. A host
- * passes it as the `Services` map factory.
- *
- * @beta It returns a `MapAdapter`, the port that is still open.
+ * passes it as the `Services` map factory. The members of the `MapAdapter` it
+ * returns are `@beta`; passing it on is not.
  */
 export function createMapLibreMapAdapter(
   options: MapLibreMapAdapterOptions,
