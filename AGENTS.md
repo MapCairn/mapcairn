@@ -74,7 +74,7 @@ CI, and the checks a pull request needs before it merges (`build`, `e2e`, `SDK p
 - Name a field that holds a quantity with its unit (`distanceMeters`, `timeoutMs`, `tolerancePx`), unless the type or a standard such as GeoJSON already fixes it. Code and documents use metric units. The interface supports metric and imperial, with metric the default in every language. geolint follows the same rules.
 - Write plain, specific prose. Avoid puffery, uppercase eyebrows and repetitive closing summaries. Use an em dash only where a person would naturally write one, such as a single aside or a sharp turn in a sentence. Do not use it as the default connector or more than once in a paragraph; a comma, colon, bracket or full stop usually reads better. Use sentence-case headings.
 - Use Conventional Commits: `<type>[optional scope][!]: <description>`. Explain breaking changes in the body or a `BREAKING CHANGE:` footer.
-- Do not add assistant attribution to pull requests, issues or comments: no "Generated with" line and no attribution line naming an AI tool. A `Co-Authored-By` trailer naming an AI tool is allowed on a commit, and a squash merge may carry it.
+- Be honest that AI tools help write this project. `README.md` ("How AI is used") says so, a commit an AI tool helped write carries a `Co-Authored-By` trailer naming the tool, and a squash merge keeps it. Never hide or deny that involvement. Pull requests, issues and comments still carry no "Generated with" footer or attribution line: that is what "no assistant attribution" means in the skills and agents, and `.claude/settings.json` turns the footer off.
 
 The style in one example is in `.github/CONTRIBUTING.md` ("Code style").
 
@@ -175,7 +175,7 @@ Merging to `main` deploys the site automatically, so a pull request is never "ju
 - Weaken an assertion, or exclude code from coverage, to make a check pass.
 - Switch on a basemap, layer or provider id in code; add one as a definition or adapter instead.
 - Publish identifying or household-level data.
-- Add assistant attribution to a pull request, issue, discussion or comment, or name the maintainer personally, a commercial product used as a comparison or any name on the maintainer's private list, in any file, commit message or post. The maintainer keeps the plain list; the repository holds only one-way hashes of it (`scripts/names-check.mjs`). `pnpm run lint`, the `commit-msg` hook and the CI pull request check refuse a listed name, and the checks print where it is, never the name: delete the text at that place and do not try to find out what matched. To add a name, ask the maintainer.
+- Add a "Generated with" footer or attribution line to a pull request, issue, discussion or comment, or name the maintainer personally, a commercial product used as a comparison or any name on the maintainer's private list, in any file, commit message or post. The maintainer keeps the plain list; the repository holds only one-way hashes of it (`scripts/names-check.mjs`). `pnpm run lint`, the `commit-msg` hook and the CI pull request check refuse a listed name, and the checks print where it is, never the name: delete the text at that place and do not try to find out what matched. To add a name, ask the maintainer.
 
 ## Documentation
 
