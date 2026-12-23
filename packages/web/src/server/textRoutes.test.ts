@@ -260,7 +260,7 @@ describe("/llms.txt", () => {
     expect(text).toContain(`(${RAW_PREFIX}CHANGELOG.md)`);
   });
 
-  it("links the release notes, the security policy and Discussions, and says the license allows commercial use and the SDK is before 1.0", () => {
+  it("links the release notes, the security policy and Discussions, and says the license allows commercial use and how stable the SDK is", () => {
     expect(linkTargets(text)).toEqual(
       expect.arrayContaining([
         RELEASE_NOTES_LINK.href,

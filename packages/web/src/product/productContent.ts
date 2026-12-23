@@ -32,7 +32,7 @@ import { EMBED_EXAMPLE_FILES } from "./embedExampleFiles";
  * plans. The facts that change with each release, the latest version and its
  * date, are read from the changelog at build time (`releaseFacts.server.ts`)
  * and shown once, in the hero, so no sentence here goes stale; the status
- * line (`STATUS_LINE`) goes when 1.0 ships.
+ * line (`STATUS_LINE`) follows the SDK's version.
  *
  * Links: the repository's front page from three places (the header's GitHub,
  * the hero's View on GitHub and the footer's Source code), a short named set
@@ -347,7 +347,7 @@ export const RELEASE_TEXT = {
 
 /** One line of project status, which opens the readiness section. */
 export const STATUS_LINE =
-  "It is before version 1.0 and not stable: a minor release can change the public API, and each release's notes say what to change.";
+  "It is a release candidate for version 1.0, installed with the next tag. From 1.0 a minor release only adds to the public API, apart from the parts marked beta.";
 
 /** A line as plain text: the words of its links and names, with no markup. */
 export function lineToText(line: Line): string {
