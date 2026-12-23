@@ -645,7 +645,7 @@ export class FakeMapAdapter implements MapAdapter {
         "The fake map's tiles did not finish loading.",
       );
     }
-    // A PNG header of the image's size, so the blob is recognisably an image
+    // A PNG header of the image's size, so the blob is recognizably an image
     // without an encoder and a test can read the size back.
     const { width, height } = requested
       ? { width: requested.pixelWidth, height: requested.pixelHeight }
