@@ -16,7 +16,7 @@ Everything on this roadmap works towards the 1.0.0 release of the SDK packages, 
 
 - **A stable public API.** The ways of using the SDK without its interface or without a build step, the selection port and the theming hook are settled, each export is stabilised or tagged `@beta` on purpose, the rules for changing the API in 1.x are written down, and every member of the API catalogue has a description.
 - **Documentation.** A generated API reference, a getting-started page for each way to use the SDK, and a review of every README as an adopter would read it.
-- **Accessibility.** Announcements confirmed with a screen reader, the custom element checked with the main front-end frameworks, and the mobile navigation menu fixed.
+- **Accessibility.** The automated accessibility checks pass, the custom element is checked with the main front-end frameworks, and the mobile navigation menu is fixed. The announcements have not been checked with a screen reader ([what is known](.github/ACCESSIBILITY.md)); that check follows 1.0.0.
 - **Privacy and terms.** The credit wording on the reference site matches each provider's terms, and the privacy position in [`PRIVACY.md`](PRIVACY.md) does not change.
 - **Assurance.** The packed packages checked as a consumer would use them, including an upgrade from the last published release.
 
@@ -30,14 +30,14 @@ A milestone leaves this list in the pull request that closes its last issue. A n
 
 ### Now
 
-1. **SDK, [1.0.0](https://github.com/MapCairn/mapcairn/milestone/16).** The release that lands every breaking change, so that after it only 1.x updates ship. The public API is settled: a page passes the MapLibre adapter to the element, and gets the browser's own services from one call, under the 1.x promise. What is open is a check of the announcements with a real screen reader ([#146](https://github.com/MapCairn/mapcairn/issues/146)) and the choice of whether the 0.x documentation is kept beside 1.0 ([#1846](https://github.com/MapCairn/mapcairn/issues/1846)). For the front-end product developer, the server-side host developer and the engine integrator.
+1. **SDK, [1.0.0](https://github.com/MapCairn/mapcairn/milestone/16).** The release that lands every breaking change, so that after it only 1.x updates ship. The public API is settled: a page passes the MapLibre adapter to the element, and gets the browser's own services from one call, under the 1.x promise. What is left is the release itself, with a release candidate first. For the front-end product developer, the server-side host developer and the engine integrator.
 2. **SDK, [Embeddable SDK](https://github.com/MapCairn/mapcairn/milestone/6).** A team can embed the map in its own application without copying the reference host. The `<mapcairn-map>` element, `@mapcairn/sdk/browser` with `mountMap`, and the headless `core` and MapLibre adapter packages are built, checked and drawn in a browser from the packed packages by the consumer check. What is open is the design pass on the product page ([#642](https://github.com/MapCairn/mapcairn/issues/642)) and a review of the host site and every README as an adopter ([#624](https://github.com/MapCairn/mapcairn/issues/624)). 1.0.0 waits for neither. For the server-side host developer and the front-end product developer.
 
 ### Next
 
 1. **SDK, [API reference and assurance](https://github.com/MapCairn/mapcairn/milestone/8).** The SDK packages are on npm with provenance. The API reference is generated from the packages on the documentation site, with every member described. What is left is the OpenSSF Best Practices silver badge ([#4](https://github.com/MapCairn/mapcairn/issues/4)), which is pursued beside 1.0.0 and does not hold it. For the front-end product developer, the server-side host developer and the engine integrator.
 2. **Site, [Selection](https://github.com/MapCairn/mapcairn/milestone/5).** Visitors can select several features on the map and work with the selection. The public port and store a host uses are settled. What is open is the panel and the rest of the plan ([#49](https://github.com/MapCairn/mapcairn/issues/49)), each an addition. For the reference-site visitor and the host with its own data.
-3. **SDK, [Maintenance](https://github.com/MapCairn/mapcairn/milestone/14).** Upkeep of the packages, the tooling and the documents, which is not ranked here. For the reference-site visitor and the contributor.
+3. **SDK, [Maintenance](https://github.com/MapCairn/mapcairn/milestone/14).** Upkeep of the packages, the tooling and the documents, which is not ranked here, and the check of the announcements with a real screen reader ([#146](https://github.com/MapCairn/mapcairn/issues/146)). For the reference-site visitor and the contributor.
 
 ### Later
 
