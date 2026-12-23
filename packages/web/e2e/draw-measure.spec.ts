@@ -22,7 +22,7 @@ test.describe("measuring in Draw", () => {
     ]);
   });
 
-  test("measures a distance from points added at the map centre", async ({
+  test("measures a distance from points added at the map center", async ({
     page,
     mapPage,
   }) => {

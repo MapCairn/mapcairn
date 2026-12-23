@@ -5,18 +5,18 @@ import {
   type MapKeyAction,
   type MapKeyHelpEntry,
   type MapKeyOptions,
-  type MessageCatalogue,
+  type MessageCatalog,
   mapKeyHelp,
   resolveText,
 } from "@mapcairn/core";
 
 /**
- * The hidden keyboard instructions, as plain sentences in the catalogue's
+ * The hidden keyboard instructions, as plain sentences in the catalog's
  * language: each line is "keys: description." by default. The description is
- * used exactly as the catalogue wrote it, so no code changes its case.
+ * used exactly as the catalog wrote it, so no code changes its case.
  */
 export function keyboardInstructions(
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
   extra: readonly MapKeyHelpEntry[],
   shortcuts: MapKeyOptions,
 ): string {

@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { HOST_MESSAGES, hostMessage, hostText } from "./hostMessages";
 
 describe("the host's messages", () => {
-  it("share no key with the SDK's catalogue", () => {
+  it("share no key with the SDK's catalog", () => {
     expect(Object.keys(HOST_MESSAGES).filter(isMessageKey)).toEqual([]);
   });
 

@@ -6,20 +6,20 @@ import {
   compositeOver,
   contrastRatio,
   isInSrgbGamut,
-  parseColour,
+  parseColor,
 } from "./contrast";
 import { AA_NON_TEXT, AA_TEXT } from "./contrastPairs";
 import * as publicApi from "./index";
 import type { ThemeName } from "./names";
 import {
   accent,
-  type ColourRoles,
+  type ColorRoles,
   representativeBackdrops,
   themeValues,
 } from "./tokenValues";
 
 const themeNames: readonly ThemeName[] = ["light", "dark"];
-const colourSets = ["colour", "opaque", "contrastMore"] as const;
+const colorSets = ["color", "opaque", "contrastMore"] as const;
 
 /** The roles added for the map identity and the accent split, in the order they were appended. */
 const identityRoles = [
@@ -31,7 +31,7 @@ const identityRoles = [
   "mapSelectionFill",
   "mapRoute",
   "mapRouteCasing",
-] as const satisfies readonly (keyof ColourRoles)[];
+] as const satisfies readonly (keyof ColorRoles)[];
 
 /**
  * The backdrops every map mark is checked over here. The sweep over every
@@ -52,24 +52,22 @@ function onMap(mark: string, halo: string, area: string): number {
 }
 
 /** The roles the map draws as lines or marks, with the halo each is drawn on. */
-const drawnOnHalo: readonly (readonly [
-  keyof ColourRoles,
-  keyof ColourRoles,
-])[] = [
-  ["mapDrawLine", "mapHalo"],
-  ["mapSelection", "mapHalo"],
-  ["mapRoute", "mapRouteCasing"],
-];
+const drawnOnHalo: readonly (readonly [keyof ColorRoles, keyof ColorRoles])[] =
+  [
+    ["mapDrawLine", "mapHalo"],
+    ["mapSelection", "mapHalo"],
+    ["mapRoute", "mapRouteCasing"],
+  ];
 
 /** The translucent fills under a drawn shape or a selected area. */
-const translucentFills: readonly (keyof ColourRoles)[] = [
+const translucentFills: readonly (keyof ColorRoles)[] = [
   "mapDrawFill",
   "mapSelectionFill",
 ];
 
 describe("the identity roles", () => {
   it.each(themeNames)("stay inside the sRGB gamut in the %s theme", (theme) => {
-    for (const set of colourSets) {
+    for (const set of colorSets) {
       for (const role of identityRoles) {
         expect(
           isInSrgbGamut(themeValues[theme][set][role]),
@@ -86,7 +84,7 @@ describe("the identity roles", () => {
 });
 
 describe.each(themeNames)("%s theme map roles", (theme) => {
-  describe.each(colourSets)("%s set", (set) => {
+  describe.each(colorSets)("%s set", (set) => {
     const roles = themeValues[theme][set];
 
     describe.each(drawnOnHalo)("%s on %s", (mark, halo) => {
@@ -106,7 +104,7 @@ describe.each(themeNames)("%s theme map roles", (theme) => {
       );
     });
 
-    it("holds a route stop's letter, in the casing colour on the route, to 4.5:1", () => {
+    it("holds a route stop's letter, in the casing color on the route, to 4.5:1", () => {
       expect(
         contrastRatio(roles.mapRouteCasing, roles.mapRoute),
       ).toBeGreaterThanOrEqual(AA_TEXT);
@@ -114,7 +112,7 @@ describe.each(themeNames)("%s theme map roles", (theme) => {
 
     it("keeps the fills translucent, so the outline beside them carries the contrast", () => {
       for (const fill of translucentFills) {
-        const alpha = parseColour(roles[fill]).a;
+        const alpha = parseColor(roles[fill]).a;
         expect(alpha, fill).toBeGreaterThan(0);
         expect(alpha, fill).toBeLessThan(1);
       }
@@ -123,7 +121,7 @@ describe.each(themeNames)("%s theme map roles", (theme) => {
 });
 
 describe.each(themeNames)("%s accent roles", (theme) => {
-  describe.each(colourSets)("%s set", (set) => {
+  describe.each(colorSets)("%s set", (set) => {
     const roles = themeValues[theme][set];
 
     it("holds the text on a filled control to 4.5:1", () => {
@@ -163,14 +161,14 @@ describe.each(themeNames)("%s accent roles", (theme) => {
     });
 
     it("keeps the filled control and the selected row opaque", () => {
-      expect(parseColour(roles.accentFill).a).toBe(1);
-      expect(parseColour(roles.selectedRow).a).toBe(1);
+      expect(parseColor(roles.accentFill).a).toBe(1);
+      expect(parseColor(roles.selectedRow).a).toBe(1);
     });
   });
 });
 
 describe("the accent split", () => {
-  it.each(colourSets)(
+  it.each(colorSets)(
     "changes nothing in the light %s set, where one blue already serves every role",
     (set) => {
       const light = themeValues.light[set];
@@ -180,13 +178,13 @@ describe("the accent split", () => {
   );
 
   it("gives the dark theme a stronger filled control than its pale text accent, from the ramp", () => {
-    const dark = themeValues.dark.colour;
+    const dark = themeValues.dark.color;
     expect(dark.accentFill).toBe(accent[500]);
     expect(dark.accentFill).not.toBe(dark.accent);
   });
 
   it("lifts the dark selected row further off the surface than the chip tint", () => {
-    const dark = themeValues.dark.colour;
+    const dark = themeValues.dark.color;
     const surface = compositeOver(dark.surface, representativeBackdrops.white);
     expect(contrastRatio(dark.selectedRow, surface)).toBeGreaterThan(
       contrastRatio(dark.accentTint, surface),

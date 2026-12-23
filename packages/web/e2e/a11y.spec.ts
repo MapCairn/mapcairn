@@ -215,7 +215,7 @@ test.describe("preferences @a11y", () => {
     { forcedColors: "active" },
     { contrast: "more" },
   ] as const) {
-    const name = "forcedColors" in media ? "forced colours" : "more contrast";
+    const name = "forcedColors" in media ? "forced colors" : "more contrast";
     test(`${name} keeps the layout clear in every state @a11y`, async ({
       page,
       mapPage,

@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { FakeMessageCatalogue } from "@mapcairn/core";
+import { FakeMessageCatalog } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
 import { searchPillContent } from "./searchPillContent";
 
 describe("searchPillContent", () => {
   it("says every word of the pill, with the landmark's name as it was given", () => {
     expect(
-      searchPillContent(new FakeMessageCatalogue(), "Search, Map A"),
+      searchPillContent(new FakeMessageCatalog(), "Search, Map A"),
     ).toEqual({
       landmarkName: "Search, Map A",
       places: "Search places",
@@ -20,7 +20,7 @@ describe("searchPillContent", () => {
       errors: {
         offline: "You seem to be offline. Check your connection.",
         network: "Search service not reachable. Check your connection.",
-        unauthorised: "Access to search was refused.",
+        unauthorized: "Access to search was refused.",
         "rate-limited": "Too many searches. Wait a moment.",
         server: "Search had a problem. Try later.",
         invalid: "Search failed. Try again.",
@@ -31,7 +31,7 @@ describe("searchPillContent", () => {
   });
 
   it("looks each word up by its key, so a translation reaches it", () => {
-    const messages = new FakeMessageCatalogue({
+    const messages = new FakeMessageCatalog({
       language: "af",
       overrides: {
         "tools.search.places": "Soek plekke",
@@ -56,7 +56,7 @@ describe("searchPillContent", () => {
         "tools.search.nothingMatched",
         "error.search.offline",
         "error.search.network",
-        "error.search.unauthorised",
+        "error.search.unauthorized",
         "error.search.rate-limited",
         "error.search.server",
         "error.search.invalid",

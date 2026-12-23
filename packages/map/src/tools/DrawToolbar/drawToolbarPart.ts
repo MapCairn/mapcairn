@@ -38,7 +38,7 @@ export const drawToolbarPart: LeafPart<"draw", DrawToolbarPartProps> = {
     toolbar.groupCaption = group.caption;
     toolbar.direction = direction;
     toolbar.setMode = draw.setMode;
-    toolbar.addPoint = draw.placeAtCentre;
+    toolbar.addPoint = draw.placeAtCenter;
     toolbar.undo = draw.undo;
     toolbar.redo = draw.redo;
     toolbar.cancel = draw.cancel;
@@ -47,10 +47,10 @@ export const drawToolbarPart: LeafPart<"draw", DrawToolbarPartProps> = {
     toolbar.finish = draw.finish;
     toolbar.done = onDone;
     toolbar.stepVertex = draw.stepVertex;
-    toolbar.insertPoint = draw.insertAtCentre;
+    toolbar.insertPoint = draw.insertAtCenter;
     toolbar.removePoint = draw.removeVertex;
     toolbar.scaleRadius = draw.scaleRadius;
-    toolbar.radiusToCentre = draw.setRadiusToCentre;
+    toolbar.radiusToCenter = draw.setRadiusToCenter;
     toolbar.keyCommand = draw.keyCommand;
   },
 };

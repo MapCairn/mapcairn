@@ -12,7 +12,7 @@ import {
   loadsFeatures,
   parseTime,
 } from "@mapcairn/core";
-import type { Link } from "./catalogueReconcile";
+import type { Link } from "./catalogReconcile";
 import type {
   DataLayerState,
   FeatureHit,
@@ -93,9 +93,9 @@ export function sortFeatures(
 function tileStatusKind(
   state: LayersViewState,
   id: string,
-): "on" | "tiles-slow" | "tiles-unavailable" | "tiles-format" {
+): "on" | "tiles-slow" | "tiles-unavailable" | "tiles-wrong-format" {
   if (state.tilesWrongFormat[id] !== undefined) {
-    return "tiles-format";
+    return "tiles-wrong-format";
   }
   if (state.tilesUnavailable[id] !== undefined) {
     return "tiles-unavailable";
@@ -104,7 +104,7 @@ function tileStatusKind(
 }
 
 /**
- * Every layer as the ui shows it, in catalogue order: whether it is on, its
+ * Every layer as the ui shows it, in catalog order: whether it is on, its
  * controls, what it is doing (a zoom window outranks what it loaded, a feed
  * with no answer yet is loading, a tile layer is on unless its tiles were
  * reported) and its features, also in list order.
@@ -203,7 +203,7 @@ export function choicesOf(
   return found.length > 0 ? found : null;
 }
 
-/** The layers of an offer that Undo would turn on: still off, and still in the catalogue. */
+/** The layers of an offer that Undo would turn on: still off, and still in the catalog. */
 export function stillOff(
   offer: UndoOffer,
   enabled: readonly string[],
@@ -226,7 +226,7 @@ export function turnedOffOf(
 
 /**
  * The layers part of the permalink: the layers that are on, then the link's
- * layers still waiting for a catalogue, each with its controls.
+ * layers still waiting for a catalog, each with its controls.
  */
 export function urlValueOf(
   enabled: readonly string[],

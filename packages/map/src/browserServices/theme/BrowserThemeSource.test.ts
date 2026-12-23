@@ -61,7 +61,7 @@ afterEach(() => {
   }
 });
 
-/** A head like `server/Document.tsx`'s: one `theme-color` tag per colour scheme, each with its own media query. */
+/** A head like `server/Document.tsx`'s: one `theme-color` tag per color scheme, each with its own media query. */
 function addMediaThemeColorMetas(): HTMLMetaElement[] {
   return (["light", "dark"] as const).map((scheme) => {
     const meta = document.createElement("meta");
@@ -103,7 +103,7 @@ runThemeSourceContract("BrowserThemeSource", () => {
 });
 
 describe("BrowserThemeSource", () => {
-  it("asks for the dark colour scheme query", () => {
+  it("asks for the dark color scheme query", () => {
     const window = fakeWindow(new FakeMediaQuery(true));
     const source = new BrowserThemeSource({ getWindow: () => window });
     expect(source.getSystemTheme()).toBe("dark");
@@ -189,7 +189,7 @@ describe("BrowserThemeSource", () => {
     expect(() => source.subscribe(() => undefined)()).not.toThrow();
   });
 
-  it("sets the attribute, the colour scheme and the theme-color meta tag", () => {
+  it("sets the attribute, the color scheme and the theme-color meta tag", () => {
     const source = new BrowserThemeSource();
     source.apply("dark");
     const meta = document.head.querySelector(

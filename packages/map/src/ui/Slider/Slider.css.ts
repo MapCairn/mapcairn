@@ -21,7 +21,7 @@ export const header = style({
 
 /** The visible label, a real `label` element. */
 export const label = style({
-  color: tokens.colour.text,
+  color: tokens.color.text,
   fontFamily: tokens.type.family,
   fontWeight: tokens.type.weight.regular,
   fontSize: tokens.type.body.size,
@@ -33,7 +33,7 @@ export const label = style({
 
 /** The visible value readout. */
 export const value = style({
-  color: tokens.colour.textMuted,
+  color: tokens.color.textMuted,
   fontFamily: tokens.type.family,
   fontWeight: tokens.type.weight.semibold,
   fontSize: tokens.type.body.size,
@@ -46,8 +46,8 @@ export const value = style({
 });
 
 /** The filled part of the track, growing from the side the slider starts at. */
-const fill = (towards: "left" | "right") =>
-  `linear-gradient(to ${towards}, ${tokens.colour.accent} var(--slider-fill, 0%), transparent var(--slider-fill, 0%))`;
+const fill = (toward: "left" | "right") =>
+  `linear-gradient(to ${toward}, ${tokens.color.accent} var(--slider-fill, 0%), transparent var(--slider-fill, 0%))`;
 
 /**
  * The track. The filled part is a hard-stop gradient driven by `--slider-fill`,
@@ -58,9 +58,9 @@ const fill = (towards: "left" | "right") =>
 const track = {
   boxSizing: "border-box",
   height: tokens.space.xs,
-  border: `1px solid ${tokens.colour.controlBoundary}`,
+  border: `1px solid ${tokens.color.controlBoundary}`,
   borderRadius: tokens.radius.pill,
-  backgroundColor: tokens.colour.surfaceRaised,
+  backgroundColor: tokens.color.surfaceRaised,
   backgroundImage: fill("right"),
 } as const;
 
@@ -72,9 +72,9 @@ const thumb = {
   boxSizing: "border-box",
   width: tokens.size.icon,
   height: tokens.size.icon,
-  border: `2px solid ${tokens.colour.accentContrast}`,
+  border: `2px solid ${tokens.color.accentContrast}`,
   borderRadius: tokens.radius.round,
-  backgroundColor: tokens.colour.accentFill,
+  backgroundColor: tokens.color.accentFill,
   boxShadow: tokens.shadow.floating,
   cursor: "grab",
   transitionProperty: "transform",

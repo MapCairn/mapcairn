@@ -15,7 +15,7 @@ const CHEVRON_ARM = tokens.space.xs;
 /** The turn that makes two borders of a square a chevron that points down. */
 const CHEVRON_TURN = "45deg";
 
-/** The lift that puts the chevron's middle, not its square's, at the centre of the cue: a quarter of the square's side. */
+/** The lift that puts the chevron's middle, not its square's, at the center of the cue: a quarter of the square's side. */
 const CHEVRON_LIFT = "-25%";
 
 /** The chevron's stroke, the focus ring's own width, so both read at one weight. */
@@ -61,11 +61,11 @@ export const cueClearanceSelectors = {
  * rows (see `scrollFade`). It is decoration, not a control: it has no border
  * or shadow, it is `aria-hidden`, and it lets every pointer event through to
  * what is under it. It is placed straight after the scroller in a column and
- * takes no room: it is drawn over the scroller's last edge, centred. It shows
+ * takes no room: it is drawn over the scroller's last edge, centered. It shows
  * only while the scroller before it says `data-scroll-more` is `below` or
  * `both`, so it is gone once the end is in view. The chevron is the borders of
- * a rotated square drawn in `currentColor`, which forced colours recolour to
- * their own text colour.
+ * a rotated square drawn in `currentColor`, which forced colors recolor to
+ * their own text color.
  */
 export const moreCue = style({
   display: "none",
@@ -81,8 +81,8 @@ export const moreCue = style({
   marginBlockStart: MORE_CUE_OVERLAP,
   marginBlockEnd: CUE_INSET,
   borderRadius: tokens.radius.pill,
-  backgroundColor: tokens.colour.surfaceRaised,
-  color: tokens.colour.text,
+  backgroundColor: tokens.color.surfaceRaised,
+  color: tokens.color.text,
   pointerEvents: "none",
   selectors: {
     '[data-scroll-more="below"] + &, [data-scroll-more="both"] + &': {
@@ -131,7 +131,7 @@ export const moreCueInFlow = style([
 /**
  * The cue for a scroller that holds it as its last child, for a scroller whose
  * parent has no room for a sibling: it sticks to the scroller's visible edge
- * instead, centred (its auto margins centre it in a block as well as in a
+ * instead, centered (its auto margins center it in a block as well as in a
  * column), and its negative margin takes back the room it would add.
  */
 export const moreCueSticky = style([

@@ -1,37 +1,37 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { createLanguageCatalogue, FakeMessageCatalogue } from "@mapcairn/core";
+import { createLanguageCatalog, FakeMessageCatalog } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
 import {
   type DocumentLanguageInputs,
   documentLanguageFor,
 } from "./documentLanguage";
 
-const LOAD = (tag: string) => new FakeMessageCatalogue({ language: tag });
+const LOAD = (tag: string) => new FakeMessageCatalog({ language: tag });
 
-const OFFERED = createLanguageCatalogue(
+const OFFERED = createLanguageCatalog(
   [
-    { tag: "en-GB", label: "English" },
+    { tag: "en-US", label: "English" },
     { tag: "af", label: "Afrikaans" },
     { tag: "ar", label: "Arabic" },
     { tag: "he", label: "Hebrew", direction: "ltr" },
   ],
-  "en-GB",
+  "en-US",
   LOAD,
 );
 
 const BASE: DocumentLanguageInputs = {
-  language: "en-GB",
+  language: "en-US",
   languages: OFFERED,
   choice: null,
-  browserLanguages: ["en-GB"],
+  browserLanguages: ["en-US"],
   failed: null,
-  current: "en-GB",
+  current: "en-US",
 };
 
 describe("documentLanguageFor", () => {
   it("is the language in use, left to right for English", () => {
-    expect(documentLanguageFor(BASE)).toEqual({ lang: "en-GB", dir: "ltr" });
+    expect(documentLanguageFor(BASE)).toEqual({ lang: "en-US", dir: "ltr" });
   });
 
   it("follows the language, right to left where it reads so", () => {
@@ -71,7 +71,7 @@ describe("documentLanguageFor", () => {
   it("returns to the language in use when the one the document has is not the wanted one", () => {
     expect(
       documentLanguageFor({ ...BASE, choice: "ar", current: "af" }),
-    ).toEqual({ lang: "en-GB", dir: "ltr" });
+    ).toEqual({ lang: "en-US", dir: "ltr" });
   });
 
   it("returns to the language in use when the pre-paint language fails to load", () => {
@@ -82,6 +82,6 @@ describe("documentLanguageFor", () => {
         current: "ar",
         failed: "ar",
       }),
-    ).toEqual({ lang: "en-GB", dir: "ltr" });
+    ).toEqual({ lang: "en-US", dir: "ltr" });
   });
 });

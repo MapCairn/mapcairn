@@ -3,7 +3,7 @@
 import {
   createFakeServices,
   createMessageStore,
-  FakeLayerCatalogue,
+  FakeLayerCatalog,
   type LatLng,
   type LayerDefinition,
   SAMPLE_FEED_LAYER,
@@ -27,7 +27,7 @@ function made(
   layers: readonly LayerDefinition[] = [SAMPLE_FEED_LAYER],
 ) {
   const services = createFakeServices({
-    layers: new FakeLayerCatalogue(layers),
+    layers: new FakeLayerCatalog(layers),
   });
   const messageStore = createMessageStore(services);
   const sessions = createMountSessions({
@@ -195,7 +195,7 @@ describe("wiring the interface to the handle and the controller", () => {
     [SAMPLE_FEED_LAYER, SAMPLE_TILE_LAYER],
     [SAMPLE_TILE_LAYER, SAMPLE_FEED_LAYER],
   ])(
-    "publishes the layers in the order the catalogue lists them, not sorted by name",
+    "publishes the layers in the order the catalog lists them, not sorted by name",
     (first, second) => {
       const { bridge, stop } = made(true, [first, second]);
       expect(bridge.layers.getState().layers.map(({ id }) => id)).toEqual([
@@ -206,19 +206,19 @@ describe("wiring the interface to the handle and the controller", () => {
     },
   );
 
-  it("keeps the published layers in catalogue order when the language changes", () => {
+  it("keeps the published layers in catalog order when the language changes", () => {
     const { bridge, services, sessions, stop } = made(true, [
       SAMPLE_FEED_LAYER,
       SAMPLE_TILE_LAYER,
     ]);
     const ids = () => bridge.layers.getState().layers.map(({ id }) => id);
-    const catalogueOrder = [SAMPLE_FEED_LAYER.id, SAMPLE_TILE_LAYER.id];
-    expect(ids()).toEqual(catalogueOrder);
+    const catalogOrder = [SAMPLE_FEED_LAYER.id, SAMPLE_TILE_LAYER.id];
+    expect(ids()).toEqual(catalogOrder);
 
     services.settings.set({ language: "af" });
     sessions.layers.setEnabled(FEED, true);
 
-    expect(ids()).toEqual(catalogueOrder);
+    expect(ids()).toEqual(catalogOrder);
     stop();
   });
 

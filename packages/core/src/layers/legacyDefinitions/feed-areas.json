@@ -25,7 +25,7 @@
     "kind": "shapes",
     "geometry": "area",
     "fillOpacity": 0.6,
-    "colour": {
+    "color": {
       "kind": "intervals",
       "field": "density",
       "min": 0,
@@ -36,7 +36,7 @@
     },
     "label": {
       "template": "{title}",
-      "minzoom": 3
+      "minZoom": 3
     }
   },
   "card": {

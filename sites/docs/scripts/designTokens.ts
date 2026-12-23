@@ -12,9 +12,9 @@ import {
 /** A theme the site shows. */
 export type Theme = keyof typeof tokenValues.themeValues;
 
-/** The names of the colour roles. */
-export type ColourRole =
-  keyof (typeof tokenValues.themeValues)["light"]["colour"];
+/** The names of the color roles. */
+export type ColorRole =
+  keyof (typeof tokenValues.themeValues)["light"]["color"];
 
 /** WCAG 2.2 AA contrast for text. */
 export const TEXT_RATIO = 4.5;
@@ -28,15 +28,15 @@ export type PairUse = "Text" | "Non-text";
 /** One foreground-and-background pair the interface relies on. */
 export interface PairSpec {
   readonly label: string;
-  readonly foreground: ColourRole;
-  readonly background: ColourRole;
+  readonly foreground: ColorRole;
+  readonly background: ColorRole;
   readonly use: PairUse;
 }
 
 /**
  * The pairs shown, a subset of what the SDK's own contrast tests hold: the
  * text, the accent and the marks that the interface draws on its surfaces and
- * on the page. The role names match the keys of the colour tokens.
+ * on the page. The role names match the keys of the color tokens.
  */
 export const PAIRS: readonly PairSpec[] = [
   {
@@ -123,18 +123,18 @@ export interface PairRow extends PairSpec {
 export type ThemeSource = typeof tokenValues;
 
 /**
- * The colour a role shows as when it sits on the theme's page background: a
+ * The color a role shows as when it sits on the theme's page background: a
  * translucent surface is flattened over the page behind it, as it is on the
  * page the reader sees.
  */
-function flattened(source: ThemeSource, theme: Theme, role: ColourRole): Rgba {
-  const colours = source.themeValues[theme].colour;
-  return compositeOver(colours[role], colours.pageBackground);
+function flattened(source: ThemeSource, theme: Theme, role: ColorRole): Rgba {
+  const colors = source.themeValues[theme].color;
+  return compositeOver(colors[role], colors.pageBackground);
 }
 
 /**
  * The contrast of each pair in {@link PAIRS} in one theme, measured with the
- * SDK's own contrast maths on the default colour set.
+ * SDK's own contrast math on the default color set.
  * @param source - The token values. The SDK's own at the call site.
  * @param theme - The theme to measure.
  */
@@ -142,7 +142,7 @@ export function contrastRows(source: ThemeSource, theme: Theme): PairRow[] {
   return PAIRS.map((pair) => {
     const background = flattened(source, theme, pair.background);
     const foreground = compositeOver(
-      source.themeValues[theme].colour[pair.foreground],
+      source.themeValues[theme].color[pair.foreground],
       background,
     );
     return { ...pair, ratio: contrastRatio(foreground, background) };
@@ -186,7 +186,7 @@ export function ratioText(ratio: number): string {
   return `${(hundredths / HUNDRED).toFixed(2)}:1`;
 }
 
-/** `Pass` or `Fail` for a ratio against a limit, a word so the result never rests on colour. */
+/** `Pass` or `Fail` for a ratio against a limit, a word so the result never rests on color. */
 export function verdict(ratio: number, limit: number): "Pass" | "Fail" {
   return ratio >= limit ? "Pass" : "Fail";
 }
@@ -194,9 +194,9 @@ export function verdict(ratio: number, limit: number): "Pass" | "Fail" {
 /** One declaration of a specimen: the CSS property, the token it reads and the reference the CSS carries. */
 export interface SpecimenUse {
   readonly property: string;
-  /** The token as a script writes it, such as `colour.accent`. */
+  /** The token as a script writes it, such as `color.accent`. */
   readonly token: string;
-  /** The custom property reference the stylesheet writes, such as `var(--colour-accent__1x)`. */
+  /** The custom property reference the stylesheet writes, such as `var(--color-accent__1x)`. */
   readonly value: string;
 }
 
@@ -210,7 +210,7 @@ export interface Specimen {
   readonly uses: readonly SpecimenUse[];
 }
 
-/** The reference a token path such as `colour.accent` stands for in the stylesheet. */
+/** The reference a token path such as `color.accent` stands for in the stylesheet. */
 function reference(path: string): string {
   const value = path
     .split(".")
@@ -241,9 +241,9 @@ export const SPECIMENS: readonly Specimen[] = [
     className: "dt-button",
     text: "Share",
     uses: [
-      use("background", "colour.surfaceRaised"),
-      use("color", "colour.text"),
-      use("border-color", "colour.controlBoundary"),
+      use("background", "color.surfaceRaised"),
+      use("color", "color.text"),
+      use("border-color", "color.controlBoundary"),
       use("border-radius", "radius.control"),
       use("min-height", "size.control"),
       use("padding-inline", "space.md"),
@@ -255,9 +255,9 @@ export const SPECIMENS: readonly Specimen[] = [
     className: "dt-button dt-button--primary",
     text: "Directions",
     uses: [
-      use("background", "colour.accentFill"),
-      use("color", "colour.accentContrast"),
-      use("border-color", "colour.accentFill"),
+      use("background", "color.accentFill"),
+      use("color", "color.accentContrast"),
+      use("border-color", "color.accentFill"),
       use("border-radius", "radius.control"),
       use("min-height", "size.control"),
       use("padding-inline", "space.md"),
@@ -269,9 +269,9 @@ export const SPECIMENS: readonly Specimen[] = [
     className: "dt-field",
     text: "Search for a place",
     uses: [
-      use("background", "colour.surfaceRaised"),
-      use("color", "colour.textMuted"),
-      use("border-color", "colour.controlBoundary"),
+      use("background", "color.surfaceRaised"),
+      use("color", "color.textMuted"),
+      use("border-color", "color.controlBoundary"),
       use("border-radius", "radius.control"),
       use("min-height", "size.control"),
       use("padding-inline", "space.md"),
@@ -282,9 +282,9 @@ export const SPECIMENS: readonly Specimen[] = [
     className: "dt-chip",
     text: "Selected",
     uses: [
-      use("background", "colour.accentTint"),
-      use("color", "colour.text"),
-      use("border-color", "colour.accent"),
+      use("background", "color.accentTint"),
+      use("color", "color.text"),
+      use("border-color", "color.accent"),
       use("border-radius", "radius.pill"),
       use("padding-inline", "space.sm"),
       use("padding-block", "space.xxs"),
@@ -295,8 +295,8 @@ export const SPECIMENS: readonly Specimen[] = [
     className: "dt-surface",
     text: "Surface",
     uses: [
-      use("background", "colour.surface"),
-      use("color", "colour.text"),
+      use("background", "color.surface"),
+      use("color", "color.text"),
       use("box-shadow", "shadow.floating"),
       use("border-radius", "radius.sheet"),
       use("padding", "space.md"),
@@ -307,8 +307,8 @@ export const SPECIMENS: readonly Specimen[] = [
     className: "dt-surface dt-surface--raised",
     text: "Raised surface",
     uses: [
-      use("background", "colour.surfaceRaised"),
-      use("color", "colour.text"),
+      use("background", "color.surfaceRaised"),
+      use("color", "color.text"),
       use("box-shadow", "shadow.floating"),
       use("border-radius", "radius.sheet"),
       use("padding", "space.md"),

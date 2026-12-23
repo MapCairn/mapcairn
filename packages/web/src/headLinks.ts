@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { BRAND_COLOUR } from "./constants/brandColour";
+import { BRAND_COLOR } from "./constants/brandColor";
 import { fontPreloadLinks } from "./fonts/fontPreload";
 
 /** One `<link>` in a page's head. */
@@ -42,6 +42,6 @@ export const SITE_LINKS: readonly HeadLink[] = [
     href: "/favicon-16x16.png",
   },
   { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
-  { rel: "mask-icon", href: "/safari-pinned-tab.svg", color: BRAND_COLOUR },
+  { rel: "mask-icon", href: "/safari-pinned-tab.svg", color: BRAND_COLOR },
   { rel: "manifest", href: "/site.webmanifest" },
 ];

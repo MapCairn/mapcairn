@@ -60,7 +60,7 @@ export type HeldSearchCall = HeldCall<readonly SearchResult[]>;
  * - `holdNext()` keeps the next `search` or `reverse` call pending until the
  *   returned handle resolves or rejects it. Holds queue in order.
  * - A blank query resolves to an empty array without using any script.
- * - Every call honours its `AbortSignal` by rejecting with `PortAbortError`.
+ * - Every call honors its `AbortSignal` by rejecting with `PortAbortError`.
  * - `searchCalls` and `reverseCalls` record what the ui asked.
  */
 export class FakeSearchProvider implements SearchProvider {

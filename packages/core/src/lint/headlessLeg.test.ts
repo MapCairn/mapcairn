@@ -176,9 +176,9 @@ describe("isHeadlessAppFile", () => {
 });
 
 describe("headlessKeyProblems", () => {
-  const start = "Centre -33.9200, 18.4200, zoom 11.0.";
-  const panned = "Centre -33.9200, 18.4300, zoom 11.0.";
-  const named = "No place at the centre of the map.";
+  const start = "Center -33.9200, 18.4200, zoom 11.0.";
+  const panned = "Center -33.9200, 18.4300, zoom 11.0.";
+  const named = "No place at the center of the map.";
 
   it("accepts a status line that follows the arrow key and then Enter", () => {
     expect(
@@ -192,13 +192,13 @@ describe("headlessKeyProblems", () => {
     ).toEqual([expect.stringContaining("arrow key")]);
   });
 
-  it("reports an arrow key whose status line names no centre", () => {
+  it("reports an arrow key whose status line names no center", () => {
     expect(
       headlessKeyProblems({ start, afterArrow: "", afterEnter: named }),
     ).toEqual([expect.stringContaining("arrow key")]);
   });
 
-  it("reports Enter when the status line does not say what is at the centre", () => {
+  it("reports Enter when the status line does not say what is at the center", () => {
     expect(
       headlessKeyProblems({ start, afterArrow: panned, afterEnter: panned }),
     ).toEqual([expect.stringContaining("Enter")]);

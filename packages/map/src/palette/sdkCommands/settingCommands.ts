@@ -2,10 +2,10 @@
 // Copyright MapCairn contributors
 import {
   announceProjection,
+  type MapCommand,
+  type MapCommandGroup,
   type MapProjection,
   type MessageKey,
-  type PaletteCommand,
-  type PaletteGroup,
   type SettingsStore,
   type ThemeChoice,
   type UnitSystem,
@@ -28,7 +28,7 @@ type Choice<Value extends string> = readonly [Value, MessageKey];
 interface Setting<Value extends string> {
   /** The prefix of each command's id, which ends with the choice's value. */
   readonly idPrefix: string;
-  readonly group: PaletteGroup;
+  readonly group: MapCommandGroup;
   readonly choices: readonly Choice<Value>[];
   /** The value in force now. */
   readonly current: () => Value;
@@ -42,7 +42,7 @@ function settingCommands<Value extends string>({
   choices,
   current,
   set,
-}: Setting<Value>): readonly PaletteCommand[] {
+}: Setting<Value>): readonly MapCommand[] {
   const now = current();
   return choices.map(([value, title]) => ({
     id: `${idPrefix}${value}`,
@@ -72,7 +72,7 @@ const SHAPES: readonly Choice<MapProjection>[] = [
 /** Light, Dark and System, marking the choice in force. */
 export function themeCommands({
   settings,
-}: SettingCommandInputs): readonly PaletteCommand[] {
+}: SettingCommandInputs): readonly MapCommand[] {
   return settingCommands({
     idPrefix: "mapcairn.theme.",
     group: THEME_GROUP,
@@ -85,7 +85,7 @@ export function themeCommands({
 /** Metric and Imperial, marking the choice in force. */
 export function unitCommands({
   settings,
-}: SettingCommandInputs): readonly PaletteCommand[] {
+}: SettingCommandInputs): readonly MapCommand[] {
   return settingCommands({
     idPrefix: "mapcairn.units.",
     group: UNITS_GROUP,
@@ -99,7 +99,7 @@ export function unitCommands({
 export function mapShapeCommands({
   settings,
   announce,
-}: SettingCommandInputs): readonly PaletteCommand[] {
+}: SettingCommandInputs): readonly MapCommand[] {
   return settingCommands({
     idPrefix: "mapcairn.shape.",
     group: MAP_SHAPE_GROUP,

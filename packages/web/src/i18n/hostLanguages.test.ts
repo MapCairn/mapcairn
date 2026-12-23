@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { EN_GB_CATALOGUE } from "@mapcairn/core";
+import { EN_US_CATALOG } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_LANGUAGE,
-  HOST_LANGUAGE_CATALOGUE,
+  HOST_LANGUAGE_CATALOG,
   loadLanguage,
   OFFERED_LANGUAGE_TAGS,
   OFFERED_LANGUAGES,
@@ -13,19 +13,19 @@ import {
 describe("the host's languages", () => {
   it("offers English only, named in its own language, so no switcher shows", () => {
     expect(OFFERED_LANGUAGES).toEqual([
-      { tag: "en-GB", label: "English", direction: "ltr" },
+      { tag: "en-US", label: "English", direction: "ltr" },
     ]);
-    expect(OFFERED_LANGUAGE_TAGS).toEqual(["en-GB"]);
-    expect(HOST_LANGUAGE_CATALOGUE.defaultLanguage).toBe(DEFAULT_LANGUAGE);
+    expect(OFFERED_LANGUAGE_TAGS).toEqual(["en-US"]);
+    expect(HOST_LANGUAGE_CATALOG.defaultLanguage).toBe(DEFAULT_LANGUAGE);
   });
 
-  it("loads English straight away, from the English catalogue", () => {
-    const loaded = HOST_LANGUAGE_CATALOGUE.load("en-GB");
+  it("loads English straight away, from the English catalog", () => {
+    const loaded = HOST_LANGUAGE_CATALOG.load("en-US");
     expect(loaded).not.toBeInstanceOf(Promise);
     const messages = loaded as Awaited<typeof loaded>;
-    expect(messages.language).toBe("en-GB");
+    expect(messages.language).toBe("en-US");
     expect(messages.t("app.sheetTitle.settings", {})).toBe(
-      EN_GB_CATALOGUE["app.sheetTitle.settings"],
+      EN_US_CATALOG["app.sheetTitle.settings"],
     );
   });
 

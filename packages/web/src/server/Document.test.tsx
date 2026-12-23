@@ -59,7 +59,7 @@ describe("Document", () => {
     const html = await render();
     expect(html.startsWith("<!DOCTYPE html><html")).toBe(true);
     const root = parse(html);
-    expect(root.getAttribute("lang")).toBe("en-GB");
+    expect(root.getAttribute("lang")).toBe("en-US");
     expect(root.getAttribute("dir")).toBe("ltr");
     expect(root.hasAttribute("data-fixed-language")).toBe(false);
   });
@@ -71,17 +71,17 @@ describe("Document", () => {
     expect(root.getAttribute("data-fixed-language")).toBe("true");
   });
 
-  it("has the charset first, then both theme-colour tags and the Windows tile tags", async () => {
+  it("has the charset first, then both theme-color tags and the Windows tile tags", async () => {
     const html = await render();
     expect(parse(html).firstElementChild?.outerHTML).toMatch(
       /^<meta charset="utf-8"/i,
     );
-    const colours = elements(html, 'meta[name="theme-color"]');
-    expect(colours.map((tag) => tag.getAttribute("content"))).toEqual([
+    const colors = elements(html, 'meta[name="theme-color"]');
+    expect(colors.map((tag) => tag.getAttribute("content"))).toEqual([
       THEME_COLOR_META.light,
       THEME_COLOR_META.dark,
     ]);
-    expect(colours.map((tag) => tag.getAttribute("media"))).toEqual([
+    expect(colors.map((tag) => tag.getAttribute("media"))).toEqual([
       "(prefers-color-scheme: light)",
       "(prefers-color-scheme: dark)",
     ]);

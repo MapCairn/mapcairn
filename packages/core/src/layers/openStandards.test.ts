@@ -61,9 +61,9 @@ const ogcParks: FeedLayerDefinition<PointStyle> = {
     decoder: "geojson",
     fields: { id: "id", title: "properties.name" },
     maxFeatures: 500,
-    minzoom: 9,
+    minZoom: 9,
   },
-  style: { colour: { kind: "fixed", colour: "bluish-green", label: "Park" } },
+  style: { color: { kind: "fixed", color: "bluish-green", label: "Park" } },
   card: { title: "{title}", lines: [] },
   list: {
     secondary: "{title}",
@@ -88,7 +88,7 @@ const wmsRoads: IdentifiableLayerDefinition = {
     kind: "tiles",
     tiles: WMS_MAP_URL,
     tileSize: 256,
-    maxzoom: 18,
+    maxZoom: 18,
   },
   identify: {
     url: WMS_INFO_URL,
@@ -114,7 +114,7 @@ const wmtsImagery: LayerDefinition = {
     kind: "tiles",
     tiles: WMTS_REST_URL,
     tileSize: 256,
-    maxzoom: 19,
+    maxZoom: 19,
   },
 };
 
@@ -176,16 +176,16 @@ describe("the worked definitions", () => {
       "maxFeatures: 500,",
       'fields: { id: "id", title: "properties.name" },',
       "tileSize: 256,",
-      "maxzoom: 18,",
-      "maxzoom: 19,",
+      "maxZoom: 18,",
+      "maxZoom: 19,",
       `\`.../items?f=json&bbox=${example.get("bbox")}&limit=${example.get("limit")}\``,
     ]) {
       expect(GUIDE).toContain(line);
     }
     expect(example.get("limit")).toBe("501");
-    expect(wmsRoads.source.maxzoom).toBe(18);
-    expect(wmtsImagery.source.maxzoom).toBe(19);
-    expect(wmsRoads.identify.tolerance).toBeUndefined();
+    expect(wmsRoads.source.maxZoom).toBe(18);
+    expect(wmtsImagery.source.maxZoom).toBe(19);
+    expect(wmsRoads.identify.tolerancePx).toBeUndefined();
   });
 });
 
@@ -287,7 +287,7 @@ describe("WMS", () => {
   });
 
   describe("GetFeatureInfo through the identify block", () => {
-    const tap = { latlng: { lat: -33.9, lng: 18.4 }, zoom: 12 };
+    const tap = { position: { lat: -33.9, lng: 18.4 }, zoom: 12 };
     const query = new URL(identifyRequestUrl(wmsRoads, {}, NOW, tap))
       .searchParams;
 
@@ -304,9 +304,9 @@ describe("WMS", () => {
         number,
         number,
       ];
-      const metresPerPixel = (2 * WEB_MERCATOR_HALF_WORLD) / 256 / 2 ** 12;
-      expect((maxx - minx) / 25).toBeCloseTo(metresPerPixel, 3);
-      expect((maxy - miny) / 25).toBeCloseTo(metresPerPixel, 3);
+      const metersPerPixel = (2 * WEB_MERCATOR_HALF_WORLD) / 256 / 2 ** 12;
+      expect((maxx - minx) / 25).toBeCloseTo(metersPerPixel, 3);
+      expect((maxy - miny) / 25).toBeCloseTo(metersPerPixel, 3);
       expect(minx + (maxx - minx) / 2).toBeCloseTo(
         (18.4 * WEB_MERCATOR_HALF_WORLD) / 180,
         2,

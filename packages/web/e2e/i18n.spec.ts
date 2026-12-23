@@ -3,9 +3,9 @@
 import { createHash } from "node:crypto";
 import {
   buildThemeBootstrapScript,
-  createLanguageCatalogue,
-  createMessageCatalogue,
-  EN_GB_CATALOGUE,
+  createLanguageCatalog,
+  createMessageCatalog,
+  EN_US_CATALOG,
 } from "@mapcairn/core";
 import type { Page } from "@playwright/test";
 import { hostMessage } from "../src/i18n/hostMessages";
@@ -13,7 +13,7 @@ import { expect, test } from "./fixtures";
 import { MapPage } from "./pages/MapPage";
 import { axeViolations } from "./support/a11y";
 import {
-  catalogueText,
+  catalogText,
   offerSampleLanguages,
   SAMPLE_LANGUAGES,
   type SampleLanguage,
@@ -41,21 +41,21 @@ test("the English product page stays English before app scripts run, whatever la
       : route.fallback(),
   );
   await page.goto("/");
-  await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en-US");
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
 });
 
 test("a stored sample right-to-left language is marked before app scripts run", async ({
   page,
 }) => {
-  // 1. Offer a sample catalogue and store its tag before loading the map.
-  const sample = createLanguageCatalogue(
+  // 1. Offer a sample catalog and store its tag before loading the map.
+  const sample = createLanguageCatalog(
     [
-      { tag: "en-GB", label: "English" },
+      { tag: "en-US", label: "English" },
       { tag: "ar", label: "Arabic" },
     ],
-    "en-GB",
-    (tag) => createMessageCatalogue(tag, EN_GB_CATALOGUE),
+    "en-US",
+    (tag) => createMessageCatalog(tag, EN_US_CATALOG),
   );
   expect((await sample.load("ar")).language).toBe("ar");
   const bootstrap = buildThemeBootstrapScript(sample.languages);
@@ -134,7 +134,7 @@ test.describe("a language the site no longer offers", () => {
   }) => {
     await page.addInitScript(storeLanguageBeforeLoad, storedLanguage("af"));
     await mapPage.goto();
-    await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en-US");
     await expect(mapPage.searchInput).toBeVisible();
   });
 
@@ -146,7 +146,7 @@ test.describe("a language the site no longer offers", () => {
       Object.defineProperty(navigator, "languages", { value: ["af-ZA"] });
     });
     await mapPage.goto();
-    await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en-US");
   });
 });
 
@@ -156,9 +156,9 @@ test("the Language setting appears when a language is offered, switches to it an
   await page.addInitScript(offerSampleLanguages, [
     SAMPLE_LANGUAGES["en-XA"] as SampleLanguage,
   ]);
-  const english = new MapPage(page, EN_GB_CATALOGUE);
+  const english = new MapPage(page, EN_US_CATALOG);
   await english.goto();
-  await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en-US");
   await english.openSettings();
   const languages = page.getByRole("combobox", { name: "Language" });
   await expect(languages.getByRole("option")).toHaveText([
@@ -168,7 +168,7 @@ test("the Language setting appears when a language is offered, switches to it an
   ]);
 
   await languages.selectOption("en-XA");
-  const sample = new MapPage(page, catalogueText("en-XA"));
+  const sample = new MapPage(page, catalogText("en-XA"));
   await expect(page.locator("html")).toHaveAttribute("lang", "en-XA");
   await expect(sample.settingsHeading).toBeVisible();
 
@@ -178,8 +178,8 @@ test("the Language setting appears when a language is offered, switches to it an
   await expect(sample.searchInput).toBeVisible();
 
   await sample.openSettings();
-  await page.getByTestId("language-select").selectOption("en-GB");
-  await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
+  await page.getByTestId("language-select").selectOption("en-US");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en-US");
   await expect(english.settingsHeading).toBeVisible();
 });
 
@@ -195,7 +195,7 @@ test.describe("the error page", () => {
   }
 
   test.describe("with English chosen", () => {
-    test.use({ language: "en-GB" });
+    test.use({ language: "en-US" });
 
     for (const colorScheme of ["light", "dark"] as const) {
       test(`passes axe in English in ${colorScheme} @a11y`, async ({
@@ -215,7 +215,7 @@ test.describe("the error page", () => {
     test("stays in English", async ({ page }) => {
       await page.goto(MISSING_PAGE);
       await expect(notFoundHeading(page)).toBeVisible();
-      await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
+      await expect(page.locator("html")).toHaveAttribute("lang", "en-US");
     });
   });
 
@@ -226,7 +226,7 @@ test.describe("the error page", () => {
       });
       await page.goto(MISSING_PAGE);
       await expect(notFoundHeading(page)).toBeVisible();
-      await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
+      await expect(page.locator("html")).toHaveAttribute("lang", "en-US");
     });
   });
 });

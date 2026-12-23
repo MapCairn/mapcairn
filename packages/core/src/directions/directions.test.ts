@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
-import { FakeMessageCatalogue } from "../fakes/FakeMessageCatalogue";
+import { FakeMessageCatalog } from "../fakes/FakeMessageCatalog";
 import { formatMessage } from "../messages/formatMessage";
 import type { RoutingErrorKind } from "../ports/errors";
 import type { Message } from "../ports/messages";
@@ -26,7 +26,7 @@ import {
 
 /** The English text of a message, as the live region would say it. */
 const english = (value: Message) =>
-  formatMessage(new FakeMessageCatalogue(), value);
+  formatMessage(new FakeMessageCatalog(), value);
 
 const PARIS = { lat: 48.8566, lng: 2.3522 };
 const BERLIN = { lat: 52.52, lng: 13.405 };
@@ -124,7 +124,7 @@ describe("route bounds", () => {
           [4.4, 50.85],
         ],
       },
-      properties: { distance: 1, duration: 1 },
+      properties: { distanceMeters: 1, durationSeconds: 1 },
     },
     {
       type: "Feature",
@@ -135,7 +135,7 @@ describe("route bounds", () => {
           [13.4, 52.5],
         ],
       },
-      properties: { distance: 1, duration: 1 },
+      properties: { distanceMeters: 1, durationSeconds: 1 },
     },
   ];
 
@@ -157,7 +157,7 @@ describe("route bounds", () => {
       {
         type: "Feature",
         geometry: { type: "LineString", coordinates },
-        properties: { distance: 1, duration: 1 },
+        properties: { distanceMeters: 1, durationSeconds: 1 },
       },
     ]);
     expect(bounds?.west).toBe(0);
@@ -174,7 +174,7 @@ describe("route bounds", () => {
           [-179.5, -16.5],
         ],
       },
-      properties: { distance: 1, duration: 1 },
+      properties: { distanceMeters: 1, durationSeconds: 1 },
     };
     expect(routeBounds([across])).toEqual({
       south: -17,
@@ -248,7 +248,7 @@ describe("route bounds", () => {
 });
 
 describe("reachable area size", () => {
-  it("sums the area of every polygon, in square metres", () => {
+  it("sums the area of every polygon, in square meters", () => {
     const square: ReachableAreaFeature = {
       type: "Feature",
       geometry: {
@@ -285,7 +285,7 @@ describe("routing error messages", () => {
     expect(english(routingErrorMessage("unsupported", "area"))).toMatch(
       /another/i,
     );
-    expect(english(routingErrorMessage("unauthorised", "route"))).toBe(
+    expect(english(routingErrorMessage("unauthorized", "route"))).toBe(
       "Access to the routing service was refused.",
     );
     expect(english(routingErrorMessage("server", "route"))).toBe(
@@ -328,7 +328,7 @@ describe("routing error messages", () => {
       "no-route",
       "rate-limited",
       "unsupported",
-      "unauthorised",
+      "unauthorized",
     ] as const) {
       expect(
         english(routingErrorMessage(kind, "route")).length,

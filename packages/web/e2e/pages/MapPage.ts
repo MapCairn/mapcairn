@@ -1,14 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 
-import { EN_GB_CATALOGUE } from "@mapcairn/core";
+import { EN_US_CATALOG } from "@mapcairn/core";
 import { expect, type Locator, type Page } from "@playwright/test";
 import { hostMessage } from "../../src/i18n/hostMessages";
-import {
-  type CatalogueText,
-  namePattern,
-  startsWith,
-} from "../support/language";
+import { type CatalogText, namePattern, startsWith } from "../support/language";
 import { LONG_PRESS_DELAY_MS, TIMER_SLACK_MS } from "../support/timers";
 
 /** How long the first map frame may take: the engine chunk, the worker and the style. */
@@ -40,13 +36,13 @@ export interface MapPageGotoOptions {
  *
  * @remarks Groups follow the chrome slots in DESIGN.md: the search pill
  *   (top-start), the end stack (map controls and zoom), the sheet or side
- *   panel, the draw toolbar (bottom-centre), the readout (bottom-start)
+ *   panel, the draw toolbar (bottom-center), the readout (bottom-start)
  *   and the credits (bottom-end).
  */
 export class MapPage {
   readonly page: Page;
   /** The text of the language the page is expected to speak, by message key. */
-  readonly messages: CatalogueText;
+  readonly messages: CatalogText;
 
   /** The page's visually hidden h1. */
   readonly heading: Locator;
@@ -67,7 +63,7 @@ export class MapPage {
   readonly searchRetry: Locator;
   readonly searchSubmit: Locator;
 
-  /** The bar of labelled tool buttons. */
+  /** The bar of labeled tool buttons. */
   readonly toolBar: Locator;
   readonly mapControls: Locator;
   /** The Layers button of the bar, which opens the panel of layers. */
@@ -133,7 +129,7 @@ export class MapPage {
   readonly layerOrder: Locator;
   /** The map key: the region named "Map key" over the map, with a block for each layer that has a key. */
   readonly mapKey: Locator;
-  /** The one button that minimises the map key and brings it back, named "Key, 2 layers" in both states. */
+  /** The one button that minimizes the map key and brings it back, named "Key, 2 layers" in both states. */
   readonly mapKeyToggle: Locator;
   /** The map key's slot in the chrome, which is there whether or not a key shows. */
   readonly mapKeySlot: Locator;
@@ -153,7 +149,7 @@ export class MapPage {
   readonly politeAnnouncer: Locator;
   readonly assertiveAnnouncer: Locator;
 
-  constructor(page: Page, messages: CatalogueText = EN_GB_CATALOGUE) {
+  constructor(page: Page, messages: CatalogText = EN_US_CATALOG) {
     const m = messages;
     this.page = page;
     this.messages = messages;
@@ -370,7 +366,7 @@ export class MapPage {
     });
   }
 
-  /** The normalised zoom the host reports. */
+  /** The normalized zoom the host reports. */
   async zoom(): Promise<number> {
     return Number(await this.host.getAttribute("data-zoom"));
   }

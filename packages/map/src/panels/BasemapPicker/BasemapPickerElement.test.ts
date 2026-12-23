@@ -2,12 +2,12 @@
 // Copyright MapCairn contributors
 import {
   BASEMAPS,
-  type BasemapCatalogue,
+  type BasemapCatalog,
   type BasemapDefinition,
-  createBasemapCatalogue,
+  createBasemapCatalog,
   DEFAULT_BASEMAP_BACKGROUND,
   FAKE_VECTOR_BASEMAP,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
 } from "@mapcairn/core";
 import { screen, within } from "@testing-library/dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -17,14 +17,14 @@ import type { BasemapPickerElement } from "./BasemapPickerElement";
 import { basemapPickerContent } from "./basemapPickerContent";
 
 const tags = definePrivateElements();
-const messages = new FakeMessageCatalogue();
+const messages = new FakeMessageCatalog();
 
 const PREVIEWED = BASEMAPS.map((basemap) => ({
   ...basemap,
   thumbnail: `/basemaps/${basemap.id}.jpg`,
 }));
-const BUILT_IN = createBasemapCatalogue(BASEMAPS);
-const PREVIEWED_CATALOGUE = createBasemapCatalogue(PREVIEWED);
+const BUILT_IN = createBasemapCatalog(BASEMAPS);
+const PREVIEWED_CATALOG = createBasemapCatalog(PREVIEWED);
 
 const { thumbnail: _thumbnail, ...withoutThumbnail } = FAKE_VECTOR_BASEMAP;
 const PLAIN: BasemapDefinition = {
@@ -34,7 +34,7 @@ const PLAIN: BasemapDefinition = {
 };
 
 interface PickerOptions {
-  readonly catalogue?: BasemapCatalogue;
+  readonly catalog?: BasemapCatalog;
   readonly value?: string;
   readonly unavailable?: readonly string[];
   readonly choose?: (id: string) => void;
@@ -53,7 +53,7 @@ function makePicker(options: PickerOptions = {}): BasemapPickerElement {
   element.open = options.open ?? true;
   element.content = basemapPickerContent(
     messages,
-    options.catalogue ?? BUILT_IN,
+    options.catalog ?? BUILT_IN,
     options.value ?? "positron",
     new Set(options.unavailable ?? []),
   );
@@ -381,7 +381,7 @@ describe("the private basemap picker element", () => {
 
   describe("previews", () => {
     it("gives each preview an empty alt, intrinsic size, lazy loading and no style", async () => {
-      await mountPicker({ catalogue: PREVIEWED_CATALOGUE });
+      await mountPicker({ catalog: PREVIEWED_CATALOG });
 
       for (const basemap of PREVIEWED) {
         const image = tile(basemap.id).querySelector("img");
@@ -409,7 +409,7 @@ describe("the private basemap picker element", () => {
     });
 
     it("removes a preview that fails to load for its swatch, and keeps the tile, name and radio", async () => {
-      await mountPicker({ catalogue: PREVIEWED_CATALOGUE });
+      await mountPicker({ catalog: PREVIEWED_CATALOG });
       const failing = tile("osm").querySelector("img") as HTMLImageElement;
 
       failing.dispatchEvent(new Event("error"));
@@ -426,7 +426,7 @@ describe("the private basemap picker element", () => {
 
     it("keeps the badge on a selected tile whose preview failed", async () => {
       const element = await mountPicker({
-        catalogue: PREVIEWED_CATALOGUE,
+        catalog: PREVIEWED_CATALOG,
         value: "osm",
       });
 
@@ -440,7 +440,7 @@ describe("the private basemap picker element", () => {
     });
 
     it("tries a preview again when the basemap is given a new address", async () => {
-      const element = await mountPicker({ catalogue: PREVIEWED_CATALOGUE });
+      const element = await mountPicker({ catalog: PREVIEWED_CATALOG });
       (tile("osm").querySelector("img") as HTMLImageElement).dispatchEvent(
         new Event("error"),
       );
@@ -448,7 +448,7 @@ describe("the private basemap picker element", () => {
 
       element.content = basemapPickerContent(
         messages,
-        createBasemapCatalogue(
+        createBasemapCatalog(
           PREVIEWED.map((basemap) =>
             basemap.id === "osm"
               ? { ...basemap, thumbnail: "/basemaps/osm-2.jpg" }
@@ -467,41 +467,41 @@ describe("the private basemap picker element", () => {
   });
 
   describe("swatches", () => {
-    const colourOf = (id: string) =>
+    const colorOf = (id: string) =>
       screen
         .getByTestId(`basemap-swatch-${id}`)
         .style.getPropertyValue("--basemap-swatch");
 
-    it("paints a basemap's own colour, and the light default's land colour on one without", async () => {
+    it("paints a basemap's own color, and the light default's land color on one without", async () => {
       await mountPicker({
-        catalogue: createBasemapCatalogue([
+        catalog: createBasemapCatalog([
           { ...PLAIN, id: "swatched", swatch: "#22262c" },
           PLAIN,
         ]),
         value: "swatched",
       });
 
-      expect(colourOf("swatched")).toBe("#22262c");
-      expect(colourOf("fake-plain")).toBe(DEFAULT_BASEMAP_BACKGROUND);
+      expect(colorOf("swatched")).toBe("#22262c");
+      expect(colorOf("fake-plain")).toBe(DEFAULT_BASEMAP_BACKGROUND);
     });
 
-    it("paints the new colour when the content changes", async () => {
+    it("paints the new color when the content changes", async () => {
       const element = await mountPicker({
-        catalogue: createBasemapCatalogue([{ ...PLAIN, swatch: "#111111" }]),
+        catalog: createBasemapCatalog([{ ...PLAIN, swatch: "#111111" }]),
       });
 
       element.content = basemapPickerContent(
         messages,
-        createBasemapCatalogue([{ ...PLAIN, swatch: "#222222" }]),
+        createBasemapCatalog([{ ...PLAIN, swatch: "#222222" }]),
         "fake-plain",
         new Set(),
       );
       await element.updateComplete;
 
-      expect(colourOf("fake-plain")).toBe("#222222");
+      expect(colorOf("fake-plain")).toBe("#222222");
     });
 
-    it("never writes the colour as a style attribute binding on the host", async () => {
+    it("never writes the color as a style attribute binding on the host", async () => {
       const element = await mountPicker();
 
       expect(element.hasAttribute("style")).toBe(false);
@@ -626,7 +626,7 @@ describe("the private basemap picker element", () => {
   });
 
   it("looks the words up in the content, in another language", async () => {
-    const afrikaans = new FakeMessageCatalogue({
+    const afrikaans = new FakeMessageCatalog({
       overrides: {
         "panels.basemap.groupLabel": "Kaart",
         "panels.basemap.unavailable": "Nie nou beskikbaar nie",

@@ -20,7 +20,7 @@ export interface ChromeLayoutReport {
   readonly overlaps: readonly string[];
   /** Shown floating elements that reach outside the viewport. */
   readonly outside: readonly string[];
-  /** Controls in the chrome whose visible centre hits something else. */
+  /** Controls in the chrome whose visible center hits something else. */
   readonly obscured: readonly string[];
   /** Zoom buttons that were on screen and checked with `elementFromPoint`. */
   readonly zoomButtonsChecked: number;
@@ -30,14 +30,14 @@ export interface ChromeLayoutReport {
 
 /**
  * Collects every shown `[data-chrome]` element and checks the layout rules
- * from DESIGN.md ("neighbours push apart instead of overlapping"):
+ * from DESIGN.md ("neighbors push apart instead of overlapping"):
  *
  * - No two shown floating elements overlap, unless one contains the other
  *   (slot wrappers contain their content, the search pill its results).
  * - None reaches outside the viewport. The one documented exception is the
  *   bottom sheet, which is a full-height surface translated down so only its
  *   detent shows: it may extend below the bottom edge.
- * - Every control outside the sheet is the element hit at the centre of its
+ * - Every control outside the sheet is the element hit at the center of its
  *   visible part, so nothing (for example the credits popover) covers it.
  *
  * @remarks Boxes are clipped to their scrolling ancestors first. The end
@@ -188,7 +188,7 @@ export function inspectChromeLayout(page: Page): Promise<ChromeLayoutReport> {
           "button, a[href], input, [role='option']",
         ),
       ]);
-    /** Checks one control: on screen and the element under its visible centre. */
+    /** Checks one control: on screen and the element under its visible center. */
     const checkControl = (control: HTMLElement) => {
       if (!control.checkVisibility({ visibilityProperty: true })) {
         return;

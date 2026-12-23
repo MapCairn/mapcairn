@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  type LanguageCatalogue,
+  type LanguageCatalog,
   type LanguageOption,
   resolveLanguage,
 } from "@mapcairn/core";
@@ -20,17 +20,17 @@ const NO_LANGUAGES: readonly LanguageOption[] = [];
  * languages, which shows no Language field.
  */
 export function automaticLanguageOf(
-  catalogue: LanguageCatalogue | undefined,
+  catalog: LanguageCatalog | undefined,
   browserLanguages: readonly string[],
 ): string {
-  if (catalogue === undefined) {
+  if (catalog === undefined) {
     return "";
   }
   return resolveLanguage(
     null,
-    catalogue.languages.map(({ tag }) => tag),
+    catalog.languages.map(({ tag }) => tag),
     browserLanguages,
-    catalogue.defaultLanguage,
+    catalog.defaultLanguage,
   );
 }
 
@@ -46,7 +46,7 @@ export interface SheetPartServices {
 /** What {@link sheetPartServicesOf} works the sheet's parts out from. */
 export interface SheetPartInputs {
   readonly map: ExportPartServices["map"];
-  readonly catalogue: BasemapPartServices["catalogue"];
+  readonly catalog: BasemapPartServices["catalog"];
   readonly unavailable: BasemapPartServices["unavailable"];
   readonly clearUnavailable: () => void;
   readonly search: PinPartServices["search"];
@@ -78,7 +78,7 @@ export function sheetPartServicesOf(
   const { settings, update, finePointer } = inputs;
   return {
     basemap: {
-      catalogue: inputs.catalogue,
+      catalog: inputs.catalog,
       unavailable: inputs.unavailable,
       clearUnavailable: inputs.clearUnavailable,
       projection: settings.projection,

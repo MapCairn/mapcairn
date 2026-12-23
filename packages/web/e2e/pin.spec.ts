@@ -12,7 +12,7 @@ import {
   TIMER_SLACK_MS,
 } from "./support/timers";
 
-/** A view whose centre is easy to read back from the pin card. */
+/** A view whose center is easy to read back from the pin card. */
 const START = "#map=10.00/-26.20000/28.04000";
 
 /** How far a marker's drawn box may sit from the place it marks, in pixels. */
@@ -45,7 +45,7 @@ test.describe("pin", () => {
     if (!box) {
       throw new Error("The map has no box.");
     }
-    // Away from the centre, so the coordinates differ from the map centre.
+    // Away from the center, so the coordinates differ from the map center.
     await mapPage.longPress(box.width / 2 + 60, box.height / 2 - 40);
 
     await expect(mapPage.pinMarker).toBeVisible();
@@ -96,7 +96,7 @@ test.describe("pin", () => {
     await expect(mapPage.pinMarker).toHaveCount(0);
   });
 
-  test("'Drop pin at map centre' drops a pin in the middle of what the panel leaves free, and the card shows the address once asked", async ({
+  test("'Drop pin at map center' drops a pin in the middle of what the panel leaves free, and the card shows the address once asked", async ({
     mapPage,
   }) => {
     await mapPage.goto(START);

@@ -5,7 +5,7 @@
  * caller decides which files to read and which violations are excused.
  *
  * Rule ids, grouped:
- * - style values (`.css.ts` files and `style={{...}}` props): `colour-literal`,
+ * - style values (`.css.ts` files and `style={{...}}` props): `color-literal`,
  *   `radius`, `spacing`, `font-size`, `font-family`, `font-weight`, `z-index`,
  *   `position`, `outline`, `motion`, `logical-property`
  * - engine isolation: `engine-selector`, `engine-control`
@@ -13,11 +13,11 @@
  *   `live-region`, `icon-sizing`, `icon-only-button`
  * - architecture: `service-singleton`
  *
- * In a Lit template, `inline-style`, `colour-literal` (the attributes that
+ * In a Lit template, `inline-style`, `color-literal` (the attributes that
  * paint), `icon-only-button` and the bound forms of `live-region` and
  * `tab-index` are checked by `litRules.mjs`, which also reports
  * `unreadable-template`. `mapRules.mjs` holds `packages/map` to `lit-import`
- * and `markup-from-string`, and applies `inline-style` and `colour-literal` to
+ * and `markup-from-string`, and applies `inline-style` and `color-literal` to
  * its style writes.
  *
  * Import and global rules live in Biome (`biome.jsonc`) and dependency-cruiser
@@ -43,7 +43,7 @@ import { scanLitTemplates } from "./litRules.mjs";
 import { blankLitTemplates } from "./litTemplates.mjs";
 import { scanMapScript } from "./mapRules.mjs";
 import {
-  checkColours,
+  checkColors,
   ICON_ONLY_BUTTON_MESSAGE,
   LIVE_REGION_MESSAGE,
   NAME_ATTRS,
@@ -317,7 +317,7 @@ function checkLogicalProperty({ decl, code, report }) {
   if (PHYSICAL_KEYWORD_PROP.test(decl.prop) && PHYSICAL_SIDE.test(decl.text)) {
     fail(
       `${decl.prop} "${decl.text}"`,
-      `Use start, end or a centred value, or reverse it in the same rule under [dir="rtl"].`,
+      `Use start, end or a centered value, or reverse it in the same rule under [dir="rtl"].`,
     );
   } else if (GRADIENT_TO_SIDE.test(decl.text)) {
     fail(`Gradient direction "${decl.text}"`, reverse);
@@ -419,7 +419,7 @@ function checkDeclaration(file, decl, code, report) {
  * @param {string} inner
  * @returns {{ onlyIcons: boolean, named: boolean }}
  */
-function analyseButtonChildren(inner) {
+function analyzeButtonChildren(inner) {
   /** @param {string} name @returns {boolean} */
   const isIcon = (name) => name === "Icon" || name === "svg";
   let remaining = inner.replace(/\{\s*\}/g, "");
@@ -649,7 +649,7 @@ function checkIconOnlyButton(tag, code, report) {
   if (close === -1) {
     return;
   }
-  const { onlyIcons, named } = analyseButtonChildren(
+  const { onlyIcons, named } = analyzeButtonChildren(
     code.slice(tag.end, close),
   );
   // A spread may carry the name, so it gets the benefit of the doubt.
@@ -701,7 +701,7 @@ export function scanSource(file, source) {
     for (const decl of extractDeclarations(tokens, code)) {
       checkDeclaration(file, decl, code, report);
     }
-    checkColours(tokens, report);
+    checkColors(tokens, report);
   }
   return violations;
 }

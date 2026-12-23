@@ -35,7 +35,7 @@ async function workerWithout(page: keyof typeof testAssets) {
 
 afterEach(() => {
   vi.doUnmock("virtual:mapcairn/page-assets");
-  vi.doUnmock("../src/server/catalogues");
+  vi.doUnmock("../src/server/catalogs");
   vi.resetModules();
   vi.restoreAllMocks();
 });
@@ -170,8 +170,8 @@ describe("worker fetch handler", () => {
       "../src/constants/securityHeaders"
     );
     vi.spyOn(console, "error").mockImplementation(() => {});
-    vi.doMock("../src/server/catalogues", () => ({
-      offeredCatalogues: () => Promise.reject(new Error("no catalogues")),
+    vi.doMock("../src/server/catalogs", () => ({
+      offeredCatalogs: () => Promise.reject(new Error("no catalogs")),
     }));
     const worker = await workerWithout("privacy");
 
@@ -437,12 +437,12 @@ describe("worker fetch handler on mapcairn.org for the old documentation path", 
     const workerModule = await import("./app");
 
     const response = await workerModule.default.fetch(
-      new Request("https://mapcairn.org/docs/guides/licence/"),
+      new Request("https://mapcairn.org/docs/guides/license/"),
     );
 
     expect(response.status).toBe(301);
     expect(response.headers.get("Location")).toBe(
-      "https://docs.mapcairn.org/guides/licence/",
+      "https://docs.mapcairn.org/guides/license/",
     );
   });
 

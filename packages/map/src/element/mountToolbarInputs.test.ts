@@ -58,7 +58,7 @@ describe("the id prefix the chrome hands the key", () => {
     const second = await mounted(options);
     for (const { element, handle } of [first, second]) {
       await vi.waitFor(() =>
-        expect(handle.layersState.getState().catalogue).toBe("ready"),
+        expect(handle.layersState.getState().catalog).toBe("ready"),
       );
       handle.setLayerEnabled(SAMPLE_ALERT_LAYER.id, true);
       await vi.waitFor(() =>

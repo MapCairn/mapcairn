@@ -10,7 +10,7 @@ import { mcpIndexFindings } from "./mcpIndexChecks";
 
 const THEMING = parseDocSource(
   "guides/theming",
-  "---\ntitle: Theming\ndescription: Colours.\n---\n# Theming\n",
+  "---\ntitle: Theming\ndescription: Colors.\n---\n# Theming\n",
 );
 const MEMBER = parseDocSource(
   "api/core/BASEMAPS",

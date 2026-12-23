@@ -48,7 +48,7 @@ export const SAMPLE_INDEX: McpIndex = {
     {
       title: "Theming",
       path: "/guides/theming/",
-      description: "Change the colours of the chrome.",
+      description: "Change the colors of the chrome.",
       copy: "/guides/theming.md",
       listed: true,
     },
@@ -77,7 +77,7 @@ export const SAMPLE_INDEX: McpIndex = {
       page: 1,
       heading: "Accent",
       anchor: "accent",
-      text: "The accent colour fills the controls.",
+      text: "The accent color fills the controls.",
     },
     {
       page: 2,

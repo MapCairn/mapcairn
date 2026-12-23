@@ -6,7 +6,7 @@
  * mirror. The dialog itself is tested in `PaletteElement.test.ts`.
  */
 import {
-  createPaletteRegistry,
+  createCommandRegistry,
   FakeLayerSource,
   FakeLocationProvider,
   FakeRoutingProvider,
@@ -74,7 +74,7 @@ async function openAndType(
   { element, handle }: Mounted,
   text = "",
 ): Promise<void> {
-  handle.openPalette();
+  handle.openCommandPalette();
   const field = (await find(
     element,
     'input[role="combobox"]',
@@ -361,7 +361,7 @@ describe("the settings' commands", () => {
 
 describe("the commands' life with the map", () => {
   it("are taken out of the registry when the map is removed", async () => {
-    const registry = createPaletteRegistry();
+    const registry = createCommandRegistry();
     const element = container();
     const handle = remember(
       mount(element, { tools: ["settings"] }, harness().dependencies, {
@@ -376,7 +376,7 @@ describe("the commands' life with the map", () => {
   });
 
   it("lose to a host's command with the same id", async () => {
-    const registry = createPaletteRegistry();
+    const registry = createCommandRegistry();
     const element = container();
     const handle = remember(
       mount(element, { tools: ["settings"] }, harness().dependencies, {
@@ -580,7 +580,7 @@ describe("Locate me's reason", () => {
 
 describe("which commands exist for which tools", () => {
   async function idsFor(options: MapCairnOptions): Promise<readonly string[]> {
-    const registry = createPaletteRegistry();
+    const registry = createCommandRegistry();
     remember(
       mount(container(), options, harness().dependencies, {
         commands: registry,
@@ -615,7 +615,7 @@ describe("which commands exist for which tools", () => {
   });
 
   it("puts a command of the host's own ahead of the SDK's with the same id", async () => {
-    const registry = createPaletteRegistry();
+    const registry = createCommandRegistry();
     const group = { id: "x", title: "x", order: 0 };
     registry.register("host", () => [
       {

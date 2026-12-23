@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
 import type { UrlStateValue } from "../ports/url";
-import { parseUrlHash, serialiseUrlHash } from "./index";
+import { parseUrlHash, serializeUrlHash } from "./index";
 
 describe("shapes in the hash", () => {
   it("reads a shapes parameter made of link-safe characters", () => {
@@ -20,7 +20,7 @@ describe("shapes in the hash", () => {
 
   it("writes shapes last, after the view, basemap and layers", () => {
     expect(
-      serialiseUrlHash({
+      serializeUrlHash({
         basemapId: "positron",
         shapes: "pAAAA",
       }),
@@ -28,12 +28,12 @@ describe("shapes in the hash", () => {
   });
 
   it("leaves out shapes that are not link-safe", () => {
-    expect(serialiseUrlHash({ shapes: "a b" })).toBe("");
-    expect(serialiseUrlHash({ shapes: "" })).toBe("");
+    expect(serializeUrlHash({ shapes: "a b" })).toBe("");
+    expect(serializeUrlHash({ shapes: "" })).toBe("");
   });
 
   it("round-trips", () => {
     const value: UrlStateValue = { shapes: "gAbC.p_-9" };
-    expect(parseUrlHash(serialiseUrlHash(value))).toEqual(value);
+    expect(parseUrlHash(serializeUrlHash(value))).toEqual(value);
   });
 });

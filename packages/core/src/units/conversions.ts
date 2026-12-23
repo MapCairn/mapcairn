@@ -1,108 +1,108 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-const METRES_PER_FOOT = 0.3048;
-const METRES_PER_MILE = 1609.344;
-const SQUARE_METRES_PER_SQUARE_FOOT = METRES_PER_FOOT ** 2;
-const SQUARE_METRES_PER_ACRE = 4046.8564224;
-const SQUARE_METRES_PER_SQUARE_MILE = METRES_PER_MILE ** 2;
-const SQUARE_METRES_PER_HECTARE = 10_000;
-const SQUARE_METRES_PER_SQUARE_KILOMETRE = 1_000_000;
+const METERS_PER_FOOT = 0.3048;
+const METERS_PER_MILE = 1609.344;
+const SQUARE_METERS_PER_SQUARE_FOOT = METERS_PER_FOOT ** 2;
+const SQUARE_METERS_PER_ACRE = 4046.8564224;
+const SQUARE_METERS_PER_SQUARE_MILE = METERS_PER_MILE ** 2;
+const SQUARE_METERS_PER_HECTARE = 10_000;
+const SQUARE_METERS_PER_SQUARE_KILOMETER = 1_000_000;
 
 /**
- * Converts metres to international feet.
+ * Converts meters to international feet.
  *
  * @internal
  */
-export function metresToFeet(metres: number): number {
-  return metres / METRES_PER_FOOT;
+export function metersToFeet(meters: number): number {
+  return meters / METERS_PER_FOOT;
 }
 
 /**
- * Converts metres to international miles.
+ * Converts meters to international miles.
  *
  * @internal
  */
-export function metresToMiles(metres: number): number {
-  return metres / METRES_PER_MILE;
+export function metersToMiles(meters: number): number {
+  return meters / METERS_PER_MILE;
 }
 
 /**
- * Converts metres to kilometres.
+ * Converts meters to kilometers.
  *
  * @internal
  */
-export function metresToKilometres(metres: number): number {
-  return metres / 1000;
+export function metersToKilometers(meters: number): number {
+  return meters / 1000;
 }
 
 /**
- * Converts kilometres to metres.
+ * Converts kilometers to meters.
  *
  * @internal
  */
-export function kilometresToMetres(kilometres: number): number {
-  return kilometres * 1000;
+export function kilometersToMeters(kilometers: number): number {
+  return kilometers * 1000;
 }
 
 /**
- * Converts international feet to metres.
+ * Converts international feet to meters.
  *
  * @internal
  */
-export function feetToMetres(feet: number): number {
-  return feet * METRES_PER_FOOT;
+export function feetToMeters(feet: number): number {
+  return feet * METERS_PER_FOOT;
 }
 
 /**
- * Converts international miles to metres.
+ * Converts international miles to meters.
  *
  * @internal
  */
-export function milesToMetres(miles: number): number {
-  return miles * METRES_PER_MILE;
+export function milesToMeters(miles: number): number {
+  return miles * METERS_PER_MILE;
 }
 
 /**
- * Converts square metres to square feet.
+ * Converts square meters to square feet.
  *
  * @internal
  */
-export function squareMetresToSquareFeet(squareMetres: number): number {
-  return squareMetres / SQUARE_METRES_PER_SQUARE_FOOT;
+export function squareMetersToSquareFeet(squareMeters: number): number {
+  return squareMeters / SQUARE_METERS_PER_SQUARE_FOOT;
 }
 
 /**
- * Converts square metres to acres.
+ * Converts square meters to acres.
  *
  * @internal
  */
-export function squareMetresToAcres(squareMetres: number): number {
-  return squareMetres / SQUARE_METRES_PER_ACRE;
+export function squareMetersToAcres(squareMeters: number): number {
+  return squareMeters / SQUARE_METERS_PER_ACRE;
 }
 
 /**
- * Converts square metres to square miles.
+ * Converts square meters to square miles.
  *
  * @internal
  */
-export function squareMetresToSquareMiles(squareMetres: number): number {
-  return squareMetres / SQUARE_METRES_PER_SQUARE_MILE;
+export function squareMetersToSquareMiles(squareMeters: number): number {
+  return squareMeters / SQUARE_METERS_PER_SQUARE_MILE;
 }
 
 /**
- * Converts square metres to hectares.
+ * Converts square meters to hectares.
  *
  * @internal
  */
-export function squareMetresToHectares(squareMetres: number): number {
-  return squareMetres / SQUARE_METRES_PER_HECTARE;
+export function squareMetersToHectares(squareMeters: number): number {
+  return squareMeters / SQUARE_METERS_PER_HECTARE;
 }
 
 /**
- * Converts square metres to square kilometres.
+ * Converts square meters to square kilometers.
  *
  * @internal
  */
-export function squareMetresToSquareKilometres(squareMetres: number): number {
-  return squareMetres / SQUARE_METRES_PER_SQUARE_KILOMETRE;
+export function squareMetersToSquareKilometers(squareMeters: number): number {
+  return squareMeters / SQUARE_METERS_PER_SQUARE_KILOMETER;
 }

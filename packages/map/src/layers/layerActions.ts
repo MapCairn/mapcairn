@@ -11,7 +11,7 @@ import {
   hasCard,
   type LayerFeature,
   type Message,
-  type MessageCatalogue,
+  type MessageCatalog,
   resolveText,
 } from "@mapcairn/core";
 import type { Announce } from "../ui/LiveRegion/announcer";
@@ -64,7 +64,7 @@ export function changeLayerDay(
 /** What {@link saveLayerFeatures} needs besides the layer and the file type. */
 export interface SaveLayerPorts {
   readonly saver: FileSaver;
-  readonly messages: MessageCatalogue;
+  readonly messages: MessageCatalog;
   /** The time of the save, whose UTC day names the file. */
   readonly now: number;
 }
@@ -93,7 +93,7 @@ export async function saveLayerFeatures(
 /** What {@link showingFeature} formats a card's title with. */
 export interface TitleContext {
   readonly formatters: FormatterRegistry;
-  readonly messages: MessageCatalogue;
+  readonly messages: MessageCatalog;
   readonly now: number;
 }
 
@@ -109,7 +109,7 @@ export function showingFeature(
           cardOf(layer.definition).title,
           feature.fields,
           formatters,
-          { now, catalogue: messages },
+          { now, catalog: messages },
         )
       : null;
   return announceShowingFeature(title ?? messages.t("layers.theFeature", {}));
@@ -118,7 +118,7 @@ export function showingFeature(
 /** What {@link showFeature} reaches the layers, the map and the page with. */
 export interface ShowFeaturePorts {
   readonly layers: DataLayers;
-  readonly messages: MessageCatalogue;
+  readonly messages: MessageCatalog;
   /** The map to move, or null where there is none. */
   readonly map: RevealMap | null;
   /** Where the chrome covers the map, and the page's reading direction. */

@@ -5,7 +5,7 @@ import {
   announceAddressFound,
   announceAddressNotFound,
   announceCopied,
-  type ClipboardPort,
+  type ClipboardWriter,
   formatLatLng,
   type LatLng,
   roundForLookup,
@@ -45,7 +45,7 @@ export interface PinCardSessionInputs {
   /** The provider that looks an address up. */
   readonly search: () => SearchProvider;
   /** The clipboard the coordinates are written to. */
-  readonly clipboard: () => ClipboardPort;
+  readonly clipboard: () => ClipboardWriter;
   /** Speaks a message through the app-wide announcer. */
   readonly announce: () => Announce;
 }

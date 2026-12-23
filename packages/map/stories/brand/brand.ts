@@ -4,7 +4,7 @@
  * The brand pages: the logo from the files in `docs/brand`, and the logo
  * directions and mascot concepts explored for it, kept as history, from
  * `docs/brand/exploration`. Each is shown on light, dark and busy surfaces and
- * in one colour. Plain DOM, as the other stories are.
+ * in one color. Plain DOM, as the other stories are.
  */
 import { type ThemeName, tokenValues } from "@mapcairn/theme";
 import { make, page, section } from "../foundations/page";
@@ -33,11 +33,11 @@ export const LOCKUP_WIDTHS: readonly number[] = [320, 140];
 export interface SurfaceSpec {
   /** The caption under the surface. */
   readonly label: string;
-  /** The theme whose colours the surface takes. */
+  /** The theme whose colors the surface takes. */
   readonly theme: ThemeName;
   /** Whether the surface carries roads and water behind the artwork. */
   readonly busy: boolean;
-  /** Whether the artwork is drawn in the text colour alone. */
+  /** Whether the artwork is drawn in the text color alone. */
   readonly mono: boolean;
 }
 
@@ -47,8 +47,8 @@ export const SURFACES: readonly SurfaceSpec[] = [
   { label: "On dark", theme: "dark", busy: false, mono: false },
   { label: "On a busy map, light", theme: "light", busy: true, mono: false },
   { label: "On a busy map, dark", theme: "dark", busy: true, mono: false },
-  { label: "One colour, light", theme: "light", busy: false, mono: true },
-  { label: "One colour, dark", theme: "dark", busy: false, mono: true },
+  { label: "One color, light", theme: "light", busy: false, mono: true },
+  { label: "One color, dark", theme: "dark", busy: false, mono: true },
 ];
 
 /** The two plain backdrops a mascot is judged on. */
@@ -58,17 +58,17 @@ export const PLAIN_SURFACES: readonly SurfaceSpec[] = SURFACES.slice(0, 2);
 const STONE_STEP = { light: 600, dark: 300 } as const;
 
 /** The custom properties a surface sets for its artwork, from the token values. */
-export function surfaceColours(spec: SurfaceSpec): Record<string, string> {
-  const { colour } = tokenValues.themeValues[spec.theme];
+export function surfaceColors(spec: SurfaceSpec): Record<string, string> {
+  const { color } = tokenValues.themeValues[spec.theme];
   const stone = spec.mono
-    ? colour.text
+    ? color.text
     : tokenValues.accent[STONE_STEP[spec.theme]];
   return {
     [styles.VARS.stone]: stone,
-    [styles.VARS.halo]: colour.pageBackground,
-    [styles.VARS.ink]: colour.text,
-    [styles.VARS.tint]: colour.accentTint,
-    [styles.VARS.line]: colour.controlBoundary,
+    [styles.VARS.halo]: color.pageBackground,
+    [styles.VARS.ink]: color.text,
+    [styles.VARS.tint]: color.accentTint,
+    [styles.VARS.line]: color.controlBoundary,
   };
 }
 
@@ -112,7 +112,7 @@ export function surfaceFor(
     spec.busy ? `${styles.surface} ${styles.busy}` : styles.surface,
     ...art,
   );
-  for (const [property, value] of Object.entries(surfaceColours(spec))) {
+  for (const [property, value] of Object.entries(surfaceColors(spec))) {
     element.style.setProperty(property, value);
   }
   element.setAttribute("role", "img");
@@ -253,13 +253,13 @@ function referenceSection(): HTMLElement {
 export const DECIDED_HEADINGS = [
   "Mark",
   "Lockups",
-  "One colour and reversed",
+  "One color and reversed",
 ] as const;
 
 /** The widths in pixels the stacked lockup is shown at. */
 const STACKED_WIDTHS: readonly number[] = [200, 100];
 
-/** The width in pixels of a one-colour or reversed form. */
+/** The width in pixels of a one-color or reversed form. */
 const MONO_WIDTH = 280;
 
 /** The logo page: the production files at every size and on every surface. */
@@ -310,14 +310,14 @@ export function decidedPage(): HTMLElement {
         ...PLAIN_SURFACES.map((spec, index) =>
           cellFor(
             { ...spec, mono: true },
-            index ? "Reversed, in white" : "One colour",
+            index ? "Reversed, in white" : "One color",
             `${MONO_WIDTH} px`,
             inlineSvg(
-              index ? LOGO_ART.markReversed : LOGO_ART.markOneColour,
+              index ? LOGO_ART.markReversed : LOGO_ART.markOneColor,
               64,
             ),
             inlineSvg(
-              index ? LOGO_ART.lockupReversed : LOGO_ART.lockupOneColour,
+              index ? LOGO_ART.lockupReversed : LOGO_ART.lockupOneColor,
               MONO_WIDTH,
             ),
           ),
@@ -331,7 +331,7 @@ export function decidedPage(): HTMLElement {
 export function logoPage(): HTMLElement {
   return page(
     "Brand history: logo directions",
-    `This page keeps the three logo directions explored for the mark. Each is shown from 16 to 256 pixels on light, dark and busy map-like surfaces, in one colour and beside the name. ${DECISION}`,
+    `This page keeps the three logo directions explored for the mark. Each is shown from 16 to 256 pixels on light, dark and busy map-like surfaces, in one color and beside the name. ${DECISION}`,
     referenceSection(),
     directionSection("a", DIRECTION_NOTES.a.name),
     directionSection("b", DIRECTION_NOTES.b.name),

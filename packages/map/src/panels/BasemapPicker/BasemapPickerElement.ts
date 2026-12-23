@@ -27,7 +27,7 @@ import {
   shapeField,
   shapeLabel,
   swatch,
-  swatchColourVar,
+  swatchColorVar,
   thumb,
   tile,
 } from "./BasemapPicker.css";
@@ -48,7 +48,7 @@ const THUMB_HEIGHT = 120;
  * label. Under it, while any basemap is marked unavailable, a note and a "Try
  * again" button, outside the disclosure so a closed row never hides them. Then
  * the Map shape field (flat or globe), also outside it, always in view. The
- * element holds no copy and knows no catalogue: `content` says what every
+ * element holds no copy and knows no catalog: `content` says what every
  * line shows, in the active language, and the parent is told what a person did
  * by the `choose`, `keep`, `retry` and `setProjection` callbacks.
  *
@@ -189,11 +189,11 @@ export class BasemapPickerElement extends PrivateElement {
       item.preview !== undefined && !this.failedPreviews.has(item.preview)
         ? item.preview
         : undefined;
-    // The colour goes on through CSSOM, never as an inline `style`, which the
+    // The color goes on through CSSOM, never as an inline `style`, which the
     // production CSP refuses.
     const paint = (element?: Element) => {
       (element as HTMLElement | undefined)?.style.setProperty(
-        swatchColourVar,
+        swatchColorVar,
         item.swatch,
       );
     };

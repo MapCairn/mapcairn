@@ -50,7 +50,7 @@ async function fontSize(locator: Locator): Promise<number> {
 }
 
 /** The computed `color` of an element. */
-async function colour(locator: Locator): Promise<string> {
+async function color(locator: Locator): Promise<string> {
   return locator.evaluate((element) => getComputedStyle(element).color);
 }
 
@@ -160,7 +160,7 @@ test.describe("the panel's spacing", () => {
     const note = sheet.getByTestId("settings-privacy-note");
     const hint = sheet.getByText("Default: on for mouse, off for touch.");
     expect(await fontSize(note)).toBe(await fontSize(hint));
-    expect(await colour(note)).toBe(await colour(hint));
+    expect(await color(note)).toBe(await color(hint));
   });
 
   test("a feature card's buttons share a width, its facts keep a tight rhythm and no hairline trails", async ({

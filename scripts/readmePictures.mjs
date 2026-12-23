@@ -23,7 +23,7 @@ export const GIF_FPS = 10;
 /** The `gifski` quality, 1 to 100, chosen to keep each GIF near 700 KB. */
 export const GIF_QUALITY = 60;
 
-/** The view of both stills and of the start of the recordings: Africa, centred a little south of the equator. */
+/** The view of both stills and of the start of the recordings: Africa, centered a little south of the equator. */
 export const START_VIEW = Object.freeze({
   zoom: 3.6,
   latitude: -2.1,
@@ -39,7 +39,7 @@ export const STILL_LINE = Object.freeze([
   Object.freeze({ x: 880, y: 392 }),
 ]);
 
-/** The themes the pictures are taken in, with the colour scheme the page is asked for. */
+/** The themes the pictures are taken in, with the color scheme the page is asked for. */
 export const THEMES = Object.freeze(["light", "dark"]);
 
 /**

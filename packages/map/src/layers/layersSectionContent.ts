@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import {
   type DefinitionText,
-  type MessageCatalogue,
+  type MessageCatalog,
   resolveText,
 } from "@mapcairn/core";
 import { answersTap } from "./answersTap";
@@ -31,7 +31,7 @@ export interface LayerGroup {
 export interface LayersSectionContent {
   /** The line above the layers, or null for none. */
   readonly intro: string | null;
-  /** Whether the catalogue is loading, which marks the section busy. */
+  /** Whether the catalog is loading, which marks the section busy. */
   readonly busy: boolean;
   /** The line that names the cap on one tap, or null while no more layers answer a tap than it asks. */
   readonly identifyCap: string | null;
@@ -45,11 +45,11 @@ export interface LayersSectionContentInput {
   readonly layers: readonly DataLayerState[];
   /** The batch Undo would turn back on, or null. */
   readonly turnedOff: TurnedOff | null;
-  /** Whether the catalogue is loading. */
+  /** Whether the catalog is loading. */
   readonly loading: boolean;
-  /** The line above the layers in place of the catalogue's; an empty one leaves it out. */
+  /** The line above the layers in place of the catalog's; an empty one leaves it out. */
   readonly intro: string | undefined;
-  readonly messages: MessageCatalogue;
+  readonly messages: MessageCatalog;
 }
 
 type Heading = Pick<LayerGroup, "heading" | "key" | "items">;

@@ -24,7 +24,7 @@ export const CAIRNS_LAYER: FeedLayerDefinition<PointStyle> = {
     decoder: "geojson",
     fields: { id: "id", title: "properties.name", height: "properties.height" },
   },
-  style: { colour: { kind: "fixed", colour: "vermillion", label: "Cairn" } },
+  style: { color: { kind: "fixed", color: "vermillion", label: "Cairn" } },
   card: { title: "{title}", lines: ["{height|number} m high"] },
   list: {
     secondary: "{height|number} m high",

@@ -33,7 +33,7 @@ export interface IdentifyTapInputs {
   readonly getState: () => SessionState;
   /** Changes the layers' state. */
   readonly update: (change: (state: SessionState) => SessionState) => void;
-  /** Every layer in the catalogue, in order, as it is now. */
+  /** Every layer in the catalog, in order, as it is now. */
   readonly definitions: () => readonly LayerDefinition[];
   /** The clock, in epoch milliseconds. */
   readonly now: () => number;
@@ -104,7 +104,7 @@ export function createIdentifyTap(inputs: IdentifyTapInputs): IdentifyTap {
         now: inputs.now(),
       }),
       tilesUnavailable,
-      target.latlng,
+      target.position,
     );
     const asking = available.slice(0, MAX_IDENTIFY_LAYERS);
     if (asking.length === 0) {

@@ -34,17 +34,17 @@ describe("the IBM Plex Sans files in the theme package", () => {
     ).toBe(true);
   });
 
-  it("carries the licence text of the font package, which names the copyright", () => {
-    const licence = read(path.join(THEME, "fonts/OFL.txt"));
+  it("carries the license text of the font package, which names the copyright", () => {
+    const license = read(path.join(THEME, "fonts/OFL.txt"));
     expect(
-      licence.equals(read(path.join(upstream, "LICENSE"))),
+      license.equals(read(path.join(upstream, "LICENSE"))),
       `packages/theme/fonts/OFL.txt differs from the LICENSE of ${FONT_PACKAGE}: copy it again when the package's version changes`,
     ).toBe(true);
-    expect(licence.toString()).toContain("SIL OPEN FONT LICENSE Version 1.1");
-    expect(licence.toString()).toContain("Copyright 2019 IBM Corp.");
+    expect(license.toString()).toContain("SIL OPEN FONT LICENSE Version 1.1");
+    expect(license.toString()).toContain("Copyright 2019 IBM Corp.");
   });
 
-  it("is still under the licence the shipped text is", () => {
+  it("is still under the license the shipped text is", () => {
     const manifest = JSON.parse(
       read(path.join(upstream, "package.json")).toString(),
     );

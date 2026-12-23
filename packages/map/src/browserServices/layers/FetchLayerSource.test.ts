@@ -169,7 +169,7 @@ const failure = (kind: RequestFailureKind): Reply => {
       };
     case "invalid":
       return async () => new Response("<html>not json</html>");
-    case "unauthorised":
+    case "unauthorized":
       return async () => new Response("sign in", { status: 401 });
     case "rate-limited":
       return async () => new Response("slow down", { status: 429 });
@@ -323,7 +323,7 @@ describe("FetchLayerSource", () => {
     expect(net.inits[1]?.signal?.aborted).toBe(true);
   });
 
-  it("still honours the caller's signal for both sides", async () => {
+  it("still honors the caller's signal for both sides", async () => {
     const net = scriptedFetch();
     net.reply(geojson([point("a")]));
     net.hold();
@@ -345,8 +345,8 @@ describe("FetchLayerSource", () => {
   });
 
   it.each([
-    [401, "unauthorised"],
-    [403, "unauthorised"],
+    [401, "unauthorized"],
+    [403, "unauthorized"],
     [404, "invalid"],
     [429, "rate-limited"],
     [500, "server"],
@@ -610,7 +610,7 @@ describe("FetchLayerSource identify", () => {
   const encoder = new TextEncoder();
   /** A tap, moved a little east for each `step`, so each has its own URL. */
   const tap = (step = 0): IdentifyTarget => ({
-    latlng: { lat: -33.9, lng: 18.4 + step * 0.001 },
+    position: { lat: -33.9, lng: 18.4 + step * 0.001 },
     zoom: 10,
   });
   const found = {
@@ -640,7 +640,7 @@ describe("FetchLayerSource identify", () => {
     return `{"features":[],"filler":"${"x".repeat(bytes - shell.length)}"}`;
   };
 
-  it("requests the URL core builds, without credentials or a referrer, and can be cancelled", async () => {
+  it("requests the URL core builds, without credentials or a referrer, and can be canceled", async () => {
     const net = scriptedFetch();
     net.reply(geojson([found]));
     const controller = new AbortController();
@@ -665,13 +665,13 @@ describe("FetchLayerSource identify", () => {
     const [feature] = await ask(new FetchLayerSource({ fetch: net.fetch }));
     expect(feature?.geometry).toEqual({
       type: "Point",
-      coordinates: [tap().latlng.lng, tap().latlng.lat],
+      coordinates: [tap().position.lng, tap().position.lat],
     });
   });
 
   it.each([
-    [401, "unauthorised"],
-    [403, "unauthorised"],
+    [401, "unauthorized"],
+    [403, "unauthorized"],
     [404, "invalid"],
     [429, "rate-limited"],
     [500, "server"],
@@ -702,7 +702,7 @@ describe("FetchLayerSource identify", () => {
     const net = scriptedFetch();
     await expect(
       ask(new FetchLayerSource({ fetch: net.fetch }), {
-        at: { latlng: { lat: -33.9, lng: 18.4 }, zoom: Number.NaN },
+        at: { position: { lat: -33.9, lng: 18.4 }, zoom: Number.NaN },
       }),
     ).rejects.toMatchObject({ kind: "invalid" });
     expect(net.urls).toEqual([]);
@@ -760,13 +760,13 @@ describe("FetchLayerSource identify", () => {
 
     it("refuses an answer over the limit that says so in Content-Length, unread", async () => {
       const net = scriptedFetch();
-      let cancelled = false;
+      let canceled = false;
       const body = new ReadableStream<Uint8Array>({
         pull(controller) {
           controller.enqueue(encoder.encode("{}"));
         },
         cancel() {
-          cancelled = true;
+          canceled = true;
         },
       });
       net.replyWith(
@@ -781,12 +781,12 @@ describe("FetchLayerSource identify", () => {
       await expect(
         ask(new FetchLayerSource({ fetch: net.fetch })),
       ).rejects.toMatchObject({ kind: "invalid" });
-      expect(cancelled).toBe(true);
+      expect(canceled).toBe(true);
     });
 
     it("stops reading an answer over the limit that gives no Content-Length", async () => {
       const net = scriptedFetch();
-      let cancelled = false;
+      let canceled = false;
       let sent = 0;
       const chunk = encoder.encode("x".repeat(MAX_IDENTIFY_RESPONSE_BYTES / 4));
       const body = new ReadableStream<Uint8Array>({
@@ -795,14 +795,14 @@ describe("FetchLayerSource identify", () => {
           controller.enqueue(chunk);
         },
         cancel() {
-          cancelled = true;
+          canceled = true;
         },
       });
       net.replyWith(async () => new Response(body, { status: 200 }));
       await expect(
         ask(new FetchLayerSource({ fetch: net.fetch })),
       ).rejects.toMatchObject({ kind: "invalid" });
-      expect(cancelled).toBe(true);
+      expect(canceled).toBe(true);
       expect(sent).toBeLessThan(8);
     });
 
@@ -905,7 +905,7 @@ describe("FetchLayerSource, the size of a feed or detail answer", () => {
 
   it("stops reading a feed answer over the limit that has no Content-Length", async () => {
     const net = scriptedFetch();
-    let cancelled = false;
+    let canceled = false;
     let sent = 0;
     const chunk = textEncoder.encode(
       "x".repeat(DEFAULT_MAX_RESPONSE_BYTES / 4),
@@ -916,18 +916,18 @@ describe("FetchLayerSource, the size of a feed or detail answer", () => {
         controller.enqueue(chunk);
       },
       cancel() {
-        cancelled = true;
+        canceled = true;
       },
     });
     net.replyWith(async () => new Response(body, { status: 200 }));
     await expect(loadFeed(net)).rejects.toMatchObject({ kind: "invalid" });
-    expect(cancelled).toBe(true);
+    expect(canceled).toBe(true);
     expect(sent).toBeLessThan(8);
   });
 
   it("refuses a feed answer whose Content-Length is over the limit without reading it", async () => {
     const net = scriptedFetch();
-    let cancelled = false;
+    let canceled = false;
     let pulls = 0;
     const body = new ReadableStream<Uint8Array>({
       start(controller) {
@@ -938,7 +938,7 @@ describe("FetchLayerSource, the size of a feed or detail answer", () => {
         controller.close();
       },
       cancel() {
-        cancelled = true;
+        canceled = true;
       },
     });
     net.replyWith(
@@ -949,7 +949,7 @@ describe("FetchLayerSource, the size of a feed or detail answer", () => {
         }),
     );
     await expect(loadFeed(net)).rejects.toMatchObject({ kind: "invalid" });
-    expect(cancelled).toBe(true);
+    expect(canceled).toBe(true);
     expect(pulls).toBe(0);
   });
 

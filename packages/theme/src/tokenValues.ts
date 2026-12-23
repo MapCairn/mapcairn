@@ -9,9 +9,9 @@ import type { ThemeName, ZLayerName } from "./names";
  * sight. `tokens.css.ts` turns this into CSS custom properties; the unit
  * tests (`contrast.test.ts`) and the documentation read it directly.
  *
- * Colours are `oklch()` strings so the palette is built from lightness steps
- * rather than hand-picked hex. Every colour stays inside the sRGB gamut, which
- * `contrast.test.ts` enforces so the contrast maths matches what any display
+ * Colors are `oklch()` strings so the palette is built from lightness steps
+ * rather than hand-picked hex. Every color stays inside the sRGB gamut, which
+ * `contrast.test.ts` enforces so the contrast math matches what any display
  * renders.
  */
 
@@ -67,14 +67,14 @@ const red = {
 } as const;
 
 /**
- * The data palette: the colours data layers draw with, named by the slots
+ * The data palette: the colors data layers draw with, named by the slots
  * `@mapcairn/core` lets a layer definition use (`PALETTE_SLOTS`). Six-digit hex,
  * because the map engine and SVG `fill` attributes read it directly.
  *
- * The categorical colours are Okabe-Ito (without black, which vanishes on a
+ * The categorical colors are Okabe-Ito (without black, which vanishes on a
  * dark basemap). The ordinal ramp runs light to dark in the manner of
  * viridis, for ordered values such as magnitude. Every marker also has a
- * dark edge and white halo (`dataMarker`) and a shape or size, so colour is never the only signal.
+ * dark edge and white halo (`dataMarker`) and a shape or size, so color is never the only signal.
  * @beta Part of the `tokenValues` namespace, whose names and shapes may change.
  */
 export const dataPalette = {
@@ -96,7 +96,7 @@ export const dataPalette = {
  * The two-tone edge of a data marker: a dark line just outside the fill, and
  * a white halo outside that. The same in both themes and on every basemap,
  * because a marker looks the same wherever it is drawn. On a light map the
- * dark edge shows the pale colours (yellow, the lightest ramp step); on a
+ * dark edge shows the pale colors (yellow, the lightest ramp step); on a
  * dark surface the halo shows the dark ones (the darkest step). Plain hex,
  * because the map engine draws markers as bitmaps.
  * @beta Part of the `tokenValues` namespace, whose names and shapes may change.
@@ -111,7 +111,7 @@ export const dataMarker = {
 } as const;
 
 /**
- * The roles a highlighted code sample is coloured by.
+ * The roles a highlighted code sample is colored by.
  * @beta Part of the `tokenValues` namespace, whose names and shapes may change.
  */
 export interface SyntaxRoles {
@@ -136,7 +136,7 @@ export interface SyntaxRoles {
 }
 
 /**
- * Syntax colours for code samples, by theme. They are for code only, a
+ * Syntax colors for code samples, by theme. They are for code only, a
  * documented set of their own beside the chrome's one accent: six muted hues (purple, green,
  * rust, gold and teal, with the accent blue for functions) and the neutral
  * ramp for comments, punctuation and operators. The background is not a role:
@@ -181,18 +181,18 @@ export const syntaxPalette: Record<ThemeName, SyntaxRoles> = {
 export const representativeBackdrops = {
   white: "#ffffff",
   black: "#000000",
-  /** Close to a light OpenStreetMap or Positron land colour. */
+  /** Close to a light OpenStreetMap or Positron land color. */
   lightMap: "#f2efe9",
   /**
-   * The land (background layer) colour of OpenFreeMap Bright, the default
+   * The land (background layer) color of OpenFreeMap Bright, the default
    * basemap in the light theme. It must equal `DEFAULT_BASEMAP_BACKGROUND` in
    * `@mapcairn/core`, which this package cannot import; a test in
    * `packages/web` checks that they agree.
    */
   defaultBasemap: "#f8f4f0",
   /**
-   * The land colour of OpenFreeMap Fiord, the default basemap in the dark
-   * theme, a mid-dark blue-grey that is neither extreme. It must equal
+   * The land color of OpenFreeMap Fiord, the default basemap in the dark
+   * theme, a mid-dark blue-gray that is neither extreme. It must equal
    * `DEFAULT_DARK_BASEMAP_BACKGROUND` in `@mapcairn/core`; the same test in
    * `packages/web` checks it.
    */
@@ -200,10 +200,10 @@ export const representativeBackdrops = {
 } as const;
 
 /**
- * The semantic colour roles. Components use these and never a ramp step.
+ * The semantic color roles. Components use these and never a ramp step.
  * @beta Part of the `tokenValues` namespace, whose names and shapes may change.
  */
-export interface ColourRoles {
+export interface ColorRoles {
   /** Floating chrome (search pill, control groups, sheet). Translucent by default. */
   surface: string;
   /** A surface raised inside another surface (inputs, cards). */
@@ -222,7 +222,7 @@ export interface ColourRoles {
   hairline: string;
   /** The edge of an input, switch track or slider track, where the edge identifies the control. */
   controlBoundary: string;
-  /** Border for floating chrome. Transparent in the light theme, where the shadow carries the edge, so forced colours can paint it; a pale ring in the dark theme, where the shadow is lost against a dark map. */
+  /** Border for floating chrome. Transparent in the light theme, where the shadow carries the edge, so forced colors can paint it; a pale ring in the dark theme, where the shadow is lost against a dark map. */
   chromeBorder: string;
   /** Error text and icons. */
   danger: string;
@@ -232,7 +232,7 @@ export interface ColourRoles {
   scrim: string;
   /** Outer tone of the two-tone focus ring. */
   focusRing: string;
-  /** Inner tone of the focus ring, in the surface colour. */
+  /** Inner tone of the focus ring, in the surface color. */
   focusRingInner: string;
   /**
    * Full pages that are not the map (privacy, errors, the style guide) and
@@ -240,9 +240,9 @@ export interface ColourRoles {
    */
   pageBackground: string;
   /**
-   * Colour of the map region before the map draws: the land colour of the
+   * Color of the map region before the map draws: the land color of the
    * default basemap of the theme (Bright's in light, Fiord's in dark), so the
-   * first view does not flash a different colour before the basemap appears.
+   * first view does not flash a different color before the basemap appears.
    */
   mapBackground: string;
   /**
@@ -267,7 +267,7 @@ export interface ColourRoles {
   mapMeasureLine: string;
   /** A measured area's fill, in the measure ink. Translucent by design. */
   mapMeasureFill: string;
-  /** Location accuracy circle outline, in the pin's colour. */
+  /** Location accuracy circle outline, in the pin's color. */
   mapAccuracy: string;
   /** Location accuracy circle fill. Translucent by design. */
   mapAccuracyFill: string;
@@ -277,7 +277,7 @@ export interface ColourRoles {
    * The background of a filled control (a checked switch, a primary button).
    * The same as `accent` in light; a stronger blue than the pale `accent` in
    * dark. It is not a role a host sets: `createThemeStylesheet` and
-   * `resolveAccent` write it from a host's colours, as the host's `accent` in
+   * `resolveAccent` write it from a host's colors, as the host's `accent` in
    * light and, in dark, the SDK's step in the accent's hue, moved in lightness
    * until it holds WCAG 2.2 AA.
    *
@@ -287,7 +287,7 @@ export interface ColourRoles {
   /**
    * The background of a selected list row. The same as `accentTint` in light;
    * in dark, further off the surface, with text on it at 4.5:1. Written from a
-   * host's colours as `accentFill` is: the host's `accentTint` in light, and
+   * host's colors as `accentFill` is: the host's `accentTint` in light, and
    * in dark the SDK's step in the accent's hue.
    *
    * @beta Added in 0.5.0.
@@ -328,7 +328,7 @@ export interface ColourRoles {
   mapRoute: string;
   /**
    * The wider line under a route, and the letter on a route stop. The same
-   * colour as `mapHalo` today, but its own role: the engine draws the route
+   * color as `mapHalo` today, but its own role: the engine draws the route
    * from hex, while the tools draw `mapHalo` as SVG, and the stop letter is
    * held to 4.5:1 against `mapRoute` in this role, so the halo can change for
    * the SVG marks without breaking the route or its stops.
@@ -339,10 +339,10 @@ export interface ColourRoles {
 }
 
 /**
- * Names of the colour roles, in declaration order.
+ * Names of the color roles, in declaration order.
  * @beta Part of the `tokenValues` namespace, whose names and shapes may change.
  */
-export const colourRoleNames = [
+export const colorRoleNames = [
   "surface",
   "surfaceRaised",
   "text",
@@ -375,25 +375,25 @@ export const colourRoleNames = [
   "mapSelectionFill",
   "mapRoute",
   "mapRouteCasing",
-] as const satisfies readonly (keyof ColourRoles)[];
+] as const satisfies readonly (keyof ColorRoles)[];
 
 /**
  * Everything that differs between light and dark.
  * @beta Part of the `tokenValues` namespace, whose names and shapes may change.
  */
 export interface ThemeValues {
-  /** Default colours. Surfaces are translucent and sit behind a backdrop blur. */
-  colour: ColourRoles;
+  /** Default colors. Surfaces are translucent and sit behind a backdrop blur. */
+  color: ColorRoles;
   /**
    * The same roles with opaque surfaces. Used where `backdrop-filter` is not
    * supported and under `prefers-reduced-transparency`.
    */
-  opaque: ColourRoles;
+  opaque: ColorRoles;
   /**
    * `prefers-contrast: more`: opaque surfaces, muted text and hairlines raised
    * to at least 4.5:1 and 3:1. Fully merged so tests can treat every set alike.
    */
-  contrastMore: ColourRoles;
+  contrastMore: ColorRoles;
   /** The two elevation shadows. Dark values are stronger and add a faint top highlight. */
   shadow: { floating: string; sheet: string };
 }
@@ -406,7 +406,7 @@ export interface ThemeValues {
 const lightAccent = accent[700];
 const lightAccentTint = accent[100];
 
-const lightColour: ColourRoles = {
+const lightColor: ColorRoles = {
   surface: "oklch(1 0 0 / 0.92)",
   surfaceRaised: "oklch(1 0 0 / 0.94)",
   text: neutral[900],
@@ -441,7 +441,7 @@ const lightColour: ColourRoles = {
   mapRouteCasing: "oklch(1 0 0)",
 };
 
-const darkColour: ColourRoles = {
+const darkColor: ColorRoles = {
   surface: "oklch(0.19 0.008 250 / 0.92)",
   surfaceRaised: "oklch(0.25 0.009 250 / 0.88)",
   text: neutral[50],
@@ -482,14 +482,14 @@ const darkColour: ColourRoles = {
  */
 export const themeValues: Record<ThemeName, ThemeValues> = {
   light: {
-    colour: lightColour,
+    color: lightColor,
     opaque: {
-      ...lightColour,
+      ...lightColor,
       surface: "oklch(0.995 0.002 250)",
       surfaceRaised: "oklch(1 0 0)",
     },
     contrastMore: {
-      ...lightColour,
+      ...lightColor,
       surface: "oklch(1 0 0)",
       surfaceRaised: "oklch(1 0 0)",
       text: "oklch(0.15 0.01 250)",
@@ -506,14 +506,14 @@ export const themeValues: Record<ThemeName, ThemeValues> = {
     },
   },
   dark: {
-    colour: darkColour,
+    color: darkColor,
     opaque: {
-      ...darkColour,
+      ...darkColor,
       surface: "oklch(0.2 0.008 250)",
       surfaceRaised: "oklch(0.26 0.009 250)",
     },
     contrastMore: {
-      ...darkColour,
+      ...darkColor,
       surface: "oklch(0.17 0.008 250)",
       surfaceRaised: "oklch(0.17 0.008 250)",
       text: "oklch(1 0 0)",
@@ -533,12 +533,12 @@ export const themeValues: Record<ThemeName, ThemeValues> = {
 };
 
 /**
- * Colours for `forced-colors: active`, written as CSS system colours. Only the
- * chrome roles are mapped; map overlay colours stay as they are because the
- * map is drawn on a canvas that forced colours does not recolour.
+ * Colors for `forced-colors: active`, written as CSS system colors. Only the
+ * chrome roles are mapped; map overlay colors stay as they are because the
+ * map is drawn on a canvas that forced colors does not recolor.
  * @beta Part of the `tokenValues` namespace, whose names and shapes may change.
  */
-export const forcedColors: Partial<ColourRoles> = {
+export const forcedColors: Partial<ColorRoles> = {
   surface: "Canvas",
   surfaceRaised: "Canvas",
   text: "CanvasText",
@@ -561,7 +561,7 @@ export const forcedColors: Partial<ColourRoles> = {
 };
 
 /**
- * Opaque colours for the `theme-color` meta tag: the default surface
+ * Opaque colors for the `theme-color` meta tag: the default surface
  * flattened over each theme's page background, so the browser chrome keeps
  * the theme's own lightness above the map and on every other page.
  * @beta Part of the `tokenValues` namespace, whose names and shapes may change.
@@ -569,14 +569,14 @@ export const forcedColors: Partial<ColourRoles> = {
 export const themeColor: Record<ThemeName, string> = {
   light: toHex(
     compositeOver(
-      themeValues.light.colour.surface,
-      themeValues.light.colour.pageBackground,
+      themeValues.light.color.surface,
+      themeValues.light.color.pageBackground,
     ),
   ),
   dark: toHex(
     compositeOver(
-      themeValues.dark.colour.surface,
-      themeValues.dark.colour.pageBackground,
+      themeValues.dark.color.surface,
+      themeValues.dark.color.pageBackground,
     ),
   ),
 };

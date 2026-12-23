@@ -187,7 +187,7 @@ describe("an entry point the last release does not have", () => {
       after: REMOVAL_AFTER,
       released: RELEASED_WITHOUT_IT,
       log: () => undefined,
-      summarise: () => undefined,
+      summarize: () => undefined,
     });
     expect(code).toBe(0);
   });
@@ -249,7 +249,7 @@ describe("a package the last release had and the pull request removes", () => {
         after,
         released,
         log: () => undefined,
-        summarise: () => undefined,
+        summarize: () => undefined,
       });
     expect(run("refactor: remove the legacy package")).toBe(1);
     expect(run("refactor!: remove the legacy package")).toBe(0);
@@ -305,7 +305,7 @@ describe("a name that gains @internal after the last release", () => {
       after: mapSource(block("MapDefaults", true)),
       released: RELEASED,
       log: () => undefined,
-      summarise: () => undefined,
+      summarize: () => undefined,
     });
     expect(code).toBe(0);
   });
@@ -660,7 +660,7 @@ describe("a likely breaking change of any kind", () => {
       after: mapSource(union("MapTool", "pin", "measure", "draw")),
       released: mapSource(OTHER),
       log: () => undefined,
-      summarise: () => undefined,
+      summarize: () => undefined,
     });
     expect(code).toBe(0);
   });
@@ -930,7 +930,7 @@ describe("runApiBreakingCheck", () => {
       before: REMOVAL_BEFORE,
       after: REMOVAL_AFTER,
       log: (line: string) => lines.push(line),
-      summarise: () => undefined,
+      summarize: () => undefined,
     });
     expect(code).toBe(1);
     expect(lines.join("\n")).toContain("::error");
@@ -945,7 +945,7 @@ describe("runApiBreakingCheck", () => {
       before: REMOVAL_BEFORE,
       after: REMOVAL_AFTER,
       log: () => undefined,
-      summarise: () => undefined,
+      summarize: () => undefined,
     });
     expect(code).toBe(0);
   });
@@ -959,7 +959,7 @@ describe("runApiBreakingCheck", () => {
       before: REMOVAL_BEFORE,
       after: REMOVAL_AFTER,
       log: () => undefined,
-      summarise: () => undefined,
+      summarize: () => undefined,
     });
     expect(code).toBe(0);
   });
@@ -985,7 +985,7 @@ describe("runApiBreakingCheck", () => {
       before,
       after,
       log: (line: string) => lines.push(line),
-      summarise: (text: string) => summary.push(text),
+      summarize: (text: string) => summary.push(text),
       severity: extra.severity ?? "error",
     });
     return { code, lines, summary };
@@ -1039,7 +1039,7 @@ describe("runApiBreakingCheck", () => {
 
   it("passes the additive change under a feat(docs) title", () => {
     const { code, lines } = run(
-      "feat(docs): colour the code blocks",
+      "feat(docs): color the code blocks",
       ADDITIVE_BEFORE,
       ADDITIVE_AFTER,
     );
@@ -1124,7 +1124,7 @@ describe("escapeAnnotation", () => {
       before,
       after,
       log: (line: string) => lines.push(line),
-      summarise: () => undefined,
+      summarize: () => undefined,
     });
     expect(lines.join("\n")).toContain("50%25");
     expect(lines.join("\n")).not.toContain('"50%"');

@@ -7,14 +7,14 @@ import { FakeDevicePreferences } from "./FakeDevicePreferences";
 import { FakeFeatureQuery } from "./FakeFeatureQuery";
 import { FakeFileOpener } from "./FakeFileOpener";
 import { FakeFileSaver } from "./FakeFileSaver";
-import { FakeLayerCatalogue } from "./FakeLayerCatalogue";
+import { FakeLayerCatalog } from "./FakeLayerCatalog";
 import { FakeLayerSource } from "./FakeLayerSource";
 import { FakeLocationProvider } from "./FakeLocationProvider";
 import {
   createFakeMapAdapterFactory,
   type FakeMapAdapter,
 } from "./FakeMapAdapter";
-import { FakeMessageCatalogue } from "./FakeMessageCatalogue";
+import { FakeMessageCatalog } from "./FakeMessageCatalog";
 import { FakeRoutingProvider } from "./FakeRoutingProvider";
 import { FakeSearchProvider } from "./FakeSearchProvider";
 import { FakeSuggestionProvider } from "./FakeSuggestionProvider";
@@ -49,12 +49,12 @@ export interface FakeServiceHandles {
   readonly url: MemoryUrlState;
   /** The theme source the services use. */
   readonly theme: FakeThemeSource;
-  /** The message catalogue the services use. */
-  readonly messages: FakeMessageCatalogue;
+  /** The message catalog the services use. */
+  readonly messages: FakeMessageCatalog;
   /** The device preferences the services use. */
   readonly preferences: FakeDevicePreferences;
-  /** The layer catalogue the services use. */
-  readonly layers: FakeLayerCatalogue;
+  /** The layer catalog the services use. */
+  readonly layers: FakeLayerCatalog;
   /** The layer source the services use. */
   readonly layerSource: FakeLayerSource;
   /** The routing provider the services use. */
@@ -120,9 +120,9 @@ export function createFakeServices(
     fileOpener: new FakeFileOpener(),
     url: new MemoryUrlState(),
     theme: new FakeThemeSource(),
-    messages: new FakeMessageCatalogue(),
+    messages: new FakeMessageCatalog(),
     preferences: new FakeDevicePreferences(),
-    layers: new FakeLayerCatalogue(),
+    layers: new FakeLayerCatalog(),
     layerSource: new FakeLayerSource(),
     routing: new FakeRoutingProvider(),
     selection: new MemoryFeatureSelection(),

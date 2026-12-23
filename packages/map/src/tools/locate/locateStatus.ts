@@ -22,7 +22,7 @@ export interface LocateStatusInputs
 }
 
 /**
- * The line in the bottom-centre slot while a locate request has waited a
+ * The line in the bottom-center slot while a locate request has waited a
  * moment: a `StatusMessage`, which says itself once, politely, as it appears,
  * and whose Dismiss button cancels the request.
  */

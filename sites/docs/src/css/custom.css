@@ -3,7 +3,7 @@
  * come from @mapcairn/theme (loaded below). generated/infima.css maps the
  * framework's variables onto them and gives each token a stable alias,
  * --mc-<group>-<name>, which the rules here use. Nothing in this file is a
- * colour, a length that belongs to the design or a font of its own; the few
+ * color, a length that belongs to the design or a font of its own; the few
  * literals are layout facts, each with its reason beside it.
  */
 @import "@mapcairn/theme/tokens.css";
@@ -28,7 +28,7 @@ html {
   --ifm-navbar-padding-horizontal: 0;
   --ifm-navbar-padding-vertical: 0;
   --ifm-menu-color-background-active: transparent;
-  --ifm-menu-color-background-hover: var(--mc-colour-surface-raised);
+  --ifm-menu-color-background-hover: var(--mc-color-surface-raised);
   --column-inline: max(var(--mc-space-md), env(safe-area-inset-left, 0px));
   --ifm-navbar-item-padding-horizontal: var(--mc-space-xs);
   --ifm-navbar-item-padding-vertical: 0;
@@ -53,22 +53,21 @@ body {
   line-height: var(--mc-type-body-line-height);
   letter-spacing: var(--mc-type-body-tracking);
   font-variant-numeric: tabular-nums;
-  color: var(--mc-colour-text);
-  background-color: var(--mc-colour-page-background);
+  color: var(--mc-color-text);
+  background-color: var(--mc-color-page-background);
 }
 
 /* Focus: the project's two-tone ring on every control and link. */
 :is(a, button, summary, [tabindex]):focus-visible {
-  outline: var(--mc-focus-outer-width) solid var(--mc-colour-focus-ring);
+  outline: var(--mc-focus-outer-width) solid var(--mc-color-focus-ring);
   outline-offset: var(--mc-focus-inner-width);
-  box-shadow: 0 0 0 var(--mc-focus-inner-width)
-    var(--mc-colour-focus-ring-inner);
+  box-shadow: 0 0 0 var(--mc-focus-inner-width) var(--mc-color-focus-ring-inner);
   border-radius: var(--mc-radius-inner);
 }
 
 /* Header: a slim bar on the page's ground with a hairline under it. */
 .navbar {
-  border-block-end: 1px solid var(--mc-colour-hairline);
+  border-block-end: 1px solid var(--mc-color-hairline);
   font-size: var(--mc-type-body-size);
 }
 
@@ -85,12 +84,12 @@ body {
   flex-shrink: 0;
   min-height: var(--mc-size-min-target);
   margin: 0;
-  color: var(--mc-colour-text);
+  color: var(--mc-color-text);
   text-decoration: none;
 }
 
 .navbar__brand:hover {
-  color: var(--mc-colour-text);
+  color: var(--mc-color-text);
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 0.25em;
@@ -126,7 +125,7 @@ body {
  * toggle goes (996 px, the framework's own breakpoint) and in the drawer below
  * it, so the row never holds more than a phone has room for. The row does not
  * scroll, because that would clip the links' focus rings; a step between the
- * links keeps each ring clear of its neighbour.
+ * links keeps each ring clear of its neighbor.
  */
 .header-nav {
   min-width: 0;
@@ -149,7 +148,7 @@ body {
 /* In the drawer the links are one row of 44 px targets under the brand, above the sidebar. */
 .drawer-nav {
   padding: var(--mc-space-xs) var(--mc-space-sm);
-  border-block-end: 1px solid var(--mc-colour-hairline);
+  border-block-end: 1px solid var(--mc-color-hairline);
 }
 
 /* Five links are wider than a phone's drawer, so they wrap onto a second row rather than run off its edge. */
@@ -159,7 +158,7 @@ body {
 
 /*
  * The drawer is the phone's whole menu, so each target in it is 44 px with a
- * step of 8 px to its neighbours: the brand, colour toggle and close button
+ * step of 8 px to its neighbors: the brand, color toggle and close button
  * along the top, then the rows below, and a category's link and chevron.
  */
 .navbar-sidebar__brand {
@@ -172,7 +171,7 @@ body {
   min-width: var(--mc-size-min-target);
   min-height: var(--mc-size-min-target);
   border-radius: var(--mc-radius-inner);
-  color: var(--mc-colour-text);
+  color: var(--mc-color-text);
 }
 
 .navbar-sidebar__close svg g {
@@ -185,7 +184,7 @@ body {
 .navbar__link:active,
 .navbar-sidebar__close:active,
 .navbar-sidebar__close:hover {
-  background-color: var(--mc-colour-accent-tint);
+  background-color: var(--mc-color-accent-tint);
 }
 
 .navbar-sidebar .menu__list-item:not(:first-child) {
@@ -229,7 +228,7 @@ body {
   flex-shrink: 0;
   height: var(--mc-space-lg);
   width: auto;
-  color: var(--mc-colour-accent);
+  color: var(--mc-color-accent);
 }
 
 .brand-mark-stone {
@@ -238,8 +237,8 @@ body {
 }
 
 .brand-mark-halo {
-  fill: var(--mc-colour-map-halo);
-  stroke: var(--mc-colour-map-halo);
+  fill: var(--mc-color-map-halo);
+  stroke: var(--mc-color-map-halo);
 }
 
 .navbar__link {
@@ -250,18 +249,18 @@ body {
   min-height: var(--mc-size-min-target);
   min-width: var(--mc-size-min-target);
   border-radius: var(--mc-radius-inner);
-  color: var(--mc-colour-accent);
+  color: var(--mc-color-accent);
   font-weight: var(--mc-type-weight-semibold);
   text-decoration: none;
 }
 
 .navbar__link:hover,
 .navbar__link[aria-current] {
-  color: var(--mc-colour-accent);
+  color: var(--mc-color-accent);
 }
 
 .navbar__link:hover {
-  background-color: var(--mc-colour-accent-tint);
+  background-color: var(--mc-color-accent-tint);
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 0.25em;
@@ -276,20 +275,20 @@ body {
 [class*="toggleButton"] {
   min-width: var(--mc-size-min-target);
   min-height: var(--mc-size-min-target);
-  color: var(--mc-colour-text);
+  color: var(--mc-color-text);
   border-radius: var(--mc-radius-inner);
 }
 
 [class*="toggleButton"]:hover {
-  background-color: var(--mc-colour-accent-tint);
+  background-color: var(--mc-color-accent-tint);
 }
 
-/* Footer: where the project is made, the licence and the links, as on the product page. */
+/* Footer: where the project is made, the license and the links, as on the product page. */
 .footer {
-  border-block-start: 1px solid var(--mc-colour-hairline);
+  border-block-start: 1px solid var(--mc-color-hairline);
   font-size: var(--mc-type-small-size);
   line-height: var(--mc-type-small-line-height);
-  color: var(--mc-colour-text-muted);
+  color: var(--mc-color-text-muted);
 }
 
 .footer .container {
@@ -309,7 +308,7 @@ body {
 }
 
 .footer__copyright {
-  color: var(--mc-colour-text);
+  color: var(--mc-color-text);
   font-size: var(--mc-type-body-size);
   line-height: var(--mc-type-body-line-height);
 }
@@ -323,7 +322,7 @@ body {
   display: inline-flex;
   align-items: center;
   min-height: var(--mc-size-min-target);
-  color: var(--mc-colour-accent);
+  color: var(--mc-color-accent);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
@@ -402,7 +401,7 @@ body {
 .page-frame__side-year {
   margin: 0;
   padding-inline: var(--mc-space-md);
-  color: var(--mc-colour-text-muted);
+  color: var(--mc-color-text-muted);
   font-size: var(--mc-type-small-size);
   line-height: var(--mc-type-small-line-height);
   font-weight: var(--mc-type-weight-semibold);
@@ -415,7 +414,7 @@ body {
 /*
  * The blog's headings and lines, set as a documentation page's are: the page
  * and the post titles at the display step, a title in the list at the title
- * step, all in the text colour; the date and the author as small muted text;
+ * step, all in the text color; the date and the author as small muted text;
  * the links in the text underlined, as in the docs.
  */
 .blog-wrapper main h1 {
@@ -432,7 +431,7 @@ body {
 }
 
 .blog-wrapper article > header h2 a {
-  color: var(--mc-colour-text);
+  color: var(--mc-color-text);
   text-decoration: none;
 }
 
@@ -446,7 +445,7 @@ body {
 .blog-wrapper article > header .avatar__name,
 .blog-wrapper article > header .avatar__name * {
   margin: 0;
-  color: var(--mc-colour-text-muted);
+  color: var(--mc-color-text-muted);
   font-size: var(--mc-type-small-size);
   line-height: var(--mc-type-small-line-height);
   font-weight: var(--mc-type-weight-regular);
@@ -461,7 +460,7 @@ body {
   display: inline-flex;
   align-items: center;
   min-height: var(--mc-size-min-target);
-  color: var(--mc-colour-accent);
+  color: var(--mc-color-accent);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
@@ -559,7 +558,7 @@ body {
 .table-of-contents {
   margin: 0;
   padding-inline-start: 0;
-  border-inline-start: 1px solid var(--mc-colour-hairline);
+  border-inline-start: 1px solid var(--mc-color-hairline);
   list-style: none;
 }
 
@@ -593,7 +592,7 @@ body {
   padding-inline: var(--mc-space-md);
   border-inline-start: 2px solid transparent;
   border-radius: unset;
-  color: var(--mc-colour-text-muted);
+  color: var(--mc-color-text-muted);
   background-color: transparent;
   font-size: var(--mc-type-small-size);
   line-height: var(--mc-type-small-line-height);
@@ -601,7 +600,7 @@ body {
 
 .menu__link:hover,
 .table-of-contents__link:hover {
-  color: var(--mc-colour-text);
+  color: var(--mc-color-text);
   background-color: transparent;
 }
 
@@ -609,41 +608,41 @@ body {
 .menu__link--active:not(.menu__link--sublist):hover,
 .table-of-contents__link--active,
 .table-of-contents__link--active:hover {
-  border-inline-start-color: var(--mc-colour-accent);
-  color: var(--mc-colour-accent);
+  border-inline-start-color: var(--mc-color-accent);
+  color: var(--mc-color-accent);
   background-color: transparent;
   font-weight: var(--mc-type-weight-semibold);
 }
 
 .breadcrumbs__link {
-  color: var(--mc-colour-text-muted);
+  color: var(--mc-color-text-muted);
   background-color: transparent;
   border-radius: var(--mc-radius-inner);
 }
 
 .breadcrumbs__item--active .breadcrumbs__link {
-  color: var(--mc-colour-text);
+  color: var(--mc-color-text);
   background-color: transparent;
   font-weight: var(--mc-type-weight-semibold);
 }
 
-/* Code: the surface tone, the token classes coloured from the tokens. */
+/* Code: the surface tone, the token classes colored from the tokens. */
 code {
   border: 0;
   border-radius: var(--mc-radius-inner);
-  background-color: var(--mc-colour-surface-raised);
+  background-color: var(--mc-color-surface-raised);
 }
 
 .theme-code-block {
   box-shadow: none;
-  border: 1px solid var(--mc-colour-hairline);
+  border: 1px solid var(--mc-color-hairline);
   border-radius: var(--mc-radius-control);
-  background-color: var(--mc-colour-surface-raised);
+  background-color: var(--mc-color-surface-raised);
 }
 
 .theme-code-block pre {
   background-color: transparent;
-  color: var(--mc-colour-text);
+  color: var(--mc-color-text);
   font-size: var(--mc-type-body-size);
   line-height: var(--mc-type-body-line-height);
 }
@@ -662,25 +661,25 @@ code {
   min-width: var(--mc-size-min-target);
   min-height: var(--mc-size-min-target);
   justify-content: center;
-  border-color: var(--mc-colour-hairline);
-  background-color: var(--mc-colour-surface-raised);
-  color: var(--mc-colour-text);
+  border-color: var(--mc-color-hairline);
+  background-color: var(--mc-color-surface-raised);
+  color: var(--mc-color-text);
   opacity: 1;
 }
 
 [class*="copyButtonSuccessIcon"] {
-  color: var(--mc-colour-accent);
+  color: var(--mc-color-accent);
 }
 
 /*
  * Syntax: each role has its own muted hue (generated/syntax.css, from the
  * SDK's syntaxPalette, whose test holds each to 4.5:1 on the code block and on
  * a highlighted line). Code is the one place hues beyond the accent appear.
- * The framework's highlighted line is a dark grey by default, which the
+ * The framework's highlighted line is a dark gray by default, which the
  * palette is not checked against, so it takes the accent tint.
  */
 :root {
-  --docusaurus-highlighted-code-line-bg: var(--mc-colour-accent-tint);
+  --docusaurus-highlighted-code-line-bg: var(--mc-color-accent-tint);
 }
 
 .token.keyword,
@@ -750,7 +749,7 @@ table {
 table th,
 table td {
   padding: var(--mc-space-xs) var(--mc-space-sm);
-  border: 1px solid var(--mc-colour-hairline);
+  border: 1px solid var(--mc-color-hairline);
 }
 
 table tr:nth-child(2n) {
@@ -758,7 +757,7 @@ table tr:nth-child(2n) {
 }
 
 table th {
-  background-color: var(--mc-colour-surface-raised);
+  background-color: var(--mc-color-surface-raised);
   text-align: start;
 }
 
@@ -773,25 +772,25 @@ table th {
 }
 
 blockquote {
-  border-inline-start: 3px solid var(--mc-colour-accent);
-  color: var(--mc-colour-text-muted);
+  border-inline-start: 3px solid var(--mc-color-accent);
+  color: var(--mc-color-text-muted);
 }
 
 .pagination-nav__link {
-  border: 1px solid var(--mc-colour-hairline);
+  border: 1px solid var(--mc-color-hairline);
   border-radius: var(--mc-radius-control);
 }
 
 .pagination-nav__link:hover {
-  border-color: var(--mc-colour-accent);
+  border-color: var(--mc-color-accent);
 }
 
 .pagination-nav__label {
-  color: var(--mc-colour-accent);
+  color: var(--mc-color-accent);
 }
 
 .pagination-nav__sublabel {
-  color: var(--mc-colour-text-muted);
+  color: var(--mc-color-text-muted);
 }
 
 /* Search: a button in the header and a native dialog, all on tokens. */
@@ -806,21 +805,21 @@ blockquote {
   border: 1px solid transparent;
   border-radius: var(--mc-radius-control);
   background: transparent;
-  color: var(--mc-colour-text);
+  color: var(--mc-color-text);
   font: inherit;
   cursor: pointer;
 }
 
 .search-button:hover {
-  background-color: var(--mc-colour-accent-tint);
+  background-color: var(--mc-color-accent-tint);
 }
 
 .search-button__key {
   display: none;
   padding-inline: var(--mc-space-xs);
-  border: 1px solid var(--mc-colour-hairline);
+  border: 1px solid var(--mc-color-hairline);
   border-radius: var(--mc-radius-inner);
-  color: var(--mc-colour-text-muted);
+  color: var(--mc-color-text-muted);
   font-family: var(--mc-type-family-mono);
   font-size: var(--mc-type-small-size);
   line-height: var(--mc-type-small-line-height);
@@ -838,7 +837,7 @@ blockquote {
 
 @media (min-width: 60rem) {
   .search-button {
-    border-color: var(--mc-colour-control-boundary);
+    border-color: var(--mc-color-control-boundary);
     padding-inline: var(--mc-space-sm);
   }
 
@@ -864,12 +863,12 @@ blockquote {
   margin-block: var(--mc-space-xl) auto;
   margin-inline: auto;
   padding: 0;
-  border: 1px solid var(--mc-colour-hairline);
+  border: 1px solid var(--mc-color-hairline);
   border-radius: var(--mc-radius-sheet);
-  background-color: var(--mc-colour-surface);
+  background-color: var(--mc-color-surface);
   backdrop-filter: var(--mc-effect-blur);
   box-shadow: var(--mc-shadow-floating);
-  color: var(--mc-colour-text);
+  color: var(--mc-color-text);
   overflow: hidden;
 }
 
@@ -888,7 +887,7 @@ blockquote {
 }
 
 .search-dialog::backdrop {
-  background-color: var(--mc-colour-scrim);
+  background-color: var(--mc-color-scrim);
 }
 
 .search-dialog__bar {
@@ -902,10 +901,10 @@ blockquote {
   min-width: 0;
   min-height: var(--mc-size-control);
   padding-inline: var(--mc-space-sm);
-  border: 1px solid var(--mc-colour-control-boundary);
+  border: 1px solid var(--mc-color-control-boundary);
   border-radius: var(--mc-radius-control);
-  background-color: var(--mc-colour-page-background);
-  color: var(--mc-colour-text);
+  background-color: var(--mc-color-page-background);
+  color: var(--mc-color-text);
   font: inherit;
 }
 
@@ -916,10 +915,10 @@ blockquote {
   min-height: var(--mc-size-min-target);
   min-width: var(--mc-size-min-target);
   padding-inline: var(--mc-space-sm);
-  border: 1px solid var(--mc-colour-control-boundary);
+  border: 1px solid var(--mc-color-control-boundary);
   border-radius: var(--mc-radius-control);
   background: transparent;
-  color: var(--mc-colour-accent);
+  color: var(--mc-color-accent);
   font: inherit;
   font-weight: var(--mc-type-weight-semibold);
   cursor: pointer;
@@ -942,7 +941,7 @@ blockquote {
 
 .search-dialog__hint {
   margin: 0;
-  color: var(--mc-colour-text-muted);
+  color: var(--mc-color-text-muted);
   font-size: var(--mc-type-small-size);
   line-height: var(--mc-type-small-line-height);
 }
@@ -950,7 +949,7 @@ blockquote {
 .search-dialog__message {
   margin: 0;
   padding: var(--mc-space-sm);
-  color: var(--mc-colour-text-muted);
+  color: var(--mc-color-text-muted);
 }
 
 .search-dialog__results {
@@ -972,13 +971,13 @@ blockquote {
   min-height: var(--mc-size-min-target);
   padding: var(--mc-space-xs) var(--mc-space-sm);
   border-radius: var(--mc-radius-control);
-  color: var(--mc-colour-text);
+  color: var(--mc-color-text);
   text-decoration: none;
 }
 
 .search-result:hover {
-  background-color: var(--mc-colour-accent-tint);
-  color: var(--mc-colour-text);
+  background-color: var(--mc-color-accent-tint);
+  color: var(--mc-color-text);
 }
 
 .search-result__where {
@@ -989,7 +988,7 @@ blockquote {
 }
 
 .search-result__page {
-  color: var(--mc-colour-text-muted);
+  color: var(--mc-color-text-muted);
   font-size: var(--mc-type-small-size);
   line-height: var(--mc-type-small-line-height);
 }
@@ -999,14 +998,14 @@ blockquote {
 }
 
 .search-result__excerpt {
-  color: var(--mc-colour-text-muted);
+  color: var(--mc-color-text-muted);
   font-size: var(--mc-type-small-size);
   line-height: var(--mc-type-small-line-height);
 }
 
 .search-result mark {
-  background-color: var(--mc-colour-accent-tint);
-  color: var(--mc-colour-text);
+  background-color: var(--mc-color-accent-tint);
+  color: var(--mc-color-text);
   font-weight: var(--mc-type-weight-semibold);
 }
 
@@ -1070,7 +1069,7 @@ blockquote {
 
 .roadmap__lane > p {
   margin-block: 0 var(--mc-space-md);
-  color: var(--mc-colour-text-muted);
+  color: var(--mc-color-text-muted);
   font-size: var(--mc-type-body-size);
   line-height: var(--mc-type-body-line-height);
 }
@@ -1085,9 +1084,9 @@ blockquote {
   display: grid;
   gap: var(--mc-space-xs);
   padding: var(--mc-space-md);
-  border: 1px solid var(--mc-colour-hairline);
+  border: 1px solid var(--mc-color-hairline);
   border-radius: var(--mc-radius-control);
-  background-color: var(--mc-colour-surface-raised);
+  background-color: var(--mc-color-surface-raised);
   font-size: var(--mc-type-body-size);
   line-height: var(--mc-type-body-line-height);
 }
@@ -1106,25 +1105,25 @@ blockquote {
   display: block;
   width: 100%;
   height: var(--mc-space-sm);
-  border: 1px solid var(--mc-colour-accent);
+  border: 1px solid var(--mc-color-accent);
   border-radius: var(--mc-radius-pill);
-  background-color: var(--mc-colour-accent-tint);
+  background-color: var(--mc-color-accent-tint);
   overflow: hidden;
 }
 
 .roadmap__fill {
-  fill: var(--mc-colour-accent);
+  fill: var(--mc-color-accent);
 }
 
 .roadmap__card > p:has(+ .roadmap__bar),
 .roadmap__card > p:last-child {
-  color: var(--mc-colour-text-muted);
+  color: var(--mc-color-text-muted);
   font-size: var(--mc-type-small-size);
   line-height: var(--mc-type-small-line-height);
 }
 
 .roadmap__card strong {
-  color: var(--mc-colour-text);
+  color: var(--mc-color-text);
   font-size: var(--mc-type-body-size);
 }
 
@@ -1165,7 +1164,7 @@ blockquote {
 /*
  * A diagram drawn at build time from a Mermaid block (plugins/flowchart). The
  * build refuses one wider than a phone's column, so it only ever shrinks to
- * fit and never scrolls. The colours are the tokens', so both themes follow
+ * fit and never scrolls. The colors are the tokens', so both themes follow
  * the site's.
  */
 .flowchart {
@@ -1180,27 +1179,27 @@ blockquote {
 }
 
 .flowchart-group {
-  fill: var(--mc-colour-surface-raised);
-  stroke: var(--mc-colour-hairline);
+  fill: var(--mc-color-surface-raised);
+  stroke: var(--mc-color-hairline);
 }
 
 .flowchart-node {
-  fill: var(--mc-colour-surface);
-  stroke: var(--mc-colour-text-muted);
+  fill: var(--mc-color-surface);
+  stroke: var(--mc-color-text-muted);
 }
 
 .flowchart-edge {
   fill: none;
-  stroke: var(--mc-colour-text-muted);
+  stroke: var(--mc-color-text-muted);
 }
 
 .flowchart-arrow {
-  fill: var(--mc-colour-text-muted);
+  fill: var(--mc-color-text-muted);
 }
 
 .flowchart-text,
 .flowchart-title {
-  fill: var(--mc-colour-text);
+  fill: var(--mc-color-text);
   font-size: var(--mc-type-small-size);
   dominant-baseline: central;
 }

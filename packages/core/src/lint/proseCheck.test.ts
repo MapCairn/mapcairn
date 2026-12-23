@@ -194,7 +194,7 @@ describe("isChecked", () => {
     "packages/core/README.md",
     "examples/embed/README.md",
     "sites/docs/docs/get-started.md",
-    "sites/docs/docs/guides/licence.md",
+    "sites/docs/docs/guides/license.md",
     "sites/docs/docs/tasks/add-a-layer.md",
   ])("reads %s", (file) => {
     expect(isChecked(file)).toBe(true);

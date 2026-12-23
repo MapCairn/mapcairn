@@ -221,7 +221,7 @@ describe("a tap on the plain map", () => {
     expect(sheetState(mounted.element)).toBe("open");
     await focusOnCard(mounted.element);
     const [request] = asked(mounted);
-    expect(request?.at.latlng).toEqual(PLACE);
+    expect(request?.at.position).toEqual(PLACE);
     expect(request?.at.zoom).toBe(mounted.adapter().getView().zoom);
   });
 
@@ -260,7 +260,7 @@ describe("a tap on the plain map", () => {
     await vi.waitFor(() =>
       expect(mounted.adapter().featuresOf(POINTS)).toHaveLength(1),
     );
-    mounted.adapter().simulateFeatureTap(POINTS, "a");
+    mounted.adapter().simulateFeatureClick(POINTS, "a");
     await sheetSays(mounted.element, "Alpha");
     expect(sheetState(mounted.element)).toBe("open");
     expect(asked(mounted)).toEqual([]);
@@ -273,7 +273,7 @@ describe("a tap on the plain map", () => {
     await vi.waitFor(() =>
       expect(mounted.adapter().featuresOf(POINTS)).toHaveLength(1),
     );
-    mounted.adapter().simulateFeatureTap(POINTS, "a");
+    mounted.adapter().simulateFeatureClick(POINTS, "a");
     await sheetSays(mounted.element, "Alpha");
     const detent = () =>
       mounted.element.querySelector(SHEET)?.getAttribute("data-detent");
@@ -307,11 +307,11 @@ describe("a tap on the plain map", () => {
       source.setFeatures(POINTS, [samplePoint("a", { title: "Alpha" })]),
     );
     const taps = vi.fn();
-    mounted.handle.on("featuretap", taps);
+    mounted.handle.on("featureClick", taps);
     await vi.waitFor(() =>
       expect(mounted.adapter().featuresOf(POINTS)).toHaveLength(1),
     );
-    mounted.adapter().simulateFeatureTap(POINTS, "a");
+    mounted.adapter().simulateFeatureClick(POINTS, "a");
     await sheetSays(mounted.element, "Alpha");
     expect(taps).toHaveBeenCalledTimes(1);
     await focusOnCard(mounted.element);
@@ -341,7 +341,7 @@ describe("a tap on the plain map", () => {
 });
 
 describe("the I key", () => {
-  it("asks at the centre of the map, wrapped to -180 up to 180, and opens the card", async () => {
+  it("asks at the center of the map, wrapped to -180 up to 180, and opens the card", async () => {
     const mounted = await identifyMap([SAMPLE_IDENTIFY_LAYER], (source) =>
       source.setIdentified(FLOOD, [samplePoint("a", { title: "Gauge 4" })]),
     );
@@ -350,8 +350,8 @@ describe("the I key", () => {
     await sheetSays(mounted.element, "Gauge 4");
     await focusOnCard(mounted.element);
     const [request] = asked(mounted);
-    expect(request?.at.latlng.lat).toBeCloseTo(10);
-    expect(request?.at.latlng.lng).toBeCloseTo(-170);
+    expect(request?.at.position.lat).toBeCloseTo(10);
+    expect(request?.at.position.lng).toBeCloseTo(-170);
   });
 
   it("asks at the antimeridian as -180, not 180", async () => {
@@ -359,10 +359,10 @@ describe("the I key", () => {
     mounted.adapter().setView({ center: { lat: 10, lng: 180 }, zoom: 6 });
     press(await region(mounted.element), "i");
     await vi.waitFor(() => expect(asked(mounted)).toHaveLength(1));
-    expect(asked(mounted)[0]?.at.latlng.lng).toBeCloseTo(-180);
+    expect(asked(mounted)[0]?.at.position.lng).toBeCloseTo(-180);
   });
 
-  it("opens the card of a feature drawn at the centre", async () => {
+  it("opens the card of a feature drawn at the center", async () => {
     const mounted = await identifyMap(
       [SAMPLE_FEED_LAYER, SAMPLE_IDENTIFY_LAYER],
       (source) =>
@@ -375,7 +375,7 @@ describe("the I key", () => {
       .adapter()
       .simulateFeatureHits([{ layerId: POINTS, featureId: "a" }]);
     await sheetSays(mounted.element, "Alpha");
-    // Close it, then ask again with the feature still under the centre.
+    // Close it, then ask again with the feature still under the center.
     (await button(mounted.element, "Close")).click();
     await vi.waitFor(() => expect(sheetState(mounted.element)).toBe("closed"));
     press(await region(mounted.element), "i");
@@ -384,7 +384,7 @@ describe("the I key", () => {
     await focusOnCard(mounted.element);
   });
 
-  it("says nothing is at the centre when no layer answers a tap", async () => {
+  it("says nothing is at the center when no layer answers a tap", async () => {
     const mounted = await identifyMap([SAMPLE_FEED_LAYER], (source) =>
       source.setFeatures(POINTS, [samplePoint("a")]),
     );
@@ -393,21 +393,21 @@ describe("the I key", () => {
       expect(mounted.adapter().featuresOf(POINTS)).toHaveLength(1),
     );
     press(await region(mounted.element), "i");
-    await hears(mounted.element, "No features at the centre of the map.");
+    await hears(mounted.element, "No features at the center of the map.");
   });
 
-  it("says what the layers found, not that nothing is at the centre", async () => {
+  it("says what the layers found, not that nothing is at the center", async () => {
     const mounted = await identifyMap([SAMPLE_IDENTIFY_LAYER]);
     press(await region(mounted.element), "i");
     await hears(mounted.element, "Nothing found here.");
-    expect(spoken(mounted.element)).not.toContain("No features at the centre");
+    expect(spoken(mounted.element)).not.toContain("No features at the center");
   });
 
   it.each([
     ["directions", "Directions"],
     ["drawing", "Draw"],
   ])(
-    "asks no raster layer while %s, and says nothing is at the centre",
+    "asks no raster layer while %s, and says nothing is at the center",
     async (_name, opener) => {
       const mounted = await identifyMap([SAMPLE_IDENTIFY_LAYER]);
       (await button(mounted.element, opener)).click();
@@ -415,7 +415,7 @@ describe("the I key", () => {
         expect(on(await button(mounted.element, opener))).toBe("true"),
       );
       press(await region(mounted.element), "i");
-      await hears(mounted.element, "No features at the centre of the map.");
+      await hears(mounted.element, "No features at the center of the map.");
       expect(asked(mounted)).toEqual([]);
     },
   );
@@ -423,7 +423,7 @@ describe("the I key", () => {
   it("is listed in the keyboard instructions only when there are layers to ask", async () => {
     const withLayers = await identifyMap([SAMPLE_IDENTIFY_LAYER]);
     const without = await identifyMap([], () => {}, {}, { layers: undefined });
-    const line = "Show what is at the centre";
+    const line = "Show what is at the center";
     await vi.waitFor(() =>
       expect(withLayers.element.textContent).toContain(line),
     );
@@ -433,7 +433,7 @@ describe("the I key", () => {
 
 describe("layers without the Map options tool", () => {
   const options: MapCairnOptions = { tools: ["draw", "settings"] };
-  const line = "Show what is at the centre";
+  const line = "Show what is at the center";
 
   /**
    * How long the first message a map says takes at most. The control below
@@ -448,14 +448,14 @@ describe("layers without the Map options tool", () => {
     press(host, "i");
   }
 
-  it("is the same map with Map options and a tool open, which says there is nothing at the centre within that time", async () => {
+  it("is the same map with Map options and a tool open, which says there is nothing at the center within that time", async () => {
     const mounted = await identifyMap([SAMPLE_IDENTIFY_LAYER]);
     (await button(mounted.element, "Draw")).click();
     await tapAndKey(mounted);
     await vi.waitFor(
       () =>
         expect(spoken(mounted.element)).toContain(
-          "No features at the centre of the map.",
+          "No features at the center of the map.",
         ),
       { timeout: FIRST_MESSAGE_MS },
     );
@@ -599,7 +599,7 @@ describe("ending a lookup", () => {
     const release = mounted.source.holdIdentify(FLOOD);
     mounted.adapter().simulateClick(PLACE);
     await vi.waitFor(() => expect(asked(mounted)).toHaveLength(1));
-    mounted.adapter().simulateFeatureTap(POINTS, "a");
+    mounted.adapter().simulateFeatureClick(POINTS, "a");
     await sheetSays(mounted.element, "Alpha");
     release();
     await later();
@@ -773,7 +773,7 @@ describe("the selected set", () => {
     await vi.waitFor(() =>
       expect(mounted.adapter().featuresOf(POINTS)).toHaveLength(1),
     );
-    mounted.adapter().simulateFeatureTap(POINTS, "a");
+    mounted.adapter().simulateFeatureClick(POINTS, "a");
     await testId(mounted.element, "selection-marker");
   });
 
@@ -783,7 +783,7 @@ describe("the selected set", () => {
       await vi.waitFor(() =>
         expect(mounted.adapter().featuresOf(POINTS)).toHaveLength(1),
       );
-      mounted.adapter().simulateFeatureTap(POINTS, "a");
+      mounted.adapter().simulateFeatureClick(POINTS, "a");
       return testId(mounted.element, "feature-card-select");
     }
 
@@ -869,7 +869,7 @@ describe("the selected set", () => {
       await vi.waitFor(() =>
         expect(mounted.adapter().featuresOf(POINTS)).toHaveLength(1),
       );
-      mounted.adapter().simulateFeatureTap(POINTS, "a");
+      mounted.adapter().simulateFeatureClick(POINTS, "a");
       await sheetSays(mounted.element, "Alpha");
       expect(
         mounted.element.querySelector('[data-testid="feature-card-select"]'),

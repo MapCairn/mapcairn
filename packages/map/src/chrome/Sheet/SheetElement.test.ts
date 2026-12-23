@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import {
   announceDetent,
-  BUILT_IN_BASEMAP_CATALOGUE,
+  BUILT_IN_BASEMAP_CATALOG,
   computeDetentHeights,
   createFakeServices,
   FakeClipboard,
@@ -124,7 +124,7 @@ function key(target: Element, init: KeyboardEventInit): KeyboardEvent {
 
 function basemapPart(): NonNullable<SheetParts["basemap"]> {
   return {
-    catalogue: BUILT_IN_BASEMAP_CATALOGUE,
+    catalog: BUILT_IN_BASEMAP_CATALOG,
     value: "liberty",
     unavailable: new Set(),
     onChange: vi.fn(),
@@ -158,7 +158,7 @@ describe("the private sheet element", () => {
     expect(element.childElementCount).toBe(0);
   });
 
-  it("is a dialog labelled by its heading, in the light DOM, with no text but the title", async () => {
+  it("is a dialog labeled by its heading, in the light DOM, with no text but the title", async () => {
     const { element } = await mountSheet();
     const dialog = screen.getByRole("dialog", { name: "Layers" });
     expect(dialog).toBe(surface());
@@ -789,7 +789,7 @@ describe("the private sheet element", () => {
       expect(reads).toBeGreaterThan(0);
     });
 
-    it("publishes its top once a frame, and a frame the sheet's leaving cancelled publishes nothing", async () => {
+    it("publishes its top once a frame, and a frame the sheet's leaving canceled publishes nothing", async () => {
       const { element, calls } = await mountSheet({ detent: "half" });
       // The frames that placing the sheet asked for.
       for (let round = 0; round < 3; round += 1) {
@@ -803,7 +803,7 @@ describe("the private sheet element", () => {
       const published = calls.publishSheetTop.mock.calls.length;
       element.remove();
       expect(cancelFrame).toHaveBeenCalledExactlyOnceWith(1);
-      // Leaving clears the edge once, and the frame that was cancelled adds nothing.
+      // Leaving clears the edge once, and the frame that was canceled adds nothing.
       expect(calls.publishSheetTop.mock.calls.length).toBe(published + 1);
       expect(calls.publishSheetTop).toHaveBeenLastCalledWith(null);
       for (const frame of frames) {
@@ -958,7 +958,7 @@ describe("the private sheet element", () => {
         expect(drag.calls.onDetentChange).not.toHaveBeenCalled();
       });
 
-      it("settles back on its detent when the pointer is cancelled, reporting nothing", async () => {
+      it("settles back on its detent when the pointer is canceled, reporting nothing", async () => {
         const { calls } = await mountSheet({ detent: "half" });
         press(handle(), 400);
         move(200, 300);
@@ -1190,7 +1190,7 @@ describe("the private sheet element", () => {
         pin: null,
         headingLevel: 3,
         units: "metric",
-        centre: () => null,
+        center: () => null,
         direction: "ltr",
         reducedMotion: false,
         searchProvider: createFakeServices().search,

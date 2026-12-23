@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <title>Mascot 1, the stoneling, neutral: a base slab, a small neck stone and a large head stone with two dot eyes and a small smile</title>
   <!-- Mascot 1 is a cairn with a head: a wide base, a small stone for a neck and a large upright
-       stone on top with the face knocked out of it in the halo colour. Colours come from the
+       stone on top with the face knocked out of it in the halo color. Colors come from the
        custom properties named stone and halo, with the brand blue and white as the fallbacks. -->
   <style>
     .stone { fill: var(--stone, #0d70d4); stroke: var(--stone, #0d70d4); }

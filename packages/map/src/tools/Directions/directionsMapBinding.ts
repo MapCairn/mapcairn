@@ -7,7 +7,7 @@ import {
   type ResolvedTheme,
   routeBounds,
 } from "@mapcairn/core";
-import { parseColour, toHex, tokenValues } from "@mapcairn/theme";
+import { parseColor, toHex, tokenValues } from "@mapcairn/theme";
 import { FIT_MAX_ZOOM } from "../../layers/reveal";
 import type { DirectionsOutcome } from "./directionsView";
 
@@ -83,7 +83,7 @@ export type DirectionsBindingAdapter = Pick<
 /** A live connection between the directions result and one map adapter. */
 export interface DirectionsBinding {
   /**
-   * Draws the result in the theme's route colours and fits the map to it,
+   * Draws the result in the theme's route colors and fits the map to it,
    * replacing what was drawn before. For the result it already shows, it
    * draws again only when the theme changed, and does not fit again. Does
    * nothing once stopped.
@@ -101,7 +101,7 @@ export interface DirectionsBinding {
  * draws a route as a line on a casing, or a travel-time area as an outlined,
  * tinted shape with a casing round its edge, through the adapter's shape
  * layers, and fits the map to it.
- * The colours are the theme's `mapRoute` and `mapRouteCasing`, as hex because
+ * The colors are the theme's `mapRoute` and `mapRouteCasing`, as hex because
  * the engine draws them: the SDK's blue, which a host's accent does not change. The engine draws the shapes, so they stay sharp while the map moves
  * and come back after a basemap swap. It has no DOM, so the map
  * region's content and a Lit part can share it.
@@ -125,8 +125,8 @@ export function createDirectionsBinding(
   }
 
   function draw(result: DirectionsOutcome, theme: ResolvedTheme): void {
-    const roles = tokenValues.themeValues[theme].colour;
-    const colour = toHex(parseColour(roles.mapRoute));
+    const roles = tokenValues.themeValues[theme].color;
+    const color = toHex(parseColor(roles.mapRoute));
     if (result.kind === "route") {
       // The port's positions are readonly pairs; the features hold plain arrays.
       const geometries = result.legs.map(
@@ -134,12 +134,12 @@ export function createDirectionsBinding(
       );
       adapter.setShapeLayer(ROUTE_CASING_LAYER_ID, {
         geometries,
-        colour: toHex(parseColour(roles.mapRouteCasing)),
+        color: toHex(parseColor(roles.mapRouteCasing)),
         lineWidth: ROUTE_CASING_WIDTH_PX,
       });
       adapter.setShapeLayer(ROUTE_LAYER_ID, {
         geometries,
-        colour,
+        color,
         lineWidth: ROUTE_WIDTH_PX,
       });
       return;
@@ -149,12 +149,12 @@ export function createDirectionsBinding(
     );
     adapter.setShapeLayer(AREA_CASING_LAYER_ID, {
       geometries: geometries.map(edgeOf),
-      colour: toHex(parseColour(roles.mapRouteCasing)),
+      color: toHex(parseColor(roles.mapRouteCasing)),
       lineWidth: AREA_CASING_WIDTH_PX,
     });
     adapter.setShapeLayer(AREA_LAYER_ID, {
       geometries,
-      colour,
+      color,
       lineWidth: AREA_OUTLINE_WIDTH_PX,
     });
   }

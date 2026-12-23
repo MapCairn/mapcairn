@@ -76,7 +76,7 @@ describe("readJsonWithin", () => {
     );
   });
 
-  it("refuses a Content-Length over the limit even when cancelling the body fails", async () => {
+  it("refuses a Content-Length over the limit even when canceling the body fails", async () => {
     const body = new ReadableStream<Uint8Array>({
       cancel() {
         throw new TypeError("cannot cancel");

@@ -429,8 +429,8 @@ function withoutLayout(lines) {
 
 /**
  * Unions whose added members the public API guide says are not breaking: a
- * catalogue without a new message key falls back to English, a new layer
- * definition kind (a layer, a control, a colour, a vector source layer) is a
+ * catalog without a new message key falls back to English, a new layer
+ * definition kind (a layer, a control, a color, a vector source layer) is a
  * new way to write a definition that the validator accepts, and an open union
  * (a failure kind, the layer status, or a vocabulary a host picks from) is one
  * a host reads with a default branch for a member it does not know. A host
@@ -442,14 +442,14 @@ export const UNIONS_THAT_MAY_GROW = new Set([
   "MessageKey",
   "LayerDefinition",
   "LayerControlDefinition",
-  "ShapeColour",
+  "ShapeColor",
   "VectorSourceLayer",
   // Failure kinds: why something failed or was refused. `SearchErrorKind` and
-  // `CatalogueFailure` are `RequestFailureKind` today, and stay open if a port
+  // `CatalogFailure` are `RequestFailureKind` today, and stay open if a port
   // gives them kinds of their own.
   "RequestFailureKind",
   "SearchErrorKind",
-  "CatalogueFailure",
+  "CatalogFailure",
   "LocationErrorKind",
   "LayerErrorKind",
   "RoutingErrorKind",
@@ -464,9 +464,9 @@ export const UNIONS_THAT_MAY_GROW = new Set([
   "DrawIssue",
   "ShapeImportRefusal",
   "ShapeImportSkip",
-  "InvalidColourReason",
+  "InvalidColorReason",
   "DefinitionTextProblemKind",
-  "MessageCatalogueProblemKind",
+  "MessageCatalogProblemKind",
   // The status a page reads for each layer.
   "MapLayerStatus",
   // Vocabularies a host picks from in the element's options or a layer definition.

@@ -6,7 +6,7 @@ import {
   type GestureRun,
   gestureTable,
   overBudget,
-  summariseRuns,
+  summarizeRuns,
 } from "../scripts/speed/frameStats";
 import { expect, test } from "./fixtures";
 
@@ -154,7 +154,7 @@ test.describe("panning and zooming under a throttled processor @perf", () => {
       await mapPage.goto(START_VIEW);
       const box = await mapPage.host.boundingBox();
       expect(box, "the map has a box").not.toBeNull();
-      const centre = {
+      const center = {
         x: (box?.x ?? 0) + (box?.width ?? 0) / 2,
         y: (box?.y ?? 0) + (box?.height ?? 0) / 2,
       };
@@ -162,12 +162,12 @@ test.describe("panning and zooming under a throttled processor @perf", () => {
       try {
         pans.push(
           await record(page, cdp, async () => {
-            await page.mouse.move(centre.x, centre.y);
+            await page.mouse.move(center.x, center.y);
             await page.mouse.down();
             for (let step = 1; step <= DRAG_STEPS; step += 1) {
               await page.mouse.move(
-                centre.x + step * DRAG_STEP_PX,
-                centre.y + step * (DRAG_STEP_PX / 2),
+                center.x + step * DRAG_STEP_PX,
+                center.y + step * (DRAG_STEP_PX / 2),
               );
             }
             await page.mouse.up();
@@ -176,7 +176,7 @@ test.describe("panning and zooming under a throttled processor @perf", () => {
         await expect(mapPage.host).toHaveAttribute("aria-busy", "false");
         zooms.push(
           await record(page, cdp, async () => {
-            await page.mouse.move(centre.x, centre.y);
+            await page.mouse.move(center.x, center.y);
             for (let notch = 0; notch < WHEEL_NOTCHES; notch += 1) {
               await page.mouse.wheel(0, WHEEL_NOTCH_DELTA);
               await page.waitForTimeout(WHEEL_NOTCH_PAUSE_MS);
@@ -188,8 +188,8 @@ test.describe("panning and zooming under a throttled processor @perf", () => {
           await record(page, cdp, async () => {
             for (let move = 1; move <= HOVER_MOVES; move += 1) {
               await page.mouse.move(
-                centre.x + move * DRAG_STEP_PX,
-                centre.y + move * (DRAG_STEP_PX / 2),
+                center.x + move * DRAG_STEP_PX,
+                center.y + move * (DRAG_STEP_PX / 2),
               );
             }
           }),
@@ -200,9 +200,9 @@ test.describe("panning and zooming under a throttled processor @perf", () => {
     }
 
     const summaries = {
-      "Drag pan": summariseRuns(pans),
-      "Wheel zoom": summariseRuns(zooms),
-      "Pointer move": summariseRuns(hovers),
+      "Drag pan": summarizeRuns(pans),
+      "Wheel zoom": summarizeRuns(zooms),
+      "Pointer move": summarizeRuns(hovers),
     };
     const table = gestureTable(summaries);
     console.log(

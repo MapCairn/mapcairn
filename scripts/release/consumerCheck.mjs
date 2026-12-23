@@ -407,7 +407,7 @@ export function umbrellaLeftovers(source) {
  * (the sheet's offset, the chrome's measured boxes), so no stylesheet defines
  * them. They were read from the built `styles.css`; a new one is added here
  * when a component starts setting it. Every other name it reads is a token
- * (`--mapcairn-colour-surface`), which `tokens.css` must define.
+ * (`--mapcairn-color-surface`), which `tokens.css` must define.
  */
 export const SCRIPT_SET_PROPERTIES = [
   "--basemap-swatch",
@@ -426,7 +426,7 @@ export const SCRIPT_SET_PROPERTIES = [
   "--chrome-map-key-lift",
   "--chrome-map-key-raise",
   "--chrome-map-key-room",
-  "--chrome-popover-centre-rise",
+  "--chrome-popover-center-rise",
   "--chrome-top-start-bottom",
   "--chrome-width",
   "--scale-max",
@@ -2119,7 +2119,7 @@ function checkUmbrella({ root, packed, published, versions }) {
 
 /**
  * The program that imports the design tokens file by its package name and
- * fails unless it holds the three token sets, each with colour or layer tokens.
+ * fails unless it holds the three token sets, each with color or layer tokens.
  */
 const TOKENS_PROBE = `import tokens from "@mapcairn/theme/tokens.json" with { type: "json" };
 const sets = ["light", "dark", "global"];
@@ -2127,7 +2127,7 @@ const missing = sets.filter((name) => typeof tokens[name] !== "object");
 if (missing.length > 0) {
   throw new Error("tokens.json has no " + missing.join(", ") + " set");
 }
-if (tokens.light.colour.text.$type !== "color" || tokens.global.layer.toast.$type !== "number") {
+if (tokens.light.color.text.$type !== "color" || tokens.global.layer.toast.$type !== "number") {
   throw new Error("tokens.json does not have the expected tokens");
 }`;
 

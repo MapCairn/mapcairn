@@ -10,7 +10,7 @@ import type { PinSectionContent } from "./pinSectionContent";
 
 /**
  * The Pin section, drawn as a private element: a `section` named by its
- * heading, a button that drops a pin at the centre of the map and, while a pin
+ * heading, a button that drops a pin at the center of the map and, while a pin
  * is on the map, a button that shows its card. The card replaces the panel's
  * content (`PinCardElement`), so the section holds none. It holds no copy:
  * every word of `content` is looked up by its parent.
@@ -26,7 +26,7 @@ export class PinSectionElement extends SectionElement {
   /** Whether a pin is on the map. */
   declare hasPin: boolean;
 
-  /** Called when a person presses Drop pin at map centre. */
+  /** Called when a person presses Drop pin at map center. */
   dropPin: (() => void) | undefined = undefined;
   /** Called when a person presses Show pin. */
   showPin: (() => void) | undefined = undefined;

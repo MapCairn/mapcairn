@@ -67,8 +67,8 @@ const cases: readonly Case[] = [
     rule: "logical-property",
     name: "a physical border",
     file: CSS,
-    bad: css("  borderLeft: `1px solid ${tokens.colour.hairline}`,"),
-    good: css("  borderInlineStart: `1px solid ${tokens.colour.hairline}`,"),
+    bad: css("  borderLeft: `1px solid ${tokens.color.hairline}`,"),
+    good: css("  borderInlineStart: `1px solid ${tokens.color.hairline}`,"),
   },
   {
     rule: "logical-property",
@@ -128,36 +128,36 @@ const cases: readonly Case[] = [
     ),
   },
   {
-    rule: "colour-literal",
-    name: "hex colour",
+    rule: "color-literal",
+    name: "hex color",
     file: CSS,
     bad: css('  color: "#ff0000",'),
-    good: css("  color: tokens.colour.text,"),
+    good: css("  color: tokens.color.text,"),
   },
   {
-    rule: "colour-literal",
-    name: "rgb colour in a template",
+    rule: "color-literal",
+    name: "rgb color in a template",
     file: CSS,
     bad: css("  boxShadow: `0 0 0 1px rgb(0 0 0 / 0.2)`,"),
-    good: css("  boxShadow: `0 0 0 1px ${tokens.colour.hairline}`,"),
+    good: css("  boxShadow: `0 0 0 1px ${tokens.color.hairline}`,"),
   },
   {
-    rule: "colour-literal",
-    name: "hsl colour",
+    rule: "color-literal",
+    name: "hsl color",
     file: CSS,
     bad: css('  background: "hsl(210 20% 90%)",'),
     good: css('  background: "transparent",'),
   },
   {
-    rule: "colour-literal",
-    name: "oklch colour",
+    rule: "color-literal",
+    name: "oklch color",
     file: CSS,
     bad: css('  color: "oklch(0.5 0.1 250)",'),
     good: css('  color: "currentColor",'),
   },
   {
-    rule: "colour-literal",
-    name: "colour in a style prop",
+    rule: "color-literal",
+    name: "color in a style prop",
     file: TSX,
     bad: `export const x = <div style={{ "--x": "#fff" }} />;`,
     good: `export const x = <div style={{ "--x": 1 }} />;`,
@@ -216,7 +216,7 @@ const cases: readonly Case[] = [
     name: "3px border",
     file: CSS,
     bad: css('  border: "3px solid red",'),
-    good: css("  border: `2px solid ${tokens.colour.hairline}`,"),
+    good: css("  border: `2px solid ${tokens.color.hairline}`,"),
   },
   {
     rule: "font-size",
@@ -315,15 +315,15 @@ const cases: readonly Case[] = [
     rule: "outline",
     name: "outline none on a hit area whose visible part carries the ring",
     file: CSS,
-    bad: delegatedRing("{ backgroundColor: tokens.colour.accent }"),
+    bad: delegatedRing("{ backgroundColor: tokens.color.accent }"),
     good: delegatedRing("focusRingStyle"),
   },
   {
     rule: "outline",
-    name: "outline none with only the focus ring colour role",
+    name: "outline none with only the focus ring color role",
     file: CSS,
     bad: css(
-      '  outline: "none",\n  selectors: { "&:focus-visible": { outline: `2px solid ${tokens.colour.focusRing}` } },',
+      '  outline: "none",\n  selectors: { "&:focus-visible": { outline: `2px solid ${tokens.color.focusRing}` } },',
     ),
     good: css(
       '  outline: "none",\n  selectors: { "&:focus-visible": focusRingStyle },',
@@ -334,7 +334,7 @@ const cases: readonly Case[] = [
     name: "outline 0",
     file: CSS,
     bad: css("  outline: 0,"),
-    good: css("  outline: `2px solid ${tokens.colour.accent}`,"),
+    good: css("  outline: `2px solid ${tokens.color.accent}`,"),
   },
   {
     rule: "outline",
@@ -563,15 +563,15 @@ const cases: readonly Case[] = [
     good: lit("<span></span>"),
   },
   {
-    rule: "colour-literal",
-    name: "a raw colour in a Lit template",
+    rule: "color-literal",
+    name: "a raw color in a Lit template",
     file: TS,
     bad: lit('<svg><path fill="#336699"></path></svg>'),
     good: lit('<svg><path fill="currentColor"></path></svg>'),
   },
   {
-    rule: "colour-literal",
-    name: "a raw colour bound in a nested svg template",
+    rule: "color-literal",
+    name: "a raw color bound in a nested svg template",
     file: TS,
     bad: lit(
       '<svg>${svg`<path stroke=${on ? "rgb(0, 0, 0)" : "none"} />`}</svg>',
@@ -667,7 +667,7 @@ describe("harmony rules", () => {
     const ids = new Set(cases.map((c) => c.rule));
     expect([...ids].sort()).toEqual(
       [
-        "colour-literal",
+        "color-literal",
         "engine-control",
         "engine-selector",
         "font-family",
@@ -698,7 +698,7 @@ describe("harmony rules", () => {
     const found = scanSource(CSS, css('  zIndex: 10,\n  color: "#fff",'));
     expect(found).toEqual([
       expect.objectContaining({ file: CSS, line: 4, rule: "z-index" }),
-      expect.objectContaining({ file: CSS, line: 5, rule: "colour-literal" }),
+      expect.objectContaining({ file: CSS, line: 5, rule: "color-literal" }),
     ]);
   });
 });
@@ -856,7 +856,7 @@ describe("ways round the Lit template rules", () => {
       rules(
         lit('<${tag} style="y" .controller=${c}></${tag}><i fill="red"></i>'),
       ),
-    ).toEqual(["inline-style", "colour-literal"]);
+    ).toEqual(["inline-style", "color-literal"]);
   });
 
   it.each([
@@ -923,12 +923,12 @@ describe("ways round the Lit template rules", () => {
     'fill="red"',
     'stroke="white"',
     'fill=${on ? "black" : "none"}',
-    'fill=${this.colour ?? "rebeccapurple"}',
+    'fill=${this.color ?? "rebeccapurple"}',
     '.color=${"red"}',
     'fill="var(--ink, red)"',
     'fill="#${hex}"',
-  ])("flags the colour in %s", (attribute) => {
-    expect(rules(lit(`<svg ${attribute}></svg>`))).toEqual(["colour-literal"]);
+  ])("flags the color in %s", (attribute) => {
+    expect(rules(lit(`<svg ${attribute}></svg>`))).toEqual(["color-literal"]);
   });
 
   it.each([
@@ -938,7 +938,7 @@ describe("ways round the Lit template rules", () => {
     'fill="url(#gradient)" stroke="url(#${id})"',
     "fill=${`url(#${id})`}",
     'fill="var(--ink)"',
-    "fill=${this.colour} stroke=${paint(role)}",
+    "fill=${this.color} stroke=${paint(role)}",
     'fill=${tone === "warm" ? this.warm : "none"}',
   ])("passes the paint in %s", (attribute) => {
     expect(rules(lit(`<svg ${attribute}></svg>`))).toEqual([]);
@@ -968,7 +968,7 @@ describe("ways round the Lit template rules", () => {
       "<button>${on ? svg`<svg></svg>` : html``}</button>",
     ],
     [
-      "a parenthesised conditional",
+      "a parenthesized conditional",
       "<button>${(on ? svg`<svg></svg>` : nothing)}</button>",
     ],
     [
@@ -989,7 +989,7 @@ describe("ways round the Lit template rules", () => {
       "<button>${this.label || html`<svg></svg>`}</button>",
     ],
     [
-      "a name by labelling elements",
+      "a name by labeling elements",
       "<button .ariaLabelledByElements=${[heading]}><svg></svg></button>",
     ],
     [
@@ -1040,10 +1040,10 @@ describe("ways round the Lit template rules", () => {
   it.each([
     ['element.setAttribute("style", value);', "inline-style"],
     ["element.style.cssText = value;", "inline-style"],
-    ['element.style.setProperty("--ink", "#336699");', "colour-literal"],
+    ['element.style.setProperty("--ink", "#336699");', "color-literal"],
     [
       'element.style.setProperty(\n  name,\n  on ? "rgb(0 0 0)" : value,\n);',
-      "colour-literal",
+      "color-literal",
     ],
   ])("flags %s in a script", (statement, rule) => {
     expect(rules(`${statement}\n`)).toEqual([rule]);
@@ -1204,12 +1204,12 @@ describe("harmony rule scoping", () => {
     ).toEqual([]);
   });
 
-  it("reads custom properties as allowed inline styles but checks their colours", () => {
+  it("reads custom properties as allowed inline styles but checks their colors", () => {
     const rules = scanSource(
       TSX,
       `export const x = <div style={{ "--tint": "rgb(0 0 0)" }} />;`,
     ).map((v: { rule: string }) => v.rule);
-    expect(rules).toEqual(["colour-literal"]);
+    expect(rules).toEqual(["color-literal"]);
   });
 
   it("counts an icon with a label as a named button", () => {

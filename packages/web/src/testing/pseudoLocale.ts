@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { EN_GB_CATALOGUE, type MessageKey } from "@mapcairn/core";
+import { EN_US_CATALOG, type MessageKey } from "@mapcairn/core";
 
-/** One language's text for every key, as a host catalogue holds it. */
-export type CatalogueText = Readonly<Record<MessageKey, string>>;
+/** One language's text for every key, as a host catalog holds it. */
+export type CatalogText = Readonly<Record<MessageKey, string>>;
 
 /** How much longer than English the expanded pseudo-locale makes each form. */
 export const EXPANSION_RATIO = 0.4;
@@ -94,7 +94,7 @@ function mirrorForm(form: string): string {
  * Applies `change` to each form of a message value: the parts between `|`, or
  * the text inside each `category{...}` of a keyed value. Placeholders,
  * separators and category names stay as they are, so the result is a
- * catalogue value the app reads as the English one.
+ * catalog value the app reads as the English one.
  */
 function eachForm(value: string, change: (form: string) => string): string {
   const pieces = value.split(STRUCTURE);
@@ -142,25 +142,25 @@ function eachForm(value: string, change: (form: string) => string): string {
 }
 
 /** `english` with `change` applied to each form of every key that is prose. */
-function pseudoCatalogue(
-  english: CatalogueText,
+function pseudoCatalog(
+  english: CatalogText,
   change: (form: string) => string,
-): CatalogueText {
+): CatalogText {
   const entries = Object.entries(english).map(([key, value]) => [
     key,
     STRUCTURAL_KEY.test(key) ? value : eachForm(value, change),
   ]);
-  return Object.fromEntries(entries) as CatalogueText;
+  return Object.fromEntries(entries) as CatalogText;
 }
 
 /**
  * Accented, about 40 percent longer English: what a longer translation does to
  * the layout, in text a person who reads English can still follow.
  */
-export function expandedPseudoCatalogue(
-  english: CatalogueText = EN_GB_CATALOGUE,
-): CatalogueText {
-  return pseudoCatalogue(english, expandForm);
+export function expandedPseudoCatalog(
+  english: CatalogText = EN_US_CATALOG,
+): CatalogText {
+  return pseudoCatalog(english, expandForm);
 }
 
 /**
@@ -168,14 +168,14 @@ export function expandedPseudoCatalogue(
  * direction is right to left: left-to-right words and numbers inside
  * right-to-left text, the mix a real Arabic or Hebrew page has.
  */
-export function mirroredPseudoCatalogue(
-  english: CatalogueText = EN_GB_CATALOGUE,
-): CatalogueText {
-  return pseudoCatalogue(english, mirrorForm);
+export function mirroredPseudoCatalog(
+  english: CatalogText = EN_US_CATALOG,
+): CatalogText {
+  return pseudoCatalog(english, mirrorForm);
 }
 
 /** The tag of the pseudo-locale a test offers as a second language. */
 export const PSEUDO_TAG = "en-XA";
 
-/** The expanded pseudo-locale, for a test that needs a catalogue unlike English in every prose value. */
-export const PSEUDO_CATALOGUE: CatalogueText = expandedPseudoCatalogue();
+/** The expanded pseudo-locale, for a test that needs a catalog unlike English in every prose value. */
+export const PSEUDO_CATALOG: CatalogText = expandedPseudoCatalog();

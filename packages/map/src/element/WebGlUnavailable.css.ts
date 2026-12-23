@@ -3,7 +3,7 @@
 import { tokens, zLayer } from "@mapcairn/theme";
 import { style } from "@vanilla-extract/css";
 
-/** Fills the map region's one grid cell, above the empty engine slot, and centres the card. */
+/** Fills the map region's one grid cell, above the empty engine slot, and centers the card. */
 export const cell = style({
   gridArea: "1 / 1",
   zIndex: zLayer("mapOverlay"),
@@ -23,9 +23,9 @@ export const card = style({
   maxWidth: "32rem",
   padding: tokens.space.lg,
   borderRadius: tokens.radius.sheet,
-  backgroundColor: tokens.colour.surfaceRaised,
+  backgroundColor: tokens.color.surfaceRaised,
   boxShadow: tokens.shadow.sheet,
-  color: tokens.colour.text,
+  color: tokens.color.text,
 });
 
 /**
@@ -46,5 +46,5 @@ export const message = style({
   margin: 0,
   fontSize: tokens.type.body.size,
   lineHeight: tokens.type.body.lineHeight,
-  color: tokens.colour.textMuted,
+  color: tokens.color.textMuted,
 });

@@ -3,7 +3,7 @@
 import {
   createFormatterRegistry,
   FakeFileSaver,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   formatMessage,
   type LayerDefinition,
   SAMPLE_FEED_LAYER,
@@ -20,7 +20,7 @@ import {
 import type { DataLayerState } from "./layerTypes";
 
 const NOW = Date.UTC(2026, 10, 9, 12);
-const messages = new FakeMessageCatalogue();
+const messages = new FakeMessageCatalog();
 
 function layerOf(
   definition: LayerDefinition,
@@ -69,7 +69,7 @@ describe("changeLayerDay", () => {
       "2026-11-09t2130",
     );
     expect(formatMessage(messages, moved as NonNullable<typeof moved>)).toBe(
-      "Time moved to 06:00 UTC on 9 November 2026, the nearest available.",
+      "Time moved to 06:00 UTC on November 9, 2026, the nearest available.",
     );
   });
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   type MessageStore,
   SAMPLE_TILE_LAYER,
   type SearchProvider,
@@ -32,7 +32,7 @@ const drawing = (mountFn: ElementMount) => ({
 /** A message store that holds English and loads nothing, for a page that made its own. */
 function fakeMessageStore(): MessageStore {
   const state = {
-    messages: new FakeMessageCatalogue(),
+    messages: new FakeMessageCatalog(),
     failed: null,
     retrying: false,
   };
@@ -307,7 +307,7 @@ describe("attributes read when the element connects", () => {
     const test = setup();
     const element = make(test, {
       label: "Depots",
-      language: "en-GB",
+      language: "en-US",
       tools: "draw  settings",
       basemap: "dark",
       theme: "dark",
@@ -320,7 +320,7 @@ describe("attributes read when the element connects", () => {
     await settle();
     expect(test.options[0]).toEqual({
       label: "Depots",
-      language: "en-GB",
+      language: "en-US",
       tools: ["draw", "settings"],
       basemap: "dark",
       theme: "dark",
@@ -423,7 +423,7 @@ describe("attributes that change after the map is drawn", () => {
 
   it.each([
     ["label", "Other"],
-    ["language", "en-GB"],
+    ["language", "en-US"],
     ["tools", "draw"],
   ])("draws the map again when only %s changes", async (attribute, value) => {
     const { test, handle, element } = await drawn();
@@ -439,13 +439,13 @@ describe("attributes that change after the map is drawn", () => {
     await settle();
     expect(test.mountFn).toHaveBeenCalledTimes(1);
     element.setAttribute("label", "Other");
-    element.setAttribute("language", "en-GB");
+    element.setAttribute("language", "en-US");
     element.setAttribute("tools", "draw");
     await settle();
     expect(test.mountFn).toHaveBeenCalledTimes(2);
     expect(test.options[1]).toMatchObject({
       label: "Other",
-      language: "en-GB",
+      language: "en-US",
       tools: ["draw"],
     });
   });
@@ -550,7 +550,7 @@ describe("view attributes written one after another", () => {
     await settle();
     element.setAttribute("latitude", "10");
     await settle();
-    listeners.get("viewchange")?.({
+    listeners.get("viewChange")?.({
       center: { lat: 5, lng: 6 },
       zoom: 3,
       bearing: 0,
@@ -870,11 +870,11 @@ describe("events", () => {
     const { parent, listeners } = listening();
     await settle();
     const pairs: [string, string, unknown][] = [
-      ["viewchange", "mapcairn-view-change", { zoom: 3 }],
+      ["viewChange", "mapcairn-view-change", { zoom: 3 }],
       ["click", "mapcairn-click", { lat: 5, lng: 6 }],
-      ["featuretap", "mapcairn-feature-tap", { layerId: "a" }],
+      ["featureClick", "mapcairn-feature-click", { layerId: "a" }],
       ["error", "mapcairn-error", new Error("engine")],
-      ["noticeaction", "mapcairn-notice-action", { notice: "engine" }],
+      ["noticeAction", "mapcairn-notice-action", { notice: "engine" }],
     ];
     for (const [type, eventName, payload] of pairs) {
       const seen = vi.fn();

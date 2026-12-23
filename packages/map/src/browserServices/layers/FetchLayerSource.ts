@@ -50,12 +50,12 @@ export const DEFAULT_MAX_RESPONSE_BYTES = 4 * 1024 * 1024;
 const NO_HOOK_INIT: RequestHookInit = {};
 
 /** Whether the host's hook gave this request headers or a credentials mode. */
-function isAuthorised({ headers, credentials }: RequestHookInit): boolean {
+function isAuthorized({ headers, credentials }: RequestHookInit): boolean {
   return headers !== undefined || credentials !== undefined;
 }
 
 /**
- * The browser cache mode for a request. An authorised answer is never stored
+ * The browser cache mode for a request. An authorized answer is never stored
  * by the browser's own HTTP cache (`no-store`), so a later person is not
  * served it; any other request keeps `otherwise`.
  */
@@ -63,7 +63,7 @@ function cacheModeFor(
   hookInit: RequestHookInit,
   otherwise: RequestCache | undefined,
 ): RequestCache | undefined {
-  return isAuthorised(hookInit) ? "no-store" : otherwise;
+  return isAuthorized(hookInit) ? "no-store" : otherwise;
 }
 
 /** A parsed answer, with the `Cache-Control` it came with. */
@@ -115,7 +115,7 @@ export interface FetchLayerSourceOptions {
  *   source, and is fetched with the `no-store` cache mode so the browser's HTTP
  *   cache does not keep it either; one the hook gave nothing for is cached as
  *   below. The host's own server should send `Cache-Control: private, no-store`
- *   (or `Vary: Authorization`) on authorised answers, because the engine's tile
+ *   (or `Vary: Authorization`) on authorized answers, because the engine's tile
  *   requests go through the browser cache. A feed, query or detail
  *   answer is read at most `maxResponseBytes` (default
  *   {@link DEFAULT_MAX_RESPONSE_BYTES}), the same for every layer, and a larger
@@ -131,7 +131,7 @@ export interface FetchLayerSourceOptions {
  *   a kept answer is never read again and would push feed responses out,
  *   and the answer is not shared with another request in flight. It ignores
  *   `Cache-Control`, and reads at most {@link MAX_IDENTIFY_RESPONSE_BYTES}.
- *   A 401 or 403 is `unauthorised`.
+ *   A 401 or 403 is `unauthorized`.
  */
 export class FetchLayerSource implements LayerSource {
   readonly #fetch: typeof fetch;
@@ -249,7 +249,7 @@ export class FetchLayerSource implements LayerSource {
         hookInit,
         cacheModeFor(hookInit, fresh ? "no-cache" : undefined),
       );
-    if (isAuthorised(hookInit)) {
+    if (isAuthorized(hookInit)) {
       // An answer asked for with a person's credentials is theirs: it is
       // neither kept for the next person nor shared with another request.
       return (await fetchAnswer(signal)).value;

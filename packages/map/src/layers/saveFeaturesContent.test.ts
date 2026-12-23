@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { FakeMessageCatalogue, MAX_SAVED_FEATURES } from "@mapcairn/core";
+import { FakeMessageCatalog, MAX_SAVED_FEATURES } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
 import { saveFeaturesContent } from "./saveFeaturesContent";
 
 describe("saveFeaturesContent", () => {
   it("looks each word up by its own key, with the layer's name and the cap as parameters", () => {
-    const catalogue = new FakeMessageCatalogue({
+    const catalog = new FakeMessageCatalog({
       overrides: {
         "layers.save.group": "group {name}",
         "layers.save.note": "note {max}",
@@ -15,13 +15,13 @@ describe("saveFeaturesContent", () => {
       },
     });
 
-    expect(saveFeaturesContent(catalogue, "Sample points")).toEqual({
+    expect(saveFeaturesContent(catalog, "Sample points")).toEqual({
       group: "group Sample points",
-      note: `note ${MAX_SAVED_FEATURES.toLocaleString("en-GB")}`,
+      note: `note ${MAX_SAVED_FEATURES.toLocaleString("en-US")}`,
       geojson: "geojson-label",
       csv: "csv-label",
     });
-    expect(catalogue.calls).toEqual(
+    expect(catalog.calls).toEqual(
       expect.arrayContaining([
         { key: "layers.save.group", params: { name: "Sample points" } },
         { key: "layers.save.note", params: { max: MAX_SAVED_FEATURES } },
@@ -33,11 +33,11 @@ describe("saveFeaturesContent", () => {
 
   it("says what the buttons save, in English by default", () => {
     const content = saveFeaturesContent(
-      new FakeMessageCatalogue(),
+      new FakeMessageCatalog(),
       "Sample points",
     );
 
     expect(content.group).toContain("Sample points");
-    expect(content.note).toContain(MAX_SAVED_FEATURES.toLocaleString("en-GB"));
+    expect(content.note).toContain(MAX_SAVED_FEATURES.toLocaleString("en-US"));
   });
 });

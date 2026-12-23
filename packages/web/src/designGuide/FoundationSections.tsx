@@ -8,7 +8,7 @@ import * as styles from "./DesignGuide.css";
 import { GuideSection } from "./GuideSection";
 import {
   type ContrastRow,
-  colourRoleRows,
+  colorRoleRows,
   contrastRows,
   formatRatio,
   type PairResult,
@@ -23,7 +23,7 @@ function remToPx(rem: string): string {
   return `${Number.parseFloat(rem) * 16}px`;
 }
 
-/** A ratio and Pass or Fail, in words and with an icon, never colour alone. */
+/** A ratio and Pass or Fail, in words and with an icon, never color alone. */
 export function Verdict({ result }: { readonly result: PairResult }) {
   return (
     <span class={styles.result}>
@@ -44,20 +44,20 @@ export function pairSummary(pair: ContrastRow): string {
   return `${pair.label}: ${formatRatio(pair.light.ratio)} light, ${formatRatio(pair.dark.ratio)} dark, needs ${pair.minimum}:1, ${verdict}`;
 }
 
-/** Every colour role: light and dark swatches, hex values and its pair. */
-export function ColourSection() {
+/** Every color role: light and dark swatches, hex values and its pair. */
+export function ColorSection() {
   return (
     <GuideSection
-      id="colour"
-      title="Colour"
+      id="color"
+      title="Color"
       intro="Components use these roles and never a ramp step. Each card paints the role in light and dark over that theme's map background, so the translucent surfaces show as they do over the map."
     >
       <ul class={styles.grid}>
-        {colourRoleRows().map((row) => (
+        {colorRoleRows().map((row) => (
           <li
             key={row.role}
             class={styles.card}
-            data-testid={`colour-${row.role}`}
+            data-testid={`color-${row.role}`}
           >
             <code class={styles.cardName}>{row.role}</code>
             <div class={styles.swatchPair} aria-hidden="true">
@@ -91,11 +91,11 @@ export function ContrastSection() {
     <GuideSection
       id="contrast"
       title="Contrast"
-      intro="Measured with the theme package's contrast maths. A translucent surface is flattened over pure white, pure black and Fiord's mid-dark land and the worst result is shown; map overlays are measured on every representative basemap, passing when the mark or its halo clears 3:1. Text needs 4.5:1 and icons, control edges and focus rings need 3:1 (WCAG 2.2 AA)."
+      intro="Measured with the theme package's contrast math. A translucent surface is flattened over pure white, pure black and Fiord's mid-dark land and the worst result is shown; map overlays are measured on every representative basemap, passing when the mark or its halo clears 3:1. Text needs 4.5:1 and icons, control edges and focus rings need 3:1 (WCAG 2.2 AA)."
     >
       <table class={styles.table} data-testid="contrast-table">
         <caption class={styles.tableCaption}>
-          Contrast of every enforced colour pair
+          Contrast of every enforced color pair
         </caption>
         <thead>
           <tr>
@@ -138,7 +138,7 @@ export function ContrastSection() {
 const TYPE_SAMPLES: Record<keyof typeof typeScale, string> = {
   display: "Map applications for the public",
   title: "Cape Town, Western Cape",
-  large: "Drop a pin at the map centre",
+  large: "Drop a pin at the map center",
   body: "Search places, compare basemaps and draw shapes with their measurements.",
   small: "Map data from OpenStreetMap contributors",
 };

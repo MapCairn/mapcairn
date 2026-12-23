@@ -41,7 +41,7 @@ The page holds the map region and the three things around it that the example re
 
 ```html no-check whole source="examples/headless/index.html"
 <!doctype html>
-<html lang="en-GB">
+<html lang="en-US">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -61,7 +61,7 @@ The page holds the map region and the three things around it that the example re
       aria-describedby="keys"
       aria-busy="true"
     ></section>
-    <p id="keys">Arrow keys move the map. Plus and minus zoom it. Enter names the places at its centre.</p>
+    <p id="keys">Arrow keys move the map. Plus and minus zoom it. Enter names the places at its center.</p>
     <output id="status"></output>
     <p id="credits"></p>
     <script type="module" src="/src/main.ts"></script>
@@ -268,7 +268,7 @@ export async function showMap({
       return (
         pan(adapter, press.key) ||
         zoom(adapter, press.key) ||
-        nameCentre(adapter, page, press.key)
+        nameCenter(adapter, page, press.key)
       );
     },
     setReducedMotion(reduced) {
@@ -292,7 +292,7 @@ export function placeFeatures(): MapFeature[] {
   return PLACES.map((place) => ({
     id: place.id,
     position: { lat: place.lat, lng: place.lng },
-    colour: PLACE_COLOUR,
+    color: PLACE_COLOR,
     radius: PLACE_RADIUS,
     shape: "circle",
   }));
@@ -307,7 +307,7 @@ function listen(adapter: MapAdapter, page: Page): () => void {
   const stops = [
     adapter.on("moveEnd", (view) => page.setStatus(describeView(view))),
     adapter.on("loading", (busy) => page.setBusy(busy)),
-    adapter.on("featureTap", ({ featureId }) => {
+    adapter.on("featureClick", ({ featureId }) => {
       const place = PLACES.find((each) => each.id === featureId);
       if (place) {
         page.setStatus(`Selected ${place.name}.`);
@@ -331,7 +331,7 @@ function listen(adapter: MapAdapter, page: Page): () => void {
 `on` returns a function that unsubscribes. The events that matter here:
 
 - `moveEnd` carries the view once it stops changing. `move` fires continuously while it changes.
-- `featureTap` carries the topmost feature of a data layer under a tap, with every feature found there. A plain `click` fires after it for the same tap, with the position.
+- `featureClick` carries the topmost feature of a data layer under a tap, with every feature found there. A plain `click` fires after it for the same tap, with the position.
 - `loading` is true while the basemap's style or tiles are loading, so it drives the busy state. A data layer's tiles do not count.
 - `basemapUnavailable` says every tile of the basemap failed, so its provider is down or unreachable, and `fatalError` says the engine stopped after it had loaded.
 
@@ -371,11 +371,11 @@ function zoom(adapter: MapAdapter, key: string): boolean {
 }
 ```
 
-Enter is the keyboard route to a feature. The engine's `featuresAt(point)` lists the tappable features at a pixel, so Enter asks for those at the centre of the map and says their names in the status line:
+Enter is the keyboard route to a feature. The engine's `featuresAt(point)` lists the tappable features at a pixel, so Enter asks for those at the center of the map and says their names in the status line:
 
 ```ts no-check source="examples/headless/src/headlessMap.ts"
-/** On Enter, says which places are at the centre of the map: the keyboard route to a feature. */
-function nameCentre(adapter: MapAdapter, page: Page, key: string): boolean {
+/** On Enter, says which places are at the center of the map: the keyboard route to a feature. */
+function nameCenter(adapter: MapAdapter, page: Page, key: string): boolean {
   if (key !== "Enter") {
     return false;
   }
@@ -387,8 +387,8 @@ function nameCentre(adapter: MapAdapter, page: Page, key: string): boolean {
     .filter((name) => name !== undefined);
   page.setStatus(
     names.length === 0
-      ? "No place at the centre of the map."
-      : `At the centre of the map: ${names.join(", ")}.`,
+      ? "No place at the center of the map."
+      : `At the center of the map: ${names.join(", ")}.`,
   );
   return true;
 }
@@ -412,13 +412,13 @@ None of this is done for you when you leave the SDK's interface out.
 | Show the credits                | The adapter draws none. `buildAttribution(basemap, adapter.credits)` returns the basemap provider's credits followed by the engine's, which the adapter declares in `credits` (MapLibre's, for the MapLibre adapter), each with a text and, usually, an address. Show them where the map is, and show the new ones after a basemap swap, because a provider's terms ask for them.                                                                                                                                                                      |
 | Respect reduced motion          | Pass `reducedMotion: true` when the person has asked their system for less motion. The example also listens to the media query's `change` event and calls `setAnimationEnabled`, which changes the map's own animation while the page is open. The engine's gesture inertia is fixed when the map is created, so it follows the setting at the time of the mount.                                                                                                                                                                                      |
 | Handle failure                  | Handle the rejected `mount` and `setBasemap`, `fatalError` and `basemapUnavailable`, which the example turns into a message.                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| Write your own text             | The example writes its English in the code. `core` has a message catalogue port, `MessageCatalogue`, for an app that translates. A basemap's `name` is a catalogue key, so the example labels its basemap choice with each basemap's `id`.                                                                                                                                                                                                                                                                                                             |
+| Write your own text             | The example writes its English in the code. `core` has a message catalog port, `MessageCatalog`, for an app that translates. A basemap's `name` is a catalog key, so the example labels its basemap choice with each basemap's `id`.                                                                                                                                                                                                                                                                                                                   |
 | Choose the basemap              | The adapter has no default basemap and no origin of its own. The basemap you give it decides which provider the visitor's browser contacts, and the built-in ones are served by public tile providers: OpenFreeMap (`tiles.openfreemap.org`), VersaTiles (`tiles.versatiles.org`) and the OpenStreetMap Foundation (`tile.openstreetmap.org`). The example's basemap picker lists every built-in basemap, so a visitor who chooses one reaches that provider. Choose the basemaps you offer for the terms and privacy you accept, and list only those. |
 | Allow the worker under a policy | A page with a Content Security Policy needs `worker-src` for the worker file, and the origin of every basemap you offer in `connect-src` and `img-src`, which for the example's picker is the three above. [Content Security Policy](content-security-policy.md) says what each directive is for.                                                                                                                                                                                                                                                      |
 
 ## Test it without a browser
 
-`FakeMapAdapter` fills the same port in memory, and has methods that make events happen: `simulateFeatureTap`, `simulateLoading`, `simulateFatalError` and others. `src/headlessMap.test.ts` in the example runs the code above against it, with no map engine and no DOM.
+`FakeMapAdapter` fills the same port in memory, and has methods that make events happen: `simulateFeatureClick`, `simulateLoading`, `simulateFatalError` and others. `src/headlessMap.test.ts` in the example runs the code above against it, with no map engine and no DOM.
 
 ## Next
 

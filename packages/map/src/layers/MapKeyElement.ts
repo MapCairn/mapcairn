@@ -26,26 +26,26 @@ const BODY_SELECTOR = '[data-testid="map-key-body"]';
 /**
  * The key to the layers that are on, drawn as a private element: a panel named
  * "Map key" with one block for each layer that has a key, so a person can read
- * what the colours and shapes mean without opening the Layers section. It
- * minimises to a chip that shows a strip of glyphs and how many layers it
+ * what the colors and shapes mean without opening the Layers section. It
+ * minimizes to a chip that shows a strip of glyphs and how many layers it
  * covers, and draws nothing while it has no content.
  *
  * It holds no copy: its parent hands it the words and rows (`mapKeyContent`),
  * the chrome's viewport, the host's choice of how it starts, if it made one,
- * and an id prefix that is unique on the page. Whether it is minimised is its
+ * and an id prefix that is unique on the page. Whether it is minimized is its
  * own state and nothing else reads it, so it lasts for the visit and not a
  * reload. It is decided once, when the key first appears with a measured
  * viewport, so turning a phone does not change it, and the person's own choice
  * replaces it from then on. A body that scrolls gets a tab stop and a name,
  * written straight to the node as its size changes (never bound in the
- * template), and the watch is let go while the key is minimised, when its
+ * template), and the watch is let go while the key is minimized, when its
  * words change and when it leaves the page.
  */
 export class MapKeyElement extends PrivateElement {
   static override properties: PropertyDeclarations = {
     content: { attribute: false },
     viewport: { attribute: false },
-    defaultMinimised: { attribute: false },
+    defaultMinimized: { attribute: false },
     idPrefix: { attribute: false },
     chosen: { state: true },
     decided: { state: true },
@@ -55,8 +55,8 @@ export class MapKeyElement extends PrivateElement {
   declare content: MapKeyContent | null;
   /** The chrome's measured size, which is empty until its first measurement. */
   declare viewport: { readonly width: number; readonly height: number };
-  /** Whether the host chose to start it minimised, or undefined to let the screen decide. */
-  declare defaultMinimised: boolean | undefined;
+  /** Whether the host chose to start it minimized, or undefined to let the screen decide. */
+  declare defaultMinimized: boolean | undefined;
   /** The start of every id the key draws, unique on the page. */
   declare idPrefix: string;
   /** What the person chose, or null until they press the button. */
@@ -70,7 +70,7 @@ export class MapKeyElement extends PrivateElement {
     super();
     this.content = null;
     this.viewport = { width: 0, height: 0 };
-    this.defaultMinimised = undefined;
+    this.defaultMinimized = undefined;
     this.idPrefix = "";
     this.chosen = null;
     this.decided = null;
@@ -88,9 +88,9 @@ export class MapKeyElement extends PrivateElement {
   }
 
   protected override willUpdate(): void {
-    const start = mapKeyStart(this.defaultMinimised, this.viewport);
+    const start = mapKeyStart(this.defaultMinimized, this.viewport);
     if (this.content !== null && start.settled && this.decided === null) {
-      this.decided = start.minimised;
+      this.decided = start.minimized;
     }
   }
 
@@ -99,27 +99,27 @@ export class MapKeyElement extends PrivateElement {
     if (content === null) {
       return nothing;
     }
-    const minimised = this.#minimised();
+    const minimized = this.#minimized();
     const prefix = hatchPrefix(this.idPrefix);
     return html`<section
-      class="${surface({ variant: "floating", radius: minimised ? "pill" : "control" })} ${styles.panel}"
+      class="${surface({ variant: "floating", radius: minimized ? "pill" : "control" })} ${styles.panel}"
       aria-labelledby=${this.#headingId}
-      data-minimised=${String(minimised)}
+      data-minimized=${String(minimized)}
       data-testid="map-key"
     ><div class=${styles.header}><h2
       id=${this.#headingId}
-      class=${minimised ? visuallyHidden : styles.heading}
+      class=${minimized ? visuallyHidden : styles.heading}
     >${content.title}</h2><button
       type="button"
       class=${styles.toggle}
-      aria-expanded=${String(!minimised)}
-      aria-controls=${minimised ? nothing : this.#bodyId}
+      aria-expanded=${String(!minimized)}
+      aria-controls=${minimized ? nothing : this.#bodyId}
       aria-label=${content.toggleLabel}
       data-testid="map-key-toggle"
       @click=${this.#toggle}
-    >${minimised ? this.#chip(content, prefix) : nothing}${iconTemplate({
-      icon: minimised ? CARET_UP_ICON : CARET_DOWN_ICON,
-    })}</button></div>${minimised ? nothing : this.#body(content, prefix)}</section>`;
+    >${minimized ? this.#chip(content, prefix) : nothing}${iconTemplate({
+      icon: minimized ? CARET_UP_ICON : CARET_DOWN_ICON,
+    })}</button></div>${minimized ? nothing : this.#body(content, prefix)}</section>`;
   }
 
   /** Lit draws an element that has left the page too, which must start nothing. */
@@ -158,16 +158,16 @@ export class MapKeyElement extends PrivateElement {
     return `${this.idPrefix}-body`;
   }
 
-  #minimised(): boolean {
+  #minimized(): boolean {
     return (
       this.chosen ??
       this.decided ??
-      mapKeyStart(this.defaultMinimised, this.viewport).minimised
+      mapKeyStart(this.defaultMinimized, this.viewport).minimized
     );
   }
 
   readonly #toggle = (): void => {
-    this.chosen = !this.#minimised();
+    this.chosen = !this.#minimized();
   };
 
   // The button's text is its visible label, so no space may come between its parts.

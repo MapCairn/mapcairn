@@ -11,7 +11,7 @@ Find the message your app shows when the map does not start or the SDK stops wit
 
 ## The map does not start
 
-The `<mapcairn-map>` element tells your app when the engine cannot start or stops later through the `mapcairn-error` event, whose `detail` is a [`MapEngineError`](api/core/MapEngineError.md), and the handle's `ready` promise rejects with the same error when the map cannot start. The error's `kind` is one of `webgl-unavailable`, `load-failed`, `stopped`, `export-failed` and `interface-load-failed` ([`MapEngineErrorReason`](api/core/MapEngineErrorReason.md)), except on a [`MapImageExportError`](api/core/MapImageExportError.md), where it is `invalid`, `too-large` or `timed-out`. A `MapImageExportError` is still a `MapEngineError`, so `instanceof MapEngineError` catches a failure of `toImage` too. The old check `reason === "export-failed"` is now `error instanceof MapImageExportError || error.kind === "export-failed"`. An engine that cannot start rejects the adapter's `mount`, and the element turns that into the event. The SDK decides nothing about what the visitor sees, except in the two cases below: your app words its own notice with the `engineNotice` property. The English catalogue has `app.banner.engineFailed` ("The map could not start. Reload the page to try again.") if you want words to start from; word the notice for a map that stopped yourself.
+The `<mapcairn-map>` element tells your app when the engine cannot start or stops later through the `mapcairn-error` event, whose `detail` is a [`MapEngineError`](api/core/MapEngineError.md), and the handle's `ready` promise rejects with the same error when the map cannot start. The error's `kind` is one of `webgl-unavailable`, `load-failed`, `stopped`, `export-failed` and `interface-load-failed` ([`MapEngineErrorReason`](api/core/MapEngineErrorReason.md)), except on a [`MapImageExportError`](api/core/MapImageExportError.md), where it is `invalid`, `too-large` or `timed-out`. A `MapImageExportError` is still a `MapEngineError`, so `instanceof MapEngineError` catches a failure of `toImage` too. The old check `reason === "export-failed"` is now `error instanceof MapImageExportError || error.kind === "export-failed"`. An engine that cannot start rejects the adapter's `mount`, and the element turns that into the event. The SDK decides nothing about what the visitor sees, except in the two cases below: your app words its own notice with the `engineNotice` property. The English catalog has `app.banner.engineFailed` ("The map could not start. Reload the page to try again.") if you want words to start from; word the notice for a map that stopped yourself.
 
 Two failures are the exception. A device with no WebGL, kind `webgl-unavailable`, is said in the map's place with the keys `app.webgl.title` and `app.webgl.advice`. And a map with the kind `interface-load-failed`, the part of the interface that the element fetches apart that cannot be loaded, or that a map drawn in the browser has waited 30 seconds for, shows the `app.banner.engineFailed` notice in the map's place, sends `mapcairn-error` once and draws no map. It is not the basemap's fault, so do not change the basemap in answer, and do not save another one. Check that your server serves every script file of your build.
 
@@ -39,7 +39,7 @@ Thrown by `mount` when the first basemap fails, and reported through `mapcairn-e
 
 Cause: the visitor is offline, the style address is wrong, the provider is down, or `connect-src` in your policy does not list the provider's origin.
 
-Fix: open the style address from the basemap's definition in a browser. If it loads there, the policy is the cause: add the origin to `connect-src` and `img-src`. When a change of basemap could not load, or every tile of the basemap failed, the element says so over the map with a Use previous basemap button, and disables the basemap in the picker for a while; the catalogue has `panels.basemap.unavailable` ("Not available right now") for it. A host that draws with the adapter alone gets the same two facts as the adapter's `setBasemap` rejection and its `basemapUnavailable` event, so it can offer another basemap.
+Fix: open the style address from the basemap's definition in a browser. If it loads there, the policy is the cause: add the origin to `connect-src` and `img-src`. When a change of basemap could not load, or every tile of the basemap failed, the element says so over the map with a Use previous basemap button, and disables the basemap in the picker for a while; the catalog has `panels.basemap.unavailable` ("Not available right now") for it. A host that draws with the adapter alone gets the same two facts as the adapter's `setBasemap` rejection and its `basemapUnavailable` event, so it can offer another basemap.
 
 ### `The map engine stopped working: its worker failed.`
 
@@ -109,7 +109,7 @@ Thrown by `mountMap` of `@mapcairn/sdk/browser` when it runs where there is no d
 
 ### `Invalid layer definitions:`
 
-[`createStaticLayerCatalogue`](api/core/createStaticLayerCatalogue.md) checks every definition when the app starts and lists each problem under this heading, one for each line, starting with the layer's id. For example:
+[`createStaticLayerCatalog`](api/core/createStaticLayerCatalog.md) checks every definition when the app starts and lists each problem under this heading, one for each line, starting with the layer's id. For example:
 
 ```text
 Invalid layer definitions:
@@ -118,35 +118,35 @@ x: source.tiles: must be an https URL template
 x: attribution[0].url: renamed to href
 ```
 
-Fix each line. A credit's link is `href`, so `attribution[0].url: renamed to href` means the key still has its old name. The path after the id (`attribution`, `source.tiles`) is the field. [Layer definitions](guides/layer-definitions.md) has a definition that passes. A host whose layers can be wrong without stopping the app uses `createRuntimeLayerCatalogue`, which leaves out a failing layer and reports why.
+Fix each line. A credit's link is `href`, so `attribution[0].url: renamed to href` means the key still has its old name. The path after the id (`attribution`, `source.tiles`) is the field. [Layer definitions](guides/layer-definitions.md) has a definition that passes. A host whose layers can be wrong without stopping the app uses `createRuntimeLayerCatalog`, which leaves out a failing layer and reports why.
 
 ### `The basemap id "<id>" is used twice.`
 
-[`createBasemapCatalogue`](api/core/createBasemapCatalogue.md) needs unique ids. Remove the repeat, or give your own basemap an id the built-in ones do not use.
+[`createBasemapCatalog`](api/core/createBasemapCatalog.md) needs unique ids. Remove the repeat, or give your own basemap an id the built-in ones do not use.
 
-### `A basemap catalogue needs at least one basemap.`
+### `A basemap catalog needs at least one basemap.`
 
-The list you gave `createBasemapCatalogue` is empty. A filter such as `BASEMAPS.filter(...)` that matches nothing causes it.
+The list you gave `createBasemapCatalog` is empty. A filter such as `BASEMAPS.filter(...)` that matches nothing causes it.
 
-### `The default basemap "<id>" is not in the catalogue.`
+### `The default basemap "<id>" is not in the catalog.`
 
-The default id, or one of the per-theme defaults, names a basemap that the list does not hold. Check the spelling and that your filter keeps it. [Extending MapCairn](guides/extending.md#add-a-basemap) says how a catalogue is built.
+The default id, or one of the per-theme defaults, names a basemap that the list does not hold. Check the spelling and that your filter keeps it. [Extending MapCairn](guides/extending.md#add-a-basemap) says how a catalog is built.
 
-### `A language catalogue needs at least one language.`
+### `A language catalog needs at least one language.`
 
-Also `The language tag "<tag>" is used twice.` and `The default language "<tag>" is not in the catalogue.`. [`createLanguageCatalogue`](api/core/createLanguageCatalogue.md) needs at least one language, unique tags, and a default tag that is in the list. [Translate the SDK](guides/translate-the-sdk.md) has an example.
+Also `The language tag "<tag>" is used twice.` and `The default language "<tag>" is not in the catalog.`. [`createLanguageCatalog`](api/core/createLanguageCatalog.md) needs at least one language, unique tags, and a default tag that is in the list. [Translate the SDK](guides/translate-the-sdk.md) has an example.
 
 ## Warnings in the console
 
 These are logged, never thrown.
 
-### `MessageCatalogue: "<language>" has no value for "<key>"; falling back to "<language>".`
+### `MessageCatalog: "<language>" has no value for "<key>"; falling back to "<language>".`
 
-Printed once for each missing key. Your translation does not hold the key, so the English value is shown. This is how a partial translation works, and it is not an error. Add the key, or compare the catalogue with English using `checkMessageCatalogue` in a test. See [Translate the SDK](guides/translate-the-sdk.md).
+Printed once for each missing key. Your translation does not hold the key, so the English value is shown. This is how a partial translation works, and it is not an error. Add the key, or compare the catalog with English using `checkMessageCatalog` in a test. See [Translate the SDK](guides/translate-the-sdk.md).
 
-### `MessageCatalogue: "<value>" is not a valid numbering system for "<language>"; using the language's own digits.`
+### `MessageCatalog: "<value>" is not a valid numbering system for "<language>"; using the language's own digits.`
 
-The `numberingSystem` option of `createMessageCatalogue` is not three to eight letters or digits, such as `latn`. The option is ignored. Correct the value.
+The `numberingSystem` option of `createMessageCatalog` is not three to eight letters or digits, such as `latn`. The option is ignored. Correct the value.
 
 ## Install and build errors
 

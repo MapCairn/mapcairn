@@ -22,7 +22,7 @@ import { BASEMAPS, DEFAULT_BASEMAP_ID } from "../basemaps/basemaps";
 import {
   fencedBlocks,
   headingAnchors,
-  LICENCE_DUTY,
+  LICENSE_DUTY,
   namedImports,
   relativeLinks,
 } from "./markdownSupport";
@@ -364,30 +364,30 @@ describe("README.md", () => {
     expect(broken).toEqual([]);
   });
 
-  it("does not list a host's own colours as missing, and says what is still missing", () => {
-    expect(README).not.toContain("your own colours and font with contrast");
+  it("does not list a host's own colors as missing, and says what is still missing", () => {
+    expect(README).not.toContain("your own colors and font with contrast");
     expect(README).toContain(
-      "your own font with `0.2.0` or an earlier release, colours beyond the 14 interface roles",
+      "your own font with `0.2.0` or an earlier release, colors beyond the 14 interface roles",
     );
   });
 
-  it("describes the licence as allowing commercial use and asking only for notices, not for the app's source", () => {
-    const section = README.slice(README.indexOf("\n## Licence"));
+  it("describes the license as allowing commercial use and asking only for notices, not for the app's source", () => {
+    const section = README.slice(README.indexOf("\n## License"));
     expect(section).toContain("Apache-2.0");
     expect(section).toContain(
-      "an open-source licence that allows commercial use",
+      "an open-source license that allows commercial use",
     );
-    expect(section).toContain(LICENCE_DUTY);
+    expect(section).toContain(LICENSE_DUTY);
     expect(section).not.toMatch(/corresponding source/);
-    expect(section).toContain("(https://docs.mapcairn.org/guides/licence/)");
+    expect(section).toContain("(https://docs.mapcairn.org/guides/license/)");
     const start = README.indexOf("## When MapCairn fits");
     const fits = README.slice(start, README.indexOf("\n## ", start + 1));
     expect(fits).not.toMatch(/offer its app's source/);
-    expect(fits).toContain("asks only that you keep the licence and notices");
+    expect(fits).toContain("asks only that you keep the license and notices");
   });
 
-  it("names the licence Apache-2.0 as the manifests do, in the badge and in the other documents that state it", () => {
-    expect(README).toContain("[![Licence: Apache-2.0]");
+  it("names the license Apache-2.0 as the manifests do, in the badge and in the other documents that state it", () => {
+    expect(README).toContain("[![License: Apache-2.0]");
     for (const doc of [".github/CONTRIBUTING.md", ".github/GOVERNANCE.md"]) {
       const text = readFileSync(path.join(REPO, doc), "utf8");
       expect(text, doc).not.toMatch(/AGPL|CLA\.md/);
@@ -397,9 +397,9 @@ describe("README.md", () => {
       "utf8",
     );
     expect(contributing).toContain(
-      "(https://docs.mapcairn.org/guides/licence/)",
+      "(https://docs.mapcairn.org/guides/license/)",
     );
-    expect(contributing).not.toMatch(/other licence terms/);
+    expect(contributing).not.toMatch(/other license terms/);
   });
 
   it("shows the GitHub Release and the npm version badges with the others, each linking to its page", () => {
@@ -414,7 +414,7 @@ describe("README.md", () => {
       "[![npm version](https://img.shields.io/npm/v/@mapcairn/sdk)](https://www.npmjs.com/package/@mapcairn/sdk)",
     );
     expect(badges).toContain("[![CI]");
-    expect(badges).toContain("[![Licence: Apache-2.0]");
+    expect(badges).toContain("[![License: Apache-2.0]");
   });
 
   it("shows the install command under the intro, before the screenshot, with the requirements and a link to Embed a map beside it", () => {

@@ -10,7 +10,7 @@ import {
   vectorLayer,
 } from "./support/mltTiles";
 import {
-  centreShooter,
+  centerShooter,
   mockOrderTiles,
   ORDER_LAYERS,
   RED_ID,
@@ -58,7 +58,7 @@ test.describe("the opacity of a layer of any kind", () => {
   });
 
   test("fades a point layer over tiles", async ({ page, mapPage }) => {
-    const shoot = centreShooter(page, mapPage);
+    const shoot = centerShooter(page, mapPage);
     const link = `${RED_ID},${POINTS.id}`;
     const full = await shoot(link);
     const faded = await shoot(`${link}&${POINTS.id}.opacity=${FAINT}`);
@@ -68,7 +68,7 @@ test.describe("the opacity of a layer of any kind", () => {
   });
 
   test("fades a vector tile layer", async ({ page, mapPage }) => {
-    const shoot = centreShooter(page, mapPage);
+    const shoot = centerShooter(page, mapPage);
     const full = await shoot(VECTOR_ID);
     const faded = await shoot(`${VECTOR_ID}&${VECTOR_ID}.opacity=${FAINT}`);
     await expect

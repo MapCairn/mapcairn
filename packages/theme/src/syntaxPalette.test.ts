@@ -10,19 +10,19 @@ import { type SyntaxRoles, syntaxPalette, themeValues } from "./tokenValues";
 const AA_TEXT = 4.5;
 /** The most chroma a "muted" syntax hue may have. */
 const MAX_MUTED_CHROMA = 0.12;
-/** The fewest distinct hues across the syntax roles, so it is not one colour. */
+/** The fewest distinct hues across the syntax roles, so it is not one color. */
 const MIN_HUES = 5;
 
 const THEMES: readonly ThemeName[] = ["light", "dark"];
-const SETS = ["colour", "opaque", "contrastMore"] as const;
+const SETS = ["color", "opaque", "contrastMore"] as const;
 const ROLES = Object.keys(syntaxPalette.light) as (keyof SyntaxRoles)[];
 
 /** The code block's background: the raised surface over the page background. */
 function codeBackground(theme: ThemeName, set: (typeof SETS)[number]) {
-  const colours = themeValues[theme][set];
+  const colors = themeValues[theme][set];
   return compositeOver(
-    colours.surfaceRaised,
-    compositeOver(colours.pageBackground, "#ffffff"),
+    colors.surfaceRaised,
+    compositeOver(colors.pageBackground, "#ffffff"),
   );
 }
 

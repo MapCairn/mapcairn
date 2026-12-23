@@ -24,7 +24,7 @@ import {
 
 const REQUEST_KINDS: readonly RequestFailureKind[] = [
   "network",
-  "unauthorised",
+  "unauthorized",
   "rate-limited",
   "server",
   "invalid",
@@ -61,7 +61,7 @@ describe("port errors", () => {
 
   it("makes every port's request error a ServiceError that keeps the status it is given", () => {
     const errors = [
-      new SearchError("unauthorised", undefined, { status: 401 }),
+      new SearchError("unauthorized", undefined, { status: 401 }),
       new LayerError("server", undefined, { status: 503 }),
       new RoutingError("rate-limited", undefined, { status: 429 }),
       new FeatureQueryError("invalid", undefined, { status: 404 }),

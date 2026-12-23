@@ -8,7 +8,7 @@ describe("the example's themes", () => {
     expect(EXAMPLE_THEMES).toHaveLength(2);
     const [first, second] = EXAMPLE_THEMES;
     expect(first.scope).not.toBe(second.scope);
-    expect(first.colour.light.accent).not.toBe(second.colour.light.accent);
+    expect(first.color.light.accent).not.toBe(second.color.light.accent);
     expect(first.fontFamily).not.toBe(second.fontFamily);
   });
 
@@ -30,13 +30,13 @@ describe("the one generated stylesheet", () => {
 
   it("writes each theme's own accent, in light and dark, and keeps them apart", () => {
     for (const theme of EXAMPLE_THEMES) {
-      expect(css).toContain(theme.colour.light.accent);
-      expect(css).toContain(theme.colour.dark.accent);
+      expect(css).toContain(theme.color.light.accent);
+      expect(css).toContain(theme.color.dark.accent);
     }
     const [first, second] = EXAMPLE_THEMES;
     const alone = createExampleThemeStylesheet([first]);
-    expect(alone).toContain(first.colour.light.accent);
-    expect(alone).not.toContain(second.colour.light.accent);
+    expect(alone).toContain(first.color.light.accent);
+    expect(alone).not.toContain(second.color.light.accent);
     expect(alone).not.toContain(second.scope);
   });
 
@@ -49,7 +49,7 @@ describe("the one generated stylesheet", () => {
       createExampleThemeStylesheet([
         {
           ...EXAMPLE_THEMES[0],
-          colour: { light: { accent: "#cccccc" }, dark: {} },
+          color: { light: { accent: "#cccccc" }, dark: {} },
         },
       ]),
     ).toThrow(/WCAG 2\.2 AA/);

@@ -36,7 +36,7 @@ const RECORDS: SearchRecord[] = [
   record(
     "/docs/themes/",
     "Theme",
-    "Colour tokens",
+    "Color tokens",
     "A map view can follow the system theme.",
   ),
 ];

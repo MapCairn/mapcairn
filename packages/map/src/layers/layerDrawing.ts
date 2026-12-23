@@ -10,13 +10,13 @@ import {
   type LayerDefinition,
   type LayerFeature,
   type MapAdapter,
-  type MessageCatalogue,
+  type MessageCatalog,
   tileUrl,
 } from "@mapcairn/core";
 import { BAND_RANKS, bandRank, topOfBand } from "./layerStack";
 import type { DataLayerState, DetailState } from "./layerTypes";
 import {
-  paletteColour,
+  paletteColor,
   toMapFeatures,
   toMapHeatmap,
   toMapVector,
@@ -50,11 +50,11 @@ export interface Drawn {
   /** The control values a heatmap or vector layer was drawn with. */
   readonly controls?: DataLayerState["controls"];
   /**
-   * The catalogue a polygon or line layer's labels were written with, compared
+   * The catalog a polygon or line layer's labels were written with, compared
    * by identity: a figure in a label is written for the language, so another
-   * catalogue draws them again.
+   * catalog draws them again.
    */
-  readonly catalogue?: MessageCatalogue;
+  readonly catalog?: MessageCatalog;
 }
 
 /** Everything drawn, by map id: what a draw pass returns and the next one compares with. */
@@ -66,8 +66,8 @@ export interface DrawContext {
   readonly now: () => number;
   /** The formatters label templates may name. */
   readonly formatters: FormatterRegistry;
-  /** The message catalogue, for the figures in a polygon or line layer's labels. */
-  readonly catalogue: MessageCatalogue;
+  /** The message catalog, for the figures in a polygon or line layer's labels. */
+  readonly catalog: MessageCatalog;
   /** How many times the page has refreshed each layer: a tile layer with a higher count than it was drawn for has its tiles requested again. */
   readonly refreshes: Readonly<Record<string, number>>;
 }
@@ -132,7 +132,7 @@ function draw(
   adapter: MapAdapter,
   layer: DataLayerState,
   previous: DrawnLayers,
-  { now: clock, formatters, catalogue, refreshes: refreshed }: DrawContext,
+  { now: clock, formatters, catalog, refreshes: refreshed }: DrawContext,
 ): [string, Drawn][] {
   const { definition } = layer;
   const now = clock();
@@ -227,7 +227,7 @@ function draw(
     }
     const { style } = definition;
     // Only a polygon or line layer's labels depend on the language.
-    const wrongLanguage = isShapeStyle(style) && own?.catalogue !== catalogue;
+    const wrongLanguage = isShapeStyle(style) && own?.catalog !== catalog;
     if (replaced || own.features !== layer.features || wrongLanguage) {
       if (isShapeStyle(style)) {
         adapter.setStyledShapes(
@@ -237,7 +237,7 @@ function draw(
             layer.features,
             formatters,
             now,
-            catalogue,
+            catalog,
           ),
         );
       } else {
@@ -255,7 +255,7 @@ function draw(
           definition,
           features: layer.features,
           opacity,
-          ...(isShapeStyle(style) ? { catalogue } : {}),
+          ...(isShapeStyle(style) ? { catalog } : {}),
         },
       ],
     ];
@@ -265,7 +265,7 @@ function draw(
     adapter.setTileLayer(definition.id, {
       tiles,
       tileSize: definition.source.tileSize,
-      maxzoom: definition.source.maxzoom,
+      maxZoom: definition.source.maxZoom,
       bounds: definition.source.bounds,
     });
   }
@@ -351,7 +351,7 @@ function drawDetail(
   if (own?.features !== detail.shapes || own.definition !== detailLayer) {
     adapter.setShapeLayer(DETAIL_LAYER_ID, {
       geometries: detail.shapes.map((shape) => shape.geometry),
-      colour: paletteColour(detailLayer.detail.colour),
+      color: paletteColor(detailLayer.detail.color),
     });
   }
   return [

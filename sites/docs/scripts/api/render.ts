@@ -207,7 +207,7 @@ function factsLine(context: ExportPageContext): string {
  * first paragraph of its comment), then says which package and version it was
  * checked against, and goes on to the signature, parameters, what it returns,
  * its members, examples and related pages. A link is written as the
- * `api-link:` marker `./catalogue` replaces, and the page is not final until
+ * `api-link:` marker `./catalog` replaces, and the page is not final until
  * that has run.
  * @param context - The export and what surrounds it.
  */

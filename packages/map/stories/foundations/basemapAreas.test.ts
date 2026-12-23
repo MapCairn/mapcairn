@@ -8,7 +8,7 @@ import {
 } from "@mapcairn/core";
 import {
   contrastRatio,
-  parseColour,
+  parseColor,
   type ThemeName,
   tokenValues,
 } from "@mapcairn/theme";
@@ -20,16 +20,16 @@ const AA_NON_TEXT = 3;
 const AA_TEXT = 4.5;
 
 const themeNames: readonly ThemeName[] = ["light", "dark"];
-const colourSets = ["colour", "opaque", "contrastMore"] as const;
+const colorSets = ["color", "opaque", "contrastMore"] as const;
 
 /**
- * Every area of every basemap, as `basemap.area` and its colour, and pure
+ * Every area of every basemap, as `basemap.area` and its color, and pure
  * white and black, which stand in for any map a host adds.
  */
 const areas: readonly (readonly [string, string])[] = [
   ...Object.entries(basemapAreas).flatMap(([basemap, fills]) =>
     Object.entries(fills).map(
-      ([area, colour]) => [`${basemap}.${area}`, colour] as const,
+      ([area, color]) => [`${basemap}.${area}`, color] as const,
     ),
   ),
   ["white", tokenValues.representativeBackdrops.white],
@@ -74,7 +74,7 @@ describe("the basemap areas", () => {
     );
   });
 
-  it("start from the land colour core records for each basemap", () => {
+  it("start from the land color core records for each basemap", () => {
     expect(basemapAreas.bright.land).toBe(DEFAULT_BASEMAP_BACKGROUND);
     expect(basemapAreas.liberty.land).toBe(DEFAULT_BASEMAP_BACKGROUND);
     expect(basemapAreas.colorful.land).toBe(DEFAULT_BASEMAP_BACKGROUND);
@@ -88,12 +88,12 @@ describe("the basemap areas", () => {
         expect.arrayContaining(["land", "water"]),
       );
     }
-    for (const [name, colour] of areas) {
-      expect(colour, name).toMatch(/^#[0-9a-f]{6}$/);
+    for (const [name, color] of areas) {
+      expect(color, name).toMatch(/^#[0-9a-f]{6}$/);
     }
   });
 
-  it("measure Fiord's translucent park once, twice, over water, and as its opaque colour", () => {
+  it("measure Fiord's translucent park once, twice, over water, and as its opaque color", () => {
     expect(Object.keys(basemapAreas.fiord)).toEqual(
       expect.arrayContaining([
         "park",
@@ -107,7 +107,7 @@ describe("the basemap areas", () => {
 });
 
 describe.each(themeNames)("%s theme map roles over every area", (theme) => {
-  describe.each(colourSets)("%s set", (set) => {
+  describe.each(colorSets)("%s set", (set) => {
     const roles = tokenValues.themeValues[theme][set];
 
     describe.each(drawnOnHalo)("%s on %s", (mark, halo) => {
@@ -121,12 +121,12 @@ describe.each(themeNames)("%s theme map roles over every area", (theme) => {
 });
 
 describe.each(themeNames)("%s theme fills", (theme) => {
-  describe.each(colourSets)("%s set", (set) => {
+  describe.each(colorSets)("%s set", (set) => {
     const roles = tokenValues.themeValues[theme][set];
 
     describe.each(filledBy)("%s outlined by %s", (fill, line) => {
       it("stays translucent, so the map shows through", () => {
-        const { a } = parseColour(roles[fill]);
+        const { a } = parseColor(roles[fill]);
         expect(a).toBeGreaterThan(0);
         expect(a).toBeLessThan(1);
       });
@@ -141,7 +141,7 @@ describe.each(themeNames)("%s theme fills", (theme) => {
       });
     });
 
-    it("holds a measure label, in the halo colour on the ink, to 4.5:1", () => {
+    it("holds a measure label, in the halo color on the ink, to 4.5:1", () => {
       expect(
         contrastRatio(roles.mapHalo, roles.mapMeasureLine),
       ).toBeGreaterThanOrEqual(AA_TEXT);
@@ -156,7 +156,7 @@ describe.each(themeNames)("%s theme fills", (theme) => {
  * judged.
  */
 describe.each(themeNames)("%s travel-time area", (theme) => {
-  const { mapRoute, mapRouteCasing } = tokenValues.themeValues[theme].colour;
+  const { mapRoute, mapRouteCasing } = tokenValues.themeValues[theme].color;
 
   it.each(areas)("shows its cased edge over %s", (_, area) => {
     expect(onMap(mapRoute, mapRouteCasing, area)).toBeGreaterThanOrEqual(

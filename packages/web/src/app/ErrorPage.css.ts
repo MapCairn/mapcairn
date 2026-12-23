@@ -6,19 +6,19 @@ import { createContainer, style } from "@vanilla-extract/css";
 /** The error page as a container, so the cairn can answer to the room the page has. */
 const PAGE_CONTAINER = createContainer();
 
-/** Fills the fixed page and centres the message. */
+/** Fills the fixed page and centers the message. */
 export const page = style({
   display: "grid",
   placeItems: "center",
   height: "100%",
   padding: tokens.space.inset,
   overflowY: "auto",
-  backgroundColor: tokens.colour.pageBackground,
+  backgroundColor: tokens.color.pageBackground,
   containerName: PAGE_CONTAINER,
   containerType: "size",
 });
 
-/** The cairn and the card, one above the other, centred together. */
+/** The cairn and the card, one above the other, centered together. */
 export const stack = style({
   display: "flex",
   flexDirection: "column",
@@ -52,7 +52,7 @@ export const cairn = style({
   display: "block",
   height: `min(calc(${tokens.size.control} * ${CAIRN_HEIGHT_IN_CONTROLS}), ${CAIRN_MAX_SCREEN_SHARE})`,
   width: "auto",
-  color: tokens.colour.accent,
+  color: tokens.color.accent,
   "@container": {
     [`${PAGE_CONTAINER} (height < ${CAIRN_HIDDEN_BELOW_HEIGHT})`]: {
       display: "none",
@@ -71,8 +71,8 @@ export const cairnStone = style({
 
 /** The halo under each stone, in the page's ground, so a line shows between stones. */
 export const cairnHalo = style({
-  fill: tokens.colour.pageBackground,
-  stroke: tokens.colour.pageBackground,
+  fill: tokens.color.pageBackground,
+  stroke: tokens.color.pageBackground,
 });
 
 /** The message card: opaque, so it reads the same over any background. */
@@ -84,9 +84,9 @@ export const card = style({
   maxWidth: "32rem",
   padding: tokens.space.lg,
   borderRadius: tokens.radius.sheet,
-  backgroundColor: tokens.colour.surfaceRaised,
+  backgroundColor: tokens.color.surfaceRaised,
   boxShadow: tokens.shadow.sheet,
-  color: tokens.colour.text,
+  color: tokens.color.text,
 });
 
 /** The page's `h1`, in the title size, as the one heading on the error page. */
@@ -103,14 +103,14 @@ export const message = style({
   margin: 0,
   fontSize: tokens.type.body.size,
   lineHeight: tokens.type.body.lineHeight,
-  color: tokens.colour.textMuted,
+  color: tokens.color.textMuted,
 });
 
-/** A standalone link: a full-size target (WCAG 2.5.8), its text centred in it. */
+/** A standalone link: a full-size target (WCAG 2.5.8), its text centered in it. */
 export const link = style({
   display: "inline-flex",
   alignItems: "center",
   minHeight: tokens.size.minTarget,
-  color: tokens.colour.accent,
+  color: tokens.color.accent,
   textUnderlineOffset: "0.2em",
 });

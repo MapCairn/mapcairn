@@ -79,15 +79,15 @@ function isBottomRowLifted(
 /**
  * How far the map key is lifted for the key's placement: with the bottom-start
  * slot, and further where the key, which can be wider than the readout,
- * shares width with the bottom-centre slot and has to clear its top.
+ * shares width with the bottom-center slot and has to clear its top.
  */
 function mapKeyLiftAbove(
   m: Measurements | null,
   lifts: BottomLifts,
-  centreTop: number | null,
+  centerTop: number | null,
 ): number {
-  return m?.centreSharesKey && centreTop !== null
-    ? Math.min(lifts.start, centreTop - m.bottomRowTop)
+  return m?.centerSharesKey && centerTop !== null
+    ? Math.min(lifts.start, centerTop - m.bottomRowTop)
     : lifts.start;
 }
 
@@ -145,18 +145,18 @@ function verticalRoom(m: Measurements, lifts: BottomLifts) {
   };
 }
 
-/** Where the bottom-centre slot's top would be without its status messages: null when they are all it holds. */
-function centreTopWithoutStatus(
+/** Where the bottom-center slot's top would be without its status messages: null when they are all it holds. */
+function centerTopWithoutStatus(
   m: Measurements,
-  centreTop: number | null,
+  centerTop: number | null,
 ): number | null {
-  if (centreTop === null || m.statusHeight === 0) {
-    return centreTop;
+  if (centerTop === null || m.statusHeight === 0) {
+    return centerTop;
   }
   if (m.onlyStatus) {
     return null;
   }
-  return centreTop + m.statusHeight;
+  return centerTop + m.statusHeight;
 }
 
 /** Places the key from a complete measurement, when one exists. */
@@ -192,8 +192,8 @@ export interface ChromeSettled {
   readonly startShiftX: number;
   /** How far each bottom slot is lifted, sheet and toolbar together. */
   readonly lifts: BottomLifts;
-  /** The top of the bottom-centre slot where it rests, with its lift, or null while it is empty. */
-  readonly centreTop: number | null;
+  /** The top of the bottom-center slot where it rests, with its lift, or null while it is empty. */
+  readonly centerTop: number | null;
   /** The vertical rooms, or null before the first measurement. */
   readonly room: ReturnType<typeof verticalRoom> | null;
   /** The room the end stack judges its zoom group by, or null before the first measurement. */
@@ -229,13 +229,13 @@ export function settleChrome(inputs: SettleInputs): ChromeSettled {
     measureToolbarTop: null,
     inset,
   });
-  const centreTop =
-    measurements?.bottomCentreTop == null
+  const centerTop =
+    measurements?.bottomCenterTop == null
       ? null
-      : measurements.bottomCentreTop + sheetOnly.bottomStartTranslateY;
+      : measurements.bottomCenterTop + sheetOnly.bottomStartTranslateY;
   // A toolbar lifts only the slots it shares width with.
   const bottomAbove = (
-    sharesWidthWithCentre: boolean | undefined,
+    sharesWidthWithCenter: boolean | undefined,
     obstructionTop: number | null,
   ) =>
     computeBottomSlotLayout({
@@ -245,25 +245,25 @@ export function settleChrome(inputs: SettleInputs): ChromeSettled {
       sheetTopEdge: sheetTop,
       sheetDetent,
       panelRightEdge: panelEdge,
-      measureToolbarTop: sharesWidthWithCentre ? obstructionTop : null,
+      measureToolbarTop: sharesWidthWithCenter ? obstructionTop : null,
       inset,
     });
   /** How far each bottom slot is lifted for a slot whose top is at the given place. */
   const liftsAt = (top: number | null): BottomLifts => ({
-    start: bottomAbove(measurements?.centreSharesStart, top)
+    start: bottomAbove(measurements?.centerSharesStart, top)
       .bottomStartTranslateY,
-    end: bottomAbove(measurements?.centreSharesEnd, top).bottomEndTranslateY,
+    end: bottomAbove(measurements?.centerSharesEnd, top).bottomEndTranslateY,
   });
-  const startLayout = bottomAbove(measurements?.centreSharesStart, centreTop);
-  const lifts = liftsAt(centreTop);
-  const keyLift = mapKeyLiftAbove(measurements, lifts, centreTop);
+  const startLayout = bottomAbove(measurements?.centerSharesStart, centerTop);
+  const lifts = liftsAt(centerTop);
+  const keyLift = mapKeyLiftAbove(measurements, lifts, centerTop);
   const room = measurements ? verticalRoom(measurements, lifts) : null;
   // The lifts and the room with the slot's status messages taken out, which is
   // what the end stack judges its zoom group, and whether it gives way, by: a
   // message shortens the stack for as long as it shows, and must decide
   // neither (a stack made inert under a message would take focus with it).
   const quietLifts = measurements
-    ? liftsAt(centreTopWithoutStatus(measurements, centreTop))
+    ? liftsAt(centerTopWithoutStatus(measurements, centerTop))
     : lifts;
   const endStackZoomHeight = measurements
     ? verticalRoom(measurements, quietLifts).endStackMaxHeight
@@ -297,7 +297,7 @@ export function settleChrome(inputs: SettleInputs): ChromeSettled {
     bottomLift: sheetOnly.bottomStartTranslateY,
     startShiftX: startLayout.bottomStartTranslateX,
     lifts,
-    centreTop,
+    centerTop,
     room,
     endStackZoomHeight,
     mapKeyCrowded,

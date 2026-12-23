@@ -13,7 +13,7 @@ import type { LayerFeature } from "../ports/layers";
 
 /**
  * A feed layer that exercises every feed feature except `detail`: a
- * segmented and a conditional switch control, a derived URL variable, colour
+ * segmented and a conditional switch control, a derived URL variable, color
  * steps with sizes, a card, a list and a filter. Generic names on purpose:
  * tests must not depend on any real provider.
  *
@@ -72,13 +72,13 @@ export const SAMPLE_FEED_LAYER: FeedLayerDefinition<PointStyle> = {
     filter: { field: "kind", in: ["keep"] },
   },
   style: {
-    colour: {
+    color: {
       kind: "steps",
       field: "value",
       steps: [
-        { min: 0, label: "Below 3", colour: "ordinal-1" },
-        { min: 3, label: "3 to 5", colour: "ordinal-3" },
-        { min: 5, label: "5 and above", colour: "ordinal-5" },
+        { min: 0, label: "Below 3", color: "ordinal-1" },
+        { min: 3, label: "3 to 5", color: "ordinal-3" },
+        { min: 5, label: "5 and above", color: "ordinal-5" },
       ],
     },
     size: {
@@ -107,7 +107,7 @@ export const SAMPLE_FEED_LAYER: FeedLayerDefinition<PointStyle> = {
 };
 
 /**
- * A feed layer coloured by category, with a distinct shape for each, an
+ * A feed layer colored by category, with a distinct shape for each, an
  * on-demand detail source and a disclaimer.
  *
  * @internal
@@ -134,30 +134,30 @@ export const SAMPLE_ALERT_LAYER: FeedLayerDefinition<PointStyle> = {
     },
   },
   style: {
-    colour: {
+    color: {
       kind: "category",
       field: "level",
       categories: [
         {
           value: "Green",
           label: "Green alert",
-          colour: "bluish-green",
+          color: "bluish-green",
           shape: "circle",
         },
         {
           value: "Orange",
           label: "Orange alert",
-          colour: "orange",
+          color: "orange",
           shape: "square",
         },
         {
           value: "Red",
           label: "Red alert",
-          colour: "vermillion",
+          color: "vermillion",
           shape: "triangle",
         },
       ],
-      other: { label: "Other", colour: "sky-blue" },
+      other: { label: "Other", color: "sky-blue" },
     },
   },
   card: {
@@ -174,7 +174,7 @@ export const SAMPLE_ALERT_LAYER: FeedLayerDefinition<PointStyle> = {
     urlField: "area",
     origins: ["https://alerts.test"],
     decoder: "geojson",
-    colour: "vermillion",
+    color: "vermillion",
     label: "Show affected area",
     dataCost: "about 300 KB",
   },
@@ -209,7 +209,7 @@ export const SAMPLE_AREA_LAYER: FeedLayerDefinition<ShapeStyle> = {
     kind: "shapes",
     geometry: "area",
     fillOpacity: 0.6,
-    colour: {
+    color: {
       kind: "intervals",
       field: "density",
       min: 0,
@@ -218,7 +218,7 @@ export const SAMPLE_AREA_LAYER: FeedLayerDefinition<ShapeStyle> = {
       unit: " per km²",
       patterns: ["solid", "dots", "crosshatch"],
     },
-    label: { template: "{title}", minzoom: 3 },
+    label: { template: "{title}", minZoom: 3 },
   },
   card: { title: "{title}", lines: ["Density {density|number} per km²"] },
   list: {
@@ -232,7 +232,7 @@ export const SAMPLE_AREA_LAYER: FeedLayerDefinition<ShapeStyle> = {
 };
 
 /**
- * A feed of lines coloured by category, each with its own width and dash.
+ * A feed of lines colored by category, each with its own width and dash.
  *
  * @internal
  */
@@ -252,20 +252,20 @@ export const SAMPLE_LINE_LAYER: FeedLayerDefinition<ShapeStyle> = {
   style: {
     kind: "shapes",
     geometry: "line",
-    colour: {
+    color: {
       kind: "category",
       field: "kind",
       categories: [
-        { value: "main", label: "Main route", colour: "vermillion", width: 5 },
+        { value: "main", label: "Main route", color: "vermillion", width: 5 },
         {
           value: "side",
           label: "Side route",
-          colour: "blue",
+          color: "blue",
           width: 3,
           dash: "dashed",
         },
       ],
-      other: { label: "Other route", colour: "orange", dash: "dotted" },
+      other: { label: "Other route", color: "orange", dash: "dotted" },
     },
   },
   card: { title: "{title}", lines: [] },
@@ -295,9 +295,9 @@ export const SAMPLE_QUERY_LAYER: FeedLayerDefinition<PointStyle> = {
     decoder: "geojson",
     fields: { id: "id", title: "properties.name", value: "properties.value" },
     maxFeatures: 3,
-    minzoom: 4,
+    minZoom: 4,
   },
-  style: { colour: { kind: "fixed", colour: "blue", label: "Item" } },
+  style: { color: { kind: "fixed", color: "blue", label: "Item" } },
   card: { title: "{title}", lines: ["Value {value|number}"] },
   list: {
     secondary: "Value {value|number}",
@@ -350,7 +350,7 @@ export const SAMPLE_HEATMAP_LAYER: HeatmapLayerDefinition = {
     radius: { control: "radius" },
     intensity: { control: "intensity" },
     ramp: ["ordinal-1", "ordinal-3", "ordinal-5"],
-    words: ["Sparse", "Moderate", "Dense"],
+    labels: ["Sparse", "Moderate", "Dense"],
   },
   emptyText: "No sample points.",
 };
@@ -371,54 +371,54 @@ export const SAMPLE_VECTOR_LAYER: VectorTileLayerDefinition = {
   source: {
     kind: "vector-tiles",
     tiles: "https://vector.test/{z}/{x}/{y}.pbf",
-    minzoom: 0,
-    maxzoom: 14,
+    minZoom: 0,
+    maxZoom: 14,
   },
-  minzoom: 2,
-  maxzoom: 18,
+  minZoom: 2,
+  maxZoom: 18,
   sourceLayers: [
     {
       sourceLayer: "areas",
       style: {
         kind: "shapes",
         geometry: "area",
-        colour: {
+        color: {
           kind: "category",
           field: "kind",
           categories: [
             {
               value: "park",
               label: "Park",
-              colour: "bluish-green",
+              color: "bluish-green",
               pattern: "dots",
             },
             {
               value: "water",
               label: "Water",
-              colour: "sky-blue",
+              color: "sky-blue",
               pattern: "stripes",
             },
           ],
-          other: { label: "Other area", colour: "orange" },
+          other: { label: "Other area", color: "orange" },
         },
-        label: { template: "{name}", minzoom: 6 },
+        label: { template: "{name}", minZoom: 6 },
       },
     },
     {
       sourceLayer: "roads",
-      minzoom: 8,
+      minZoom: 8,
       style: {
         kind: "shapes",
         geometry: "line",
-        colour: {
+        color: {
           kind: "steps",
           field: "rank",
           steps: [
-            { min: 0, label: "Minor road", colour: "ordinal-2", width: 1.5 },
+            { min: 0, label: "Minor road", color: "ordinal-2", width: 1.5 },
             {
               min: 5,
               label: "Major road",
-              colour: "ordinal-4",
+              color: "ordinal-4",
               width: 4,
               dash: "dashed",
             },
@@ -433,7 +433,7 @@ export const SAMPLE_VECTOR_LAYER: VectorTileLayerDefinition = {
         radius: 16,
         intensity: 1,
         ramp: ["ordinal-1", "ordinal-3", "ordinal-5"],
-        words: ["Few events", "Some events", "Many events"],
+        labels: ["Few events", "Some events", "Many events"],
       },
     },
   ],
@@ -465,7 +465,7 @@ export const SAMPLE_TILE_LAYER: TileLayerDefinition = {
     kind: "tiles",
     tiles: "https://tiles.test/{date}/{z}/{y}/{x}.jpg",
     tileSize: 256,
-    maxzoom: 9,
+    maxZoom: 9,
     bounds: [-180, -60, 180, 85],
   },
 };
@@ -482,7 +482,7 @@ export const SAMPLE_TILE_LAYER: TileLayerDefinition = {
 export const SAMPLE_IDENTIFY_LAYER: IdentifiableLayerDefinition = {
   id: "sample-flood",
   name: "Sample flood depth",
-  description: "Modelled sample flood depth.",
+  description: "Modeled sample flood depth.",
   group: "Imagery",
   attribution: [{ text: "Sample flood provider" }],
   controls: [
@@ -501,7 +501,7 @@ export const SAMPLE_IDENTIFY_LAYER: IdentifiableLayerDefinition = {
     kind: "tiles",
     tiles: "https://tiles.test/flood/{period}/{z}/{y}/{x}.png",
     tileSize: 256,
-    maxzoom: 12,
+    maxZoom: 12,
   },
   identify: {
     url: "https://api.test/identify/{period}?bbox={bbox}&width={width}&height={height}&i={x}&j={y}",
@@ -542,7 +542,7 @@ export const SAMPLE_TIME_LAYER: TileLayerDefinition = {
     kind: "tiles",
     tiles: "https://tiles.test/rain/{time}/{z}/{y}/{x}.png",
     tileSize: 256,
-    maxzoom: 6,
+    maxZoom: 6,
   },
 };
 
@@ -558,17 +558,17 @@ export const SAMPLE_LAYERS = [
 ] as const;
 
 /**
- * A square polygon feature around `centre`, half a degree across by default, for {@link SAMPLE_AREA_LAYER}.
+ * A square polygon feature around `center`, half a degree across by default, for {@link SAMPLE_AREA_LAYER}.
  *
  * @internal
  */
 export function sampleArea(
   id: string,
   fields: LayerFeature["fields"] = {},
-  centre: readonly [number, number] = [2.35, 48.85],
+  center: readonly [number, number] = [2.35, 48.85],
   half = 0.25,
 ): LayerFeature {
-  const [lng, lat] = centre;
+  const [lng, lat] = center;
   const ring: [number, number][] = [
     [lng - half, lat - half],
     [lng + half, lat - half],

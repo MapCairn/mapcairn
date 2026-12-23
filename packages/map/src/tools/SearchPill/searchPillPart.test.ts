@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import {
   createFakeServices,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   type SearchResult,
 } from "@mapcairn/core";
 import { fireEvent, screen } from "@testing-library/dom";
@@ -27,12 +27,12 @@ const CAPE_TOWN: SearchResult = {
   id: "ct",
   label: "Cape Town",
   secondaryLabel: "Western Cape, South Africa",
-  centre: { lat: -33.9249, lng: 18.4241 },
+  center: { lat: -33.9249, lng: 18.4241 },
 };
 const CAPRICORN: SearchResult = {
   id: "cp",
   label: "Capricorn",
-  centre: { lat: -23.9, lng: 29.4 },
+  center: { lat: -23.9, lng: 29.4 },
 };
 
 let pill: MountedLeaf<"search", SearchPillProps> | undefined;
@@ -42,7 +42,7 @@ async function draw(
   services = createFakeServices(),
   props: Partial<SearchPillProps> = {},
 ) {
-  const messages = new FakeMessageCatalogue();
+  const messages = new FakeMessageCatalog();
   const announce = vi.fn();
   const all = (next: Partial<SearchPillProps>): SearchPillProps => ({
     content: searchPillContent(messages, "Search"),

@@ -9,7 +9,7 @@ import type { SelectionSession } from "./selectionSession";
 export interface FeatureSelectionReader {
   /**
    * Gives the session the layers as they are now. It does nothing when the
-   * layer states and the catalogue's readiness are the ones it was last given,
+   * layer states and the catalog's readiness are the ones it was last given,
    * so a reader may call it after every change.
    */
   follow(layers: DataLayers): void;
@@ -32,20 +32,20 @@ export function createFeatureSelectionReader(
 ): FeatureSelectionReader {
   let given: {
     readonly layerStates: DataLayers["layers"];
-    readonly catalogueReady: boolean;
+    readonly catalogReady: boolean;
   } | null = null;
   const stateMemo = memoLast<FeatureSelectionState | null>();
 
   return {
-    follow({ layers, catalogue }) {
-      const catalogueReady = catalogue.status === "ready";
+    follow({ layers, catalog }) {
+      const catalogReady = catalog.status === "ready";
       if (
         given?.layerStates === layers &&
-        given.catalogueReady === catalogueReady
+        given.catalogReady === catalogReady
       ) {
         return;
       }
-      given = { layerStates: layers, catalogueReady };
+      given = { layerStates: layers, catalogReady };
       session.setLayers(given);
     },
     read({ layers }) {

@@ -2,11 +2,11 @@
 // Copyright MapCairn contributors
 import {
   type BasemapDefinition,
-  type CatalogueState,
+  type CatalogState,
   DEFAULT_SELECTION_LIMIT,
   type FeatureRef,
   type FeatureSelection,
-  type LayerCatalogue,
+  type LayerCatalog,
   type LayerDefinition,
 } from "@mapcairn/core";
 import type { Page } from "@playwright/test";
@@ -29,7 +29,7 @@ import { TRANSPARENT_PNG } from "./network";
  *   Stubbing `navigator.geolocation` instead keeps the real
  *   `BrowserLocationProvider`, which maps error codes 1, 2 and 3 to those
  *   kinds, so every kind is reachable and the real adapter is covered too.
- * - The system theme, reduced motion, forced colours and contrast, which use
+ * - The system theme, reduced motion, forced colors and contrast, which use
  *   Playwright's media emulation. The inline pre-paint theme script reads
  *   `matchMedia` and `localStorage` directly, so a seamed theme source would
  *   disagree with it.
@@ -40,7 +40,7 @@ export interface ScriptedSearchResult {
   readonly id: string;
   readonly label: string;
   readonly secondaryLabel?: string;
-  readonly centre: { readonly lat: number; readonly lng: number };
+  readonly center: { readonly lat: number; readonly lng: number };
   readonly bounds?: {
     readonly south: number;
     readonly west: number;
@@ -73,19 +73,19 @@ export const SAMPLE_RESULTS: ScriptedSearchResult[] = [
     id: "cape-town",
     label: "Cape Town",
     secondaryLabel: "Western Cape, South Africa",
-    centre: { lat: -33.9249, lng: 18.4241 },
+    center: { lat: -33.9249, lng: 18.4241 },
   },
   {
     id: "cape-coast",
     label: "Cape Coast",
     secondaryLabel: "Central Region, Ghana",
-    centre: { lat: 5.1053, lng: -1.2466 },
+    center: { lat: 5.1053, lng: -1.2466 },
   },
   {
     id: "cape-cod",
     label: "Cape Cod",
     secondaryLabel: "Massachusetts, United States",
-    centre: { lat: 41.6688, lng: -70.2962 },
+    center: { lat: 41.6688, lng: -70.2962 },
     bounds: { south: 41.5, west: -70.7, north: 42.1, east: -69.9 },
   },
 ];
@@ -93,9 +93,9 @@ export const SAMPLE_RESULTS: ScriptedSearchResult[] = [
 declare global {
   interface Window {
     __MAPCAIRN_TEST_SERVICES__?: unknown;
-    __MAPCAIRN_TEST_CATALOGUE__?: unknown;
+    __MAPCAIRN_TEST_CATALOG__?: unknown;
     __MAPCAIRN_TEST_LANGUAGES__?: unknown;
-    __mapcairnCatalogue?: LayerCatalogue;
+    __mapcairnCatalog?: LayerCatalog;
     __mapcairnSearch?: SearchScript;
     __mapcairnClipboard?: { ok: boolean; written: string[] };
     __mapcairnGeolocation?: GeolocationScript;
@@ -130,7 +130,7 @@ export async function scriptSearch(
           "abort",
           () => {
             clearTimeout(timer);
-            const error = new Error("The operation was cancelled.");
+            const error = new Error("The operation was canceled.");
             error.name = "AbortError";
             reject(error);
           },
@@ -145,14 +145,14 @@ export async function scriptSearch(
         if (current.fail) {
           throw new Error("Scripted search failure.");
         }
-        const normalised = query.trim().toLowerCase();
+        const normalized = query.trim().toLowerCase();
         const none = current.noMatch.some(
-          (entry) => entry.trim().toLowerCase() === normalised,
+          (entry) => entry.trim().toLowerCase() === normalized,
         );
         if (none) {
           return [];
         }
-        return current.byQuery[normalised] ?? current.results;
+        return current.byQuery[normalized] ?? current.results;
       },
       async reverse(_position: unknown, options?: { signal?: AbortSignal }) {
         const current = window.__mapcairnSearch as SearchScript;
@@ -183,14 +183,14 @@ export async function searchedQueries(page: Page): Promise<string[]> {
 }
 
 /**
- * Replaces the layer catalogue with one that is ready with these definitions,
+ * Replaces the layer catalog with one that is ready with these definitions,
  * which are plain data, so a test can offer layers of any kind. Their URLs
  * must still be on an origin the production policy allows, and the test
  * answers them with `page.route`.
  *
- * @remarks The catalogue is built inside the page, because its methods are
+ * @remarks The catalog is built inside the page, because its methods are
  *   functions and cannot cross from the test to the page. It never changes,
- *   as a static catalogue never does.
+ *   as a static catalog never does.
  */
 export async function scriptLayers(
   page: Page,
@@ -202,15 +202,15 @@ export async function scriptLayers(
       layers: layers as readonly LayerDefinition[],
       skipped: [],
       refresh: "idle",
-    } satisfies CatalogueState);
-    const catalogue = {
+    } satisfies CatalogState);
+    const catalog = {
       getState: () => state,
       subscribe: () => () => {},
       refresh: () => Promise.resolve(),
     };
     window.__MAPCAIRN_TEST_SERVICES__ = Object.assign(
       (window.__MAPCAIRN_TEST_SERVICES__ as object | undefined) ?? {},
-      { layers: catalogue },
+      { layers: catalog },
     );
   }, definitions);
 }
@@ -361,42 +361,42 @@ export async function selectionSubscribers(page: Page): Promise<number> {
 }
 
 /**
- * What one load of a scripted catalogue answers: a list of definitions (bad
+ * What one load of a scripted catalog answers: a list of definitions (bad
  * entries are skipped by the real validation), `"fail"` for a request that
  * rejects, or `"invalid"` for an answer that is not a list.
  */
-export type CatalogueStep = readonly object[] | "fail" | "invalid";
+export type CatalogStep = readonly object[] | "fail" | "invalid";
 
 /**
- * Makes the app's layer catalogue a real runtime catalogue that loads when the
+ * Makes the app's layer catalog a real runtime catalog that loads when the
  * page runs, answering the first load with `steps[0]`, the next with
  * `steps[1]` and so on (the last answers again), each after `delayMs`. Only
- * the host refreshes a working catalogue, so a spec calls
- * {@link refreshCatalogue} for that; Try again in the page does the same from
+ * the host refreshes a working catalog, so a spec calls
+ * {@link refreshCatalog} for that; Try again in the page does the same from
  * a failure.
  *
  * @remarks The script is plain data, so it crosses into the page; the seam
- *   builds the catalogue there (see `src/composition/testSeam.ts`), with the
+ *   builds the catalog there (see `src/composition/testSeam.ts`), with the
  *   real validation and states. It is unlike {@link scriptLayers}, whose
- *   catalogue never changes.
+ *   catalog never changes.
  */
-export async function scriptCatalogue(
+export async function scriptCatalog(
   page: Page,
-  steps: readonly CatalogueStep[],
+  steps: readonly CatalogStep[],
   delayMs = 0,
 ): Promise<void> {
   await page.addInitScript(
     (script: { steps: readonly unknown[]; delayMs: number }) => {
-      window.__MAPCAIRN_TEST_CATALOGUE__ = script;
+      window.__MAPCAIRN_TEST_CATALOG__ = script;
     },
     { steps, delayMs },
   );
 }
 
-/** Asks the scripted catalogue to load again, as a host calls `refresh()`, and waits for the answer. */
-export function refreshCatalogue(page: Page): Promise<void> {
+/** Asks the scripted catalog to load again, as a host calls `refresh()`, and waits for the answer. */
+export function refreshCatalog(page: Page): Promise<void> {
   return page.evaluate(async () => {
-    await window.__mapcairnCatalogue?.refresh();
+    await window.__mapcairnCatalog?.refresh();
   });
 }
 
@@ -406,9 +406,9 @@ export function refreshCatalogue(page: Page): Promise<void> {
  * (Colorful), so a spec that needs it passes the SDK's `BASEMAPS`, which is
  * plain data.
  *
- * @remarks The catalogue is rebuilt inside the page from the definitions,
+ * @remarks The catalog is rebuilt inside the page from the definitions,
  *   because its `get` and `resolve` are functions and cannot cross from the
- *   test to the page. It follows the rules of `createBasemapCatalogue`: an id
+ *   test to the page. It follows the rules of `createBasemapCatalog`: an id
  *   it does not hold resolves to the default. The SDK's definitions name no
  *   preview, so passing them requests none. A spec that adds preview paths of
  *   its own for basemaps the site does not offer has them answered with a
@@ -563,7 +563,7 @@ export type GeolocationScript =
       readonly outcome: "fix";
       readonly lat: number;
       readonly lng: number;
-      readonly accuracyMetres: number;
+      readonly accuracyMeters: number;
       readonly delayMs?: number;
     }
   | {
@@ -600,7 +600,7 @@ export async function scriptGeolocation(
               coords: {
                 latitude: current.lat,
                 longitude: current.lng,
-                accuracy: current.accuracyMetres,
+                accuracy: current.accuracyMeters,
               },
               timestamp: Date.now(),
             });

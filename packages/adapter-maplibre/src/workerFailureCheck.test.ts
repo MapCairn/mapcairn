@@ -65,7 +65,7 @@ describe("WorkerFailureCheck", () => {
     expect(judged).toHaveBeenCalledOnce();
   });
 
-  it("gives no verdict once cancelled", () => {
+  it("gives no verdict once canceled", () => {
     const { check, map, judged, unsubscribe } = setUp(false);
     check.begin(map);
     check.cancel();

@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { EN_GB_CATALOGUE, parseCoordinates } from "@mapcairn/core";
+import { EN_US_CATALOG, parseCoordinates } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
 
 const REPO = path.resolve(
@@ -31,7 +31,7 @@ function examplesIn(text: string): string[] {
 
 describe("the grid reference examples that are printed for people", () => {
   it("in the English help text reads, and the help names the grid formats the guide explains", () => {
-    const help = EN_GB_CATALOGUE["panels.help.searchDescription"];
+    const help = EN_US_CATALOG["panels.help.searchDescription"];
     const printed = [
       ...(help.match(HEMISPHERE_PAIR_EXAMPLE) ?? []),
       ...examplesIn(help),

@@ -3,7 +3,7 @@
 
 import { wrapLongitude } from "../globe/longitude";
 import { DEGREES_TO_RADIANS, RADIANS_TO_DEGREES } from "../numbers/angles";
-import { WGS84_SEMI_MAJOR_METRES } from "../numbers/earth";
+import { WGS84_SEMI_MAJOR_METERS } from "../numbers/earth";
 import type { LatLng } from "../ports/geometry";
 
 /** The WGS 84 flattening. */
@@ -45,18 +45,18 @@ const LAST_BAND_INDEX = BAND_LETTERS.length - 1;
 const FIRST_NORTHERN_BAND_INDEX = BAND_LETTERS.indexOf("N");
 
 /**
- * The width of one degree of latitude, in metres, near enough for turning
+ * The width of one degree of latitude, in meters, near enough for turning
  * a small distance into a latitude tolerance. The true width runs from
  * 110 574 m at the equator to 111 695 m at the poles.
  */
-const METRES_PER_DEGREE = 111_320;
+const METERS_PER_DEGREE = 111_320;
 
 /**
  * How far a latitude may fall outside the band or grid limits of a
- * reference and still be read: the rounding of a one-metre reference, with
+ * reference and still be read: the rounding of a one-meter reference, with
  * a margin for the series arithmetic.
  */
-const BAND_TOLERANCE_DEGREES = 3 / METRES_PER_DEGREE;
+const BAND_TOLERANCE_DEGREES = 3 / METERS_PER_DEGREE;
 
 /**
  * The UTM zone for a position, with the documented exceptions: in band V
@@ -112,14 +112,14 @@ export function bandIndexOf(letter: string): number {
   return BAND_LETTERS.indexOf(letter);
 }
 
-/** The meridian distance from the equator to a latitude, in metres. */
+/** The meridian distance from the equator to a latitude, in meters. */
 function meridianArc(lat: number): number {
   const latRad = lat * DEGREES_TO_RADIANS;
   const e2 = ECCENTRICITY_SQUARED;
   const e4 = e2 * e2;
   const e6 = e4 * e2;
   return (
-    WGS84_SEMI_MAJOR_METRES *
+    WGS84_SEMI_MAJOR_METERS *
     ((1 - e2 / 4 - (3 * e4) / 64 - (5 * e6) / 256) * latRad -
       ((3 * e2) / 8 + (3 * e4) / 32 + (45 * e6) / 1024) * Math.sin(2 * latRad) +
       ((15 * e4) / 256 + (45 * e6) / 1024) * Math.sin(4 * latRad) -
@@ -136,9 +136,9 @@ interface BandRange {
 }
 
 /**
- * The northings, in metres on the zone grid, between which a band letter's
+ * The northings, in meters on the zone grid, between which a band letter's
  * latitudes lie on the central meridian. Within a zone the northing runs
- * beyond `max` towards the zone edges north of the equator, and below `min`
+ * beyond `max` toward the zone edges north of the equator, and below `min`
  * south of it, by up to about 4 500 m in the ordinary bands and 12 000 m in
  * band X, so callers that look for the band by northing allow that much on
  * either side. The letter must be a band letter.
@@ -154,7 +154,7 @@ export function bandRange(letter: string): BandRange {
   };
 }
 
-/** A position in one zone's grid: the metres from its false origins. */
+/** A position in one zone's grid: the meters from its false origins. */
 interface GridPoint {
   readonly zone: number;
   readonly easting: number;
@@ -177,7 +177,7 @@ export function forward(position: LatLng): GridPoint {
   const cosLat = Math.cos(latRad);
   const tanLat = Math.tan(latRad);
   const radius =
-    WGS84_SEMI_MAJOR_METRES /
+    WGS84_SEMI_MAJOR_METERS /
     Math.sqrt(1 - ECCENTRICITY_SQUARED * sinLat * sinLat);
   const tanSquared = tanLat * tanLat;
   const second = SECOND_ECCENTRICITY_SQUARED * cosLat * cosLat;
@@ -242,7 +242,7 @@ export function inverse(
   const meridian = y / CENTRAL_SCALE;
   const mu =
     meridian /
-    (WGS84_SEMI_MAJOR_METRES * (1 - e / 4 - (3 * e2) / 64 - (5 * e4) / 256));
+    (WGS84_SEMI_MAJOR_METERS * (1 - e / 4 - (3 * e2) / 64 - (5 * e4) / 256));
   const footpoint =
     mu +
     ((3 * e1) / 2 - (27 * e1 * e1 * e1) / 32) * Math.sin(2 * mu) +
@@ -251,11 +251,11 @@ export function inverse(
   const sinFoot = Math.sin(footpoint);
   const cosFoot = Math.cos(footpoint);
   const tanFoot = Math.tan(footpoint);
-  const radius = WGS84_SEMI_MAJOR_METRES / Math.sqrt(1 - e * sinFoot * sinFoot);
+  const radius = WGS84_SEMI_MAJOR_METERS / Math.sqrt(1 - e * sinFoot * sinFoot);
   const tanSquared = tanFoot * tanFoot;
   const second = SECOND_ECCENTRICITY_SQUARED * cosFoot * cosFoot;
   const meridianRadius =
-    (WGS84_SEMI_MAJOR_METRES * (1 - e)) / (1 - e * sinFoot * sinFoot) ** 1.5;
+    (WGS84_SEMI_MAJOR_METERS * (1 - e)) / (1 - e * sinFoot * sinFoot) ** 1.5;
   const d = x / (radius * CENTRAL_SCALE);
   const d2 = d * d;
   const d4 = d2 * d2;
@@ -299,7 +299,7 @@ export function inverse(
 
 /**
  * Writes a position as a UTM reference: the zone, its band letter, the
- * easting to the metre and the northing to the metre, for example
+ * easting to the meter and the northing to the meter, for example
  * "31U 500000 5500000". The band letter names the eight-degree latitude
  * band (C at 80° S through X at 84° N), which names the hemisphere as
  * well.
@@ -328,17 +328,17 @@ export function formatUtm(position: LatLng): string | null {
 }
 
 /**
- * Rounds a northing to the metre, holding it below the false northing: a
+ * Rounds a northing to the meter, holding it below the false northing: a
  * position a hair south of the equator rounds to 10 000 000 m, which no
- * southern reference can carry, so it is written a metre short, within the
- * metre the reference names.
+ * southern reference can carry, so it is written a meter short, within the
+ * meter the reference names.
  */
 export function roundedNorthing(northing: number): number {
   return Math.min(Math.round(northing), FALSE_NORTHING - 1);
 }
 
 /**
- * Truncates a northing to the metre, as the MGRS convention does, so the
+ * Truncates a northing to the meter, as the MGRS convention does, so the
  * reference names the square that holds the point. It stays below the false
  * northing, which a position a hair south of the equator would otherwise
  * reach once the float runs out of digits.
@@ -365,8 +365,8 @@ export function placeOnGrid(position: LatLng): LatLng | null {
 }
 
 /**
- * The eastings a UTM reference may carry, in metres. A zone's grid runs from
- * about 166 000 m to 834 000 m at the equator and narrows towards the poles,
+ * The eastings a UTM reference may carry, in meters. A zone's grid runs from
+ * about 166 000 m to 834 000 m at the equator and narrows toward the poles,
  * and a surveyor may work a little across a zone line, so the reader allows
  * 100 000 m to 900 000 m: wide enough for that, and no reference outside it
  * is a position any zone's grid names.
@@ -435,14 +435,14 @@ export function parseUtm(text: string): LatLng | null {
       return null;
     }
   }
-  return roundToCentimetre({
+  return roundToCentimeter({
     lat: position.lat,
     lng: wrapLongitude(position.lng),
   });
 }
 
-/** Rounds a position to seven decimals, about a centimetre, as the pairs are. */
-export function roundToCentimetre(position: LatLng): LatLng {
+/** Rounds a position to seven decimals, about a centimeter, as the pairs are. */
+export function roundToCentimeter(position: LatLng): LatLng {
   const factor = 10_000_000;
   const round = (value: number): number =>
     Math.round(value * factor) / factor + 0;
@@ -451,7 +451,7 @@ export function roundToCentimetre(position: LatLng): LatLng {
 
 /**
  * Whether a latitude lies in the band a band index names, within the
- * tolerance of a one-metre reference. Band X spans twelve degrees and
+ * tolerance of a one-meter reference. Band X spans twelve degrees and
  * stops at 84 degrees north, which is the top of the UTM grid.
  */
 export function latInBand(lat: number, bandIndex: number): boolean {

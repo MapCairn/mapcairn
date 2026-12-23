@@ -19,8 +19,8 @@ Example: an issue asks for "richer layer filters" and lists five capabilities. S
 1. The issue and its comments with `node scripts/agents/thread.mjs issue <n>`, judging each by who wrote it.
 2. `docs/guides/personas.md`: the persona the idea serves, its top tasks, its journey and its limits. `ROADMAP.md`: "Direction", the milestones, "Non-goals". `sites/docs/docs/guides/capability-matrix.md`: the rows this would change and their status.
 3. `AGENTS.md` "Ask the maintainer first", and the "Read before you change" rows for the area.
-4. Duplicates and neighbours: `gh issue list --repo MapCairn/mapcairn --state all --search "<key words>" --limit 20`, the same words in GitHub Discussions (Ideas and Q&A), the open plans in `docs/plans/README.md`, and open pull requests on the same modules. Check the state of every issue the text links: a dependency that has closed since may have changed what is left to do.
-5. The code. Documents lag, so search the source for what already exists: the functions, ports, message keys and components the idea would need. A piece that exists but nothing calls (an exported helper, a catalogue key) is reused, not rebuilt. Record each find with its path.
+4. Duplicates and neighbors: `gh issue list --repo MapCairn/mapcairn --state all --search "<key words>" --limit 20`, the same words in GitHub Discussions (Ideas and Q&A), the open plans in `docs/plans/README.md`, and open pull requests on the same modules. Check the state of every issue the text links: a dependency that has closed since may have changed what is left to do.
+5. The code. Documents lag, so search the source for what already exists: the functions, ports, message keys and components the idea would need. A piece that exists but nothing calls (an exported helper, a catalog key) is reused, not rebuilt. Record each find with its path.
 
 ## 2. Name the problem
 
@@ -37,12 +37,12 @@ Answer each in one line. One that fails stops the work or changes the scope.
 
 - **Non-goals.** Accounts, tracking, bundled datasets, another engine, proxying layers, live refresh or polling.
 - **Persona limits.** The persona's "Would leave if" and "Not for them" lines. A request only a "Not for them" line would make is declined.
-- **The maintainer's decisions.** A dataset, a runtime dependency in an SDK package, anything whose terms an SDK package would carry, the licence, `PRIVACY.md`, `.github/SECURITY.md`. State the question; do not settle it.
+- **The maintainer's decisions.** A dataset, a runtime dependency in an SDK package, anything whose terms an SDK package would carry, the license, `PRIVACY.md`, `.github/SECURITY.md`. State the question; do not settle it.
 - **Privacy.** What leaves the device, to which origin, and when; what is stored; what is written into a shared link (a link is pasted, logged and kept by whoever receives it). A new origin means a CSP change and, for the reference site, `PRIVACY.md`.
 - **Data terms.** The provider's terms allow this use, commercial use for anything an SDK package ships, and the attribution is shown and listed in `ATTRIBUTIONS.md`.
 - **Cost on a slow connection.** Requests per action, bytes on the first view, and the load on public providers nobody pays for.
 - **Access.** A keyboard and a single-tap route for every gesture, what a screen reader hears, WCAG 2.2 AA in both themes.
-- **Language.** Copy through the message catalogue in English, right-to-left layout, longer text.
+- **Language.** Copy through the message catalog in English, right-to-left layout, longer text.
 - **Embedding.** It works in a host that lacks the optional services and the reference host's adapters, and it renders on the server.
 - **Public surface.** Whether it adds or changes something a host relies on. `design-solution` section 3 has the list.
 - **Access control.** Hiding something in the interface does not stop anyone fetching it. If the idea protects data, say where the protection really is.

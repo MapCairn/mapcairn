@@ -166,7 +166,7 @@ function parseSetting(
 }
 
 /** The theme is a plain string so the inline script can read it; the rest are JSON. */
-function serialiseSetting(
+function serializeSetting(
   name: SettingName,
   value: Settings[SettingName],
 ): string {
@@ -343,7 +343,7 @@ export class LocalStorageSettingsStore implements SettingsStore {
         this.#persistent = false;
         return;
       }
-      storage.setItem(storageKey(name), serialiseSetting(name, value));
+      storage.setItem(storageKey(name), serializeSetting(name, value));
     } catch {
       this.#persistent = false;
     }

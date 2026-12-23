@@ -4,7 +4,7 @@ import {
   type DirectionStop,
   type LatLng,
   type MapAdapter,
-  type MessageCatalogue,
+  type MessageCatalog,
   message,
   type ReadingDirection,
   type ResolvedTheme,
@@ -20,7 +20,7 @@ import {
   type DirectionsBinding,
 } from "../tools/Directions/directionsMapBinding";
 import type { DirectionsOutcome } from "../tools/Directions/directionsView";
-import { freeCentrePixelFor } from "../tools/Directions/freeCentreTarget";
+import { freeCenterPixelFor } from "../tools/Directions/freeCenterTarget";
 import type { Announce } from "../ui/LiveRegion";
 import {
   createMapBindings,
@@ -40,7 +40,7 @@ export interface RegionContentInputs {
   readonly direction: ReadingDirection;
   /** The route or area to draw, or null for none. */
   readonly result: DirectionsOutcome | null;
-  /** The theme showing, whose route colours the engine draws the result in. */
+  /** The theme showing, whose route colors the engine draws the result in. */
   readonly theme: ResolvedTheme;
   /** The feature whose card is open, ringed on the map, or null for none. */
   readonly selected: OverlayScene["selected"];
@@ -48,8 +48,8 @@ export interface RegionContentInputs {
   readonly drawn: OverlayScene["drawn"];
   /** The circle round a found location, or null for none. */
   readonly accuracy: OverlayScene["accuracy"];
-  /** Whether to mark the centre of the map, while Draw is open. */
-  readonly centreCrosshair: OverlayScene["centreCrosshair"];
+  /** Whether to mark the center of the map, while Draw is open. */
+  readonly centerCrosshair: OverlayScene["centerCrosshair"];
   /** The directions stops, and whether to show the crosshair for the next one. */
   readonly stops: {
     readonly stops: readonly DirectionStop[];
@@ -59,8 +59,8 @@ export interface RegionContentInputs {
   readonly pin: LatLng | null;
   /** The set of selected features to mark, or null when the map offers no selection. */
   readonly highlights: OverlayScene["highlights"];
-  /** The catalogue the message for a map without WebGL is looked up in. */
-  readonly messages: MessageCatalogue;
+  /** The catalog the message for a map without WebGL is looked up in. */
+  readonly messages: MessageCatalog;
   /** Speaks the message for a map without WebGL, assertively. */
   readonly announce: Announce;
 }
@@ -82,7 +82,7 @@ export interface RegionContent {
 interface WebGlCard {
   readonly element: HTMLElement;
   /** Words the message in `messages`, again when the language changes. */
-  say(messages: MessageCatalogue): void;
+  say(messages: MessageCatalog): void;
 }
 
 function webGlCard(): WebGlCard {
@@ -145,8 +145,8 @@ export function createRegionContent(
   } | null = null;
   let card: {
     readonly words: WebGlCard;
-    /** The catalogue the words were last said in. */
-    said: MessageCatalogue | null;
+    /** The catalog the words were last said in. */
+    said: MessageCatalog | null;
     readonly remove: () => void;
   } | null = null;
   /** Following the region's session: only from when the content is made or the region is mounted until the region is taken down or the content is destroyed. */
@@ -201,7 +201,7 @@ export function createRegionContent(
     if (!adapter) {
       return;
     }
-    const pixel = freeCentrePixelFor(
+    const pixel = freeCenterPixelFor(
       inputs.geometry,
       adapter,
       view.center,
@@ -215,7 +215,7 @@ export function createRegionContent(
       highlights: inputs.highlights,
       drawn: inputs.drawn,
       accuracy: inputs.accuracy,
-      centreCrosshair: inputs.centreCrosshair,
+      centerCrosshair: inputs.centerCrosshair,
       directions: {
         stops: inputs.stops.stops,
         crosshairAt: inputs.stops.showCrosshair ? pixel : null,

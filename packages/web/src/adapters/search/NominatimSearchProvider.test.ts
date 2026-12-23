@@ -24,7 +24,7 @@ const FAILURE_STATUS: Readonly<
   Record<Exclude<SearchErrorKind, "network">, number>
 > = {
   "rate-limited": 429,
-  unauthorised: 401,
+  unauthorized: 401,
   server: 500,
   invalid: 404,
 };
@@ -53,8 +53,8 @@ function toNominatim(result: SearchResult) {
     place_id: result.id,
     name: result.label,
     display_name: `${result.label}${secondary}`,
-    lat: String(result.centre.lat),
-    lon: String(result.centre.lng),
+    lat: String(result.center.lat),
+    lon: String(result.center.lng),
     ...(result.bounds
       ? {
           boundingbox: [
@@ -179,7 +179,7 @@ describe("NominatimSearchProvider", () => {
     }
   });
 
-  it("honours a limit, a bias box, country codes, an endpoint and a default limit", async () => {
+  it("honors a limit, a bias box, country codes, an endpoint and a default limit", async () => {
     const { scripted, provider } = setup({
       countryCodes: "za",
       endpoint: "https://geo.example.org/",
@@ -226,7 +226,7 @@ describe("NominatimSearchProvider", () => {
     });
   });
 
-  it("maps a Nominatim item to a result with labels, centre and bounds", async () => {
+  it("maps a Nominatim item to a result with labels, center and bounds", async () => {
     const fetchMock = vi.fn().mockResolvedValue(
       jsonResponse([
         {
@@ -245,7 +245,7 @@ describe("NominatimSearchProvider", () => {
         id: "42",
         label: "Table Mountain",
         secondaryLabel: "Cape Town, South Africa",
-        centre: { lat: -33.9628, lng: 18.4098 },
+        center: { lat: -33.9628, lng: 18.4098 },
         bounds: { south: -33.99, west: 18.39, north: -33.95, east: 18.43 },
       },
     ]);
@@ -275,7 +275,7 @@ describe("NominatimSearchProvider", () => {
     expect(results[0]).toEqual({
       id: "1",
       label: "12, Long Street, Cape Town",
-      centre: { lat: -33.92, lng: 18.42 },
+      center: { lat: -33.92, lng: 18.42 },
     });
     expect(results[1]?.label).toBe("Elsewhere");
     expect(results[1]?.secondaryLabel).toBe("Somewhere else entirely");
@@ -341,8 +341,8 @@ describe("NominatimSearchProvider", () => {
   });
 
   it.each([
-    [401, "unauthorised"],
-    [403, "unauthorised"],
+    [401, "unauthorized"],
+    [403, "unauthorized"],
     [404, "invalid"],
     [429, "rate-limited"],
     [500, "server"],

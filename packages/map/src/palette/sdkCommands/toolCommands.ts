@@ -1,10 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type {
-  MessageCatalogue,
-  MessageKey,
-  PaletteCommand,
-} from "@mapcairn/core";
+import type { MapCommand, MessageCatalog, MessageKey } from "@mapcairn/core";
 import type { MapController } from "../../controller/types";
 import type { MapTool } from "../../element/tools";
 import type { LocateSession } from "../../tools/locate/locateSession";
@@ -28,8 +24,8 @@ export interface ToolCommandInputs {
   readonly locate: Pick<LocateSession, "locate" | "getSnapshot">;
   /** Says that a surface is already open, as a command that finds it so. */
   readonly announce: Announce;
-  /** The catalogue in use, for the section's name in that announcement. */
-  readonly messages: () => MessageCatalogue;
+  /** The catalog in use, for the section's name in that announcement. */
+  readonly messages: () => MessageCatalog;
 }
 
 /** A command that opens the surface of one tool. */
@@ -107,18 +103,18 @@ export function toolCommands({
   locate,
   announce,
   messages,
-}: ToolCommandInputs): readonly PaletteCommand[] {
+}: ToolCommandInputs): readonly MapCommand[] {
   const openers = OPENERS.filter(({ tool }) => tools.has(tool)).map(
-    ({ id, title, section, open, isOpen }): PaletteCommand => ({
+    ({ id, title, section, open, isOpen }): MapCommand => ({
       id,
       title,
       group: TOOLS_GROUP,
       run: () => {
         if (isOpen(controller.getState())) {
-          const catalogue = messages();
+          const catalog = messages();
           announce(
-            catalogue.t("palette.alreadyOpen", {
-              section: catalogue.t(section, {}),
+            catalog.t("palette.alreadyOpen", {
+              section: catalog.t(section, {}),
             }),
           );
           return;

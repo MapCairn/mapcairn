@@ -9,7 +9,7 @@ import type {
   ViewState,
 } from "@mapcairn/core";
 import type { AnimationOptions, Map as MapLibreMap } from "maplibre-gl";
-import { toEngineZoom, toNormalisedZoom } from "./engineZoom";
+import { toEngineZoom, toNormalizedZoom } from "./engineZoom";
 import { positionOf } from "./positionOf";
 
 /** Where a position is on `map`, in CSS pixels from its top left, or the origin when there is no map. */
@@ -25,17 +25,17 @@ export function pixelOf(
 }
 
 /** Bearing in degrees clockwise, in the range [0, 360) and never -0. */
-function normaliseBearing(bearing: number): number {
-  const normalised = ((bearing % 360) + 360) % 360;
-  return normalised === 0 ? 0 : normalised;
+function normalizeBearing(bearing: number): number {
+  const normalized = ((bearing % 360) + 360) % 360;
+  return normalized === 0 ? 0 : normalized;
 }
 
-/** The view of `map` in the port's terms (normalised zoom, bearing in [0, 360)). */
+/** The view of `map` in the port's terms (normalized zoom, bearing in [0, 360)). */
 export function viewOfMap(map: MapLibreMap): ViewState {
   return {
     center: positionOf(map.getCenter()),
-    zoom: toNormalisedZoom(map.getZoom()),
-    bearing: normaliseBearing(map.getBearing()),
+    zoom: toNormalizedZoom(map.getZoom()),
+    bearing: normalizeBearing(map.getBearing()),
   };
 }
 
@@ -43,7 +43,7 @@ export function viewOfMap(map: MapLibreMap): ViewState {
 export interface CameraHost {
   /** The map on screen, or undefined before `mount` and after `destroy`. */
   map(): MapLibreMap | undefined;
-  /** The zoom limits of the current basemap, in normalised zoom. */
+  /** The zoom limits of the current basemap, in normalized zoom. */
   zoomLimits(): { readonly min: number; readonly max: number };
 }
 
@@ -64,10 +64,10 @@ export class Camera {
 
   constructor(private readonly host: CameraHost) {}
 
-  /** The engine's zoom for a normalised zoom, held within the basemap's limits. */
-  engineZoom(normalisedZoom: number): number {
+  /** The engine's zoom for a normalized zoom, held within the basemap's limits. */
+  engineZoom(normalizedZoom: number): number {
     const { min, max } = this.host.zoomLimits();
-    return toEngineZoom(Math.min(max, Math.max(min, normalisedZoom)));
+    return toEngineZoom(Math.min(max, Math.max(min, normalizedZoom)));
   }
 
   /**

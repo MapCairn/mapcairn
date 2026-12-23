@@ -12,7 +12,7 @@ import type {
 
 /**
  * What the mapper makes of one server layer: shaped like a layer definition,
- * but not trusted to be one. The runtime catalogue checks each candidate on
+ * but not trusted to be one. The runtime catalog checks each candidate on
  * its own, so a layer the server describes in a way the mapper cannot use is
  * skipped there, with the path of each problem, and costs one layer.
  */
@@ -20,7 +20,7 @@ export type LayerCandidate = Readonly<Record<string, unknown>>;
 
 /**
  * The candidate for a layer whose metadata the mapper cannot read at all, such
- * as one with no `credit`. It is not an object, so the catalogue skips it
+ * as one with no `credit`. It is not an object, so the catalog skips it
  * with `definition: must be an object` and no id, and the layers around it
  * are unaffected.
  */
@@ -124,7 +124,7 @@ function findDecoded(
 
 /**
  * The decoded name for a server field name, which a style, a filter or a sort
- * uses. A name the mapper did not keep stays as it is, and the catalogue
+ * uses. A name the mapper did not keep stays as it is, and the catalog
  * reports it as not a field.
  */
 function decodedKey(roles: FieldRoles, serverName: string): string {
@@ -139,7 +139,7 @@ function placeholder({ field, key }: DecodedField): string {
 
 /**
  * The field map of a feed. A layer with no text attribute has no `title`, and
- * one with no object id has no `id`: the catalogue skips it with
+ * one with no object id has no `id`: the catalog skips it with
  * `source.fields.title: is required` or `source.fields.id: is required`.
  */
 function fieldMap(roles: FieldRoles): Readonly<Record<string, string>> {
@@ -187,14 +187,14 @@ function listSpec(roles: FieldRoles): LayerCandidate {
 }
 
 /**
- * The colour rule of a renderer. Colours come from the SDK's palette in
+ * The color rule of a renderer. Colors come from the SDK's palette in
  * order, never from the server, so a legend is readable on any basemap. A
- * rule with more classes than the palette has colours gets a missing colour,
- * which the catalogue reports against the class that has none. The ramp of
+ * rule with more classes than the palette has colors gets a missing color,
+ * which the catalog reports against the class that has none. The ramp of
  * equal intervals is cut at one past the palette, so a server's absurd class
- * count reaches the catalogue's check and is skipped, and is never counted.
+ * count reaches the catalog's check and is skipped, and is never counted.
  */
-function colourRule(
+function colorRule(
   renderer: ServerRenderer,
   roles: FieldRoles,
 ): LayerCandidate {
@@ -202,7 +202,7 @@ function colourRule(
     case "simple":
       return {
         kind: "fixed",
-        colour: CATEGORICAL_SLOTS[0],
+        color: CATEGORICAL_SLOTS[0],
         label: renderer.label,
       };
     case "uniqueValue":
@@ -212,11 +212,11 @@ function colourRule(
         categories: renderer.values.map((item, index) => ({
           value: item.value,
           label: item.label,
-          colour: CATEGORICAL_SLOTS[index],
+          color: CATEGORICAL_SLOTS[index],
         })),
         other: {
           label: renderer.otherLabel,
-          colour: CATEGORICAL_SLOTS[renderer.values.length],
+          color: CATEGORICAL_SLOTS[renderer.values.length],
         },
       };
     case "classBreaks":
@@ -226,7 +226,7 @@ function colourRule(
         steps: renderer.breaks.map((item, index) => ({
           min: item.min,
           label: item.label,
-          colour: ORDINAL_SLOTS[index],
+          color: ORDINAL_SLOTS[index],
         })),
       };
     case "equalInterval":
@@ -245,9 +245,9 @@ function colourRule(
 }
 
 /**
- * A polygon's or line's label, which names the field the colour reads. The
+ * A polygon's or line's label, which names the field the color reads. The
  * SDK requires it (or a pattern, dash or width that differs in every class)
- * so that colour is never the only signal.
+ * so that color is never the only signal.
  */
 function shapeLabel(
   renderer: ServerRenderer,
@@ -262,25 +262,25 @@ function shapeLabel(
 }
 
 /**
- * The style of a layer. A point layer's colour rule is its whole style; a
+ * The style of a layer. A point layer's color rule is its whole style; a
  * polygon or polyline layer is drawn as an area or a line. A geometry the
- * mapper has no style for gets none, and the catalogue reports `style`.
+ * mapper has no style for gets none, and the catalog reports `style`.
  */
 function style(
   layer: ServerLayer,
   roles: FieldRoles,
 ): LayerCandidate | undefined {
-  const colour = colourRule(layer.renderer, roles);
+  const color = colorRule(layer.renderer, roles);
   switch (layer.geometryType) {
     case "point":
-      return { colour };
+      return { color };
     case "polygon":
     case "polyline": {
       const label = shapeLabel(layer.renderer, roles);
       return {
         kind: "shapes",
         geometry: layer.geometryType === "polygon" ? "area" : "line",
-        colour,
+        color,
         ...(label === undefined ? {} : { label }),
       };
     }
@@ -322,13 +322,13 @@ function tileLayer(layer: ServerLayer, service: TileService): LayerCandidate {
       kind: "tiles",
       tiles: service.url,
       tileSize: service.tileSize,
-      maxzoom: service.maxZoom,
+      maxZoom: service.maxZoom,
     },
     legend: service.legend.map((entry, index) => ({
       label: entry.label,
-      // A sixth entry has no palette colour. `null`, unlike a missing colour
+      // A sixth entry has no palette color. `null`, unlike a missing color
       // (a words-only row), is reported against the entry that has none.
-      colour: ORDINAL_SLOTS[index] ?? null,
+      color: ORDINAL_SLOTS[index] ?? null,
     })),
   };
 }
@@ -377,17 +377,17 @@ function mapLayer(layer: ServerLayer): LayerCandidate | null {
  *   `legendFor`: unique values become categories, class breaks become
  *   `steps`, and equal intervals become `intervals` (areas and lines only,
  *   because the SDK's point styles take `steps`). The palette has five
- *   ordinal colours and seven categorical ones, so a rule has at most five
+ *   ordinal colors and seven categorical ones, so a rule has at most five
  *   classes, or six values and the class for every other value, and equal
  *   intervals need at least two classes.
  * - A feature service becomes a feed and a tile service a raster layer whose
  *   legend is the server's, at most five entries.
  *
  * It does not check what it makes: a field list it cannot use, such as one
- * with no text field or no object id, produces a candidate the catalogue
+ * with no text field or no object id, produces a candidate the catalog
  * skips with the path of each problem, so the rules stay in one place. A
  * layer whose metadata it cannot read at all, such as one with no `credit`,
- * becomes a value the catalogue skips with `definition: must be an object`,
+ * becomes a value the catalog skips with `definition: must be an object`,
  * so one malformed layer costs one layer.
  *
  * @remarks The input is typed {@link ServerLayerList}. A host that receives

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { MessageCatalogue } from "@mapcairn/core";
+import type { MessageCatalog } from "@mapcairn/core";
 
 /**
  * How a map's label starts what it announces (`host.map.announcement`), or
@@ -8,7 +8,7 @@ import type { MessageCatalogue } from "@mapcairn/core";
  */
 export function announcementFormat(
   label: string | undefined,
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
 ): ((text: string) => string) | undefined {
   if (label === undefined || label === "") {
     return undefined;

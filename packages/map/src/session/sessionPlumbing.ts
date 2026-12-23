@@ -46,7 +46,7 @@ export interface Abortable {
   /**
    * Aborts the current controller and returns a new one as the current. A
    * request keeps its own controller and checks `signal.aborted` to see that
-   * it was replaced or cancelled.
+   * it was replaced or canceled.
    */
   readonly next: () => AbortController;
 }

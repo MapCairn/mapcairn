@@ -8,9 +8,9 @@ import {
   hemispheresFor,
 } from "../format";
 import type { LatLng } from "../ports/geometry";
-import type { MessageCatalogue } from "../ports/messages";
+import type { MessageCatalog } from "../ports/messages";
 import type { SearchResult } from "../ports/search";
-import { normaliseCoordinateText } from "./normaliseCoordinateText";
+import { normalizeCoordinateText } from "./normalizeCoordinateText";
 import {
   isCoordinateWordsAndFigures,
   MAX_COORDINATE_TEXT_LENGTH,
@@ -35,12 +35,12 @@ function coordinateId(position: LatLng): string {
  * 28.04730° E", using the app's coordinate formatters and the hemisphere
  * letters and wording of `messages`, and it reads the letters and words of
  * that language in the text too. It reads back through
- * {@link parseCoordinates} as the same place to about a metre (the label keeps
+ * {@link parseCoordinates} as the same place to about a meter (the label keeps
  * five decimals), so the box can show it after the person picks it.
  */
 export function coordinateSearchResult(
   text: string,
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
 ): SearchResult | null {
   const hemispheres = hemispheresFor(messages);
   const position = parseCoordinates(
@@ -57,7 +57,7 @@ export function coordinateSearchResult(
       latitude: formatLatitude(position.lat, hemispheres),
       longitude: formatLongitude(position.lng, hemispheres),
     }),
-    centre: position,
+    center: position,
   };
 }
 
@@ -84,14 +84,14 @@ const GRID_REFERENCE_UNDER_WAY =
  */
 export function isCoordinateText(
   text: string,
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
 ): boolean {
   if (text.length > MAX_COORDINATE_TEXT_LENGTH) {
     return false;
   }
-  const normalised = normaliseCoordinateText(text.trim()).replace(/\s+/g, " ");
+  const normalized = normalizeCoordinateText(text.trim()).replace(/\s+/g, " ");
   return (
-    GRID_REFERENCE_UNDER_WAY.test(normalised) ||
+    GRID_REFERENCE_UNDER_WAY.test(normalized) ||
     coordinateSearchResult(text, messages) !== null ||
     isCoordinateWordsAndFigures(
       text,

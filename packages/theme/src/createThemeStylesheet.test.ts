@@ -8,7 +8,7 @@ import { checkThemeContrast, type ThemeOverride } from "./checkThemeContrast";
 import {
   compositeOver,
   contrastRatio,
-  parseColour,
+  parseColor,
   toHex,
   toOklch,
 } from "./contrast";
@@ -69,7 +69,7 @@ function readRules(css: string): Rule[] {
   return rules;
 }
 
-/** The custom property name behind a `tokens.colour` reference. */
+/** The custom property name behind a `tokens.color` reference. */
 function nameOf(reference: string): string {
   const match = /^var\((--[\w-]+)\)$/.exec(reference);
   return match?.[1] ?? "";
@@ -86,7 +86,7 @@ function passed(result: ThemeStylesheet): { css: string } {
 }
 
 const brand: ThemeOverride = {
-  colour: {
+  color: {
     light: {
       accent: "#0b5c3a",
       accentTint: "#d9efe4",
@@ -115,11 +115,11 @@ describe("createThemeStylesheet", () => {
     expect(result.css).toContain(".brand");
   });
 
-  it("writes an empty stylesheet when no colour, font or shape is set", () => {
+  it("writes an empty stylesheet when no color, font or shape is set", () => {
     expect(createThemeStylesheet({}, { scope: ".brand" })).toEqual(
       expect.objectContaining({ ok: true, css: "" }),
     );
-    expect(createThemeStylesheet({ colour: {} }, { scope: ".brand" }).css).toBe(
+    expect(createThemeStylesheet({ color: {} }, { scope: ".brand" }).css).toBe(
       "",
     );
   });
@@ -129,7 +129,7 @@ describe("createThemeStylesheet", () => {
     const rules = readRules(css).filter(
       (rule) => !rule.conditions.some((c) => c.startsWith("@supports")),
     );
-    const accent = nameOf(tokens.colour.accent);
+    const accent = nameOf(tokens.color.accent);
 
     expect(
       rules
@@ -175,7 +175,7 @@ describe("createThemeStylesheet", () => {
 
   it("matches an #id scope on its own theme attribute, or on the page's while it has none", () => {
     const { css } = passed(createThemeStylesheet(brand, { scope: "#map" }));
-    const accent = nameOf(tokens.colour.accent);
+    const accent = nameOf(tokens.color.accent);
 
     expect(
       readRules(css)
@@ -191,7 +191,7 @@ describe("createThemeStylesheet", () => {
     ]);
   });
 
-  it("puts every rule inside the guards, so high contrast and forced colours keep the SDK values", () => {
+  it("puts every rule inside the guards, so high contrast and forced colors keep the SDK values", () => {
     const { css } = passed(createThemeStylesheet(brand, { scope: "#host" }));
     const rules = readRules(css);
 
@@ -209,11 +209,11 @@ describe("createThemeStylesheet", () => {
   it("does not let a role set for one theme reach the other", () => {
     const { css } = passed(
       createThemeStylesheet(
-        { colour: { light: { accent: "#0b5c3a", accentTint: "#d9efe4" } } },
+        { color: { light: { accent: "#0b5c3a", accentTint: "#d9efe4" } } },
         { scope: ".brand" },
       ),
     );
-    const accent = nameOf(tokens.colour.accent);
+    const accent = nameOf(tokens.color.accent);
     const setting = readRules(css).filter(
       (rule) => accent in rule.declarations,
     );
@@ -233,7 +233,7 @@ describe("createThemeStylesheet", () => {
     const first = passed(createThemeStylesheet(brand, { scope: ".first" })).css;
     const second = passed(
       createThemeStylesheet(
-        { colour: { light: { accent: "#7a3b00", accentTint: "#fbe6d2" } } },
+        { color: { light: { accent: "#7a3b00", accentTint: "#fbe6d2" } } },
         { scope: "#second" },
       ),
     ).css;
@@ -258,11 +258,11 @@ describe("createThemeStylesheet", () => {
     );
   });
 
-  it("writes a colour in a normalised form, with its alpha", () => {
+  it("writes a color in a normalized form, with its alpha", () => {
     const { css } = passed(
       createThemeStylesheet(
         {
-          colour: {
+          color: {
             light: {
               surface: "oklch(1 0 0 / 0.9)",
               hairline: "rgb(0 0 0 / 0.2)",
@@ -284,7 +284,7 @@ describe("createThemeStylesheet", () => {
 
   describe("opaque surfaces", () => {
     const override: ThemeOverride = {
-      colour: {
+      color: {
         light: { surface: "oklch(0.98 0.01 150 / 0.95)" },
         dark: { surface: "oklch(0.2 0.02 150 / 0.95)" },
       },
@@ -292,15 +292,15 @@ describe("createThemeStylesheet", () => {
     const rules = readRules(
       passed(createThemeStylesheet(override, { scope: ".brand" })).css,
     );
-    const surface = nameOf(tokens.colour.surface);
-    const raised = nameOf(tokens.colour.surfaceRaised);
-    const inner = nameOf(tokens.colour.focusRingInner);
+    const surface = nameOf(tokens.color.surface);
+    const raised = nameOf(tokens.color.surfaceRaised);
+    const inner = nameOf(tokens.color.focusRingInner);
 
     it("flattens the surface over the theme's page background", () => {
       const expected = toHex(
         compositeOver(
-          toHex(parseColour("oklch(0.98 0.01 150 / 0.95)")),
-          themeValues.light.colour.pageBackground,
+          toHex(parseColor("oklch(0.98 0.01 150 / 0.95)")),
+          themeValues.light.color.pageBackground,
         ),
       );
       const reduced = rules.find(
@@ -349,8 +349,8 @@ describe("createThemeStylesheet", () => {
       );
       const flattened = toHex(
         compositeOver(
-          toHex(parseColour("oklch(0.2 0.02 150 / 0.95)")),
-          themeValues.dark.colour.pageBackground,
+          toHex(parseColor("oklch(0.2 0.02 150 / 0.95)")),
+          themeValues.dark.color.pageBackground,
         ),
       );
 
@@ -360,7 +360,7 @@ describe("createThemeStylesheet", () => {
         passed(
           createThemeStylesheet(
             {
-              colour: {
+              color: {
                 dark: {
                   surface: "oklch(0.2 0.02 150 / 0.95)",
                   focusRingInner: "#101010",
@@ -389,12 +389,12 @@ describe("createThemeStylesheet", () => {
         .map((rule) => rule.declarations),
     ) as Record<string, string>;
     const rewritten = checkThemeContrast({
-      colour: {
+      color: {
         light: {
-          accent: written[nameOf(tokens.colour.accent)] ?? "",
-          accentTint: written[nameOf(tokens.colour.accentTint)] ?? "",
+          accent: written[nameOf(tokens.color.accent)] ?? "",
+          accentTint: written[nameOf(tokens.color.accentTint)] ?? "",
         },
-        dark: brand.colour?.dark ?? {},
+        dark: brand.color?.dark ?? {},
       },
     });
 
@@ -403,7 +403,7 @@ describe("createThemeStylesheet", () => {
 
   describe("a theme below WCAG 2.2 AA", () => {
     const weak: ThemeOverride = {
-      colour: { light: { text: "#bbbbbb", accent: "#0b5c3a" } },
+      color: { light: { text: "#bbbbbb", accent: "#0b5c3a" } },
     };
 
     it("is refused with the findings and no CSS", () => {
@@ -424,7 +424,7 @@ describe("createThemeStylesheet", () => {
     it("is refused for a derived inner ring that fails", () => {
       const result = createThemeStylesheet(
         {
-          colour: {
+          color: {
             light: {
               surface: "#101010",
               text: "#ffffff",
@@ -451,9 +451,9 @@ describe("createThemeStylesheet", () => {
       "\\72 ed",
     ];
 
-    it.each(hostile)("refuses the colour %s and writes no CSS", (value) => {
+    it.each(hostile)("refuses the color %s and writes no CSS", (value) => {
       const result = createThemeStylesheet(
-        { colour: { light: { accent: value } } },
+        { color: { light: { accent: value } } },
         { scope: ".brand" },
       );
 
@@ -468,11 +468,11 @@ describe("createThemeStylesheet", () => {
 
     it("refuses an unknown role, an unknown key and a wrong shape", () => {
       for (const override of [
-        { colour: { light: { chromeBorder: "#000000" } } },
-        { colour: { light: { pageBackground: "#000000" } } },
+        { color: { light: { chromeBorder: "#000000" } } },
+        { color: { light: { pageBackground: "#000000" } } },
         { spacing: { md: "8px" } },
-        { colour: { sepia: {} } },
-        { colour: [] },
+        { color: { sepia: {} } },
+        { color: [] },
         null,
         "dark",
       ]) {
@@ -489,7 +489,7 @@ describe("createThemeStylesheet", () => {
     it("skips a role set to undefined, as the check does", () => {
       const result = createThemeStylesheet(
         {
-          colour: {
+          color: {
             light: {
               text: undefined,
               accent: "#0b5c3a",
@@ -506,7 +506,7 @@ describe("createThemeStylesheet", () => {
 
     it("refuses a tint that leaves a selected row's muted text and the switch edge below AA", () => {
       const result = createThemeStylesheet(
-        { colour: { light: { accentTint: "#709080", accent: "#000000" } } },
+        { color: { light: { accentTint: "#709080", accent: "#000000" } } },
         { scope: ".brand" },
       );
 
@@ -527,7 +527,7 @@ describe("createThemeStylesheet", () => {
 
     it("refuses a translucent role that must be opaque", () => {
       const result = createThemeStylesheet(
-        { colour: { light: { accent: "#0b5c3a80" } } },
+        { color: { light: { accent: "#0b5c3a80" } } },
         { scope: ".brand" },
       );
 
@@ -537,7 +537,7 @@ describe("createThemeStylesheet", () => {
     it("is total: an override that throws is refused, not thrown", () => {
       const reads = { count: 0 };
       const trap = {
-        get colour(): never {
+        get color(): never {
           reads.count += 1;
           throw new Error("boom");
         },
@@ -553,7 +553,7 @@ describe("createThemeStylesheet", () => {
 
     it("refuses a value that reads differently the second time, and writes nothing", () => {
       let reads = 0;
-      const colour = {
+      const color = {
         get accent(): string {
           reads += 1;
           return reads === 1 ? "#0b5c3a" : "red; } body { x: y";
@@ -561,7 +561,7 @@ describe("createThemeStylesheet", () => {
       };
 
       const result = createThemeStylesheet(
-        { colour: { light: colour } } as ThemeOverride,
+        { color: { light: color } } as ThemeOverride,
         { scope: ".brand" },
       );
 
@@ -723,7 +723,7 @@ describe("createThemeStylesheet", () => {
       ]);
     });
 
-    it("writes the font and the shape in one rule, beside the colours", () => {
+    it("writes the font and the shape in one rule, beside the colors", () => {
       const { css } = passed(
         createThemeStylesheet(
           { ...brand, fontFamily: "Inter", shape: "square" },
@@ -741,7 +741,7 @@ describe("createThemeStylesheet", () => {
       expect(readRules(css).length).toBeGreaterThan(1);
     });
 
-    it("leaves the colour findings as they are", () => {
+    it("leaves the color findings as they are", () => {
       const withShape = createThemeStylesheet(
         { ...brand, shape: "round" },
         { scope: "#map" },
@@ -847,7 +847,7 @@ describe("createThemeStylesheet", () => {
       ]);
     });
 
-    it("is not held back for high contrast or forced colours", () => {
+    it("is not held back for high contrast or forced colors", () => {
       const { css } = passed(
         createThemeStylesheet({ fontFamily: brandFont }, { scope: "#map" }),
       );
@@ -855,7 +855,7 @@ describe("createThemeStylesheet", () => {
       expect(css).not.toContain("@media");
     });
 
-    it("writes the list normalised, so spacing in the input cannot reach the sheet", () => {
+    it("writes the list normalized, so spacing in the input cannot reach the sheet", () => {
       const { css } = passed(
         createThemeStylesheet(
           { fontFamily: "  Inter ,serif " },
@@ -868,20 +868,18 @@ describe("createThemeStylesheet", () => {
       );
     });
 
-    it("writes only the colours when no font is given, and only the font when no colour is", () => {
-      const colourOnly = passed(
-        createThemeStylesheet(brand, { scope: "#map" }),
-      );
+    it("writes only the colors when no font is given, and only the font when no color is", () => {
+      const colorOnly = passed(createThemeStylesheet(brand, { scope: "#map" }));
       const fontOnly = passed(
         createThemeStylesheet({ fontFamily: brandFont }, { scope: "#map" }),
       );
 
-      expect(colourOnly.css).not.toContain(familyName);
-      expect(fontOnly.css).not.toContain(nameOf(tokens.colour.accent));
+      expect(colorOnly.css).not.toContain(familyName);
+      expect(fontOnly.css).not.toContain(nameOf(tokens.color.accent));
       expect(fontOnly.css).not.toContain("accent");
     });
 
-    it("writes the font beside the colours in one sheet", () => {
+    it("writes the font beside the colors in one sheet", () => {
       const { css } = passed(
         createThemeStylesheet(
           { ...brand, fontFamily: brandFont },
@@ -894,7 +892,7 @@ describe("createThemeStylesheet", () => {
         rules.filter((rule) => familyName in rule.declarations),
       ).toHaveLength(1);
       expect(
-        rules.some((rule) => nameOf(tokens.colour.accent) in rule.declarations),
+        rules.some((rule) => nameOf(tokens.color.accent) in rule.declarations),
       ).toBe(true);
     });
 
@@ -954,9 +952,9 @@ describe("createThemeStylesheet", () => {
       ]);
     });
 
-    it("reports a refused font together with a refused colour and scope", () => {
+    it("reports a refused font together with a refused color and scope", () => {
       const result = createThemeStylesheet(
-        { fontFamily: "x;", colour: { light: { accent: "nope" } } },
+        { fontFamily: "x;", color: { light: { accent: "nope" } } },
         { scope: "body" },
       );
 
@@ -968,9 +966,9 @@ describe("createThemeStylesheet", () => {
       expect(!result.ok && result.invalidScope).toBe(true);
     });
 
-    it("lists no font when a refusal is only about colour", () => {
+    it("lists no font when a refusal is only about color", () => {
       const result = createThemeStylesheet(
-        { fontFamily: brandFont, colour: { light: { accent: "#ffff00" } } },
+        { fontFamily: brandFont, color: { light: { accent: "#ffff00" } } },
         { scope: ".brand" },
       );
 
@@ -1012,26 +1010,23 @@ describe("createThemeStylesheet", () => {
     it("writes only names that tokens.css declares", () => {
       const defaults = (theme: "light" | "dark"): Record<string, string> =>
         Object.fromEntries(
-          roleNames.map((role) => [role, themeValues[theme].colour[role]]),
+          roleNames.map((role) => [role, themeValues[theme].color[role]]),
         );
       const { css } = passed(
         createThemeStylesheet(
-          { colour: { light: defaults("light"), dark: defaults("dark") } },
+          { color: { light: defaults("light"), dark: defaults("dark") } },
           { scope: ".brand" },
         ),
       );
       const used = new Set(css.match(/--[\w-]+(?=:)/g));
-      const derivedNames = [
-        tokens.colour.accentFill,
-        tokens.colour.selectedRow,
-      ];
+      const derivedNames = [tokens.color.accentFill, tokens.color.selectedRow];
 
       expect(used.size).toBe(roleNames.length + derivedNames.length);
       for (const name of used) {
         expect(compiled, name).toContain(`${name}:`);
       }
       for (const reference of [
-        ...roleNames.map((role) => tokens.colour[role]),
+        ...roleNames.map((role) => tokens.color[role]),
         ...derivedNames,
       ]) {
         expect(used).toContain(nameOf(reference));
@@ -1049,23 +1044,23 @@ describe("createThemeStylesheet", () => {
     });
   });
 
-  it("does not parse the colours it writes as anything but what it was given", () => {
+  it("does not parse the colors it writes as anything but what it was given", () => {
     const { css } = passed(createThemeStylesheet(brand, { scope: ".brand" }));
     const written = css.match(/#[0-9a-f]{6,8}(?=;)/g) ?? [];
 
     expect(written.length).toBeGreaterThan(0);
-    for (const colour of written) {
-      expect(parseColour(colour).a).toBeLessThanOrEqual(1);
+    for (const color of written) {
+      expect(parseColor(color).a).toBeLessThanOrEqual(1);
     }
     expect(css).not.toMatch(/url\(|expression|@import|<|\\/);
   });
 });
 
 describe("createThemeStylesheet accent shorthand", () => {
-  const accentName = nameOf(tokens.colour.accent);
-  const accentTintName = nameOf(tokens.colour.accentTint);
-  const accentContrastName = nameOf(tokens.colour.accentContrast);
-  const focusRingName = nameOf(tokens.colour.focusRing);
+  const accentName = nameOf(tokens.color.accent);
+  const accentTintName = nameOf(tokens.color.accentTint);
+  const accentContrastName = nameOf(tokens.color.accentContrast);
+  const focusRingName = nameOf(tokens.color.focusRing);
 
   /** The value a theme's data-theme rule writes for one property. */
   function written(css: string, theme: string, property: string): string {
@@ -1077,7 +1072,7 @@ describe("createThemeStylesheet accent shorthand", () => {
     return rule?.declarations[property] ?? "";
   }
 
-  it("writes the accent, tint, text on accent and focus ring from one colour", () => {
+  it("writes the accent, tint, text on accent and focus ring from one color", () => {
     const result = createThemeStylesheet(
       { accent: "#0b5c3a", fontFamily: '"Brand Sans", sans-serif' },
       { scope: ":root" },
@@ -1103,7 +1098,7 @@ describe("createThemeStylesheet accent shorthand", () => {
     // Four roles the search settles and the fill pair, in each theme.
     expect(derived).toHaveLength(12);
     for (const entry of derived) {
-      const name = nameOf(tokens.colour[entry.role]);
+      const name = nameOf(tokens.color[entry.role]);
       expect(written(css, entry.theme, name)).toBe(entry.value);
     }
     expect(
@@ -1123,7 +1118,7 @@ describe("createThemeStylesheet accent shorthand", () => {
 
   it("has an empty derived list when nothing the accent drives is set", () => {
     const result = createThemeStylesheet(
-      { colour: { light: { text: "#111111" } } },
+      { color: { light: { text: "#111111" } } },
       { scope: ":root" },
     );
 
@@ -1137,13 +1132,13 @@ describe("createThemeStylesheet accent shorthand", () => {
       const { css } = passed(result);
 
       expect(result.findings.every((finding) => finding.passes)).toBe(true);
-      const colour = {
+      const color = {
         light: Object.fromEntries(
           (
             ["accent", "accentTint", "accentContrast", "focusRing"] as const
           ).map((role) => [
             role,
-            written(css, "light", nameOf(tokens.colour[role])),
+            written(css, "light", nameOf(tokens.color[role])),
           ]),
         ),
         dark: Object.fromEntries(
@@ -1151,11 +1146,11 @@ describe("createThemeStylesheet accent shorthand", () => {
             ["accent", "accentTint", "accentContrast", "focusRing"] as const
           ).map((role) => [
             role,
-            written(css, "dark", nameOf(tokens.colour[role])),
+            written(css, "dark", nameOf(tokens.color[role])),
           ]),
         ),
       };
-      const check = checkThemeContrast({ colour });
+      const check = checkThemeContrast({ color });
       expect(check.invalid).toEqual([]);
       expect(check.findings.filter((finding) => !finding.passes)).toEqual([]);
     },
@@ -1171,11 +1166,11 @@ describe("createThemeStylesheet accent shorthand", () => {
     expect(second).toEqual(first);
   });
 
-  it("lets a role set in colour win over the shorthand", () => {
+  it("lets a role set in color win over the shorthand", () => {
     const result = createThemeStylesheet(
       {
         accent: "#d62828",
-        colour: { light: { accentTint: "#d9efe4", accent: "#0b5c3a" } },
+        color: { light: { accentTint: "#d9efe4", accent: "#0b5c3a" } },
       },
       { scope: ":root" },
     );
@@ -1185,9 +1180,9 @@ describe("createThemeStylesheet accent shorthand", () => {
     expect(written(css, "light", accentTintName)).toBe("#d9efe4");
   });
 
-  it("refuses an accent role that fails and names the nearest passing colour", () => {
+  it("refuses an accent role that fails and names the nearest passing color", () => {
     const result = createThemeStylesheet(
-      { accent: "#0b5c3a", colour: { light: { accent: "#7fd9aa" } } },
+      { accent: "#0b5c3a", color: { light: { accent: "#7fd9aa" } } },
       { scope: ":root" },
     );
 
@@ -1201,7 +1196,7 @@ describe("createThemeStylesheet accent shorthand", () => {
         theme: "light",
         role: "accent",
         nearest: expect.stringMatching(/^#[0-9a-f]{6}$/),
-        message: expect.stringContaining("nearest colour that passes"),
+        message: expect.stringContaining("nearest color that passes"),
       }),
     ]);
   });
@@ -1210,7 +1205,7 @@ describe("createThemeStylesheet accent shorthand", () => {
     const result = createThemeStylesheet(
       {
         accent: "#0b5c3a",
-        colour: { light: { surface: "#595959", surfaceRaised: "#595959" } },
+        color: { light: { surface: "#595959", surfaceRaised: "#595959" } },
       },
       { scope: ":root" },
     );
@@ -1222,7 +1217,7 @@ describe("createThemeStylesheet accent shorthand", () => {
   });
 
   it.each([
-    ["not a colour", "unparseable"],
+    ["not a color", "unparseable"],
     [42, "unparseable"],
     ["#0b5c3a80", "translucent"],
     ["oklch(0.7 0.4 150)", "out-of-gamut"],
@@ -1253,7 +1248,7 @@ describe("createThemeStylesheet accent shorthand", () => {
     const result = createThemeStylesheet(
       {
         accent: "#0b5c3a",
-        colour: { light: { surface: "#595959", surfaceRaised: "#595959" } },
+        color: { light: { surface: "#595959", surfaceRaised: "#595959" } },
       },
       { scope: ":root" },
     );
@@ -1267,9 +1262,9 @@ describe("createThemeStylesheet accent shorthand", () => {
     );
   });
 
-  it("names the pair when a colour set outside the accent's roles is the cause", () => {
+  it("names the pair when a color set outside the accent's roles is the cause", () => {
     const result = createThemeStylesheet(
-      { accent: "#0b5c3a", colour: { light: { textMuted: "#aaaaaa" } } },
+      { accent: "#0b5c3a", color: { light: { textMuted: "#aaaaaa" } } },
       { scope: ":root" },
     );
 
@@ -1318,8 +1313,8 @@ const roleNames = [
 ] as const;
 
 describe("createThemeStylesheet filled controls and the selected row", () => {
-  const fillName = nameOf(tokens.colour.accentFill);
-  const rowName = nameOf(tokens.colour.selectedRow);
+  const fillName = nameOf(tokens.color.accentFill);
+  const rowName = nameOf(tokens.color.selectedRow);
 
   /** The value a scope's own rule for a theme writes for one property. */
   function writtenFor(css: string, theme: string, property: string): string {
@@ -1332,7 +1327,7 @@ describe("createThemeStylesheet filled controls and the selected row", () => {
     return rule?.declarations[property] ?? "";
   }
 
-  const { colour } = themeValues.dark;
+  const { color } = themeValues.dark;
   /** A surface flattened over every backdrop the theme check uses. */
   const flattened = (surface: string) =>
     Object.values(tokenValues.representativeBackdrops).map((backdrop) =>
@@ -1340,10 +1335,7 @@ describe("createThemeStylesheet filled controls and the selected row", () => {
     );
 
   /** Whether a dark pair holds against the roles it is measured with. */
-  function expectDarkPairHolds(
-    css: string,
-    roles: typeof colour = colour,
-  ): void {
+  function expectDarkPairHolds(css: string, roles: typeof color = color): void {
     const fill = writtenFor(css, "dark", fillName);
     const row = writtenFor(css, "dark", rowName);
     expect(contrastRatio(roles.accentContrast, fill)).toBeGreaterThanOrEqual(
@@ -1371,29 +1363,29 @@ describe("createThemeStylesheet filled controls and the selected row", () => {
     const { css } = passed(createThemeStylesheet(brand, { scope: ".brand" }));
     const fill = writtenFor(css, "dark", fillName);
     const row = writtenFor(css, "dark", rowName);
-    const accentHue = toOklch(parseColour("#7fd9aa")).hue;
+    const accentHue = toOklch(parseColor("#7fd9aa")).hue;
 
     expect(fill).toMatch(/^#[0-9a-f]{6}$/);
     expect(row).toMatch(/^#[0-9a-f]{6}$/);
-    expect(toOklch(parseColour(fill)).hue).toBeCloseTo(accentHue, -1);
-    expect(toOklch(parseColour(row)).hue).toBeCloseTo(accentHue, -1);
+    expect(toOklch(parseColor(fill)).hue).toBeCloseTo(accentHue, -1);
+    expect(toOklch(parseColor(row)).hue).toBeCloseTo(accentHue, -1);
     expectDarkPairHolds(css, {
-      ...colour,
-      ...brand.colour?.dark,
-    } as typeof colour);
+      ...color,
+      ...brand.color?.dark,
+    } as typeof color);
   });
 
   it("works the dark pair out again when a role it is measured against changes", () => {
     const override = {
-      colour: { dark: { text: "#f2f2f2", textMuted: "#d0d0d0" } },
+      color: { dark: { text: "#f2f2f2", textMuted: "#d0d0d0" } },
     };
     const { css, derived } = passed(
       createThemeStylesheet(override, { scope: ".brand" }),
     );
     expectDarkPairHolds(css, {
-      ...colour,
-      ...override.colour.dark,
-    } as typeof colour);
+      ...color,
+      ...override.color.dark,
+    } as typeof color);
     expect(derived.map((entry) => `${entry.theme} ${entry.role}`)).toEqual([
       "dark accentFill",
       "dark selectedRow",
@@ -1411,7 +1403,7 @@ describe("createThemeStylesheet filled controls and the selected row", () => {
     for (const entry of pairs) {
       expect(entry.source).toBe("derived");
       expect(
-        writtenFor(css, entry.theme, nameOf(tokens.colour[entry.role])),
+        writtenFor(css, entry.theme, nameOf(tokens.color[entry.role])),
       ).toBe(entry.value);
     }
   });
@@ -1421,16 +1413,16 @@ describe("createThemeStylesheet filled controls and the selected row", () => {
       createThemeStylesheet(
         {
           accent: "#6b2f8a",
-          colour: { light: { accent: "#0b5c3a" }, dark: { accent: "#7fd9aa" } },
+          color: { light: { accent: "#0b5c3a" }, dark: { accent: "#7fd9aa" } },
         },
         { scope: ".brand" },
       ),
     );
     expect(writtenFor(css, "light", fillName)).toBe("#0b5c3a");
     // Pine's green, not the shorthand's purple.
-    const pineHue = toOklch(parseColour("#7fd9aa")).hue;
+    const pineHue = toOklch(parseColor("#7fd9aa")).hue;
     expect(
-      toOklch(parseColour(writtenFor(css, "dark", fillName))).hue,
+      toOklch(parseColor(writtenFor(css, "dark", fillName))).hue,
     ).toBeCloseTo(pineHue, -1);
   });
 
@@ -1439,10 +1431,10 @@ describe("createThemeStylesheet filled controls and the selected row", () => {
       createThemeStylesheet({ accent: "#6b2f8a" }, { scope: ".brand" }),
     );
     expect(writtenFor(css, "light", fillName)).toBe(
-      writtenFor(css, "light", nameOf(tokens.colour.accent)),
+      writtenFor(css, "light", nameOf(tokens.color.accent)),
     );
     expect(writtenFor(css, "light", rowName)).toBe(
-      writtenFor(css, "light", nameOf(tokens.colour.accentTint)),
+      writtenFor(css, "light", nameOf(tokens.color.accentTint)),
     );
     expect(writtenFor(css, "dark", fillName)).toMatch(/^#[0-9a-f]{6}$/);
   });
@@ -1450,7 +1442,7 @@ describe("createThemeStylesheet filled controls and the selected row", () => {
   it("leaves the pair alone when the accent and its tint are the SDK's", () => {
     const { css } = passed(
       createThemeStylesheet(
-        { colour: { light: { text: "#111111" } } },
+        { color: { light: { text: "#111111" } } },
         { scope: ".brand" },
       ),
     );

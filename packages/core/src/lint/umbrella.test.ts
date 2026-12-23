@@ -244,7 +244,7 @@ describe("@mapcairn/sdk manifest", () => {
     expect(manifest.sideEffects).toEqual(["**/*.css", "**/browser-element.js"]);
   });
 
-  it("has a README with one Status line, and links the licence", () => {
+  it("has a README with one Status line, and links the license", () => {
     const readme = read(`${UMBRELLA}/README.md`);
     expect(readme.split("\n")[0]).toBe("# `@mapcairn/sdk`");
     const status = readme
@@ -257,7 +257,7 @@ describe("@mapcairn/sdk manifest", () => {
     );
   });
 
-  it("carries the repository's licence text", () => {
+  it("carries the repository's license text", () => {
     expect(read(`${UMBRELLA}/LICENSE`)).toBe(read("LICENSE"));
   });
 

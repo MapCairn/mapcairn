@@ -9,15 +9,15 @@ afterEach(() => {
 
 describe("languageDirection", () => {
   it("uses the locale's script for the direction", () => {
-    expect(languageDirection("en-GB")).toBe("ltr");
+    expect(languageDirection("en-US")).toBe("ltr");
     expect(languageDirection("ar")).toBe("rtl");
     expect(languageDirection("az-Arab")).toBe("rtl");
   });
 
-  it("honours a host's explicit direction", () => {
+  it("honors a host's explicit direction", () => {
     expect(
-      languageDirection("en-GB", [
-        { tag: "en-GB", label: "English", direction: "rtl" },
+      languageDirection("en-US", [
+        { tag: "en-US", label: "English", direction: "rtl" },
       ]),
     ).toBe("rtl");
     expect(

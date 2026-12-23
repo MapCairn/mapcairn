@@ -81,21 +81,21 @@ describe("BrowserFileOpener", () => {
     expect(fileInput()).toBeNull();
   });
 
-  it("settles as cancelled when the input changes with no file", async () => {
+  it("settles as canceled when the input changes with no file", async () => {
     const { opener } = rig();
     const opened = opener.open(OPTIONS);
     chooseFiles([]);
-    await expect(opened).rejects.toMatchObject({ kind: "cancelled" });
+    await expect(opened).rejects.toMatchObject({ kind: "canceled" });
     expect(fileInput()).toBeNull();
   });
 
-  it("settles as cancelled when the caller aborts while the file is read", async () => {
+  it("settles as canceled when the caller aborts while the file is read", async () => {
     const { opener, controls } = rig();
     const controller = new AbortController();
     const opened = opener.open({ ...OPTIONS, signal: controller.signal });
     controls.choose({ name: "a.geojson", text: "{}" });
     controller.abort();
-    await expect(opened).rejects.toMatchObject({ kind: "cancelled" });
+    await expect(opened).rejects.toMatchObject({ kind: "canceled" });
   });
 
   it("is unsupported when the browser refuses the click", async () => {

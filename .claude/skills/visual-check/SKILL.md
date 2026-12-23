@@ -32,7 +32,7 @@ Save every image under `.tmp-visual/` (ignored by git) in a name that says size,
 - At least one other basemap: Streets, plus Dark, at phone and desktop in the theme where it matters. A basemap is chosen with `&basemap=<id>` in the address hash, for example `http://localhost:5190/map#map=10.00/-33.92000/18.42000&basemap=osm`. The ids the site offers are in `HOST_BASEMAP_IDS` in `packages/web/src/basemaps/hostBasemaps.ts`.
 - Put the app in the state the change affects first (open the panel, turn the layer on, start the tool), and show that state, not only the bare map.
 
-If your tool has Playwright browser tools, use them to set the window size and colour scheme, open the address, wait for the map to finish loading and save a screenshot to a named file. Otherwise use the Playwright CLI from the repository root for each combination:
+If your tool has Playwright browser tools, use them to set the window size and color scheme, open the address, wait for the map to finish loading and save a screenshot to a named file. Otherwise use the Playwright CLI from the repository root for each combination:
 
 ```bash
 pnpm exec playwright screenshot --viewport-size=390,844 --color-scheme=dark "--wait-for-selector=[data-zoom][aria-busy=false]" --wait-for-timeout=6000 "http://localhost:5190/map#map=10.00/-33.92000/18.42000&basemap=bright" .tmp-visual/phone-dark-bright.png

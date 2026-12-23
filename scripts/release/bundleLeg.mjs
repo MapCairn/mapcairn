@@ -407,7 +407,7 @@ export function leakProblems(cycles) {
 
 /**
  * What the chrome's controls look like on a page: for each button, its name,
- * size, box model and colours, and the focus ring of the one with focus.
+ * size, box model and colors, and the focus ring of the one with focus.
  *
  * @typedef {object} Chrome
  * @property {string} theme The `data-theme` of the map's container.

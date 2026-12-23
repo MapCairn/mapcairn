@@ -34,12 +34,12 @@ describe("wgs84ToWebMercator", () => {
         lng: (next() * 2 - 1) * 180,
       };
       const pixel = mercatorProject(position, 0);
-      const metres = wgs84ToWebMercator(position);
-      expect(metres.x).toBeCloseTo(
+      const meters = wgs84ToWebMercator(position);
+      expect(meters.x).toBeCloseTo(
         (pixel.x / 256 - 0.5) * 2 * WEB_MERCATOR_HALF_WORLD,
         4,
       );
-      expect(metres.y).toBeCloseTo(
+      expect(meters.y).toBeCloseTo(
         (0.5 - pixel.y / 256) * 2 * WEB_MERCATOR_HALF_WORLD,
         4,
       );

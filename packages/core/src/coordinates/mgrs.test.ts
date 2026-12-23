@@ -14,7 +14,7 @@ import { parseCoordinates } from "./parseCoordinates";
 const GRID_SLACK = 1.02;
 
 describe("formatMgrs", () => {
-  it("writes the zone, band letter, 100 km square and one-metre digits", () => {
+  it("writes the zone, band letter, 100 km square and one-meter digits", () => {
     // published: forward of the equator crossing of zone 31
     expect(formatMgrs({ lat: 0, lng: 0 })).toBe("31N AA 66021 00000");
     // published: forward of 0.00001 degrees north of it
@@ -53,11 +53,11 @@ describe("formatMgrs", () => {
     expect(formatMgrs({ lat: 78.2232, lng: 40 })).toBe("37X EG 22783 83473");
   });
 
-  it("truncates to the metre, as the convention has it", () => {
-    // The centre of a one-metre square sits 0.5 m short of its far edges.
+  it("truncates to the meter, as the convention has it", () => {
+    // The center of a one-meter square sits 0.5 m short of its far edges.
     // Rounding would name the next square along; truncation names this one.
-    const centre = parseCoordinates("31U CT 12345 67890");
-    expect(formatMgrs(centre as { lat: number; lng: number })).toBe(
+    const center = parseCoordinates("31U CT 12345 67890");
+    expect(formatMgrs(center as { lat: number; lng: number })).toBe(
       "31U CT 12345 67890",
     );
   });
@@ -103,7 +103,7 @@ describe("formatMgrs", () => {
     // -63.9958052 degrees, 3 degrees west of zone 31's meridian, the
     // northing is 2 899 999 m, in the row that starts at 2 800 000 m,
     // below that base. Reading the row back needs the allowance for the
-    // grid's fall towards the zone edge.
+    // grid's fall toward the zone edge.
     const position = { lat: -63.9958052, lng: 0 };
     const text = formatMgrs(position);
     expect(text).toBe("31E CJ 53282 99999");
@@ -144,38 +144,38 @@ describe("parseCoordinates of MGRS references", () => {
     );
   });
 
-  it("reads coarser precisions as the centre of the square", () => {
+  it("reads coarser precisions as the center of the square", () => {
     // The 1 km, 100 m and 10 m squares that hold the published point
     // 33U XP 05004 44997. The point is somewhere in each square, so it is
-    // within half the square's width of the centre, with a little room for
+    // within half the square's width of the center, with a little room for
     // the grid scale.
     const point = parseCoordinates("33U XP 05004 44997");
     expect(point?.lat).toBeCloseTo(48.24949, 4);
     expect(point?.lng).toBeCloseTo(16.4145, 4);
-    const withinSquare = (text: string, halfWidthMetres: number): void => {
+    const withinSquare = (text: string, halfWidthMeters: number): void => {
       const square = parseCoordinates(text);
-      const metresPerDegree = 111_320;
+      const metersPerDegree = 111_320;
       expect(
-        Math.abs((square?.lat ?? 0) - (point?.lat ?? 0)) * metresPerDegree,
-      ).toBeLessThanOrEqual(halfWidthMetres * GRID_SLACK);
+        Math.abs((square?.lat ?? 0) - (point?.lat ?? 0)) * metersPerDegree,
+      ).toBeLessThanOrEqual(halfWidthMeters * GRID_SLACK);
       expect(
         Math.abs((square?.lng ?? 0) - (point?.lng ?? 0)) *
-          metresPerDegree *
+          metersPerDegree *
           Math.cos(((point?.lat ?? 0) * Math.PI) / 180),
-      ).toBeLessThanOrEqual(halfWidthMetres * GRID_SLACK);
+      ).toBeLessThanOrEqual(halfWidthMeters * GRID_SLACK);
     };
     withinSquare("33U XP 0544", 500);
     withinSquare("33UXP050449", 50);
     withinSquare("33UXP05004499", 5);
   });
 
-  it("names a coarser reference by its square's centre, not its corner", () => {
+  it("names a coarser reference by its square's center, not its corner", () => {
     // 33U XP 0444 is the 1 km square from 4 000 m, 4 000 m to 5 000 m, 5 000 m
-    // of the 100 km square; the corner reads one-metre digits 04000 44000.
-    const centre = parseCoordinates("33U XP 0444");
+    // of the 100 km square; the corner reads one-meter digits 04000 44000.
+    const center = parseCoordinates("33U XP 0444");
     const corner = parseCoordinates("33UXP 04000 44000");
-    expect(centre?.lat).toBeGreaterThan(corner?.lat ?? 0);
-    expect(centre?.lng).toBeGreaterThan(corner?.lng ?? 0);
+    expect(center?.lat).toBeGreaterThan(corner?.lat ?? 0);
+    expect(center?.lng).toBeGreaterThan(corner?.lng ?? 0);
   });
 
   it("refuses fewer than four digits", () => {
@@ -267,7 +267,7 @@ describe("parseCoordinates of MGRS references", () => {
     );
   });
 
-  it("reads a reference written on a neighbouring zone's grid", () => {
+  it("reads a reference written on a neighboring zone's grid", () => {
     // published: 24XWT783908 names this point, written on zone 24's grid
     // though the point lies in zone 25; the suite also publishes forward
     // of it as 25XEN041865. Each reference is a 100 m square, so the two

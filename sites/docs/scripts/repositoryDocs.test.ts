@@ -194,7 +194,7 @@ describe("the overview page", () => {
       new Map([
         [
           ARCH.source,
-          "# T\n\n## Tokens\n\n- **Syntax palette:** the colours.\n\n  | Role | Light |\n  | ---- | ----- |\n  | Key | 7.8 |\n\nProse after.\n",
+          "# T\n\n## Tokens\n\n- **Syntax palette:** the colors.\n\n  | Role | Light |\n  | ---- | ----- |\n  | Key | 7.8 |\n\nProse after.\n",
         ],
       ]),
       [ARCH],

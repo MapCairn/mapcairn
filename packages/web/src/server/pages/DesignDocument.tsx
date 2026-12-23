@@ -40,18 +40,18 @@ export function DesignDocument({ nonce, assets }: DesignDocumentProps) {
 /** Props for {@link TwoMapsDocument}. */
 export interface TwoMapsDocumentProps extends DesignDocumentProps {
   /** Whether to leave the maps without a `label`. */
-  readonly unlabelled: boolean;
+  readonly unlabeled: boolean;
 }
 
 /** The page with two maps at `/design/two-maps`, as a whole document. */
 export function TwoMapsDocument({
   nonce,
   assets,
-  unlabelled,
+  unlabeled,
 }: TwoMapsDocumentProps) {
   return (
     <Document nonce={nonce} tags={TWO_MAPS_TAGS} assets={assets}>
-      <TwoMaps unlabelled={unlabelled} />
+      <TwoMaps unlabeled={unlabeled} />
     </Document>
   );
 }

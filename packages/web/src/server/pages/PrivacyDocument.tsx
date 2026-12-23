@@ -13,7 +13,7 @@ import {
   webPageNode,
   websiteNode,
 } from "../../structuredData";
-import type { OfferedCatalogues } from "../catalogues";
+import type { OfferedCatalogs } from "../catalogs";
 import { Document } from "../Document";
 import type { PageAssets } from "../pageAssets";
 
@@ -57,14 +57,14 @@ export const PRIVACY_LINKS: readonly HeadLink[] = [
 export interface PrivacyDocumentProps {
   readonly nonce: string;
   readonly assets: PageAssets;
-  readonly catalogues: OfferedCatalogues;
+  readonly catalogs: OfferedCatalogs;
 }
 
 /** The privacy policy as a whole document, in every offered language. */
 export function PrivacyDocument({
   nonce,
   assets,
-  catalogues,
+  catalogs,
 }: PrivacyDocumentProps) {
   return (
     <Document
@@ -74,8 +74,8 @@ export function PrivacyDocument({
       assets={assets}
     >
       <PrivacyPage
-        messages={catalogues.main}
-        alternatives={catalogues.alternatives}
+        messages={catalogs.main}
+        alternatives={catalogs.alternatives}
       />
     </Document>
   );

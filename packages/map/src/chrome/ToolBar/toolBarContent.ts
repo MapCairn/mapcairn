@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { MessageCatalogue } from "@mapcairn/core";
+import type { MessageCatalog } from "@mapcairn/core";
 
 /** Every word of the bar: its landmark's name and the label of each button. */
 export interface ToolBarContent {
@@ -15,9 +15,9 @@ export interface ToolBarContent {
   readonly commands: string;
 }
 
-/** The bar's words from the catalogue, around the landmark's name. */
+/** The bar's words from the catalog, around the landmark's name. */
 export function toolBarContent(
-  { t }: MessageCatalogue,
+  { t }: MessageCatalog,
   landmarkName: string,
 ): ToolBarContent {
   return {

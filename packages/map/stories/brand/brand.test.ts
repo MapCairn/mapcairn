@@ -17,7 +17,7 @@ import {
   REFERENCE_HEADING,
   SMALL_CUT_LIMIT,
   SURFACES,
-  surfaceColours,
+  surfaceColors,
 } from "./brand";
 import { DECISION, DIRECTION_NOTES, MASCOT_NOTES } from "./concepts";
 
@@ -70,7 +70,7 @@ describe("the exploration artwork", () => {
     },
   );
 
-  it("is all drawn in the brand colours and the theme's custom properties", () => {
+  it("is all drawn in the brand colors and the theme's custom properties", () => {
     for (const name of ART_FILES) {
       const text = readFileSync(resolve(ART_FOLDER, name), "utf8");
       const hexes = text.match(/#[0-9a-f]{3,8}\b/gi) ?? [];
@@ -117,18 +117,18 @@ describe("a piece of artwork on the page", () => {
   });
 
   it("takes the logo's blue from the accent ramp and a halo from the page", () => {
-    const [light, dark] = PLAIN_SURFACES.map(surfaceColours);
+    const [light, dark] = PLAIN_SURFACES.map(surfaceColors);
     expect(light?.["--brand-stone"]).toBe(tokenValues.accent[600]);
     expect(dark?.["--brand-stone"]).toBe(tokenValues.accent[300]);
     expect(light?.["--brand-halo"]).toBe(
-      tokenValues.themeValues.light.colour.pageBackground,
+      tokenValues.themeValues.light.color.pageBackground,
     );
   });
 
-  it("is drawn in the text colour alone on a one-colour surface", () => {
+  it("is drawn in the text color alone on a one-color surface", () => {
     for (const spec of SURFACES.filter((surface) => surface.mono)) {
-      const colours = surfaceColours(spec);
-      expect(colours["--brand-stone"]).toBe(colours["--brand-ink"]);
+      const colors = surfaceColors(spec);
+      expect(colors["--brand-stone"]).toBe(colors["--brand-ink"]);
     }
   });
 });
@@ -206,7 +206,7 @@ describe("the logo directions page", () => {
     expect(small.querySelectorAll("polygon.stone")).toHaveLength(3);
   });
 
-  it("shows each lockup on the plain surfaces and in one colour", () => {
+  it("shows each lockup on the plain surfaces and in one color", () => {
     for (const section of directionSections(page)) {
       const lockups = [...section.querySelectorAll("ul")][1];
       const surfaces = lockups?.querySelectorAll('[role="img"]') ?? [];
@@ -298,8 +298,8 @@ const BRAND_FILES = readdirSync(BRAND_FOLDER).filter((name) =>
 /** The repository's root, for the files that embed the mark. */
 const ROOT = resolve(import.meta.dirname, "../../../..");
 
-/** The colours the production files may use: the logo's blues, the halos, the ink and white. */
-const BRAND_COLOURS = {
+/** The colors the production files may use: the logo's blues, the halos, the ink and white. */
+const BRAND_COLORS = {
   markOnLight: "#0d70d4",
   markOnDark: "#94c1fa",
   markOnDarkTile: "#062d59",
@@ -319,17 +319,17 @@ function polygonsIn(text: string): string[] {
 }
 
 describe("the production brand files", () => {
-  it("are the mark, its small cut, the lockups and the one-colour and reversed versions", () => {
+  it("are the mark, its small cut, the lockups and the one-color and reversed versions", () => {
     expect(BRAND_FILES.sort()).toEqual([
       "logo-lockup-dark.svg",
       "logo-lockup-light.svg",
-      "logo-lockup-one-colour.svg",
+      "logo-lockup-one-color.svg",
       "logo-lockup-reversed.svg",
       "logo-lockup-stacked-dark.svg",
       "logo-lockup-stacked-light.svg",
       "logo-mark-dark.svg",
       "logo-mark-light.svg",
-      "logo-mark-one-colour.svg",
+      "logo-mark-one-color.svg",
       "logo-mark-reversed.svg",
       "logo-mark-small.svg",
       "logo-mark.svg",
@@ -348,11 +348,11 @@ describe("the production brand files", () => {
     },
   );
 
-  it("use only the brand's colours", () => {
+  it("use only the brand's colors", () => {
     for (const name of BRAND_FILES) {
       const text = readFileSync(resolve(BRAND_FOLDER, name), "utf8");
       for (const hex of text.match(/#[0-9a-f]{3,8}\b/gi) ?? []) {
-        expect(Object.values(BRAND_COLOURS), `${name}: ${hex}`).toContain(
+        expect(Object.values(BRAND_COLORS), `${name}: ${hex}`).toContain(
           hex.toLowerCase(),
         );
       }
@@ -361,13 +361,13 @@ describe("the production brand files", () => {
 
   it("keep the stones at 3:1 or more against every surface they are drawn for", () => {
     const pairs: readonly (readonly [string, string])[] = [
-      [BRAND_COLOURS.markOnLight, BRAND_COLOURS.white],
-      [BRAND_COLOURS.markOnDark, BRAND_COLOURS.darkHalo],
-      [BRAND_COLOURS.markOnDark, BRAND_COLOURS.githubDark],
-      [BRAND_COLOURS.white, BRAND_COLOURS.markOnLight],
-      [BRAND_COLOURS.markOnDarkTile, BRAND_COLOURS.markOnDark],
-      [BRAND_COLOURS.lightInk, BRAND_COLOURS.white],
-      [BRAND_COLOURS.darkInk, BRAND_COLOURS.darkHalo],
+      [BRAND_COLORS.markOnLight, BRAND_COLORS.white],
+      [BRAND_COLORS.markOnDark, BRAND_COLORS.darkHalo],
+      [BRAND_COLORS.markOnDark, BRAND_COLORS.githubDark],
+      [BRAND_COLORS.white, BRAND_COLORS.markOnLight],
+      [BRAND_COLORS.markOnDarkTile, BRAND_COLORS.markOnDark],
+      [BRAND_COLORS.lightInk, BRAND_COLORS.white],
+      [BRAND_COLORS.darkInk, BRAND_COLORS.darkHalo],
     ];
     for (const [stone, surface] of pairs) {
       expect(
@@ -447,7 +447,7 @@ describe("the decided logo page", () => {
     }
   });
 
-  it("shows each lockup in the theme it is drawn for, and the one-colour and reversed forms", () => {
+  it("shows each lockup in the theme it is drawn for, and the one-color and reversed forms", () => {
     const [, lockups, mono] = page.querySelectorAll("section");
     expect(lockups?.querySelectorAll('[role="img"]')).toHaveLength(
       PLAIN_SURFACES.length * 2,

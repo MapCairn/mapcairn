@@ -25,32 +25,32 @@
     }
   },
   "style": {
-    "colour": {
+    "color": {
       "kind": "category",
       "field": "level",
       "categories": [
         {
           "value": "Green",
           "label": "Green alert",
-          "colour": "bluish-green",
+          "color": "bluish-green",
           "shape": "circle"
         },
         {
           "value": "Orange",
           "label": "Orange alert",
-          "colour": "orange",
+          "color": "orange",
           "shape": "square"
         },
         {
           "value": "Red",
           "label": "Red alert",
-          "colour": "vermillion",
+          "color": "vermillion",
           "shape": "triangle"
         }
       ],
       "other": {
         "label": "Other",
-        "colour": "sky-blue"
+        "color": "sky-blue"
       }
     }
   },
@@ -73,7 +73,7 @@
     "urlField": "area",
     "origins": ["https://alerts.test"],
     "decoder": "geojson",
-    "colour": "vermillion",
+    "color": "vermillion",
     "label": "Show affected area",
     "dataCost": "about 300 KB"
   },

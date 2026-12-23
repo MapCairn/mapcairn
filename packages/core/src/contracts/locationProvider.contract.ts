@@ -35,13 +35,13 @@ export interface LocationProviderSubject {
 
 const FIX: LocationFix = {
   position: { lat: -26.2041, lng: 28.0473 },
-  accuracyMetres: 12,
+  accuracyMeters: 12,
   timestamp: 1_700_000_000_000,
 };
 
 const NEXT_FIX: LocationFix = {
   position: { lat: -26.2051, lng: 28.0483 },
-  accuracyMetres: 8,
+  accuracyMeters: 8,
   timestamp: 1_700_000_005_000,
 };
 
@@ -52,7 +52,7 @@ const ERROR_KINDS: readonly LocationErrorKind[] = [
 ];
 
 /**
- * Runs the shared behavioural suite for a `LocationProvider`. Every
+ * Runs the shared behavioral suite for a `LocationProvider`. Every
  * test calls `create` for a fresh subject. The watch tests run only when the
  * provider has a `watch`, so run the suite once for each case.
  */
@@ -75,7 +75,7 @@ export function runLocationProviderContract(
       const fix = await provider.locate();
       expect(fix.position.lat).toBeCloseTo(FIX.position.lat, 4);
       expect(fix.position.lng).toBeCloseTo(FIX.position.lng, 4);
-      expect(typeof fix.accuracyMetres).toBe("number");
+      expect(typeof fix.accuracyMeters).toBe("number");
       expect(typeof fix.timestamp).toBe("number");
     });
 
@@ -83,7 +83,7 @@ export function runLocationProviderContract(
       const { provider, controls } = create();
       controls.willFix(FIX);
       const fix = await provider.locate({ timeoutMs: 5000 });
-      expect(typeof fix.accuracyMetres).toBe("number");
+      expect(typeof fix.accuracyMeters).toBe("number");
     });
 
     for (const kind of ERROR_KINDS) {

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
-import { FakeMessageCatalogue } from "../fakes/FakeMessageCatalogue";
+import { FakeMessageCatalog } from "../fakes/FakeMessageCatalog";
 import type { ShapeStyle } from "./definition";
 import {
   DEFAULT_AREA_WIDTH,
@@ -11,26 +11,26 @@ import {
   shapeClasses,
 } from "./shapeStyle";
 
-const catalogue = new FakeMessageCatalogue();
+const catalog = new FakeMessageCatalog();
 
 const categories: ShapeStyle = {
   kind: "shapes",
   geometry: "area",
-  colour: {
+  color: {
     kind: "category",
     field: "type",
     categories: [
-      { value: "park", label: "Park", colour: "bluish-green", pattern: "dots" },
+      { value: "park", label: "Park", color: "bluish-green", pattern: "dots" },
       {
         value: "water",
         label: "Water",
-        colour: "sky-blue",
+        color: "sky-blue",
         pattern: "stripes",
         dash: "dashed",
         width: 3,
       },
     ],
-    other: { label: "Other", colour: "orange" },
+    other: { label: "Other", color: "orange" },
   },
 };
 
@@ -39,13 +39,13 @@ const steps: ShapeStyle = {
   geometry: "area",
   fillOpacity: 0.7,
   width: 2,
-  colour: {
+  color: {
     kind: "steps",
     field: "density",
     steps: [
-      { min: 0, label: "Under 10", colour: "ordinal-1" },
-      { min: 10, label: "10 to 99", colour: "ordinal-3", pattern: "dots" },
-      { min: 100, label: "100 and above", colour: "ordinal-5" },
+      { min: 0, label: "Under 10", color: "ordinal-1" },
+      { min: 10, label: "10 to 99", color: "ordinal-3", pattern: "dots" },
+      { min: 100, label: "100 and above", color: "ordinal-5" },
     ],
   },
 };
@@ -53,7 +53,7 @@ const steps: ShapeStyle = {
 const intervals: ShapeStyle = {
   kind: "shapes",
   geometry: "area",
-  colour: {
+  color: {
     kind: "intervals",
     field: "density",
     min: 0,
@@ -68,20 +68,18 @@ const lines: ShapeStyle = {
   kind: "shapes",
   geometry: "line",
   dash: "dotted",
-  colour: {
+  color: {
     kind: "fixed",
-    colour: "vermillion",
+    color: "vermillion",
     label: "Route",
     width: 4,
   },
 };
 
 describe("evaluateShapeStyle", () => {
-  it("picks a category's colour, pattern, dash, width and words", () => {
-    expect(
-      evaluateShapeStyle(categories, { type: "water" }, catalogue),
-    ).toEqual({
-      colour: "sky-blue",
+  it("picks a category's color, pattern, dash, width and words", () => {
+    expect(evaluateShapeStyle(categories, { type: "water" }, catalog)).toEqual({
+      color: "sky-blue",
       label: "Water",
       pattern: "stripes",
       dash: "dashed",
@@ -91,82 +89,78 @@ describe("evaluateShapeStyle", () => {
   });
 
   it("gives a category the style's defaults for what it leaves out", () => {
-    expect(evaluateShapeStyle(categories, { type: "park" }, catalogue)).toEqual(
-      {
-        colour: "bluish-green",
-        label: "Park",
-        pattern: "dots",
-        dash: "solid",
-        width: DEFAULT_AREA_WIDTH,
-        fillOpacity: DEFAULT_FILL_OPACITY,
-      },
-    );
+    expect(evaluateShapeStyle(categories, { type: "park" }, catalog)).toEqual({
+      color: "bluish-green",
+      label: "Park",
+      pattern: "dots",
+      dash: "solid",
+      width: DEFAULT_AREA_WIDTH,
+      fillOpacity: DEFAULT_FILL_OPACITY,
+    });
   });
 
   it("uses the other class for a value no category names, or no value", () => {
     expect(
-      evaluateShapeStyle(categories, { type: "road" }, catalogue),
+      evaluateShapeStyle(categories, { type: "road" }, catalog),
     ).toMatchObject({
-      colour: "orange",
+      color: "orange",
       label: "Other",
       pattern: "solid",
     });
     expect(
-      evaluateShapeStyle(categories, { type: null }, catalogue),
+      evaluateShapeStyle(categories, { type: null }, catalog),
     ).toMatchObject({
       label: "Other",
     });
   });
 
   it("picks the step at or below the value, and the first below every minimum", () => {
-    expect(evaluateShapeStyle(steps, { density: 10 }, catalogue)).toMatchObject(
-      {
-        colour: "ordinal-3",
-        label: "10 to 99",
-        pattern: "dots",
-        width: 2,
-        fillOpacity: 0.7,
-      },
-    );
-    expect(evaluateShapeStyle(steps, { density: 5000 }, catalogue).label).toBe(
+    expect(evaluateShapeStyle(steps, { density: 10 }, catalog)).toMatchObject({
+      color: "ordinal-3",
+      label: "10 to 99",
+      pattern: "dots",
+      width: 2,
+      fillOpacity: 0.7,
+    });
+    expect(evaluateShapeStyle(steps, { density: 5000 }, catalog).label).toBe(
       "100 and above",
     );
-    expect(evaluateShapeStyle(steps, { density: -4 }, catalogue).label).toBe(
+    expect(evaluateShapeStyle(steps, { density: -4 }, catalog).label).toBe(
       "Under 10",
     );
-    expect(evaluateShapeStyle(steps, { density: null }, catalogue).label).toBe(
+    expect(evaluateShapeStyle(steps, { density: null }, catalog).label).toBe(
       "Under 10",
     );
-    expect(evaluateShapeStyle(steps, { density: "12" }, catalogue).label).toBe(
+    expect(evaluateShapeStyle(steps, { density: "12" }, catalog).label).toBe(
       "10 to 99",
     );
   });
 
   it("divides an interval style into equal classes", () => {
-    expect(evaluateShapeStyle(intervals, { density: 0 }, catalogue).label).toBe(
+    expect(evaluateShapeStyle(intervals, { density: 0 }, catalog).label).toBe(
       "Up to 100 per km²",
     );
     expect(
-      evaluateShapeStyle(intervals, { density: 99.9 }, catalogue).label,
+      evaluateShapeStyle(intervals, { density: 99.9 }, catalog).label,
     ).toBe("Up to 100 per km²");
     expect(
-      evaluateShapeStyle(intervals, { density: 100 }, catalogue),
+      evaluateShapeStyle(intervals, { density: 100 }, catalog),
     ).toMatchObject({
-      colour: "ordinal-3",
+      color: "ordinal-3",
       label: "100 to 200 per km²",
       pattern: "dots",
     });
     expect(
-      evaluateShapeStyle(intervals, { density: 250 }, catalogue),
+      evaluateShapeStyle(intervals, { density: 250 }, catalog),
     ).toMatchObject({
-      colour: "ordinal-5",
+      color: "ordinal-5",
       label: "200 per km² and above",
       pattern: "crosshatch",
     });
   });
 
-  it("writes interval words and numbers in the catalogue's language", () => {
-    const afrikaans = new FakeMessageCatalogue({
+  it("writes interval words and numbers in the catalog's language", () => {
+    const afrikaans = new FakeMessageCatalog({
       language: "af",
       overrides: {
         "layers.interval.upTo": "Tot {high}{unit}",
@@ -183,13 +177,13 @@ describe("evaluateShapeStyle", () => {
   });
 
   it("translates an interval unit from a host-defined key", () => {
-    const messages = new FakeMessageCatalogue({
+    const messages = new FakeMessageCatalog({
       layerTemplates: { "sample.density-unit": " per cell" },
     });
     const style: ShapeStyle = {
       ...intervals,
-      colour: {
-        ...intervals.colour,
+      color: {
+        ...intervals.color,
         unit: { key: "sample.density-unit", text: " per km²" },
       },
     };
@@ -202,17 +196,17 @@ describe("evaluateShapeStyle", () => {
   });
 
   it("puts values outside an interval style's range in its first and last class", () => {
+    expect(evaluateShapeStyle(intervals, { density: -50 }, catalog).color).toBe(
+      "ordinal-1",
+    );
     expect(
-      evaluateShapeStyle(intervals, { density: -50 }, catalogue).colour,
-    ).toBe("ordinal-1");
-    expect(
-      evaluateShapeStyle(intervals, { density: 9999 }, catalogue).colour,
+      evaluateShapeStyle(intervals, { density: 9999 }, catalog).color,
     ).toBe("ordinal-5");
   });
 
   it("reads a fixed style, with a line's own default width", () => {
-    expect(evaluateShapeStyle(lines, {}, catalogue)).toEqual({
-      colour: "vermillion",
+    expect(evaluateShapeStyle(lines, {}, catalog)).toEqual({
+      color: "vermillion",
       label: "Route",
       pattern: "solid",
       dash: "dotted",
@@ -221,9 +215,9 @@ describe("evaluateShapeStyle", () => {
     });
     expect(
       evaluateShapeStyle(
-        { ...lines, colour: { kind: "fixed", colour: "blue", label: "L" } },
+        { ...lines, color: { kind: "fixed", color: "blue", label: "L" } },
         {},
-        catalogue,
+        catalog,
       ).width,
     ).toBe(DEFAULT_LINE_WIDTH);
   });
@@ -231,13 +225,13 @@ describe("evaluateShapeStyle", () => {
 
 describe("shapeClasses", () => {
   it("lists categories in order, then the other class", () => {
-    expect(
-      shapeClasses(categories, catalogue).map((item) => item.label),
-    ).toEqual(["Park", "Water", "Other"]);
+    expect(shapeClasses(categories, catalog).map((item) => item.label)).toEqual(
+      ["Park", "Water", "Other"],
+    );
   });
 
   it("lists steps in order", () => {
-    expect(shapeClasses(steps, catalogue).map((item) => item.colour)).toEqual([
+    expect(shapeClasses(steps, catalog).map((item) => item.color)).toEqual([
       "ordinal-1",
       "ordinal-3",
       "ordinal-5",
@@ -245,9 +239,9 @@ describe("shapeClasses", () => {
   });
 
   it("lists interval classes with their words, in order", () => {
-    expect(shapeClasses(intervals, catalogue)).toEqual([
+    expect(shapeClasses(intervals, catalog)).toEqual([
       {
-        colour: "ordinal-1",
+        color: "ordinal-1",
         label: "Up to 100 per km²",
         pattern: "solid",
         dash: "solid",
@@ -255,7 +249,7 @@ describe("shapeClasses", () => {
         fillOpacity: DEFAULT_FILL_OPACITY,
       },
       {
-        colour: "ordinal-3",
+        color: "ordinal-3",
         label: "100 to 200 per km²",
         pattern: "dots",
         dash: "solid",
@@ -263,7 +257,7 @@ describe("shapeClasses", () => {
         fillOpacity: DEFAULT_FILL_OPACITY,
       },
       {
-        colour: "ordinal-5",
+        color: "ordinal-5",
         label: "200 per km² and above",
         pattern: "crosshatch",
         dash: "solid",
@@ -273,11 +267,11 @@ describe("shapeClasses", () => {
     ]);
   });
 
-  it("writes interval figures in the numbering system the catalogue asks for", () => {
+  it("writes interval figures in the numbering system the catalog asks for", () => {
     const labels = (numberingSystem?: string) =>
       shapeClasses(
         intervals,
-        new FakeMessageCatalogue({ language: "fa", numberingSystem }),
+        new FakeMessageCatalog({ language: "fa", numberingSystem }),
       ).map((item) => item.label);
     expect(labels().join(" ")).toMatch(/[\u06F0-\u06F9]/u);
     expect(labels("latn").join(" ")).not.toMatch(/[\u06F0-\u06F9]/u);
@@ -287,7 +281,7 @@ describe("shapeClasses", () => {
   it("applies interval dashes and widths per class", () => {
     const styled: ShapeStyle = {
       ...intervals,
-      colour: {
+      color: {
         kind: "intervals",
         field: "density",
         min: 0,
@@ -298,7 +292,7 @@ describe("shapeClasses", () => {
       },
     };
     expect(
-      shapeClasses(styled, catalogue).map(({ dash, width }) => ({
+      shapeClasses(styled, catalog).map(({ dash, width }) => ({
         dash,
         width,
       })),
@@ -309,13 +303,13 @@ describe("shapeClasses", () => {
   });
 
   it("lists a fixed style as one class", () => {
-    expect(shapeClasses(lines, catalogue)).toHaveLength(1);
+    expect(shapeClasses(lines, catalog)).toHaveLength(1);
   });
 
   it("rounds interval bounds for the legend without noise", () => {
     const thirds: ShapeStyle = {
       ...intervals,
-      colour: {
+      color: {
         kind: "intervals",
         field: "v",
         min: 0,
@@ -323,7 +317,7 @@ describe("shapeClasses", () => {
         ramp: ["ordinal-1", "ordinal-3", "ordinal-5"],
       },
     };
-    expect(shapeClasses(thirds, catalogue).map((item) => item.label)).toEqual([
+    expect(shapeClasses(thirds, catalog).map((item) => item.label)).toEqual([
       "Up to 0.33",
       "0.33 to 0.67",
       "0.67 and above",

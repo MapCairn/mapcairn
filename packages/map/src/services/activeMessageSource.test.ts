@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import {
   createFakeServices,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   type MessageStore,
   type MessageStoreState,
 } from "@mapcairn/core";
@@ -13,14 +13,14 @@ import {
 } from "./activeMessageSource";
 
 const LANGUAGES = {
-  defaultLanguage: "en-GB",
-  languages: [{ tag: "en-GB", label: "English" }],
-  load: () => new FakeMessageCatalogue(),
+  defaultLanguage: "en-US",
+  languages: [{ tag: "en-US", label: "English" }],
+  load: () => new FakeMessageCatalog(),
 };
 
 function stateIn(language: string, failed: string | null = null) {
   return {
-    messages: new FakeMessageCatalogue({ language }),
+    messages: new FakeMessageCatalog({ language }),
     failed,
     retrying: false,
   } satisfies MessageStoreState;
@@ -37,7 +37,7 @@ function pageStore(): MessageStore {
 }
 
 describe("activeMessages", () => {
-  it("is the store's catalogue when the host offers languages, and the services' own when not", () => {
+  it("is the store's catalog when the host offers languages, and the services' own when not", () => {
     const services = createFakeServices();
     const state = stateIn("af");
 
@@ -94,7 +94,7 @@ describe("createActiveMessageSource", () => {
     expect(store.retry).toHaveBeenCalledOnce();
   });
 
-  it("gives the same view until the catalogue or the load changes", () => {
+  it("gives the same view until the catalog or the load changes", () => {
     const services = { ...createFakeServices(), languages: LANGUAGES };
     const source = createActiveMessageSource(services, pageStore());
     const state = stateIn("af");
@@ -103,15 +103,15 @@ describe("createActiveMessageSource", () => {
 
     expect(source.read(services, state)).toBe(first);
     expect(source.read(services, { ...state, failed: "fr" })).not.toBe(first);
-    expect(source.read(services, stateIn("en-GB"))).not.toBe(first);
+    expect(source.read(services, stateIn("en-US"))).not.toBe(first);
   });
 
-  it("keeps the same load while only the catalogue changes", () => {
+  it("keeps the same load while only the catalog changes", () => {
     const services = { ...createFakeServices(), languages: LANGUAGES };
     const source = createActiveMessageSource(services, pageStore());
 
     const first = source.read(services, stateIn("af"));
-    const second = source.read(services, stateIn("en-GB"));
+    const second = source.read(services, stateIn("en-US"));
 
     expect(second.load).toBe(first.load);
   });
@@ -119,7 +119,7 @@ describe("createActiveMessageSource", () => {
   it("hands a store of its own the services it is synced with", () => {
     const services = createFakeServices();
     const source = createActiveMessageSource(services);
-    const other = new FakeMessageCatalogue({ language: "zz" });
+    const other = new FakeMessageCatalog({ language: "zz" });
     source.sync({ ...services, messages: other });
 
     expect(source.store.getState().messages).toBe(other);

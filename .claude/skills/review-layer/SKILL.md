@@ -1,6 +1,6 @@
 ---
 name: review-layer
-description: "Review a proposed or changed MapCairn data layer, basemap or provider definition for what the loop test cannot decide: the provider's terms and attribution wording, direct browser access (CORS), what the provider learns about a visitor, which Content-Security-Policy directive each origin needs, failure and rate-limit behaviour, size, and English text. Produces a short review record and questions for the maintainer. Use when a pull request or issue adds or changes a file in packages/web/src/layers/definitions, adds a provider origin to the headers, or proposes a dataset. It never adds a dataset: that decision is the maintainer's."
+description: "Review a proposed or changed MapCairn data layer, basemap or provider definition for what the loop test cannot decide: the provider's terms and attribution wording, direct browser access (CORS), what the provider learns about a visitor, which Content-Security-Policy directive each origin needs, failure and rate-limit behavior, size, and English text. Produces a short review record and questions for the maintainer. Use when a pull request or issue adds or changes a file in packages/web/src/layers/definitions, adds a provider origin to the headers, or proposes a dataset. It never adds a dataset: that decision is the maintainer's."
 ---
 
 # Review a layer
@@ -21,9 +21,9 @@ For each new or changed layer, list its source kind (`feed`, `query`, `tiles` or
 
 **Terms and attribution**
 
-- The supplied terms allow use in a public map with no accounts, including by a closed-source host. A licence that forbids commercial use, needs a key or an agreement or forbids redistribution is a question for the maintainer.
-- No SDK package (`core`, `map`, `theme`, `adapter-maplibre`, `sdk`) holds a provider's terms, data, key or non-commercial material (`AGENTS.md`, "About"). Provider wording in an SDK catalogue key is a question for the maintainer: the Earth at night text is host text with its own translation table, the other layers use keys.
-- The `attribution` entries carry the provider's required wording in full, word for word, with the credit link, and `ATTRIBUTIONS.md` has the same text, the source and its licence (the loop test checks only that the text is present). A required citation or data-use statement is there. `{year}` in a credit is filled from the clock. A note in `ATTRIBUTIONS.md` saying to confirm wording "before release" is Unconfirmed until the caller supplies the page.
+- The supplied terms allow use in a public map with no accounts, including by a closed-source host. A license that forbids commercial use, needs a key or an agreement or forbids redistribution is a question for the maintainer.
+- No SDK package (`core`, `map`, `theme`, `adapter-maplibre`, `sdk`) holds a provider's terms, data, key or non-commercial material (`AGENTS.md`, "About"). Provider wording in an SDK catalog key is a question for the maintainer: the Earth at night text is host text with its own translation table, the other layers use keys.
+- The `attribution` entries carry the provider's required wording in full, word for word, with the credit link, and `ATTRIBUTIONS.md` has the same text, the source and its license (the loop test checks only that the text is present). A required citation or data-use statement is there. `{year}` in a credit is filled from the clock. A note in `ATTRIBUTIONS.md` saying to confirm wording "before release" is Unconfirmed until the caller supplies the page.
 - The data does not identify a person or a household.
 
 **Browser-direct fetch and privacy**
@@ -39,9 +39,9 @@ Run `review-security` for anything beyond the layer's own origins. Layer-specifi
 **Failure, limits and cost**
 
 - State how many requests turning the layer on, a control change, Try again and a map move make (a `query` layer asks again for each new window; a feed shares one request through `SharedResponseCache`), and whether that fits the provider's rate-limit and fair-use policy for a public site with no key.
-- Each failure ends in a state a person can read: `network`, `invalid`, `empty` (with `emptyText`), `aborted`, and for tiles `tiles-unavailable` (`bounds`, `minzoom`, `maxzoom`). Check with `FakeLayerSource` or a recorded bad answer, not by reading alone. A query layer that reaches `maxFeatures` says so. A date control's `max` keeps off times the provider has not published.
+- Each failure ends in a state a person can read: `network`, `invalid`, `empty` (with `emptyText`), `aborted`, and for tiles `tiles-unavailable` (`bounds`, `minZoom`, `maxZoom`). Check with `FakeLayerSource` or a recorded bad answer, not by reading alone. A query layer that reaches `maxFeatures` says so. A date control's `max` keeps off times the provider has not published.
 - Feeds record no size. Measure the answer of a recorded fixture or the author's recorded check against that limit, never guess; a detail source's `dataCost` is its decoded size, as the existing one gives it. A feed, query or detail answer is read at most 4 MiB (`DEFAULT_MAX_RESPONSE_BYTES` in `FetchLayerSource.ts`) and a larger one is refused as `invalid`, for every layer of the source, so check the measured size has room under that, and that a provider whose answer can grow past it belongs in a query source or tiles.md` ("Choose the shape of the data") says which source kind fits.
-- Colour is never the only signal in the style, and the key says the same as the card.
+- Color is never the only signal in the style, and the key says the same as the card.
 
 **Text, definition and tests**
 
@@ -51,15 +51,15 @@ Run `review-security` for anything beyond the layer's own origins. Layer-specifi
 
 ## 3. Choose who runs it
 
-`fresh-eyes-reviewer` may follow this skill, but it can fetch no page and send no request, so its checks on terms, attribution wording, CORS and rate limits are Unconfirmed unless the caller supplies the provider's text and the author's recorded check. Without them, the caller does those checks. Use a more capable tier (`AGENTS.md`, "Sub-agents") for a new port or adapter, or a licence question a first review hedged on.
+`fresh-eyes-reviewer` may follow this skill, but it can fetch no page and send no request, so its checks on terms, attribution wording, CORS and rate limits are Unconfirmed unless the caller supplies the provider's text and the author's recorded check. Without them, the caller does those checks. Use a more capable tier (`AGENTS.md`, "Sub-agents") for a new port or adapter, or a license question a first review hedged on.
 
 ## 4. Report
 
 One line per finding: `path:line - blocking, should fix or minor - what is wrong. Source: the supplied page (address, date). Fix: what to change.` Then:
 
-- **Record**: provider, kind, origins, licence in the provider's words with the address, what the provider can see of a visitor.
+- **Record**: provider, kind, origins, license in the provider's words with the address, what the provider can see of a visitor.
 - **Unconfirmed**: each item not checked, what is needed and who supplies it.
-- **Questions for the maintainer**: the dataset itself, a licence that is not plainly open, a key or agreement, an SDK package change, a `PRIVACY.md` change, a broad origin, each with your recommendation and its cost.
+- **Questions for the maintainer**: the dataset itself, a license that is not plainly open, a key or agreement, an SDK package change, a `PRIVACY.md` change, a broad origin, each with your recommendation and its cost.
 
 With nothing wrong, write "No findings" and list what you checked. Use the report in `AGENTS.md` ("Definition of done").
 

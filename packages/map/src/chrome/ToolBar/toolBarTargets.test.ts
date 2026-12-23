@@ -21,7 +21,7 @@ const tool = () => ({ open: false, onToggle: vi.fn() });
 function barProps(): ToolBarPartProps {
   return {
     content: toolBarContent(
-      { language: "en-GB", t: (key: string) => key } as never,
+      { language: "en-US", t: (key: string) => key } as never,
       "Toolbar",
     ),
     layers: tool(),

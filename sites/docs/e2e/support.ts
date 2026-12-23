@@ -20,7 +20,7 @@ export const AXE_TAGS = [
   "best-practice",
 ];
 
-/** The two themes the site offers, set through the system colour scheme. */
+/** The two themes the site offers, set through the system color scheme. */
 export const THEMES = ["light", "dark"] as const;
 
 /** A theme the site offers. */
@@ -84,8 +84,8 @@ export const AUDITED_PAGES: readonly AuditedPage[] = [
     name: "task page with a long sample",
     path: "/tasks/follow-the-system-theme/",
   },
-  { name: "API function", path: "/api/core/createBasemapCatalogue/" },
-  { name: "API type", path: "/api/core/ClipboardPort/" },
+  { name: "API function", path: "/api/core/createBasemapCatalog/" },
+  { name: "API type", path: "/api/core/ClipboardWriter/" },
   { name: "roadmap", path: "/roadmap/" },
   { name: "Architecture overview", path: "/architecture/" },
   {
@@ -106,7 +106,7 @@ export const AUDITED_PAGES: readonly AuditedPage[] = [
 ];
 
 /**
- * Sets the colour scheme and viewport before a page loads, with reduced
+ * Sets the color scheme and viewport before a page loads, with reduced
  * motion so that axe never measures a card half way through its fade-in.
  */
 export async function prepare(
@@ -201,7 +201,7 @@ function nextFrames(page: Page): Promise<void> {
 /**
  * Like {@link headerTargets}, but waits until the boxes stop moving: the
  * framework animates a sidebar category open, and a box measured on the way
- * overlaps its neighbours. It compares snapshots a frame or two apart, so it
+ * overlaps its neighbors. It compares snapshots a frame or two apart, so it
  * waits for the layout itself and not for a fixed time.
  */
 export async function settledTargets(

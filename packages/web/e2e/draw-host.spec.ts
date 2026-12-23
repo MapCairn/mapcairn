@@ -7,7 +7,7 @@ const START = "#map=12.00/51.50000/-0.12000";
 test.describe("the draw toolbar", () => {
   test.use({ reducedMotion: "reduce" });
 
-  test("is drawn by an element that adds no box, so its landmark is laid out as a child of the bottom-centre slot", async ({
+  test("is drawn by an element that adds no box, so its landmark is laid out as a child of the bottom-center slot", async ({
     mapPage,
   }) => {
     await mapPage.goto(START);
@@ -24,7 +24,7 @@ test.describe("the draw toolbar", () => {
     await expect(host).toHaveCSS("display", "contents");
     await expect(host.locator("xpath=..")).toHaveAttribute(
       "data-chrome",
-      "bottom-centre",
+      "bottom-center",
     );
   });
 });

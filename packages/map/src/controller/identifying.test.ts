@@ -7,12 +7,12 @@
  */
 import {
   announceNoFeaturesHere,
-  BUILT_IN_BASEMAP_CATALOGUE,
+  BUILT_IN_BASEMAP_CATALOG,
   createFakeServices,
 } from "@mapcairn/core";
 import { describe, expect, it, onTestFinished } from "vitest";
 import {
-  CENTRE,
+  CENTER,
   clickAt,
   PAGE_VIEW,
   type RecordingReader,
@@ -25,10 +25,10 @@ import type { LookUpOutcome } from "./types";
 function unconnected() {
   const controller = createMapController({
     services: createFakeServices(),
-    basemaps: BUILT_IN_BASEMAP_CATALOGUE,
+    basemaps: BUILT_IN_BASEMAP_CATALOG,
     pageView: PAGE_VIEW,
     pageBasemapId: null,
-    centre: () => CENTRE,
+    center: () => CENTER,
   });
   onTestFinished(() => controller.dispose());
   return controller;
@@ -38,7 +38,7 @@ describe("with no reader connected", () => {
   it("asks nothing and opens nothing on a tap or the I key", async () => {
     const controller = unconnected();
     expect(() => controller.mapClick(clickAt(PLACE))).not.toThrow();
-    expect(() => controller.identifyAtCentre()).not.toThrow();
+    expect(() => controller.identifyAtCenter()).not.toThrow();
     await settle();
     expect(controller.getState().sheetOpen).toBe(false);
   });
@@ -99,7 +99,7 @@ describe("a tap on the plain map", () => {
 
   it.each([
     ["a sheet", "toggleMapOptions"],
-    ["a pin", "dropPinAtCentre"],
+    ["a pin", "dropPinAtCenter"],
     ["search", "searchFocused"],
   ] as const)("asks while %s is open", (_name, open) => {
     const { controller, reader } = testController();
@@ -123,7 +123,7 @@ describe("a tap on the plain map", () => {
   it.each([
     ["found nothing", { asked: 1, found: 0 }],
     ["had none to ask", { asked: 0, found: 0 }],
-    ["was replaced or cancelled", null],
+    ["was replaced or canceled", null],
   ])("leaves the sheet closed when the lookup %s", async (_name, outcome) => {
     const { controller, reader } = testController();
     answering(reader, outcome);
@@ -144,7 +144,7 @@ describe("opening a card", () => {
 
   it("lifts a peeking sheet to where the card and the map share the screen", () => {
     const { controller } = sheetAt("peek");
-    controller.featureTapped();
+    controller.featureClickped();
     expect(controller.getState()).toMatchObject({
       sheetSection: "layers",
       sheetDetent: "half",
@@ -153,7 +153,7 @@ describe("opening a card", () => {
 
   it("leaves a full sheet as it is", () => {
     const { controller } = sheetAt("full");
-    controller.featureTapped();
+    controller.featureClickped();
     expect(controller.getState().sheetDetent).toBe("full");
   });
 
@@ -161,7 +161,7 @@ describe("opening a card", () => {
     const { controller } = testController();
     controller.toggleSettings();
 
-    controller.featureTapped();
+    controller.featureClickped();
 
     expect(controller.getState()).toMatchObject({
       settingsOpen: false,
@@ -175,7 +175,7 @@ describe("opening a card", () => {
 
   it("opens the sheet from nothing", () => {
     const { controller } = testController();
-    controller.featureTapped();
+    controller.featureClickped();
     expect(controller.getState()).toMatchObject({
       sheetOpen: true,
       sheetSection: "layers",
@@ -197,11 +197,11 @@ describe("opening a card", () => {
 });
 
 describe("the I key", () => {
-  it("opens what is drawn at the centre, and asks nothing else", () => {
+  it("opens what is drawn at the center, and asks nothing else", () => {
     const { controller, reader } = testController();
     reader.drawnHere = 2;
-    controller.identifyAtCentre();
-    expect(reader.openedAtCentre).toBe(1);
+    controller.identifyAtCenter();
+    expect(reader.openedAtCenter).toBe(1);
     expect(reader.lookedUp).toEqual([]);
     expect(controller.getState()).toMatchObject({
       sheetOpen: true,
@@ -218,12 +218,12 @@ describe("the I key", () => {
     [540, -180],
     [-540, -180],
   ])(
-    "asks the raster layers at the centre, wrapped to -180 up to 180: %d is asked as %d",
+    "asks the raster layers at the center, wrapped to -180 up to 180: %d is asked as %d",
     (given, asked) => {
       const { controller, reader } = testController({
-        centre: () => ({ lat: 10, lng: given }),
+        center: () => ({ lat: 10, lng: given }),
       });
-      controller.identifyAtCentre();
+      controller.identifyAtCenter();
       expect(reader.lookedUp).toHaveLength(1);
       expect(reader.lookedUp[0]?.lat).toBeCloseTo(10);
       expect(reader.lookedUp[0]?.lng).toBeCloseTo(asked);
@@ -233,7 +233,7 @@ describe("the I key", () => {
   it("opens the Layers section when the layers found something", async () => {
     const { controller, reader } = testController();
     answering(reader, { asked: 1, found: 1 });
-    controller.identifyAtCentre();
+    controller.identifyAtCenter();
     await settle();
     expect(controller.getState().sheetSection).toBe("layers");
   });
@@ -241,7 +241,7 @@ describe("the I key", () => {
   it("says nothing before the layers have answered, and nothing when they found nothing", async () => {
     const { controller, reader } = testController();
     const end = waiting(reader);
-    controller.identifyAtCentre();
+    controller.identifyAtCenter();
     await settle();
     expect(reader.said).toEqual([]);
     end({ asked: 1, found: 0 });
@@ -249,19 +249,19 @@ describe("the I key", () => {
     expect(reader.said).toEqual([]);
   });
 
-  it("says nothing is at the centre when no layer answers a tap, and keeps it", async () => {
+  it("says nothing is at the center when no layer answers a tap, and keeps it", async () => {
     const { controller, reader } = testController();
     answering(reader, { asked: 0, found: 0 });
-    controller.identifyAtCentre();
+    controller.identifyAtCenter();
     await settle();
     expect(reader.said).toEqual([announceNoFeaturesHere()]);
     expect(reader.kept).toEqual([announceNoFeaturesHere()]);
   });
 
-  it("says nothing when the lookup was cancelled", async () => {
+  it("says nothing when the lookup was canceled", async () => {
     const { controller, reader } = testController();
     answering(reader, null);
-    controller.identifyAtCentre();
+    controller.identifyAtCenter();
     await settle();
     expect(reader.said).toEqual([]);
   });
@@ -270,20 +270,20 @@ describe("the I key", () => {
     ["directions", "toggleDirections"],
     ["draw", "toggleDraw"],
   ] as const)(
-    "asks no raster layer while %s, and says nothing is at the centre, kept",
+    "asks no raster layer while %s, and says nothing is at the center, kept",
     (_name, open) => {
       const { controller, reader } = testController();
       controller[open]();
-      controller.identifyAtCentre();
+      controller.identifyAtCenter();
       expect(reader.lookedUp).toEqual([]);
       expect(reader.said).toEqual([announceNoFeaturesHere()]);
       expect(reader.kept).toEqual([announceNoFeaturesHere()]);
     },
   );
 
-  it("does nothing while the map has no centre", () => {
-    const { controller, reader } = testController({ centre: () => null });
-    controller.identifyAtCentre();
+  it("does nothing while the map has no center", () => {
+    const { controller, reader } = testController({ center: () => null });
+    controller.identifyAtCenter();
     expect(reader.lookedUp).toEqual([]);
     expect(reader.said).toEqual([]);
   });
@@ -313,7 +313,7 @@ describe("ending a lookup", () => {
     const { controller, reader } = testController();
     // With a pin's place already open, a second pin changes no surface, so
     // the long press itself is what ends the lookup.
-    controller.dropPinAtCentre();
+    controller.dropPinAtCenter();
     const before = reader.cancels;
     controller.longPress(PLACE);
     expect(reader.cancels).toBe(before + 1);
@@ -326,7 +326,7 @@ describe("ending a lookup", () => {
     ["directions", "toggleDirections"],
     ["draw", "toggleDraw"],
     ["search", "searchFocused"],
-    ["a pin", "dropPinAtCentre"],
+    ["a pin", "dropPinAtCenter"],
   ] as const)("is what opening %s does", (_name, open) => {
     const { controller, reader } = testController();
     const before = reader.cancels;

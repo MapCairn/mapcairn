@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import type {
   Bounds,
-  MessageCatalogue,
+  MessageCatalog,
   SearchProvider,
   SearchResult,
   SuggestionProvider,
@@ -38,9 +38,9 @@ export interface SearchPillCommands {
  *
  * @remarks The pill is drawn by a private element (`SearchPillElement`), which
  *   also owns the search, the suggestions, the open list and the active option
- *   and holds the combobox's behaviour (its documentation has the keyboard).
+ *   and holds the combobox's behavior (its documentation has the keyboard).
  *   `searchPillPart` hands it the words and the services it needs (the two
- *   providers, the catalogue and the announcer) as properties, with a callback
+ *   providers, the catalog and the announcer) as properties, with a callback
  *   for what the host is told. The geocoder searches only on submit, never as
  *   the user types, because the OpenStreetMap Foundation's Nominatim policy
  *   forbids client-side autocomplete.
@@ -52,8 +52,8 @@ export interface SearchPillProps {
    * every commit.
    */
   readonly content: SearchPillContent;
-  /** The catalogue the search and the suggestions word their answers from. */
-  readonly messages: MessageCatalogue;
+  /** The catalog the search and the suggestions word their answers from. */
+  readonly messages: MessageCatalog;
   /** Speaks a message through the app-wide announcer. */
   readonly announce: Announce;
   /** Looks places up when the person submits. */
@@ -72,7 +72,7 @@ export interface SearchPillProps {
   /** Called with the picked result when the user clears the box while it still holds that pick's label. */
   readonly onClear?: (result: SearchResult) => void;
   /**
-   * Returns the box to favour results inside, usually the visible map. Read
+   * Returns the box to favor results inside, usually the visible map. Read
    * once when each search is submitted. Optional: a host that passes it sends
    * that box to its geocoder with every search, which can show where the
    * person is, so its privacy text must say so.

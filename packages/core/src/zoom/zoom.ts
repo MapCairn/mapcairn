@@ -5,18 +5,18 @@ import { clamp } from "../numbers/clamp";
 import type { LatLng, PixelPoint } from "../ports/geometry";
 
 /**
- * Size in pixels of the tiles the normalised zoom number refers to.
+ * Size in pixels of the tiles the normalized zoom number refers to.
  *
  * @internal
  */
-export const NORMALISED_TILE_SIZE = 256;
+export const NORMALIZED_TILE_SIZE = 256;
 
 /**
- * Ground resolution at the equator at normalised zoom 0, in metres per pixel.
+ * Ground resolution at the equator at normalized zoom 0, in meters per pixel.
  *
  * @internal
  */
-export const EQUATOR_METRES_PER_PIXEL_AT_ZOOM_0 = 156_543.033_928_040_97;
+export const EQUATOR_METERS_PER_PIXEL_AT_ZOOM_0 = 156_543.033_928_040_97;
 
 /**
  * The furthest latitude Web Mercator can show.
@@ -26,15 +26,15 @@ export const EQUATOR_METRES_PER_PIXEL_AT_ZOOM_0 = 156_543.033_928_040_97;
 export const MAX_MERCATOR_LATITUDE = 85.051_128_779_806_59;
 
 /**
- * Ground resolution at a latitude and normalised zoom, in metres per pixel.
+ * Ground resolution at a latitude and normalized zoom, in meters per pixel.
  * The single implementation used by the scale bar, the accuracy circle and
  * measurement, on every engine.
  *
  * @internal
  */
-export function metresPerPixel(
+export function metersPerPixel(
   latitude: number,
-  normalisedZoom: number,
+  normalizedZoom: number,
 ): number {
   const clamped = clamp(
     latitude,
@@ -42,27 +42,27 @@ export function metresPerPixel(
     MAX_MERCATOR_LATITUDE,
   );
   return (
-    (EQUATOR_METRES_PER_PIXEL_AT_ZOOM_0 *
+    (EQUATOR_METERS_PER_PIXEL_AT_ZOOM_0 *
       Math.cos(clamped * DEGREES_TO_RADIANS)) /
-    2 ** normalisedZoom
+    2 ** normalizedZoom
   );
 }
 
-function worldSize(normalisedZoom: number): number {
-  return NORMALISED_TILE_SIZE * 2 ** normalisedZoom;
+function worldSize(normalizedZoom: number): number {
+  return NORMALIZED_TILE_SIZE * 2 ** normalizedZoom;
 }
 
 /**
- * Projects a position to Web Mercator world pixels at a normalised zoom,
+ * Projects a position to Web Mercator world pixels at a normalized zoom,
  * with the origin at the top-left of the world.
  *
  * @internal
  */
 export function mercatorProject(
   position: LatLng,
-  normalisedZoom: number,
+  normalizedZoom: number,
 ): PixelPoint {
-  const size = worldSize(normalisedZoom);
+  const size = worldSize(normalizedZoom);
   const latitude = clamp(
     position.lat,
     -MAX_MERCATOR_LATITUDE,
@@ -82,9 +82,9 @@ export function mercatorProject(
  */
 export function mercatorUnproject(
   point: PixelPoint,
-  normalisedZoom: number,
+  normalizedZoom: number,
 ): LatLng {
-  const size = worldSize(normalisedZoom);
+  const size = worldSize(normalizedZoom);
   const n = Math.PI - (2 * Math.PI * point.y) / size;
   return {
     lat: RADIANS_TO_DEGREES * Math.atan(Math.sinh(n)),

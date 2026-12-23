@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
-import { FakeMessageCatalogue } from "../fakes/FakeMessageCatalogue";
+import { FakeMessageCatalog } from "../fakes/FakeMessageCatalog";
 import { formatMessage } from "../messages/formatMessage";
 import type { Message } from "../ports/messages";
 import {
@@ -17,7 +17,7 @@ import { parseShapeFile } from "./import";
 import { type DrawEvent, drawReducer, initialDrawState } from "./reducer";
 import type { DrawShape } from "./types";
 
-const messages = new FakeMessageCatalogue();
+const messages = new FakeMessageCatalog();
 
 /** The English text of a message, as the live region would say it; null stays null. */
 const english = (value: Message | null) =>
@@ -44,7 +44,7 @@ const CIRCLE: DrawShape = {
   kind: "circle",
   label: "Circle 1",
   vertices: [p(36.8, -1.3)],
-  radiusMetres: 500,
+  radiusMeters: 500,
   done: true,
 };
 const POINT: DrawShape = {
@@ -58,7 +58,7 @@ const SHAPES = [SQUARE, LINE, CIRCLE, POINT];
 
 describe("formatShapeMeasure numbering", () => {
   const persian = (numberingSystem?: string) =>
-    new FakeMessageCatalogue({ language: "fa", numberingSystem });
+    new FakeMessageCatalog({ language: "fa", numberingSystem });
 
   it("writes native digits by default", () => {
     expect(formatShapeMeasure(LINE, "metric", persian())).toMatch(
@@ -66,7 +66,7 @@ describe("formatShapeMeasure numbering", () => {
     );
   });
 
-  it("writes Latin digits when the catalogue asks for them", () => {
+  it("writes Latin digits when the catalog asks for them", () => {
     expect(
       formatShapeMeasure(LINE, "metric", persian("latn")).replace(
         /[\u2066-\u2069]/g,
@@ -119,13 +119,13 @@ describe("formatShapeMeasure", () => {
 describe("describeShapeMeasure", () => {
   it("speaks units in words", () => {
     expect(english(describeShapeMeasure(SQUARE, "metric"))).toMatch(
-      /^area [\d.,]+ [a-z ]+, perimeter [\d.,]+ (metres|kilometres)$/,
+      /^area [\d.,]+ [a-z ]+, perimeter [\d.,]+ (meters|kilometers)$/,
     );
     expect(english(describeShapeMeasure(LINE, "metric"))).toMatch(
-      /^length [\d.,]+ (metres|kilometres)$/,
+      /^length [\d.,]+ (meters|kilometers)$/,
     );
     expect(english(describeShapeMeasure(CIRCLE, "metric"))).toBe(
-      "radius 500 metres, area 78.5 hectares",
+      "radius 500 meters, area 78.5 hectares",
     );
     expect(describeShapeMeasure(POINT, "metric")).toBeNull();
   });
@@ -135,7 +135,7 @@ describe("hintFor", () => {
   it("says how to add the next point for each mode", () => {
     expect(english(hintFor("polygon"))).toContain("Tap the map");
     expect(english(hintFor("circle"))).toBe(
-      "Tap the centre, then a point on the edge, or use Add point.",
+      "Tap the center, then a point on the edge, or use Add point.",
     );
     expect(english(hintFor("point"))).toContain("Tap the map");
   });
@@ -186,7 +186,7 @@ describe("announceDrawEvent", () => {
       "Point 1 added.",
     );
     expect(english(say({ type: "finished", shapeId: "shape-3" }))).toBe(
-      "Circle 1 finished. Radius 500 metres, area 78.5 hectares.",
+      "Circle 1 finished. Radius 500 meters, area 78.5 hectares.",
     );
   });
 
@@ -236,7 +236,7 @@ describe("announceDrawEvent", () => {
     ).toMatch(/^Point 2 of Line 1 moved\. Length /);
     expect(
       english(say({ type: "vertex-moved", shapeId: "shape-3", index: 0 })),
-    ).toMatch(/^Circle 1 changed\. Radius 500 metres/);
+    ).toMatch(/^Circle 1 changed\. Radius 500 meters/);
   });
 
   it("announces selection", () => {
@@ -431,7 +431,7 @@ describe("describeShapeImport", () => {
       "The file is nested too deeply to read. Check that it is a GeoJSON, GPX or KML file.",
     );
     expect(
-      english(describeShapeImport({ ok: false, kind: "not-recognised" })),
+      english(describeShapeImport({ ok: false, kind: "not-recognized" })),
     ).toBe(
       "This file is not a shape file. Use GeoJSON, GPX, KML, WKT or a CSV from this map. For a KMZ, unzip it and use the .kml.",
     );
@@ -480,8 +480,8 @@ describe("draw messages as keys and parameters", () => {
     expect(hintFor("line")).toEqual({ key: "draw.hint.line", params: {} });
   });
 
-  it("sends each number to the catalogue, so a limit is grouped for the language", () => {
-    const german = new FakeMessageCatalogue({ language: "de" });
+  it("sends each number to the catalog, so a limit is grouped for the language", () => {
+    const german = new FakeMessageCatalog({ language: "de" });
     expect(
       formatMessage(
         german,
@@ -491,7 +491,7 @@ describe("draw messages as keys and parameters", () => {
   });
 
   it("writes the short measure with the language's figures and its own word for radius", () => {
-    const german = new FakeMessageCatalogue({
+    const german = new FakeMessageCatalog({
       language: "de",
       overrides: { "draw.measure.radiusAndArea": "Radius {radius} · {area}" },
     });

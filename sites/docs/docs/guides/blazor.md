@@ -123,7 +123,7 @@ export async function setOptions(element, options) {
         });
 ```
 
-**Works**, in all three interactive modes. The module is imported as `./mapcairn-interop.js`, and ASP.NET Core's import map sends that name to the fingerprinted file. The call waits for `customElements.whenDefined`, because an element that is not defined yet takes an object as text. Use camel case for the members of the object: the JavaScript interop serialiser does by default, and the element reads `heading`, not `Heading`. Each property you set draws the map again, so set them together, in one call.
+**Works**, in all three interactive modes. The module is imported as `./mapcairn-interop.js`, and ASP.NET Core's import map sends that name to the fingerprinted file. The call waits for `customElements.whenDefined`, because an element that is not defined yet takes an object as text. Use camel case for the members of the object: the JavaScript interop serializer does by default, and the element reads `heading`, not `Heading`. Each property you set draws the map again, so set them together, in one call.
 
 **On a static page**, there is no component to call from. Write the options as JSON in a `data-options` attribute and let a module set them:
 
@@ -154,7 +154,7 @@ window.Blazor?.addEventListener("enhancedload", () => void applyOptions());
 
 ## Events
 
-The element sends `mapcairn-view-change`, `mapcairn-click`, `mapcairn-feature-tap`, `mapcairn-error` and `mapcairn-notice-action` (and `mapcairn-ready`, which this example does not use) with `bubbles: true` and `composed: true`, which is what Blazor needs for a handler to hear them. Blazor passes an event to C# only for an event type it knows, so a JavaScript initializer registers each. Blazor calls a module named after the assembly, `MapCairnBlazor.lib.module.js`, once at start:
+The element sends `mapcairn-view-change`, `mapcairn-click`, `mapcairn-feature-click`, `mapcairn-error` and `mapcairn-notice-action` (and `mapcairn-ready`, which this example does not use) with `bubbles: true` and `composed: true`, which is what Blazor needs for a handler to hear them. Blazor passes an event to C# only for an event type it knows, so a JavaScript initializer registers each. Blazor calls a module named after the assembly, `MapCairnBlazor.lib.module.js`, once at start:
 
 ```js no-check source="examples/blazor/MapCairnBlazor/wwwroot/MapCairnBlazor.lib.module.js"
 export function afterWebStarted(blazor) {
@@ -167,7 +167,7 @@ export function afterWebStarted(blazor) {
   });
 ```
 
-`createEventArgs` returns plain data for a C# class. Do not return `event.detail` as it is: the detail of `mapcairn-error` holds an `Error`, which does not serialise, so copy the members you need. The event is registered under its own name, hyphens included. The C# class that receives it:
+`createEventArgs` returns plain data for a C# class. Do not return `event.detail` as it is: the detail of `mapcairn-error` holds an `Error`, which does not serialize, so copy the members you need. The event is registered under its own name, hyphens included. The C# class that receives it:
 
 ```cs no-check source="examples/blazor/MapCairnBlazor.Client/MapEvents.cs"
 /// <summary>A click or tap on the map. Filled from the element's <c>mapcairn-click</c> detail.</summary>
@@ -210,7 +210,7 @@ The element's methods are on the element, so a module can call them with the sam
 ```js no-check source="examples/blazor/MapCairnBlazor/wwwroot/mapcairn-interop.js"
 /** Calls the element's own method, which draws nothing until the map is. */
 export function showResult(element, lat, lng) {
-  element.showResult({ centre: { lat, lng } });
+  element.showResult({ center: { lat, lng } });
 }
 ```
 

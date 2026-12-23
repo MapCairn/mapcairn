@@ -2,9 +2,9 @@
 // Copyright MapCairn contributors
 import {
   createFakeServices,
-  FakeLayerCatalogue,
+  FakeLayerCatalog,
   FakeMapAdapter,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   type FeedLayerDefinition,
   type LayerDefinition,
   SAMPLE_AREA_LAYER,
@@ -38,15 +38,15 @@ function setup(
   } = {},
 ) {
   const services = createFakeServices({
-    layers: new FakeLayerCatalogue(props.definitions ?? SAMPLE_LAYERS),
+    layers: new FakeLayerCatalog(props.definitions ?? SAMPLE_LAYERS),
   });
   const adapter = new FakeMapAdapter();
-  const onFeatureTap = vi.fn();
+  const onFeatureClick = vi.fn();
   const binding = mountLayersBinding({
     services,
     adapter: props.mapless ? null : adapter,
     now: () => NOW,
-    onFeatureTap,
+    onFeatureClick,
     ignoreTaps: props.ignoreTaps,
   });
   return {
@@ -55,7 +55,7 @@ function setup(
     /** Changes whether the app says taps mean something else. */
     setIgnoreTaps: binding.setIgnoreTaps,
     unmount: binding.unmount,
-    onFeatureTap,
+    onFeatureClick,
     source: services.fakes.layerSource,
   };
 }
@@ -91,7 +91,7 @@ describe("the layers binding", () => {
       ]),
     );
     expect(adapter.featuresOf("sample-alerts")?.[0]).toMatchObject({
-      colour: tokenValues.dataPalette.orange,
+      color: tokenValues.dataPalette.orange,
       shape: "square",
     });
   });
@@ -116,7 +116,7 @@ describe("the layers binding", () => {
       id: "p",
       label: "Paris",
       look: {
-        colour: tokenValues.dataPalette["ordinal-5"],
+        color: tokenValues.dataPalette["ordinal-5"],
         pattern: "crosshatch",
       },
     });
@@ -133,7 +133,7 @@ describe("the layers binding", () => {
     source.setFeatures("sample-areas", [sampleArea("p", { density: 10 })]);
     layers().setEnabled("sample-areas", true);
     await vi.waitFor(() => expect(adapter.drawnLayers()).toHaveLength(1));
-    adapter.simulateFeatureTap("sample-areas", "p");
+    adapter.simulateFeatureClick("sample-areas", "p");
     expect(layers().selected?.feature.id).toBe("p");
   });
 
@@ -155,7 +155,7 @@ describe("the layers binding", () => {
       "a",
       "p",
     ]);
-    adapter.simulateFeatureTap("sample-areas", "p");
+    adapter.simulateFeatureClick("sample-areas", "p");
     expect(layers().choices).toBeNull();
     expect(layers().selected?.feature.id).toBe("p");
   });
@@ -209,8 +209,8 @@ describe("the layers binding", () => {
 
     it("does not listen to the map for layers with no window to compare it with", () => {
       const {
-        minzoom: _min,
-        maxzoom: _max,
+        minZoom: _min,
+        maxZoom: _max,
         ...unwindowed
       } = SAMPLE_VECTOR_LAYER;
       const { adapter, layers } = setup({
@@ -413,14 +413,14 @@ describe("the layers binding", () => {
   });
 
   it("selects a tapped point and asks the app to show its card", async () => {
-    const { adapter, layers, source, onFeatureTap } = setup();
+    const { adapter, layers, source, onFeatureClick } = setup();
     source.setFeatures("sample-points", [samplePoint("a")]);
     layers().setEnabled("sample-points", true);
     await vi.waitFor(() => expect(adapter.drawnLayers()).toHaveLength(1));
-    adapter.simulateFeatureTap("sample-points", "a");
+    adapter.simulateFeatureClick("sample-points", "a");
     expect(layers().selected?.feature.id).toBe("a");
     expect(layers().focusRequest).toBe(1);
-    expect(onFeatureTap).toHaveBeenCalledWith({
+    expect(onFeatureClick).toHaveBeenCalledWith({
       layerId: "sample-points",
       featureId: "a",
       hits: [{ layerId: "sample-points", featureId: "a" }],
@@ -428,19 +428,19 @@ describe("the layers binding", () => {
   });
 
   it("ignores taps while the app says so (measuring)", async () => {
-    const { adapter, layers, source, onFeatureTap } = setup({
+    const { adapter, layers, source, onFeatureClick } = setup({
       ignoreTaps: true,
     });
     source.setFeatures("sample-points", [samplePoint("a")]);
     layers().setEnabled("sample-points", true);
     await vi.waitFor(() => expect(adapter.drawnLayers()).toHaveLength(1));
-    adapter.simulateFeatureTap("sample-points", "a");
+    adapter.simulateFeatureClick("sample-points", "a");
     expect(layers().selected).toBeNull();
-    expect(onFeatureTap).not.toHaveBeenCalled();
+    expect(onFeatureClick).not.toHaveBeenCalled();
   });
 
   describe("a tap on a raster layer in flight", () => {
-    const TAP = { latlng: { lat: -33.9, lng: 18.4 }, zoom: 10 };
+    const TAP = { position: { lat: -33.9, lng: 18.4 }, zoom: 10 };
 
     function holdATap() {
       const view = setup({
@@ -455,7 +455,7 @@ describe("the layers binding", () => {
       return { ...view, pending: () => pending, release };
     }
 
-    it("is cancelled when taps start to mean something else", async () => {
+    it("is canceled when taps start to mean something else", async () => {
       const view = holdATap();
       view.setIgnoreTaps(true);
       expect(view.layers().identifying).toBe(false);
@@ -464,14 +464,14 @@ describe("the layers binding", () => {
       expect(view.layers().selected).toBeNull();
     });
 
-    it("is cancelled by a tap on a drawn feature, so its late answer cannot replace that card", async () => {
+    it("is canceled by a tap on a drawn feature, so its late answer cannot replace that card", async () => {
       const view = holdATap();
       await vi.waitFor(() =>
         expect(view.adapter.drawnLayers().map((layer) => layer.id)).toContain(
           "sample-points",
         ),
       );
-      view.adapter.simulateFeatureTap("sample-points", "a");
+      view.adapter.simulateFeatureClick("sample-points", "a");
       expect(view.layers().selected?.feature.id).toBe("a");
       view.release();
       expect(await view.pending()).toBeNull();
@@ -543,11 +543,11 @@ describe("the layers binding's language", () => {
       ...SAMPLE_AREA_LAYER,
       style: {
         ...SAMPLE_AREA_LAYER.style,
-        label: { template: "{density|number}", minzoom: 3 },
+        label: { template: "{density|number}", minZoom: 3 },
       },
     };
     const services = createFakeServices({
-      layers: new FakeLayerCatalogue([definition]),
+      layers: new FakeLayerCatalog([definition]),
     });
     const adapter = new FakeMapAdapter();
     services.fakes.layerSource.setFeatures("sample-areas", [
@@ -556,7 +556,7 @@ describe("the layers binding's language", () => {
     const binding = mountLayersBinding({
       services,
       adapter,
-      messages: new FakeMessageCatalogue(),
+      messages: new FakeMessageCatalog(),
       now: () => NOW,
     });
     binding.layers().setEnabled("sample-areas", true);
@@ -565,7 +565,7 @@ describe("the layers binding's language", () => {
         "1,234,567",
       ),
     );
-    binding.setMessages(new FakeMessageCatalogue({ language: "de" }));
+    binding.setMessages(new FakeMessageCatalog({ language: "de" }));
     await vi.waitFor(() =>
       expect(adapter.styledShapesOf("sample-areas")?.shapes[0]?.label).toBe(
         "1.234.567",
@@ -575,7 +575,7 @@ describe("the layers binding's language", () => {
 
   it("leaves a point layer alone when the language changes, because its markers carry no words", async () => {
     const services = createFakeServices({
-      layers: new FakeLayerCatalogue([SAMPLE_FEED_LAYER]),
+      layers: new FakeLayerCatalog([SAMPLE_FEED_LAYER]),
     });
     const adapter = new FakeMapAdapter();
     const draw = vi.spyOn(adapter, "setFeatureLayer");
@@ -583,12 +583,12 @@ describe("the layers binding's language", () => {
     const binding = mountLayersBinding({
       services,
       adapter,
-      messages: new FakeMessageCatalogue(),
+      messages: new FakeMessageCatalog(),
       now: () => NOW,
     });
     binding.layers().setEnabled("sample-points", true);
     await vi.waitFor(() => expect(draw).toHaveBeenCalledTimes(1));
-    binding.setMessages(new FakeMessageCatalogue({ language: "de" }));
+    binding.setMessages(new FakeMessageCatalog({ language: "de" }));
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(draw).toHaveBeenCalledTimes(1);
   });

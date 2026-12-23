@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <title>Direction B, on the trail: a three-stone cairn with a dotted route leading away to a waypoint</title>
   <!-- Direction B puts the cairn beside the route it marks: three stones at the left, and a dotted
-       line that leaves the base, bends once and ends in a waypoint ring. Colours come from the
+       line that leaves the base, bends once and ends in a waypoint ring. Colors come from the
        custom properties named stone and halo, with the brand blue and white as the fallbacks. -->
   <style>
     .stone { fill: var(--stone, #0d70d4); stroke: var(--stone, #0d70d4); }

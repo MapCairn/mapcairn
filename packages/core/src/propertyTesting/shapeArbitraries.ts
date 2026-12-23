@@ -2,11 +2,11 @@
 // Copyright MapCairn contributors
 import fc from "fast-check";
 import type { DrawShapeInput } from "../draw/reducer";
-import { MAX_CIRCLE_RADIUS_METRES, validateShape } from "../draw/shape";
+import { MAX_CIRCLE_RADIUS_METERS, validateShape } from "../draw/shape";
 import type { DrawShape } from "../draw/types";
 import { degreesOnGrid, positionOnGrid, snapToGrid } from "./geoArbitraries";
 
-/** A centre this far from the poles and the antimeridian keeps a small shape inside the world. */
+/** A center this far from the poles and the antimeridian keeps a small shape inside the world. */
 const SAFE_LATITUDE = 80;
 const SAFE_LONGITUDE = 170;
 
@@ -33,54 +33,54 @@ const lineInput: fc.Arbitrary<DrawShapeInput> = fc
 
 const circleInput: fc.Arbitrary<DrawShapeInput> = fc
   .record({
-    centre: positionOnGrid,
-    radiusMetres: fc.integer({ min: 1, max: MAX_CIRCLE_RADIUS_METRES }),
+    center: positionOnGrid,
+    radiusMeters: fc.integer({ min: 1, max: MAX_CIRCLE_RADIUS_METERS }),
   })
-  .map(({ centre, radiusMetres }) => ({
+  .map(({ center, radiusMeters }) => ({
     kind: "circle",
-    vertices: [centre],
-    radiusMetres,
+    vertices: [center],
+    radiusMeters,
   }));
 
-/** The range of a small circle's radius in centimetres: 0.01 m, the least a CSV or GeoJSON export keeps, to 3 m. */
-const MIN_SMALL_RADIUS_CENTIMETRES = 1;
-const MAX_SMALL_RADIUS_CENTIMETRES = 300;
-const CENTIMETRES_PER_METRE = 100;
+/** The range of a small circle's radius in centimeters: 0.01 m, the least a CSV or GeoJSON export keeps, to 3 m. */
+const MIN_SMALL_RADIUS_CENTIMETERS = 1;
+const MAX_SMALL_RADIUS_CENTIMETERS = 300;
+const CENTIMETERS_PER_METER = 100;
 
 /**
- * A circle with a radius from a centimetre to three metres, in whole
- * centimetres so its exported radius reads back exactly, and far enough from
+ * A circle with a radius from a centimeter to three meters, in whole
+ * centimeters so its exported radius reads back exactly, and far enough from
  * the poles and the antimeridian for its outline to be an ordinary polygon.
  * Rounding the outline to six decimals folds such a circle in on itself, so it
  * checks that the export keeps more digits.
  */
 export const smallCircleInput: fc.Arbitrary<DrawShapeInput> = fc
   .record({
-    centre: fc.record({
+    center: fc.record({
       lat: degreesOnGrid(SAFE_LATITUDE),
       lng: degreesOnGrid(SAFE_LONGITUDE),
     }),
-    centimetres: fc.integer({
-      min: MIN_SMALL_RADIUS_CENTIMETRES,
-      max: MAX_SMALL_RADIUS_CENTIMETRES,
+    centimeters: fc.integer({
+      min: MIN_SMALL_RADIUS_CENTIMETERS,
+      max: MAX_SMALL_RADIUS_CENTIMETERS,
     }),
   })
-  .map(({ centre, centimetres }) => ({
+  .map(({ center, centimeters }) => ({
     kind: "circle",
-    vertices: [centre],
-    radiusMetres: centimetres / CENTIMETRES_PER_METRE,
+    vertices: [center],
+    radiusMeters: centimeters / CENTIMETERS_PER_METER,
   }));
 
-/** The smallest radius, in metres, of a circle off the grid: 0.1 mm, which is still many units of ten decimals across. */
-const MIN_OFF_GRID_RADIUS_METRES = 0.0001;
+/** The smallest radius, in meters, of a circle off the grid: 0.1 mm, which is still many units of ten decimals across. */
+const MIN_OFF_GRID_RADIUS_METERS = 0.0001;
 
-/** The largest radius, in metres, of a circle off the grid: well below the 1 m at which six decimals begin to fold a circle in. */
-const MAX_OFF_GRID_RADIUS_METRES = 0.1;
+/** The largest radius, in meters, of a circle off the grid: well below the 1 m at which six decimals begin to fold a circle in. */
+const MAX_OFF_GRID_RADIUS_METERS = 0.1;
 
 /**
- * A circle of a tenth of a metre or less whose centre and radius sit anywhere,
+ * A circle of a tenth of a meter or less whose center and radius sit anywhere,
  * as a tap on the map and a drag give them, not on a grid. Such a circle's
- * outline needs more than six decimals, so its centre and radius are written
+ * outline needs more than six decimals, so its center and radius are written
  * exactly, and an export has to read back as the same numbers. It is away from
  * the poles and the antimeridian, where its outline is an ordinary polygon.
  */
@@ -96,26 +96,26 @@ export const offGridSmallCircleInput: fc.Arbitrary<DrawShapeInput> = fc
       max: SAFE_LONGITUDE,
       noNaN: true,
     }),
-    radiusMetres: fc.double({
-      min: MIN_OFF_GRID_RADIUS_METRES,
-      max: MAX_OFF_GRID_RADIUS_METRES,
+    radiusMeters: fc.double({
+      min: MIN_OFF_GRID_RADIUS_METERS,
+      max: MAX_OFF_GRID_RADIUS_METERS,
       noNaN: true,
     }),
   })
-  .map(({ lat, lng, radiusMetres }) => ({
+  .map(({ lat, lng, radiusMeters }) => ({
     kind: "circle",
     // Adding zero turns a negative zero into 0, which is how a file writes it.
     vertices: [{ lat: lat + 0, lng: lng + 0 }],
-    radiusMetres,
+    radiusMeters,
   }));
 
 /**
  * A polygon that cannot cross itself: its corners sit at evenly spaced
- * bearings around a centre, each at its own distance.
+ * bearings around a center, each at its own distance.
  */
 const polygonInput: fc.Arbitrary<DrawShapeInput> = fc
   .record({
-    centre: fc.record({
+    center: fc.record({
       lat: degreesOnGrid(SAFE_LATITUDE),
       lng: degreesOnGrid(SAFE_LONGITUDE),
     }),
@@ -128,13 +128,13 @@ const polygonInput: fc.Arbitrary<DrawShapeInput> = fc
       { minLength: MIN_POLYGON_VERTICES, maxLength: MAX_POLYGON_VERTICES },
     ),
   })
-  .map(({ centre, radii }) => ({
+  .map(({ center, radii }) => ({
     kind: "polygon",
     vertices: radii.map((radius, index) => {
       const bearing = (2 * Math.PI * index) / radii.length;
       return snapToGrid({
-        lat: centre.lat + radius * Math.cos(bearing),
-        lng: centre.lng + radius * Math.sin(bearing),
+        lat: center.lat + radius * Math.cos(bearing),
+        lng: center.lng + radius * Math.sin(bearing),
       });
     }),
   }));

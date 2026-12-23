@@ -11,7 +11,7 @@ function markup(container: HTMLElement): string {
 }
 
 describe("PrivacyPage English markup", () => {
-  it("renders the same text, headings, lists and links as before the text moved into the catalogue and the page moved to the Worker", async () => {
+  it("renders the same text, headings, lists and links as before the text moved into the catalog and the page moved to the Worker", async () => {
     await expect(markup(await privacyPageDom())).toMatchFileSnapshot(
       "./PrivacyPage.english.snap.html",
     );

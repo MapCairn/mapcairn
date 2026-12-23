@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import {
   createFormatterRegistry,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   type FeedLayerDefinition,
   SAMPLE_ALERT_LAYER,
   samplePoint,
@@ -17,7 +17,7 @@ import { hatchPrefix } from "./glyphGeometry";
 import * as styles from "./Layers.css";
 
 const tags = definePrivateElements();
-const messages = new FakeMessageCatalogue();
+const messages = new FakeMessageCatalog();
 
 const WITH_LINK: FeedLayerDefinition = {
   ...SAMPLE_ALERT_LAYER,
@@ -207,7 +207,7 @@ describe("the private feature card element", () => {
       expect(pressed).toBe(toggle);
       expect(pressed.getAttribute("aria-pressed")).toBe("true");
       expect(pressed.textContent?.trim()).toBe(view.select);
-      // A second signal beside the colour and the state: the icon changes.
+      // A second signal beside the color and the state: the icon changes.
       expect(pressed.querySelector("svg")?.innerHTML).not.toBe(notSelectedIcon);
 
       element.selection = null;
@@ -287,7 +287,7 @@ describe("the private feature card element", () => {
 
   describe("a hatched class glyph", () => {
     const hatched: FeatureCardView["classLine"] = {
-      glyph: { kind: "shape", swatch: "area", colour: "blue", pattern: "dots" },
+      glyph: { kind: "shape", swatch: "area", color: "blue", pattern: "dots" },
       text: "Dense",
     };
 

@@ -96,15 +96,15 @@ for (const width of [320, 390]) {
         ]),
       }));
       expect(drawn.overflows).toBe(false);
-      const colourOf = (name: string): Set<string> =>
+      const colorOf = (name: string): Set<string> =>
         new Set(
           drawn.backgrounds
             .filter(([blockTheme]) => blockTheme === name)
-            .map(([, colour]) => colour),
+            .map(([, color]) => color),
         );
-      expect(colourOf("light").size).toBe(1);
-      expect(colourOf("dark").size).toBe(1);
-      expect([...colourOf("light")][0]).not.toBe([...colourOf("dark")][0]);
+      expect(colorOf("light").size).toBe(1);
+      expect(colorOf("dark").size).toBe(1);
+      expect([...colorOf("light")][0]).not.toBe([...colorOf("dark")][0]);
     });
   }
 }

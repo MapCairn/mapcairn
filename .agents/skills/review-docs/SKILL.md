@@ -1,6 +1,6 @@
 ---
 name: review-docs
-description: "Check that MapCairn documents are true: every named command, file, export, token, route, setting, number and behaviour verified against the code, no planned feature described as existing, documents that mirror each other in step, and the project's writing rules. Use when asked to review or audit documentation, for any pull request that changes Markdown or a skill or agent file, and before a documentation change merges. It reads documents against the code; review-ui reads interface code, and land-pr covers the pull request itself."
+description: "Check that MapCairn documents are true: every named command, file, export, token, route, setting, number and behavior verified against the code, no planned feature described as existing, documents that mirror each other in step, and the project's writing rules. Use when asked to review or audit documentation, for any pull request that changes Markdown or a skill or agent file, and before a documentation change merges. It reads documents against the code; review-ui reads interface code, and land-pr covers the pull request itself."
 ---
 
 # Review docs
@@ -24,13 +24,13 @@ Read the document line by line. A sentence that states a fact is checked in the 
 | The document names                | Check in                                                                                 |
 | --------------------------------- | ---------------------------------------------------------------------------------------- |
 | a command or script               | `package.json` of the root and the workspace; read what the script runs                  |
-| an export or a prop               | `packages/*/api/*.api.md`, then the source for its behaviour                             |
-| a token, colour or size           | `packages/theme/src/tokens.css.ts` and `tokenValues.ts`                                  |
+| an export or a prop               | `packages/*/api/*.api.md`, then the source for its behavior                             |
+| a token, color or size           | `packages/theme/src/tokens.css.ts` and `tokenValues.ts`                                  |
 | a route, header or origin         | `packages/web/src/server/app.tsx`, `public/_headers`, `src/constants/securityHeaders.ts` |
 | a setting, storage key or default | the adapter and its test; the default is in the code, not the label                      |
 | a number, limit or timeout        | the named constant; a figure with no constant behind it is reported                      |
 | a layer, provider or basemap      | its definition under `packages/web/src/layers/definitions` or `packages/core/src`        |
-| a licence                         | the package `LICENSE`, `scripts/sdkLicences.allowlist.json`, `ATTRIBUTIONS.md`           |
+| a license                         | the package `LICENSE`, `scripts/sdkLicenses.allowlist.json`, `ATTRIBUTIONS.md`           |
 | a CI check, workflow or job       | `.github/workflows`                                                                      |
 | what a test or a check proves     | read the test: a claim about what it covers must match its assertions                    |
 
@@ -45,7 +45,7 @@ Treat these words as claims to count, not as style: "all", "every", "none", "onl
 
 ## 5. Check the writing rules
 
-Apply the rules in `AGENTS.md` ("Conventions") to the changed text only: British English, sentence-case headings, plain specific prose with no puffery, no em dash used as the default connector, no assistant attribution, no maintainer name, no commercial comparison. Do not add a second style guide and do not rewrite for taste.
+Apply the rules in `AGENTS.md` ("Conventions") to the changed text only: American spelling, sentence-case headings, plain specific prose with no puffery, no em dash used as the default connector, no assistant attribution, no maintainer name, no commercial comparison. Do not add a second style guide and do not rewrite for taste.
 
 ## 6. Report
 

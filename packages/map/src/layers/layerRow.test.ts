@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import {
   createFormatterRegistry,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   type LayerDefinition,
   SAMPLE_ALERT_LAYER,
   SAMPLE_FEED_LAYER,
@@ -15,7 +15,7 @@ import type { DataLayerState } from "./layerTypes";
 
 const NOW = Date.UTC(2026, 10, 9, 12);
 const MINUTE = 60_000;
-const messages = new FakeMessageCatalogue();
+const messages = new FakeMessageCatalog();
 const formatters = createFormatterRegistry();
 
 function layerOf(
@@ -79,7 +79,7 @@ describe("LayerRow", () => {
 
   it.each([
     ["the layer", { layer: layerOf(SAMPLE_FEED_LAYER) }],
-    ["the words", { messages: new FakeMessageCatalogue() }],
+    ["the words", { messages: new FakeMessageCatalog() }],
     ["the connection", { online: false }],
     ["the formatters", { formatters: createFormatterRegistry() }],
   ])("is a new view when %s changes", (_name, change) => {

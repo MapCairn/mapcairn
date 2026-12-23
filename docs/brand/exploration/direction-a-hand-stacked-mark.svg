@@ -2,7 +2,7 @@
   <title>Direction A, hand-stacked: four pebble-shaped stones, a wide slab third</title>
   <!-- Direction A keeps the current mark's idea and smooths it: pebble-shaped stones with more
        sides, a thick stone under a thin slab that overhangs it, and a small stone on top, each
-       set a little off the axis of the one below. Colours come from the custom properties
+       set a little off the axis of the one below. Colors come from the custom properties
        named stone and halo, with the brand blue and white as the fallbacks. -->
   <style>
     .stone { fill: var(--stone, #0d70d4); stroke: var(--stone, #0d70d4); }

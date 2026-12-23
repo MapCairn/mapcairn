@@ -45,7 +45,7 @@ import { EditHandleController } from "./editHandles";
 import { Emitter } from "./emitter";
 import { isUserEvent } from "./engineErrors";
 import { loadEngine, type MapLibreModule } from "./engineLoader";
-import { engineMapOptions, neutraliseEngineAccessibility } from "./engineMap";
+import { engineMapOptions, neutralizeEngineAccessibility } from "./engineMap";
 import { FailureDetection } from "./failureDetection";
 import { MapImageExporter } from "./imageExport";
 import { OverlayPlacement } from "./overlayPlacement";
@@ -109,9 +109,9 @@ function isElement(host: MapHostElement): host is MapHostElement & HTMLElement {
  *   detection (`failureDetection.ts`). Of these only the engine loader and the
  *   type-only imports reach `maplibre-gl`.
  *
- *   The port speaks normalised (256 px tile) zoom, and MapLibre counts
+ *   The port speaks normalized (256 px tile) zoom, and MapLibre counts
  *   512 px tiles, so every zoom crossing the boundary goes through
- *   `toEngineZoom` and `toNormalisedZoom`. The adapter adds no controls,
+ *   `toEngineZoom` and `toNormalizedZoom`. The adapter adds no controls,
  *   markers or popups: the pin, measure line and other overlays are drawn by
  *   the ui from `project()`. Data layers (feed points, tile overlays, detail
  *   shapes) are the exception, because hundreds of points or a tiled image
@@ -306,7 +306,7 @@ export class MapLibreMapAdapter implements MapAdapter {
       );
     }
     this.map = map;
-    neutraliseEngineAccessibility(map);
+    neutralizeEngineAccessibility(map);
     this.camera.applyInertia();
 
     const loaded = new Promise<void>((resolve, reject) => {
@@ -412,8 +412,8 @@ export class MapLibreMapAdapter implements MapAdapter {
     return positionOf(map.unproject([point.x, point.y]));
   }
 
-  metresPerPixel(lat?: number): number {
-    return this.placements.metresPerPixel(this.getView(), lat);
+  metersPerPixel(lat?: number): number {
+    return this.placements.metersPerPixel(this.getView(), lat);
   }
 
   /**
@@ -600,10 +600,10 @@ export class MapLibreMapAdapter implements MapAdapter {
       }
       const tap = this.dataLayers.tapAt(event.point.x, event.point.y);
       if (tap) {
-        this.emitter.emit("featureTap", tap);
+        this.emitter.emit("featureClick", tap);
       }
       const click: MapClickEvent = {
-        latlng: positionOf(event.lngLat),
+        position: positionOf(event.lngLat),
         point: { x: event.point.x, y: event.point.y },
         features: this.renderedProperties(event.point.x, event.point.y),
       };

@@ -2,7 +2,7 @@
 
 title: Brand
 sidebar_label: Brand
-description: How to use the MapCairn cairn, its lockups and its tagline, with the clear space, minimum sizes and colours, and where the brand is bold and where it stays quiet.
+description: How to use the MapCairn cairn, its lockups and its tagline, with the clear space, minimum sizes and colors, and where the brand is bold and where it stays quiet.
 ---
 
 # Brand
@@ -18,7 +18,7 @@ There is one primary lockup, one mark on its own and one monochrome form. The ot
 | Primary lockup | `logo-lockup-light.svg`, `logo-lockup-dark.svg`                 | The default wherever the name appears with the mark: a page header, a slide, a README.                             |
 | Mark           | `logo-mark.svg`, `logo-mark-light.svg`, `logo-mark-dark.svg`    | Where the name is already on the page, or there is no room for it: an avatar, an app icon, a header beside a name. |
 | Small cut      | `logo-mark-small.svg`                                           | The mark drawn under 24 px tall, such as a favicon.                                                                |
-| Monochrome     | `logo-mark-one-colour.svg`, `logo-lockup-one-colour.svg`        | Print, embossing, a single-ink use, or any background where the blue does not reach 3:1.                           |
+| Monochrome     | `logo-mark-one-color.svg`, `logo-lockup-one-color.svg`          | Print, embossing, a single-ink use, or any background where the blue does not reach 3:1.                           |
 | Reversed       | `logo-mark-reversed.svg`, `logo-lockup-reversed.svg`            | The brand blue, a dark background or a photograph.                                                                 |
 | Stacked lockup | `logo-lockup-stacked-light.svg`, `logo-lockup-stacked-dark.svg` | A square space where the primary lockup would be too small.                                                        |
 
@@ -29,18 +29,18 @@ There is one primary lockup, one mark on its own and one monochrome form. The ot
 - **Primary lockup:** at least 32 px tall, which is about 111 px wide.
 - **Stacked lockup:** at least 64 px wide.
 
-## Colours
+## Colors
 
 The brand uses the blue of the accent and nothing else.
 
-| Surface        | Stones                                                                   | Name             |
-| -------------- | ------------------------------------------------------------------------ | ---------------- |
-| Light          | `#0d70d4` (accent 600)                                                   | `#2e3438` (text) |
-| Dark           | `#94c1fa`                                                                | `#c9cdcf`        |
-| The brand blue | white (the reversed form)                                                | white            |
-| Anything else  | one colour that reaches 3:1 against the background (the monochrome form) | the same colour  |
+| Surface        | Stones                                                                  | Name             |
+| -------------- | ----------------------------------------------------------------------- | ---------------- |
+| Light          | `#0d70d4` (accent 600)                                                  | `#2e3438` (text) |
+| Dark           | `#94c1fa`                                                               | `#c9cdcf`        |
+| The brand blue | white (the reversed form)                                               | white            |
+| Anything else  | one color that reaches 3:1 against the background (the monochrome form) | the same color   |
 
-The mark files draw the line between stones with a halo in the surface colour, so the halo must match what the mark sits on. The lockups and the monochrome and reversed files have the joints cut out and work on any background.
+The mark files draw the line between stones with a halo in the surface color, so the halo must match what the mark sits on. The lockups and the monochrome and reversed files have the joints cut out and work on any background.
 
 ## Do and do not
 
@@ -53,7 +53,7 @@ Do:
 Do not:
 
 - Redraw, stretch, rotate or rearrange the stones, or let them float apart.
-- Recolour the stones one by one, or add a gradient, a shadow, an outline or a second colour.
+- Recolor the stones one by one, or add a gradient, a shadow, an outline or a second color.
 - Set the name in another typeface or change the space between the mark and the name.
 - Put the mark on a busy background without the monochrome or reversed form.
 - Use the mark as a bullet, an icon for a tool or decoration in the map's controls.

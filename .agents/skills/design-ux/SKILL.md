@@ -1,6 +1,6 @@
 ---
 name: design-ux
-description: "Design how a MapCairn interface change works for people, before and beside the code: task flows for pointer, touch, keyboard and screen reader, every state (loading, slow, empty, partial, failed, offline), what is announced, and the copy as catalogue keys in English. Use when an issue or plan changes what someone sees or does on the map, or when someone asks for flows, states, error or empty messages, or interaction design. Reviewing interface code against DESIGN.md is review-ui; looking at the screen is visual-check."
+description: "Design how a MapCairn interface change works for people, before and beside the code: task flows for pointer, touch, keyboard and screen reader, every state (loading, slow, empty, partial, failed, offline), what is announced, and the copy as catalog keys in English. Use when an issue or plan changes what someone sees or does on the map, or when someone asks for flows, states, error or empty messages, or interaction design. Reviewing interface code against DESIGN.md is review-ui; looking at the screen is visual-check."
 ---
 
 # Design the experience
@@ -17,7 +17,7 @@ Example: an issue asks for one announcement when the device goes offline. Walkin
 ## 1. Read
 
 1. `DESIGN.md`: "Principles", "Layout and slots", the "Components and accessibility contracts" row of every component involved, and the `LiveRegion` row.
-2. The current flow in code: the components and hooks, the existing words in `packages/core/src/messages/en-GB.ts` and the message builders in `packages/core/src/announce`, and the Playwright specs for the area. Reuse a component, a key or a builder before adding one; search for an unused one too.
+2. The current flow in code: the components and hooks, the existing words in `packages/core/src/messages/en-US.ts` and the message builders in `packages/core/src/announce`, and the Playwright specs for the area. Reuse a component, a key or a builder before adding one; search for an unused one too.
 3. Walk the current flow in the running app where the change is visible (`visual-check` section 1 says how to start it on a free port, section 4 how to stop it and check the port is free). A read-only reviewer does not start the app: it works from the code and asks the caller to run `visual-check`.
 
 ## 2. Flows
@@ -33,11 +33,11 @@ Then place it on the map:
 - The chrome slot that owns it, what it covers on a phone, and where it sits in the side panel from 768px wide and on short screens.
 - The sheet detent it opens at, and what the bottom slots do above it. Which surface it is: one tool is open at a time.
 - Camera moves that fit content clear of the sheet, the side panel and the key, and stop when reduced motion is on.
-- Targets of at least 44px and controls of 48px, with 8px between neighbours. Pinch zoom is never blocked.
+- Targets of at least 44px and controls of 48px, with 8px between neighbors. Pinch zoom is never blocked.
 
 ### Walk the task
 
-As the named persona, from a cold start, on a phone and on a desktop, with the keyboard alone and by accessible name: count the steps, scrolls and dead ends to finish the task, and note what is unlabelled, found only by hover or gesture, or moved from where the person last found it. A design that adds steps to a top task says why.
+As the named persona, from a cold start, on a phone and on a desktop, with the keyboard alone and by accessible name: count the steps, scrolls and dead ends to finish the task, and note what is unlabeled, found only by hover or gesture, or moved from where the person last found it. A design that adds steps to a top task says why.
 
 ## 3. States
 
@@ -63,14 +63,14 @@ Recovery: what is kept after a failure, how the person retries (only when they a
 
 ## 4. Copy
 
-A table: key, English (en-GB), where it shows, placeholders. A new key goes into the `MessageKey` union and `en-GB.ts` in the same pull request. English is the only language the project supports, so no translation is written.
+A table: key, English (en-US), where it shows, placeholders. A new key goes into the `MessageKey` union and `en-US.ts` in the same pull request. English is the only language the project supports, so no translation is written.
 
 - People do not read long text: a message is one short line, a label a few words, and detail goes behind a link (#1831 adds a check). Say each fact once, where it is used.
-- British English, sentence case, plain. Say what happened, then what to do: "Could not load. Check your connection." No blame, no jokes, no exclamation marks.
+- American English, sentence case, plain. Say what happened, then what to do: "Could not load. Check your connection." No blame, no jokes, no exclamation marks.
 - Buttons are verbs, and a visible label is contained in the accessible name.
-- Numbers, units, dates and lists through the catalogue's formatters, never joined by hand; counts through `plural`.
+- Numbers, units, dates and lists through the catalog's formatters, never joined by hand; counts through `plural`.
 - SDK copy names no provider; a host's own note says what is sent and to whom, before it is sent.
-- Status that changes on its own (a slow layer, a lost connection) is words, never colour alone.
+- Status that changes on its own (a slow layer, a lost connection) is words, never color alone.
 
 ## 5. Check the design
 
@@ -80,7 +80,7 @@ One line per problem found, naming the heuristic and the state or step it affect
 - **Control.** The person can cancel, undo and leave with Escape, and focus is returned.
 - **Consistency.** It behaves like the map's existing controls, uses their words and reuses their components.
 - **Prevention.** It prevents the error (a control disabled with a reason, not hidden, as `DESIGN.md` does) rather than report it.
-- **Recognition.** Nothing is needed only on hover, only by gesture, only in colour or only from memory.
+- **Recognition.** Nothing is needed only on hover, only by gesture, only in color or only from memory.
 - **Cost.** What it costs in requests and data.
 
 ## 6. Output and hand-over
@@ -89,12 +89,12 @@ Into the issue or plan: the flows, the state tables, the announcements, the copy
 
 - `playwright-tests` for the keyboard route, the failure states (the test seam scripts them) and the `@a11y` test.
 - After the code: `review-ui` on the files, `visual-check` on the screens.
-- A problem outside the change goes under **Issues to file**, with the persona, the task and the heuristic in its body, labelled `a11y` or `design-system` plus `bug` or `enhancement`.
+- A problem outside the change goes under **Issues to file**, with the persona, the task and the heuristic in its body, labeled `a11y` or `design-system` plus `bug` or `enhancement`.
 - A changed component contract updates its `DESIGN.md` row in the same pull request.
 
 ## Do not
 
-- Add a component, a colour or a size where a token or component exists, or a gesture without its keyboard route.
+- Add a component, a color or a size where a token or component exists, or a gesture without its keyboard route.
 - Write copy inline in a component, or invent a threshold or a figure.
 - Review code (`review-ui`) or screenshots (`visual-check`) here.
 - Post on GitHub unless the person asked; put it in your report.

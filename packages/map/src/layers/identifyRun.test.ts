@@ -31,7 +31,7 @@ function layer(
 }
 
 describe("identifiableLayers", () => {
-  it("lists the layers that are on and answer a tap, in catalogue order, with the tiles their controls give", () => {
+  it("lists the layers that are on and answer a tap, in catalog order, with the tiles their controls give", () => {
     const other = { ...SAMPLE_IDENTIFY_LAYER, id: "other" };
     const found = identifiableLayers({
       definitions: [
@@ -136,12 +136,12 @@ describe("outcomeOf", () => {
     features: ids.map((id) => samplePoint(id)),
   });
 
-  it("is null when every layer was cancelled", () => {
+  it("is null when every layer was canceled", () => {
     expect(
       outcomeOf(
         [
-          { kind: "cancelled", layer: a },
-          { kind: "cancelled", layer: b },
+          { kind: "canceled", layer: a },
+          { kind: "canceled", layer: b },
         ],
         2,
       ),
@@ -159,12 +159,12 @@ describe("outcomeOf", () => {
     ]);
   });
 
-  it("counts only the layers that answered or failed as asked, and a cancelled one is no longer available", () => {
+  it("counts only the layers that answered or failed as asked, and a canceled one is no longer available", () => {
     const outcome = outcomeOf(
       [
         found(a, "x"),
         { kind: "failed", layer: b },
-        { kind: "cancelled", layer: layer("c") },
+        { kind: "canceled", layer: layer("c") },
       ],
       5,
     );

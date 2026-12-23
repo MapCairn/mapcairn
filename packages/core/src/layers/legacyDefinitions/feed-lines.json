@@ -23,27 +23,27 @@
   "style": {
     "kind": "shapes",
     "geometry": "line",
-    "colour": {
+    "color": {
       "kind": "category",
       "field": "kind",
       "categories": [
         {
           "value": "main",
           "label": "Main route",
-          "colour": "vermillion",
+          "color": "vermillion",
           "width": 5
         },
         {
           "value": "side",
           "label": "Side route",
-          "colour": "blue",
+          "color": "blue",
           "width": 3,
           "dash": "dashed"
         }
       ],
       "other": {
         "label": "Other route",
-        "colour": "orange",
+        "color": "orange",
         "dash": "dotted"
       }
     }

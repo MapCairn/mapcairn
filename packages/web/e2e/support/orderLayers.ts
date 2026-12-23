@@ -6,7 +6,7 @@ import { expect, type Page } from "@playwright/test";
 import type { MapPage } from "../pages/MapPage";
 
 /*
- * Two opaque raster layers of one kind, each a different solid colour, so only
+ * Two opaque raster layers of one kind, each a different solid color, so only
  * their order in the link can decide which one is seen. The production policy
  * only lets the page reach certain origins, so they borrow an allowed one and
  * the test answers it.
@@ -18,7 +18,7 @@ const TILE_ORIGIN = "https://tiles.openfreemap.org/order";
 export const RED_ID = "order-red";
 export const BLUE_ID = "order-blue";
 
-const COLOURS: Readonly<Record<string, readonly [number, number, number]>> = {
+const COLORS: Readonly<Record<string, readonly [number, number, number]>> = {
   red: [213, 94, 0],
   blue: [0, 114, 178],
 };
@@ -32,7 +32,7 @@ function chunk(type: string, data: Buffer): Buffer {
   return Buffer.concat([length, head, check]);
 }
 
-/** A 1x1 PNG of one colour, which the engine stretches over the whole tile. */
+/** A 1x1 PNG of one color, which the engine stretches over the whole tile. */
 function solidPng([red, green, blue]: readonly [number, number, number]) {
   const header = Buffer.alloc(13);
   header.writeUInt32BE(1, 0);
@@ -58,7 +58,7 @@ function layer(key: string, id: string): LayerDefinition {
       kind: "tiles",
       tiles: `${TILE_ORIGIN}/${key}/{z}/{x}/{y}.png`,
       tileSize: 256,
-      maxzoom: 12,
+      maxZoom: 12,
     },
   };
 }
@@ -69,7 +69,7 @@ export const ORDER_LAYERS: readonly LayerDefinition[] = [
   layer("blue", BLUE_ID),
 ];
 
-/** Answers each layer's tiles with its own solid colour. */
+/** Answers each layer's tiles with its own solid color. */
 export async function mockOrderTiles(page: Page): Promise<void> {
   await page.route(/tiles\.openfreemap\.org\/order\//, (route) => {
     const key = new URL(route.request().url()).pathname.split("/")[2] ?? "";
@@ -77,25 +77,25 @@ export async function mockOrderTiles(page: Page): Promise<void> {
       status: 200,
       contentType: "image/png",
       headers: { "access-control-allow-origin": "*" },
-      body: solidPng(COLOURS[key] ?? [0, 0, 0]),
+      body: solidPng(COLORS[key] ?? [0, 0, 0]),
     });
   });
 }
 
-/** The map at the centre of the sample data, which a link names. */
-const AT_CENTRE = "map=7.00/30.00000/31.00000";
+/** The map at the center of the sample data, which a link names. */
+const AT_CENTER = "map=7.00/30.00000/31.00000";
 
 /** The side of the square of the map, in CSS pixels, that is compared. */
 const PROBE = 64;
 
 /**
- * Draws the centre of the map with the layers (and their control values) of
+ * Draws the center of the map with the layers (and their control values) of
  * one link and returns a screenshot of a small square of it.
  */
-export const centreShooter =
+export const centerShooter =
   (page: Page, mapPage: MapPage) =>
   async (layers: string): Promise<Buffer> => {
-    await mapPage.goto(`#layers=${layers}&${AT_CENTRE}`);
+    await mapPage.goto(`#layers=${layers}&${AT_CENTER}`);
     await expect
       .poll(() => mapPage.host.getAttribute("aria-busy"))
       .toBe("false");

@@ -2,12 +2,12 @@
 // Copyright MapCairn contributors
 import { readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
-import { contrastRatio, parseColour, tokenValues } from "@mapcairn/theme";
+import { contrastRatio, parseColor, tokenValues } from "@mapcairn/theme";
 import { describe, expect, it } from "vitest";
 import { PREVIEW_IMAGES } from "../buildPageMeta";
 import { HEADLINE } from "../product/productContent";
 import { PLAYGROUND_CARD, shareCardInks } from "../product/shareCard";
-import { BRAND_COLOUR } from "./brandColour";
+import { BRAND_COLOR } from "./brandColor";
 import { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH } from "./siteConfig";
 
 const publicFile = (name: string) =>
@@ -18,18 +18,18 @@ const manifest = JSON.parse(publicFile("site.webmanifest")) as {
   background_color?: string;
 };
 
-const brand = parseColour(BRAND_COLOUR);
+const brand = parseColor(BRAND_COLOR);
 
-describe("the brand colour", () => {
+describe("the brand color", () => {
   it("is the accent step the favicon is drawn in", () => {
-    const accent = parseColour(tokenValues.accent[600]);
+    const accent = parseColor(tokenValues.accent[600]);
     for (const channel of ["r", "g", "b"] as const) {
       expect(Math.abs(brand[channel] - accent[channel])).toBeLessThanOrEqual(1);
     }
   });
 
-  it("is the mark colour of the link preview cards", () => {
-    const card = parseColour(
+  it("is the mark color of the link preview cards", () => {
+    const card = parseColor(
       shareCardInks({
         roles: tokenValues.themeValues.light.opaque,
         accent: tokenValues.accent,
@@ -43,7 +43,7 @@ describe("the brand colour", () => {
   it.each(["light", "dark"] as const)(
     "stays at least 3:1 against the %s browser chrome",
     (theme) => {
-      const chrome = parseColour(tokenValues.themeColor[theme]);
+      const chrome = parseColor(tokenValues.themeColor[theme]);
       expect(contrastRatio(brand, chrome)).toBeGreaterThanOrEqual(3);
     },
   );
@@ -87,17 +87,17 @@ describe("the link preview images' alt text", () => {
 });
 
 describe("the web manifest and tile config", () => {
-  it("uses the brand colour for the splash background", () => {
-    expect(manifest.background_color).toBe(BRAND_COLOUR);
+  it("uses the brand color for the splash background", () => {
+    expect(manifest.background_color).toBe(BRAND_COLOR);
   });
 
   it("leaves the browser bar to the page's own light and dark theme-color tags", () => {
     expect(manifest.theme_color).toBeUndefined();
   });
 
-  it("uses the brand colour for the Windows tile", () => {
+  it("uses the brand color for the Windows tile", () => {
     expect(publicFile("browserconfig.xml")).toContain(
-      `<TileColor>${BRAND_COLOUR}</TileColor>`,
+      `<TileColor>${BRAND_COLOR}</TileColor>`,
     );
   });
 });

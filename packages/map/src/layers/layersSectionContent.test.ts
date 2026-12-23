@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   type LayerDefinition,
   SAMPLE_FEED_LAYER,
   SAMPLE_IDENTIFY_LAYER,
@@ -29,7 +29,7 @@ function state(
   } as DataLayerState;
 }
 
-const messages = new FakeMessageCatalogue();
+const messages = new FakeMessageCatalog();
 
 function content(
   layers: readonly DataLayerState[],
@@ -49,7 +49,7 @@ function content(
 }
 
 describe("layersSectionContent", () => {
-  it("writes the catalogue's intro by default, and no title of its own: the sheet's is the panel's", () => {
+  it("writes the catalog's intro by default, and no title of its own: the sheet's is the panel's", () => {
     expect(content([])).not.toHaveProperty("title");
     expect(content([])).toMatchObject({
       intro: "Layers load from public providers only when turned on.",
@@ -61,7 +61,7 @@ describe("layersSectionContent", () => {
     expect(content([], { intro: "" }).intro).toBeNull();
   });
 
-  it("is busy while the catalogue loads", () => {
+  it("is busy while the catalog loads", () => {
     expect(content([], { loading: true }).busy).toBe(true);
     expect(content([]).busy).toBe(false);
   });

@@ -7,7 +7,7 @@ import {
   type FormatterRegistry,
   formatMessage,
   type LayerFeature,
-  type MessageCatalogue,
+  type MessageCatalog,
 } from "@mapcairn/core";
 import {
   html,
@@ -28,11 +28,11 @@ import { SectionElement } from "../panels/Section/SectionElement";
 import { subheadingTemplate } from "../panels/Section/sectionTemplate";
 import type { Announce } from "../ui/LiveRegion/announcer";
 import {
-  type CatalogueStatusElement,
-  defineCatalogueStatus,
-} from "./CatalogueStatusElement";
-import { catalogueWords } from "./catalogueStatusView";
-import { hidesSection } from "./catalogueView";
+  type CatalogStatusElement,
+  defineCatalogStatus,
+} from "./CatalogStatusElement";
+import { catalogWords } from "./catalogStatusView";
+import { hidesSection } from "./catalogView";
 import type { DataLayers } from "./dataLayers";
 import { defineLayerItem, type LayerItemElement } from "./LayerItemElement";
 import { defineLayerOrder, type LayerOrderElement } from "./LayerOrderElement";
@@ -64,7 +64,7 @@ interface ItemState {
 /** What every part of one render reads. */
 interface Drawing {
   readonly layers: DataLayers;
-  readonly messages: MessageCatalogue;
+  readonly messages: MessageCatalog;
 }
 
 /**
@@ -73,12 +73,12 @@ interface Drawing {
  * and while a layer is on, its status, controls, legend, disclaimer and the
  * list of what loaded. The open feature's card, or the list of what a tap
  * found, replaces the panel's content (`FoundElement`), so neither is here.
- * When the catalogue is loading, has failed, is empty or skipped definitions,
- * it says so (`CatalogueStatusElement`), and focus comes to the section's
+ * When the catalog is loading, has failed, is empty or skipped definitions,
+ * it says so (`CatalogStatusElement`), and focus comes to the section's
  * heading when Try again has recovered. It draws nothing for a host whose
  * layers were there from the start and are none.
  *
- * It composes the catalogue status, the turn-off rows, one layer item in
+ * It composes the catalog status, the turn-off rows, one layer item in
  * each `li` and, once two layers are on, the Order on the map list after the
  * groups (`LayerOrderElement`), each made once and kept while it is drawn, so
  * each keeps its focus and its state. It looks nothing up on the page: its
@@ -99,8 +99,8 @@ export class LayersSectionElement extends SectionElement {
 
   /** The layers state the section lists and changes, or null before the parent has handed it over. */
   declare layers: DataLayers | null;
-  /** The active catalogue, or null before the parent has handed it over. */
-  declare messages: MessageCatalogue | null;
+  /** The active catalog, or null before the parent has handed it over. */
+  declare messages: MessageCatalog | null;
   /** Whether the device says it is online. */
   declare online: boolean;
   /** The formatters card and list templates may name. */
@@ -109,7 +109,7 @@ export class LayersSectionElement extends SectionElement {
   declare geometry: RevealGeometry;
   /** Whether the section offers "Turn off all layers", the action for each group and the Undo that follows. */
   declare showTurnOffAll: boolean;
-  /** The line above the layers, in place of the catalogue's; an empty one leaves it out. */
+  /** The line above the layers, in place of the catalog's; an empty one leaves it out. */
   declare intro: string | undefined;
 
   /** The map "Show on map" moves, or null where there is none, as in a guide. */
@@ -119,7 +119,7 @@ export class LayersSectionElement extends SectionElement {
   /** Writes a layer's saved features to a file. */
   saver: FileSaver | undefined = undefined;
   /**
-   * Called after "Show on map" has centred a feature, so the host can make
+   * Called after "Show on map" has centered a feature, so the host can make
    * room for the map: the section keeps the feature clear of the sheet at
    * `REVEAL_DETENT`, so the host should bring the sheet to that detent.
    */
@@ -166,14 +166,14 @@ export class LayersSectionElement extends SectionElement {
     if (
       layers === null ||
       messages === null ||
-      hidesSection(layers.catalogue, layers.layers.length)
+      hidesSection(layers.catalog, layers.layers.length)
     ) {
       return nothing;
     }
     const content = layersSectionContent({
       layers: layers.layers,
       turnedOff: layers.turnedOff,
-      loading: layers.catalogue.status === "loading",
+      loading: layers.catalog.status === "loading",
       intro: this.intro,
       messages,
     });
@@ -196,7 +196,7 @@ export class LayersSectionElement extends SectionElement {
         index === 0 ? this.headingId : undefined,
       ),
     }));
-    return html`${this.#catalogueStatus(drawing)}${
+    return html`${this.#catalogStatus(drawing)}${
       this.showTurnOffAll && drawing.layers.layers.length > 0
         ? this.#turnOffAll(drawing, content.enabledIds)
         : nothing
@@ -254,22 +254,21 @@ export class LayersSectionElement extends SectionElement {
   }
 
   /** Stays drawn while it says nothing, so it knows Try again had focus when it goes. */
-  #catalogueStatus({ layers, messages }: Drawing): CatalogueStatusElement {
-    const { catalogue } = layers;
-    const failedLoad = catalogue.status === "failed";
-    const status = this.#take<CatalogueStatusElement>(
-      "catalogue",
-      defineCatalogueStatus,
+  #catalogStatus({ layers, messages }: Drawing): CatalogStatusElement {
+    const { catalog } = layers;
+    const failedLoad = catalog.status === "failed";
+    const status = this.#take<CatalogStatusElement>(
+      "catalog",
+      defineCatalogStatus,
     );
-    status.catalogue = catalogue;
+    status.catalog = catalog;
     status.layerCount = layers.layers.length;
     status.words = this.#view(
       status,
-      [failedLoad, catalogue.skipped, messages],
-      () =>
-        catalogueWords({ failedLoad, skipped: catalogue.skipped, messages }),
+      [failedLoad, catalog.skipped, messages],
+      () => catalogWords({ failedLoad, skipped: catalog.skipped, messages }),
     );
-    status.retry = () => layers.retryCatalogue();
+    status.retry = () => layers.retryCatalog();
     status.recovered = () => this.heading?.focus({ preventScroll: true });
     return status;
   }

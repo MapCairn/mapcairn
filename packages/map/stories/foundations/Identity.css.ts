@@ -32,19 +32,19 @@ export const tile = style({
   fontSize: tokens.type.small.size,
 });
 
-/** The drawing on a tile. Its background is the basemap area's colour. */
+/** The drawing on a tile. Its background is the basemap area's color. */
 export const tileArt = style({
   display: "block",
   inlineSize: "100%",
   blockSize: "auto",
   borderRadius: tokens.radius.inner,
-  border: `1px solid ${tokens.colour.hairline}`,
+  border: `1px solid ${tokens.color.hairline}`,
 });
 
 /** The casing under a route. */
 export const routeCasing = style({
   fill: "none",
-  stroke: tokens.colour.mapRouteCasing,
+  stroke: tokens.color.mapRouteCasing,
   strokeWidth: `calc(${tokens.space.xs} + ${tokens.space.xxs})`,
   ...roundStroke,
 });
@@ -52,7 +52,7 @@ export const routeCasing = style({
 /** A route's line. */
 export const routeLine = style({
   fill: "none",
-  stroke: tokens.colour.mapRoute,
+  stroke: tokens.color.mapRoute,
   strokeWidth: `calc(${tokens.space.xxs} + ${tokens.focus.innerWidth})`,
   ...roundStroke,
 });
@@ -78,7 +78,7 @@ export const rowCheck = style({
   inlineSize: tokens.space.md,
   blockSize: tokens.space.md,
   fill: "none",
-  stroke: tokens.colour.accent,
+  stroke: tokens.color.accent,
   strokeWidth: tokens.focus.innerWidth,
   strokeLinecap: "round",
   strokeLinejoin: "round",
@@ -86,13 +86,13 @@ export const rowCheck = style({
 
 /** The secondary line of a row sample. */
 export const rowMuted = style({
-  color: tokens.colour.textMuted,
+  color: tokens.color.textMuted,
   fontSize: tokens.type.small.size,
 });
 
 /** Link text: the accent, which stays the text role. */
 export const link = style({
-  color: tokens.colour.accent,
+  color: tokens.color.accent,
   textDecoration: "underline",
 });
 
@@ -100,7 +100,7 @@ export const link = style({
 export const chromeSurface = style({
   padding: tokens.space.md,
   borderRadius: tokens.radius.control,
-  backgroundColor: tokens.colour.surface,
+  backgroundColor: tokens.color.surface,
 });
 
 /** A chip: the accent tint, which stays the role for a chip, a pressed bar button and a hover. */
@@ -110,7 +110,7 @@ export const chip = style({
   minBlockSize: tokens.size.minTarget,
   padding: `0 ${tokens.space.sm}`,
   borderRadius: tokens.radius.pill,
-  border: `1px solid ${tokens.colour.accent}`,
-  backgroundColor: tokens.colour.accentTint,
-  color: tokens.colour.text,
+  border: `1px solid ${tokens.color.accent}`,
+  backgroundColor: tokens.color.accentTint,
+  color: tokens.color.text,
 });

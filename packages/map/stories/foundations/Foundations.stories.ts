@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
-import { colourPage } from "./colour";
+import { colorPage } from "./color";
 import { elevationPage } from "./elevation";
 import { focusPage } from "./focus";
 import { iconsPage } from "./icons";
@@ -26,7 +26,7 @@ function foundation(name: string, render: () => HTMLElement): Story {
   return { name, render };
 }
 
-export const Colour = foundation("Colour", colourPage);
+export const Color = foundation("Color", colorPage);
 export const FocusRing = foundation("Focus ring", focusPage);
 export const ElevationAndShape = foundation(
   "Elevation and shape",

@@ -193,7 +193,7 @@ describe("destroy", () => {
     handle.update({ theme: "dark" });
     expect(handle.getView()).toEqual(last);
     const listener = vi.fn();
-    handle.on("viewchange", listener)();
+    handle.on("viewChange", listener)();
     expect(tools.adapters).toHaveLength(1);
   });
 
@@ -360,7 +360,7 @@ describe("events", () => {
     const handle = mountOn(container(), tools);
     await drawn(handle);
     const listener = vi.fn();
-    const off = handle.on("viewchange", listener);
+    const off = handle.on("viewChange", listener);
     tools.adapters[0]?.setView({ zoom: 6 });
     await vi.waitFor(() => expect(listener).toHaveBeenCalled());
     expect(listener.mock.calls.at(-1)?.[0].zoom).toBe(6);
@@ -532,7 +532,7 @@ describe("options that are not usable", () => {
   it("an empty label, which is no label", async () => {
     const element = container();
     mountOn(element, harness(), { label: "" });
-    expect(element.getAttribute("data-mapcairn")).toBe("unlabelled");
+    expect(element.getAttribute("data-mapcairn")).toBe("unlabeled");
   });
 });
 

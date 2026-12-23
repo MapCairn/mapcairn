@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { createThemeStylesheet, type ThemeColours } from "@mapcairn/theme";
+import { createThemeStylesheet, type ThemeColors } from "@mapcairn/theme";
 
 /** One themed map on the page: the class on its wrapper and what that class changes. */
 export interface ExampleTheme {
-  /** The colour roles to change, in each theme. */
-  readonly colour: {
-    readonly light: Partial<ThemeColours>;
-    readonly dark: Partial<ThemeColours>;
+  /** The color roles to change, in each theme. */
+  readonly color: {
+    readonly light: Partial<ThemeColors>;
+    readonly dark: Partial<ThemeColors>;
   };
   /** A list of plain family names, as `createThemeStylesheet` reads it. */
   readonly fontFamily: string;
@@ -31,7 +31,7 @@ export const EXAMPLE_THEMES: readonly [ExampleTheme, ExampleTheme] = [
     className: "map-pine",
     scope: ".map-pine",
     title: "Pine",
-    colour: {
+    color: {
       light: { accent: "#0b5c3a", accentTint: "#d9efe4" },
       dark: { accent: "#7fd9aa", accentTint: "#17382a" },
     },
@@ -41,7 +41,7 @@ export const EXAMPLE_THEMES: readonly [ExampleTheme, ExampleTheme] = [
     className: "map-heather",
     scope: ".map-heather",
     title: "Heather",
-    colour: {
+    color: {
       light: { accent: "#6b2f8a", accentTint: "#efe0f6" },
       dark: { accent: "#d9aaf0", accentTint: "#3a1f4a" },
     },
@@ -62,8 +62,8 @@ export function createExampleThemeStylesheet(
   themes: readonly ExampleTheme[] = EXAMPLE_THEMES,
 ): string {
   return themes
-    .map(({ scope, colour, fontFamily }) => {
-      const result = createThemeStylesheet({ colour, fontFamily }, { scope });
+    .map(({ scope, color, fontFamily }) => {
+      const result = createThemeStylesheet({ color, fontFamily }, { scope });
       if (!result.ok) {
         throw new Error(
           `The ${scope} theme is below WCAG 2.2 AA or cannot be used.`,

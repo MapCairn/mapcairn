@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { FakeMessageCatalogue, type LanguageOption } from "@mapcairn/core";
+import { FakeMessageCatalog, type LanguageOption } from "@mapcairn/core";
 import { screen, within } from "@testing-library/dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mountElement, unmountElements } from "../../elementTestUtils";
@@ -13,16 +13,16 @@ import {
 } from "./settingsContent";
 
 const tags = definePrivateElements();
-const english = new FakeMessageCatalogue();
+const english = new FakeMessageCatalog();
 
 const TWO: readonly LanguageOption[] = [
-  { tag: "en-GB", label: "English" },
+  { tag: "en-US", label: "English" },
   { tag: "af", label: "Afrikaans" },
 ];
 
 const DEFAULTS: SettingsContentOptions = {
   offered: [],
-  automatic: "en-GB",
+  automatic: "en-US",
   persistent: true,
   privacyHref: "/privacy",
   privacyNote: undefined,
@@ -366,7 +366,7 @@ describe("the private settings element", () => {
         },
       });
 
-      expect(languageOption("en-GB")).toHaveAttribute("lang", "en-GB");
+      expect(languageOption("en-US")).toHaveAttribute("lang", "en-US");
       expect(languageOption("af")).toHaveAttribute("lang", "af");
       expect(languageOption("ar")).toHaveAttribute("lang", "ar");
       expect(languageOption("ar")).toHaveAttribute("dir", "rtl");
@@ -394,22 +394,22 @@ describe("the private settings element", () => {
       });
 
       pickLanguage("auto");
-      pickLanguage("en-GB");
+      pickLanguage("en-US");
 
-      expect(reports.chooseLanguage.mock.calls).toEqual([["auto"], ["en-GB"]]);
+      expect(reports.chooseLanguage.mock.calls).toEqual([["auto"], ["en-US"]]);
       expect(reports.setTheme).not.toHaveBeenCalled();
     });
 
     it("goes back to the language the parent shows when the parent keeps it", async () => {
       const { element } = await mountSettings({
         options: { offered: TWO },
-        selectedLanguage: "en-GB",
+        selectedLanguage: "en-US",
       });
 
       pickLanguage("af");
       await element.updateComplete;
 
-      expect(languageSelect().value).toBe("en-GB");
+      expect(languageSelect().value).toBe("en-US");
     });
 
     it("has a language glyph, hidden from assistive technology, in its label", async () => {
@@ -428,7 +428,7 @@ describe("the private settings element", () => {
     it("is described by the failure status while it shows, and by nothing otherwise", async () => {
       const { element } = await mountSettings({
         options: { offered: TWO },
-        selectedLanguage: "en-GB",
+        selectedLanguage: "en-US",
       });
       expect(languageSelect()).not.toHaveAttribute("aria-describedby");
 
@@ -466,7 +466,7 @@ describe("the private settings element", () => {
     const withFailure = (extra: Properties = {}) =>
       mountSettings({
         options: { offered: TWO },
-        selectedLanguage: "en-GB",
+        selectedLanguage: "en-US",
         languageFailure: FAILED,
         ...extra,
       });
@@ -509,7 +509,7 @@ describe("the private settings element", () => {
     it("shows the language on screen as selected, as the parent hands it", async () => {
       await withFailure();
 
-      expect(languageSelect().value).toBe("en-GB");
+      expect(languageSelect().value).toBe("en-US");
     });
 
     it("asks the parent to retry when Try again is pressed, once for each press", async () => {
@@ -851,7 +851,7 @@ describe("the private settings element", () => {
     it("draws the same words from the content, so it holds no copy of its own", async () => {
       const { element } = await mountSettings();
       element.content = settingsContent(
-        new FakeMessageCatalogue({
+        new FakeMessageCatalog({
           overrides: {
             "settings.theme.dark": "Donker",
             "settings.zoomButtons.label": "Wys zoemknoppies",

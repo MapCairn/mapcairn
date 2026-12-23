@@ -43,7 +43,7 @@ export const gauge: SelectedFeature = {
 };
 
 const CALLS = [
-  "retryCatalogue",
+  "retryCatalog",
   "consumeFocus",
   "setEnabled",
   "turnOff",
@@ -70,7 +70,7 @@ export function layersStates<Spy>(spy: () => Spy) {
   ): DataLayers & Record<(typeof CALLS)[number], Spy> =>
     ({
       layers,
-      catalogue: {
+      catalog: {
         status: "ready",
         skipped: 0,
         refresh: "idle",

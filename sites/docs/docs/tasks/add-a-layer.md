@@ -9,7 +9,7 @@ description: Describe a raster tile layer as data, give it to the map element an
 
 Add a raster tile layer to the map from [Get started](../get-started.md): defined as data, listed in Layers with a switch and an opacity control, turned on from a button of your own too, with its credit in the corner of the map.
 
-The code uses the [`TileLayerDefinition`](../api/core/TileLayerDefinition.md) type, [`emptyLayerCatalogue`](../api/core/emptyLayerCatalogue.md) and the element's [`layersState`](../api/map/MapLayersState.md) and `setLayerEnabled`.
+The code uses the [`TileLayerDefinition`](../api/core/TileLayerDefinition.md) type, [`emptyLayerCatalog`](../api/core/emptyLayerCatalog.md) and the element's [`layersState`](../api/map/MapLayersState.md) and `setLayerEnabled`.
 
 ## What a layer is
 
@@ -42,7 +42,7 @@ const OVERLAY: TileLayerDefinition = {
     kind: "tiles",
     tiles: "https://tiles.example.org/{z}/{x}/{y}.png",
     tileSize: 256,
-    maxzoom: 12,
+    maxZoom: 12,
   },
 };
 
@@ -75,7 +75,7 @@ Now change `src/main.ts`. Delete `createMapAdapter` and `createMap`, and the imp
 import { createMap } from "./layers";
 ```
 
-The element checks every definition when it draws and refuses the list with one `mapcairn-error` that lists each problem, prefixed with the layer's id, so a mistake in a definition shows at once and does not wait for someone to turn the layer on. A list of layers is given once: the element will not take plain `layers` when `services.layers` holds a catalogue of your own.
+The element checks every definition when it draws and refuses the list with one `mapcairn-error` that lists each problem, prefixed with the layer's id, so a mistake in a definition shows at once and does not wait for someone to turn the layer on. A list of layers is given once: the element will not take plain `layers` when `services.layers` holds a catalog of your own.
 
 ## Turn it on
 
@@ -111,13 +111,13 @@ export function wireLayerButton(
 
 Call it with `wireLayerButton(map, "example-overlay", button)` for a button on your page.
 
-The store belongs to the element and stays the same object across redraws, so subscribe once. Its `catalogue` is `loading`, with no layers, while the element has no map drawn, and its listeners are told when a map comes and goes. That is why the button is disabled until the layer is listed.
+The store belongs to the element and stays the same object across redraws, so subscribe once. Its `catalog` is `loading`, with no layers, while the element has no map drawn, and its listeners are told when a map comes and goes. That is why the button is disabled until the layer is listed.
 
 The layer's credit joins the basemap's in the map credits when the layer is on, and goes when it is turned off.
 
 ## Layers from a server
 
-A layer list can be a function that loads the definitions, `(context) => Promise<readonly LayerDefinition[]>` (`LayersLoader`), in place of the list itself. The function may take no parameter. `context.signal` is an `AbortSignal` that fires when the map is destroyed: pass it to `fetch` so a request nobody waits for is cancelled. One it cannot load, or a definition in what it returns that is not valid, is sent as a `mapcairn-error` and the rest are kept. A feed, query or heatmap layer, and a tile layer with an `identify` block, also need `services.layerSource` to load what they show. [Extending MapCairn](../guides/extending.md#supply-layers-at-runtime) describes a catalogue that reads its definitions from a server and leaves out one that fails.
+A layer list can be a function that loads the definitions, `(context) => Promise<readonly LayerDefinition[]>` (`LayersLoader`), in place of the list itself. The function may take no parameter. `context.signal` is an `AbortSignal` that fires when the map is destroyed: pass it to `fetch` so a request nobody waits for is canceled. One it cannot load, or a definition in what it returns that is not valid, is sent as a `mapcairn-error` and the rest are kept. A feed, query or heatmap layer, and a tile layer with an `identify` block, also need `services.layerSource` to load what they show. [Extending MapCairn](../guides/extending.md#supply-layers-at-runtime) describes a catalog that reads its definitions from a server and leaves out one that fails.
 
 ## Before you publish
 

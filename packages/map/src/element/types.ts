@@ -6,11 +6,11 @@ import type {
   LayerDefinition,
   LayerGeometry,
   LayersLoader,
+  MapCommandSource,
   MapEngineError,
-  MapFeatureTap,
+  MapFeatureClick,
   MessageKey,
   MessageStore,
-  PaletteSource,
   SearchResult,
   Services,
   ThemeChoice,
@@ -23,7 +23,7 @@ import type { MapTool } from "./tools";
 
 /** A language a page adds to English, as plain data. */
 export interface MapCairnLanguage {
-  /** A language tag such as `"af"`. Each language has its own, and `"en-GB"` is taken by English. */
+  /** A language tag such as `"af"`. Each language has its own, and `"en-US"` is taken by English. */
   readonly tag: string;
   /** The language's name, in that language. It is what the language switcher shows. */
   readonly label: string;
@@ -101,7 +101,7 @@ export interface MapCairnEngineNotice {
   readonly stopped: string;
   /**
    * The name of a button, such as "Reload the page". Pressing it sends the
-   * `noticeaction` event (`mapcairn-notice-action` on the element) and nothing
+   * `noticeAction` event (`mapcairn-notice-action` on the element) and nothing
    * else: what it does, such as reloading the page, is the page's to decide,
    * so a page that gives `action` must listen for the event, or the button does
    * nothing. An empty or blank text, or leaving it out, means no action: the notice has
@@ -149,7 +149,7 @@ export interface MapCairnOptions {
   /** Languages to offer besides English. The language switcher is in Settings. */
   readonly languages?: readonly MapCairnLanguage[];
   /**
-   * The tag of the language to start on: one the page offers, or `"en-GB"`
+   * The tag of the language to start on: one the page offers, or `"en-US"`
    * when it offers none. Left as the settings have it when left out.
    */
   readonly language?: string;
@@ -199,10 +199,10 @@ export interface MapCairnOptions {
   readonly messageStore?: MessageStore;
   /**
    * The services, whole or in part, that the definition's defaults build on,
-   * as a plain object. What the defaults say these offer as a catalogue cannot
+   * as a plain object. What the defaults say these offer as a catalog cannot
    * also be given as `basemaps`, `layers` or `languages`. For `map`'s own
-   * definition they must be the whole of `Services`, and of layer catalogues
-   * only `emptyLayerCatalogue` itself counts as none.
+   * definition they must be the whole of `Services`, and of layer catalogs
+   * only `emptyLayerCatalog` itself counts as none.
    */
   readonly services?: Partial<Services>;
 }
@@ -226,7 +226,7 @@ export interface MapOverlay {
 
 /** What {@link MapHandle.update} can change after the map is mounted. */
 export interface MapUpdate {
-  /** The id of a basemap in the catalogue. */
+  /** The id of a basemap in the catalog. */
   readonly basemap?: string;
   /** The theme choice. */
   readonly theme?: ThemeChoice;
@@ -235,11 +235,11 @@ export interface MapUpdate {
 /** What a map reports, by event name. Payloads are plain data. */
 export interface MapHandleEvents {
   /** The map stopped moving: the view it now shows. */
-  readonly viewchange: ViewState;
+  readonly viewChange: ViewState;
   /** The map was clicked or tapped at this position. */
   readonly click: LatLng;
   /** A point, shape or line of a layer was tapped. Not emitted while the measure, draw or directions tool is on. */
-  readonly featuretap: MapFeatureTap;
+  readonly featureClick: MapFeatureClick;
   /**
    * The engine failed (`MapEngineError`), or the layers a page gave cannot all
    * be used (`MapCairnError`): the function that loads them failed (kind
@@ -251,7 +251,7 @@ export interface MapHandleEvents {
    * The button of a notice the page worded was pressed: today the action of
    * `engineNotice`. What it does is the page's to decide.
    */
-  readonly noticeaction: NoticeAction;
+  readonly noticeAction: NoticeAction;
 }
 
 /**
@@ -277,14 +277,14 @@ export interface MapHandle {
   /**
    * Shows a search result as the search box does: the map fits the result's
    * `bounds` to at most zoom 16, or, for a result with no `bounds`, moves to its
-   * `centre` at zoom 14. Only `centre` and `bounds` are read. It waits for the
+   * `center` at zoom 14. Only `center` and `bounds` are read. It waits for the
    * map to draw, and does nothing after `destroy()`.
-   * @throws MapCairnError when the centre or a corner of the bounds is not a
+   * @throws MapCairnError when the center or a corner of the bounds is not a
    * position (a latitude from -90 to 90, a longitude from -180 to 180; a
    * west or east edge of the bounds may run from -540 to 540, for a box
    * across the antimeridian, no more than 360 apart).
    */
-  showResult(result: Pick<SearchResult, "centre" | "bounds">): void;
+  showResult(result: Pick<SearchResult, "center" | "bounds">): void;
   /** Changes the basemap or the theme. Does nothing after `destroy()`. */
   update(update: MapUpdate): void;
   /**
@@ -368,7 +368,7 @@ export interface MapHandle {
    * the shapes the person draws, takes no tap and no space in the credits or
    * the key, and goes when `clearOverlay` clears it or the map is destroyed or
    * drawn again. The map gives it its look, one in the data palette with a
-   * dashed outline, so it keeps a mark beside its colour; the page chooses
+   * dashed outline, so it keeps a mark beside its color; the page chooses
    * none. It stays through a basemap change and a switch between flat and
    * globe, and is drawn above the data layers' imagery and below their points.
    * An overlay set before the engine is drawing appears once it is. The shapes
@@ -379,7 +379,7 @@ export interface MapHandle {
    * `MultiPolygon` shapes with positions in range, at most as many shapes and
    * positions as a file the Draw tool imports may hold.
    *
-   * @beta Added with `refreshLayer`; what an overlay can say (a colour, a
+   * @beta Added with `refreshLayer`; what an overlay can say (a color, a
    * label, a tap) is still open.
    */
   setOverlay(id: string, overlay: MapOverlay): void;
@@ -394,7 +394,7 @@ export interface MapHandle {
    */
   clearOverlay(id: string): void;
   /**
-   * Adds commands to the command palette, which `openPalette()` shows. The
+   * Adds commands to the command palette, which `openCommandPalette()` shows. The
    * source is a function the palette calls each time it opens and again just
    * before it runs a command, so it can list what exists at that moment. A
    * command of yours beats one of the SDK's with the same `id`, and returning
@@ -403,7 +403,7 @@ export interface MapHandle {
    * the map is drawn again, and ends when the map is destroyed. After
    * `destroy()` this adds nothing.
    */
-  registerCommands(source: PaletteSource): () => void;
+  registerCommands(source: MapCommandSource): () => void;
   /**
    * Shows the command palette, a dialog that lists the registered commands and
    * finds them as a person types. It does nothing before the interface has
@@ -411,7 +411,7 @@ export interface MapHandle {
    * from a Commands button and a keyboard shortcut; a page that leaves that
    * tool out calls this from its own control.
    */
-  openPalette(): void;
+  openCommandPalette(): void;
   /** Listens for an event and returns the function that stops listening. */
   on<K extends keyof MapHandleEvents>(
     type: K,

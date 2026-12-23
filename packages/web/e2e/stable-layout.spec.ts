@@ -54,7 +54,7 @@ test("waits for a box that a transition has yet to move", async ({ page }) => {
   expect(await box.left()).toBe(box.end);
 });
 
-test("carries on when a transition it waits for is cancelled", async ({
+test("carries on when a transition it waits for is canceled", async ({
   page,
 }) => {
   const box = await startMove(page, `transform ${OUTLASTING_MS}ms linear`);

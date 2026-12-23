@@ -55,7 +55,7 @@
       "control": "intensity"
     },
     "ramp": ["ordinal-1", "ordinal-3", "ordinal-5"],
-    "words": ["Sparse", "Moderate", "Dense"]
+    "labels": ["Sparse", "Moderate", "Dense"]
   },
   "emptyText": "No sample points."
 }

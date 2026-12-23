@@ -10,7 +10,7 @@ import {
   type LayerDefinition,
   type LayerFeature,
   type LayerTemplate,
-  type MessageCatalogue,
+  type MessageCatalog,
   resolveText,
 } from "@mapcairn/core";
 import type { DetailState } from "./dataLayers";
@@ -25,7 +25,7 @@ export interface FeatureCardInput {
   readonly feature: LayerFeature;
   /** The formatters the layer's card template may name. */
   readonly formatters: FormatterRegistry;
-  readonly messages: MessageCatalogue;
+  readonly messages: MessageCatalog;
   /** The time the card's formatters read, in milliseconds. Asked only when the layer has a card. */
   readonly now: () => number;
   /** The affected area of this feature, when one was asked for. */
@@ -44,7 +44,7 @@ export interface DetailButtonView {
 /**
  * Everything a feature card says below the panel's title (`featureTitle`),
  * looked up and filled, as plain data: the element that draws the card holds no
- * copy and calls no catalogue.
+ * copy and calls no catalog.
  */
 export interface FeatureCardView {
   readonly layerName: string;
@@ -74,7 +74,7 @@ export interface FeatureCardView {
 
 /** The label of the affected-area button: `idle` until the area is shown or has failed to load. */
 function detailButtonLabel(
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
   status: DetailState["status"] | undefined,
   idle: string,
 ): string {
@@ -103,7 +103,7 @@ export function featureCardView({
   const card = cardOf(definition);
   const feed = isFeedLayer(definition) ? definition : null;
   const detailSource = feed?.detail;
-  const context = { now: now(), catalogue: messages };
+  const context = { now: now(), catalog: messages };
   const fill = (template: LayerTemplate) =>
     formatTemplate(template, feature.fields, formatters, context);
   const linkValue = card.link ? feature.fields[card.link.field] : undefined;
@@ -148,7 +148,7 @@ export function featureCardView({
 }
 
 function noteFor(
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
   detailSource: DetailSource | undefined,
   status: DetailState["status"] | undefined,
 ): string | null {

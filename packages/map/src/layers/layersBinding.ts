@@ -23,7 +23,7 @@ export interface LayersInputs {
    */
   readonly showTurnOffAll: boolean;
   /**
-   * The line above the layers, in place of the catalogue's `layers.intro` ("Layers
+   * The line above the layers, in place of the catalog's `layers.intro` ("Layers
    * load from public providers only when turned on."), which is not true of every host (one
    * behind a login serves its own data). An empty string leaves the line out.
    */
@@ -38,7 +38,7 @@ export interface LayersInputs {
   /** Writes a layer's saved features to a file. */
   readonly saver: FileSaver;
   /**
-   * Called after "Show on map" has centred a feature, so the host can make
+   * Called after "Show on map" has centered a feature, so the host can make
    * room for the map: the section keeps the feature clear of the sheet at
    * `REVEAL_DETENT`, so the host should bring the sheet to that detent.
    */

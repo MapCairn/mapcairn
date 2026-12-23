@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  type BasemapCatalogue,
-  BUILT_IN_BASEMAP_CATALOGUE,
-  createBasemapCatalogue,
+  type BasemapCatalog,
+  BUILT_IN_BASEMAP_CATALOG,
+  createBasemapCatalog,
   type LatLng,
   type SearchResult,
   type ThemeChoice,
@@ -27,7 +27,7 @@ export const WORLD_VIEW: ViewState = Object.freeze({
 
 const THEMES: readonly ThemeChoice[] = ["light", "dark", "system"];
 const MAX_LATITUDE = 90;
-/** A view's centre may wrap round the world, so it takes a longitude past 180. */
+/** A view's center may wrap round the world, so it takes a longitude past 180. */
 const MAX_CENTER_LONGITUDE = 360;
 /** A measured point is a place on the map, so its longitude is within the world. */
 const MAX_POINT_LONGITUDE = 180;
@@ -43,7 +43,7 @@ const FULL_TURN = 360;
 /** What a mount works from once its options are known to be usable. */
 export interface ValidOptions {
   readonly view: ViewState;
-  readonly basemaps: BasemapCatalogue;
+  readonly basemaps: BasemapCatalog;
   readonly basemapId: string | null;
   readonly label: string | undefined;
   readonly tools: ReadonlySet<MapTool>;
@@ -192,7 +192,7 @@ function assertEdge(value: unknown, name: string, max: number): void {
 }
 
 /**
- * Throws a `MapCairnError` unless `result` has a centre and, when it has
+ * Throws a `MapCairnError` unless `result` has a center and, when it has
  * bounds, bounds whose four edges are numbers in range and whose south edge is
  * not north of the north edge. A box across the antimeridian may be written
  * with its west edge east of its east edge, or with an edge past 180 or -180, as
@@ -200,10 +200,10 @@ function assertEdge(value: unknown, name: string, max: number): void {
  */
 export function assertShownResult(result: unknown): void {
   if (typeof result !== "object" || result === null) {
-    invalid("result must be an object such as { centre: { lat: 1, lng: 2 } }.");
+    invalid("result must be an object such as { center: { lat: 1, lng: 2 } }.");
   }
-  const { centre, bounds } = result as Partial<SearchResult>;
-  assertPosition(centre, "result.centre", MAX_POINT_LONGITUDE);
+  const { center, bounds } = result as Partial<SearchResult>;
+  assertPosition(center, "result.center", MAX_POINT_LONGITUDE);
   if (bounds === undefined) {
     return;
   }
@@ -248,23 +248,23 @@ export function assertTheme(theme: unknown): asserts theme is ThemeChoice {
   }
 }
 
-/** Throws a `MapCairnError` unless the id names a basemap of the catalogue. */
-export function assertBasemap(catalogue: BasemapCatalogue, id: unknown): void {
-  if (typeof id !== "string" || catalogue.get(id) === undefined) {
-    const known = catalogue.basemaps.map((basemap) => basemap.id).join(", ");
+/** Throws a `MapCairnError` unless the id names a basemap of the catalog. */
+export function assertBasemap(catalog: BasemapCatalog, id: unknown): void {
+  if (typeof id !== "string" || catalog.get(id) === undefined) {
+    const known = catalog.basemaps.map((basemap) => basemap.id).join(", ");
     invalid(`basemap "${String(id)}" is not offered. Use one of: ${known}.`);
   }
 }
 
-function catalogueFor(
+function catalogFor(
   basemaps: MapCairnOptions["basemaps"],
-  offered: BasemapCatalogue | undefined,
-): BasemapCatalogue {
+  offered: BasemapCatalog | undefined,
+): BasemapCatalog {
   if (basemaps === undefined) {
-    return offered ?? BUILT_IN_BASEMAP_CATALOGUE;
+    return offered ?? BUILT_IN_BASEMAP_CATALOG;
   }
   try {
-    return createBasemapCatalogue(basemaps);
+    return createBasemapCatalog(basemaps);
   } catch (error) {
     return invalid(
       `basemaps: ${error instanceof Error ? error.message : String(error)}`,
@@ -272,26 +272,26 @@ function catalogueFor(
   }
 }
 
-/** How a page stops its services from offering each catalogue. */
-const WITHOUT_CATALOGUE = {
+/** How a page stops its services from offering each catalog. */
+const WITHOUT_CATALOG = {
   basemaps: "leave services.basemaps out",
-  layers: "pass emptyLayerCatalogue as services.layers",
+  layers: "pass emptyLayerCatalog as services.layers",
   languages: "leave services.languages out",
 } as const;
 
 /**
  * Throws a `MapCairnError` when the page gives as plain data what its services
- * already offer as a catalogue, because neither can be chosen for it.
+ * already offer as a catalog, because neither can be chosen for it.
  */
 function assertGivenOnce(
   options: MapCairnOptions,
   offered: ReturnType<MapDefaults["offeredBy"]>,
 ): void {
-  for (const [name, without] of Object.entries(WITHOUT_CATALOGUE)) {
-    const option = name as keyof typeof WITHOUT_CATALOGUE;
+  for (const [name, without] of Object.entries(WITHOUT_CATALOG)) {
+    const option = name as keyof typeof WITHOUT_CATALOG;
     if (options[option] !== undefined && offered[option] !== undefined) {
       invalid(
-        `${option} is given twice: as plain data and as a catalogue in services.${option}. Remove ${option}, or ${without}.`,
+        `${option} is given twice: as plain data and as a catalog in services.${option}. Remove ${option}, or ${without}.`,
       );
     }
   }
@@ -320,7 +320,7 @@ export function validateOptions(
   assertRegionId(options.regionId);
   assertMainLandmark(options.mainLandmark);
   assertMessageStore(options.messageStore);
-  const basemaps = catalogueFor(options.basemaps, offered.basemaps);
+  const basemaps = catalogFor(options.basemaps, offered.basemaps);
   if (options.basemap !== undefined) {
     assertBasemap(basemaps, options.basemap);
   }

@@ -14,7 +14,7 @@ describe("slotParts", () => {
     ]);
   });
 
-  it("drops the isolate controls a right-to-left catalogue puts around a slot", () => {
+  it("drops the isolate controls a right-to-left catalog puts around a slot", () => {
     expect(slotParts("x ⁨{a}⁩ y")).toEqual([
       { text: "x " },
       { slot: "a" },

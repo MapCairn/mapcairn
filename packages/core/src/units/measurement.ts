@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { message } from "../messages/formatMessage";
-import type { Message, MessageCatalogue } from "../ports/messages";
+import type { Message, MessageCatalog } from "../ports/messages";
 import type { UnitSystem } from "../ports/settings";
 import {
-  metresToFeet,
-  metresToKilometres,
-  metresToMiles,
-  squareMetresToAcres,
-  squareMetresToHectares,
-  squareMetresToSquareFeet,
-  squareMetresToSquareKilometres,
-  squareMetresToSquareMiles,
+  metersToFeet,
+  metersToKilometers,
+  metersToMiles,
+  squareMetersToAcres,
+  squareMetersToHectares,
+  squareMetersToSquareFeet,
+  squareMetersToSquareKilometers,
+  squareMetersToSquareMiles,
 } from "./conversions";
 import { AREA_SYMBOL_KEY, writeDistanceReading, writeReading } from "./reading";
 
@@ -43,8 +43,8 @@ export interface MeasurementReading<Unit extends string> {
  * The message key that names a distance unit in words, with the count it takes.
  */
 export type DistanceUnitMessageKey =
-  | "units.metre"
-  | "units.kilometre"
+  | "units.meter"
+  | "units.kilometer"
   | "units.foot"
   | "units.mile";
 
@@ -52,24 +52,24 @@ export type DistanceUnitMessageKey =
  * The message key that names an area unit in words, with the count it takes.
  */
 export type AreaUnitMessageKey =
-  | "units.squareMetre"
+  | "units.squareMeter"
   | "units.hectare"
-  | "units.squareKilometre"
+  | "units.squareKilometer"
   | "units.squareFoot"
   | "units.acre"
   | "units.squareMile";
 
 const DISTANCE_UNIT_KEY = {
-  m: "units.metre",
-  km: "units.kilometre",
+  m: "units.meter",
+  km: "units.kilometer",
   ft: "units.foot",
   mi: "units.mile",
 } as const satisfies Readonly<Record<DistanceUnit, DistanceUnitMessageKey>>;
 
 const AREA_UNIT_KEY = {
-  m2: "units.squareMetre",
+  m2: "units.squareMeter",
   ha: "units.hectare",
-  km2: "units.squareKilometre",
+  km2: "units.squareKilometer",
   ft2: "units.squareFoot",
   ac: "units.acre",
   mi2: "units.squareMile",
@@ -96,27 +96,27 @@ function roundForDisplay(value: number): number {
 }
 
 /**
- * Picks the unit and rounds a distance for display. Metric uses metres under
- * 1 km and kilometres above; imperial uses feet under 0.1 mi and miles above.
+ * Picks the unit and rounds a distance for display. Metric uses meters under
+ * 1 km and kilometers above; imperial uses feet under 0.1 mi and miles above.
  * The unit is chosen from the rounded figure, so 999.6 m reads "1 km", not
  * "1,000 m".
  *
  * @internal
  */
 export function readDistance(
-  metres: number,
+  meters: number,
   units: UnitSystem,
 ): MeasurementReading<DistanceUnit> {
   if (units === "metric") {
-    const wholeMetres = Math.round(metres);
-    return wholeMetres < 1000
-      ? { value: wholeMetres, unit: "m" }
-      : { value: roundForDisplay(metresToKilometres(metres)), unit: "km" };
+    const wholeMeters = Math.round(meters);
+    return wholeMeters < 1000
+      ? { value: wholeMeters, unit: "m" }
+      : { value: roundForDisplay(metersToKilometers(meters)), unit: "km" };
   }
-  const wholeFeet = Math.round(metresToFeet(metres));
+  const wholeFeet = Math.round(metersToFeet(meters));
   return wholeFeet < FEET_PER_TENTH_OF_A_MILE
     ? { value: wholeFeet, unit: "ft" }
-    : { value: roundForDisplay(metresToMiles(metres)), unit: "mi" };
+    : { value: roundForDisplay(metersToMiles(meters)), unit: "mi" };
 }
 
 /**
@@ -127,69 +127,69 @@ export function readDistance(
  * @internal
  */
 export function readArea(
-  squareMetres: number,
+  squareMeters: number,
   units: UnitSystem,
 ): MeasurementReading<AreaUnit> {
   if (units === "metric") {
-    const wholeSquareMetres = Math.round(squareMetres);
-    if (wholeSquareMetres < 10_000) {
-      return { value: wholeSquareMetres, unit: "m2" };
+    const wholeSquareMeters = Math.round(squareMeters);
+    if (wholeSquareMeters < 10_000) {
+      return { value: wholeSquareMeters, unit: "m2" };
     }
-    if (squareMetres < 1_000_000) {
+    if (squareMeters < 1_000_000) {
       return {
-        value: roundForDisplay(squareMetresToHectares(squareMetres)),
+        value: roundForDisplay(squareMetersToHectares(squareMeters)),
         unit: "ha",
       };
     }
     return {
-      value: roundForDisplay(squareMetresToSquareKilometres(squareMetres)),
+      value: roundForDisplay(squareMetersToSquareKilometers(squareMeters)),
       unit: "km2",
     };
   }
-  const wholeSquareFeet = Math.round(squareMetresToSquareFeet(squareMetres));
+  const wholeSquareFeet = Math.round(squareMetersToSquareFeet(squareMeters));
   if (wholeSquareFeet < SQUARE_FEET_PER_TENTH_OF_AN_ACRE) {
     return { value: wholeSquareFeet, unit: "ft2" };
   }
-  const acres = squareMetresToAcres(squareMetres);
+  const acres = squareMetersToAcres(squareMeters);
   if (acres < ACRES_PER_SQUARE_MILE) {
     return { value: roundForDisplay(acres), unit: "ac" };
   }
   return {
-    value: roundForDisplay(squareMetresToSquareMiles(squareMetres)),
+    value: roundForDisplay(squareMetersToSquareMiles(squareMeters)),
     unit: "mi2",
   };
 }
 
 /**
  * Formats a distance with a short unit, for example "850 m", "1.25 km",
- * "328 ft" or "1.25 mi", as `catalogue` writes it: its figure format, its
+ * "328 ft" or "1.25 mi", as `catalog` writes it: its figure format, its
  * `units.symbol.*` symbols and its `units.reading` order and spacing.
  */
 export function formatDistance(
-  metres: number,
+  meters: number,
   units: UnitSystem,
-  catalogue: MessageCatalogue,
+  catalog: MessageCatalog,
 ): string {
-  const { value, unit } = readDistance(metres, units);
-  return writeDistanceReading(catalogue, value, unit);
+  const { value, unit } = readDistance(meters, units);
+  return writeDistanceReading(catalog, value, unit);
 }
 
 /**
  * Formats an area with a short unit, for example "850 m²", "1.25 ha",
- * "2.5 km²", "1,076 ft²", "1 ac" or "1.93 mi²", as `catalogue` writes it (see
+ * "2.5 km²", "1,076 ft²", "1 ac" or "1.93 mi²", as `catalog` writes it (see
  * {@link formatDistance}).
  */
 export function formatArea(
-  squareMetres: number,
+  squareMeters: number,
   units: UnitSystem,
-  catalogue: MessageCatalogue,
+  catalog: MessageCatalog,
 ): string {
-  const { value, unit } = readArea(squareMetres, units);
-  return writeReading(catalogue, value, AREA_SYMBOL_KEY[unit]);
+  const { value, unit } = readArea(squareMeters, units);
+  return writeReading(catalog, value, AREA_SYMBOL_KEY[unit]);
 }
 
 /**
- * A distance in a given unit as words, "1.25 kilometres": the unit's plural key with the count.
+ * A distance in a given unit as words, "1.25 kilometers": the unit's plural key with the count.
  *
  * @internal
  */
@@ -202,30 +202,30 @@ export function describeDistanceReading(
 
 /**
  * Describes a distance in words for a screen reader, for example
- * "1.25 kilometres" or "1 mile", as a message to format with the active
- * catalogue.
+ * "1.25 kilometers" or "1 mile", as a message to format with the active
+ * catalog.
  *
  * @internal
  */
 export function describeDistance(
-  metres: number,
+  meters: number,
   units: UnitSystem,
 ): Message<DistanceUnitMessageKey> {
-  const { value, unit } = readDistance(metres, units);
+  const { value, unit } = readDistance(meters, units);
   return describeDistanceReading(value, unit);
 }
 
 /**
  * Describes an area in words for a screen reader, for example
  * "1.25 hectares" or "1 square mile", as a message to format with the active
- * catalogue.
+ * catalog.
  *
  * @internal
  */
 export function describeArea(
-  squareMetres: number,
+  squareMeters: number,
   units: UnitSystem,
 ): Message<AreaUnitMessageKey> {
-  const { value, unit } = readArea(squareMetres, units);
+  const { value, unit } = readArea(squareMeters, units);
   return message(AREA_UNIT_KEY[unit], { count: value });
 }

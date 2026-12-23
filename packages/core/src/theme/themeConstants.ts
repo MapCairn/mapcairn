@@ -38,7 +38,7 @@ export const THEME_COLOR_META_NAME = "theme-color";
 /**
  * The `theme-color` meta content for each resolved theme. Opaque hex values
  * only, since browsers ignore transparency here. Keep these in step with the
- * surface colour tokens.
+ * surface color tokens.
  */
 export const THEME_COLOR_META: Readonly<Record<ResolvedTheme, string>> = {
   light: "#fcfcfb",

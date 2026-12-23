@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { EN_GB_CATALOGUE } from "@mapcairn/core";
+import { EN_US_CATALOG } from "@mapcairn/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ELEMENTS_LOAD_TIMEOUT_MS } from "../host/waitLimit";
 import {
@@ -36,7 +36,7 @@ vi.mock("../lit/privateElements", () => ({
   },
 }));
 
-const NOTICE = EN_GB_CATALOGUE["app.banner.engineFailed"];
+const NOTICE = EN_US_CATALOG["app.banner.engineFailed"];
 
 async function arrive(): Promise<void> {
   const { definePrivateElements } = await import("../lit/elements");

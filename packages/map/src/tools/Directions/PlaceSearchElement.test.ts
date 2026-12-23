@@ -3,7 +3,7 @@
 import {
   type Bounds,
   createFakeServices,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   formatMessage,
   type LatLng,
   type SearchResult,
@@ -24,12 +24,12 @@ const NAIROBI: SearchResult = {
   id: "nairobi",
   label: "Nairobi",
   secondaryLabel: "Kenya",
-  centre: { lat: -1.2921, lng: 36.8219 },
+  center: { lat: -1.2921, lng: 36.8219 },
 };
 const MOMBASA: SearchResult = {
   id: "mombasa",
   label: "Mombasa",
-  centre: { lat: -4.0435, lng: 39.6682 },
+  center: { lat: -4.0435, lng: 39.6682 },
 };
 
 type Services = ReturnType<typeof createFakeServices>;
@@ -38,7 +38,7 @@ interface Mounted {
   readonly element: PlaceSearchElement;
   readonly services: Services;
   readonly addStop: ReturnType<
-    typeof vi.fn<(centre: LatLng, label: string) => void>
+    typeof vi.fn<(center: LatLng, label: string) => void>
   >;
   /** What the element has announced, as text, in order. */
   readonly spoken: string[];
@@ -59,7 +59,7 @@ async function mountSearch({
   level = 3,
 }: MountOptions = {}): Promise<Mounted> {
   const spoken: string[] = [];
-  const addStop = vi.fn<(centre: LatLng, label: string) => void>();
+  const addStop = vi.fn<(center: LatLng, label: string) => void>();
   const element = document.createElement(
     tags.placeSearch,
   ) as PlaceSearchElement;
@@ -293,7 +293,7 @@ describe("the private place search element", () => {
     ]);
   });
 
-  it("adds the chosen place with its label and centre, then empties the box and the list", async () => {
+  it("adds the chosen place with its label and center, then empties the box and the list", async () => {
     const { element, services, addStop } = await mountSearch();
     services.fakes.search.setDefaultResults([NAIROBI, MOMBASA]);
     await search(element, "Kenya");
@@ -301,7 +301,7 @@ describe("the private place search element", () => {
     fireEvent.click(results()[1] as HTMLElement);
     await settle(element);
 
-    expect(addStop).toHaveBeenCalledExactlyOnceWith(MOMBASA.centre, "Mombasa");
+    expect(addStop).toHaveBeenCalledExactlyOnceWith(MOMBASA.center, "Mombasa");
     expect(input().value).toBe("");
     expect(results()).toHaveLength(0);
   });
@@ -365,7 +365,7 @@ describe("the private place search element", () => {
   it.each([
     ["network", "Search service not reachable. Check your connection."],
     ["rate-limited", "Too many searches. Wait a moment."],
-    ["unauthorised", "Access to search was refused."],
+    ["unauthorized", "Access to search was refused."],
     ["server", "Search had a problem. Try later."],
   ] as const)(
     "shows what is announced for a %s failure",
@@ -418,7 +418,7 @@ describe("the private place search element", () => {
     expect(spoken).toHaveLength(2);
   });
 
-  it("reads the provider, the catalogue and the announcer it holds at each search", async () => {
+  it("reads the provider, the catalog and the announcer it holds at each search", async () => {
     const { element, services } = await mountSearch();
     const other = createFakeServices();
     other.fakes.search.setDefaultResults([MOMBASA]);
@@ -446,9 +446,9 @@ describe("the private place search element", () => {
     expect(results()).toHaveLength(0);
   });
 
-  it("draws every word again when its content and catalogue change", async () => {
+  it("draws every word again when its content and catalog change", async () => {
     const { element } = await mountSearch();
-    const afrikaans = new FakeMessageCatalogue({
+    const afrikaans = new FakeMessageCatalog({
       language: "af",
       overrides: {
         "tools.directions.searchHeading": "Voeg 'n stop by deur te soek",

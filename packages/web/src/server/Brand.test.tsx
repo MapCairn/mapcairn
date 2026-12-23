@@ -20,7 +20,7 @@ describe("Brand mark", () => {
     expect(mark?.querySelector("title")).toBeNull();
   });
 
-  it("stacks four stones, each drawn as a halo under its outline, with the SVG attributes spelt as SVG spells them", async () => {
+  it("stacks four stones, each drawn as a halo under its outline, with the SVG attributes spelled as SVG spells them", async () => {
     const polygons = (await brand()).querySelectorAll("polygon");
     expect(polygons).toHaveLength(8);
     for (let index = 0; index < polygons.length; index += 2) {
@@ -36,16 +36,16 @@ describe("Brand mark", () => {
     );
   });
 
-  it("takes its colours from the stylesheet: no colour or style attribute", async () => {
+  it("takes its colors from the stylesheet: no color or style attribute", async () => {
     const root = await brand();
     expect(root.querySelector("[style]")).toBeNull();
     for (const element of root.querySelectorAll("[fill], [stroke]")) {
-      const colours = [
+      const colors = [
         element.getAttribute("fill"),
         element.getAttribute("stroke"),
       ];
-      for (const colour of colours) {
-        expect(colour ?? "").not.toMatch(/^(#|rgb|oklch)/);
+      for (const color of colors) {
+        expect(color ?? "").not.toMatch(/^(#|rgb|oklch)/);
       }
     }
   });

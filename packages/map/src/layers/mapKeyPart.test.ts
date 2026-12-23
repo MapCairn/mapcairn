@@ -3,8 +3,8 @@
 import {
   createFakeServices,
   createMessageStore,
-  FakeLayerCatalogue,
-  FakeMessageCatalogue,
+  FakeLayerCatalog,
+  FakeMessageCatalog,
   type LayerDefinition,
   SAMPLE_ALERT_LAYER,
   SAMPLE_FEED_LAYER,
@@ -51,18 +51,18 @@ function setup(
   options: {
     readonly viewport?: Viewport;
     readonly props?: Partial<MapKeyProps>;
-    readonly messages?: FakeMessageCatalogue;
+    readonly messages?: FakeMessageCatalog;
     readonly prefixes?: readonly string[];
   } = {},
 ) {
   const {
     viewport = DESKTOP,
     props = {},
-    messages = new FakeMessageCatalogue(),
+    messages = new FakeMessageCatalog(),
     prefixes = ["key-first"],
   } = options;
   const services = createFakeServices({
-    layers: new FakeLayerCatalogue(DEFINITIONS),
+    layers: new FakeLayerCatalog(DEFINITIONS),
   });
   const sessions = createMountSessions({
     services,
@@ -167,8 +167,8 @@ describe("the map key as a part", () => {
     expect(region()).toBeNull();
   });
 
-  it("words itself from the catalogue it is given, with the layer count as a plural", () => {
-    const messages = new FakeMessageCatalogue({
+  it("words itself from the catalog it is given, with the layer count as a plural", () => {
+    const messages = new FakeMessageCatalog({
       language: "af",
       overrides: {
         "layers.key.title": "Kaartlegende",
@@ -188,7 +188,7 @@ describe("the map key as a part", () => {
   });
 
   describe("how it starts", () => {
-    it("follows the chrome's viewport: open on a desktop, minimised on a phone", () => {
+    it("follows the chrome's viewport: open on a desktop, minimized on a phone", () => {
       const desktop = setup({ viewport: DESKTOP });
       desktop.turnOn(SAMPLE_FEED_LAYER.id);
       expect(expanded()).toBe("true");
@@ -215,7 +215,7 @@ describe("the map key as a part", () => {
     it("takes the host's choice over the screen", () => {
       const open = setup({
         viewport: PHONE,
-        props: { defaultMinimised: false },
+        props: { defaultMinimized: false },
       });
       open.turnOn(SAMPLE_FEED_LAYER.id);
       expect(expanded()).toBe("true");
@@ -223,11 +223,11 @@ describe("the map key as a part", () => {
         key.destroy();
       }
 
-      const minimised = setup({
+      const minimized = setup({
         viewport: DESKTOP,
-        props: { defaultMinimised: true },
+        props: { defaultMinimized: true },
       });
-      minimised.turnOn(SAMPLE_FEED_LAYER.id);
+      minimized.turnOn(SAMPLE_FEED_LAYER.id);
       expect(expanded()).toBe("false");
     });
   });

@@ -295,18 +295,18 @@ export function checkCard(
   }
 }
 
-/** Checks a palette colour name, optionally of one kind of colour. */
-export function checkColourSlot(
+/** Checks a palette color name, optionally of one kind of color. */
+export function checkColorSlot(
   problems: Problems,
   value: unknown,
   path: string,
   kind?: "categorical" | "ordinal",
 ): void {
   if (!isPaletteSlot(value)) {
-    problems.add(path, "must name a palette colour");
+    problems.add(path, "must name a palette color");
   } else if (kind === "ordinal" && !isOrdinalSlot(value)) {
-    problems.add(path, "use an ordinal colour for ordered steps");
+    problems.add(path, "use an ordinal color for ordered steps");
   } else if (kind === "categorical" && !isCategoricalSlot(value)) {
-    problems.add(path, "use a categorical colour for categories");
+    problems.add(path, "use a categorical color for categories");
   }
 }

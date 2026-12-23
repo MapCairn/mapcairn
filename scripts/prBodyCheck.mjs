@@ -88,7 +88,7 @@ export function skipReason({ author, labels, title }) {
  * @param {string} input.title The pull request title.
  * @param {string | null} input.body The pull request description.
  * @param {(line: string) => void} input.log Receives the annotations.
- * @param {(text: string) => void} input.summarise Receives the job summary text.
+ * @param {(text: string) => void} input.summarize Receives the job summary text.
  * @returns {number} The exit code, always 0: this check only warns.
  */
 export function runPrBodyCheck({
@@ -97,7 +97,7 @@ export function runPrBodyCheck({
   title,
   body,
   log,
-  summarise,
+  summarize,
 }) {
   if (skipReason({ author, labels, title }) !== null) {
     return 0;
@@ -107,7 +107,7 @@ export function runPrBodyCheck({
     log(`${ANNOTATION}${warning}`);
   }
   if (warnings.length > 0) {
-    summarise(
+    summarize(
       `### Pull request description\n\n${warnings.map((w) => `- ${w}`).join("\n")}\n`,
     );
   }
@@ -123,7 +123,7 @@ if (isEntryPoint(import.meta.url)) {
       title: process.env.PR_TITLE ?? "",
       body: process.env.PR_BODY ?? "",
       log: console.log,
-      summarise: (text) => {
+      summarize: (text) => {
         if (summaryFile !== undefined) {
           appendFileSync(summaryFile, text);
         }

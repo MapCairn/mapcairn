@@ -56,7 +56,7 @@ export const LOCATE_SCENARIOS = {
 const PALETTE_TOOLS = "search layers directions draw locate settings commands";
 
 /** Opens the command palette and waits for its dialog. */
-async function openPalette({ element }: Steps): Promise<HTMLElement> {
+async function openCommandPalette({ element }: Steps): Promise<HTMLElement> {
   await pressButton(element, "chrome.bar.commands");
   return within(element).findByRole("dialog");
 }
@@ -76,7 +76,7 @@ export const COMMANDS_SCENARIOS = {
     play: async (steps) => {
       await locate(steps);
       await byTestId(steps.element, "locate-error");
-      const dialog = await openPalette(steps);
+      const dialog = await openCommandPalette(steps);
       await within(dialog).findByText(named("palette.unavailable.location"));
     },
   },
@@ -90,7 +90,7 @@ export const COMMANDS_SCENARIOS = {
       await openLayers(steps);
       await turnOn(steps, SAMPLE_FEED_LAYER.id);
       await byTestId(steps.element, "layer-retry-sample-points");
-      const dialog = await openPalette(steps);
+      const dialog = await openCommandPalette(steps);
       await within(dialog).findByText(named("palette.unavailable.layer"));
     },
   },

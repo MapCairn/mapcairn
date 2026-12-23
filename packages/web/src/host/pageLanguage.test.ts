@@ -6,7 +6,7 @@ import { applyPageLanguage } from "./pageLanguage";
 /** A page as the server sends it: English in the main element and Afrikaans in a template beside it. */
 function renderPage(): HTMLElement {
   document.title = "Privacy policy | MapCairn";
-  document.documentElement.lang = "en-GB";
+  document.documentElement.lang = "en-US";
   document.documentElement.dir = "ltr";
   document.body.innerHTML = `<main data-testid="page"><h1>Privacy policy</h1><p>English text</p><template data-language="af" data-title="Privaatheidsbeleid | MapCairn"><h1>Privaatheidsbeleid</h1><p>Afrikaanse teks</p><a href="/x">skakel</a></template></main>`;
   return document.querySelector("main") as HTMLElement;
@@ -64,9 +64,9 @@ describe("applyPageLanguage", () => {
   it("leaves the page as the server wrote it for the language it is already in", () => {
     const main = renderPage();
     const before = main.innerHTML;
-    applyPageLanguage(document, "en-GB");
+    applyPageLanguage(document, "en-US");
     expect(main.innerHTML).toBe(before);
-    expect(document.documentElement.lang).toBe("en-GB");
+    expect(document.documentElement.lang).toBe("en-US");
     expect(document.title).toBe("Privacy policy | MapCairn");
   });
 

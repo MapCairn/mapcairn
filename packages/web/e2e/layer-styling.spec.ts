@@ -18,7 +18,7 @@ import { mockLayerProviders } from "./support/layers";
 test.describe("polygon styling", () => {
   test.use({ reducedMotion: "reduce" });
 
-  test("a graduated layer has a key whose classes differ by more than colour", async ({
+  test("a graduated layer has a key whose classes differ by more than color", async ({
     page,
     mapPage,
   }) => {
@@ -34,7 +34,7 @@ test.describe("polygon styling", () => {
     await expect(entries).toHaveCount(5);
     await expect(entries.first()).toContainText("Under 1 million");
     await expect(entries.last()).toContainText("200 million and above");
-    // The outline gets thicker with each class: a signal beside colour.
+    // The outline gets thicker with each class: a signal beside color.
     const widths = await key
       .locator("[data-part='outline']")
       .evaluateAll((outlines) =>
@@ -50,7 +50,7 @@ test.describe("polygon styling", () => {
     mapPage,
   }) => {
     await mockLayerProviders(page);
-    // France sits at the centre of this view.
+    // France sits at the center of this view.
     await mapPage.goto("#layers=world-countries&map=5.00/46.50000/2.50000");
     await mapPage.openMapOptions();
     await mapPage.openLayerDetails("world-countries");

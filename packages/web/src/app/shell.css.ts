@@ -5,9 +5,9 @@ import { tokens } from "@mapcairn/theme";
 import { style } from "@vanilla-extract/css";
 
 /**
- * The server-rendered stand-in for the map: the map's own background colour,
+ * The server-rendered stand-in for the map: the map's own background color,
  * filling the page, so nothing shifts or flashes when the map mounts. When
- * the pre-paint script has found a stored globe, it is the colour of the
+ * the pre-paint script has found a stored globe, it is the color of the
  * space around the globe instead, as the map region will be.
  */
 export const mapPlaceholder = style({
@@ -15,10 +15,10 @@ export const mapPlaceholder = style({
   gridArea: "1 / 1",
   width: "100%",
   height: "100%",
-  backgroundColor: tokens.colour.mapBackground,
+  backgroundColor: tokens.color.mapBackground,
   selectors: {
     [`:root[${MAP_SHAPE_ATTRIBUTE}="globe"] &`]: {
-      backgroundColor: tokens.colour.mapGlobeSpace,
+      backgroundColor: tokens.color.mapGlobeSpace,
     },
   },
   "@media": {

@@ -8,7 +8,7 @@ import {
   BROWSER_STYLE_URL,
   browserPolicy,
   classifyRequest,
-  colourProblems,
+  colorProblems,
   consumerStyle,
   contentTypeOf,
   decodePng,
@@ -30,7 +30,7 @@ const PAGE = "http://127.0.0.1:4196";
 function png(
   width: number,
   height: number,
-  colourType: number,
+  colorType: number,
   scanlines: Buffer[],
 ): Buffer {
   const chunk = (type: string, data: Buffer): Buffer => {
@@ -43,7 +43,7 @@ function png(
   header.writeUInt32BE(width, 0);
   header.writeUInt32BE(height, 4);
   header[8] = 8;
-  header[9] = colourType;
+  header[9] = colorType;
   return Buffer.concat([
     Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
     chunk("IHDR", header),
@@ -90,7 +90,7 @@ describe("the browser leg's policy", () => {
 describe("the made-up style", () => {
   const style = consumerStyle();
 
-  it("has a background layer in the colour the leg looks for", () => {
+  it("has a background layer in the color the leg looks for", () => {
     expect(style.layers[0]).toMatchObject({
       type: "background",
       paint: { "background-color": MAP_BACKGROUND },
@@ -274,20 +274,20 @@ describe("decodePng and pixelAt", () => {
   });
 });
 
-describe("colourProblems", () => {
-  it("accepts the colour the style paints, to within the rounding of a drawn frame", () => {
-    expect(colourProblems([0x2e, 0x7d, 0x4f, 255], MAP_BACKGROUND)).toEqual([]);
-    expect(colourProblems([0x2f, 0x7c, 0x50, 255], MAP_BACKGROUND)).toEqual([]);
+describe("colorProblems", () => {
+  it("accepts the color the style paints, to within the rounding of a drawn frame", () => {
+    expect(colorProblems([0x2e, 0x7d, 0x4f, 255], MAP_BACKGROUND)).toEqual([]);
+    expect(colorProblems([0x2f, 0x7c, 0x50, 255], MAP_BACKGROUND)).toEqual([]);
   });
 
-  it("names the pixel it found when the colour is something else", () => {
-    const [problem] = colourProblems([255, 255, 255, 255], MAP_BACKGROUND);
+  it("names the pixel it found when the color is something else", () => {
+    const [problem] = colorProblems([255, 255, 255, 255], MAP_BACKGROUND);
     expect(problem).toContain("255, 255, 255");
     expect(problem).toContain(MAP_BACKGROUND);
   });
 
   it("fails an empty (transparent) pixel, which is what an undrawn canvas gives", () => {
-    expect(colourProblems([0, 0, 0, 0], MAP_BACKGROUND)).toHaveLength(1);
+    expect(colorProblems([0, 0, 0, 0], MAP_BACKGROUND)).toHaveLength(1);
   });
 });
 
@@ -336,13 +336,13 @@ describe("contentTypeOf", () => {
 describe("engineStyleProblems", () => {
   const token = "rgb(248, 244, 240)";
 
-  it("accepts a container with the token's colour and hidden controls", () => {
+  it("accepts a container with the token's color and hidden controls", () => {
     expect(
       engineStyleProblems({ container: token, probe: token, controls: "none" }),
     ).toEqual([]);
   });
 
-  it("fails a container that is not the token's colour", () => {
+  it("fails a container that is not the token's color", () => {
     expect(
       engineStyleProblems({
         container: "rgba(0, 0, 0, 0)",

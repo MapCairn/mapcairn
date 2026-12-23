@@ -23,7 +23,7 @@ export function featureTitle(
   context: FormatContext,
 ): string {
   if (!hasCard(definition)) {
-    return resolveText(context.catalogue, definition.name);
+    return resolveText(context.catalog, definition.name);
   }
   return (
     formatTemplate(
@@ -31,6 +31,6 @@ export function featureTitle(
       feature.fields,
       formatters,
       context,
-    ) ?? resolveText(context.catalogue, definition.name)
+    ) ?? resolveText(context.catalog, definition.name)
   );
 }

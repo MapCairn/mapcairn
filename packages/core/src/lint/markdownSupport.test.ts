@@ -10,8 +10,8 @@ import {
 describe("headingAnchors", () => {
   it("gives each heading the anchor GitHub gives it", () => {
     expect(
-      headingAnchors("# A title\n\n## Theme the SDK (with `colours`)\n"),
-    ).toEqual(["a-title", "theme-the-sdk-with-colours"]);
+      headingAnchors("# A title\n\n## Theme the SDK (with `colors`)\n"),
+    ).toEqual(["a-title", "theme-the-sdk-with-colors"]);
   });
 
   it("keeps an underscore and a hyphen, and drops other punctuation", () => {

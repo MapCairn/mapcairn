@@ -27,7 +27,7 @@ import { viewportDetails, waitForStableLayout } from "./support/states";
  * layers here exist only in the test.
  */
 
-const AT_CENTRE = "map=7.00/30.00000/31.00000";
+const AT_CENTER = "map=7.00/30.00000/31.00000";
 const FORMAT_STATUS = "This layer's tiles are in another format.";
 
 /** The fewest pixels a layer that fills the map changes, so a layer that draws is told from one that does not. */
@@ -49,7 +49,7 @@ test.describe("vector tiles that declare their encoding", () => {
     const answer = { body: EMPTY };
     await answerTiles(page, answer);
     const shoot = async () => {
-      await mapPage.goto(`#layers=kind-mlt&${AT_CENTRE}`);
+      await mapPage.goto(`#layers=kind-mlt&${AT_CENTER}`);
       return mapPage.host.screenshot({ animations: "disabled" });
     };
     const blank = await shoot();
@@ -84,7 +84,7 @@ test.describe("vector tiles that declare their encoding", () => {
     }) => {
       await scriptLayers(page, [vectorLayer("kind-mlt", encoding)]);
       await answerTiles(page, { body });
-      await mapPage.goto(`#layers=kind-mlt&${AT_CENTRE}`);
+      await mapPage.goto(`#layers=kind-mlt&${AT_CENTER}`);
       await mapPage.openMapOptions();
       // Only the engine's own wording of an unreadable tile
       // (`TILE_UNREADABLE_MESSAGE`) reaches this status, so these specs pin it.
@@ -104,7 +104,7 @@ test.describe("vector tiles that declare their encoding", () => {
     await scriptLayers(page, [vectorLayer("kind-mlt", "mlt")]);
     const answer = { body: MVT_TILE };
     await answerTiles(page, answer);
-    await mapPage.goto(`#layers=kind-mlt&${AT_CENTRE}`);
+    await mapPage.goto(`#layers=kind-mlt&${AT_CENTER}`);
     await mapPage.openMapOptions();
     const status = page.getByTestId("layer-status-kind-mlt");
     await expect(status).toHaveText(FORMAT_STATUS);
@@ -126,7 +126,7 @@ test.describe("vector tiles that declare their encoding", () => {
     const answer = { body: EMPTY };
     await answerTiles(page, answer);
     const save = async () => {
-      await mapPage.goto(`#layers=kind-mlt&${AT_CENTRE}`);
+      await mapPage.goto(`#layers=kind-mlt&${AT_CENTER}`);
       await mapPage.openMapOptions();
       await expect
         .poll(() => mapPage.host.getAttribute("aria-busy"))
@@ -154,7 +154,7 @@ test.describe("vector tiles that declare their encoding", () => {
         areas: {
           type: "vector",
           tiles: ["https://tiles.openfreemap.org/mlt/{z}/{x}/{y}.pbf"],
-          maxzoom: 14,
+          maxZoom: 14,
           encoding: sourceEncoding,
         },
       },
@@ -181,7 +181,7 @@ test.describe("vector tiles that declare their encoding", () => {
       }),
     );
     const shoot = async () => {
-      await mapPage.goto(`#${AT_CENTRE}`);
+      await mapPage.goto(`#${AT_CENTER}`);
       return mapPage.host.screenshot({ animations: "disabled" });
     };
     const blank = await shoot();
@@ -219,7 +219,7 @@ test.describe("a vector layer whose tiles are in another format @a11y", () => {
           await answerTiles(page, { body: MVT_TILE });
           await page.setViewportSize(viewport);
           await page.emulateMedia({ colorScheme });
-          await mapPage.goto(`#layers=kind-mlt&${AT_CENTRE}`);
+          await mapPage.goto(`#layers=kind-mlt&${AT_CENTER}`);
           await mapPage.openMapOptions();
           const status = page.getByTestId("layer-status-kind-mlt");
           await expect(status).toHaveText(FORMAT_STATUS);

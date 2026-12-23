@@ -47,7 +47,7 @@ const seaTemperatureAnomaly: TileLayerDefinition = {
     tiles:
       "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/GHRSST_L4_MUR_Sea_Surface_Temperature_Anomalies/default/{date}/GoogleMapsCompatible_Level7/{z}/{y}/{x}.png",
     tileSize: 256,
-    maxzoom: 7,
+    maxZoom: 7,
   },
 };
 

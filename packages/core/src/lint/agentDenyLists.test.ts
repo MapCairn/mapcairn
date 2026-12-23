@@ -735,7 +735,7 @@ describe("the guide", () => {
     expect(section).toContain("the maintainer's own signed-in `gh` login");
     expect(section).toContain("never reads or prints a token");
     expect(section).toContain("never uses `--admin`");
-    expect(section).toContain("authorises that step and the chain after it");
+    expect(section).toContain("authorizes that step and the chain after it");
     expect(section).toContain("without asking again between steps");
     expect(section).not.toContain("one yes covers one deployment");
   });
@@ -806,8 +806,8 @@ describe("the release documents agree on approvals and the reviewer", () => {
     }
   });
 
-  it("lets a request that names a step authorise it and the chain after it", () => {
-    const rule = "authorises that step and the chain after it";
+  it("lets a request that names a step authorize it and the chain after it", () => {
+    const rule = "authorizes that step and the chain after it";
     expect(releasing).toContain(rule);
     expect(agents).toContain(rule);
     expect(skill).toContain(rule);

@@ -21,7 +21,7 @@ const VIEW: ViewState = { center: { lat: 10, lng: 20 }, zoom: 6, bearing: 0 };
 const A: LatLng = { lat: 10, lng: 20 };
 const B: LatLng = { lat: 10.5, lng: 20.5 };
 const _C: LatLng = { lat: 9.5, lng: 21 };
-/** Opposite the view centre, so a globe hides it. */
+/** Opposite the view center, so a globe hides it. */
 const FAR: LatLng = { lat: -10, lng: -160 };
 
 async function mapOf(
@@ -69,11 +69,11 @@ describe("accuracyTemplate", () => {
   it("draws a halo and then an outline of the same place and size", async () => {
     const { adapter, placement } = await mapOf();
     const svg = draw(
-      accuracyTemplate(placement, adapter.metresPerPixel(A.lat), A, 20_000),
+      accuracyTemplate(placement, adapter.metersPerPixel(A.lat), A, 20_000),
     );
     const [halo, outline] = [...svg.querySelectorAll("circle")];
     expect(Number(outline?.getAttribute("r"))).toBeCloseTo(
-      20_000 / adapter.metresPerPixel(A.lat),
+      20_000 / adapter.metersPerPixel(A.lat),
       1,
     );
     for (const name of ["cx", "cy", "r"]) {
@@ -118,7 +118,7 @@ describe("crosshairTemplate", () => {
 describe("across the antimeridian on a flat map", () => {
   const WEST: LatLng = { lat: 10, lng: -170 };
 
-  it("draws a pin just across the antimeridian beside the centre, not a world away", async () => {
+  it("draws a pin just across the antimeridian beside the center, not a world away", async () => {
     const { adapter, placement } = await mapOf("flat", {
       center: { lat: 10, lng: 178 },
       zoom: 4,
@@ -132,8 +132,8 @@ describe("across the antimeridian on a flat map", () => {
         .replace("translate(", "")
         .split(" ")[0],
     );
-    const centre = adapter.project(adapter.getView().center);
+    const center = adapter.project(adapter.getView().center);
     // 170 W is 12 degrees east of 178 E: 4096 * 12 / 360 pixels.
-    expect(x - centre.x).toBeCloseTo((4096 * 12) / 360, 1);
+    expect(x - center.x).toBeCloseTo((4096 * 12) / 360, 1);
   });
 });

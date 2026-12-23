@@ -33,7 +33,7 @@ describe("shapeGlyphTemplate", () => {
   ) =>
     drawLit(
       shapeGlyphTemplate(
-        { swatch: "area", colour: "ordinal-3", ...options },
+        { swatch: "area", color: "ordinal-3", ...options },
         patternId,
       ),
     ).querySelector("svg") as SVGSVGElement;
@@ -48,7 +48,7 @@ describe("shapeGlyphTemplate", () => {
     expect(svg.getAttribute("height")).toBe("16");
   });
 
-  it("fills an area with the colour and outlines it in the ink", () => {
+  it("fills an area with the color and outlines it in the ink", () => {
     const svg = draw({ width: 2 });
     const fill = svg.querySelector("[data-part='fill']");
     const outline = svg.querySelector("[data-part='outline']");
@@ -127,10 +127,10 @@ describe("shapeGlyphTemplate", () => {
     expect(ground?.hasAttribute("fill-opacity")).toBe(false);
   });
 
-  it("draws a line as a coloured stroke over a white casing, with its width and dash", () => {
+  it("draws a line as a colored stroke over a white casing, with its width and dash", () => {
     const svg = draw({
       swatch: "line",
-      colour: "vermillion",
+      color: "vermillion",
       width: 5,
       dash: "dotted",
     });
@@ -176,7 +176,7 @@ describe("shapeGlyphTemplate", () => {
   it("takes its size from a class, never a style, so the page's policy allows it", () => {
     const host = drawLit(
       shapeGlyphTemplate(
-        { swatch: "area", colour: "blue", pattern: "dots" },
+        { swatch: "area", color: "blue", pattern: "dots" },
         "mapcairn-hatch-a",
       ),
     );
@@ -189,7 +189,7 @@ describe("shapeGlyphTemplate", () => {
 describe("markerGlyphTemplate", () => {
   const draw = (shape: "circle" | "square" | "diamond" | "triangle") =>
     drawLit(
-      markerGlyphTemplate({ shape, colour: "ordinal-5", radius: 6 }),
+      markerGlyphTemplate({ shape, color: "ordinal-5", radius: 6 }),
     ).querySelector("svg") as SVGSVGElement;
 
   it("is decorative: the words beside it carry the meaning", () => {
@@ -247,20 +247,20 @@ describe("markerGlyphTemplate", () => {
 describe("glyphTemplate", () => {
   const patternId = "mapcairn-hatch-r0";
   const entries: readonly LegendEntry[] = [
-    { label: "Marker", colour: "blue", shape: "diamond", radius: 6 },
-    { label: "Triangle", colour: "ordinal-2", shape: "triangle", radius: 4 },
-    { label: "Square", colour: "vermillion", shape: "square", radius: 9 },
-    { label: "Circle", colour: "ordinal-5", shape: "circle", radius: 3 },
+    { label: "Marker", color: "blue", shape: "diamond", radius: 6 },
+    { label: "Triangle", color: "ordinal-2", shape: "triangle", radius: 4 },
+    { label: "Square", color: "vermillion", shape: "square", radius: 9 },
+    { label: "Circle", color: "ordinal-5", shape: "circle", radius: 3 },
     {
       label: "Area",
-      colour: "blue",
+      color: "blue",
       shape: "circle",
       radius: 6,
       swatch: "area",
     },
     {
       label: "Hatched area",
-      colour: "ordinal-3",
+      color: "ordinal-3",
       shape: "circle",
       radius: 6,
       swatch: "area",
@@ -270,7 +270,7 @@ describe("glyphTemplate", () => {
     },
     {
       label: "Line",
-      colour: "vermillion",
+      color: "vermillion",
       shape: "circle",
       radius: 6,
       swatch: "line",
@@ -279,19 +279,19 @@ describe("glyphTemplate", () => {
     },
     {
       label: "Density",
-      colour: "blue",
+      color: "blue",
       shape: "circle",
       radius: 6,
       swatch: "density",
     },
   ];
 
-  function coloured(entry: LegendEntry): GlyphSpec {
+  function colored(entry: LegendEntry): GlyphSpec {
     return legendGlyphSpec(entry) as GlyphSpec;
   }
 
   it.each(entries)("draws $label as one decorative svg", (entry) => {
-    const host = drawLit(glyphTemplate(coloured(entry), patternId));
+    const host = drawLit(glyphTemplate(colored(entry), patternId));
 
     expect(host.querySelectorAll("svg")).toHaveLength(1);
     expect(host.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
@@ -305,7 +305,7 @@ describe("glyphTemplate", () => {
     const hatched = entry("Hatched area");
     const line = entry("Line");
     const draw = (shown: LegendEntry) =>
-      drawLit(glyphTemplate(coloured(shown), patternId));
+      drawLit(glyphTemplate(colored(shown), patternId));
 
     expect(draw(marker).querySelector("svg g")).not.toBeNull();
     expect(draw(area).querySelector("[data-part='fill']")).not.toBeNull();

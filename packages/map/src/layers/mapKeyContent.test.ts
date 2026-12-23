@@ -3,7 +3,7 @@
 import {
   DEFAULT_MARKER_RADIUS,
   defaultControlValues,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   type LayerDefinition,
   type LegendEntry,
   SAMPLE_ALERT_LAYER,
@@ -20,7 +20,7 @@ import { MAP_KEY_STRIP_LIMIT, mapKeyContent } from "./mapKeyContent";
 const NOW = Date.UTC(2026, 10, 9, 12);
 const TIMED_LAYER: LayerDefinition = {
   ...SAMPLE_TIME_LAYER,
-  legend: [{ label: "Heavy rain", colour: "ordinal-5" }],
+  legend: [{ label: "Heavy rain", color: "ordinal-5" }],
 };
 
 function state(definition: LayerDefinition, enabled = true): DataLayerState {
@@ -37,17 +37,17 @@ function state(definition: LayerDefinition, enabled = true): DataLayerState {
 
 describe("mapKeyContent", () => {
   it("is nothing while no layer that is on has a key", () => {
-    const catalogue = new FakeMessageCatalogue();
+    const catalog = new FakeMessageCatalog();
 
-    expect(mapKeyContent([], catalogue)).toBeNull();
+    expect(mapKeyContent([], catalog)).toBeNull();
     expect(
-      mapKeyContent([state(SAMPLE_FEED_LAYER, false)], catalogue),
+      mapKeyContent([state(SAMPLE_FEED_LAYER, false)], catalog),
     ).toBeNull();
-    expect(mapKeyContent([state(SAMPLE_TILE_LAYER)], catalogue)).toBeNull();
+    expect(mapKeyContent([state(SAMPLE_TILE_LAYER)], catalog)).toBeNull();
   });
 
   it("looks up its words by key, with the layer count as a plural parameter", () => {
-    const catalogue = new FakeMessageCatalogue({
+    const catalog = new FakeMessageCatalog({
       language: "af",
       overrides: {
         "layers.key.title": "Kaartlegende",
@@ -60,7 +60,7 @@ describe("mapKeyContent", () => {
 
     const content = mapKeyContent(
       [state(SAMPLE_FEED_LAYER), state(SAMPLE_ALERT_LAYER)],
-      catalogue,
+      catalog,
     );
 
     expect(content).toMatchObject({
@@ -70,7 +70,7 @@ describe("mapKeyContent", () => {
       scrollingLabel: "Laaglegendes",
     });
     expect(content?.blocks[0]?.label).toBe(`${SAMPLE_FEED_LAYER.name}-legende`);
-    expect(catalogue.calls).toContainEqual({
+    expect(catalog.calls).toContainEqual({
       key: "layers.key.toggle",
       params: { count: 2 },
     });
@@ -79,7 +79,7 @@ describe("mapKeyContent", () => {
   it("counts one layer in the singular", () => {
     const content = mapKeyContent(
       [state(SAMPLE_FEED_LAYER)],
-      new FakeMessageCatalogue(),
+      new FakeMessageCatalog(),
     );
 
     expect(content?.toggleLabel).toBe("Key, 1 layer");
@@ -93,7 +93,7 @@ describe("mapKeyContent", () => {
         state(SAMPLE_TILE_LAYER),
         state(SAMPLE_HEATMAP_LAYER),
       ],
-      new FakeMessageCatalogue(),
+      new FakeMessageCatalog(),
     );
 
     expect(
@@ -120,11 +120,11 @@ describe("mapKeyContent", () => {
   it("says in words which time a layer is set to, and says nothing for one with no time", () => {
     const content = mapKeyContent(
       [state(TIMED_LAYER), state(SAMPLE_FEED_LAYER)],
-      new FakeMessageCatalogue(),
+      new FakeMessageCatalog(),
     );
 
     expect(content?.blocks[0]?.when).toMatch(
-      /^Showing \d\d:\d\d UTC on \d+ \w+ \d{4}$/,
+      /^Showing \d\d:\d\d UTC on \w+ \d+, \d{4}$/,
     );
     expect(content?.blocks[1]?.when).toBeNull();
   });
@@ -137,7 +137,7 @@ describe("mapKeyContent", () => {
         state(SAMPLE_HEATMAP_LAYER),
         state(TIMED_LAYER),
       ],
-      new FakeMessageCatalogue(),
+      new FakeMessageCatalog(),
     );
 
     expect(MAP_KEY_STRIP_LIMIT).toBe(3);
@@ -158,7 +158,7 @@ describe("mapKeyContent", () => {
 
     const content = mapKeyContent(
       [state(wordsOnly), state(SAMPLE_ALERT_LAYER)],
-      new FakeMessageCatalogue(),
+      new FakeMessageCatalog(),
     );
 
     expect(content?.strip).toEqual([
@@ -185,7 +185,7 @@ describe("mapKeyContent", () => {
       },
     };
 
-    const content = mapKeyContent([state(sized)], new FakeMessageCatalogue());
+    const content = mapKeyContent([state(sized)], new FakeMessageCatalog());
 
     expect(content?.blocks[0]?.entries[0].radius).toBe(large);
     expect(content?.strip[0]).toMatchObject({

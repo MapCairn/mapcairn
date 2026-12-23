@@ -5,18 +5,18 @@ import { DEGREES_TO_RADIANS } from "../numbers/angles";
 import type { LatLng } from "../ports/geometry";
 
 /**
- * Mean radius of the Earth in metres, the sphere every draw measure uses.
+ * Mean radius of the Earth in meters, the sphere every draw measure uses.
  *
  * @internal
  */
-export const EARTH_RADIUS_METRES = 6_371_008.8;
+export const EARTH_RADIUS_METERS = 6_371_008.8;
 
 /**
- * The great-circle distance between two positions, in metres (haversine).
+ * The great-circle distance between two positions, in meters (haversine).
  *
  * @internal
  */
-export function distanceMetres(from: LatLng, to: LatLng): number {
+export function distanceMeters(from: LatLng, to: LatLng): number {
   const dLat = (to.lat - from.lat) * DEGREES_TO_RADIANS;
   const dLng = (to.lng - from.lng) * DEGREES_TO_RADIANS;
   const a =
@@ -24,11 +24,11 @@ export function distanceMetres(from: LatLng, to: LatLng): number {
     Math.cos(from.lat * DEGREES_TO_RADIANS) *
       Math.cos(to.lat * DEGREES_TO_RADIANS) *
       Math.sin(dLng / 2) ** 2;
-  return 2 * EARTH_RADIUS_METRES * Math.asin(Math.min(1, Math.sqrt(a)));
+  return 2 * EARTH_RADIUS_METERS * Math.asin(Math.min(1, Math.sqrt(a)));
 }
 
 /**
- * The position reached by travelling `metres` from `from` along a great
+ * The position reached by traveling `meters` from `from` along a great
  * circle on `bearing` (degrees clockwise from north). The longitude is
  * wrapped into [-180, 180].
  *
@@ -37,9 +37,9 @@ export function distanceMetres(from: LatLng, to: LatLng): number {
 export function destinationPoint(
   from: LatLng,
   bearing: number,
-  metres: number,
+  meters: number,
 ): LatLng {
-  const angular = metres / EARTH_RADIUS_METRES;
+  const angular = meters / EARTH_RADIUS_METERS;
   const theta = bearing * DEGREES_TO_RADIANS;
   const phi1 = from.lat * DEGREES_TO_RADIANS;
   const lambda1 = from.lng * DEGREES_TO_RADIANS;
@@ -60,43 +60,43 @@ export function destinationPoint(
 }
 
 /**
- * The points of a circle of `radiusMetres` around `centre`, as an open ring
+ * The points of a circle of `radiusMeters` around `center`, as an open ring
  * of `steps` positions that starts due east and runs anticlockwise.
  *
  * @internal
  */
 export function circleRing(
-  centre: LatLng,
-  radiusMetres: number,
+  center: LatLng,
+  radiusMeters: number,
   steps: number,
 ): LatLng[] {
   const ring: LatLng[] = [];
   for (let step = 0; step < steps; step += 1) {
     ring.push(
-      destinationPoint(centre, 90 - (360 * step) / steps, radiusMetres),
+      destinationPoint(center, 90 - (360 * step) / steps, radiusMeters),
     );
   }
   return ring;
 }
 
 /**
- * The area of a circle of `radiusMetres` on the sphere (a spherical cap), in square metres.
+ * The area of a circle of `radiusMeters` on the sphere (a spherical cap), in square meters.
  *
  * @internal
  */
-export function circleArea(radiusMetres: number): number {
-  const angular = radiusMetres / EARTH_RADIUS_METRES;
-  return 2 * Math.PI * EARTH_RADIUS_METRES ** 2 * (1 - Math.cos(angular));
+export function circleArea(radiusMeters: number): number {
+  const angular = radiusMeters / EARTH_RADIUS_METERS;
+  return 2 * Math.PI * EARTH_RADIUS_METERS ** 2 * (1 - Math.cos(angular));
 }
 
 /**
- * The length of the edge of a circle of `radiusMetres` on the sphere, in metres.
+ * The length of the edge of a circle of `radiusMeters` on the sphere, in meters.
  *
  * @internal
  */
-export function circleCircumference(radiusMetres: number): number {
-  const angular = radiusMetres / EARTH_RADIUS_METRES;
-  return 2 * Math.PI * EARTH_RADIUS_METRES * Math.sin(angular);
+export function circleCircumference(radiusMeters: number): number {
+  const angular = radiusMeters / EARTH_RADIUS_METERS;
+  return 2 * Math.PI * EARTH_RADIUS_METERS * Math.sin(angular);
 }
 
 /**

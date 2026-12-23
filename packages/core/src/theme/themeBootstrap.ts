@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { LanguageOption } from "../messages/languageCatalogue";
+import type { LanguageOption } from "../messages/languageCatalog";
 import { languageDirection } from "../messages/languageDirection";
 import {
   LANGUAGE_STORAGE_KEY,
@@ -28,7 +28,7 @@ const RESOLVE_THEME_SOURCE =
  * Builds the inline script that sets the theme before first paint, so a dark
  * theme never flashes light. It also marks a stored globe map shape on the
  * root element ({@link MAP_SHAPE_ATTRIBUTE}), so the map placeholder starts in
- * the colour of the space around a globe rather than the flat map's. When
+ * the color of the space around a globe rather than the flat map's. When
  * given the languages the host offers, it also sets `lang` and `dir` on the
  * root element to the stored language if (and only if) it is one of them and
  * the current page does not declare a fixed language.

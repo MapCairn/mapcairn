@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
-import { FakeMessageCatalogue } from "../fakes/FakeMessageCatalogue";
+import { FakeMessageCatalog } from "../fakes/FakeMessageCatalog";
 import { isMessageKey, resolveText } from "../messages/resolveText";
 import { MAP_KEY_HELP, mapKeyAction, mapKeyHelp } from "./keyboard";
 
-const english = new FakeMessageCatalogue();
+const english = new FakeMessageCatalog();
 
 function press(
   key: string,
@@ -106,7 +106,7 @@ describe("other keys", () => {
     });
   });
 
-  it("lists the features at the centre with i or I", () => {
+  it("lists the features at the center with i or I", () => {
     expect(mapKeyAction(press("i"))).toEqual({ type: "identify" });
     expect(mapKeyAction(press("I", { shiftKey: true }))).toEqual({
       type: "identify",

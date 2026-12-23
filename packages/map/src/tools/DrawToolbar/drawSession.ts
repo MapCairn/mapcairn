@@ -3,7 +3,7 @@
 import {
   announceDrawEvent,
   type Bounds,
-  type ClipboardPort,
+  type ClipboardWriter,
   createDrawReducer,
   type DrawAction,
   type DrawKeyEvent,
@@ -13,7 +13,7 @@ import {
   decodeShapes,
   describeAxisSuggestion,
   describeShapeImport,
-  distanceMetres,
+  distanceMeters,
   draftOf,
   drawKeyCommand,
   editHandlesFor,
@@ -33,7 +33,7 @@ import {
   type MapHandleDrag,
   type MapProjection,
   type Message,
-  type MessageCatalogue,
+  type MessageCatalog,
   message,
   type ParsedHandleId,
   parseHandleId,
@@ -78,9 +78,9 @@ const CSV_FILENAME = "mapcairn-shapes.csv";
 /** The name of the WKT file. */
 const WKT_FILENAME = "mapcairn-shapes.wkt";
 
-/** What to say when no file could be opened. A cancelled picker says nothing. */
+/** What to say when no file could be opened. A canceled picker says nothing. */
 const FILE_OPEN_MESSAGES: Readonly<
-  Record<Exclude<FileOpenError["kind"], "cancelled">, Message>
+  Record<Exclude<FileOpenError["kind"], "canceled">, Message>
 > = {
   "too-large": describeShapeImport({ ok: false, kind: "too-large" }),
   unreadable: message("tools.draw.file.unreadable", {}),
@@ -122,26 +122,26 @@ export interface DrawSessionSnapshot {
 
 /**
  * What a draw session reads each time it needs it, so a caller can hand over
- * the latest value (the catalogue, the units, the announcer, a port) without
+ * the latest value (the catalog, the units, the announcer, a port) without
  * rebuilding the session.
  */
 export interface DrawSessionInputs {
-  /** The catalogue that names new shapes and words what the session reports. */
-  readonly messages: () => MessageCatalogue;
+  /** The catalog that names new shapes and words what the session reports. */
+  readonly messages: () => MessageCatalog;
   /** The unit system for the announcements. */
   readonly units: () => UnitSystem;
   /** Speaks a message through the app-wide announcer. */
   readonly announce: () => Announce;
   /** Whether the Draw tool is open. Clicks and keys only work then. */
   readonly active: () => boolean;
-  /** The mounted adapter, or null. Read when a position or the map centre is needed. */
+  /** The mounted adapter, or null. Read when a position or the map center is needed. */
   readonly getAdapter: () => MapAdapter | null;
   /** The projection the map is drawn in, for midpoints and for picking a shape. */
   readonly projection: () => MapProjection;
   /** Offers an export as a download. */
   readonly fileSaver: () => FileSaver;
   /** Holds the copied link. */
-  readonly clipboard: () => ClipboardPort;
+  readonly clipboard: () => ClipboardWriter;
   /** The address, which a copied link is built from. */
   readonly url: () => UrlState;
   /** Asks the person for a file, or undefined when the host has no way to. */
@@ -179,8 +179,8 @@ export interface DrawSession {
   ) => void;
   /** Adds a point, or starts a shape, at a position. */
   readonly addPoint: (at: LatLng) => void;
-  /** Adds a point at the map centre, or moves the selected vertex there. */
-  readonly placeAtCentre: () => void;
+  /** Adds a point at the map center, or moves the selected vertex there. */
+  readonly placeAtCenter: () => void;
   /** Moves the selected vertex to a position. */
   readonly moveSelectedTo: (at: LatLng) => void;
   /** Moves the selected vertex by screen pixels (positive x is right, positive y is down). */
@@ -207,20 +207,22 @@ export interface DrawSession {
   readonly stepVertex: (delta: 1 | -1) => void;
   /** Removes the selected vertex. */
   readonly removeVertex: () => void;
-  /** Adds a vertex at the map centre after the selected one. */
-  readonly insertAtCentre: () => void;
+  /** Adds a vertex at the map center after the selected one. */
+  readonly insertAtCenter: () => void;
   /** Removes the selected shape. */
   readonly deleteSelected: () => void;
   /** Removes the shape with this id, whether it is selected or not. */
   readonly deleteShape: (shapeId: string) => void;
   /** Removes every shape. */
   readonly clear: () => void;
-  /** Sets the selected circle's radius to its distance from the map centre. */
-  readonly setRadiusToCentre: () => void;
+  /** Sets the selected circle's radius to its distance from the map center. */
+  readonly setRadiusToCenter: () => void;
   /** Multiplies the selected circle's radius. */
   readonly scaleRadius: (factor: number) => void;
   /** A click or tap on the map. Starts, extends or selects a shape. */
-  readonly onMapClick: (event: Pick<MapClickEvent, "latlng" | "point">) => void;
+  readonly onMapClick: (
+    event: Pick<MapClickEvent, "position" | "point">,
+  ) => void;
   /**
    * Selects the finished shape whose outline is at a pixel, even while the tool
    * is closed, and returns whether there was one. A shape being drawn is never
@@ -319,7 +321,7 @@ function moveAction(
       type: "insertVertex",
       shapeId: current.shapeId,
       index: current.index,
-      at: drag.latlng,
+      at: drag.position,
       coalesceKey: current.key,
     };
   }
@@ -328,7 +330,7 @@ function moveAction(
       type: "moveVertex",
       shapeId: current.shapeId,
       index: current.index,
-      to: drag.latlng,
+      to: drag.position,
       coalesceKey: current.key,
     };
   }
@@ -339,7 +341,7 @@ function moveAction(
     ? {
         type: "setRadius",
         shapeId: current.shapeId,
-        metres: distanceMetres(middle, drag.latlng),
+        meters: distanceMeters(middle, drag.position),
         coalesceKey: current.key,
       }
     : null;
@@ -361,8 +363,8 @@ function initialState(encoded: string | undefined, reduce: Reducer): DrawState {
  * link that carries them, and written only into the link `copyLink` builds.
  *
  * @remarks The pure rules live in core (`createDrawReducer` and friends). The
- *   session adds what needs the map and the ports: the map centre and
- *   projection for "at map centre", nudges and shape picking, the announcer,
+ *   session adds what needs the map and the ports: the map center and
+ *   projection for "at map center", nudges and shape picking, the announcer,
  *   the file saver and opener, the clipboard and the address.
  *
  *   Announcements follow the reducer's `lastEvent` once the session has been
@@ -374,7 +376,7 @@ function initialState(encoded: string | undefined, reduce: Reducer): DrawState {
  *   the session is made, so a session that is made and dropped leaves nothing behind.
  */
 export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
-  let reducer: { messages: MessageCatalogue; reduce: Reducer } | null = null;
+  let reducer: { messages: MessageCatalog; reduce: Reducer } | null = null;
   let running = false;
   let timer: ReturnType<typeof setTimeout> | null = null;
   let spoken: DrawState["lastEvent"] = null;
@@ -477,7 +479,7 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
     say(said, kind);
   }
 
-  function centre(): LatLng | null {
+  function center(): LatLng | null {
     return inputs.getAdapter()?.getView().center ?? null;
   }
 
@@ -485,13 +487,13 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
     const shape = getSnapshot().state.shapes.find(
       (candidate) => candidate.id === shapeId,
     );
-    // A point or a circle has one vertex that matters: its centre.
+    // A point or a circle has one vertex that matters: its center.
     const single = shape?.kind === "point" || shape?.kind === "circle";
-    const centreVertex = single ? 0 : null;
+    const centerVertex = single ? 0 : null;
     dispatch({
       type: "select",
       shapeId,
-      vertex: vertex === undefined ? centreVertex : vertex,
+      vertex: vertex === undefined ? centerVertex : vertex,
     });
   }
 
@@ -538,8 +540,8 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
     shown = draftOf(getSnapshot().state)?.id ?? null;
   }
 
-  function placeAtCentre(): void {
-    const at = centre();
+  function placeAtCenter(): void {
+    const at = center();
     if (!at) {
       return;
     }
@@ -569,13 +571,13 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
     });
   }
 
-  function setRadius(metres: number, key?: string): void {
+  function setRadius(meters: number, key?: string): void {
     const shape = selectedShape(getSnapshot().state);
     if (shape?.kind === "circle") {
       dispatch({
         type: "setRadius",
         shapeId: shape.id,
-        metres,
+        meters,
         ...(key === undefined ? {} : { coalesceKey: key }),
       });
     }
@@ -601,12 +603,12 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
     return true;
   }
 
-  function onMapClick(event: Pick<MapClickEvent, "latlng" | "point">): void {
+  function onMapClick(event: Pick<MapClickEvent, "position" | "point">): void {
     if (!inputs.active()) {
       return;
     }
     if (!selectAt(event.point)) {
-      dispatch({ type: "addVertex", at: event.latlng });
+      dispatch({ type: "addVertex", at: event.position });
     }
   }
 
@@ -656,7 +658,7 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
     } else if (command.type === "nudge") {
       nudge(command.dx, command.dy);
     } else {
-      placeAtCentre();
+      placeAtCenter();
     }
     return true;
   }
@@ -776,7 +778,7 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
       }));
     } catch (error) {
       const kind = error instanceof FileOpenError ? error.kind : "unreadable";
-      if (kind !== "cancelled") {
+      if (kind !== "canceled") {
         offeredText = null;
         reportImport("error", FILE_OPEN_MESSAGES[kind]);
       }
@@ -802,7 +804,7 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
     setMode: (kind) => dispatch({ type: "setMode", kind }),
     showPoints,
     addPoint,
-    placeAtCentre,
+    placeAtCenter,
     moveSelectedTo,
     nudge,
     undo: () => dispatch({ type: "undo" }),
@@ -827,8 +829,8 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
         });
       }
     },
-    insertAtCentre() {
-      const at = centre();
+    insertAtCenter() {
+      const at = center();
       const current = getSnapshot().state.selection;
       if (at && current && current.vertex !== null) {
         dispatch({
@@ -847,18 +849,18 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
     },
     deleteShape: (shapeId) => dispatch({ type: "deleteShape", shapeId }),
     clear: () => dispatch({ type: "clear" }),
-    setRadiusToCentre() {
+    setRadiusToCenter() {
       const shape = selectedShape(getSnapshot().state);
-      const at = centre();
+      const at = center();
       const middle = shape?.vertices[0];
       if (shape?.kind === "circle" && at && middle) {
-        setRadius(distanceMetres(middle, at));
+        setRadius(distanceMeters(middle, at));
       }
     },
     scaleRadius(factor) {
       const shape = selectedShape(getSnapshot().state);
-      if (shape?.kind === "circle" && shape.radiusMetres !== undefined) {
-        setRadius(shape.radiusMetres * factor, "radius-scale");
+      if (shape?.kind === "circle" && shape.radiusMeters !== undefined) {
+        setRadius(shape.radiusMeters * factor, "radius-scale");
       }
     },
     onMapClick,

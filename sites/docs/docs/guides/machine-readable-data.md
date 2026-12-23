@@ -2,7 +2,7 @@
 
 title: Machine-readable data
 sidebar_label: Machine-readable data
-description: The JSON files the documentation site publishes for tools and agents (the page manifest, the API catalogue and the search index), with their fields and stability.
+description: The JSON files the documentation site publishes for tools and agents (the page manifest, the API catalog and the search index), with their fields and stability.
 ---
 
 # Machine-readable data

@@ -12,7 +12,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { writeNotices } from "../../../../scripts/bundleLicences.mjs";
+import { writeNotices } from "../../../../scripts/bundleLicenses.mjs";
 import {
   buildIcons,
   ICON_MODULE,
@@ -32,7 +32,7 @@ const MAP = path.join(REPO, "packages/map");
 const WEB = path.join(REPO, "packages/web");
 
 const allowlist = JSON.parse(
-  readFileSync(path.join(REPO, "scripts/sdkLicences.allowlist.json"), "utf8"),
+  readFileSync(path.join(REPO, "scripts/sdkLicenses.allowlist.json"), "utf8"),
 );
 
 const svg = (inside: string) =>
@@ -93,11 +93,11 @@ describe("the map package's icons", () => {
     );
   });
 
-  it("come with the icon package's licence in a notices file the tarball holds", () => {
+  it("come with the icon package's license in a notices file the tarball holds", () => {
     const { notices } = iconStep(MAP, allowlist);
 
     expect(notices).toContain("## @phosphor-icons/core 2.");
-    expect(notices).toContain("Licence: MIT");
+    expect(notices).toContain("License: MIT");
     expect(notices).toContain("Phosphor Icons");
     expect(notices).toContain("Permission is hereby granted");
     expect(
@@ -108,7 +108,7 @@ describe("the map package's icons", () => {
     );
   });
 
-  it("come with the licence of the runtime function the build inlines, in the same notices", () => {
+  it("come with the license of the runtime function the build inlines, in the same notices", () => {
     const { notices } = iconStep(MAP, allowlist);
 
     expect(notices).toContain("## @vanilla-extract/recipes 0.5.");
@@ -198,7 +198,7 @@ describe("the icon step in a package build", () => {
     );
     writeFileSync(
       path.join(folder, "node_modules/icon-set/LICENSE"),
-      "ICON LICENCE",
+      "ICON LICENSE",
     );
     writeFileSync(
       path.join(folder, "node_modules/icon-set/assets/regular/check.svg"),
@@ -227,7 +227,7 @@ describe("the icon step in a package build", () => {
 
     buildIcons(folder, "NOTICES.md");
 
-    expect(readFileSync(notices(), "utf8")).toContain("ICON LICENCE");
+    expect(readFileSync(notices(), "utf8")).toContain("ICON LICENSE");
   });
 
   it.each([
@@ -266,7 +266,7 @@ describe("the icon step in a package build", () => {
 
     buildIcons(folder, "NOTICES.md");
 
-    expect(readFileSync(notices(), "utf8")).toContain("ICON LICENCE");
+    expect(readFileSync(notices(), "utf8")).toContain("ICON LICENSE");
   });
 
   it("leaves a package that copies no icon alone", () => {
@@ -310,7 +310,7 @@ describe("a bundle that holds a package's copied icons", () => {
       "node_modules/icon-set/package.json",
       JSON.stringify({ name: "icon-set", version: "1.0.0", license: "MIT" }),
     );
-    put("node_modules/icon-set/LICENSE", "ICON LICENCE");
+    put("node_modules/icon-set/LICENSE", "ICON LICENSE");
     put(
       "packages/map/package.json",
       JSON.stringify({
@@ -328,7 +328,7 @@ describe("a bundle that holds a package's copied icons", () => {
     });
 
     expect(readFileSync(path.join(root, "NOTICES.md"), "utf8")).toContain(
-      "ICON LICENCE",
+      "ICON LICENSE",
     );
   });
 });

@@ -8,7 +8,7 @@ import type { DirectionsView } from "./directionsView";
 describe("directionsPart", () => {
   const services = {
     units: "metric",
-    centre: () => null,
+    center: () => null,
     direction: "ltr",
     reducedMotion: false,
     online: true,

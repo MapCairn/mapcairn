@@ -13,7 +13,7 @@ import { isDesignGuideEnabled } from "../designGuidePaths";
 import { answerHealth, HEALTH_PATH } from "../healthCheck";
 import { RELEASE } from "../product/releaseFacts.server";
 import { describeServerError } from "../serverErrors";
-import { offeredCatalogues } from "./catalogues";
+import { offeredCatalogs } from "./catalogs";
 import { answerClientErrorReport } from "./logError";
 import { matchPath } from "./matchPath";
 import { redirectMovedPage } from "./movedPages";
@@ -127,14 +127,14 @@ export function createApp(deps: AppDependencies): Hono {
     kind: "not-found" | "unexpected",
     status: number,
   ): Promise<Response> => {
-    const catalogues = await offeredCatalogues();
+    const catalogs = await offeredCatalogs();
     return page(
       (nonce) => (
         <ErrorDocument
           kind={kind}
           nonce={nonce}
           assets={assetsFor("error")}
-          catalogues={catalogues}
+          catalogs={catalogs}
         />
       ),
       status,
@@ -185,12 +185,12 @@ export function createApp(deps: AppDependencies): Hono {
   app.all(PLAYGROUND_PATH, notAllowed(READ_METHODS));
 
   app.get(PRIVACY_PATH, async () => {
-    const catalogues = await offeredCatalogues();
+    const catalogs = await offeredCatalogs();
     return page((nonce) => (
       <PrivacyDocument
         nonce={nonce}
         assets={assetsFor("privacy")}
-        catalogues={catalogues}
+        catalogs={catalogs}
       />
     ));
   });

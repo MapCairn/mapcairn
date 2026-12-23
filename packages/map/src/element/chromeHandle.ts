@@ -2,11 +2,11 @@
 // Copyright MapCairn contributors
 import {
   type AttributionEntry,
-  type BasemapCatalogue,
+  type BasemapCatalog,
   creditsLine,
   type DevicePreferencesValue,
   type LatLng,
-  type MessageCatalogue,
+  type MessageCatalog,
 } from "@mapcairn/core";
 import {
   type ChromeSession,
@@ -31,7 +31,7 @@ import type { SheetPartServices } from "../panels";
 import { createWaitFeedback } from "../session/waitFeedback";
 import type { DirectionsView, DrawView, LocateView } from "../tools";
 import type { DirectionsServiceReads } from "../tools/Directions/directionsServices";
-import { createFreeCentreReader } from "../tools/Directions/freeCentreTarget";
+import { createFreeCenterReader } from "../tools/Directions/freeCenterTarget";
 import { LOCATE_FEEDBACK_MS } from "../tools/locate/locateStatus";
 import type { Announce } from "../ui";
 import {
@@ -61,7 +61,7 @@ export interface MountedChromeFixed {
   /** The map region, drawn into the box the chrome element holds for it. */
   readonly region: MapRegion;
   readonly controller: MapController;
-  readonly basemaps: BasemapCatalogue;
+  readonly basemaps: BasemapCatalog;
   /** Whether the map is wrapped in the page's `main` landmark. */
   readonly mainLandmark: boolean;
   /** The element's container for the sheet's brand, which the host fills. */
@@ -87,7 +87,7 @@ export interface MountedChromeFixed {
 export interface MountedChromeLive {
   readonly map: MapContextValue;
   readonly text: HostText;
-  readonly messages: MessageCatalogue;
+  readonly messages: MessageCatalog;
   readonly announce: Announce;
   /** The settings the chrome reads. */
   readonly settings: {
@@ -202,7 +202,7 @@ export function createMountedChrome(
   const focus = createFocusTargets(() => {
     live?.map.focusMap();
   });
-  const freeCentre = createFreeCentreReader();
+  const freeCenter = createFreeCenterReader();
   const words = createChromeWords();
   const feedback = createIdentifyFeedback();
   const locateWait = createWaitFeedback(LOCATE_FEEDBACK_MS);
@@ -232,12 +232,12 @@ export function createMountedChrome(
   let destroyed = false;
 
   /** The place in the middle of what the open sheet or side panel leaves free, as last measured. */
-  const freeCentreNow = (): LatLng | null => {
+  const freeCenterNow = (): LatLng | null => {
     if (!live?.map.adapter) {
       return null;
     }
     const { chromeState, map, direction } = live;
-    const { pixel } = freeCentre.read(
+    const { pixel } = freeCenter.read(
       chromeGeometryOf(chromeState),
       map,
       direction,
@@ -349,7 +349,7 @@ export function createMountedChrome(
             draw,
             directions,
             map,
-            freeCentre,
+            freeCenter,
             sheetServices: fixed.sheetServices,
             online,
             messages,
@@ -378,7 +378,7 @@ export function createMountedChrome(
       sheet,
       mapKey: slots.mapKey?.(chromeState),
       bottomStart: slots.bottomStart(chromeState),
-      bottomCentre: slots.bottomCentre,
+      bottomCenter: slots.bottomCenter,
       bottomEnd: slots.bottomEnd,
     });
     chrome.flush();
@@ -421,7 +421,7 @@ export function createMountedChrome(
             layers,
             adapter: map.adapter,
             identifies,
-            freeCentre: freeCentreNow,
+            freeCenter: freeCenterNow,
           }),
         ),
     );

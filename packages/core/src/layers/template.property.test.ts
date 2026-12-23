@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { FakeMessageCatalogue } from "../fakes/FakeMessageCatalogue";
+import { FakeMessageCatalog } from "../fakes/FakeMessageCatalog";
 import { fieldValue } from "../propertyTesting/layerArbitraries";
 import { PROPERTY_PARAMETERS } from "../propertyTesting/propertyParameters";
 import {
@@ -40,7 +40,7 @@ const PLACEHOLDER_NAME = /^[a-zA-Z0-9_-]+$/;
 const placeholderNames = fc.stringMatching(PLACEHOLDER_NAME);
 
 const formatters = createFormatterRegistry();
-const catalogue = new FakeMessageCatalogue();
+const catalog = new FakeMessageCatalog();
 
 const fields = fc.dictionary(
   fc.constantFrom("title", "value", "time", "depth", "id"),
@@ -112,7 +112,7 @@ describe("formatTemplate", () => {
       fc.property(templates, fields, fc.integer(), (template, values, now) => {
         const text = formatTemplate(template, values, formatters, {
           now,
-          catalogue,
+          catalog,
         });
         expect(text === null || typeof text === "string").toBe(true);
       }),

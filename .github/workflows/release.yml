@@ -75,7 +75,7 @@ cache-mode: none
 # A dispatched run never overlaps another run of the same version, and a push
 # run is keyed by its commit. The npm job has its own group per version (below),
 # so a push run and a dispatched run never publish one version at once. Nothing
-# that has started is cancelled: a half-finished release is worse than a
+# that has started is canceled: a half-finished release is worse than a
 # waiting one. GitHub does cancel a job that is still pending in a group when a
 # newer one queues behind it.
 concurrency:

@@ -44,7 +44,7 @@ const CIRCLE: DrawShape = {
   kind: "circle",
   label: "Circle 1",
   vertices: [p(36.8219, -1.2921)],
-  radiusMetres: 500,
+  radiusMeters: 500,
   done: true,
 };
 
@@ -104,7 +104,7 @@ describe("shapeGeometry", () => {
 
   it("writes nothing for a shape that is not valid", () => {
     expect(shapeGeometry({ ...LINE, vertices: [p(1, 1)] })).toBeNull();
-    expect(shapeGeometry({ ...CIRCLE, radiusMetres: undefined })).toBeNull();
+    expect(shapeGeometry({ ...CIRCLE, radiusMeters: undefined })).toBeNull();
   });
 });
 
@@ -143,7 +143,7 @@ describe("shapesToGeoJson", () => {
     expect(circle?.properties).toMatchObject({
       type: "circle",
       radius_m: 500,
-      centre: [36.8219, -1.2921],
+      center: [36.8219, -1.2921],
     });
     expect(circle?.properties?.area_m2).toBeCloseTo(Math.PI * 500 * 500, -2);
   });
@@ -158,7 +158,7 @@ describe("shapesToCsv", () => {
     const csv = shapesToCsv([POINT, POLYGON]);
     const lines = csv.split("\r\n");
     expect(lines[0]).toBe(
-      "id,type,area_m2,length_m,geometry,radius_m,centre_lng,centre_lat",
+      "id,type,area_m2,length_m,geometry,radius_m,center_lng,center_lat",
     );
     expect(lines).toHaveLength(3);
     expect(lines[1]?.startsWith("shape-1,point,,,")).toBe(true);
@@ -178,7 +178,7 @@ describe("shapesToCsv", () => {
     expect(length).toMatch(/^\d+\.\d{1,2}$/);
   });
 
-  it("writes a circle's radius and centre after the geometry, so it can be read back", () => {
+  it("writes a circle's radius and center after the geometry, so it can be read back", () => {
     const row = shapesToCsv([CIRCLE]).split("\r\n")[1] ?? "";
     expect(row.startsWith("shape-4,circle,")).toBe(true);
     expect(row.endsWith('",500,36.8219,-1.2921')).toBe(true);
@@ -186,7 +186,7 @@ describe("shapesToCsv", () => {
 
   it("is only the header when there is nothing to export", () => {
     expect(shapesToCsv([])).toBe(
-      "id,type,area_m2,length_m,geometry,radius_m,centre_lng,centre_lat",
+      "id,type,area_m2,length_m,geometry,radius_m,center_lng,center_lat",
     );
   });
 });
@@ -267,16 +267,16 @@ function ringIssueAt(shape: DrawShape, decimals: number) {
 }
 
 describe("shapes too small for six decimals", () => {
-  const small = (radiusMetres: number): DrawShape => ({
+  const small = (radiusMeters: number): DrawShape => ({
     ...CIRCLE,
-    radiusMetres,
+    radiusMeters,
   });
 
-  it("writes a circle of one metre as a ring that does not fold in on itself", () => {
+  it("writes a circle of one meter as a ring that does not fold in on itself", () => {
     expect(ringIssue(shapeGeometry(small(1)))).toBeNull();
   });
 
-  it("writes circles from a centimetre up as valid rings", () => {
+  it("writes circles from a centimeter up as valid rings", () => {
     for (const radius of [0.01, 0.05, 0.1, 0.5, 1, 1.5, 2, 3]) {
       const geometry = shapeGeometry(small(radius));
       expect(geometry?.type, `radius ${radius}`).toBe("Polygon");
@@ -289,7 +289,7 @@ describe("shapes too small for six decimals", () => {
     expect(decimalsOf(shapeGeometry(small(5)))).toBeLessThanOrEqual(6);
   });
 
-  it("writes a line of a few centimetres with two different positions", () => {
+  it("writes a line of a few centimeters with two different positions", () => {
     const line: DrawShape = {
       ...LINE,
       vertices: [p(2.35, 48.85), p(2.3500002, 48.85)],
@@ -298,7 +298,7 @@ describe("shapes too small for six decimals", () => {
     expect(geometry?.coordinates[0]).not.toEqual(geometry?.coordinates[1]);
   });
 
-  it("writes a polygon of a few decimetres as a ring that does not fold in on itself", () => {
+  it("writes a polygon of a few decimeters as a ring that does not fold in on itself", () => {
     const polygon: DrawShape = {
       ...POLYGON,
       vertices: [
@@ -312,7 +312,7 @@ describe("shapes too small for six decimals", () => {
   });
 
   it("writes a small circle that reaches over the antimeridian or a pole at six decimals, as it was drawn", () => {
-    for (const centre of [
+    for (const center of [
       p(179.99999, 0),
       p(-179.99999, 10),
       p(0, 90),
@@ -320,11 +320,11 @@ describe("shapes too small for six decimals", () => {
     ]) {
       const geometry = shapeGeometry({
         ...CIRCLE,
-        vertices: [centre],
-        radiusMetres: 2,
+        vertices: [center],
+        radiusMeters: 2,
       });
-      expect(geometry?.type, JSON.stringify(centre)).toBe("Polygon");
-      expect(decimalsOf(geometry), JSON.stringify(centre)).toBeLessThanOrEqual(
+      expect(geometry?.type, JSON.stringify(center)).toBe("Polygon");
+      expect(decimalsOf(geometry), JSON.stringify(center)).toBeLessThanOrEqual(
         6,
       );
     }
@@ -358,13 +358,13 @@ describe("shapes too small for six decimals", () => {
   });
 });
 
-describe("a circle's centre and radius", () => {
-  // A centre from a tap on the map has many more decimals than six.
+describe("a circle's center and radius", () => {
+  // A center from a tap on the map has many more decimals than six.
   const OFF_GRID = p(36.82190123456789, -1.29210987654321);
-  const circleOf = (radiusMetres: number): DrawShape => ({
+  const circleOf = (radiusMeters: number): DrawShape => ({
     ...CIRCLE,
     vertices: [OFF_GRID],
-    radiusMetres,
+    radiusMeters,
   });
   const cellsOf = (shape: DrawShape): string[] =>
     (shapesToCsv([shape]).split("\r\n")[1] ?? "").split(",").slice(-3);
@@ -374,7 +374,7 @@ describe("a circle's centre and radius", () => {
     expect(decimalsOf(shapeGeometry(shape))).toBeLessThanOrEqual(6);
     expect(shapesToGeoJson([shape]).features[0]?.properties).toMatchObject({
       radius_m: 123.46,
-      centre: [36.821901, -1.29211],
+      center: [36.821901, -1.29211],
     });
     expect(cellsOf(shape)).toEqual(["123.46", "36.821901", "-1.29211"]);
   });
@@ -388,7 +388,7 @@ describe("a circle's centre and radius", () => {
       ).toBeGreaterThan(6);
       expect(shapesToGeoJson([shape]).features[0]?.properties).toMatchObject({
         radius_m: radius,
-        centre: [OFF_GRID.lng, OFF_GRID.lat],
+        center: [OFF_GRID.lng, OFF_GRID.lat],
       });
       expect(cellsOf(shape), `radius ${radius}`).toEqual([
         String(radius),
@@ -409,14 +409,14 @@ describe("a circle's centre and radius", () => {
 });
 
 describe("numbers are written without an exponent", () => {
-  // A circle of a metre on the equator and the prime meridian has coordinates
+  // A circle of a meter on the equator and the prime meridian has coordinates
   // under 1e-6, which String and JSON.stringify write as `7.8e-7`.
   const ON_THE_EQUATOR: DrawShape = {
     ...CIRCLE,
     vertices: [p(0, 0)],
-    radiusMetres: 1,
+    radiusMeters: 1,
   };
-  const SPECK: DrawShape = { ...ON_THE_EQUATOR, radiusMetres: 0.00001 };
+  const SPECK: DrawShape = { ...ON_THE_EQUATOR, radiusMeters: 0.00001 };
 
   it("writes a 1 m circle on the equator and the prime meridian as plain decimals in WKT", () => {
     expect(shapesToWkt([ON_THE_EQUATOR])).not.toMatch(/e/i);

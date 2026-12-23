@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import {
   type DateTimeControlDefinition,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   SAMPLE_TIME_LAYER,
 } from "@mapcairn/core";
 import { fireEvent, screen, within } from "@testing-library/dom";
@@ -20,7 +20,7 @@ const control = SAMPLE_TIME_LAYER.controls[0] as DateTimeControlDefinition;
 // 12:00 UTC; the control is six hours behind, so 06:00 on the 9th is the newest slot.
 const NOW = Date.UTC(2026, 10, 9, 12);
 const contentAt = (value: string, definition = control) =>
-  dateTimeContent(new FakeMessageCatalogue(), definition, value, NOW);
+  dateTimeContent(new FakeMessageCatalog(), definition, value, NOW);
 
 interface TimeProperties {
   readonly content?: DateTimeContent;
@@ -121,7 +121,7 @@ describe("the private date and time element", () => {
 
     const status = group().querySelector(`p.${muted}`);
     expect(status).toHaveTextContent(
-      "Showing 06:00 to 06:30 UTC on 9 November 2026. Newest: 06:00 UTC on 9 November 2026.",
+      "Showing 06:00 to 06:30 UTC on November 9, 2026. Newest: 06:00 UTC on November 9, 2026.",
     );
     expect(group()).toHaveTextContent("Some half hours have no data.");
     expect(date()).toHaveAccessibleDescription(
@@ -137,7 +137,7 @@ describe("the private date and time element", () => {
     await mountTime({ content: contentAt("2026-11-09t0600", bare) });
 
     expect(time()).toHaveAccessibleDescription(
-      "Showing 06:00 to 06:30 UTC on 9 November 2026. Newest: 06:00 UTC on 9 November 2026.",
+      "Showing 06:00 to 06:30 UTC on November 9, 2026. Newest: 06:00 UTC on November 9, 2026.",
     );
     expect(date().getAttribute("aria-describedby")).toBe("time-1-status");
   });

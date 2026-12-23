@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  createMessageCatalogue,
-  EN_GB_CATALOGUE,
-  type PaletteCommand,
-  type PaletteGroup,
+  createMessageCatalog,
+  EN_US_CATALOG,
+  type MapCommand,
+  type MapCommandGroup,
 } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
 import {
@@ -16,16 +16,16 @@ import {
 } from "./paletteRows";
 import { SEARCH_ROW_ID, searchRowOf } from "./paletteSearch";
 
-const messages = createMessageCatalogue("en-GB", EN_GB_CATALOGUE);
+const messages = createMessageCatalog("en-US", EN_US_CATALOG);
 
-const TOOLS: PaletteGroup = { id: "tools", title: "Tools", order: 0 };
-const STYLE: PaletteGroup = { id: "style", title: "Map style", order: 1 };
+const TOOLS: MapCommandGroup = { id: "tools", title: "Tools", order: 0 };
+const STYLE: MapCommandGroup = { id: "style", title: "Map style", order: 1 };
 
 function command(
   id: string,
   title: string,
-  extra: Partial<PaletteCommand> = {},
-): PaletteCommand {
+  extra: Partial<MapCommand> = {},
+): MapCommand {
   return { id, title, group: TOOLS, run: () => undefined, ...extra };
 }
 
@@ -63,8 +63,8 @@ describe("paletteGroupsOf", () => {
   });
 
   it("keeps two groups with the same title apart, each with its own rows", () => {
-    const first: PaletteGroup = { id: "one", title: "Same", order: 0 };
-    const second: PaletteGroup = { id: "two", title: "Same", order: 1 };
+    const first: MapCommandGroup = { id: "one", title: "Same", order: 0 };
+    const second: MapCommandGroup = { id: "two", title: "Same", order: 1 };
     const groups = paletteGroupsOf(
       [
         command("a", "Alpha", { group: first }),
@@ -194,8 +194,8 @@ describe("the Search row in the groups", () => {
   });
 
   it("is worded in the language in use", () => {
-    const afrikaans = createMessageCatalogue("af", {
-      ...EN_GB_CATALOGUE,
+    const afrikaans = createMessageCatalog("af", {
+      ...EN_US_CATALOG,
       "palette.search": "Soek na {query}",
     });
 

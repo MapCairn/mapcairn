@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 
 import { describe, expect, it } from "vitest";
-import { compositeOver, contrastRatio, parseColour } from "./contrast";
+import { compositeOver, contrastRatio, parseColor } from "./contrast";
 import type { ZLayerName } from "./names";
 import {
   accent,
@@ -35,7 +35,7 @@ function lightnessAndChroma(value: string): [number, number] {
 }
 
 describe("data palette", () => {
-  it("is six-digit hex the map engine can read, with no colour used twice", () => {
+  it("is six-digit hex the map engine can read, with no color used twice", () => {
     const values = Object.values(dataPalette);
     for (const value of values) {
       expect(value).toMatch(/^#[0-9a-f]{6}$/);
@@ -45,7 +45,7 @@ describe("data palette", () => {
 
   it("orders the ordinal ramp from light to dark", () => {
     const lightness = [1, 2, 3, 4, 5].map((step) => {
-      const { r, g, b } = parseColour(
+      const { r, g, b } = parseColor(
         dataPalette[`ordinal-${step}` as keyof typeof dataPalette],
       );
       return 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -64,13 +64,13 @@ describe("data marker edge", () => {
     themeValues.light.opaque.surfaceRaised,
   ];
   const darkSurfaces = [
-    compositeOver(themeValues.dark.colour.surface, "#000000"),
+    compositeOver(themeValues.dark.color.surface, "#000000"),
     themeValues.dark.opaque.surface,
     themeValues.dark.opaque.surfaceRaised,
     themeValues.dark.contrastMore.surface,
   ];
 
-  it("is two plain hex colours: a dark edge inside a white halo", () => {
+  it("is two plain hex colors: a dark edge inside a white halo", () => {
     expect(edge).toMatch(/^#[0-9a-f]{6}$/);
     expect(halo).toBe("#ffffff");
   });
@@ -87,13 +87,13 @@ describe("data marker edge", () => {
     }
   });
 
-  it("sets every palette colour off from its edge or its halo by 3:1 or better", () => {
+  it("sets every palette color off from its edge or its halo by 3:1 or better", () => {
     // The lightest steps (yellow, ordinal-1) vanish against the halo and the
     // darkest (ordinal-5) against the edge; each has the other to show against.
-    for (const [slot, colour] of Object.entries(dataPalette)) {
+    for (const [slot, color] of Object.entries(dataPalette)) {
       const best = Math.max(
-        contrastRatio(colour, edge),
-        contrastRatio(colour, halo),
+        contrastRatio(color, edge),
+        contrastRatio(color, halo),
       );
       expect(best, slot).toBeGreaterThanOrEqual(3);
     }
@@ -138,10 +138,10 @@ describe("palette ramps", () => {
 });
 
 describe("theme-color", () => {
-  it("is an opaque hex colour for each theme", () => {
+  it("is an opaque hex color for each theme", () => {
     for (const hex of Object.values(themeColor)) {
       expect(hex).toMatch(/^#[0-9a-f]{6}$/);
-      expect(parseColour(hex).a).toBe(1);
+      expect(parseColor(hex).a).toBe(1);
     }
   });
 });
@@ -153,7 +153,7 @@ describe("surface", () => {
   it.each(["light", "dark"] as const)(
     "is at least 90 percent opaque in the %s theme",
     (theme) => {
-      const { a } = parseColour(themeValues[theme].colour.surface);
+      const { a } = parseColor(themeValues[theme].color.surface);
       expect(1 - a).toBeLessThanOrEqual(MAX_SHOW_THROUGH);
       expect(a).toBeLessThan(1);
     },

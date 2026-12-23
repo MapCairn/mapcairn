@@ -71,7 +71,7 @@ function counter(selection: FeatureSelection): () => number {
 }
 
 /**
- * Runs the shared behavioural suite for a `FeatureSelection`. Every test
+ * Runs the shared behavioral suite for a `FeatureSelection`. Every test
  * calls `create` for a fresh, empty subject with a limit of
  * {@link CONTRACT_SELECTION_LIMIT}, which also says why the suite is beta.
  *

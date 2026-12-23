@@ -6,7 +6,7 @@ import type {
   IdentifyTarget,
   LayersUrlState,
 } from "@mapcairn/core";
-import type { CatalogueView } from "./catalogueView";
+import type { CatalogView } from "./catalogView";
 import type { IdentifyResult } from "./identifyTap";
 import type { MoveDirection } from "./layerStack";
 import type { LayerStatus } from "./layerStatus";
@@ -19,7 +19,7 @@ import type {
 
 export { IDENTIFY_TIMEOUT_MS, MAX_IDENTIFY_LAYERS } from "./identifyRun";
 export type {
-  CatalogueView,
+  CatalogView,
   DataLayerState,
   DetailState,
   IdentifyResult,
@@ -33,19 +33,19 @@ export type {
  * The state of every data layer and the actions on them, as
  * `createDataLayersReader` reads it from a `DataLayersSession`. Nothing is
  * requested until a layer is turned on, and nothing here names a layer: every
- * layer comes from a definition in the catalogue.
+ * layer comes from a definition in the catalog.
  */
 export interface DataLayers {
-  /** Every registered layer, in catalogue order. Empty while the catalogue is loading or has failed. */
+  /** Every registered layer, in catalog order. Empty while the catalog is loading or has failed. */
   readonly layers: readonly DataLayerState[];
-  /** What the catalogue is doing besides holding layers: loading, failed, how many definitions it skipped, and how a refresh went. */
-  readonly catalogue: CatalogueView;
+  /** What the catalog is doing besides holding layers: loading, failed, how many definitions it skipped, and how a refresh went. */
+  readonly catalog: CatalogView;
   /**
-   * Asks the catalogue to load again after a failed load or a failed refresh,
+   * Asks the catalog to load again after a failed load or a failed refresh,
    * which the section's Try again does. It does nothing in any other state:
-   * only the host refreshes a catalogue that is working.
+   * only the host refreshes a catalog that is working.
    */
-  retryCatalogue(): void;
+  retryCatalog(): void;
   /** The feature whose card is open, or null when none is. */
   readonly selected: SelectedFeature | null;
   /**
@@ -69,7 +69,7 @@ export interface DataLayers {
   readonly consumeFocus: () => void;
   /**
    * The layers part of the permalink: the layers that are on, and the
-   * link's layers still waiting for a catalogue that is loading or has
+   * link's layers still waiting for a catalog that is loading or has
    * failed, so writing the address does not erase them.
    */
   readonly urlValue: LayersUrlState;
@@ -92,13 +92,13 @@ export interface DataLayers {
    * the Undo beside by {@link TurnedOff.ids}.
    */
   turnOff(ids: readonly string[], options?: { readonly group?: string }): void;
-  /** The batch Undo would turn back on, or null when none is on offer (none yet, used, replaced, a layer switched by hand, or every layer of it already on again or gone from the catalogue). */
+  /** The batch Undo would turn back on, or null when none is on offer (none yet, used, replaced, a layer switched by hand, or every layer of it already on again or gone from the catalog). */
   readonly turnedOff: TurnedOff | null;
   /**
    * Turns back on the layers of the last {@link DataLayers.turnOff}, in one
    * change and one announcement. A layer's control values stay while it is
    * off, so they come back as they are. A layer that is on again, or no
-   * longer in the catalogue, is skipped; the rest of what the person changed
+   * longer in the catalog, is skipped; the rest of what the person changed
    * meanwhile is left as it is. Does nothing when no offer is open.
    */
   undoTurnOff(): void;
@@ -106,14 +106,14 @@ export interface DataLayers {
    * The layers that are on, from the top of the map down: the order the
    * "Order on the map" list shows and the key follows. It is the stack of the
    * link read the other way round, so it lists no layer that is off or still
-   * waiting for the catalogue.
+   * waiting for the catalog.
    */
   readonly order: readonly DataLayerState[];
   /**
-   * Moves a layer that is on one place towards the top of the map (`up`) or
+   * Moves a layer that is on one place toward the top of the map (`up`) or
    * the bottom (`down`), in one state update, so one redraw and one address
    * update, and says where it went, politely and kept: "Imagery moved to 2 of
-   * 3." A layer that is off, one the catalogue does not hold and one already at
+   * 3." A layer that is off, one the catalog does not hold and one already at
    * that end are ignored, and say nothing. Any move lets go of the Undo offer,
    * as turning a layer on or off by hand does.
    */
@@ -196,14 +196,14 @@ export interface DataLayers {
    *
    * It asks each layer that is on, has an `identify` block, shows imagery and
    * whose `bounds` hold the place, at most {@link MAX_IDENTIFY_LAYERS} in
-   * catalogue order. The requests start together, each with
+   * catalog order. The requests start together, each with
    * {@link IDENTIFY_TIMEOUT_MS} to answer. It waits for all of them, changes
    * the state once and says one message: how many were found, which layers
    * did not answer, and how many it asked when the cap held some back. A
    * layer that did not answer leaves what it showed before as it was.
    *
    * Resolves with how many layers were asked and how many features they
-   * found, or with null when this tap was replaced or cancelled before it
+   * found, or with null when this tap was replaced or canceled before it
    * settled, which opens and says nothing. When no layer can be asked it
    * resolves at once with `asked` of zero, changes nothing and says nothing,
    * so the caller can fall back to its own message. Starting a tap cancels the
@@ -225,7 +225,7 @@ export interface DataLayers {
   cancelIdentify(): boolean;
   /**
    * True from the start of {@link DataLayers.identifyAt} until it settles or is
-   * cancelled. It is the status data for a "looking up" line, which waits a
+   * canceled. It is the status data for a "looking up" line, which waits a
    * moment before it shows so a quick answer never flickers.
    */
   readonly identifying: boolean;
@@ -233,9 +233,9 @@ export interface DataLayers {
   backToChoices(options?: { readonly focus?: boolean }): void;
   /**
    * Tells layers what the map shows, once it has settled: the visible box and
-   * the normalised zoom. A query layer asks for the features in a window
+   * the normalized zoom. A query layer asks for the features in a window
    * around it. A layer with a zoom window in its definition (a query layer's
-   * `minzoom`, a vector tile layer's `minzoom` and `maxzoom`) says which
+   * `minZoom`, a vector tile layer's `minZoom` and `maxZoom`) says which
    * level to zoom to when the zoom is outside it.
    */
   setView(area: Bounds, zoom: number): void;

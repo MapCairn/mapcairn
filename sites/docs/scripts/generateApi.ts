@@ -5,12 +5,12 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { REPOSITORY_URL } from "../src/siteConfig";
 import {
-  buildCatalogue,
+  buildCatalog,
   requireDescriptions,
   requireMemberDescriptions,
-} from "./api/catalogue";
+} from "./api/catalog";
 import { loadPackage } from "./api/loadPackages";
-import { CATALOGUE_FILE_NAME, type CatalogueData } from "./machineData";
+import { CATALOG_FILE_NAME, type CatalogData } from "./machineData";
 
 const REPOSITORY_ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 
@@ -38,7 +38,7 @@ export const API_OUTPUT = fileURLToPath(
 export const SIDEBAR_FILE = join(API_OUTPUT, "_sidebar.json");
 
 /**
- * Writes the API reference pages, their sidebar and the catalogue data the
+ * Writes the API reference pages, their sidebar and the catalog data the
  * build turns into `api.json`. It stops, listing them,
  * when an export has no description, or a member in a package the gate covers.
  */
@@ -48,29 +48,26 @@ export async function generateApi(): Promise<void> {
   for (const dirName of SDK_PACKAGES) {
     packages.push(await loadPackage(REPOSITORY_ROOT, dirName));
   }
-  const catalogue = buildCatalogue(packages, REPOSITORY_URL);
-  requireDescriptions(catalogue);
-  requireMemberDescriptions(catalogue, MEMBER_DESCRIPTION_PACKAGES);
+  const catalog = buildCatalog(packages, REPOSITORY_URL);
+  requireDescriptions(catalog);
+  requireMemberDescriptions(catalog, MEMBER_DESCRIPTION_PACKAGES);
   rmSync(API_OUTPUT, { recursive: true, force: true });
-  for (const [path, text] of catalogue.files) {
+  for (const [path, text] of catalog.files) {
     const target = join(API_OUTPUT, path);
     mkdirSync(dirname(target), { recursive: true });
     writeFileSync(target, text);
   }
-  writeFileSync(
-    SIDEBAR_FILE,
-    `${JSON.stringify(catalogue.sidebar, null, 2)}\n`,
-  );
-  const data: CatalogueData = {
+  writeFileSync(SIDEBAR_FILE, `${JSON.stringify(catalog.sidebar, null, 2)}\n`);
+  const data: CatalogData = {
     packages: packages.map(({ name, version }) => ({ name, version })),
-    entries: catalogue.entries,
+    entries: catalog.entries,
   };
   writeFileSync(
-    join(API_OUTPUT, CATALOGUE_FILE_NAME),
+    join(API_OUTPUT, CATALOG_FILE_NAME),
     `${JSON.stringify(data, null, 2)}\n`,
   );
   console.log(
-    `API reference: ${catalogue.files.size} pages from ${packages.length} packages.`,
+    `API reference: ${catalog.files.size} pages from ${packages.length} packages.`,
   );
 }
 

@@ -9,11 +9,11 @@ description: Follow the system's light or dark setting and let people choose bet
 
 Make the interface from [Get started](../get-started.md) follow the system's light or dark setting, and let people choose between light, dark and system.
 
-The code uses the [`ThemeSource`](../api/core/ThemeSource.md) port. The theme is per page: to change the colours, see [Theme the interface](theme-the-interface.md).
+The code uses the [`ThemeSource`](../api/core/ThemeSource.md) port. The theme is per page: to change the colors, see [Theme the interface](theme-the-interface.md).
 
 ## Follow the system and let people choose
 
-The SDK's stylesheet reads `data-theme` on `<html>` (`light` or `dark`) and follows the system's colour scheme when the attribute is absent. A `ThemeSource` writes the attribute when the person's choice or the system changes. The one in `createBrowserServices` does this, so the app from Get started follows the system already, and its `settings` tool is where people choose between System, Light and Dark. There is nothing to add.
+The SDK's stylesheet reads `data-theme` on `<html>` (`light` or `dark`) and follows the system's color scheme when the attribute is absent. A `ThemeSource` writes the attribute when the person's choice or the system changes. The one in `createBrowserServices` does this, so the app from Get started follows the system already, and its `settings` tool is where people choose between System, Light and Dark. There is nothing to add.
 
 The map follows the system until a person chooses. The Settings button opens a panel with Theme and System, Light and Dark choices. The interface changes with the choice, and so does the basemap: with no `basemap` attribute the element shows Bright in the light theme and Fiord in the dark theme, so the map and the interface change together, until a person picks a basemap of their own. The choice is kept between visits.
 
@@ -93,5 +93,5 @@ The element draws in the browser only, so build the services there. A host that 
 
 ## Related
 
-- [Theme the interface](theme-the-interface.md) gives the interface your own colours, font and corners.
+- [Theme the interface](theme-the-interface.md) gives the interface your own colors, font and corners.
 - [Translate the SDK](../guides/translate-the-sdk.md) is the other setting people choose.

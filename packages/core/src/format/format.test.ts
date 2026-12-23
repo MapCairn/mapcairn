@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { FakeMessageCatalogue } from "../fakes/FakeMessageCatalogue";
+import { FakeMessageCatalog } from "../fakes/FakeMessageCatalog";
 import {
   coordinateWordsFor,
   formatDay,
@@ -93,13 +93,13 @@ describe("formatLatitude and formatLongitude", () => {
 });
 
 describe("hemispheresFor", () => {
-  it("reads the four letters from the catalogue's keys", () => {
-    const catalogue = new FakeMessageCatalogue({
+  it("reads the four letters from the catalog's keys", () => {
+    const catalog = new FakeMessageCatalog({
       language: "af",
       overrides: { "format.hemisphereEast": "O" },
     });
-    expect(hemispheresFor(catalogue)).toEqual(AFRIKAANS_HEMISPHERES);
-    expect(catalogue.calls.map((call) => call.key).sort()).toEqual([
+    expect(hemispheresFor(catalog)).toEqual(AFRIKAANS_HEMISPHERES);
+    expect(catalog.calls.map((call) => call.key).sort()).toEqual([
       "format.hemisphereEast",
       "format.hemisphereNorth",
       "format.hemisphereSouth",
@@ -109,8 +109,8 @@ describe("hemispheresFor", () => {
 });
 
 describe("coordinateWordsFor", () => {
-  it("reads the seven words from the catalogue's keys", () => {
-    const catalogue = new FakeMessageCatalogue({
+  it("reads the seven words from the catalog's keys", () => {
+    const catalog = new FakeMessageCatalog({
       language: "af",
       overrides: {
         "format.wordNorth": "noord",
@@ -122,7 +122,7 @@ describe("coordinateWordsFor", () => {
         "format.wordSecond": "sekonde sekondes",
       },
     });
-    expect(coordinateWordsFor(catalogue)).toEqual({
+    expect(coordinateWordsFor(catalog)).toEqual({
       north: "noord",
       south: "suid",
       east: "oos",
@@ -140,15 +140,15 @@ describe("formatNumber", () => {
   });
 
   it("groups thousands the way the language does", () => {
-    expect(formatNumber(1234567.891, "en-GB")).toBe("1,234,567.891");
+    expect(formatNumber(1234567.891, "en-US")).toBe("1,234,567.891");
     expect(formatNumber(1234567.891, "de")).toBe("1.234.567,891");
   });
 
   it("passes options through", () => {
-    expect(formatNumber(1.23456, "en-GB", { maximumFractionDigits: 2 })).toBe(
+    expect(formatNumber(1.23456, "en-US", { maximumFractionDigits: 2 })).toBe(
       "1.23",
     );
-    expect(formatNumber(2, "en-GB", { minimumFractionDigits: 2 })).toBe("2.00");
+    expect(formatNumber(2, "en-US", { minimumFractionDigits: 2 })).toBe("2.00");
   });
 
   it("names the language explicitly, never the visitor's locale", () => {
@@ -160,10 +160,10 @@ describe("formatNumber", () => {
 
 describe("formatZoom", () => {
   it("drops a trailing zero and keeps one decimal at most", () => {
-    expect(formatZoom(12, "en-GB")).toBe("12");
-    expect(formatZoom(12.04, "en-GB")).toBe("12");
-    expect(formatZoom(12.46, "en-GB")).toBe("12.5");
-    expect(formatZoom(0, "en-GB")).toBe("0");
+    expect(formatZoom(12, "en-US")).toBe("12");
+    expect(formatZoom(12.04, "en-US")).toBe("12");
+    expect(formatZoom(12.46, "en-US")).toBe("12.5");
+    expect(formatZoom(0, "en-US")).toBe("0");
   });
 
   it("uses the language's decimal separator", () => {
@@ -174,7 +174,7 @@ describe("formatZoom", () => {
 describe("formatDay", () => {
   it("writes a UTC day in words in the language given", () => {
     const day = new Date("2026-11-11T23:30:00Z");
-    expect(formatDay(day, "en-GB")).toBe("11 November 2026");
+    expect(formatDay(day, "en-US")).toBe("November 11, 2026");
     expect(formatDay(day, "de")).toBe("11. November 2026");
   });
 });

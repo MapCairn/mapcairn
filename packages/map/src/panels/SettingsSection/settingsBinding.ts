@@ -63,7 +63,7 @@ export interface SettingsInputs {
   readonly privacyHref: string;
   /**
    * The host's privacy statement, shown under the Privacy heading. Without one
-   * it is the catalogue's `settings.privacy.default`, which names no provider
+   * it is the catalog's `settings.privacy.default`, which names no provider
    * because the SDK does not know which services a host uses. A host names its
    * own providers here and says what it sends to each. `null` or an empty
    * string shows no statement. Plain text.

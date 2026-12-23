@@ -19,7 +19,7 @@ import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { EN_GB_CATALOGUE } from "@mapcairn/core";
+import { EN_US_CATALOG } from "@mapcairn/core";
 import {
   contentTypeOf,
   staticFile,
@@ -33,7 +33,7 @@ const DEFAULT_PORT = "4892";
 // The English messages, which the bundle does not export, so `pages/languages.js`
 // can translate them. They come from the public entry point of `@mapcairn/core`.
 const ENGLISH_PATH = "/english.js";
-const ENGLISH_MODULE = `export default ${JSON.stringify(EN_GB_CATALOGUE)};\n`;
+const ENGLISH_MODULE = `export default ${JSON.stringify(EN_US_CATALOG)};\n`;
 
 const port =
   process.argv[2] ?? process.env.MAPCAIRN_BROWSER_E2E_PORT ?? DEFAULT_PORT;

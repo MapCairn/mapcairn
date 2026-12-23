@@ -29,7 +29,7 @@ export const keys = style({
 /** What the keys do. */
 export const action = style({
   margin: 0,
-  color: tokens.colour.textMuted,
+  color: tokens.color.textMuted,
   fontWeight: tokens.type.weight.regular,
   fontSize: tokens.type.body.size,
   lineHeight: tokens.type.body.lineHeight,

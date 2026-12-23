@@ -40,7 +40,7 @@ const fireHotspots: TileLayerDefinition = {
     tiles:
       "https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=MODIS_Terra_Thermal_Anomalies_All&STYLES=&FORMAT=image/png&TRANSPARENT=true&CRS=EPSG:3857&WIDTH=256&HEIGHT=256&BBOX={bbox-epsg-3857}&TIME={date}",
     tileSize: 256,
-    maxzoom: 9,
+    maxZoom: 9,
   },
 };
 

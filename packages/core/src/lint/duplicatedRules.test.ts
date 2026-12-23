@@ -208,7 +208,7 @@ describe("the coverage floors", () => {
         "buildSdk",
         "entryPoint",
         "harmony/scan",
-        "licenceHeaders",
+        "licenseHeaders",
         "moved-guides-check",
         "noReact",
         "plans-check",

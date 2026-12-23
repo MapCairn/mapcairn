@@ -242,7 +242,7 @@ describe("applyZoomLimits", () => {
     maxZoom: 12,
   };
 
-  it("sets the engine's zoom limits from the basemap's normalised zoom", () => {
+  it("sets the engine's zoom limits from the basemap's normalized zoom", () => {
     const map = new StyleMap([], []);
     applyZoomLimits(map.asMap(), limits);
     expect(map.minZoom).toBe(toEngineZoom(2));

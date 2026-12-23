@@ -8,7 +8,7 @@ import { defineUnderFreeName, PrivateElement } from "../../lit/PrivateElement";
 import * as styles from "./Switch.css";
 
 /**
- * The switch: a labelled row around a checkbox with `role="switch"`. The label
+ * The switch: a labeled row around a checkbox with `role="switch"`. The label
  * is a real `label` for it, so the text toggles it, and the description is the
  * control's accessible description. Space toggles it as it does any checkbox,
  * and so does Enter. The element never changes its own state: it asks its

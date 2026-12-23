@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  BUILT_IN_BASEMAP_CATALOGUE,
+  BUILT_IN_BASEMAP_CATALOG,
   createFakeServices,
   DEFAULT_FAKE_VIEW,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
 } from "@mapcairn/core";
 import { drawToolbarContent } from "../../tools/DrawToolbar/drawToolbarContent";
 import type { DrawView } from "../../tools/DrawToolbar/drawView";
@@ -22,8 +22,8 @@ import { createChromeSession } from "./chromeSession";
  * part it has, so a test says only what differs. Test support.
  */
 
-/** The catalogue every fixture is worded from. */
-export const messages = new FakeMessageCatalogue();
+/** The catalog every fixture is worded from. */
+export const messages = new FakeMessageCatalog();
 
 /** The state of a session that has measured nothing. */
 export const START: ChromeState = createChromeSession().getState();
@@ -109,7 +109,7 @@ export const readout: NonNullable<ChromePartProps["bottomStart"]> = {
   showZoom: true,
 };
 
-/** A banner for the bottom centre, drawn afresh when its key changes. */
+/** A banner for the bottom center, drawn afresh when its key changes. */
 export const banner = (key: string, text = key) =>
   ({
     kind: "banner",
@@ -136,7 +136,7 @@ export const search: NonNullable<ChromePartProps["topStart"]> = {
 
 export const credits: NonNullable<ChromePartProps["bottomEnd"]> = {
   content: creditsContent({
-    basemap: BUILT_IN_BASEMAP_CATALOGUE.resolve("liberty"),
+    basemap: BUILT_IN_BASEMAP_CATALOG.resolve("liberty"),
     engineCredits: [{ text: "MapLibre", href: "https://maplibre.org" }],
     layerCredits: [],
     aboutLink: undefined,
@@ -188,7 +188,7 @@ const drawing = {
   canRedo: false,
 } as unknown as DrawView;
 
-/** The draw toolbar as the bottom centre draws it. */
+/** The draw toolbar as the bottom center draws it. */
 export const drawUse = {
   kind: "draw",
   props: {
@@ -229,7 +229,7 @@ export function everyPart(
     sheet,
     mapKey,
     bottomStart: readout,
-    bottomCentre: [drawUse],
+    bottomCenter: [drawUse],
     bottomEnd: credits,
     ...overrides,
   };

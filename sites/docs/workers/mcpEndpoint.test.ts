@@ -82,7 +82,7 @@ afterEach(() => {
 });
 
 describe("the protocol", () => {
-  it("initialises with the documentation server's name and a tools capability", async () => {
+  it("initializes with the documentation server's name and a tools capability", async () => {
     const reply = await call("initialize", INITIALIZE);
 
     expect(reply.result).toMatchObject({
@@ -252,7 +252,7 @@ describe("the tools", () => {
       {
         title: "Theming",
         path: "/guides/theming/",
-        description: "Change the colours of the chrome.",
+        description: "Change the colors of the chrome.",
       },
     ]);
   });

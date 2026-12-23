@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { EN_GB_CATALOGUE, MapEngineError } from "@mapcairn/core";
+import { EN_US_CATALOG, MapEngineError } from "@mapcairn/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { defineElement } from "./defineElement";
 import {
@@ -23,7 +23,7 @@ vi.mock("../lit/privateElements", () => {
   };
 });
 
-const NOTICE = EN_GB_CATALOGUE["app.banner.engineFailed"];
+const NOTICE = EN_US_CATALOG["app.banner.engineFailed"];
 
 describe("a mounted map whose interface cannot be loaded", () => {
   afterEach(destroyMounted);

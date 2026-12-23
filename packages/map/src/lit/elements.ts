@@ -12,7 +12,7 @@ import { defineReadout } from "../chrome/MapReadout/ReadoutElement";
 import { defineSheet } from "../chrome/Sheet/SheetElement";
 import { defineToolBar } from "../chrome/ToolBar/ToolBarElement";
 import { defineOverlays } from "../host/overlays/OverlaysElement";
-import { defineCatalogueStatus } from "../layers/CatalogueStatusElement";
+import { defineCatalogStatus } from "../layers/CatalogStatusElement";
 import { defineDateTimeControl } from "../layers/DateTimeControlElement";
 import { defineFeatureCard } from "../layers/FeatureCardElement";
 import { defineFeatureChoices } from "../layers/FeatureChoicesElement";
@@ -52,7 +52,7 @@ import type { PrivateElementTags } from "./privateElements";
  */
 export const ELEMENT_DEFINITIONS = {
   basemap: defineBasemapPicker,
-  catalogueStatus: defineCatalogueStatus,
+  catalogStatus: defineCatalogStatus,
   chrome: defineChrome,
   credits: defineCredits,
   directionsPanel: defineDirectionsPanel,

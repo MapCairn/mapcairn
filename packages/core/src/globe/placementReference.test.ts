@@ -180,12 +180,12 @@ function randomPosition(next: () => number): LatLng {
   return { lat: next() * 170 - 85, lng: next() * 360 - 180 };
 }
 
-/** A globe-like placement: visible on the half of the sphere facing the centre. */
-function globePlacement(centre: LatLng, zoom: number): MapPlacement {
-  const facing = toVector(centre);
+/** A globe-like placement: visible on the half of the sphere facing the center. */
+function globePlacement(center: LatLng, zoom: number): MapPlacement {
+  const facing = toVector(center);
   return {
     projection: "globe",
-    view: { center: centre, zoom },
+    view: { center: center, zoom },
     project: (position) => ({ x: position.lng * 7, y: -position.lat * 7 }),
     isVisible: (position) => {
       const [x, y, z] = toVector(position);
@@ -232,9 +232,9 @@ describe("great circle and placement against the reference", () => {
       const positions = Array.from({ length: Math.floor(next() * 7) }, () =>
         randomPosition(next),
       );
-      const centre = randomPosition(next);
+      const center = randomPosition(next);
       const zoom = next() * 6;
-      const globe = globePlacement(centre, zoom);
+      const globe = globePlacement(center, zoom);
       const flat: MapPlacement = { ...globe, projection: "flat" };
       for (const closed of [false, true]) {
         for (const placement of [globe, flat]) {
@@ -281,8 +281,8 @@ describe("great circle and placement against the reference", () => {
   });
 
   it("matches when a segment starts exactly on the visibility boundary", () => {
-    const centre = { lat: 0, lng: 0 };
-    const placement = globePlacement(centre, 3);
+    const center = { lat: 0, lng: 0 };
+    const placement = globePlacement(center, 3);
     const path = [
       { lat: 0, lng: 90 },
       { lat: 30, lng: 0 },

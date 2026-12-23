@@ -3,7 +3,7 @@
 import type { LanguageOption } from "@mapcairn/core";
 
 /** The language the server renders and the one used when nothing else matches. */
-export const DEFAULT_LANGUAGE = "en-GB";
+export const DEFAULT_LANGUAGE = "en-US";
 
 /** The reference host's languages: English only. A host that offers more lists them here, in switcher order. */
 export const OFFERED_LANGUAGE_OPTIONS: readonly LanguageOption[] = [

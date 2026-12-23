@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
-import { FakeMessageCatalogue } from "../fakes/FakeMessageCatalogue";
+import { FakeMessageCatalog } from "../fakes/FakeMessageCatalog";
 import {
   FAKE_HYBRID_BASEMAP,
   FAKE_RASTER_BASEMAP,
@@ -11,9 +11,9 @@ import { resolveText } from "../messages/resolveText";
 import type { BasemapDefinition } from "../ports/basemap";
 import {
   BASEMAPS,
-  BUILT_IN_BASEMAP_CATALOGUE,
+  BUILT_IN_BASEMAP_CATALOG,
   buildAttribution,
-  createBasemapCatalogue,
+  createBasemapCatalog,
   creditsLine,
   DEFAULT_BASEMAP_BACKGROUND,
   DEFAULT_BASEMAP_ID,
@@ -24,7 +24,7 @@ import {
   resolveBasemapFor,
 } from "./basemaps";
 
-const english = new FakeMessageCatalogue();
+const english = new FakeMessageCatalog();
 
 /** The English name the picker shows for a basemap. */
 function nameOf(basemap: BasemapDefinition | undefined): string | undefined {
@@ -59,7 +59,7 @@ describe("BASEMAPS", () => {
   });
 
   // The SDK is free for commercial use, so every provider named here must allow
-  // that with no licence agreement. A new origin fails this test until someone
+  // that with no license agreement. A new origin fails this test until someone
   // has read its terms and added it, with the reason, to this list.
   it("draws only from providers whose terms allow commercial use with no agreement", () => {
     const commercialOrigins: Record<string, string> = {
@@ -77,9 +77,9 @@ describe("BASEMAPS", () => {
     }
   });
 
-  // A host may add a basemap whose licence is non-commercial, such as satellite
+  // A host may add a basemap whose license is non-commercial, such as satellite
   // imagery; the SDK's own list must never hold one.
-  it("holds no basemap whose licence is non-commercial", () => {
+  it("holds no basemap whose license is non-commercial", () => {
     for (const basemap of BASEMAPS) {
       expect(basemap.nonCommercial, basemap.id).toBeUndefined();
       for (const entry of basemap.attribution) {
@@ -139,7 +139,7 @@ describe("BASEMAPS", () => {
     expect(vectors).toBeGreaterThan(0);
   });
 
-  it("uses normalised zoom limits of 0 to 22 for vector styles and to the deepest level each raster provider serves", () => {
+  it("uses normalized zoom limits of 0 to 22 for vector styles and to the deepest level each raster provider serves", () => {
     const rasterMaxZoom: Record<string, number> = { osm: 19 };
     for (const basemap of BASEMAPS) {
       expect(basemap.minZoom).toBe(0);
@@ -213,7 +213,7 @@ describe("BASEMAPS", () => {
   // attribution". The tilesets page and ESA's download page give the land
   // cover the longer credit used here, which the image export wraps. VersaTiles
   // asks for no credit of its own, and it is named here as the provider.
-  it("credits OpenStreetMap, VersaTiles and the ESA WorldCover land cover, with its licence, on Colorful", () => {
+  it("credits OpenStreetMap, VersaTiles and the ESA WorldCover land cover, with its license, on Colorful", () => {
     expect(getBasemap("colorful")?.attribution).toEqual([
       {
         text: "© OpenStreetMap contributors",
@@ -248,7 +248,7 @@ describe("BASEMAPS", () => {
     }
   });
 
-  it("names each dark basemap's own land colour as its picker swatch, so the picker shows a dark tile", () => {
+  it("names each dark basemap's own land color as its picker swatch, so the picker shows a dark tile", () => {
     // Copied from the `background` layer's `background-color` in
     // https://tiles.openfreemap.org/styles/fiord and .../dark (checked
     // 2026-11-11), as six-digit lowercase hex. Dark writes it as rgb(12,12,12).
@@ -256,7 +256,7 @@ describe("BASEMAPS", () => {
     expect(getBasemap("dark")?.swatch).toBe("#0c0c0c");
   });
 
-  it("gives every light built-in basemap no swatch, so it shows the light default's land colour", () => {
+  it("gives every light built-in basemap no swatch, so it shows the light default's land color", () => {
     for (const basemap of BASEMAPS) {
       if (basemap.appearance === "light") {
         expect(basemap.swatch, basemap.id).toBeUndefined();
@@ -287,23 +287,21 @@ describe("the default basemap", () => {
   });
 
   it("still resolves a saved or linked liberty to Liberty, not to the new default", () => {
-    expect(nameOf(BUILT_IN_BASEMAP_CATALOGUE.resolve("liberty"))).toBe(
-      "Liberty",
-    );
-    expect(BUILT_IN_BASEMAP_CATALOGUE.resolve("liberty").id).not.toBe(
+    expect(nameOf(BUILT_IN_BASEMAP_CATALOG.resolve("liberty"))).toBe("Liberty");
+    expect(BUILT_IN_BASEMAP_CATALOG.resolve("liberty").id).not.toBe(
       DEFAULT_BASEMAP_ID,
     );
   });
 
   it("returns an explicit choice", () => {
     for (const basemap of BASEMAPS) {
-      expect(BUILT_IN_BASEMAP_CATALOGUE.resolve(basemap.id)).toBe(basemap);
+      expect(BUILT_IN_BASEMAP_CATALOG.resolve(basemap.id)).toBe(basemap);
     }
   });
 
   it("falls back to the default for an unknown id, including the retired auto choice", () => {
     for (const id of ["auto", "maptoolkit-dark", "missing", "", "__proto__"]) {
-      expect(BUILT_IN_BASEMAP_CATALOGUE.resolve(id).id).toBe("bright");
+      expect(BUILT_IN_BASEMAP_CATALOG.resolve(id).id).toBe("bright");
     }
   });
 });
@@ -313,7 +311,7 @@ describe("DEFAULT_BASEMAP_BACKGROUND", () => {
   // https://tiles.openfreemap.org/styles/bright (checked 2026-11-10; Liberty's
   // is the same). The style writes it as six-digit lowercase hex, and so does
   // this constant.
-  it("is the Bright style's background colour, in the style's own format", () => {
+  it("is the Bright style's background color, in the style's own format", () => {
     expect(DEFAULT_BASEMAP_BACKGROUND).toMatch(/^#[0-9a-f]{6}$/);
     expect(DEFAULT_BASEMAP_BACKGROUND).toBe("#f8f4f0");
   });
@@ -323,7 +321,7 @@ const ENGINE_CREDIT = { text: "Sample engine", href: "https://engine.example" };
 
 describe("creditsLine", () => {
   it("joins the basemap's credits, the engine's and the layers' on one line", () => {
-    const osm = BUILT_IN_BASEMAP_CATALOGUE.resolve("osm");
+    const osm = BUILT_IN_BASEMAP_CATALOG.resolve("osm");
     expect(
       creditsLine(osm, [ENGINE_CREDIT], [{ text: "Sample provider" }]),
     ).toBe("© OpenStreetMap contributors | Sample engine | Sample provider");
@@ -334,7 +332,7 @@ describe("creditsLine", () => {
   });
 
   it("names the same words once, as the on-screen credits do", () => {
-    const osm = BUILT_IN_BASEMAP_CATALOGUE.resolve("osm");
+    const osm = BUILT_IN_BASEMAP_CATALOG.resolve("osm");
     expect(
       creditsLine(
         osm,
@@ -380,7 +378,7 @@ describe("buildAttribution", () => {
   });
 });
 
-describe("createBasemapCatalogue", () => {
+describe("createBasemapCatalog", () => {
   const extra: BasemapDefinition = {
     ...FAKE_VECTOR_BASEMAP,
     id: "extra",
@@ -388,53 +386,53 @@ describe("createBasemapCatalogue", () => {
   };
 
   it("lists the basemaps in the order given and finds them by id", () => {
-    const catalogue = createBasemapCatalogue([
+    const catalog = createBasemapCatalog([
       FAKE_VECTOR_BASEMAP,
       FAKE_RASTER_BASEMAP,
       extra,
     ]);
-    expect(catalogue.basemaps.map((basemap) => basemap.id)).toEqual([
+    expect(catalog.basemaps.map((basemap) => basemap.id)).toEqual([
       "fake-vector",
       "fake-raster",
       "extra",
     ]);
-    expect(catalogue.get("extra")).toBe(extra);
-    expect(catalogue.get("nope")).toBeUndefined();
-    expect(catalogue.get("__proto__")).toBeUndefined();
+    expect(catalog.get("extra")).toBe(extra);
+    expect(catalog.get("nope")).toBeUndefined();
+    expect(catalog.get("__proto__")).toBeUndefined();
   });
 
   it("makes the first basemap the default unless another is named", () => {
     const list = [FAKE_VECTOR_BASEMAP, FAKE_RASTER_BASEMAP];
-    expect(createBasemapCatalogue(list).defaultId).toBe("fake-vector");
-    expect(createBasemapCatalogue(list, "fake-raster").defaultId).toBe(
+    expect(createBasemapCatalog(list).defaultId).toBe("fake-vector");
+    expect(createBasemapCatalog(list, "fake-raster").defaultId).toBe(
       "fake-raster",
     );
   });
 
   it("resolves an unknown id to the default basemap", () => {
-    const catalogue = createBasemapCatalogue(
+    const catalog = createBasemapCatalog(
       [FAKE_VECTOR_BASEMAP, FAKE_RASTER_BASEMAP],
       "fake-raster",
     );
-    expect(catalogue.resolve("fake-vector")).toBe(FAKE_VECTOR_BASEMAP);
+    expect(catalog.resolve("fake-vector")).toBe(FAKE_VECTOR_BASEMAP);
     for (const id of ["auto", "maptoolkit-dark", "", "__proto__"]) {
-      expect(catalogue.resolve(id)).toBe(FAKE_RASTER_BASEMAP);
+      expect(catalog.resolve(id)).toBe(FAKE_RASTER_BASEMAP);
     }
   });
 
   it("refuses an empty list, a repeated id and an unknown default", () => {
-    expect(() => createBasemapCatalogue([])).toThrow(/at least one/);
+    expect(() => createBasemapCatalog([])).toThrow(/at least one/);
     expect(() =>
-      createBasemapCatalogue([FAKE_VECTOR_BASEMAP, FAKE_VECTOR_BASEMAP]),
+      createBasemapCatalog([FAKE_VECTOR_BASEMAP, FAKE_VECTOR_BASEMAP]),
     ).toThrow(/fake-vector/);
     expect(() =>
-      createBasemapCatalogue([FAKE_VECTOR_BASEMAP], "missing"),
+      createBasemapCatalog([FAKE_VECTOR_BASEMAP], "missing"),
     ).toThrow(/missing/);
   });
 
   it("is what the built-in basemaps make: Bright the default, then Liberty, Colorful, Positron, Streets, Fiord and Dark", () => {
-    expect(BUILT_IN_BASEMAP_CATALOGUE.basemaps).toBe(BASEMAPS);
-    expect(BUILT_IN_BASEMAP_CATALOGUE.basemaps.map(nameOf)).toEqual([
+    expect(BUILT_IN_BASEMAP_CATALOG.basemaps).toBe(BASEMAPS);
+    expect(BUILT_IN_BASEMAP_CATALOG.basemaps.map(nameOf)).toEqual([
       "Bright",
       "Liberty",
       "Colorful",
@@ -443,20 +441,20 @@ describe("createBasemapCatalogue", () => {
       "Fiord",
       "Dark",
     ]);
-    expect(BUILT_IN_BASEMAP_CATALOGUE.defaultId).toBe(DEFAULT_BASEMAP_ID);
-    expect(BUILT_IN_BASEMAP_CATALOGUE.resolve("liberty").id).toBe("liberty");
-    expect(nameOf(BUILT_IN_BASEMAP_CATALOGUE.resolve("fiord"))).toBe("Fiord");
+    expect(BUILT_IN_BASEMAP_CATALOG.defaultId).toBe(DEFAULT_BASEMAP_ID);
+    expect(BUILT_IN_BASEMAP_CATALOG.resolve("liberty").id).toBe("liberty");
+    expect(nameOf(BUILT_IN_BASEMAP_CATALOG.resolve("fiord"))).toBe("Fiord");
   });
 
   it("opens a saved or linked dark on Dark, and on the default for a retired id: auto and Maptoolkit Dark", () => {
-    expect(nameOf(BUILT_IN_BASEMAP_CATALOGUE.resolve("dark"))).toBe("Dark");
+    expect(nameOf(BUILT_IN_BASEMAP_CATALOG.resolve("dark"))).toBe("Dark");
     for (const id of [
       "auto",
       "maptoolkit",
       "maptoolkit-dark",
       "Maptoolkit-Dark",
     ]) {
-      expect(BUILT_IN_BASEMAP_CATALOGUE.resolve(id).id, id).toBe(
+      expect(BUILT_IN_BASEMAP_CATALOG.resolve(id).id, id).toBe(
         DEFAULT_BASEMAP_ID,
       );
     }
@@ -464,8 +462,8 @@ describe("createBasemapCatalogue", () => {
 });
 
 describe("the built-in basemaps' names", () => {
-  it("are message keys the catalogue looks up, so a translation can name them", () => {
-    const scripted = new FakeMessageCatalogue({
+  it("are message keys the catalog looks up, so a translation can name them", () => {
+    const scripted = new FakeMessageCatalog({
       overrides: { "basemap.osm.name": "Strate" },
     });
     expect(resolveText(scripted, getBasemap("osm")?.name ?? "")).toBe("Strate");
@@ -479,28 +477,28 @@ describe("the default for each theme", () => {
   it("is Bright in the light theme and Fiord in the dark theme", () => {
     expect(DEFAULT_BASEMAP_ID).toBe("bright");
     expect(DEFAULT_DARK_BASEMAP_ID).toBe("fiord");
-    expect(defaultBasemapFor(BUILT_IN_BASEMAP_CATALOGUE, "light").id).toBe(
+    expect(defaultBasemapFor(BUILT_IN_BASEMAP_CATALOG, "light").id).toBe(
       "bright",
     );
-    expect(defaultBasemapFor(BUILT_IN_BASEMAP_CATALOGUE, "dark").id).toBe(
+    expect(defaultBasemapFor(BUILT_IN_BASEMAP_CATALOG, "dark").id).toBe(
       "fiord",
     );
   });
 
-  it("names Fiord's own land colour as the dark default's background", () => {
+  it("names Fiord's own land color as the dark default's background", () => {
     expect(DEFAULT_DARK_BASEMAP_BACKGROUND).toBe("#45516e");
     expect(getBasemap(DEFAULT_DARK_BASEMAP_ID)?.swatch).toBe(
       DEFAULT_DARK_BASEMAP_BACKGROUND,
     );
   });
 
-  it("is the same basemap in both themes for a catalogue that names no per-theme default", () => {
-    const catalogue = createBasemapCatalogue(
+  it("is the same basemap in both themes for a catalog that names no per-theme default", () => {
+    const catalog = createBasemapCatalog(
       [FAKE_VECTOR_BASEMAP, FAKE_RASTER_BASEMAP],
       "fake-raster",
     );
-    expect(defaultBasemapFor(catalogue, "light").id).toBe("fake-raster");
-    expect(defaultBasemapFor(catalogue, "dark").id).toBe("fake-raster");
+    expect(defaultBasemapFor(catalog, "light").id).toBe("fake-raster");
+    expect(defaultBasemapFor(catalog, "dark").id).toBe("fake-raster");
   });
 
   it("takes each theme's default from the host, and falls back to the default for a theme it leaves out", () => {
@@ -509,12 +507,12 @@ describe("the default for each theme", () => {
       FAKE_RASTER_BASEMAP,
       FAKE_HYBRID_BASEMAP,
     ];
-    const catalogue = createBasemapCatalogue(list, "fake-vector", {
+    const catalog = createBasemapCatalog(list, "fake-vector", {
       dark: "fake-hybrid",
     });
-    expect(defaultBasemapFor(catalogue, "light").id).toBe("fake-vector");
-    expect(defaultBasemapFor(catalogue, "dark").id).toBe("fake-hybrid");
-    const both = createBasemapCatalogue(list, "fake-vector", {
+    expect(defaultBasemapFor(catalog, "light").id).toBe("fake-vector");
+    expect(defaultBasemapFor(catalog, "dark").id).toBe("fake-hybrid");
+    const both = createBasemapCatalog(list, "fake-vector", {
       light: "fake-raster",
       dark: "fake-hybrid",
     });
@@ -523,12 +521,12 @@ describe("the default for each theme", () => {
 
   it("treats a per-theme default set to undefined as left out, as a host that spreads optional config may pass it", () => {
     const list = [FAKE_VECTOR_BASEMAP, FAKE_RASTER_BASEMAP];
-    const catalogue = createBasemapCatalogue(list, "fake-raster", {
+    const catalog = createBasemapCatalog(list, "fake-raster", {
       light: undefined,
       dark: undefined,
     });
-    expect(defaultBasemapFor(catalogue, "dark").id).toBe("fake-raster");
-    const mixed = createBasemapCatalogue(list, "fake-vector", {
+    expect(defaultBasemapFor(catalog, "dark").id).toBe("fake-raster");
+    const mixed = createBasemapCatalog(list, "fake-vector", {
       light: undefined,
       dark: "fake-raster",
     });
@@ -536,18 +534,18 @@ describe("the default for each theme", () => {
     expect(defaultBasemapFor(mixed, "dark").id).toBe("fake-raster");
   });
 
-  it("refuses a per-theme default that is not in the catalogue", () => {
+  it("refuses a per-theme default that is not in the catalog", () => {
     expect(() =>
-      createBasemapCatalogue([FAKE_VECTOR_BASEMAP], "fake-vector", {
+      createBasemapCatalog([FAKE_VECTOR_BASEMAP], "fake-vector", {
         dark: "missing",
       }),
     ).toThrow(/missing/);
   });
 
   it("resolves a stored or linked id to its basemap, and nothing or an unknown id to the theme's default", () => {
-    const catalogue = BUILT_IN_BASEMAP_CATALOGUE;
-    expect(resolveBasemapFor(catalogue, "liberty", "dark").id).toBe("liberty");
-    expect(resolveBasemapFor(catalogue, "bright", "dark").id).toBe("bright");
+    const catalog = BUILT_IN_BASEMAP_CATALOG;
+    expect(resolveBasemapFor(catalog, "liberty", "dark").id).toBe("liberty");
+    expect(resolveBasemapFor(catalog, "bright", "dark").id).toBe("bright");
     for (const id of [
       null,
       undefined,
@@ -556,10 +554,10 @@ describe("the default for each theme", () => {
       "",
       "__proto__",
     ]) {
-      expect(resolveBasemapFor(catalogue, id, "light").id, String(id)).toBe(
+      expect(resolveBasemapFor(catalog, id, "light").id, String(id)).toBe(
         "bright",
       );
-      expect(resolveBasemapFor(catalogue, id, "dark").id, String(id)).toBe(
+      expect(resolveBasemapFor(catalog, id, "dark").id, String(id)).toBe(
         "fiord",
       );
     }

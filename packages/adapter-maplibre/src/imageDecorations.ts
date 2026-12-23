@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import type { MapImageLegend, ScaleBar } from "@mapcairn/core";
 import { tokenValues } from "@mapcairn/theme";
-import { rgbaColour } from "./markerImages";
+import { rgbaColor } from "./markerImages";
 
 /** The widest a scale bar is drawn in an exported image, in CSS pixels. */
 export const IMAGE_SCALE_BAR_MAX_WIDTH_PX = 100;
@@ -68,7 +68,7 @@ function fillPanel(
   context: CanvasRenderingContext2D,
   panel: { x: number; y: number; width: number; height: number },
 ): void {
-  context.fillStyle = rgbaColour(
+  context.fillStyle = rgbaColor(
     tokenValues.dataMarker.halo,
     IMAGE_PANEL_OPACITY,
   );
@@ -142,20 +142,20 @@ function drawScaleBar(
   return top;
 }
 
-/** One line of a key as it is measured: its words and, for an entry, its swatch colour. */
+/** One line of a key as it is measured: its words and, for an entry, its swatch color. */
 type KeyLine =
   | { readonly heading: true; readonly words: string }
   | {
       readonly heading: false;
       readonly words: string;
-      readonly colour: string;
+      readonly color: string;
     };
 
 function keyLines(legend: MapImageLegend): KeyLine[] {
   const heading = legend.title?.trim();
   const lines: KeyLine[] = heading ? [{ words: heading, heading: true }] : [];
-  for (const { label, colour } of legend.entries) {
-    lines.push({ words: label, colour, heading: false });
+  for (const { label, color } of legend.entries) {
+    lines.push({ words: label, color, heading: false });
   }
   return lines;
 }
@@ -208,30 +208,30 @@ function drawLegend(
   context.textAlign = "left";
   context.textBaseline = "middle";
   lines.forEach((line, index) => {
-    const centre = y + pad + (index + 0.5) * rowHeight * fit;
+    const center = y + pad + (index + 0.5) * rowHeight * fit;
     const left = x + pad;
     if (line.heading) {
       setFont(context, unit, HEADING_WEIGHT);
       context.fillStyle = tokenValues.dataMarker.edge;
-      context.fillText(line.words, left, centre);
+      context.fillText(line.words, left, center);
       return;
     }
     drawSwatch(
       context,
-      line.colour,
-      { x: left, y: centre - unit / 2 },
+      line.color,
+      { x: left, y: center - unit / 2 },
       unit,
       scale * fit,
     );
     setFont(context, unit);
     context.fillStyle = tokenValues.dataMarker.edge;
-    context.fillText(line.words, left + unit * (1 + SWATCH_GAP_RATIO), centre);
+    context.fillText(line.words, left + unit * (1 + SWATCH_GAP_RATIO), center);
   });
 }
 
 function drawSwatch(
   context: CanvasRenderingContext2D,
-  colour: string,
+  color: string,
   at: { x: number; y: number },
   size: number,
   borderScale: number,
@@ -239,7 +239,7 @@ function drawSwatch(
   const border = SWATCH_BORDER_PX * borderScale;
   context.fillStyle = tokenValues.dataMarker.edge;
   context.fillRect(at.x, at.y, size, size);
-  context.fillStyle = colour;
+  context.fillStyle = color;
   context.fillRect(
     at.x + border,
     at.y + border,

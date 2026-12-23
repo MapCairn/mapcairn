@@ -3,7 +3,7 @@
     "collect": {
       "url": [
         "http://127.0.0.1:4442/guides/embed-a-map/",
-        "http://127.0.0.1:4442/api/core/createBasemapCatalogue/"
+        "http://127.0.0.1:4442/api/core/createBasemapCatalog/"
       ],
       "numberOfRuns": 3,
       "startServerCommand": "pnpm --filter @mapcairn/docs run serve 4442",

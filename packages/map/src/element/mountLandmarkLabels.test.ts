@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 /**
  * The landmark names of the end stack, the credits, the search pill and the
- * draw toolbar on a mounted map. The chrome words them, from the catalogue and the
+ * draw toolbar on a mounted map. The chrome words them, from the catalog and the
  * map's label, and hands the words to the parts, which read neither.
  */
 import { FakeSearchProvider } from "@mapcairn/core";
@@ -26,7 +26,7 @@ async function drawnMap(options: MapCairnOptions): Promise<HTMLElement> {
   return element;
 }
 
-function labelled(element: HTMLElement, name: string): Promise<HTMLElement> {
+function labeled(element: HTMLElement, name: string): Promise<HTMLElement> {
   return vi.waitFor(() => {
     const found = element.querySelector<HTMLElement>(`[aria-label="${name}"]`);
     expect(found, name).not.toBeNull();
@@ -38,8 +38,8 @@ describe("the landmark names of a mounted map", () => {
   it("leave the end stack and the credits with their own names for a map with no label", async () => {
     const element = await drawnMap({});
 
-    await labelled(element, "Map tools");
-    await labelled(element, "Map credits");
+    await labeled(element, "Map tools");
+    await labeled(element, "Map credits");
     expect(element.querySelector('[aria-label*="("]')).toBeNull();
     await button(element, "Zoom in");
   });
@@ -47,9 +47,9 @@ describe("the landmark names of a mounted map", () => {
   it("carry the map's label on the end stack and the credits, and on no button", async () => {
     const element = await drawnMap({ label: "Pine" });
 
-    await labelled(element, "Map tools (Pine)");
-    await labelled(element, "Map credits (Pine)");
-    await labelled(element, "Map scale (Pine)");
+    await labeled(element, "Map tools (Pine)");
+    await labeled(element, "Map credits (Pine)");
+    await labeled(element, "Map scale (Pine)");
     await button(element, "Zoom in");
   });
 
@@ -58,7 +58,7 @@ describe("the landmark names of a mounted map", () => {
 
     (await button(element, "Draw")).click();
 
-    await labelled(element, "Drawing (Pine)");
+    await labeled(element, "Drawing (Pine)");
   });
 
   it("carry the map's label on the search pill, words the chrome gives it", async () => {
@@ -79,7 +79,7 @@ describe("the landmark names of a mounted map", () => {
     const element = await drawnMap({ tools: ["draw"] });
 
     (await button(element, "Draw")).click();
-    await labelled(element, "Drawing");
+    await labeled(element, "Drawing");
     expect(element.querySelector('[aria-label*="("]')).toBeNull();
   });
 });

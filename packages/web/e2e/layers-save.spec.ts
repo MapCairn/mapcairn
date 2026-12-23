@@ -4,9 +4,9 @@ import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { expect, test } from "./fixtures";
 import { axeViolations, inspectControls } from "./support/a11y";
-import { RAINFALL, SAVEABLE } from "./support/catalogueLayers";
+import { RAINFALL, SAVEABLE } from "./support/catalogLayers";
 import { mockLayerProviders } from "./support/layers";
-import { scriptCatalogue } from "./support/services";
+import { scriptCatalog } from "./support/services";
 import { waitForStableLayout } from "./support/states";
 
 /** The features the mocked USGS feed answers with, which the saved files must hold. */
@@ -33,7 +33,7 @@ test.describe("saving a layer's features", () => {
 
   test.beforeEach(async ({ page, mapPage }) => {
     await mockLayerProviders(page);
-    await scriptCatalogue(page, [[RAINFALL, SAVEABLE]]);
+    await scriptCatalog(page, [[RAINFALL, SAVEABLE]]);
     await mapPage.goto();
     await mapPage.openMapOptions();
   });
@@ -43,15 +43,13 @@ test.describe("saving a layer's features", () => {
   }) => {
     const section = mapPage.layersSection;
     await section.getByRole("switch", { name: "Rainfall" }).click();
-    await mapPage.openLayerDetails("catalogue-rain");
-    await expect(
-      section.getByTestId("layer-list-catalogue-rain"),
-    ).toBeVisible();
+    await mapPage.openLayerDetails("catalog-rain");
+    await expect(section.getByTestId("layer-list-catalog-rain")).toBeVisible();
     await expect(section.getByRole("button", { name: /^Save as/ })).toHaveCount(
       0,
     );
     await section.getByRole("switch", { name: "Saveable" }).click();
-    await mapPage.openLayerDetails("catalogue-save");
+    await mapPage.openLayerDetails("catalog-save");
     await expect(
       section.getByRole("group", { name: "Save the features of Saveable" }),
     ).toBeVisible();
@@ -67,7 +65,7 @@ test.describe("saving a layer's features", () => {
     await section.getByRole("switch", { name: "Saveable" }).click();
 
     const host = section
-      .getByTestId("layer-save-catalogue-save")
+      .getByTestId("layer-save-catalog-save")
       .locator("xpath=..");
     expect(await host.evaluate((element) => element.localName)).toMatch(
       /^mapcairn-save-features-\d+$/,
@@ -87,14 +85,14 @@ test.describe("saving a layer's features", () => {
   }) => {
     const section = mapPage.layersSection;
     await section.getByRole("switch", { name: "Saveable" }).click();
-    await mapPage.openLayerDetails("catalogue-save");
+    await mapPage.openLayerDetails("catalog-save");
     const button = section.getByRole("button", { name: "Save as GeoJSON" });
     await button.focus();
     const download = page.waitForEvent("download");
     await page.keyboard.press("Enter");
     const file = await download;
     expect(file.suggestedFilename()).toMatch(
-      /^catalogue-save-\d{4}-\d{2}-\d{2}\.geojson$/,
+      /^catalog-save-\d{4}-\d{2}-\d{2}\.geojson$/,
     );
     const collection = JSON.parse(
       await readFile((await file.path()) as string, "utf8"),
@@ -106,13 +104,13 @@ test.describe("saving a layer's features", () => {
     );
     expect(collection.attribution).toEqual(["Credit: U.S. Geological Survey"]);
     await expect(
-      section.getByTestId("layer-save-status-catalogue-save"),
-    ).toContainText("as catalogue-save-");
+      section.getByTestId("layer-save-status-catalog-save"),
+    ).toContainText("as catalog-save-");
     await expect
       .poll(() => mapPage.announcements())
       .toContainEqual(
         expect.stringMatching(
-          /^Saved \d+ features? of Saveable as catalogue-save-/,
+          /^Saved \d+ features? of Saveable as catalog-save-/,
         ),
       );
   });
@@ -123,7 +121,7 @@ test.describe("saving a layer's features", () => {
   }) => {
     const section = mapPage.layersSection;
     await section.getByRole("switch", { name: "Saveable" }).click();
-    await mapPage.openLayerDetails("catalogue-save");
+    await mapPage.openLayerDetails("catalog-save");
     const download = page.waitForEvent("download");
     await section.getByRole("button", { name: "Save as CSV" }).click();
     const file = await download;
@@ -169,14 +167,14 @@ test.describe("the save buttons @a11y", () => {
         mapPage,
       }) => {
         await mockLayerProviders(page);
-        await scriptCatalogue(page, [[SAVEABLE]]);
+        await scriptCatalog(page, [[SAVEABLE]]);
         await page.setViewportSize(size);
         await page.emulateMedia({ colorScheme });
         await mapPage.goto();
         await mapPage.openMapOptions();
         const section = mapPage.layersSection;
         await section.getByRole("switch", { name: "Saveable" }).click();
-        await mapPage.openLayerDetails("catalogue-save");
+        await mapPage.openLayerDetails("catalog-save");
         const group = section.getByRole("group", {
           name: "Save the features of Saveable",
         });

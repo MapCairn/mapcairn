@@ -2,21 +2,21 @@
 // Copyright MapCairn contributors
 import {
   type AttributionEntry,
-  type BasemapCatalogue,
+  type BasemapCatalog,
   type BasemapDefinition,
   type Bounds,
-  BUILT_IN_BASEMAP_CATALOGUE,
+  BUILT_IN_BASEMAP_CATALOG,
   type DevicePreferencesValue,
   DRAW_KEY_HELP,
   isPaletteKey,
   type LatLng,
   type MapAdapter,
   type MapClickEvent,
+  type MapCommand,
   type MapEngineError,
-  type MapFeatureTap,
-  type MessageCatalogue,
+  type MapFeatureClick,
+  type MessageCatalog,
   type MessageStore,
-  type PaletteCommand,
   type ReadingDirection,
   resolveTheme,
   type Services,
@@ -113,7 +113,7 @@ export interface MountedMapInputs {
   readonly sessions: MountSessions;
   /** What the interface does. */
   readonly controller: MapController;
-  readonly basemaps: BasemapCatalogue;
+  readonly basemaps: BasemapCatalog;
   readonly label: string | undefined;
   /** The id of the map region, if the page gave one. */
   readonly regionId: string | undefined;
@@ -124,7 +124,7 @@ export interface MountedMapInputs {
   /** The words and links the page gave. */
   readonly content: HostContent;
   /** The enabled commands of the command palette, in display order. */
-  readonly readCommands: () => readonly PaletteCommand[];
+  readonly readCommands: () => readonly MapCommand[];
   readonly onNoticeAction: () => void;
   /** The tools to compose. Zoom, the compass, the credits and the scale are always there. */
   readonly tools: ReadonlySet<MapTool>;
@@ -134,7 +134,7 @@ export interface MountedMapInputs {
   readonly sheetServices: SheetServices;
   readonly onViewChange: (view: ViewState) => void;
   readonly onClick: (position: LatLng) => void;
-  readonly onFeatureTap: (tap: MapFeatureTap) => void;
+  readonly onFeatureClick: (tap: MapFeatureClick) => void;
   readonly onEngineError: (error: MapEngineError) => void;
   /**
    * Joins what the interface drew to the handle and the controller. Called
@@ -149,7 +149,7 @@ export interface MountedMap {
   /** Shows a box on the map, clear of the sheet, the side panel and the bar. Does nothing while the engine is not there. */
   readonly fitTo: (bounds: Bounds) => void;
   /** Shows the command palette. Does nothing until the interface is drawn, or after it is taken down. */
-  readonly openPalette: () => void;
+  readonly openCommandPalette: () => void;
   /** Takes everything down: the interface, what it follows and the live regions. */
   readonly destroy: () => void;
 }
@@ -326,7 +326,7 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
           },
           onClick: (event: MapClickEvent) => {
             controller.mapClick(event);
-            inputs.onClick(event.latlng);
+            inputs.onClick(event.position);
           },
         },
         messages,
@@ -343,8 +343,8 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
         onLongPress: hasPinTool
           ? (event: MapLongPressEvent) => controller.longPress(event.latlng)
           : undefined,
-        onDropPinKey: hasPinTool ? controller.dropPinAtCentre : undefined,
-        onIdentifyKey: identifies ? controller.identifyAtCentre : undefined,
+        onDropPinKey: hasPinTool ? controller.dropPinAtCenter : undefined,
+        onIdentifyKey: identifies ? controller.identifyAtCenter : undefined,
         onEscape: controller.escape,
       },
     };
@@ -450,7 +450,7 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
       }),
       parts: sheetPartServicesOf({
         map: read.map,
-        catalogue: services.basemaps ?? BUILT_IN_BASEMAP_CATALOGUE,
+        catalog: services.basemaps ?? BUILT_IN_BASEMAP_CATALOG,
         unavailable: basemapAvailability.getSnapshot(),
         clearUnavailable: () => basemapAvailability.clear(),
         search: services.search,
@@ -474,7 +474,7 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
 
   /** What the region's content is told. */
   function contentInputsOf(read: {
-    readonly messages: MessageCatalogue;
+    readonly messages: MessageCatalog;
     readonly state: MapControllerState;
     readonly drawn: DrawView;
     readonly layers: DataLayers;
@@ -494,11 +494,11 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
                 messages,
                 formatters: DEFAULT_FORMATTERS,
                 ignoreTaps: state.takesTaps,
-                onFeatureTap: (featureTap: MapFeatureTap) => {
+                onFeatureClick: (featureClick: MapFeatureClick) => {
                   if (identifies) {
-                    controller.featureTapped();
+                    controller.featureClickped();
                   }
-                  inputs.onFeatureTap(featureTap);
+                  inputs.onFeatureClick(featureClick);
                 },
               },
             }
@@ -528,10 +528,10 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
         tools.has("locate") && locate.fix
           ? {
               center: locate.fix.position,
-              accuracyMetres: locate.fix.accuracyMetres,
+              accuracyMeters: locate.fix.accuracyMeters,
             }
           : null,
-      centreCrosshair: state.drawing,
+      centerCrosshair: state.drawing,
       stops: {
         stops: directions.stops,
         showCrosshair: state.directionsOpen,
@@ -823,7 +823,7 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
     controller.subscribe(refresh),
     messageStore.subscribe(refresh),
     services.settings.subscribe(refresh),
-    // The route is drawn in the resolved theme's colours, which the system
+    // The route is drawn in the resolved theme's colors, which the system
     // theme decides while the setting is "system".
     services.theme.subscribe(refresh),
     services.preferences.subscribe(refresh),
@@ -849,7 +849,7 @@ export function createMountedMap(inputs: MountedMapInputs): MountedMap {
 
   return {
     fitTo: settledFit.fit,
-    openPalette: () => {
+    openCommandPalette: () => {
       if (!destroyed) {
         palette?.open();
       }

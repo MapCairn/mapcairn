@@ -45,7 +45,7 @@ export function moduleIdsOf(bundle) {
  *    otherwise set them on an icon (`fill="currentColor"` and no stroke is
  *    how it is drawn).
  * 4. The container's own text: the host's body font, size, line height,
- *    tracking, weight and colour, which a plain page does not have, and no
+ *    tracking, weight and color, which a plain page does not have, and no
  *    text transform or alignment. An inherited property of the page that a
  *    component does not set itself still reaches the interface (a rule on the
  *    container with an id, or from an ancestor that part 4 does not name).
@@ -64,7 +64,7 @@ export function pageReset({ tokens, focusRingStyle }) {
     "[data-mapcairn],[data-mapcairn] *,[data-mapcairn] *::before,[data-mapcairn] *::after{box-sizing:border-box}",
     `[data-mapcairn] :where(:focus-visible){outline:${focusRingStyle.outline};outline-offset:${focusRingStyle.outlineOffset}}`,
     "[data-mapcairn] svg[fill=currentColor]{fill:currentColor;stroke:none}",
-    `[data-mapcairn]{font-family:${tokens.type.family};font-size:${tokens.type.body.size};line-height:${tokens.type.body.lineHeight};letter-spacing:${tokens.type.body.tracking};font-weight:${tokens.type.weight.regular};color:${tokens.colour.text};text-transform:none;text-align:start}`,
+    `[data-mapcairn]{font-family:${tokens.type.family};font-size:${tokens.type.body.size};line-height:${tokens.type.body.lineHeight};letter-spacing:${tokens.type.body.tracking};font-weight:${tokens.type.weight.regular};color:${tokens.color.text};text-transform:none;text-align:start}`,
   ].join("");
 }
 

@@ -10,8 +10,8 @@ import {
   resolveAccent,
 } from "./accent";
 import { checkThemeContrast } from "./checkThemeContrast";
-import type { ThemeColours } from "./colourReason";
-import { maxSrgbChroma, parseColour, toHex, toOklch } from "./contrast";
+import type { ThemeColors } from "./colorReason";
+import { maxSrgbChroma, parseColor, toHex, toOklch } from "./contrast";
 import type { ThemeName } from "./names";
 import { themeValues } from "./tokenValues";
 
@@ -20,7 +20,7 @@ const noExplicit = { light: {}, dark: {} };
 /** The resolution, which the test requires to be accepted. */
 function accepted(
   accent: unknown,
-  explicit: Record<ThemeName, Partial<ThemeColours>> = noExplicit,
+  explicit: Record<ThemeName, Partial<ThemeColors>> = noExplicit,
 ): Extract<AccentResolution, { ok: true }> {
   const resolution = resolveAccent(accent, { explicit: explicit });
   if (!resolution.ok) {
@@ -29,11 +29,11 @@ function accepted(
   return resolution;
 }
 
-function lightnessOf(colour: string): number {
-  return toOklch(parseColour(colour)).lightness;
+function lightnessOf(color: string): number {
+  return toOklch(parseColor(color)).lightness;
 }
 
-/** The colour of one role the resolver used in one theme. */
+/** The color of one role the resolver used in one theme. */
 function roleValue(
   resolution: Extract<AccentResolution, { ok: true }>,
   theme: ThemeName,
@@ -45,13 +45,13 @@ function roleValue(
 }
 
 /**
- * The six colours of the decision record and the accent each theme settles on.
+ * The six colors of the decision record and the accent each theme settles on.
  * The record is the contract, so these are exact: a change to the search, the
  * derivation or the clamp that moves one is a decision, not a refactor.
  */
 const golden: ReadonlyArray<{
   name: string;
-  colour: string;
+  color: string;
   light: string;
   dark: string;
   recordLight: number | "given";
@@ -59,7 +59,7 @@ const golden: ReadonlyArray<{
 }> = [
   {
     name: "navy",
-    colour: "#0b2545",
+    color: "#0b2545",
     light: "#0b2545",
     dark: "#8aa8d0",
     recordLight: "given",
@@ -67,7 +67,7 @@ const golden: ReadonlyArray<{
   },
   {
     name: "green",
-    colour: "#0b5c3a",
+    color: "#0b5c3a",
     light: "#0b5c3a",
     dark: "#6eb58e",
     recordLight: "given",
@@ -75,7 +75,7 @@ const golden: ReadonlyArray<{
   },
   {
     name: "mid green",
-    colour: "#2e8b57",
+    color: "#2e8b57",
     light: "#137846",
     dark: "#5eb881",
     recordLight: 0.5,
@@ -83,7 +83,7 @@ const golden: ReadonlyArray<{
   },
   {
     name: "red",
-    colour: "#d62828",
+    color: "#d62828",
     light: "#cc1a1f",
     dark: "#ff8074",
     recordLight: 0.54,
@@ -91,7 +91,7 @@ const golden: ReadonlyArray<{
   },
   {
     name: "yellow",
-    colour: "#ffd60a",
+    color: "#ffd60a",
     light: "#7c6700",
     dark: "#ffd60a",
     recordLight: 0.52,
@@ -99,7 +99,7 @@ const golden: ReadonlyArray<{
   },
   {
     name: "pure green",
-    colour: "#00ff00",
+    color: "#00ff00",
     light: "#007b00",
     dark: "#00ff00",
     recordLight: 0.51,
@@ -107,11 +107,11 @@ const golden: ReadonlyArray<{
   },
 ];
 
-describe.each(golden)("$name $colour", (record) => {
+describe.each(golden)("$name $color", (record) => {
   it.each(["light", "dark"] as const)(
-    "settles the %s accent on the exact colour in the table",
+    "settles the %s accent on the exact color in the table",
     (theme) => {
-      const resolution = accepted(record.colour);
+      const resolution = accepted(record.color);
       expect(roleValue(resolution, theme, "accent")).toBe(record[theme]);
     },
   );
@@ -119,9 +119,9 @@ describe.each(golden)("$name $colour", (record) => {
   it.each(["light", "dark"] as const)(
     "passes every pair in the %s theme and is as near the record as it lists",
     (theme) => {
-      const resolution = accepted(record.colour);
+      const resolution = accepted(record.color);
       const check = checkThemeContrast({
-        colour: { [theme]: Object.fromEntries(colourOf(resolution, theme)) },
+        color: { [theme]: Object.fromEntries(colorOf(resolution, theme)) },
       });
       expect(check.invalid).toEqual([]);
       expect(check.findings.filter((finding) => !finding.passes)).toEqual([]);
@@ -134,7 +134,7 @@ describe.each(golden)("$name $colour", (record) => {
         expect(entry?.source).toBe("given");
         return;
       }
-      const start = lightnessOf(record.colour);
+      const start = lightnessOf(record.color);
       expect(entry?.source).toBe("moved");
       expect(
         Math.abs(lightnessOf(entry?.value as string) - start),
@@ -143,23 +143,23 @@ describe.each(golden)("$name $colour", (record) => {
   );
 
   it("keeps the hue of the accent when it moves lightness", () => {
-    const resolution = accepted(record.colour);
-    const start = toOklch(parseColour(record.colour));
+    const resolution = accepted(record.color);
+    const start = toOklch(parseColor(record.color));
     for (const theme of ["light", "dark"] as const) {
       const used = toOklch(
-        parseColour(roleValue(resolution, theme, "accent") as string),
+        parseColor(roleValue(resolution, theme, "accent") as string),
       );
       expect(Math.abs(used.hue - start.hue)).toBeLessThan(8);
     }
   });
 });
 
-/** The role colours of one theme in a resolution, as entries. */
-function colourOf(
+/** The role colors of one theme in a resolution, as entries. */
+function colorOf(
   resolution: Extract<AccentResolution, { ok: true }>,
   theme: ThemeName,
 ): Array<[string, string]> {
-  return Object.entries(resolution.colour[theme]) as Array<[string, string]>;
+  return Object.entries(resolution.color[theme]) as Array<[string, string]>;
 }
 
 describe("resolveAccent derived list", () => {
@@ -184,11 +184,11 @@ describe("resolveAccent derived list", () => {
     );
   });
 
-  it("writes the same colours as the list reports", () => {
+  it("writes the same colors as the list reports", () => {
     const resolution = accepted("#2e8b57");
     for (const entry of resolution.derived) {
       const written = {
-        ...resolution.colour[entry.theme],
+        ...resolution.color[entry.theme],
         ...resolution.fill[entry.theme],
       } as Record<string, string>;
       expect(written[entry.role]).toBe(entry.value);
@@ -226,8 +226,8 @@ describe("resolveAccent derived list", () => {
 describe("resolveAccent gamut clamping", () => {
   it("cuts chroma to the sRGB gamut when lightness moves far", () => {
     const moved = roleValue(accepted("#00ff00"), "light", "accent") as string;
-    const original = toOklch(parseColour("#00ff00"));
-    const result = toOklch(parseColour(moved));
+    const original = toOklch(parseColor("#00ff00"));
+    const result = toOklch(parseColor(moved));
     expect(result.chroma).toBeLessThan(original.chroma);
     expect(result.chroma).toBeGreaterThan(0.1);
     expect(moved).toMatch(/^#[0-9a-f]{6}$/);
@@ -243,9 +243,9 @@ describe("resolveAccent gamut clamping", () => {
     expect(lightnessOf(moved)).toBeGreaterThan(0.6);
   });
 
-  it("settles a grey accent without adding colour", () => {
+  it("settles a gray accent without adding color", () => {
     const moved = roleValue(accepted("#808080"), "light", "accent") as string;
-    expect(toOklch(parseColour(moved)).chroma).toBeLessThan(0.01);
+    expect(toOklch(parseColor(moved)).chroma).toBeLessThan(0.01);
   });
 });
 
@@ -256,7 +256,7 @@ describe("resolveAccent explicit roles", () => {
       dark: {},
     });
     expect(roleValue(resolution, "light", "accent")).toBeUndefined();
-    expect(resolution.colour.light).not.toHaveProperty("accent");
+    expect(resolution.color.light).not.toHaveProperty("accent");
     expect(roleValue(resolution, "light", "accentContrast")).toBe("#ffffff");
     expect(roleValue(resolution, "dark", "accent")).not.toBe("#d62828");
   });
@@ -267,10 +267,10 @@ describe("resolveAccent explicit roles", () => {
       dark: {},
     });
     expect(roleValue(resolution, "light", "accentTint")).toBeUndefined();
-    expect(resolution.colour.light).not.toHaveProperty("accentTint");
+    expect(resolution.color.light).not.toHaveProperty("accentTint");
   });
 
-  it("refuses an explicit accent that fails and names the nearest passing colour", () => {
+  it("refuses an explicit accent that fails and names the nearest passing color", () => {
     const resolution = resolveAccent("#0b5c3a", {
       explicit: {
         light: { accent: "#7fd9aa" },
@@ -313,7 +313,7 @@ describe("resolveAccent explicit roles", () => {
       role: "accentContrast",
       value: "#888888",
       message:
-        "The accentContrast #888888 in the light theme is below WCAG 2.2 AA. The nearest colour that passes is #c2c2c2.",
+        "The accentContrast #888888 in the light theme is below WCAG 2.2 AA. The nearest color that passes is #c2c2c2.",
     });
     expect(
       resolveAccent("#0b5c3a", {
@@ -352,7 +352,7 @@ describe("resolveAccent explicit roles", () => {
 
 describe("resolveAccent invalid input", () => {
   it.each([
-    ["not a colour", "unparseable"],
+    ["not a color", "unparseable"],
     ["", "unparseable"],
     [42, "unparseable"],
     [undefined, "unparseable"],
@@ -381,7 +381,7 @@ describe("resolveAccent search", () => {
       const found = nearestHolding(
         start,
         theme,
-        (colour) => Math.abs(lightnessOf(colour) - lightness) > 0.09,
+        (color) => Math.abs(lightnessOf(color) - lightness) > 0.09,
       ) as string;
 
       expect(Math.sign(lightnessOf(found) - lightness)).toBe(direction);
@@ -392,7 +392,7 @@ describe("resolveAccent search", () => {
     const found = nearestHolding(
       start,
       "light",
-      (colour) => lightnessOf(colour) <= lightness - 0.0305,
+      (color) => lightnessOf(color) <= lightness - 0.0305,
     ) as string;
 
     expect(lightness - lightnessOf(found)).toBeGreaterThanOrEqual(0.0305);
@@ -419,7 +419,7 @@ describe("hexAt", () => {
       expect(clamped).toBe(
         hexAt(lightness, maxSrgbChroma(lightness, hue), hue),
       );
-      const read = toOklch(parseColour(clamped));
+      const read = toOklch(parseColor(clamped));
       expect(read.chroma).toBeLessThanOrEqual(
         maxSrgbChroma(lightness, hue) + 0.01,
       );
@@ -429,7 +429,7 @@ describe("hexAt", () => {
 
   it("leaves a chroma already inside the gamut alone", () => {
     expect(hexAt(0.5, 0.05, 145)).toBe(
-      toHex(parseColour("oklch(0.5 0.05 145)")),
+      toHex(parseColor("oklch(0.5 0.05 145)")),
     );
   });
 
@@ -449,8 +449,8 @@ describe("resolveAccent themes and explicit", () => {
       return;
     }
     expect(dark.derived.every((entry) => entry.theme === "dark")).toBe(true);
-    expect(dark.colour.light).toEqual({});
-    expect(dark.colour.dark).toEqual(resolution.colour.dark);
+    expect(dark.color.light).toEqual({});
+    expect(dark.color.dark).toEqual(resolution.color.dark);
   });
 
   it("reads explicit roles and themes from one options object, each optional", () => {
@@ -463,7 +463,7 @@ describe("resolveAccent themes and explicit", () => {
 
     expect(both).toEqual(resolveAccent("#2e8b57"));
     expect(explicitOnly).toEqual(resolveAccent("#2e8b57", {}));
-    expect(themesOnly.ok && themesOnly.colour.light).toEqual({});
+    expect(themesOnly.ok && themesOnly.color.light).toEqual({});
   });
 
   it("treats null options like none, for a caller that is not typed", () => {
@@ -476,21 +476,21 @@ describe("resolveAccent themes and explicit", () => {
     expect(resolveAccent("#2e8b57").ok).toBe(true);
   });
 
-  it("leaves out an explicit colour it cannot read instead of throwing", () => {
+  it("leaves out an explicit color it cannot read instead of throwing", () => {
     const resolution = resolveAccent("#2e8b57", {
       explicit: {
         light: {
-          text: "not a colour",
+          text: "not a color",
           surface: "#ffffff80",
           nope: "#000000",
-        } as unknown as Partial<ThemeColours>,
+        } as unknown as Partial<ThemeColors>,
       },
     });
 
     expect(resolution.ok).toBe(true);
   });
 
-  it("names the failing pair when a colour the host set outside the four is the cause", () => {
+  it("names the failing pair when a color the host set outside the four is the cause", () => {
     const resolution = resolveAccent("#0b5c3a", {
       explicit: {
         light: { textMuted: "#aaaaaa" },
@@ -522,7 +522,7 @@ describe("resolveAccent themes and explicit", () => {
 
     expect(resolution).toEqual({
       ok: true,
-      colour: { light: {}, dark: {} },
+      color: { light: {}, dark: {} },
       fill: {},
       derived: [],
     });
@@ -535,18 +535,18 @@ describe("resolveAccent: filled controls and the selected row", () => {
   it("aliases them to the accent and its tint in light, and derives them in dark", () => {
     const result = accepted("#6b2f8a");
     const { light, dark } = result.fill;
-    expect(light?.accentFill).toBe(result.colour.light.accent);
-    expect(light?.selectedRow).toBe(result.colour.light.accentTint);
+    expect(light?.accentFill).toBe(result.color.light.accent);
+    expect(light?.selectedRow).toBe(result.color.light.accentTint);
     expect(dark?.accentFill).toMatch(/^#[0-9a-f]{6}$/);
     expect(dark?.selectedRow).toMatch(/^#[0-9a-f]{6}$/);
-    expect(dark?.accentFill).not.toBe(result.colour.dark.accent);
+    expect(dark?.accentFill).not.toBe(result.color.dark.accent);
   });
 
-  it("keeps the pair out of colour, so colour stays an override a host may set", () => {
+  it("keeps the pair out of color, so color stays an override a host may set", () => {
     const result = accepted("#6b2f8a");
     for (const theme of ["light", "dark"] as const) {
-      expect(Object.keys(result.colour[theme])).not.toContain("accentFill");
-      expect(Object.keys(result.colour[theme])).not.toContain("selectedRow");
+      expect(Object.keys(result.color[theme])).not.toContain("accentFill");
+      expect(Object.keys(result.color[theme])).not.toContain("selectedRow");
     }
   });
 
@@ -563,15 +563,15 @@ describe("resolveAccent: filled controls and the selected row", () => {
     "keeps the SDK's own %s for the SDK's own accent",
     (role) => {
       const result = resolveAccent(
-        toHex(parseColour(themeValues.dark.colour.accent)),
+        toHex(parseColor(themeValues.dark.color.accent)),
         { themes: ["dark"] },
       );
       if (!result.ok) {
         throw new Error("expected the accent to resolve");
       }
       // The accent is read as hex, so the pair may differ by one step a channel.
-      const got = parseColour(result.fill.dark?.[role] as string);
-      const sdk = parseColour(themeValues.dark.colour[role]);
+      const got = parseColor(result.fill.dark?.[role] as string);
+      const sdk = parseColor(themeValues.dark.color[role]);
       for (const channel of ["r", "g", "b"] as const) {
         expect(Math.abs(got[channel] - sdk[channel])).toBeLessThanOrEqual(2);
       }
@@ -580,18 +580,18 @@ describe("resolveAccent: filled controls and the selected row", () => {
 });
 
 describe("fillRolesFor", () => {
-  const dark = themeValues.dark.colour;
+  const dark = themeValues.dark.color;
 
   it("writes the light pair as hex, even from the SDK's own oklch values", () => {
-    const pair = fillRolesFor("light", themeValues.light.colour);
+    const pair = fillRolesFor("light", themeValues.light.color);
     expect(pair).toEqual({
-      accentFill: toHex(parseColour(themeValues.light.colour.accent)),
-      selectedRow: toHex(parseColour(themeValues.light.colour.accentTint)),
+      accentFill: toHex(parseColor(themeValues.light.color.accent)),
+      selectedRow: toHex(parseColor(themeValues.light.color.accentTint)),
     });
   });
 
   it("names the filled control when no lightness carries both its text and the surfaces", () => {
-    // Mid-grey text leaves only a near-black or a near-white fill, and a black
+    // Mid-gray text leaves only a near-black or a near-white fill, and a black
     // surface beside a white raised one rules out both.
     expect(
       fillRolesFor("dark", {

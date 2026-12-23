@@ -4,7 +4,7 @@ import {
   createDecoderRegistry,
   createFakeServices,
   createFormatterRegistry,
-  createStaticLayerCatalogue,
+  createStaticLayerCatalog,
   SAMPLE_TILE_LAYER,
 } from "@mapcairn/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -27,7 +27,7 @@ function layerElement(): MapCairnMapElement {
     ({ height: 300, width: 400 }) as DOMRect;
   element.setAttribute("tools", "layers");
   element.services = createFakeServices({
-    layers: createStaticLayerCatalogue([SAMPLE_TILE_LAYER], {
+    layers: createStaticLayerCatalog([SAMPLE_TILE_LAYER], {
       decoders: createDecoderRegistry(),
       urlPlaceholders: ["z", "x", "y"],
       formatters: createFormatterRegistry(),
@@ -41,7 +41,7 @@ describe("the layer store of the element", () => {
   it("is empty and loading before the element has a map", () => {
     const element = layerElement();
     expect(element.layersState.getState()).toEqual({
-      catalogue: "loading",
+      catalog: "loading",
       layers: [],
     });
   });
@@ -69,7 +69,7 @@ describe("the layer store of the element", () => {
     const element = layerElement();
     document.body.append(element);
     await vi.waitFor(() =>
-      expect(element.layersState.getState().catalogue).toBe("ready"),
+      expect(element.layersState.getState().catalog).toBe("ready"),
     );
     const store = element.layersState;
     const { getState } = store;
@@ -85,7 +85,7 @@ describe("the layer store of the element", () => {
 
     expect(element.layersState).toBe(store);
     expect(listener).toHaveBeenCalled();
-    await vi.waitFor(() => expect(getState().catalogue).toBe("ready"));
+    await vi.waitFor(() => expect(getState().catalog).toBe("ready"));
     // The new map reads the layers that are on from the shared link again.
     expect(getState().layers[0]?.enabled).toBe(true);
   });
@@ -94,7 +94,7 @@ describe("the layer store of the element", () => {
     const element = layerElement();
     document.body.append(element);
     await vi.waitFor(() =>
-      expect(element.layersState.getState().catalogue).toBe("ready"),
+      expect(element.layersState.getState().catalog).toBe("ready"),
     );
     const listener = vi.fn();
     element.layersState.subscribe(listener);
@@ -103,7 +103,7 @@ describe("the layer store of the element", () => {
 
     await vi.waitFor(() =>
       expect(element.layersState.getState()).toEqual({
-        catalogue: "loading",
+        catalog: "loading",
         layers: [],
       }),
     );
@@ -120,7 +120,7 @@ describe("the layer store of the element", () => {
     const element = layerElement();
     document.body.append(element);
     await vi.waitFor(() =>
-      expect(element.layersState.getState().catalogue).toBe("ready"),
+      expect(element.layersState.getState().catalog).toBe("ready"),
     );
     const errors = vi.fn();
     element.addEventListener("mapcairn-error", errors);

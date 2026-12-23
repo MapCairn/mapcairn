@@ -40,7 +40,7 @@ export interface Settings {
   /**
    * The id of the basemap the person chose, or `null` when they never have.
    * With `null` the basemap is the host's default for the theme shown (see
-   * `BasemapCatalogue`), and it changes when the theme does. A chosen id is
+   * `BasemapCatalog`), and it changes when the theme does. A chosen id is
    * kept across theme changes and reloads. Nothing writes an id until a
    * person picks a basemap, so a stored id, even the default's, is a choice.
    * A shared link's basemap is not stored here.

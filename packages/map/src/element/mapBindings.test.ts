@@ -25,7 +25,7 @@ function setup() {
   const harness = createDataLayersHarness();
   const { services } = harness;
   const session = createDataLayersSession({
-    catalogue: services.layers,
+    catalog: services.layers,
     layerSource: services.fakes.layerSource,
     now: () => NOW,
     announce: () => harness.announce,
@@ -36,7 +36,7 @@ function setup() {
   const inputs = (
     given: {
       ignoreTaps?: boolean;
-      onFeatureTap?: () => void;
+      onFeatureClick?: () => void;
       handles?: readonly MapEditHandle[];
       onHandleHover?: (id: string | null) => void;
       withLayers?: boolean;
@@ -51,7 +51,7 @@ function setup() {
               messages: services.messages,
               formatters: createFormatterRegistry(),
               ignoreTaps: given.ignoreTaps ?? false,
-              onFeatureTap: given.onFeatureTap,
+              onFeatureClick: given.onFeatureClick,
             },
           },
     draw: {
@@ -152,19 +152,19 @@ describe("createMapBindings", () => {
     const { adapter, session, source, inputs } = setup();
     source.setFeatures(POINTS, [samplePoint("a")]);
     session.setEnabled(POINTS, true);
-    const onFeatureTap = vi.fn();
+    const onFeatureClick = vi.fn();
     const bindings = createMapBindings(
       adapter,
-      inputs({ ignoreTaps: true, onFeatureTap }),
+      inputs({ ignoreTaps: true, onFeatureClick }),
     );
     await vi.waitFor(() => expect(drawnIds(adapter)).toEqual([POINTS]));
 
-    adapter.simulateFeatureTap(POINTS, "a");
-    expect(onFeatureTap).not.toHaveBeenCalled();
+    adapter.simulateFeatureClick(POINTS, "a");
+    expect(onFeatureClick).not.toHaveBeenCalled();
 
-    bindings.update(inputs({ ignoreTaps: false, onFeatureTap }));
-    adapter.simulateFeatureTap(POINTS, "a");
-    expect(onFeatureTap).toHaveBeenCalledTimes(1);
+    bindings.update(inputs({ ignoreTaps: false, onFeatureClick }));
+    adapter.simulateFeatureClick(POINTS, "a");
+    expect(onFeatureClick).toHaveBeenCalledTimes(1);
   });
 
   it("takes the layers and the handles off the map when stopped, and is safe to stop twice", () => {

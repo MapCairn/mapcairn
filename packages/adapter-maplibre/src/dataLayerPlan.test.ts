@@ -14,7 +14,7 @@ import {
 } from "./dataLayerPlan";
 
 const LOOK = {
-  colour: "#0072b2",
+  color: "#0072b2",
   fillOpacity: 0.5,
   pattern: "solid",
   dash: "solid",
@@ -59,9 +59,9 @@ describe("planDataLayer", () => {
       { kind: "features", features: [] },
       {
         kind: "tiles",
-        overlay: { tiles: "t/{z}", tileSize: 256, maxzoom: 5 },
+        overlay: { tiles: "t/{z}", tileSize: 256, maxZoom: 5 },
       },
-      { kind: "shapes", shapes: { colour: "#000", geometries: [] } },
+      { kind: "shapes", shapes: { color: "#000", geometries: [] } },
     ];
     for (const layer of layers) {
       planDataLayer("a", layer, labelFont);
@@ -71,10 +71,10 @@ describe("planDataLayer", () => {
 
   it("adds a label layer only when there is a font", () => {
     const layer: DataLayer = { kind: "styled", layer: LINES };
-    const labelled = planDataLayer("a", layer, () => ["Font"]);
+    const labeled = planDataLayer("a", layer, () => ["Font"]);
     const plain = planDataLayer("a", layer, () => undefined);
-    expect(labelled.layers).toHaveLength(plain.layers.length + 1);
-    expect(labelled.layers.at(-1)?.id).toBe("mapcairn:a:styled-label");
+    expect(labeled.layers).toHaveLength(plain.layers.length + 1);
+    expect(labeled.layers.at(-1)?.id).toBe("mapcairn:a:styled-label");
   });
 
   it("lists the engine layers a tap can land on", () => {
@@ -95,7 +95,7 @@ describe("a shape layer's dash", () => {
       {
         kind: "shapes",
         shapes: {
-          colour: "#d55e00",
+          color: "#d55e00",
           geometries: [],
           ...(dash ? { dash } : {}),
         },
@@ -121,8 +121,8 @@ describe("a shape layer's dash", () => {
 describe("tileTemplateOf", () => {
   const VECTOR = {
     tiles: "https://v.test/{z}/{x}/{y}.pbf",
-    minzoom: 0,
-    maxzoom: 9,
+    minZoom: 0,
+    maxZoom: 9,
   };
   const HEAT_STYLE = {
     radius: 20,
@@ -139,7 +139,7 @@ describe("tileTemplateOf", () => {
           overlay: {
             tiles: "https://t.test/{z}/{x}/{y}.png",
             tileSize: 256,
-            maxzoom: 5,
+            maxZoom: 5,
           },
         }).source,
       ),
@@ -177,7 +177,7 @@ describe("tileTemplateOf", () => {
   it("finds none for a layer that holds its own data", () => {
     const layers: DataLayer[] = [
       { kind: "features", features: [] },
-      { kind: "shapes", shapes: { colour: "#000", geometries: [] } },
+      { kind: "shapes", shapes: { color: "#000", geometries: [] } },
       { kind: "styled", layer: LINES },
       {
         kind: "heatmap",
@@ -249,8 +249,8 @@ const HEATMAP = {
 
 const VECTOR_TILES = {
   tiles: "https://v.test/{z}/{x}/{y}.pbf",
-  minzoom: 0,
-  maxzoom: 9,
+  minZoom: 0,
+  maxZoom: 9,
 } as const;
 
 /** Wraps a plan in the smallest style the validator reads. */
@@ -276,7 +276,7 @@ describe("style validation", () => {
           {
             id: "point",
             position: { lng: 1, lat: 2 },
-            colour: "#0072b2",
+            color: "#0072b2",
             radius: 6,
             shape: "circle",
           },
@@ -287,12 +287,12 @@ describe("style validation", () => {
         overlay: {
           tiles: "https://t.test/{z}/{x}/{y}.png",
           tileSize: 256,
-          maxzoom: 5,
+          maxZoom: 5,
         },
       },
       {
         kind: "shapes",
-        shapes: { colour: "#0072b2", geometries: [AREA, LINE] },
+        shapes: { color: "#0072b2", geometries: [AREA, LINE] },
       },
       {
         kind: "styled",
@@ -402,7 +402,7 @@ describe("style validation", () => {
     }
   });
 
-  it("fails a style with a misspelt layer type, so the validator is read", () => {
+  it("fails a style with a misspelled layer type, so the validator is read", () => {
     const plan = planDataLayer(
       "a",
       {
@@ -410,7 +410,7 @@ describe("style validation", () => {
         overlay: {
           tiles: "https://t.test/{z}/{x}/{y}.png",
           tileSize: 256,
-          maxzoom: 5,
+          maxZoom: 5,
         },
       },
       () => undefined,

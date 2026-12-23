@@ -28,7 +28,7 @@ const layer = {
 };
 
 describe("checkDefinitionTexts", () => {
-  it("reports each host key the catalogue lacks, in first-use order", () => {
+  it("reports each host key the catalog lacks, in first-use order", () => {
     expect(
       checkDefinitionTexts([layer], { "quakes.name": "Aardbewings" }),
     ).toEqual([
@@ -84,7 +84,7 @@ describe("checkDefinitionTexts", () => {
     ]);
   });
 
-  it("reads only the catalogue's own entries", () => {
+  it("reads only the catalog's own entries", () => {
     const inherited = Object.create({ a: "Inherited" }) as Record<
       string,
       string
@@ -97,7 +97,7 @@ describe("checkDefinitionTexts", () => {
     ).toEqual([{ key: "constructor", problem: "missing" }]);
   });
 
-  it("treats a catalogue with no definition texts as lacking every key", () => {
+  it("treats a catalog with no definition texts as lacking every key", () => {
     expect(
       checkDefinitionTexts([{ name: { key: "a", text: "A" } }], undefined),
     ).toEqual([{ key: "a", problem: "missing" }]);
@@ -151,7 +151,7 @@ describe("checkDefinitionTexts", () => {
             card: { title: template, lines: [template] },
             list: { secondary: template },
             controls: [{ unit: template }],
-            style: { colour: { unit: template }, label: { template } },
+            style: { color: { unit: template }, label: { template } },
           },
         ],
         {},
@@ -206,7 +206,7 @@ describe("checkDefinitionTexts", () => {
         ["card", "lines"],
         ["list", "secondary"],
         ["controls", "unit"],
-        ["colour", "unit"],
+        ["color", "unit"],
         ["label", "template"],
       ];
       for (const [owner, field] of skipped) {

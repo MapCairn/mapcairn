@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  BUILT_IN_BASEMAP_CATALOGUE,
+  BUILT_IN_BASEMAP_CATALOG,
   createFormatterRegistry,
   FakeClipboard,
   FakeFileSaver,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   FakeSearchProvider,
   MemorySettingsStore,
   SAMPLE_FEED_LAYER,
@@ -33,7 +33,7 @@ afterEach(() => {
 
 function basemapPart(): NonNullable<SheetParts["basemap"]> {
   return {
-    catalogue: BUILT_IN_BASEMAP_CATALOGUE,
+    catalog: BUILT_IN_BASEMAP_CATALOG,
     value: "liberty",
     unavailable: new Set(),
     onChange: vi.fn(),
@@ -84,7 +84,7 @@ function settingsPart(): NonNullable<SheetParts["settings"]> {
     persistent: true,
     finePointer: true,
     offered: [],
-    automatic: "en-GB",
+    automatic: "en-US",
     direction: "ltr",
     privacyHref: "",
   };
@@ -200,7 +200,7 @@ describe("the sheet content element", () => {
   });
 
   it("asks for the Map style section title by key", async () => {
-    const messages = new FakeMessageCatalogue();
+    const messages = new FakeMessageCatalog();
     await draw({ basemap: basemapPart() }, (element) => {
       element.messages = messages;
     });
@@ -253,7 +253,7 @@ describe("the sheet content element", () => {
     const settings: SheetParts["settings"] = {
       ...settingsPart(),
       offered: [
-        { tag: "en-GB", label: "English" },
+        { tag: "en-US", label: "English" },
         { tag: "af", label: "Afrikaans" },
       ],
       languageLoad: { failed: "af", retrying: false, retry: vi.fn() },

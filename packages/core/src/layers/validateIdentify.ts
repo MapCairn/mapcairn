@@ -68,7 +68,7 @@ function checkTolerance(problems: Problems, tolerance: unknown): void {
       (tolerance as number) > MAX_IDENTIFY_TOLERANCE_PX)
   ) {
     problems.add(
-      "identify.tolerance",
+      "identify.tolerancePx",
       `must be a whole number from ${MIN_IDENTIFY_TOLERANCE_PX} to ${MAX_IDENTIFY_TOLERANCE_PX}`,
     );
   }
@@ -115,7 +115,7 @@ export function checkIdentify(
     return;
   }
   checkIdentifyUrl(problems, identify.url, known);
-  checkTolerance(problems, identify.tolerance);
+  checkTolerance(problems, identify.tolerancePx);
   checkDecoder(problems, identify.decoder, "identify.decoder", options);
   if (identify.records !== undefined) {
     problems.text(identify.records, "identify.records");

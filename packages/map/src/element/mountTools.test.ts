@@ -36,7 +36,7 @@ afterEach(destroyMounted);
 const PLACE: SearchResult = {
   id: "ben",
   label: "Ben Nevis",
-  centre: { lat: 56.8, lng: -5 },
+  center: { lat: 56.8, lng: -5 },
 };
 
 function searchProvider(results: readonly SearchResult[] = [PLACE]) {
@@ -51,7 +51,7 @@ function locationProvider(): LocationProvider {
     locate: vi.fn(() =>
       Promise.resolve({
         position: { lat: 51.5, lng: -0.12 },
-        accuracyMetres: 30,
+        accuracyMeters: 30,
         timestamp: 0,
       }),
     ),
@@ -122,7 +122,7 @@ describe("the search tool", () => {
     });
     option.click();
     await vi.waitFor(() =>
-      expect(handle.getView().center).toEqual(PLACE.centre),
+      expect(handle.getView().center).toEqual(PLACE.center),
     );
   });
 
@@ -220,7 +220,7 @@ describe("the locate tool", () => {
     const provider = locationProvider();
     (provider.locate as ReturnType<typeof vi.fn>).mockResolvedValue({
       position: { lat: 51.5, lng: -0.12 },
-      accuracyMetres: 1_000_000,
+      accuracyMeters: 1_000_000,
       timestamp: 0,
     });
     const tools = harness();
@@ -369,7 +369,7 @@ describe("the draw tool's focus", () => {
   });
 });
 
-describe("search, pin and draw from the centre", () => {
+describe("search, pin and draw from the center", () => {
   it("fits a result that has an extent", async () => {
     const provider = searchProvider([
       { ...PLACE, bounds: { south: 56, west: -6, north: 57, east: -4 } },
@@ -419,7 +419,7 @@ describe("search, pin and draw from the centre", () => {
     );
   });
 
-  it("adds a point at the centre of the map", async () => {
+  it("adds a point at the center of the map", async () => {
     const element = container();
     await drawn(mountOn(element, harness(), { tools: ["draw"] }));
     (await button(element, "Draw")).click();
@@ -508,7 +508,7 @@ describe("the sheet", () => {
     );
   });
 
-  it("is named by the catalogue and by the map's label", async () => {
+  it("is named by the catalog and by the map's label", async () => {
     const element = container();
     await drawn(
       mountOn(element, harness(), { tools: ["layers"], label: "North" }),
@@ -581,7 +581,7 @@ describe("the sheet", () => {
       ...SAMPLE_AREA_LAYER,
       style: {
         ...SAMPLE_AREA_LAYER.style,
-        label: { template: "{density|number}", minzoom: 3 },
+        label: { template: "{density|number}", minZoom: 3 },
       },
     };
     const layerSource = new FakeLayerSource();

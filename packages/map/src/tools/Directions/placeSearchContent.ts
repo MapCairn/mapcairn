@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { MessageCatalogue, SearchResult } from "@mapcairn/core";
+import type { MessageCatalog, SearchResult } from "@mapcairn/core";
 import {
   type SearchErrorWords,
   searchErrorWords,
@@ -29,11 +29,11 @@ export interface PlaceSearchContent {
 }
 
 /**
- * What the place search says, looked up in the catalogue key by key, so the
+ * What the place search says, looked up in the catalog key by key, so the
  * element that draws it holds no copy of its own.
  */
 export function placeSearchContent(
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
 ): PlaceSearchContent {
   const { t } = messages;
   return {
@@ -55,7 +55,7 @@ export function placeSearchContent(
  * the element asks for it as it draws each one.
  */
 export function addPlaceLabel(
-  { t }: MessageCatalogue,
+  { t }: MessageCatalog,
   place: SearchResult,
 ): string {
   return t("tools.directions.addPlace", {

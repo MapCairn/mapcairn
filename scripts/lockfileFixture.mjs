@@ -98,7 +98,7 @@ export function withResolvedDependencies(packages) {
 
 /**
  * A snapshot for each installed entry. Two entries with the same name and
- * version get distinct versions (`+dup1`), so each keeps its own licence.
+ * version get distinct versions (`+dup1`), so each keeps its own license.
  *
  * @param {Record<string, NpmEntry>} packages
  * @returns {Map<string, { name: string, version: string, id: string }>}
@@ -134,7 +134,7 @@ function storeFolder({ name, version }) {
 
 /**
  * Writes `packages` as a `pnpm-lock.yaml` in `root`, each workspace folder's
- * `package.json` when there is none, and each installed package's licence as a
+ * `package.json` when there is none, and each installed package's license as a
  * manifest in `node_modules/.pnpm`, as an install would leave them. A
  * dependency resolves the way Node resolves it in the npm-shaped tree.
  *

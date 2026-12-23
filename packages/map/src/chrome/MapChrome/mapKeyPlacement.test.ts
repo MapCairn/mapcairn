@@ -7,28 +7,28 @@ import { isMapKeyCrowded, placeMapKey } from "./mapKeyPlacement";
  * A key under a search pill that ends at 108 and over a bottom row that starts
  * at 300: with no lift it has 300 - 12 - (108 + 12) = 168 px of room.
  */
-function measurements(remPx: number, mapKeyMinimised: boolean) {
+function measurements(remPx: number, mapKeyMinimized: boolean) {
   return {
     mapKeyBottom: 220,
     bottomRowTop: 300,
     topStartBottom: 108,
     remPx,
-    mapKeyMinimised,
+    mapKeyMinimized,
     mapKeyRaise: 0,
   };
 }
 
 /** The placement with exactly `room` px, found by lifting the bottom row. */
-function placementWith(room: number, remPx: number, minimised: boolean) {
-  return placeMapKey(measurements(remPx, minimised), room - 168);
+function placementWith(room: number, remPx: number, minimized: boolean) {
+  return placeMapKey(measurements(remPx, minimized), room - 168);
 }
 
 describe("the room the map key needs", () => {
-  it("is the 48 px floor at the default text size, open or minimised", () => {
-    for (const minimised of [false, true]) {
-      expect(placementWith(168, 16, minimised)?.leastRoom).toBe(48);
-      expect(isMapKeyCrowded(placementWith(48, 16, minimised))).toBe(false);
-      expect(isMapKeyCrowded(placementWith(47, 16, minimised))).toBe(true);
+  it("is the 48 px floor at the default text size, open or minimized", () => {
+    for (const minimized of [false, true]) {
+      expect(placementWith(168, 16, minimized)?.leastRoom).toBe(48);
+      expect(isMapKeyCrowded(placementWith(48, 16, minimized))).toBe(false);
+      expect(isMapKeyCrowded(placementWith(47, 16, minimized))).toBe(true);
     }
   });
 
@@ -38,7 +38,7 @@ describe("the room the map key needs", () => {
     expect(isMapKeyCrowded(placementWith(47, 8, false))).toBe(true);
   });
 
-  it("keeps the minimised chip at the floor at 200% text", () => {
+  it("keeps the minimized chip at the floor at 200% text", () => {
     expect(placementWith(168, 32, true)?.leastRoom).toBe(48);
     expect(isMapKeyCrowded(placementWith(48, 32, true))).toBe(false);
     expect(isMapKeyCrowded(placementWith(47, 32, true))).toBe(true);

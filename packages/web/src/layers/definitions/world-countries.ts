@@ -6,8 +6,8 @@ import { hostText } from "../../i18n/hostMessages";
 /**
  * Country outlines from Natural Earth, shaded by estimated population in
  * five graduated classes. It shows the polygon style: the classes are
- * ordered ordinal colours, and the outline gets thicker with each class, so
- * the order never rests on colour alone. The file is served by a public
+ * ordered ordinal colors, and the outline gets thicker with each class, so
+ * the order never rests on color alone. The file is served by a public
  * content delivery network, pinned to a release tag so it cannot change
  * under the layer, and the whole world is about 840 KB.
  *
@@ -44,43 +44,43 @@ const worldCountries: FeedLayerDefinition<ShapeStyle> = {
     kind: "shapes",
     geometry: "area",
     fillOpacity: 0.65,
-    colour: {
+    color: {
       kind: "steps",
       field: "population",
       steps: [
         {
           min: 0,
           label: hostText("layer.world-countries.key.1"),
-          colour: "ordinal-1",
+          color: "ordinal-1",
           width: 0.8,
         },
         {
           min: 1_000_000,
           label: hostText("layer.world-countries.key.2"),
-          colour: "ordinal-2",
+          color: "ordinal-2",
           width: 1.2,
         },
         {
           min: 10_000_000,
           label: hostText("layer.world-countries.key.3"),
-          colour: "ordinal-3",
+          color: "ordinal-3",
           width: 1.8,
         },
         {
           min: 50_000_000,
           label: hostText("layer.world-countries.key.4"),
-          colour: "ordinal-4",
+          color: "ordinal-4",
           width: 2.6,
         },
         {
           min: 200_000_000,
           label: hostText("layer.world-countries.key.5"),
-          colour: "ordinal-5",
+          color: "ordinal-5",
           width: 3.6,
         },
       ],
     },
-    label: { template: "{title}", minzoom: 3 },
+    label: { template: "{title}", minZoom: 3 },
   },
   card: {
     title: "{title}",

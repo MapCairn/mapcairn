@@ -48,7 +48,7 @@ describe("parseCoordinates", () => {
       });
     });
 
-    it("rounds to a centimetre so floating point noise does not show", () => {
+    it("rounds to a centimeter so floating point noise does not show", () => {
       expect(parseCoordinates("-26.123456789 28.987654321")).toEqual({
         lat: -26.1234568,
         lng: 28.9876543,
@@ -312,7 +312,7 @@ describe("parseCoordinates", () => {
       expect(parseCoordinates(text)).toBeNull();
     });
 
-    it("counts the cap in the text as given, not as normalised", () => {
+    it("counts the cap in the text as given, not as normalized", () => {
       const pair = `${"٢".repeat(55)}.٥ ٢٨.٠`;
       expect(pair.length).toBeLessThan(MAX_COORDINATE_TEXT_LENGTH);
       expect(parseCoordinates(`${pair}${" ".repeat(60)}`)).toBeNull();
@@ -585,7 +585,7 @@ describe("parseCoordinates with a language's words", () => {
     },
   );
 
-  it("takes __proto__ as a catalogue word without changing any object", () => {
+  it("takes __proto__ as a catalog word without changing any object", () => {
     const hostile = { ...WORDS, north: "__proto__" };
     expect(
       parseCoordinates("26.2041 S, 28.0473 E", HEMISPHERES, hostile),

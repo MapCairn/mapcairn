@@ -3,7 +3,7 @@
 import {
   announceSearchError,
   formatMessage,
-  type MessageCatalogue,
+  type MessageCatalog,
   type SearchFailure,
 } from "@mapcairn/core";
 
@@ -14,7 +14,7 @@ export type SearchErrorWords = Readonly<Record<SearchFailure, string>>;
 export const NO_SEARCH_ERROR_WORDS: SearchErrorWords = {
   offline: "",
   network: "",
-  unauthorised: "",
+  unauthorized: "",
   "rate-limited": "",
   server: "",
   invalid: "",
@@ -25,13 +25,13 @@ export const NO_SEARCH_ERROR_WORDS: SearchErrorWords = {
  * search session announces for it, so the eye and a screen reader are told the
  * same.
  */
-export function searchErrorWords(messages: MessageCatalogue): SearchErrorWords {
+export function searchErrorWords(messages: MessageCatalog): SearchErrorWords {
   const words = (failure: SearchFailure) =>
     formatMessage(messages, announceSearchError(failure));
   return {
     offline: words("offline"),
     network: words("network"),
-    unauthorised: words("unauthorised"),
+    unauthorized: words("unauthorized"),
     "rate-limited": words("rate-limited"),
     server: words("server"),
     invalid: words("invalid"),

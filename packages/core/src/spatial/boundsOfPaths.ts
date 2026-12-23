@@ -97,7 +97,7 @@ function runOutsideWidestGap(merged: readonly [number, number][]): {
 
 /**
  * The smallest latitude and longitude box holding every vertex of every path
- * and every edge between neighbouring vertices of one path, each edge taken
+ * and every edge between neighboring vertices of one path, each edge taken
  * the short way round the globe (the way a path is drawn and measured). Used
  * to fit the map to a polygon, a line or a feature with several parts.
  * @param paths - The rings and lines of a shape. A ring repeats its first

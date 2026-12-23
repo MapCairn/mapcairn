@@ -5,9 +5,9 @@ import {
   createFakeServices,
   createFormatterRegistry,
   createMemoryFeatureSelection,
-  createRuntimeLayerCatalogue,
+  createRuntimeLayerCatalog,
   type ResolvedTheme,
-  type RuntimeLayerCatalogue,
+  type RuntimeLayerCatalog,
   type Services,
   type SkippedDefinition,
   THEME_ATTRIBUTE,
@@ -73,16 +73,16 @@ export const EXAMPLE_URL_PLACEHOLDERS: readonly string[] = [
 
 /**
  * The example's layers, supplied as a host with a server of its own would
- * supply them: a runtime catalogue whose `load` returns one layer written
+ * supply them: a runtime catalog whose `load` returns one layer written
  * by hand and the layers `mapServerLayers` makes from what the sample server
- * says about them. `load` never requests anything. The catalogue validates
+ * says about them. `load` never requests anything. The catalog validates
  * each definition alone, so the layer the mapper cannot map is skipped and
  * `onSkipped` is told why.
  */
-export function createExampleCatalogue(
+export function createExampleCatalog(
   onSkipped: (skipped: readonly SkippedDefinition[]) => void,
-): RuntimeLayerCatalogue {
-  return createRuntimeLayerCatalogue({
+): RuntimeLayerCatalog {
+  return createRuntimeLayerCatalog({
     load: () =>
       Promise.resolve([CAIRNS_LAYER, ...mapServerLayers(SAMPLE_SERVER_LAYERS)]),
     options: {
@@ -96,7 +96,7 @@ export function createExampleCatalogue(
 
 /**
  * The services the example runs on: the SDK's fakes, so nothing is requested
- * and no map engine is loaded, with the layers of {@link createExampleCatalogue},
+ * and no map engine is loaded, with the layers of {@link createExampleCatalog},
  * a theme source that reaches the page, and a search provider and a suggestion
  * provider of its own (`placeSearch.ts`) over a few invented places held in
  * memory. They run their real request and mapping code against a local
@@ -110,7 +110,7 @@ export function createExampleServices(): Services {
   const placesFetch = createPlacesFetch(SAMPLE_PLACES);
   const services = createFakeServices({
     theme: new PageThemeSource(),
-    layers: createExampleCatalogue(logSkippedLayers),
+    layers: createExampleCatalog(logSkippedLayers),
     routing: undefined,
     search: new PlaceSearchProvider({ fetch: placesFetch }),
     selection: createMemoryFeatureSelection(),

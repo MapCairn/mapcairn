@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { MessageCatalogue } from "@mapcairn/core";
+import type { MessageCatalog } from "@mapcairn/core";
 import { memoLast } from "../../lit/memoLast";
 
 /** The sheet's own words: the names of its two buttons. The title is the caller's. */
@@ -11,8 +11,8 @@ export interface SheetWords {
   readonly close: string;
 }
 
-/** Looks up the sheet's words in the catalogue. */
-export function sheetWords(messages: MessageCatalogue): SheetWords {
+/** Looks up the sheet's words in the catalog. */
+export function sheetWords(messages: MessageCatalog): SheetWords {
   return {
     resize: messages.t("chrome.sheet.resize", {}),
     close: messages.t("chrome.sheet.close", {}),
@@ -20,10 +20,10 @@ export function sheetWords(messages: MessageCatalogue): SheetWords {
 }
 
 /**
- * Makes the sheet's words for one sheet, kept for as long as the catalogue is
+ * Makes the sheet's words for one sheet, kept for as long as the catalog is
  * the same: a new object would draw the sheet again on every commit.
  */
-export function createSheetWords(): (messages: MessageCatalogue) => SheetWords {
+export function createSheetWords(): (messages: MessageCatalog) => SheetWords {
   const memo = memoLast<SheetWords>();
   return (messages) => memo([messages], () => sheetWords(messages));
 }

@@ -18,13 +18,13 @@ import {
  */
 function placement(
   projection: MapProjection,
-  centre: LatLng,
+  center: LatLng,
   hideWestOf = Number.NEGATIVE_INFINITY,
   zoom = 2,
 ): MapPlacement {
   return {
     projection,
-    view: { center: centre, zoom },
+    view: { center: center, zoom },
     project: (position) => ({ x: position.lng * 10, y: -position.lat * 10 }),
     isVisible: (position) =>
       projection === "flat" || position.lng >= hideWestOf,
@@ -34,7 +34,7 @@ function placement(
 const p = (lng: number, lat: number): LatLng => ({ lat, lng });
 
 describe("placePoint", () => {
-  it("draws a point on the copy of the world nearest the view centre", () => {
+  it("draws a point on the copy of the world nearest the view center", () => {
     expect(placePoint(p(-170, 0), placement("flat", p(178, 0)))).toEqual({
       x: 1900,
       y: -0,
@@ -89,7 +89,7 @@ describe("placePath on a globe", () => {
       false,
       placement("globe", p(-40, 45)),
     );
-    // At normalised zoom 2 and latitude 45 the step is about 7.5 degrees, so
+    // At normalized zoom 2 and latitude 45 the step is about 7.5 degrees, so
     // the 50 degree arc is cut into 7 pieces.
     expect(path.pixels).toHaveLength(8);
     expect(path.vertices).toEqual([0, 7]);

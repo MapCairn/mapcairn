@@ -35,7 +35,7 @@ export const header = style({
   gap: tokens.space.sm,
   paddingInlineStart: tokens.space.md,
   selectors: {
-    '[data-minimised="true"] > &': { paddingInlineStart: 0 },
+    '[data-minimized="true"] > &': { paddingInlineStart: 0 },
   },
 });
 
@@ -47,8 +47,8 @@ export const heading = style({
 });
 
 /**
- * The one button that minimises and restores the key. Open, it is a square
- * icon; minimised, it grows into the chip with the strip of glyphs and the
+ * The one button that minimizes and restores the key. Open, it is a square
+ * icon; minimized, it grows into the chip with the strip of glyphs and the
  * count. Either way it is at least the compact target size, which stops
  * growing with the text at 44 px so the key stays on the map at large text.
  */
@@ -65,7 +65,7 @@ export const toggle = style({
   border: "none",
   borderRadius: tokens.radius.pill,
   backgroundColor: "transparent",
-  color: tokens.colour.text,
+  color: tokens.color.text,
   fontFamily: tokens.type.family,
   fontWeight: tokens.type.weight.semibold,
   cursor: "pointer",
@@ -76,7 +76,7 @@ export const toggle = style({
   },
   "@media": {
     "(hover: hover)": {
-      selectors: { "&:hover": { backgroundColor: tokens.colour.hairline } },
+      selectors: { "&:hover": { backgroundColor: tokens.color.hairline } },
     },
   },
 });
@@ -112,7 +112,7 @@ export const bodyFrame = style({
     "&:has(> :focus-visible)": {
       ...focusRingStyle,
       outlineOffset: `calc(-1 * ${tokens.focus.outerWidth})`,
-      boxShadow: `inset 0 0 0 calc(${tokens.focus.outerWidth} + ${tokens.focus.innerWidth}) ${tokens.colour.focusRingInner}`,
+      boxShadow: `inset 0 0 0 calc(${tokens.focus.outerWidth} + ${tokens.focus.innerWidth}) ${tokens.color.focusRingInner}`,
     },
   },
 });
@@ -159,7 +159,7 @@ export const layerName = style({
 /** The day or time a layer shows, in words. */
 export const when = style({
   margin: 0,
-  color: tokens.colour.textMuted,
+  color: tokens.color.textMuted,
   ...small,
   fontVariantNumeric: "tabular-nums",
 });

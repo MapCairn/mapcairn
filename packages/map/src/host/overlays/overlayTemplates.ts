@@ -8,7 +8,7 @@ import {
 } from "@mapcairn/core";
 import { nothing, svg, type TemplateResult } from "lit";
 import { ifDefined } from "lit/directives/if-defined.js";
-import { roundPixel, screenRadiusForMetres } from "./geometry";
+import { roundPixel, screenRadiusForMeters } from "./geometry";
 import * as styles from "./overlays.css";
 
 /**
@@ -26,7 +26,7 @@ const MIN_ACCURACY_RADIUS_PX = 8;
 /**
  * A dropped pin, with its tip on `position`. It is left out while the point is
  * on the far side of a globe, and on a flat map it is drawn on the copy of the
- * world nearest the view centre. The shape is drawn with its tip at the
+ * world nearest the view center. The shape is drawn with its tip at the
  * origin, so a translate puts the tip on the point.
  */
 export function pinTemplate(
@@ -51,16 +51,16 @@ export function pinTemplate(
 }
 
 /**
- * The circle around a found location: `accuracyMetres` on the ground, at
- * `metresPerPixel`, no smaller than {@link MIN_ACCURACY_RADIUS_PX}. The outline
+ * The circle around a found location: `accuracyMeters` on the ground, at
+ * `metersPerPixel`, no smaller than {@link MIN_ACCURACY_RADIUS_PX}. The outline
  * has a halo under it so it shows over any basemap. The halo's test id is
  * `testId` with `-halo` added.
  */
 export function accuracyTemplate(
   placement: MapPlacement,
-  metresPerPixel: number,
+  metersPerPixel: number,
   center: LatLng,
-  accuracyMetres: number,
+  accuracyMeters: number,
   testId?: string,
 ): OverlayDrawing {
   const at = placePoint(center, placement);
@@ -70,9 +70,9 @@ export function accuracyTemplate(
   const cx = roundPixel(at.x);
   const cy = roundPixel(at.y);
   const r = roundPixel(
-    screenRadiusForMetres(
-      accuracyMetres,
-      metresPerPixel,
+    screenRadiusForMeters(
+      accuracyMeters,
+      metersPerPixel,
       MIN_ACCURACY_RADIUS_PX,
     ),
   );

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type {
-  BasemapCatalogue,
+  BasemapCatalog,
   BasemapDefinition,
   DefinitionText,
   LatLng,
@@ -27,20 +27,20 @@ export interface MapControllerOptions {
     "url" | "settings" | "theme" | "preferences"
   >;
   /** The basemaps the map offers. */
-  readonly basemaps: BasemapCatalogue;
+  readonly basemaps: BasemapCatalog;
   /** The view the page wrote, or the default when it wrote none. */
   readonly pageView: ViewState;
   /** The id of the basemap the page wrote, or null when it wrote none. */
   readonly pageBasemapId: string | null;
-  /** Where the live map is centred, or null while there is none. */
-  readonly centre: () => LatLng | null;
+  /** Where the live map is centered, or null while there is none. */
+  readonly center: () => LatLng | null;
 }
 
 /** What the connection notice says: the device went offline, or is back online. */
 export type ConnectionNoticeKind = "offline" | "online";
 
 /**
- * A status banner that shows in the bottom centre: the notice for a map that
+ * A status banner that shows in the bottom center: the notice for a map that
  * cannot run, the error for a failed Locate me, the connection notice, the
  * message about a basemap, or the tile error.
  */
@@ -70,7 +70,9 @@ export interface BannersView {
 
 /** The drawing the controller passes clicks to and drops an unfinished shape of. */
 export interface Drawing {
-  readonly onMapClick: (event: Pick<MapClickEvent, "latlng" | "point">) => void;
+  readonly onMapClick: (
+    event: Pick<MapClickEvent, "position" | "point">,
+  ) => void;
   /**
    * Selects the finished shape whose outline is at a pixel of the map, and says
    * whether there was one. It works whether or not the tool is open.
@@ -101,10 +103,10 @@ export interface Identification {
   /** How many features of the layers are drawn at a pixel of the map. */
   readonly drawnAt: (point: PixelPoint) => number;
   /**
-   * Opens the card or the list of the features drawn at the centre of the map,
+   * Opens the card or the list of the features drawn at the center of the map,
    * and returns how many there were.
    */
-  readonly openDrawnAtCentre: () => number;
+  readonly openDrawnAtCenter: () => number;
   /**
    * Asks the raster layers what is at a place and opens what they find.
    * Resolves with null when a later lookup or a cancel replaced this one.
@@ -128,7 +130,7 @@ export interface MapReader {
   readonly directions: DirectionsStops;
   readonly identification: Identification;
   /** The place in the middle of what the sheet or side panel leaves free of the map, or null while that is not known. */
-  readonly freeCentre: () => LatLng | null;
+  readonly freeCenter: () => LatLng | null;
 }
 
 /** A basemap that could not be drawn, until the person goes back. */
@@ -170,7 +172,7 @@ export interface MapControllerState extends SurfacesView {
 }
 
 /**
- * One map's behaviour, in no framework: which surface is open, the pin,
+ * One map's behavior, in no framework: which surface is open, the pin,
  * drawing, directions, what a click on the map and the I key mean,
  * where focus returns, the basemap choice, the shared link and the saved view.
  * A reader draws {@link MapController.getState}, subscribes to its
@@ -222,7 +224,7 @@ export interface MapController {
   readonly takeFocusReturn: () => FocusReturn | undefined;
 
   readonly dropPin: (position: LatLng) => void;
-  readonly dropPinAtCentre: () => void;
+  readonly dropPinAtCenter: () => void;
   /**
    * Puts the pin at a place the person chose, such as a search result, so the
    * map shows what was found. Unlike `dropPin` it opens nothing, moves no focus
@@ -257,18 +259,18 @@ export interface MapController {
    * layer feature under it is asked about. With a panel open (Layers,
    * Settings, search, a pin's card), or on no shape, it asks the raster layers
    * what is at the place, unless a drawn feature is there, which opens its own
-   * card through {@link MapController.featureTapped}.
+   * card through {@link MapController.featureClickped}.
    */
   readonly mapClick: (event: MapClickEvent) => void;
   /** A press held on the map: ends a lookup in flight and drops the pin. */
   readonly longPress: (position: LatLng) => void;
   /**
-   * The I key: opens what is drawn at the centre of the map, else asks the raster
+   * The I key: opens what is drawn at the center of the map, else asks the raster
    * layers there, and says so when nothing is there to ask.
    */
-  readonly identifyAtCentre: () => void;
+  readonly identifyAtCenter: () => void;
   /** A tap on a drawn feature chose its card: opens the sheet on the Layers section. */
-  readonly featureTapped: () => void;
+  readonly featureClickped: () => void;
   /** Brings the sheet to the detent that shows the card and the map together. */
   readonly revealMap: () => void;
 

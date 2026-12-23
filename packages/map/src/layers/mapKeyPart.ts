@@ -11,7 +11,7 @@ export const mapKeyPart: LeafPart<"mapKey", MapKeyProps> = {
   configure(key, props) {
     key.content = props.content;
     key.viewport = props.viewport;
-    key.defaultMinimised = props.defaultMinimised;
+    key.defaultMinimized = props.defaultMinimized;
     key.idPrefix = props.idPrefix;
   },
 };

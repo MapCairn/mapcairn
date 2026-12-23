@@ -3,7 +3,7 @@
 import { VECTOR_TILE_ENCODINGS, type VectorTileEncoding } from "./definition";
 import { checkShapeStyle, PROPERTY_NAME } from "./validateShapes";
 import {
-  checkColourSlot,
+  checkColorSlot,
   checkUrl,
   isObject,
   type Json,
@@ -65,7 +65,7 @@ export function checkQuerySource(
   known: readonly string[],
 ): void {
   checkUrl(problems, source.url, "source.url", known, { query: true });
-  const { maxFeatures, minzoom } = source;
+  const { maxFeatures, minZoom } = source;
   if (
     !Number.isInteger(maxFeatures) ||
     (maxFeatures as number) < 1 ||
@@ -77,10 +77,10 @@ export function checkQuerySource(
     );
   }
   if (
-    minzoom !== undefined &&
-    (!isNumber(minzoom) || minzoom < 0 || minzoom > MAX_ZOOM)
+    minZoom !== undefined &&
+    (!isNumber(minZoom) || minZoom < 0 || minZoom > MAX_ZOOM)
   ) {
-    problems.add("source.minzoom", `must be from 0 to ${MAX_ZOOM}`);
+    problems.add("source.minZoom", `must be from 0 to ${MAX_ZOOM}`);
   }
 }
 
@@ -147,29 +147,26 @@ export function checkHeatmapSpec(
   );
   const ramp = list(spec.ramp);
   if (ramp.length < MIN_RAMP || ramp.length > MAX_RAMP) {
-    problems.add(
-      `${path}.ramp`,
-      `must have ${MIN_RAMP} to ${MAX_RAMP} colours`,
-    );
+    problems.add(`${path}.ramp`, `must have ${MIN_RAMP} to ${MAX_RAMP} colors`);
   }
   ramp.forEach((slot, index) => {
-    checkColourSlot(problems, slot, `${path}.ramp[${index}]`, "ordinal");
+    checkColorSlot(problems, slot, `${path}.ramp[${index}]`, "ordinal");
   });
-  const words = list(spec.words);
-  if (words.length !== ramp.length) {
+  const labels = list(spec.labels);
+  if (labels.length !== ramp.length) {
     problems.add(
-      `${path}.words`,
-      "must have one word for each step of the ramp",
+      `${path}.labels`,
+      "must have one label for each step of the ramp",
     );
   } else {
-    words.forEach((word, index) => {
-      problems.definitionText(word, `${path}.words[${index}]`);
+    labels.forEach((label, index) => {
+      problems.definitionText(label, `${path}.labels[${index}]`);
     });
   }
 }
 
 function checkWindow(problems: Problems, item: Json, prefix: string): void {
-  for (const key of ["minzoom", "maxzoom"]) {
+  for (const key of ["minZoom", "maxZoom"]) {
     const value = item[key];
     if (
       value !== undefined &&
@@ -179,11 +176,11 @@ function checkWindow(problems: Problems, item: Json, prefix: string): void {
     }
   }
   if (
-    isNumber(item.minzoom) &&
-    isNumber(item.maxzoom) &&
-    item.minzoom > item.maxzoom
+    isNumber(item.minZoom) &&
+    isNumber(item.maxZoom) &&
+    item.minZoom > item.maxZoom
   ) {
-    problems.add(`${prefix}minzoom`, "is above maxzoom");
+    problems.add(`${prefix}minZoom`, "is above maxZoom");
   }
 }
 
@@ -219,24 +216,24 @@ export function checkVectorTiles(
       `must be ${VECTOR_TILE_ENCODINGS.join(" or ")}`,
     );
   }
-  const { minzoom, maxzoom } = source;
+  const { minZoom, maxZoom } = source;
   if (
-    !Number.isInteger(maxzoom) ||
-    (maxzoom as number) < 0 ||
-    (maxzoom as number) > MAX_ZOOM
+    !Number.isInteger(maxZoom) ||
+    (maxZoom as number) < 0 ||
+    (maxZoom as number) > MAX_ZOOM
   ) {
     problems.add(
-      "source.maxzoom",
+      "source.maxZoom",
       `must be a whole number from 0 to ${MAX_ZOOM}`,
     );
   }
   if (
-    minzoom !== undefined &&
-    (!Number.isInteger(minzoom) ||
-      (minzoom as number) < 0 ||
-      (isNumber(maxzoom) && (minzoom as number) > maxzoom))
+    minZoom !== undefined &&
+    (!Number.isInteger(minZoom) ||
+      (minZoom as number) < 0 ||
+      (isNumber(maxZoom) && (minZoom as number) > maxZoom))
   ) {
-    problems.add("source.minzoom", "must be a whole number from 0 to maxzoom");
+    problems.add("source.minZoom", "must be a whole number from 0 to maxZoom");
   }
   checkWindow(problems, definition, "");
   if (!problems.list(definition.sourceLayers, "sourceLayers")) {

@@ -253,14 +253,14 @@ describe("/llms.txt", () => {
     );
   });
 
-  it("lists the licence guide, the public API guide and the changelog among the documents", () => {
-    for (const guide of ["licence", "public-api"]) {
+  it("lists the license guide, the public API guide and the changelog among the documents", () => {
+    for (const guide of ["license", "public-api"]) {
       expect(text).toContain(`(${DOCS_URL}guides/${guide}.md)`);
     }
     expect(text).toContain(`(${RAW_PREFIX}CHANGELOG.md)`);
   });
 
-  it("links the release notes, the security policy and Discussions, and says the licence allows commercial use and the SDK is before 1.0", () => {
+  it("links the release notes, the security policy and Discussions, and says the license allows commercial use and the SDK is before 1.0", () => {
     expect(linkTargets(text)).toEqual(
       expect.arrayContaining([
         RELEASE_NOTES_LINK.href,
@@ -268,7 +268,7 @@ describe("/llms.txt", () => {
         `${BLOB_PREFIX}.github/SECURITY.md`,
       ]),
     );
-    expect(text).toContain("The licence allows commercial use");
+    expect(text).toContain("The license allows commercial use");
     expect(text).toContain(STATUS_LINE);
     expect(text).toContain(EXAMPLE_APP_LINK.href);
   });

@@ -79,7 +79,7 @@ export const Palette: Story = {
     await untilDrawn(element);
     // The map exists before its palette is ready, so ask until it opens.
     await waitFor(async () => {
-      element.openPalette();
+      element.openCommandPalette();
       await expect(within(element).queryByRole("dialog")).not.toBeNull();
     }, WAIT);
   },

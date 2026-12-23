@@ -29,18 +29,18 @@ describe("the text size the chrome measures", () => {
   });
 });
 
-describe("whether the map key is minimised", () => {
+describe("whether the map key is minimized", () => {
   it("is false without a key and while the key is open", () => {
-    expect(measured().mapKeyMinimised).toBe(false);
+    expect(measured().mapKeyMinimized).toBe(false);
     const slot = document.createElement("div");
-    slot.innerHTML = '<section data-minimised="false"></section>';
-    expect(measured(new Map([["map-key", slot]])).mapKeyMinimised).toBe(false);
+    slot.innerHTML = '<section data-minimized="false"></section>';
+    expect(measured(new Map([["map-key", slot]])).mapKeyMinimized).toBe(false);
   });
 
-  it("is true while the key's panel says it is minimised", () => {
+  it("is true while the key's panel says it is minimized", () => {
     const slot = document.createElement("div");
-    slot.innerHTML = '<section data-minimised="true"></section>';
-    expect(measured(new Map([["map-key", slot]])).mapKeyMinimised).toBe(true);
+    slot.innerHTML = '<section data-minimized="true"></section>';
+    expect(measured(new Map([["map-key", slot]])).mapKeyMinimized).toBe(true);
   });
 });
 

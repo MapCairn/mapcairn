@@ -68,14 +68,14 @@ interface SetupOptions {
   readonly formatters?: ReturnType<typeof createFormatterRegistry>;
   /** Left unset, the session is given no layers, as it is before the hook's first effect. */
   readonly layers?: readonly DataLayerState[];
-  readonly catalogueReady?: boolean;
+  readonly catalogReady?: boolean;
 }
 
 function setup({
   store = new MemoryFeatureSelection(),
   formatters = createFormatterRegistry(),
   layers,
-  catalogueReady = true,
+  catalogReady = true,
 }: SetupOptions = {}) {
   const { messages } = createFakeServices();
   const speak = englishAnnounce(announced);
@@ -89,9 +89,9 @@ function setup({
     }),
   );
   const states = { layers: layers ?? [] };
-  const give = (next: readonly DataLayerState[], ready = catalogueReady) => {
+  const give = (next: readonly DataLayerState[], ready = catalogReady) => {
     states.layers = next;
-    session.setLayers({ layerStates: next, catalogueReady: ready });
+    session.setLayers({ layerStates: next, catalogReady: ready });
   };
   if (layers) {
     give(layers);
@@ -280,7 +280,7 @@ describe("createSelectionSession when layers turn off", () => {
   });
 });
 
-describe("createSelectionSession when a layer leaves the catalogue", () => {
+describe("createSelectionSession when a layer leaves the catalog", () => {
   const all = () => [feed("a", "b"), alerts("c"), imagery()];
   const without = (...ids: string[]) =>
     all().filter((layer) => !ids.includes(layer.definition.id));
@@ -350,7 +350,7 @@ describe("createSelectionSession when a layer leaves the catalogue", () => {
     expect(saidOfSelection()).toEqual([]);
   });
 
-  it("drops nothing at mount, whatever the store holds for a layer the catalogue lacks", () => {
+  it("drops nothing at mount, whatever the store holds for a layer the catalog lacks", () => {
     const store = new MemoryFeatureSelection();
     store.add([ref("never-listed", "a"), ref(FEED, "b")]);
     const { entries } = setup({ store, layers: all() });
@@ -362,10 +362,10 @@ describe("createSelectionSession when a layer leaves the catalogue", () => {
     expect(announced).not.toHaveBeenCalled();
   });
 
-  it("drops nothing while the catalogue is not ready, nor when its first list arrives", () => {
+  it("drops nothing while the catalog is not ready, nor when its first list arrives", () => {
     const store = new MemoryFeatureSelection();
     store.add([ref("never-listed", "a"), ref(FEED, "b")]);
-    const { give } = setup({ store, layers: [], catalogueReady: false });
+    const { give } = setup({ store, layers: [], catalogReady: false });
     give(without(FEED), true);
     expect(store.getState()).toEqual([
       ref("never-listed", "a"),
@@ -377,7 +377,7 @@ describe("createSelectionSession when a layer leaves the catalogue", () => {
   it("drops a reference to a layer that leaves a later list, after a first load", () => {
     const store = new MemoryFeatureSelection();
     store.add([ref(FEED, "b")]);
-    const { give } = setup({ store, layers: [], catalogueReady: false });
+    const { give } = setup({ store, layers: [], catalogReady: false });
     give(all(), true);
     expect(store.getState()).toEqual([ref(FEED, "b")]);
     give(without(FEED), true);
@@ -559,7 +559,7 @@ describe("createSelectionSession messages", () => {
     expect(announced).not.toHaveBeenCalled();
   });
 
-  it("reads the announcer, the catalogue and the clock when it needs them, not when it was made", () => {
+  it("reads the announcer, the catalog and the clock when it needs them, not when it was made", () => {
     const store = new MemoryFeatureSelection();
     const first = vi.fn();
     const second = vi.fn();
@@ -572,7 +572,7 @@ describe("createSelectionSession messages", () => {
       now: () => NOW,
     });
     session.connect();
-    session.setLayers({ layerStates: layers(), catalogueReady: true });
+    session.setLayers({ layerStates: layers(), catalogReady: true });
     session.add([ref(FEED, "a")]);
     current = second;
     session.add([ref(FEED, "b")]);

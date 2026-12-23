@@ -2,9 +2,9 @@
 // Copyright MapCairn contributors
 import {
   isCoordinateText,
-  type MessageCatalogue,
-  type PaletteCommand,
-  type PaletteGroup,
+  type MapCommand,
+  type MapCommandGroup,
+  type MessageCatalog,
 } from "@mapcairn/core";
 import { MIN_SEARCH_LENGTH } from "../tools/SearchPill/searchSession";
 
@@ -15,7 +15,7 @@ import { MIN_SEARCH_LENGTH } from "../tools/SearchPill/searchSession";
 export const SEARCH_ROW_ID = "mapcairn.palette.search";
 
 /** The group the Search row sits in. */
-const PLACES_GROUP: PaletteGroup = {
+const PLACES_GROUP: MapCommandGroup = {
   id: "mapcairn.palette.places",
   title: "palette.group.places",
   order: 0,
@@ -23,7 +23,7 @@ const PLACES_GROUP: PaletteGroup = {
 
 /** The Search row for one query, as a command the dialog lists and runs like any other. */
 export interface SearchRow {
-  readonly command: PaletteCommand;
+  readonly command: MapCommand;
   /** The text reads as coordinates, so the row, and its group, come before the commands. */
   readonly first: boolean;
 }
@@ -37,7 +37,7 @@ export interface SearchRow {
  */
 export function searchRowOf(
   query: string,
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
   searchFor: ((text: string) => void) | undefined,
 ): SearchRow | undefined {
   const text = query.trim();

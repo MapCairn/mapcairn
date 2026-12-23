@@ -4,7 +4,7 @@ import {
   circleRing,
   type DrawSelection,
   type DrawShape,
-  distanceMetres,
+  distanceMeters,
   type LatLng,
   type MapEditHandle,
   type MapPlacement,
@@ -149,7 +149,7 @@ function previewTemplate(
     return nothing;
   }
   if (draft.kind === "circle") {
-    const radius = distanceMetres(first, hover);
+    const radius = distanceMeters(first, hover);
     return radius > 0
       ? outline(
           placePath(
@@ -214,7 +214,7 @@ function isSelectedHandle(
  *   edge follows its great circle and stops at the horizon: a point or
  *   handle beyond it is left out, and a closed shape's fill is drawn only
  *   while all of its outline is in sight. Selection is shown by weight,
- *   handles and a filled vertex as well as colour. The overlay never takes the
+ *   handles and a filled vertex as well as color. The overlay never takes the
  *   pointer: the adapter owns the press on a handle, and this only draws where
  *   the handles are.
  */

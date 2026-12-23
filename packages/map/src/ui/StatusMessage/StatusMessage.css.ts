@@ -11,7 +11,7 @@ import { recipe } from "@vanilla-extract/recipes";
 export const elementHost = style({ display: "contents" });
 
 /**
- * A toast or banner. The error colours override the surface's own background
+ * A toast or banner. The error colors override the surface's own background
  * and border, which sit in a lower cascade layer.
  */
 export const statusMessage = recipe({
@@ -34,8 +34,8 @@ export const statusMessage = recipe({
       info: {},
       success: {},
       error: {
-        backgroundColor: tokens.colour.dangerTint,
-        borderColor: tokens.colour.danger,
+        backgroundColor: tokens.color.dangerTint,
+        borderColor: tokens.color.danger,
       },
     },
   },
@@ -58,9 +58,9 @@ export const statusIcon = recipe({
   base: {},
   variants: {
     variant: {
-      info: { color: tokens.colour.accent },
-      success: { color: tokens.colour.accent },
-      error: { color: tokens.colour.danger },
+      info: { color: tokens.color.accent },
+      success: { color: tokens.color.accent },
+      error: { color: tokens.color.danger },
     },
   },
 });

@@ -68,7 +68,7 @@ export async function answerTiles(
   );
 }
 
-/** The colour channels may differ by this much before two pixels count as different. */
+/** The color channels may differ by this much before two pixels count as different. */
 const CHANNEL_TOLERANCE = 8;
 
 /**

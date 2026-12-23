@@ -13,7 +13,7 @@ export type ClipboardResult =
   | { readonly ok: false; readonly kind: ClipboardFailureKind };
 
 /** Copies text. Never throws. */
-export interface ClipboardPort {
+export interface ClipboardWriter {
   /** Copies text to the clipboard. It resolves to a result and never rejects; a failure carries its kind. */
   writeText(text: string): Promise<ClipboardResult>;
 }

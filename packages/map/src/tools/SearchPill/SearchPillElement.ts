@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import type {
   Bounds,
-  MessageCatalogue,
+  MessageCatalog,
   SearchProvider,
   SearchResult,
   SuggestionProvider,
@@ -113,13 +113,13 @@ function hasFocus(input: HTMLInputElement): boolean {
  * suggestions session (`searchSession`, `suggestionsSession`) and reads them,
  * with the open list, the active option, whether the box has focus and the
  * label of the last pick, which are its own state. Its parent hands it the
- * words (`searchPillContent`), the two providers, the catalogue and the
+ * words (`searchPillContent`), the two providers, the catalog and the
  * announcer, which the sessions read as they need them, and callbacks for what
  * a person did: `onSelect` for a picked place, `onFocus` and `onBlur` for the
- * input. Set `onSelect`, the providers, the catalogue and the announcer before
- * the first draw. The catalogue, the announcer and the search provider are
+ * input. Set `onSelect`, the providers, the catalog and the announcer before
+ * the first draw. The catalog, the announcer and the search provider are
  * plain fields, read when a search or a suggestion needs them, so changing one
- * redraws nothing: a parent that changes the catalogue sets `content` with it.
+ * redraws nothing: a parent that changes the catalog sets `content` with it.
  *
  * The geocoder searches only on submit (Enter, or the Search button), never as
  * the person types, because the OpenStreetMap Foundation's Nominatim policy
@@ -159,12 +159,12 @@ export class SearchPillElement extends PrivateElement {
   declare suggestionProvider: SuggestionProvider | undefined;
   /** The provider that finds places for a submitted search. */
   declare searchProvider: SearchProvider;
-  /** The catalogue that words a coordinate result and tells coordinate text from a name. */
-  declare messages: MessageCatalogue;
+  /** The catalog that words a coordinate result and tells coordinate text from a name. */
+  declare messages: MessageCatalog;
   /** Speaks a message through the app-wide announcer. */
   declare announce: Announce;
 
-  /** Returns the box to favour results inside, read once as each search starts. */
+  /** Returns the box to favor results inside, read once as each search starts. */
   getBias: (() => Bounds | undefined) | undefined = undefined;
   /**
    * A request from outside the box to search for some text, which the box acts

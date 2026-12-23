@@ -12,7 +12,7 @@
  * through a named formatter.
  *
  * Fields a person reads (names, descriptions, labels, costs, disclaimers and
- * empty text) are a `DefinitionText`: a `MessageKey` the active catalogue
+ * empty text) are a `DefinitionText`: a `MessageKey` the active catalog
  * translates, or a plain string shown as written. Card, list and feed-shape
  * label templates can use a host-defined key; their `{field}` placeholders
  * remain the definition's own. Credits are legal text and are never translated.
@@ -253,7 +253,7 @@ export interface TileSource {
   /** The tiles' size in pixels, 256 or 512. */
   readonly tileSize: 256 | 512;
   /** The deepest tile level the service has; the engine scales beyond it. */
-  readonly maxzoom: number;
+  readonly maxZoom: number;
   /**
    * The box the service has real tiles for, as `[west, south, east, north]`
    * in degrees, west less than east. The engine asks for no tile that lies
@@ -288,8 +288,8 @@ export interface QuerySource {
   readonly filter?: FeatureFilter;
   /** The most features drawn at once, 1 to 5000. */
   readonly maxFeatures: number;
-  /** Nothing is requested below this normalised zoom; the layer says to zoom in. */
-  readonly minzoom?: number;
+  /** Nothing is requested below this normalized zoom; the layer says to zoom in. */
+  readonly minZoom?: number;
 }
 
 /**
@@ -325,20 +325,20 @@ export interface VectorTileSource {
   /** A URL template over control values. `{z}`, `{x}` and `{y}` are left for the engine. */
   readonly tiles: string;
   /** The shallowest tile level the service has. Defaults to 0. */
-  readonly minzoom?: number;
+  readonly minZoom?: number;
   /** The deepest tile level the service has; the engine scales beyond it. */
-  readonly maxzoom: number;
+  readonly maxZoom: number;
 }
 
 /**
- * The shapes a point marker can take, so colour is never the only signal.
+ * The shapes a point marker can take, so color is never the only signal.
  * More may be added in a minor release, so a reader handles a shape it does
  * not know.
  */
 export type MarkerShape = "circle" | "square" | "triangle" | "diamond";
 
 /**
- * A colour from the data palette, by name (see `PALETTE_SLOTS`).
+ * A color from the data palette, by name (see `PALETTE_SLOTS`).
  */
 export type PaletteSlot = string;
 
@@ -363,33 +363,33 @@ export interface StyleCategory {
   /** The legend's entry. */
   readonly label: DefinitionText;
   /** The palette slot the matching points are drawn in. */
-  readonly colour: PaletteSlot;
+  readonly color: PaletteSlot;
   /** The marker shape for this category, overriding the style's. */
   readonly shape?: MarkerShape;
 }
 
 /**
- * Colour by category, for alert levels and kinds.
+ * Color by category, for alert levels and kinds.
  */
-export interface CategoryColour {
-  /** Tells a category colour rule from the other rules. */
+export interface CategoryColor {
+  /** Tells a category color rule from the other rules. */
   readonly kind: "category";
   /** The decoded field whose value picks the category. */
   readonly field: string;
-  /** The categories, each with a value, a label and a colour. */
+  /** The categories, each with a value, a label and a color. */
   readonly categories: readonly StyleCategory[];
   /** Used for a value no category names. */
   readonly other: {
     readonly label: DefinitionText;
-    readonly colour: PaletteSlot;
+    readonly color: PaletteSlot;
   };
 }
 
 /**
- * Colour by ordered value ranges, using an ordered (ordinal) palette.
+ * Color by ordered value ranges, using an ordered (ordinal) palette.
  */
-export interface StepColour {
-  /** Tells a stepped rule from the other colour rules. */
+export interface StepColor {
+  /** Tells a stepped rule from the other color rules. */
   readonly kind: "steps";
   /** The numeric field the steps are read from. */
   readonly field: string;
@@ -397,24 +397,24 @@ export interface StepColour {
   readonly steps: readonly {
     readonly min: number;
     readonly label: DefinitionText;
-    readonly colour: PaletteSlot;
+    readonly color: PaletteSlot;
   }[];
 }
 
 /**
- * One colour for every feature.
+ * One color for every feature.
  */
-export interface FixedColour {
-  /** Tells a fixed colour from the other rules. */
+export interface FixedColor {
+  /** Tells a fixed color from the other rules. */
   readonly kind: "fixed";
   /** The palette slot every feature is drawn in. */
-  readonly colour: PaletteSlot;
-  /** The legend's entry for that colour. */
+  readonly color: PaletteSlot;
+  /** The legend's entry for that color. */
   readonly label: DefinitionText;
 }
 
 /**
- * How a polygon is hatched, so a fill's meaning never rests on colour alone.
+ * How a polygon is hatched, so a fill's meaning never rests on color alone.
  * More may be added in a minor release, so a reader handles a pattern it does
  * not know.
  */
@@ -427,8 +427,8 @@ export type FillPattern = "solid" | "stripes" | "dots" | "crosshatch";
 export type LineDash = "solid" | "dashed" | "dotted";
 
 /**
- * Marks a class can carry beside its colour. Each is a second signal that
- * survives colour blindness and a greyscale print.
+ * Marks a class can carry beside its color. Each is a second signal that
+ * survives color blindness and a grayscale print.
  */
 export interface ShapeMarks {
   /** Hatching drawn over a polygon's fill. Defaults to `solid` (none). */
@@ -448,7 +448,7 @@ export interface ShapeCategory extends ShapeMarks {
   /** The legend's entry. */
   readonly label: DefinitionText;
   /** The palette slot the matching features are drawn in. */
-  readonly colour: PaletteSlot;
+  readonly color: PaletteSlot;
 }
 
 /**
@@ -460,43 +460,43 @@ export interface ShapeStep extends ShapeMarks {
   /** The legend's entry. */
   readonly label: DefinitionText;
   /** The palette slot the class is drawn in. */
-  readonly colour: PaletteSlot;
+  readonly color: PaletteSlot;
 }
 
 /**
- * One colour for every polygon or line.
+ * One color for every polygon or line.
  */
-export interface ShapeFixedColour extends ShapeMarks {
-  /** Tells a fixed colour from the other shape colour rules. */
+export interface ShapeFixedColor extends ShapeMarks {
+  /** Tells a fixed color from the other shape color rules. */
   readonly kind: "fixed";
   /** The palette slot every shape is drawn in. */
-  readonly colour: PaletteSlot;
-  /** The legend's entry for that colour. */
+  readonly color: PaletteSlot;
+  /** The legend's entry for that color. */
   readonly label: DefinitionText;
 }
 
 /**
- * Colour by category: a field's value picks the class.
+ * Color by category: a field's value picks the class.
  */
-export interface ShapeCategoryColour {
-  /** Tells a category rule from the other shape colour rules. */
+export interface ShapeCategoryColor {
+  /** Tells a category rule from the other shape color rules. */
   readonly kind: "category";
   /** The tile property or decoded field whose value picks the category. */
   readonly field: string;
-  /** The categories, each with a value, a label and a colour. */
+  /** The categories, each with a value, a label and a color. */
   readonly categories: readonly ShapeCategory[];
   /** Used for a value no category names. */
   readonly other: ShapeMarks & {
     readonly label: DefinitionText;
-    readonly colour: PaletteSlot;
+    readonly color: PaletteSlot;
   };
 }
 
 /**
- * Graduated colour from explicit stops (class breaks).
+ * Graduated color from explicit stops (class breaks).
  */
-export interface ShapeStepColour {
-  /** Tells a stepped rule from the other shape colour rules. */
+export interface ShapeStepColor {
+  /** Tells a stepped rule from the other shape color rules. */
   readonly kind: "steps";
   /** The numeric field the steps are read from. */
   readonly field: string;
@@ -505,13 +505,13 @@ export interface ShapeStepColour {
 }
 
 /**
- * Graduated colour in equal intervals over a numeric field. The classes are
+ * Graduated color in equal intervals over a numeric field. The classes are
  * worked out from `min`, `max` and the ramp's length, so a legend never
  * disagrees with the map: values below `min` fall in the first class and
  * values above `max` in the last.
  */
-export interface ShapeIntervalColour {
-  /** Tells an equal-interval rule from the other shape colour rules. */
+export interface ShapeIntervalColor {
+  /** Tells an equal-interval rule from the other shape color rules. */
   readonly kind: "intervals";
   /** The numeric field the classes are made from. */
   readonly field: string;
@@ -519,7 +519,7 @@ export interface ShapeIntervalColour {
   readonly min: number;
   /** The upper end of the range the classes divide. Values above it fall in the last class. */
   readonly max: number;
-  /** One ordered palette colour per class, lowest first. Two to seven classes. */
+  /** One ordered palette color per class, lowest first. Two to seven classes. */
   readonly ramp: readonly PaletteSlot[];
   /** Appended to the legend's numbers, such as ` people`. */
   readonly unit?: LayerTemplate;
@@ -531,23 +531,23 @@ export interface ShapeIntervalColour {
   readonly widths?: readonly number[];
 }
 
-/** How a polygon or line layer is coloured. */
-export type ShapeColour =
-  | ShapeFixedColour
-  | ShapeCategoryColour
-  | ShapeStepColour
-  | ShapeIntervalColour;
+/** How a polygon or line layer is colored. */
+export type ShapeColor =
+  | ShapeFixedColor
+  | ShapeCategoryColor
+  | ShapeStepColor
+  | ShapeIntervalColor;
 
 /** Text drawn on each polygon or line, filled from the feature's fields. */
 export interface ShapeLabel<T extends LayerTemplate = string> {
   /** A template such as `{name}` or `{name}: {population|number}`. */
   readonly template: T;
-  /** Labels appear from this normalised zoom, so a world view is not buried in text. */
-  readonly minzoom?: number;
+  /** Labels appear from this normalized zoom, so a world view is not buried in text. */
+  readonly minZoom?: number;
 }
 
 /**
- * How polygons or lines are drawn: a fill (or a stroke, for lines) coloured
+ * How polygons or lines are drawn: a fill (or a stroke, for lines) colored
  * by a rule, with outline width, hatching, dashing and labels. Its default
  * label type remains a plain string; feed definitions that use keyed labels
  * use {@link FeedShapeStyle}. The legend is derived from it.
@@ -562,8 +562,8 @@ export interface ShapeStyle<T extends LayerTemplate = string> {
   readonly kind: "shapes";
   /** Whether the style draws polygons (`area`) or lines (`line`). */
   readonly geometry: "area" | "line";
-  /** The rule that picks each shape's colour. */
-  readonly colour: ShapeColour;
+  /** The rule that picks each shape's color. */
+  readonly color: ShapeColor;
   /** Fill opacity of polygons, 0.1 to 1. Defaults to 0.55. */
   readonly fillOpacity?: number;
   /**
@@ -582,11 +582,11 @@ export type FeedShapeStyle = ShapeStyle<LayerTemplate>;
 
 /** How a feed's points are drawn, and so what its legend says. */
 export interface PointStyle {
-  /** The rule that picks each point's colour. */
-  readonly colour: CategoryColour | StepColour | FixedColour;
+  /** The rule that picks each point's color. */
+  readonly color: CategoryColor | StepColor | FixedColor;
   /** Defaults to a fixed radius of 6 pixels. */
   readonly size?: SizeStops;
-  /** The shape when the colour rule names none. Defaults to `circle`. */
+  /** The shape when the color rule names none. Defaults to `circle`. */
   readonly shape?: MarkerShape;
 }
 
@@ -603,7 +603,7 @@ export interface DetailSource {
   /** The name of the registered decoder that reads the detail response. */
   readonly decoder: string;
   /** How the polygons and lines are drawn. */
-  readonly colour: PaletteSlot;
+  readonly color: PaletteSlot;
   /** The button label, such as `Show affected area`. */
   readonly label: DefinitionText;
   /** Roughly how much one request costs, such as `about 300 KB`. */
@@ -709,9 +709,9 @@ export interface FeedLayerDefinition<
  * @remarks The URL is a template over the layer's controls and these
  *   variables, all filled by `identifyUrl`: `{lng}` and `{lat}` (the tap, in
  *   degrees), `{bbox}` (a box around the tap as `minx,miny,maxx,maxy` in
- *   EPSG:3857 metres), `{width}` and `{height}` (the box's size in pixels,
- *   `2 * tolerance + 1`), `{x}` and `{y}` (the tapped pixel in that picture,
- *   which is `tolerance`) and `{zoom}` (the normalised zoom). It needs
+ *   EPSG:3857 meters), `{width}` and `{height}` (the box's size in pixels,
+ *   `2 * tolerancePx + 1`), `{x}` and `{y}` (the tapped pixel in that picture,
+ *   which is `tolerancePx`) and `{zoom}` (the normalized zoom). It needs
  *   `{lng}` and `{lat}`, or all of `{bbox}`, `{width}`, `{height}`, `{x}` and
  *   `{y}`. The origin is fixed in the template, so no placeholder may stand in
  *   the scheme, host or port. The answer must be JSON: GeoJSON, or with
@@ -732,7 +732,7 @@ export interface IdentifySource {
    * found: a whole number from 1 to 20. Defaults to
    * `DEFAULT_IDENTIFY_TOLERANCE_PX`.
    */
-  readonly tolerance?: number;
+  readonly tolerancePx?: number;
   /** The name of a registered decoder, such as `geojson`. */
   readonly decoder: string;
   /**
@@ -757,14 +757,14 @@ export interface TileLayerDefinition extends LayerDefinitionBase {
   /** Where the raster tiles come from. */
   readonly source: TileSource;
   /**
-   * What the colours on the overlay mean, if anything. A row names a palette
-   * colour for its swatch. A row with no `colour` is words only, for imagery
-   * whose provider draws the colours: the key shows the words and no swatch,
-   * so it never shows a colour the map does not.
+   * What the colors on the overlay mean, if anything. A row names a palette
+   * color for its swatch. A row with no `color` is words only, for imagery
+   * whose provider draws the colors: the key shows the words and no swatch,
+   * so it never shows a color the map does not.
    */
   readonly legend?: readonly {
     readonly label: DefinitionText;
-    readonly colour?: PaletteSlot;
+    readonly color?: PaletteSlot;
   }[];
   /**
    * How a tap on the layer finds features. Its card is nested here, not on
@@ -788,7 +788,7 @@ export type HeatmapValue = number | { readonly control: string };
 
 /**
  * How a heatmap is drawn. The legend names each step of the ramp with a word
- * for how dense the points are, so density never rests on colour alone.
+ * for how dense the points are, so density never rests on color alone.
  */
 export interface HeatmapSpec {
   /** The field that weights each point (a decoded field, or a tile property). Each counts 1 without it. */
@@ -797,16 +797,16 @@ export interface HeatmapSpec {
   readonly radius: HeatmapValue;
   /** Multiplies each point's weight, 0.1 to 5. */
   readonly intensity: HeatmapValue;
-  /** Ordinal colours from the lowest density to the highest. Three to five. */
+  /** Ordinal colors from the lowest density to the highest. Three to five. */
   readonly ramp: readonly PaletteSlot[];
   /** One word for each step of the ramp, such as `Sparse`, `Moderate`, `Dense`. */
-  readonly words: readonly DefinitionText[];
+  readonly labels: readonly DefinitionText[];
 }
 
 /**
  * Point density from a feed or a query, drawn as a heatmap. It has no cards
  * or list: the status says how many points are drawn and the legend says what
- * the colours mean.
+ * the colors mean.
  */
 export interface HeatmapLayerDefinition extends LayerDefinitionBase {
   /** Where the points come from: a whole feed or a query over the view. */
@@ -824,14 +824,14 @@ export interface VectorShapeLayer {
   /** The layer's name inside the tiles. */
   readonly sourceLayer: string;
   /**
-   * How it is drawn. The colour rule's `field` is a tile property, and a
+   * How it is drawn. The color rule's `field` is a tile property, and a
    * label template may name only a single property, such as `{name}`.
    */
   readonly style: ShapeStyle;
-  /** Visible from and to these normalised zoom levels. */
-  readonly minzoom?: number;
-  /** The normalised zoom from which the layer is hidden. */
-  readonly maxzoom?: number;
+  /** Visible from and to these normalized zoom levels. */
+  readonly minZoom?: number;
+  /** The normalized zoom from which the layer is hidden. */
+  readonly maxZoom?: number;
 }
 
 /**
@@ -842,10 +842,10 @@ export interface VectorHeatmapLayer {
   readonly sourceLayer: string;
   /** How the density is drawn. */
   readonly heatmap: HeatmapSpec;
-  /** The lowest normalised zoom at which the layer is drawn. */
-  readonly minzoom?: number;
-  /** The normalised zoom from which the layer is hidden. */
-  readonly maxzoom?: number;
+  /** The lowest normalized zoom at which the layer is drawn. */
+  readonly minZoom?: number;
+  /** The normalized zoom from which the layer is hidden. */
+  readonly maxZoom?: number;
 }
 
 /** Either way a vector tile source layer can be drawn. */
@@ -861,10 +861,10 @@ export interface VectorTileLayerDefinition extends LayerDefinitionBase {
   readonly source: VectorTileSource;
   /** The layers of the tiles that are drawn, each with its own style and zoom window. */
   readonly sourceLayers: readonly VectorSourceLayer[];
-  /** The layer is visible from `minzoom` up to, but not including, `maxzoom` (normalised zoom levels), as the engine hides a layer from its `maxzoom`. */
-  readonly minzoom?: number;
-  /** The normalised zoom from which the layer is hidden. */
-  readonly maxzoom?: number;
+  /** The layer is visible from `minZoom` up to, but not including, `maxZoom` (normalized zoom levels), as the engine hides a layer from its `maxZoom`. */
+  readonly minZoom?: number;
+  /** The normalized zoom from which the layer is hidden. */
+  readonly maxZoom?: number;
 }
 
 /** One open data layer, as data. */

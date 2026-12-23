@@ -11,7 +11,7 @@ import {
 } from "./stores";
 
 const ONE: MapLayersState = {
-  catalogue: "ready",
+  catalog: "ready",
   layers: [{ id: "a", enabled: true, status: "on" }],
 };
 
@@ -25,14 +25,14 @@ describe("sameLayers", () => {
   it("is true for equal content in other objects", () => {
     expect(
       sameLayers(ONE, {
-        catalogue: "ready",
+        catalog: "ready",
         layers: [{ id: "a", enabled: true, status: "on" }],
       }),
     ).toBe(true);
   });
 
   it.each([
-    ["the catalogue", { ...ONE, catalogue: "failed" as const }],
+    ["the catalog", { ...ONE, catalog: "failed" as const }],
     ["a count", NO_LAYERS],
     [
       "an id",

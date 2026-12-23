@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   formatMessage,
   type Message,
 } from "@mapcairn/core";
@@ -17,14 +17,14 @@ export function englishAnnounce(
   spy: (text: string, options?: AnnounceOptions) => void,
   onMessage: (message: Message) => void = () => undefined,
 ): Announce {
-  const catalogue = new FakeMessageCatalogue();
+  const catalog = new FakeMessageCatalog();
   return (message, options) => {
     if (typeof message === "string") {
       spy(message, options);
       return;
     }
     onMessage(message);
-    spy(formatMessage(catalogue, message), options);
+    spy(formatMessage(catalog, message), options);
   };
 }
 
@@ -45,7 +45,7 @@ function isMessage(value: unknown): value is Message {
  */
 export function inEnglish(value: unknown): unknown {
   if (isMessage(value)) {
-    return formatMessage(new FakeMessageCatalogue(), value);
+    return formatMessage(new FakeMessageCatalog(), value);
   }
   if (Array.isArray(value)) {
     return value.map(inEnglish);

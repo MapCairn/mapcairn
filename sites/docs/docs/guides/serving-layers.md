@@ -25,7 +25,7 @@ The first question is how much geometry there is. Tiles suit a layer whose geome
 A `tiles` source names a URL template, a tile size of 256 or 512 px, and the deepest level the service has. The template may use the placeholders the map adapter fills: for the MapLibre adapter, `{z}`, `{x}`, `{y}` and, for a WMS, `{bbox-epsg-3857}`. Validation refuses any other name that has no control or variable. A provider that holds one image a tile, or draws the map on demand and caches it, is served well by tiles, because the image is cheap for a cache to hold.
 
 - How many tiles a screen asks for depends on the screen size, the zoom and the tile size: 512 px tiles need about a quarter as many as 256 px, and the engine also loads a buffer around the view. The levels people look at most are the ones your server serves most.
-- Set `maxzoom` to the deepest level you hold and let the engine stretch it beyond that, rather than answering 404 for a level that does not exist.
+- Set `maxZoom` to the deepest level you hold and let the engine stretch it beyond that, rather than answering 404 for a level that does not exist.
 - Set `bounds` when the provider fills the rest of the world with blank or opaque tiles, so the map asks for no tile wholly outside the box. This matters at the poles, where a globe stretches the edge row of tiles over the pole.
 - Serve `Cache-Control` with a long `max-age` for a tile that never changes, and a version in the URL when it does.
 - A tile is a picture, so there are no cards or list. An identify endpoint, which the layer's `identify` block names, gives a tap its card: see [identify features on a raster layer](layer-definitions.md#identify-features-on-a-raster-layer). Offer a control such as opacity or a date and time.
@@ -43,15 +43,15 @@ A `vector-tiles` source names a `{z}`, `{x}`, `{y}` template, the zoom window of
 - The work moves to the build: a generator turns your data into a tileset at each level, and it has to run again when the data changes. Low zoom tiles hold a lot of geometry, so keep them coarse.
 - Serve the tiles from a cache with a version in the path or the query, and regenerate the whole tileset rather than patching single tiles.
 - The tiles may be Mapbox Vector Tiles (`mvt`, the default) or MapLibre Tiles (`mlt`); the definition's `source.encoding` says which, and the server must answer every tile in that one encoding. A server that picks an encoding from the `Accept` header is safe; a static host or an archive serves one, so set `encoding` to match it. A layer whose tiles could not be read in the declared encoding, often because the server answers in the other one, says "This layer's tiles are in another format." MapLibre Tile files are smaller after compression on dense tiles, but a measurement with maplibre-gl 6.19 found dense tiles took several times longer to decode as MLT than as MVT (see #197), so choose it for the bandwidth, not for speed.
-- Features stay in the tiles, so the layer has a key but no cards or list. Rule colours read tile properties by name, so name them in the tileset as the definition expects. A label template may name only one property, such as `{name}`.
+- Features stay in the tiles, so the layer has a key but no cards or list. Rule colors read tile properties by name, so name them in the tileset as the definition expects. A label template may name only one property, such as `{name}`.
 
 ## GeoJSON by bounding box for features
 
-A `query` source is a GeoJSON endpoint that takes a box and a limit. The definition's URL must use `{west}`, `{south}`, `{east}` and `{north}`, in decimal degrees, and may use `{limit}`, which is `maxFeatures` plus one so the response shows whether more exist. `maxFeatures` is 1 to 5000, and `minzoom` keeps the layer from asking while the view is too wide for the features to mean anything.
+A `query` source is a GeoJSON endpoint that takes a box and a limit. The definition's URL must use `{west}`, `{south}`, `{east}` and `{north}`, in decimal degrees, and may use `{limit}`, which is `maxFeatures` plus one so the response shows whether more exist. `maxFeatures` is 1 to 5000, and `minZoom` keeps the layer from asking while the view is too wide for the features to mean anything.
 
 This is the source that gives cards and a list from data too large to send whole, and the simplest server: a query, a limit and a JSON encoder, with no tileset and no image renderer. Send GeoJSON with the fields your `fields` map names.
 
-- Honour the box and the limit. Put `{limit}` in the URL, so the server never builds a response bigger than `maxFeatures` plus one. Without `{limit}` the server decides how much to send, and the client draws no more than `maxFeatures` of it.
+- Honor the box and the limit. Put `{limit}` in the URL, so the server never builds a response bigger than `maxFeatures` plus one. Without `{limit}` the server decides how much to send, and the client draws no more than `maxFeatures` of it.
 - A source you write yourself (a `LayerSource`) resolves `load` to `{ features, truncated? }`, and sets `truncated: true` when your server cut its answer at a limit and more exist, without sending the extra feature. The layer then says it shows the first features and to zoom in. `truncated` is ignored for a layer that is not a query layer.
 - Send a unique, stable `id` for each feature, as a string: a number above 2^53 loses digits in JSON, so send it as text. The layer keeps your `id` as you send it, so a host can keep it in a `FeatureRef` across loads. The layer makes its own ids for a feature with no `id` (`~0`) and for a repeat of one (`~1~a`); each is `~` and a digit, so it is unique in one load but not the same in the next. An `id` that starts with `~` gains one more `~` (`~~x`), which is still stable.
 - Return features in a stable order. When more than `maxFeatures` come back the client keeps the first ones, so an unstable order makes features appear and vanish between requests.
@@ -100,9 +100,9 @@ const parks: FeedLayerDefinition<PointStyle> = {
     decoder: "geojson",
     fields: { id: "id", title: "properties.name" },
     maxFeatures: 500,
-    minzoom: 9,
+    minZoom: 9,
   },
-  style: { colour: { kind: "fixed", colour: "bluish-green", label: "Park" } },
+  style: { color: { kind: "fixed", color: "bluish-green", label: "Park" } },
   card: { title: "{title}", lines: [] },
   list: {
     secondary: "{title}",
@@ -115,7 +115,7 @@ const parks: FeedLayerDefinition<PointStyle> = {
 For a view over Cape Town the request is `.../items?f=json&bbox=18.2,-34.1,18.7,-33.7&limit=501`. What the standard defines and what the query sends line up:
 
 - `bbox` is `minimum longitude, minimum latitude, maximum longitude, maximum latitude` in CRS84, which is the order of `{west},{south},{east},{north}`. The query sends no `bbox-crs`, so the service's default applies.
-- `limit` is `maxFeatures` plus one, so a service that honours it lets the layer tell that more exist.
+- `limit` is `maxFeatures` plus one, so a service that honors it lets the layer tell that more exist.
 - The answer is a GeoJSON feature collection. The decoder reads `features` and ignores `numberMatched`, `numberReturned` and `links`.
 
 What does not work:
@@ -145,7 +145,7 @@ const roads: IdentifiableLayerDefinition = {
     kind: "tiles",
     tiles: "https://maps.example.org/wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=roads&STYLES=&FORMAT=image/png&TRANSPARENT=true&CRS=EPSG:3857&WIDTH=256&HEIGHT=256&BBOX={bbox-epsg-3857}",
     tileSize: 256,
-    maxzoom: 18,
+    maxZoom: 18,
   },
   identify: {
     url: "https://maps.example.org/wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=roads&QUERY_LAYERS=roads&STYLES=&CRS=EPSG:3857&BBOX={bbox}&WIDTH={width}&HEIGHT={height}&I={x}&J={y}&INFO_FORMAT=application/json&FEATURE_COUNT=10",
@@ -156,7 +156,7 @@ const roads: IdentifiableLayerDefinition = {
 };
 ```
 
-The MapLibre adapter fills `{bbox-epsg-3857}` with `minx,miny,maxx,maxy` in metres for each tile, so every tile is one `GetMap` for a square picture of that box. `WIDTH` and `HEIGHT` must equal `tileSize`. For a tap, `{bbox}` is a small square of `2 × tolerance + 1` pixels centred on the tap, `{width}` and `{height}` are its size, and `{x}` and `{y}` are the tolerance, so `I` and `J` name the middle pixel. See [identify features on a raster layer](layer-definitions.md#identify-features-on-a-raster-layer) for the placeholders.
+The MapLibre adapter fills `{bbox-epsg-3857}` with `minx,miny,maxx,maxy` in meters for each tile, so every tile is one `GetMap` for a square picture of that box. `WIDTH` and `HEIGHT` must equal `tileSize`. For a tap, `{bbox}` is a small square of `2 × tolerance + 1` pixels centered on the tap, `{width}` and `{height}` are its size, and `{x}` and `{y}` are the tolerance, so `I` and `J` name the middle pixel. See [identify features on a raster layer](layer-definitions.md#identify-features-on-a-raster-layer) for the placeholders.
 
 | Topic                     | What to know                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -164,7 +164,7 @@ The MapLibre adapter fills `{bbox-epsg-3857}` with `minx,miny,maxx,maxy` in metr
 | Coordinate systems        | Ask for EPSG:3857. WMS 1.3.0 puts latitude first for EPSG:4326, and the engine does not send a box in degrees, so a service that offers no EPSG:3857 is not supported.                                                                                                                                                                                                                                                           |
 | Cost                      | A WMS draws each tile on demand, so size `tileSize` and a cache in front of the server to the traffic. A `tileSize` of 512 needs about a quarter as many requests as 256, with `WIDTH` and `HEIGHT` set to match.                                                                                                                                                                                                                |
 | What a tap answers        | The answer must be JSON. Set `INFO_FORMAT` to a JSON or GeoJSON format the server offers. XML, GML, HTML and plain text, the usual defaults, are not read, so a server that offers none needs a small proxy that answers in JSON.                                                                                                                                                                                                |
-| Coordinates in the answer | The decoder expects WGS 84 degrees. A server that answers in EPSG:3857 metres has its features dropped, because a feature with any position beyond 180 or 90 is skipped whole.                                                                                                                                                                                                                                                   |
+| Coordinates in the answer | The decoder expects WGS 84 degrees. A server that answers in EPSG:3857 meters has its features dropped, because a feature with any position beyond 180 or 90 is skipped whole.                                                                                                                                                                                                                                                   |
 | The encoded box           | `{bbox}` is written with its commas as `%2C`, which a server decodes as any query string. A server that does not decode it is not supported.                                                                                                                                                                                                                                                                                     |
 
 ### WMTS
@@ -185,7 +185,7 @@ const imagery: LayerDefinition = {
     kind: "tiles",
     tiles: "https://tiles.example.org/wmts/imagery/default/WebMercatorQuad/{z}/{y}/{x}.jpg",
     tileSize: 256,
-    maxzoom: 19,
+    maxZoom: 19,
   },
 };
 ```
@@ -202,7 +202,7 @@ What does not work:
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Other tile matrix sets | The engine asks for tile `z/x/y` of the Web Mercator grid, with the origin at the top left and row 0 at the top. That is the `WebMercatorQuad` set, also published as `GoogleMapsCompatible`. A grid in another system, with another origin or with a tile size that is not 256 or 512, is not supported. Set `tileSize` to the set's tile width. |
 | Matrix names           | `{z}` is the level as a plain number. A matrix named with text before the number, such as `EPSG:3857:3`, works as `EPSG:3857:{z}`. A name with zero padding or any other pattern does not.                                                                                                                                                        |
-| Limits                 | The service's tile limits per matrix are not read. Set `maxzoom` to the deepest matrix and `bounds` to the box the service holds.                                                                                                                                                                                                                 |
+| Limits                 | The service's tile limits per matrix are not read. Set `maxZoom` to the deepest matrix and `bounds` to the box the service holds.                                                                                                                                                                                                                 |
 | Dimensions             | A fixed style or time is fixed text in the URL, and one a person chooses is a control whose id is a placeholder, as for any tile layer.                                                                                                                                                                                                           |
 
 ## A database table as a layer
@@ -235,7 +235,7 @@ Content-Type: application/geo+json
 Cache-Control: max-age=60
 Access-Control-Allow-Origin: *
 
-{"type":"FeatureCollection","features":[{"type":"Feature","id":"s-1042","geometry":{"type":"Point","coordinates":[18.42,-33.92]},"properties":{"name":"Harbour depot","status":"open"}}]}
+{"type":"FeatureCollection","features":[{"type":"Feature","id":"s-1042","geometry":{"type":"Point","coordinates":[18.42,-33.92]},"properties":{"name":"Harbor depot","status":"open"}}]}
 ```
 
 To build it, the backend:
@@ -253,7 +253,7 @@ const sites: FeedLayerDefinition<PointStyle> = {
   name: "Sites",
   description: "Example sites from a database table, asked for by view.",
   group: "Places",
-  attribution: [{ text: "Example organisation", href: "https://example.org/" }],
+  attribution: [{ text: "Example organization", href: "https://example.org/" }],
   controls: [
     {
       id: "status",
@@ -272,9 +272,9 @@ const sites: FeedLayerDefinition<PointStyle> = {
     decoder: "geojson",
     fields: { id: "id", title: "properties.name", status: "properties.status" },
     maxFeatures: 1000,
-    minzoom: 10,
+    minZoom: 10,
   },
-  style: { colour: { kind: "fixed", colour: "blue", label: "Site" } },
+  style: { color: { kind: "fixed", color: "blue", label: "Site" } },
   card: { title: "{title}", lines: ["{status}"] },
   list: {
     secondary: "{status}",
@@ -292,7 +292,7 @@ A control's value fills the URL, percent-encoded, so a filter a person can chang
 
 ### A list for each person
 
-The layer list is where a host decides what a person sees. `createRuntimeLayerCatalogue` takes a `load` function that you write, so it can call your own endpoint with the person's session, and the endpoint returns the definitions for that person ([A catalogue for each person](#a-catalogue-for-each-person)). Write the visibility rule once, as one function from the signed-in person to the layers they may see, and have that endpoint return its result.
+The layer list is where a host decides what a person sees. `createRuntimeLayerCatalog` takes a `load` function that you write, so it can call your own endpoint with the person's session, and the endpoint returns the definitions for that person ([A catalog for each person](#a-catalog-for-each-person)). Write the visibility rule once, as one function from the signed-in person to the layers they may see, and have that endpoint return its result.
 
 A layer's data request is different: it carries no cookies, no referrer and no header of yours, so the data endpoint cannot tell who is asking. A layer left off a person's list is not offered to them, but it is not protected, because anyone who has the URL and can reach the server can request it. Two things follow:
 
@@ -305,7 +305,7 @@ Credentials and headers on layer requests, for a host behind a login, come from 
 
 A query layer draws at most 5000 features, and `validateLayerDefinition` refuses a `maxFeatures` outside 1 to 5000. When the response holds more than `maxFeatures`, the layer draws the first ones in your order and tells the person to zoom in. For a table with more rows than that:
 
-- Set `minzoom` so the layer asks only when a view is small enough for its rows to fit.
+- Set `minZoom` so the layer asks only when a view is small enough for its rows to fit.
 - Offer a control that filters in the query, as above, so a person can narrow the table before the cap is reached.
 - Keep the order stable, as in step 3, so the same rows are drawn each time.
 - Choose `maxFeatures` by measuring a real response, not by the cap. A response over the source's read limit is refused ([How much of a response is read](#how-much-of-a-response-is-read)).
@@ -337,18 +337,18 @@ Send `Access-Control-Allow-Origin` on every answer, errors included, as in [What
 - Send the response compressed and cacheable. `Cache-Control` with an `ETag` lets a browser revalidate a feed cheaply, though a revalidation is still a request. The browser's own cache reuses a response within its `max-age` without asking the server at all.
 - Credit the provider and say what the browser requests in your attributions and privacy pages, as the reference host does in `ATTRIBUTIONS.md` and `PRIVACY.md`.
 
-## A catalogue for each person
+## A catalog for each person
 
-Definitions are plain data, and the SDK never fetches a catalogue itself. The reference host collects its definitions at build time from `packages/web/src/layers/definitions`, validates them at start-up and hands the catalogue to the interface as `Services.layers`. A host that serves its own layers builds a catalogue from its own definitions with `createStaticLayerCatalogue` and passes it there. The list is fixed when the app starts and is the same for everyone, and an invalid definition fails start-up.
+Definitions are plain data, and the SDK never fetches a catalog itself. The reference host collects its definitions at build time from `packages/web/src/layers/definitions`, validates them at start-up and hands the catalog to the interface as `Services.layers`. A host that serves its own layers builds a catalog from its own definitions with `createStaticLayerCatalog` and passes it there. The list is fixed when the app starts and is the same for everyone, and an invalid definition fails start-up.
 
-A host that needs a different list for each person, or one it changes without a deploy, uses `createRuntimeLayerCatalogue` from `@mapcairn/core`. The host writes the `load` function that fetches its own endpoint, so the SDK still fetches nothing. The endpoint returns a JSON array of definitions:
+A host that needs a different list for each person, or one it changes without a deploy, uses `createRuntimeLayerCatalog` from `@mapcairn/core`. The host writes the `load` function that fetches its own endpoint, so the SDK still fetches nothing. The endpoint returns a JSON array of definitions:
 
 - Each entry is validated on its own (`partitionDefinitions`), so one bad definition costs its own layer and never the rest, and the host can log what was skipped through `onSkipped`.
-- `load` should reject when the request fails, and not resolve with an empty list. For an error answer, reject with a `ServiceError` whose kind `failureKindForStatus(response.status)` gives, so a session that has expired is `unauthorised` in the catalogue's `state.reason`; anything else counts as `network`. The catalogue calls it on its first subscription and again only when the host calls `refresh()`. The interface never refreshes by itself.
+- `load` should reject when the request fails, and not resolve with an empty list. For an error answer, reject with a `ServiceError` whose kind `failureKindForStatus(response.status)` gives, so a session that has expired is `unauthorized` in the catalog's `state.reason`; anything else counts as `network`. The catalog calls it on its first subscription and again only when the host calls `refresh()`. The interface never refreshes by itself.
 
-### What a runtime catalogue does with the address
+### What a runtime catalog does with the address
 
-A layer named in the address waits for the first list and stays in the address meanwhile, and is turned on when the list has it, with its control values checked against its definition. A layer the list does not have (missing, or not offered to that person) is dropped for good and, when the catalogue was still loading as the page opened, the interface announces it once ("1 layer in the link is not available."). An address carries at most 20 layers: a hand-edited one with more keeps the first 20, and the rest are counted in that same message, for example "3 layers in the link are not available.". A layer that arrives after the page has opened has its controls' defaults.
+A layer named in the address waits for the first list and stays in the address meanwhile, and is turned on when the list has it, with its control values checked against its definition. A layer the list does not have (missing, or not offered to that person) is dropped for good and, when the catalog was still loading as the page opened, the interface announces it once ("1 layer in the link is not available."). An address carries at most 20 layers: a hand-edited one with more keeps the first 20, and the rest are counted in that same message, for example "3 layers in the link are not available.". A layer that arrives after the page has opened has its controls' defaults.
 
 ### What a refresh does
 
@@ -364,7 +364,7 @@ A page that changed what a layer shows, such as one that draws a layer on its se
 
 ### What a person sees
 
-The Layers section says "Loading layers" while the first list loads. A failed load shows "Layers could not be loaded." with a Try again button. A list with no layers shows "No layers are available.", except for a host whose catalogue was ready and empty from the start, which has no Layers section. Layers the catalogue left out show as "1 layer could not be shown" or "3 layers could not be shown". A refresh that fails keeps the last list and shows "Layers could not be updated. Showing the last list." with Try again. Each change is announced once, as one message, in this order: the layers turned off, the layers in the address that are not available, the skipped count, then "Layers updated: 1 added, 1 removed." (a part that is zero is left out, and the first list is not an update). "Loading layers" is announced only while a layer named in the address is waiting. A failed load or a failed refresh is its own assertive message. The reference site shows none of this, because its static catalogue is ready on the first render.
+The Layers section says "Loading layers" while the first list loads. A failed load shows "Layers could not be loaded." with a Try again button. A list with no layers shows "No layers are available.", except for a host whose catalog was ready and empty from the start, which has no Layers section. Layers the catalog left out show as "1 layer could not be shown" or "3 layers could not be shown". A refresh that fails keeps the last list and shows "Layers could not be updated. Showing the last list." with Try again. Each change is announced once, as one message, in this order: the layers turned off, the layers in the address that are not available, the skipped count, then "Layers updated: 1 added, 1 removed." (a part that is zero is left out, and the first list is not an update). "Loading layers" is announced only while a layer named in the address is waiting. A failed load or a failed refresh is its own assertive message. The reference site shows none of this, because its static catalog is ready on the first render.
 
 `<mapcairn-map>` draws no line above the layers, so nothing in the map says the data is open or public. A host behind a login says what its layers are in its own page.
 

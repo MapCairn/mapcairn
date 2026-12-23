@@ -18,10 +18,10 @@ function indentOf(line: string): number {
 }
 
 /**
- * The packages the dependency review leaves out of its licence check: every
+ * The packages the dependency review leaves out of its license check: every
  * line of the one folded value, blank lines included, as YAML reads it.
  */
-function licenceExclusions(): string[] {
+function licenseExclusions(): string[] {
   const lines = readFileSync(
     path.join(REPO, ".github/workflows/dependency-review.yml"),
     "utf8",
@@ -42,12 +42,12 @@ function licenceExclusions(): string[] {
     .filter((entry) => entry !== "");
 }
 
-describe("the licence exclusions in dependency-review.yml", () => {
+describe("the license exclusions in dependency-review.yml", () => {
   it("are exactly the SDK packages, at any version", () => {
-    // The dependency graph gives a version that is not on npm yet the licence of
+    // The dependency graph gives a version that is not on npm yet the license of
     // the published one, so a Release pull request would be judged on an old
-    // licence. The manifest and pack checks hold these packages' own licence.
-    expect(licenceExclusions()).toEqual(
+    // license. The manifest and pack checks hold these packages' own license.
+    expect(licenseExclusions()).toEqual(
       SDK_PACKAGES.map((name) => `pkg:npm/@mapcairn/${name}`),
     );
   });

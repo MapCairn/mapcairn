@@ -147,7 +147,7 @@ function searchIndexSize(build: string): number {
  * page of the sidebar (`machineDataChecks.ts`), a Markdown copy without its
  * noindex rule, a single-symbol API page that is not marked noindex or a
  * marked page the sitemap lists (`indexingChecks.ts`), and a page over the script
- * budget, and a bundler that writes licence notice files or an
+ * budget, and a bundler that writes license notice files or an
  * `ATTRIBUTIONS.md` that lacks a bundled notice (`noticeChecks.ts`).
  * @param build - The build folder.
  * @param expected - The inline scripts the pages may carry.

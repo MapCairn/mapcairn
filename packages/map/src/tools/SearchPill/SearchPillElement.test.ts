@@ -3,7 +3,7 @@
 import {
   type Bounds,
   createFakeServices,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   formatMessage,
   type SearchResult,
 } from "@mapcairn/core";
@@ -24,18 +24,18 @@ const CAPE_TOWN: SearchResult = {
   id: "ct",
   label: "Cape Town",
   secondaryLabel: "Western Cape, South Africa",
-  centre: { lat: -33.9249, lng: 18.4241 },
+  center: { lat: -33.9249, lng: 18.4241 },
 };
 const CAPRICORN: SearchResult = {
   id: "cp",
   label: "Capricorn",
-  centre: { lat: -23.9, lng: 29.4 },
+  center: { lat: -23.9, lng: 29.4 },
 };
 const CAPE_AGULHAS: SearchResult = {
   id: "ca",
   label: "Cape Agulhas",
   secondaryLabel: "Western Cape",
-  centre: { lat: -34.83, lng: 20.0 },
+  center: { lat: -34.83, lng: 20.0 },
 };
 
 type Services = ReturnType<typeof createFakeServices>;
@@ -191,7 +191,7 @@ describe("the private search pill element", () => {
       const { element } = await mountPill();
 
       element.content = {
-        ...searchPillContent(new FakeMessageCatalogue(), "Search, Map A"),
+        ...searchPillContent(new FakeMessageCatalog(), "Search, Map A"),
       };
       await element.updateComplete;
 
@@ -262,7 +262,7 @@ describe("the private search pill element", () => {
 
     it("draws again when its words change, and shows them", async () => {
       const { element } = await mountPill();
-      const af = new FakeMessageCatalogue({
+      const af = new FakeMessageCatalog({
         language: "af",
         overrides: {
           "tools.search.places": "Soek plekke",
@@ -401,7 +401,7 @@ describe("the private search pill element", () => {
       const many = Array.from({ length: 12 }, (_, index) => ({
         id: `place-${index}`,
         label: `Place ${index}`,
-        centre: { lat: index, lng: index },
+        center: { lat: index, lng: index },
       }));
       services.fakes.search.setDefaultResults(many);
 
@@ -1055,7 +1055,7 @@ describe("the private search pill element", () => {
     const JOHANNESBURG = {
       id: "coordinates:-26.20410,28.04730",
       label: "Coordinates 26.20410° S, 28.04730° E",
-      centre: { lat: -26.2041, lng: 28.0473 },
+      center: { lat: -26.2041, lng: 28.0473 },
     };
 
     it("goes straight to a coordinate pair, which is one result, without asking the geocoder", async () => {

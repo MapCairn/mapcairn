@@ -4,9 +4,9 @@ import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  CONTOUR_INTERVAL_METRES,
+  CONTOUR_INTERVAL_METERS,
   CONTOURS,
-  INDEX_CONTOUR_METRES,
+  INDEX_CONTOUR_METERS,
   SUMMIT,
 } from "./contours";
 
@@ -23,8 +23,8 @@ describe("the committed contours", () => {
     expect(generated).toEqual({
       contours: CONTOURS,
       summit: SUMMIT,
-      interval: CONTOUR_INTERVAL_METRES,
-      index: INDEX_CONTOUR_METRES,
+      interval: CONTOUR_INTERVAL_METERS,
+      index: INDEX_CONTOUR_METERS,
     });
   });
 });

@@ -25,15 +25,15 @@ const LEVEL_STEP = 0.06;
 /** How far a thinned line may stray from the traced one, in view box units. */
 const TOLERANCE = 0.5;
 /**
- * The made-up heights: the first level is at `BASE_METRES`, each level is
- * `INTERVAL_METRES` above the one below, and a level whose height is a
- * multiple of `INDEX_METRES` is an index contour.
+ * The made-up heights: the first level is at `BASE_METERS`, each level is
+ * `INTERVAL_METERS` above the one below, and a level whose height is a
+ * multiple of `INDEX_METERS` is an index contour.
  */
-const BASE_METRES = 200;
-const INTERVAL_METRES = 50;
-const INDEX_METRES = 250;
+const BASE_METERS = 200;
+const INTERVAL_METERS = 50;
+const INDEX_METERS = 250;
 
-/** The hills: centre, spread on each axis and height. */
+/** The hills: center, spread on each axis and height. */
 const HILLS = [
   { x: 420, y: 190, sx: 120, sy: 95, h: 1 },
   { x: 250, y: 300, sx: 105, sy: 80, h: 0.62 },
@@ -98,13 +98,13 @@ function segmentsAt(level) {
       if (edges.length === 2) {
         segments.push([edges[0], edges[1]]);
       } else if (edges.length === 4) {
-        const centre =
+        const center =
           (grid[row][column] +
             grid[row][column + 1] +
             grid[row + 1][column] +
             grid[row + 1][column + 1]) /
           4;
-        const joinFirst = centre >= level === above[0];
+        const joinFirst = center >= level === above[0];
         segments.push(
           joinFirst ? [edges[0], edges[3]] : [edges[0], edges[1]],
           joinFirst ? [edges[1], edges[2]] : [edges[2], edges[3]],
@@ -244,19 +244,19 @@ for (let n = 0; FIRST_LEVEL + n * LEVEL_STEP < summit.z; n += 1) {
   if (lines.length === 0) {
     continue;
   }
-  const levelMetres = BASE_METRES + n * INTERVAL_METRES;
+  const levelMeters = BASE_METERS + n * INTERVAL_METERS;
   contours.push({
-    metres: levelMetres,
-    index: levelMetres % INDEX_METRES === 0,
+    meters: levelMeters,
+    index: levelMeters % INDEX_METERS === 0,
     d: lines.map(pathData).join(""),
   });
 }
 // The summit's height on the same scale as the contours: a level's share of
-// the terrain maps linearly to metres, so the spot height sits between the
+// the terrain maps linearly to meters, so the spot height sits between the
 // highest contour and the next level up.
-const metres =
-  BASE_METRES +
-  Math.round(((summit.z - FIRST_LEVEL) / LEVEL_STEP) * INTERVAL_METRES);
+const meters =
+  BASE_METERS +
+  Math.round(((summit.z - FIRST_LEVEL) / LEVEL_STEP) * INTERVAL_METERS);
 
 const output = `// SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
@@ -264,7 +264,7 @@ const output = `// SPDX-License-Identifier: Apache-2.0
 
 /** One contour level: its made-up height, whether it is an index contour, and its path data. */
 export interface ContourLevel {
-  readonly metres: number;
+  readonly meters: number;
   readonly index: boolean;
   readonly d: string;
 }
@@ -272,15 +272,15 @@ export interface ContourLevel {
 /** The view box the contours are drawn in. */
 export const CONTOUR_VIEW_BOX = { width: ${WIDTH}, height: ${HEIGHT} } as const;
 
-/** The height between two neighbouring contours, and the step of the index contours, in metres. */
-export const CONTOUR_INTERVAL_METRES = ${INTERVAL_METRES};
-export const INDEX_CONTOUR_METRES = ${INDEX_METRES};
+/** The height between two neighboring contours, and the step of the index contours, in meters. */
+export const CONTOUR_INTERVAL_METERS = ${INTERVAL_METERS};
+export const INDEX_CONTOUR_METERS = ${INDEX_METERS};
 
 /** The contour lines of a made-up terrain, lowest level first. */
 export const CONTOURS: readonly ContourLevel[] = ${JSON.stringify(contours, null, 2)};
 
-/** The terrain's highest point, where the cairn stands, and its made-up height in metres. */
-export const SUMMIT = { x: ${summit.x}, y: ${summit.y}, metres: ${metres} } as const;
+/** The terrain's highest point, where the cairn stands, and its made-up height in meters. */
+export const SUMMIT = { x: ${summit.x}, y: ${summit.y}, meters: ${meters} } as const;
 `;
 
 // `--json` prints the data instead of writing the file, so a test can keep the
@@ -289,9 +289,9 @@ if (process.argv.includes("--json")) {
   console.log(
     JSON.stringify({
       contours,
-      summit: { x: summit.x, y: summit.y, metres },
-      interval: INTERVAL_METRES,
-      index: INDEX_METRES,
+      summit: { x: summit.x, y: summit.y, meters },
+      interval: INTERVAL_METERS,
+      index: INDEX_METERS,
     }),
   );
 } else {

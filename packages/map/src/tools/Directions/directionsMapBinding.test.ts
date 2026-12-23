@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { FakeMapAdapter, type RouteLeg } from "@mapcairn/core";
-import { parseColour, toHex, tokenValues } from "@mapcairn/theme";
+import { parseColor, toHex, tokenValues } from "@mapcairn/theme";
 import { describe, expect, it, vi } from "vitest";
 import { FIT_MAX_ZOOM } from "../../layers/reveal";
 import {
@@ -23,7 +23,7 @@ const LEG: RouteLeg = {
       [2.4, 48.9],
     ],
   },
-  properties: { distance: 6000, duration: 600 },
+  properties: { distanceMeters: 6000, durationSeconds: 600 },
 };
 
 const ROUTE: RouteOutcome = {
@@ -77,7 +77,7 @@ function bound() {
 
 /** A role's value in a theme, as the hex the engine is given. */
 const hex = (theme: "light" | "dark", role: "mapRoute" | "mapRouteCasing") =>
-  toHex(parseColour(tokenValues.themeValues[theme].colour[role]));
+  toHex(parseColor(tokenValues.themeValues[theme].color[role]));
 
 const ids = (adapter: FakeMapAdapter) =>
   adapter.drawnLayers().map((layer) => layer.id);
@@ -96,8 +96,8 @@ describe("createDirectionsBinding", () => {
       const set = vi.spyOn(adapter, "setShapeLayer");
       binding.show(ROUTE, theme);
       const [casing, line] = set.mock.calls.map(([, layer]) => layer);
-      expect(casing?.colour).toBe(hex(theme, "mapRouteCasing"));
-      expect(line?.colour).toBe(hex(theme, "mapRoute"));
+      expect(casing?.color).toBe(hex(theme, "mapRouteCasing"));
+      expect(line?.color).toBe(hex(theme, "mapRoute"));
       expect(casing?.lineWidth).toBeGreaterThan(line?.lineWidth ?? 0);
       expect(line?.geometries).toEqual([LEG.geometry]);
     },
@@ -110,8 +110,8 @@ describe("createDirectionsBinding", () => {
       const set = vi.spyOn(adapter, "setShapeLayer");
       binding.show(AREA, theme);
       const [casing, area] = set.mock.calls.map(([, layer]) => layer);
-      expect(casing?.colour).toBe(hex(theme, "mapRouteCasing"));
-      expect(area?.colour).toBe(hex(theme, "mapRoute"));
+      expect(casing?.color).toBe(hex(theme, "mapRouteCasing"));
+      expect(area?.color).toBe(hex(theme, "mapRoute"));
       expect(casing?.lineWidth).toBeGreaterThan(area?.lineWidth ?? 2);
       // The casing is the edge alone, as lines, so it adds no fill of its own.
       expect(casing?.geometries).toEqual([
@@ -124,13 +124,13 @@ describe("createDirectionsBinding", () => {
     },
   );
 
-  it("draws the result it shows again in the new theme's colours, without fitting the map again", () => {
+  it("draws the result it shows again in the new theme's colors, without fitting the map again", () => {
     const { adapter, binding } = bound();
     binding.show(ROUTE, "light");
     const set = vi.spyOn(adapter, "setShapeLayer");
     const fit = vi.spyOn(adapter, "fitBounds");
     binding.show(ROUTE, "dark");
-    expect(set.mock.calls.map(([, layer]) => layer.colour)).toEqual([
+    expect(set.mock.calls.map(([, layer]) => layer.color)).toEqual([
       hex("dark", "mapRouteCasing"),
       hex("dark", "mapRoute"),
     ]);

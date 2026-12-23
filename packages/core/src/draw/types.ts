@@ -8,8 +8,8 @@ import type { LatLng } from "../ports/geometry";
 export type DrawKind = "point" | "line" | "polygon" | "circle";
 
 /**
- * One drawn shape. A circle keeps its centre as its only vertex and its
- * radius in metres; every other kind is its vertices in order, and a polygon
+ * One drawn shape. A circle keeps its center as its only vertex and its
+ * radius in meters; every other kind is its vertices in order, and a polygon
  * closes itself from the last vertex back to the first.
  */
 export interface DrawShape {
@@ -21,8 +21,8 @@ export interface DrawShape {
   readonly label: string;
   /** The shape's positions, in order. */
   readonly vertices: readonly LatLng[];
-  /** A circle's radius in metres. Absent until the second tap of a circle. */
-  readonly radiusMetres?: number;
+  /** A circle's radius in meters. Absent until the second tap of a circle. */
+  readonly radiusMeters?: number;
   /** False while the shape is still being drawn. At most one shape is unfinished. */
   readonly done: boolean;
 }
@@ -60,13 +60,13 @@ export interface DrawSelection {
 }
 
 /**
- * The measures of a shape, in metres and square metres. Null where they do not apply.
+ * The measures of a shape, in meters and square meters. Null where they do not apply.
  *
  * @internal
  */
 export interface ShapeMeasure {
   /** The enclosed area of a polygon or circle. */
-  readonly areaMetres: number | null;
+  readonly areaMeters: number | null;
   /** A line's length, a polygon's perimeter or a circle's circumference. */
-  readonly lengthMetres: number | null;
+  readonly lengthMeters: number | null;
 }

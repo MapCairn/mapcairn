@@ -5,7 +5,7 @@ description: "Write or change a MapCairn document people read: a guide or task p
 
 # Write docs
 
-A document is true, short and easy to act on. Write it from the code, then hand it to `review-docs`. `AGENTS.md` ("Conventions" and "Documentation") holds the hard rules: evergreen text, British English, sentence-case headings, no assistant attribution, no personal names, nothing planned described as built. This skill adds the craft.
+A document is true, short and easy to act on. Write it from the code, then hand it to `review-docs`. `AGENTS.md` ("Conventions" and "Documentation") holds the hard rules: evergreen text, American English, sentence-case headings, no assistant attribution, no personal names, nothing planned described as built. This skill adds the craft.
 
 ## 1. Before you write
 
@@ -19,7 +19,7 @@ MapCairn sounds like a person who loves maps and builds carefully.
 
 - Warm, plain and specific. Short sentences and simple words; explain a term once.
 - Delight comes from true specifics (a projection quirk, an odd place name, why a cairn marks a trail), not from jargon or in-jokes.
-- Light, dry humour, at most one touch a section. Never at the reader's expense, and no memes, emoji, forced puns or hype words.
+- Light, dry humor, at most one touch a section. Never at the reader's expense, and no memes, emoji, forced puns or hype words.
 - Honest: say what MapCairn is not and what is not built yet. No dates and no promises.
 - "We" for the project, "I" only in a post written in the maintainer's own first person.
 - Reference pages (the API, the guides on contracts and headers) stay neutral and plain; the voice shows most in posts and introductions.
@@ -28,7 +28,7 @@ MapCairn sounds like a person who loves maps and builds carefully.
 
 - Front matter: `title`, `sidebar_label`, `description` (one line; search, the Markdown copy and `llms.txt` carry it). Start with a one-line promise, then the shortest working path, then the detail.
 - Code samples are checked: a fence tagged `ts check` is compiled by the docs tests (`sites/docs/scripts/snippets.test.ts`), so write it to compile and run `pnpm exec vitest run` in `sites/docs`. Name exports as links into `../api/`.
-- Interface text is not written inline in code samples that show a host's copy; show the catalogue key.
+- Interface text is not written inline in code samples that show a host's copy; show the catalog key.
 - One name per concept, the one the API uses. Add a sentence on what to do when it goes wrong only where it does go wrong.
 - New page: add it where the sidebar expects it, and check that `llms.txt` and the Markdown copy list it (`pnpm --filter @mapcairn/docs run build` once, not on a loaded machine; CI also does it).
 

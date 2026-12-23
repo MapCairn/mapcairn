@@ -10,7 +10,7 @@ import type { AttributionEntry, BasemapDefinition } from "./basemap";
 import type { MapEngineError, MapImageExportError } from "./errors";
 import type { Bounds, LatLng, PixelPoint, ViewState } from "./geometry";
 import type { LayerGeometry } from "./layers";
-import type { MessageCatalogue } from "./messages";
+import type { MessageCatalog } from "./messages";
 import type { UnitSystem } from "./settings";
 
 /**
@@ -78,7 +78,7 @@ export interface MapFitOptions extends MapMoveOptions {
     readonly bottom: number;
     readonly left: number;
   };
-  /** Normalised zoom the fit never goes beyond. */
+  /** Normalized zoom the fit never goes beyond. */
   readonly maxZoom?: number;
 }
 
@@ -87,7 +87,7 @@ export interface MapFitOptions extends MapMoveOptions {
  */
 export interface MapClickEvent {
   /** The position that was clicked or tapped. */
-  readonly latlng: LatLng;
+  readonly position: LatLng;
   /** The same place in pixels from the top left of the map host. */
   readonly point: PixelPoint;
   /** Opaque descriptions of the rendered features under the pointer. */
@@ -105,8 +105,8 @@ export interface MapFeature {
   readonly id: string;
   /** Where the point is drawn. */
   readonly position: LatLng;
-  /** A hex colour, such as `#e69f00`. */
-  readonly colour: string;
+  /** A hex color, such as `#e69f00`. */
+  readonly color: string;
   /** Radius in CSS pixels. */
   readonly radius: number;
   /** The marker's shape. */
@@ -127,7 +127,7 @@ export interface MapTileOverlay {
   /** The tiles' size in pixels, 256 or 512. */
   readonly tileSize: 256 | 512;
   /** The deepest tile level the service has; the engine scales beyond it. */
-  readonly maxzoom: number;
+  readonly maxZoom: number;
   /**
    * `[west, south, east, north]` in degrees, west less than east. The engine
    * requests no tile that lies wholly outside this box; a tile that straddles
@@ -182,12 +182,12 @@ export type MapTileLayerWrongFormat = MapTileLayerUnavailable;
 export interface MapShapes {
   /** The polygons and lines to draw, in one look. */
   readonly geometries: readonly LayerGeometry[];
-  /** A hex colour for the lines and a translucent fill. */
-  readonly colour: string;
+  /** A hex color for the lines and a translucent fill. */
+  readonly color: string;
   /** The width of lines and outlines, in CSS pixels. Defaults to 2. */
   readonly lineWidth?: number;
   /**
-   * How lines and outlines are dashed, a mark beside the colour so the shapes
+   * How lines and outlines are dashed, a mark beside the color so the shapes
    * read without it. Defaults to `solid`.
    *
    * @beta Added with the page's temporary overlay of shapes.
@@ -197,15 +197,15 @@ export interface MapShapes {
 
 /**
  * How one polygon or line is drawn, already worked out from its layer's
- * style. The adapter fills `colour` at `fillOpacity` (polygons) or strokes
+ * style. The adapter fills `color` at `fillOpacity` (polygons) or strokes
  * with it (lines), draws a polygon's outline in the palette's ink, hatches
  * with `pattern` in that ink, and dashes with `dash`.
  *
  * @beta Part of the map adapter port, which can still change in a 1.x release.
  */
 export interface MapShapeLook {
-  /** A hex colour, such as `#e69f00`. */
-  readonly colour: string;
+  /** A hex color, such as `#e69f00`. */
+  readonly color: string;
   /** From 0 to 1. Polygons only. */
   readonly fillOpacity: number;
   /** The hatching drawn over a polygon, or `none`. */
@@ -244,7 +244,7 @@ export interface MapStyledShapes {
   readonly geometry: "area" | "line";
   /** The shapes, each with its own look. */
   readonly shapes: readonly MapStyledShape[];
-  /** Labels appear from this normalised zoom. */
+  /** Labels appear from this normalized zoom. */
   readonly labelMinZoom?: number;
 }
 
@@ -257,9 +257,9 @@ export interface MapVectorSource {
   /** A tile URL template with `{z}`, `{x}` and `{y}`. */
   readonly tiles: string;
   /** The shallowest and deepest tile levels the service has; the engine scales beyond them. */
-  readonly minzoom: number;
+  readonly minZoom: number;
   /** The deepest tile level the service has; the engine scales beyond it. */
-  readonly maxzoom: number;
+  readonly maxZoom: number;
   /**
    * How the service encodes its tiles, handed to the engine as it is. Without
    * it the tiles are Mapbox Vector Tiles. The adapter decodes nothing itself.
@@ -308,12 +308,12 @@ export interface MapVectorSourceLayer {
   readonly geometry: "area" | "line";
   /** How each feature's look is picked from its properties. */
   readonly rule: MapLookRule;
-  /** Visible from and to these normalised zoom levels. */
-  readonly minzoom?: number;
-  /** The normalised zoom from which this layer is hidden. */
-  readonly maxzoom?: number;
+  /** Visible from and to these normalized zoom levels. */
+  readonly minZoom?: number;
+  /** The normalized zoom from which this layer is hidden. */
+  readonly maxZoom?: number;
   /** Draws the property's value on each feature. */
-  readonly label?: { readonly field: string; readonly minzoom?: number };
+  readonly label?: { readonly field: string; readonly minZoom?: number };
 }
 
 /**
@@ -326,10 +326,10 @@ export interface MapVectorTiles {
   readonly source: MapVectorSource;
   /** The layers of the tiles that are drawn, each with its own look. */
   readonly layers: readonly MapVectorSourceLayer[];
-  /** Normalised zoom levels the whole layer is visible between. */
-  readonly minzoom?: number;
-  /** The normalised zoom from which the whole layer is hidden. */
-  readonly maxzoom?: number;
+  /** Normalized zoom levels the whole layer is visible between. */
+  readonly minZoom?: number;
+  /** The normalized zoom from which the whole layer is hidden. */
+  readonly maxZoom?: number;
 }
 
 /**
@@ -342,7 +342,7 @@ export interface MapHeatmapStyle {
   readonly radius: number;
   /** Multiplies every point's weight. */
   readonly intensity: number;
-  /** Hex colours from the lowest density to the highest. At least two. */
+  /** Hex colors from the lowest density to the highest. At least two. */
   readonly ramp: readonly string[];
 }
 
@@ -366,8 +366,8 @@ export type MapHeatmapSource =
       readonly sourceLayer: string;
       /** The property that weights each point. Each counts 1 without it. */
       readonly weightField?: string;
-      readonly minzoom?: number;
-      readonly maxzoom?: number;
+      readonly minZoom?: number;
+      readonly maxZoom?: number;
     };
 
 /**
@@ -395,7 +395,7 @@ export interface MapFeatureHit {
  * feature, and every feature under the tap (it included), topmost first
  * and listed once each.
  */
-export interface MapFeatureTap extends MapFeatureHit {
+export interface MapFeatureClick extends MapFeatureHit {
   /** Every feature found at the tap, topmost first. The first is the one a tap would open. */
   readonly hits: readonly MapFeatureHit[];
 }
@@ -419,14 +419,14 @@ export type MapImageMark =
   | { readonly kind: "dot"; readonly position: LatLng };
 
 /**
- * Marks to draw over the map in an image, with the two hex colours they use.
+ * Marks to draw over the map in an image, with the two hex colors they use.
  *
  * @beta Part of the map adapter port, which can still change in a 1.x release.
  */
 export interface MapImageDrawing {
-  /** The colour of lines, fills and dots. */
-  readonly colour: string;
-  /** The colour of the outline that separates a mark from the map beneath. */
+  /** The color of lines, fills and dots. */
+  readonly color: string;
+  /** The color of the outline that separates a mark from the map beneath. */
   readonly halo: string;
   /** The marks to draw, in the order they are drawn. */
   readonly marks: readonly MapImageMark[];
@@ -436,14 +436,14 @@ export interface MapImageDrawing {
  * A scale bar to draw into an image. The adapter works out the distance the
  * bar stands for from the view the image shows, and the words and numbers of
  * its label come from `messages`, so the image reads as the interface does.
- * @beta The way an image is laid out and labelled may change in a minor
+ * @beta The way an image is laid out and labeled may change in a minor
  *   release while the project learns what hosts need.
  */
 export interface MapImageScaleBar {
-  /** Whether the bar is labelled in metric or imperial units. */
+  /** Whether the bar is labeled in metric or imperial units. */
   readonly units: UnitSystem;
-  /** The catalogue the label is written with: its digits, symbols and order. */
-  readonly messages: MessageCatalogue;
+  /** The catalog the label is written with: its digits, symbols and order. */
+  readonly messages: MessageCatalog;
 }
 
 /**
@@ -453,12 +453,12 @@ export interface MapImageScaleBar {
 export interface MapImageLegendEntry {
   /** The words beside the swatch. */
   readonly label: string;
-  /** The swatch's colour, as a hex colour such as `#1a73c8`. */
-  readonly colour: string;
+  /** The swatch's color, as a hex color such as `#1a73c8`. */
+  readonly color: string;
 }
 
 /**
- * A key to draw into an image: what the colours on the map stand for, flat and
+ * A key to draw into an image: what the colors on the map stand for, flat and
  * with no engine in it, so a host builds it from whatever it knows.
  * @beta See {@link MapImageScaleBar}.
  */
@@ -482,7 +482,7 @@ export interface MapImageSize {
 }
 
 /**
- * The area an image shows: a box to fit, or a centre and a normalised zoom.
+ * The area an image shows: a box to fit, or a center and a normalized zoom.
  * Either way the image is north-up.
  *
  * @beta Part of the map adapter port, which can still change in a 1.x release.
@@ -528,7 +528,7 @@ export interface MapImageOptions {
    * together to fit the room between the title and the scale bar, with no
    * smallest size, so a long key in a small image can be too small to read,
    * and a very small image can run out of room for all three. Nothing is
-   * drawn when it has no entries. A colour that is not a hex colour is refused
+   * drawn when it has no entries. A color that is not a hex color is refused
    * as `invalid`.
    * @beta See {@link MapImageScaleBar}.
    */
@@ -555,7 +555,7 @@ export interface MapImageOptions {
    * also be `invalid` from the framing check below. A box the map cannot frame
    * at the requested size (below the basemap's lowest zoom, or one it would
    * have to crop to fit) is `invalid` too, and so is any box on a globe for
-   * now (a centre and zoom is drawn on either). What `getBounds()` gives for a
+   * now (a center and zoom is drawn on either). What `getBounds()` gives for a
    * world-wide view (longitudes beyond -180 and 180, or latitudes beyond the
    * limit) is not an acceptable `bounds`. When a request names only a size or
    * pixel ratio, the view on screen is used, with its latitude clamped to the
@@ -597,13 +597,13 @@ export interface MapHandleDrag {
   /**
    * `start` when the pointer goes down on the handle, `move` while it travels
    * (only once it has left the click tolerance), `end` when it is released
-   * or cancelled.
+   * or canceled.
    */
   readonly phase: "start" | "move" | "end";
   /** Where the pointer is. */
-  readonly latlng: LatLng;
+  readonly position: LatLng;
   /**
-   * True once the pointer has travelled beyond the click tolerance since it
+   * True once the pointer has traveled beyond the click tolerance since it
    * went down. An `end` with `moved` false is a tap on the handle.
    */
   readonly moved: boolean;
@@ -623,12 +623,12 @@ export interface MapEvents {
    * before the `click` for the same tap, with the topmost feature within a
    * finger's reach and every feature found there.
    */
-  featureTap: MapFeatureTap;
+  featureClick: MapFeatureClick;
   /** The view is changing (fires continuously while moving). */
   move: ViewState;
   /** The view stopped changing. */
   moveEnd: ViewState;
-  /** The normalised zoom changed. */
+  /** The normalized zoom changed. */
   zoom: ViewState;
   /**
    * The person zoomed with a gesture the engine handles itself: a wheel or
@@ -783,13 +783,13 @@ export interface MapAdapter {
    */
   setView(view: Partial<ViewState>, options?: MapMoveOptions): void;
   /**
-   * Zooms in by one level, towards the centre of the map.
+   * Zooms in by one level, toward the center of the map.
    *
    * @beta See {@link MapAdapter}.
    */
   zoomIn(options?: MapMoveOptions): void;
   /**
-   * Zooms out by one level, from the centre of the map.
+   * Zooms out by one level, from the center of the map.
    *
    * @beta See {@link MapAdapter}.
    */
@@ -820,13 +820,13 @@ export interface MapAdapter {
   fitBounds(bounds: Bounds, options?: MapFitOptions): void;
 
   /**
-   * Normalised zoom limits of the active basemap.
+   * Normalized zoom limits of the active basemap.
    *
    * @beta See {@link MapAdapter}.
    */
   getMinZoom(): number;
   /**
-   * The deepest normalised zoom the active basemap allows.
+   * The deepest normalized zoom the active basemap allows.
    *
    * @beta See {@link MapAdapter}.
    */
@@ -855,13 +855,13 @@ export interface MapAdapter {
    */
   isVisible(latlng: LatLng): boolean;
   /**
-   * Ground resolution at a latitude (defaults to the view centre) at the
-   * current zoom. On a globe it is the view centre's resolution wherever
-   * asked, because the sphere has one scale (`mapMetresPerPixel`).
+   * Ground resolution at a latitude (defaults to the view center) at the
+   * current zoom. On a globe it is the view center's resolution wherever
+   * asked, because the sphere has one scale (`mapMetersPerPixel`).
    *
    * @beta See {@link MapAdapter}.
    */
-  metresPerPixel(lat?: number): number;
+  metersPerPixel(lat?: number): number;
 
   /**
    * Swaps the basemap, keeping the view. Resolves once the new basemap's
@@ -1040,7 +1040,7 @@ export interface MapAdapter {
    * the image shows the basemap the map had when the export started.
    * A requested size or view fails with a {@link MapImageExportError}, which is
    * one of those, when the request is not valid (`invalid`), is too large
-   * (`too-large`) or its tiles do not finish loading in time (`timed-out`).
+   * (`too-large`) or its tiles do not finish loading in time (`timeout`).
    *
    * Known limits: a second map that cannot start (the likeliest cause is
    * memory pressure, on iOS especially) is an `export-failed` error without a

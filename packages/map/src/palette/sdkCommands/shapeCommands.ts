@@ -1,10 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import {
-  type Bounds,
-  type PaletteCommand,
-  shapeInputBounds,
-} from "@mapcairn/core";
+import { type Bounds, type MapCommand, shapeInputBounds } from "@mapcairn/core";
 import type { MapController } from "../../controller/types";
 import type { DrawSession } from "../../tools/DrawToolbar/drawSession";
 import { SHAPES_GROUP } from "./sdkGroups";
@@ -33,7 +29,7 @@ export function shapeCommands({
   draw,
   controller,
   showBox,
-}: ShapeCommandInputs): readonly PaletteCommand[] {
+}: ShapeCommandInputs): readonly MapCommand[] {
   return draw
     .getSnapshot()
     .state.shapes.filter((shape) => shape.done)

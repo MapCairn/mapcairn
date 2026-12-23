@@ -15,7 +15,7 @@ import {
 import { checkShapeStyle } from "./validateShapes";
 import {
   checkCard,
-  checkColourSlot,
+  checkColorSlot,
   checkDecoder,
   checkFields,
   checkTemplate,
@@ -306,7 +306,7 @@ function checkVariables(
   });
 }
 
-/** Whether a card names a field, so the words carry what the colour does. */
+/** Whether a card names a field, so the words carry what the color does. */
 function cardNames(card: unknown, field: string): boolean {
   if (!isObject(card)) {
     return false;
@@ -353,15 +353,15 @@ function checkSize(
   return size.field;
 }
 
-/** What a colour rule needs to know about the rest of the style and card. */
-interface ColourContext {
+/** What a color rule needs to know about the rest of the style and card. */
+interface ColorContext {
   readonly fields: readonly string[];
   readonly sizeField: unknown;
   readonly card: unknown;
 }
 
-/** Whether a size or words already carry what a colour rule on `field` shows. */
-function hasRedundantCue(context: ColourContext, field: unknown): boolean {
+/** Whether a size or words already carry what a color rule on `field` shows. */
+function hasRedundantCue(context: ColorContext, field: unknown): boolean {
   return (
     context.sizeField === field || cardNames(context.card, field as string)
   );
@@ -369,17 +369,17 @@ function hasRedundantCue(context: ColourContext, field: unknown): boolean {
 
 function checkSteps(
   problems: Problems,
-  colour: Json,
-  context: ColourContext,
+  color: Json,
+  context: ColorContext,
 ): void {
-  checkStyleField(problems, colour.field, context.fields);
-  if (!problems.list(colour.steps, "style.colour.steps")) {
+  checkStyleField(problems, color.field, context.fields);
+  if (!problems.list(color.steps, "style.color.steps")) {
     return;
   }
-  const steps = colour.steps.map((step) => (isObject(step) ? step : {}));
+  const steps = color.steps.map((step) => (isObject(step) ? step : {}));
   steps.forEach((step, index) => {
-    const path = `style.colour.steps[${index}]`;
-    checkColourSlot(problems, step.colour, `${path}.colour`, "ordinal");
+    const path = `style.color.steps[${index}]`;
+    checkColorSlot(problems, step.color, `${path}.color`, "ordinal");
     problems.definitionText(step.label, `${path}.label`);
   });
   const ascending = steps.every(
@@ -388,31 +388,31 @@ function checkSteps(
       (index === 0 || (steps[index - 1]?.min as number) < step.min),
   );
   if (!ascending) {
-    problems.add("style.colour.steps", "minimums must be ascending numbers");
+    problems.add("style.color.steps", "minimums must be ascending numbers");
   }
-  if (!hasRedundantCue(context, colour.field)) {
+  if (!hasRedundantCue(context, color.field)) {
     problems.add(
-      "style.colour",
-      "colour must not be the only signal: add size stops on the same field, or name the field on the card",
+      "style.color",
+      "color must not be the only signal: add size stops on the same field, or name the field on the card",
     );
   }
 }
 
 function checkCategories(
   problems: Problems,
-  colour: Json,
-  context: ColourContext,
+  color: Json,
+  context: ColorContext,
 ): void {
-  checkStyleField(problems, colour.field, context.fields);
-  if (!problems.list(colour.categories, "style.colour.categories")) {
+  checkStyleField(problems, color.field, context.fields);
+  if (!problems.list(color.categories, "style.color.categories")) {
     return;
   }
-  const categories = colour.categories.map((category) =>
+  const categories = color.categories.map((category) =>
     isObject(category) ? category : {},
   );
   categories.forEach((category, index) => {
-    const path = `style.colour.categories[${index}]`;
-    checkColourSlot(problems, category.colour, `${path}.colour`, "categorical");
+    const path = `style.color.categories[${index}]`;
+    checkColorSlot(problems, category.color, `${path}.color`, "categorical");
     problems.definitionText(category.label, `${path}.label`);
     if (
       category.shape !== undefined &&
@@ -421,27 +421,27 @@ function checkCategories(
       problems.add(`${path}.shape`, SHAPE_TEXT);
     }
   });
-  for (const key of ["value", "colour"]) {
+  for (const key of ["value", "color"]) {
     problems.unique(
       categories.map((category) => category[key]),
-      (index) => `style.colour.categories[${index}].${key}`,
+      (index) => `style.color.categories[${index}].${key}`,
     );
   }
-  const other = isObject(colour.other) ? colour.other : {};
-  if (!isCategoricalSlot(other.colour) || !isDefinitionText(other.label)) {
+  const other = isObject(color.other) ? color.other : {};
+  if (!isCategoricalSlot(other.color) || !isDefinitionText(other.label)) {
     problems.add(
-      "style.colour.other",
-      "must have a label and a categorical colour",
+      "style.color.other",
+      "must have a label and a categorical color",
     );
   }
   const shapes = categories.map((category) => category.shape);
   const distinctShapes =
     shapes.every((shape) => shape !== undefined) &&
     new Set(shapes).size === shapes.length;
-  if (!distinctShapes && !hasRedundantCue(context, colour.field)) {
+  if (!distinctShapes && !hasRedundantCue(context, color.field)) {
     problems.add(
-      "style.colour",
-      "colour must not be the only signal: give each category its own shape, or name the field on the card",
+      "style.color",
+      "color must not be the only signal: give each category its own shape, or name the field on the card",
     );
   }
 }
@@ -463,24 +463,24 @@ function checkStyle(
   if (style.shape !== undefined && !SHAPES.includes(style.shape as string)) {
     problems.add("style.shape", SHAPE_TEXT);
   }
-  const context: ColourContext = {
+  const context: ColorContext = {
     fields,
     sizeField: checkSize(problems, style.size, fields),
     card: definition.card,
   };
-  const colour = style.colour;
-  if (!problems.object(colour, "style.colour")) {
+  const color = style.color;
+  if (!problems.object(color, "style.color")) {
     return;
   }
-  if (colour.kind === "fixed") {
-    checkColourSlot(problems, colour.colour, "style.colour.colour");
-    problems.definitionText(colour.label, "style.colour.label");
-  } else if (colour.kind === "steps") {
-    checkSteps(problems, colour, context);
-  } else if (colour.kind === "category") {
-    checkCategories(problems, colour, context);
+  if (color.kind === "fixed") {
+    checkColorSlot(problems, color.color, "style.color.color");
+    problems.definitionText(color.label, "style.color.label");
+  } else if (color.kind === "steps") {
+    checkSteps(problems, color, context);
+  } else if (color.kind === "category") {
+    checkCategories(problems, color, context);
   } else {
-    problems.add("style.colour.kind", "must be fixed, steps or category");
+    problems.add("style.color.kind", "must be fixed, steps or category");
   }
 }
 
@@ -490,7 +490,7 @@ function checkStyleField(
   fields: readonly string[],
 ): void {
   if (!fields.includes(field as string)) {
-    problems.add("style.colour.field", "is not a field");
+    problems.add("style.color.field", "is not a field");
   }
 }
 
@@ -558,7 +558,7 @@ function checkDetail(
     });
   }
   checkDecoder(problems, detail.decoder, "detail.decoder", options);
-  checkColourSlot(problems, detail.colour, "detail.colour");
+  checkColorSlot(problems, detail.color, "detail.color");
   problems.definitionText(detail.label, "detail.label");
   problems.definitionText(detail.dataCost, "detail.dataCost");
 }
@@ -676,14 +676,14 @@ function checkTiles(
   if (source.tileSize !== 256 && source.tileSize !== 512) {
     problems.add("source.tileSize", "must be 256 or 512");
   }
-  const { maxzoom } = source;
+  const { maxZoom } = source;
   if (
-    typeof maxzoom !== "number" ||
-    !Number.isInteger(maxzoom) ||
-    maxzoom < 0 ||
-    maxzoom > 24
+    typeof maxZoom !== "number" ||
+    !Number.isInteger(maxZoom) ||
+    maxZoom < 0 ||
+    maxZoom > 24
   ) {
-    problems.add("source.maxzoom", "must be a whole number from 0 to 24");
+    problems.add("source.maxZoom", "must be a whole number from 0 to 24");
   }
   if (source.bounds !== undefined) {
     checkBounds(problems, source.bounds);
@@ -695,8 +695,8 @@ function checkTiles(
     definition.legend.forEach((entry, index) => {
       const item = isObject(entry) ? entry : {};
       problems.definitionText(item.label, `legend[${index}].label`);
-      if (item.colour !== undefined) {
-        checkColourSlot(problems, item.colour, `legend[${index}].colour`);
+      if (item.color !== undefined) {
+        checkColorSlot(problems, item.color, `legend[${index}].color`);
       }
     });
   }
@@ -710,7 +710,7 @@ function checkTiles(
  * Beyond shape, it checks what keeps layers data-driven and safe: every URL
  * is `https` and every template variable has a control, a derived variable
  * or is one the map adapter fills in a tile URL; decoders and formatters are registered; derived
- * tables cover every combination; detail origins are declared; and colour is
+ * tables cover every combination; detail origins are declared; and color is
  * never the only signal (categories need distinct shapes, sizes on the same
  * field, or the card naming the field).
  */
@@ -795,7 +795,7 @@ export function validateLayerDefinition(
 
 /**
  * Validates a set of definitions, including that their ids are unique, and
- * returns it unchanged. A host calls this once when it builds its catalogue.
+ * returns it unchanged. A host calls this once when it builds its catalog.
  *
  * @throws An error listing every problem, each prefixed with its layer id.
  */

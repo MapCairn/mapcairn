@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  createMessageCatalogue,
-  EN_GB_CATALOGUE,
+  createMessageCatalog,
+  EN_US_CATALOG,
+  type MapCommand,
   matchPalette,
-  type PaletteCommand,
   resolveText,
 } from "@mapcairn/core";
 import { describe, expect, it, vi } from "vitest";
 import { PRODUCT_PATH, SOURCE_REPOSITORY_URL } from "../constants/siteConfig";
 import { HOST_MESSAGES } from "../i18n/hostMessages";
-import { PSEUDO_CATALOGUE, PSEUDO_TAG } from "../testing/pseudoLocale";
+import { PSEUDO_CATALOG, PSEUDO_TAG } from "../testing/pseudoLocale";
 import { PRIVACY_HREF } from "./mapElementContent";
 import { siteCommands } from "./siteCommands";
 
@@ -19,8 +19,8 @@ function commands() {
   return { links, list: siteCommands(links)() };
 }
 
-const byId = (list: readonly PaletteCommand[], id: string) =>
-  list.find((command) => command.id === id) as PaletteCommand;
+const byId = (list: readonly MapCommand[], id: string) =>
+  list.find((command) => command.id === id) as MapCommand;
 
 describe("the reference site's commands", () => {
   it("are the privacy policy, About and the source code, in one group", () => {
@@ -49,14 +49,14 @@ describe("the reference site's commands", () => {
 
   it("have very short titles, and the source command says it opens GitHub, in English, and read from the host's own translations when it has them", () => {
     const { list } = commands();
-    const english = createMessageCatalogue("en-GB", EN_GB_CATALOGUE);
+    const english = createMessageCatalog("en-US", EN_US_CATALOG);
     const hostKeys = [
       "host.about.heading",
       "host.credits.about",
       "palette.site.source",
       "palette.site.sourceDetail",
     ] as const;
-    const pseudo = createMessageCatalogue(PSEUDO_TAG, PSEUDO_CATALOGUE, {
+    const pseudo = createMessageCatalog(PSEUDO_TAG, PSEUDO_CATALOG, {
       definitionTexts: Object.fromEntries(
         hostKeys.map((key) => [key, `\u2039${HOST_MESSAGES[key]}\u203a`]),
       ),
@@ -90,7 +90,7 @@ describe("the reference site's commands", () => {
 
   it("are found by the words a person types", () => {
     const { list } = commands();
-    const english = createMessageCatalogue("en-GB", EN_GB_CATALOGUE);
+    const english = createMessageCatalog("en-US", EN_US_CATALOG);
     const found = (query: string) =>
       matchPalette(
         query,

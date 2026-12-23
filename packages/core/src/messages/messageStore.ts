@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { MessageCatalogue } from "../ports/messages";
+import type { MessageCatalog } from "../ports/messages";
 import type { Services } from "../ports/services";
-import type { LanguageCatalogue } from "./languageCatalogue";
+import type { LanguageCatalog } from "./languageCatalog";
 import { resolveLanguage } from "./resolveLanguage";
 
 /**
@@ -17,8 +17,8 @@ export type MessageStoreServices = Pick<
  * What a {@link MessageStore} holds.
  */
 export interface MessageStoreState {
-  /** The catalogue the interface speaks. */
-  readonly messages: MessageCatalogue;
+  /** The catalog the interface speaks. */
+  readonly messages: MessageCatalog;
   /**
    * The tag whose messages could not be loaded, while `messages` is still the
    * language before it, or null when no load has failed.
@@ -63,7 +63,7 @@ export interface MessageStore {
  */
 export interface ConfigurableMessageStore extends MessageStore {
   /**
-   * Reads other services from now on. The catalogue on screen stays until
+   * Reads other services from now on. The catalog on screen stays until
    * theirs has loaded; with no `languages`, it is their `messages` at once.
    * Services that are the same four objects change nothing.
    */
@@ -73,8 +73,8 @@ export interface ConfigurableMessageStore extends MessageStore {
 /** What the language to show is worked out from. */
 interface LanguageInputs {
   readonly tag: string;
-  readonly messages: MessageCatalogue;
-  readonly languages: LanguageCatalogue;
+  readonly messages: MessageCatalog;
+  readonly languages: LanguageCatalog;
   readonly choice: string | null;
   readonly browserLanguages: readonly string[];
 }
@@ -129,17 +129,17 @@ function unchanged(
 }
 
 /**
- * Whether a load returned a promise rather than a ready catalogue. Any
+ * Whether a load returned a promise rather than a ready catalog. Any
  * thenable counts, so a promise from another realm or library is awaited.
  */
 function isPending(
-  loaded: MessageCatalogue | Promise<MessageCatalogue>,
-): loaded is Promise<MessageCatalogue> {
+  loaded: MessageCatalog | Promise<MessageCatalog>,
+): loaded is Promise<MessageCatalog> {
   return typeof (loaded as Partial<PromiseLike<unknown>>).then === "function";
 }
 
 function stateOf(
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
   failed: string | null = null,
   retrying = false,
 ): MessageStoreState {
@@ -176,7 +176,7 @@ function sameServices(a: MessageStoreServices, b: MessageStoreServices) {
  * Builds the message store for `services`, so a language loads once
  * however many parts of a page read it.
  *
- * @remarks Without `Services.languages` the catalogue is `Services.messages`,
+ * @remarks Without `Services.languages` the catalog is `Services.messages`,
  *   always. With it, the language is resolved from the person's setting and
  *   the browser's languages (see {@link resolveLanguage}) and then loaded.
  *
@@ -189,9 +189,9 @@ function sameServices(a: MessageStoreServices, b: MessageStoreServices) {
  *   has failed with the setting and the browser's languages as they were.
  *
  *   Every render until a load finishes uses `Services.messages` or the last
- *   catalogue that loaded, so a slow load never blanks the text. A load that
+ *   catalog that loaded, so a slow load never blanks the text. A load that
  *   finishes after another language was asked for is dropped. One that fails
- *   keeps the previous catalogue and warns, names the language in
+ *   keeps the previous catalog and warns, names the language in
  *   {@link MessageStoreState.failed}, and the language is requested again the
  *   next time the setting or the browser's languages change, even to the same
  *   tag, or when {@link MessageStore.retry} is called.
@@ -225,9 +225,9 @@ export function createMessageStore(
 
   function load(request: LanguageRequest): void {
     const { tag, languages } = request;
-    const succeed = (catalogue: MessageCatalogue) => {
+    const succeed = (catalog: MessageCatalog) => {
       if (requested === request) {
-        publish(stateOf(catalogue));
+        publish(stateOf(catalog));
       }
     };
     const fail = (error: unknown) => {
@@ -237,7 +237,7 @@ export function createMessageStore(
       }
       console.warn(`Could not load the "${tag}" language.`, error);
     };
-    let loaded: MessageCatalogue | Promise<MessageCatalogue>;
+    let loaded: MessageCatalog | Promise<MessageCatalog>;
     try {
       loaded = languages.load(tag);
     } catch (error) {

@@ -60,8 +60,8 @@ export interface DrawView {
   readonly setMode: (kind: DrawKind) => void;
   /** Adds a point, or starts a shape, at a position. */
   readonly addPoint: (at: LatLng) => void;
-  /** Adds a point at the map centre, or moves the selected vertex there. */
-  readonly placeAtCentre: () => void;
+  /** Adds a point at the map center, or moves the selected vertex there. */
+  readonly placeAtCenter: () => void;
   /** Moves the selected vertex to a position. */
   readonly moveSelectedTo: (at: LatLng) => void;
   /** Moves the selected vertex by screen pixels (positive x is right, positive y is down). */
@@ -79,7 +79,7 @@ export interface DrawView {
   /**
    * Selects a shape, and a vertex of it when `vertex` is a number. Without
    * `vertex`, a point or a circle selects its one vertex, so the arrow keys
-   * and Move to map centre work on it; any other shape selects as a whole.
+   * and Move to map center work on it; any other shape selects as a whole.
    */
   readonly select: (shapeId: string, vertex?: number | null) => void;
   /** Clears the selected shape and vertex. */
@@ -88,20 +88,22 @@ export interface DrawView {
   readonly stepVertex: (delta: 1 | -1) => void;
   /** Removes the selected vertex. */
   readonly removeVertex: () => void;
-  /** Adds a vertex at the map centre after the selected one. */
-  readonly insertAtCentre: () => void;
+  /** Adds a vertex at the map center after the selected one. */
+  readonly insertAtCenter: () => void;
   /** Removes the selected shape. */
   readonly deleteSelected: () => void;
   /** Removes the shape with this id, whether it is selected or not. */
   readonly deleteShape: (shapeId: string) => void;
   /** Removes every shape. */
   readonly clear: () => void;
-  /** Sets the selected circle's radius to its distance from the map centre. */
-  readonly setRadiusToCentre: () => void;
+  /** Sets the selected circle's radius to its distance from the map center. */
+  readonly setRadiusToCenter: () => void;
   /** Multiplies the selected circle's radius. */
   readonly scaleRadius: (factor: number) => void;
   /** A click or tap on the map. Starts, extends or selects a shape. */
-  readonly onMapClick: (event: Pick<MapClickEvent, "latlng" | "point">) => void;
+  readonly onMapClick: (
+    event: Pick<MapClickEvent, "position" | "point">,
+  ) => void;
   /**
    * Selects the finished shape whose outline is at a pixel of the map, tool
    * open or not, and returns whether there was one.

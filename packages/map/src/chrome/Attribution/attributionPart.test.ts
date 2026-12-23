@@ -3,9 +3,9 @@
 import {
   type AttributionEntry,
   type BasemapDefinition,
-  createMessageCatalogue,
+  createMessageCatalog,
   DEFAULT_FAKE_VIEW,
-  EN_GB_CATALOGUE,
+  EN_US_CATALOG,
   FAKE_VECTOR_BASEMAP,
 } from "@mapcairn/core";
 import { screen } from "@testing-library/dom";
@@ -27,7 +27,7 @@ const BASEMAP: BasemapDefinition = {
   ],
 };
 
-const messages = createMessageCatalogue("en-GB", EN_GB_CATALOGUE);
+const messages = createMessageCatalog("en-US", EN_US_CATALOG);
 
 /** What the part is given besides its credits' words, which {@link props} builds. */
 interface Given extends Partial<AttributionProps> {

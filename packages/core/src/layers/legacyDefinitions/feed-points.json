@@ -69,24 +69,24 @@
     }
   },
   "style": {
-    "colour": {
+    "color": {
       "kind": "steps",
       "field": "value",
       "steps": [
         {
           "min": 0,
           "label": "Below 3",
-          "colour": "ordinal-1"
+          "color": "ordinal-1"
         },
         {
           "min": 3,
           "label": "3 to 5",
-          "colour": "ordinal-3"
+          "color": "ordinal-3"
         },
         {
           "min": 5,
           "label": "5 and above",
-          "colour": "ordinal-5"
+          "color": "ordinal-5"
         }
       ]
     },

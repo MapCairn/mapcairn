@@ -150,7 +150,7 @@ export function outcomeOfFailure(
 /**
  * Loads what a layer wants through the source and works out what the layer
  * then shows and says. A `fresh` load asks the source to skip what it keeps
- * (see `LayerLoadRequest.fresh`). Resolves to null when the load was cancelled, by its
+ * (see `LayerLoadRequest.fresh`). Resolves to null when the load was canceled, by its
  * own signal or because the source said it was aborted. `isOffline` is asked
  * when a load fails, not before it, so a failure is worded by what was true then.
  */

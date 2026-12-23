@@ -36,7 +36,7 @@ describe("token contract", () => {
 
   it("exposes every token group the design system documents", () => {
     expect(Object.keys(tokens)).toEqual([
-      "colour",
+      "color",
       "shadow",
       "effect",
       "space",
@@ -58,8 +58,8 @@ describe("token contract", () => {
   });
 
   it("builds the focus ring from an outline and an inner shadow", () => {
-    expect(focusRingStyle.outline).toContain(tokens.colour.focusRing);
-    expect(focusRingStyle.boxShadow).toContain(tokens.colour.focusRingInner);
+    expect(focusRingStyle.outline).toContain(tokens.color.focusRing);
+    expect(focusRingStyle.boxShadow).toContain(tokens.color.focusRingInner);
     expect(focusRingStyle.outlineOffset).toBe(tokens.focus.innerWidth);
   });
 
@@ -189,16 +189,16 @@ describe("emitted CSS", () => {
     }
   });
 
-  it("maps forced colours to system colours", () => {
+  it("maps forced colors to system colors", () => {
     const block = css.slice(indexOfNth("@media (forced-colors: active)"));
-    for (const systemColour of [
+    for (const systemColor of [
       "CanvasText",
       "Canvas",
       "Highlight",
       "HighlightText",
       "ButtonBorder",
     ]) {
-      expect(block).toContain(`: ${systemColour};`);
+      expect(block).toContain(`: ${systemColor};`);
     }
   });
 

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { createMessageCatalogue, EN_GB_CATALOGUE } from "@mapcairn/core";
+import { createMessageCatalog, EN_US_CATALOG } from "@mapcairn/core";
 import { fireEvent, screen, within } from "@testing-library/dom";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { definePrivateElements } from "../../lit/elements";
@@ -19,7 +19,7 @@ beforeAll(() => {
   tags = definePrivateElements();
 });
 
-const messages = createMessageCatalogue("en-GB", EN_GB_CATALOGUE);
+const messages = createMessageCatalog("en-US", EN_US_CATALOG);
 
 /**
  * The stack's properties as the chrome builds them: a fine pointer and no

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { circleRing, EARTH_RADIUS_METRES } from "../draw/geo";
+import { circleRing, EARTH_RADIUS_METERS } from "../draw/geo";
 import { DEGREES_TO_RADIANS } from "../numbers/angles";
 import { RoutingError, type RoutingErrorKind } from "../ports/errors";
 import type { LatLng } from "../ports/geometry";
@@ -38,7 +38,7 @@ export type HeldRouteCall = HeldCall<RouteResult>;
  */
 export type HeldReachableAreaCall = HeldCall<ReachableAreaResult>;
 
-/** Metres per second for each mode: 50, 15 and 5 kilometres an hour. */
+/** Meters per second for each mode: 50, 15 and 5 kilometers an hour. */
 const SPEEDS: Readonly<Record<TravelMode, number>> = {
   drive: 50 / 3.6,
   cycle: 15 / 3.6,
@@ -76,8 +76,8 @@ export interface FakeRoutingProviderOptions {
  *   provider that finds routes only has none; the rest of this list is then
  *   about `route`.
  * - With no script, `route` joins the stops with a straight line for each leg,
- *   measured in metres, and works out the time from a speed for the mode (50,
- *   15 and 5 kilometres an hour). `reachableArea` draws a ring around the
+ *   measured in meters, and works out the time from a speed for the mode (50,
+ *   15 and 5 kilometers an hour). `reachableArea` draws a ring around the
  *   origin as far as that speed goes in the minutes given.
  * - `setRoute(result)` and `setReachableArea(result)` answer every later
  *   request with that result; `null` goes back to the default.
@@ -91,7 +91,7 @@ export interface FakeRoutingProviderOptions {
  *   globe or minutes that are not greater than zero reject as `invalid`, and
  *   a mode the fake does not offer rejects as `unsupported`. The check comes
  *   before any hold or failure, so a bad request never uses a script.
- * - Every request honours its `AbortSignal` by rejecting with a
+ * - Every request honors its `AbortSignal` by rejecting with a
  *   `RoutingError` of kind `aborted`.
  * - `routeCalls` and `reachableAreaCalls` record what the ui asked.
  * - The default reachable area loads a lazy chunk (the geometry library) on
@@ -261,7 +261,7 @@ export class FakeRoutingProvider implements RoutingProvider {
 }
 
 function abortedError(): RoutingError {
-  return new RoutingError("aborted", "The request was cancelled.");
+  return new RoutingError("aborted", "The request was canceled.");
 }
 
 function defaultRoute(stops: readonly LatLng[], mode: TravelMode): RouteResult {
@@ -277,13 +277,22 @@ function defaultRoute(stops: readonly LatLng[], mode: TravelMode): RouteResult {
     features.push({
       type: "Feature",
       geometry: { type: "LineString", coordinates },
-      properties: { distance, duration: distance / SPEEDS[mode] },
+      properties: {
+        distanceMeters: distance,
+        durationSeconds: distance / SPEEDS[mode],
+      },
     });
   }
   return {
     features,
-    distance: features.reduce((sum, leg) => sum + leg.properties.distance, 0),
-    duration: features.reduce((sum, leg) => sum + leg.properties.duration, 0),
+    distanceMeters: features.reduce(
+      (sum, leg) => sum + leg.properties.distanceMeters,
+      0,
+    ),
+    durationSeconds: features.reduce(
+      (sum, leg) => sum + leg.properties.durationSeconds,
+      0,
+    ),
   };
 }
 
@@ -295,7 +304,7 @@ function defaultArea(
   const reach = SPEEDS[mode] * minutes * 60;
   if (
     reach >
-    EARTH_RADIUS_METRES *
+    EARTH_RADIUS_METERS *
       (Math.PI / 2 - Math.abs(origin.lat) * DEGREES_TO_RADIANS)
   ) {
     throw new RoutingError("unsupported", "The area would enclose a pole.");

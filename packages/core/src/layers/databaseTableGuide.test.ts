@@ -43,7 +43,7 @@ const sites: FeedLayerDefinition<PointStyle> = {
   name: "Sites",
   description: "Example sites from a database table, asked for by view.",
   group: "Places",
-  attribution: [{ text: "Example organisation", href: "https://example.org/" }],
+  attribution: [{ text: "Example organization", href: "https://example.org/" }],
   controls: [
     {
       id: "status",
@@ -62,9 +62,9 @@ const sites: FeedLayerDefinition<PointStyle> = {
     decoder: "geojson",
     fields: { id: "id", title: "properties.name", status: "properties.status" },
     maxFeatures: 1000,
-    minzoom: 10,
+    minZoom: 10,
   },
-  style: { colour: { kind: "fixed", colour: "blue", label: "Site" } },
+  style: { color: { kind: "fixed", color: "blue", label: "Site" } },
   card: { title: "{title}", lines: ["{status}"] },
   list: {
     secondary: "{status}",
@@ -117,7 +117,7 @@ describe("the database table definition in the serving guide", () => {
     for (const line of [
       "GET /sites?status=open&west=18.2&south=-34.1&east=18.7&north=-33.7&limit=1001 HTTP/1.1",
       "maxFeatures: 1000,",
-      "minzoom: 10,",
+      "minZoom: 10,",
       'fields: { id: "id", title: "properties.name", status: "properties.status" },',
     ]) {
       expect(GUIDE).toContain(line);

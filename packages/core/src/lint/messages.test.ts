@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
-import { EN_GB_CATALOGUE } from "../messages/en-GB";
+import { EN_US_CATALOG } from "../messages/en-US";
 import {
   OPTIONAL_PLACEHOLDERS,
   optionalPlaceholdersOf,
@@ -15,7 +15,7 @@ import type { MessageKey } from "../ports/messages";
  * information this test can read). A key missing here, or whose set of
  * names does not match this list, fails the test below: that is how an
  * added `MessageKey` without a matching `MessageParams` entry, or a
- * catalogue string whose placeholder has drifted from it, fails the build
+ * catalog string whose placeholder has drifted from it, fails the build
  * rather than only a review.
  */
 const EXPECTED_PLACEHOLDERS: Record<MessageKey, readonly string[]> = {
@@ -57,23 +57,23 @@ const EXPECTED_PLACEHOLDERS: Record<MessageKey, readonly string[]> = {
   "format.timeOnDay": ["time", "day"],
   "search.coordinatesLabel": ["latitude", "longitude"],
   // Units and durations
-  "units.metre": ["count"],
-  "units.kilometre": ["count"],
+  "units.meter": ["count"],
+  "units.kilometer": ["count"],
   "units.foot": ["count"],
   "units.mile": ["count"],
-  "units.squareMetre": ["count"],
+  "units.squareMeter": ["count"],
   "units.hectare": ["count"],
-  "units.squareKilometre": ["count"],
+  "units.squareKilometer": ["count"],
   "units.squareFoot": ["count"],
   "units.acre": ["count"],
   "units.squareMile": ["count"],
-  "units.symbol.metre": [],
-  "units.symbol.kilometre": [],
+  "units.symbol.meter": [],
+  "units.symbol.kilometer": [],
   "units.symbol.foot": [],
   "units.symbol.mile": [],
-  "units.symbol.squareMetre": [],
+  "units.symbol.squareMeter": [],
   "units.symbol.hectare": [],
-  "units.symbol.squareKilometre": [],
+  "units.symbol.squareKilometer": [],
   "units.symbol.squareFoot": [],
   "units.symbol.acre": [],
   "units.symbol.squareMile": [],
@@ -89,7 +89,7 @@ const EXPECTED_PLACEHOLDERS: Record<MessageKey, readonly string[]> = {
   "error.search.rate-limited": [],
   "error.search.server": [],
   "error.search.invalid": [],
-  "error.search.unauthorised": [],
+  "error.search.unauthorized": [],
   "error.location.denied": [],
   "error.location.unavailable": [],
   "error.location.timeout": [],
@@ -99,7 +99,7 @@ const EXPECTED_PLACEHOLDERS: Record<MessageKey, readonly string[]> = {
   "error.routing.noReachableArea": [],
   "error.routing.invalid": [],
   "error.routing.unsupported": [],
-  "error.routing.unauthorised": [],
+  "error.routing.unauthorized": [],
   "error.routing.server": [],
   // Directions
   "directions.participle.drive": [],
@@ -129,7 +129,7 @@ const EXPECTED_PLACEHOLDERS: Record<MessageKey, readonly string[]> = {
   "announce.layerLoadFailed": ["name"],
   "announce.layerInvalid": ["name"],
   "announce.layerOffline": ["name"],
-  "announce.layerUnauthorised": ["name"],
+  "announce.layerUnauthorized": ["name"],
   "announce.layerServerFailed": ["name"],
   "announce.layerRateLimited": ["name"],
   "announce.tilesRecovered": ["name"],
@@ -188,7 +188,7 @@ const EXPECTED_PLACEHOLDERS: Record<MessageKey, readonly string[]> = {
   "announce.stopMoved": ["position", "total", "letter"],
   "announce.routeFound": ["distance", "duration", "mode"],
   "announce.areaFound": ["count", "mode", "area"],
-  "announce.routingCancelled": [],
+  "announce.routingCanceled": [],
   "announce.directionsCleared": [],
   "announce.timeMoved": ["time"],
   // Drawing
@@ -236,7 +236,7 @@ const EXPECTED_PLACEHOLDERS: Record<MessageKey, readonly string[]> = {
   "draw.import.refusal.empty": [],
   "draw.import.refusal.too-large": ["megabytes"],
   "draw.import.refusal.too-deep": [],
-  "draw.import.refusal.not-recognised": [],
+  "draw.import.refusal.not-recognized": [],
   "draw.import.refusal.wkt-unreadable": [],
   "draw.import.refusal.gpx-unreadable": [],
   "draw.import.refusal.kml-unreadable": [],
@@ -375,7 +375,7 @@ const EXPECTED_PLACEHOLDERS: Record<MessageKey, readonly string[]> = {
   "layers.interval.range": ["low", "high", "unit"],
   // Tools: shared
   "tools.done": [],
-  "tools.addPointAtCentre": [],
+  "tools.addPointAtCenter": [],
   // Tools: draw
   "tools.draw.region": [],
   "tools.draw.toolbar": [],
@@ -396,8 +396,8 @@ const EXPECTED_PLACEHOLDERS: Record<MessageKey, readonly string[]> = {
   "tools.draw.smallerRadiusLabel": [],
   "tools.draw.largerRadius": [],
   "tools.draw.largerRadiusLabel": [],
-  "tools.draw.radiusToCentre": [],
-  "tools.draw.radiusToCentreLabel": [],
+  "tools.draw.radiusToCenter": [],
+  "tools.draw.radiusToCenterLabel": [],
   "tools.draw.movePoint": [],
   "tools.draw.addPointLabel": [],
   "tools.draw.movePointLabel": [],
@@ -457,7 +457,7 @@ const EXPECTED_PLACEHOLDERS: Record<MessageKey, readonly string[]> = {
   "tools.directions.moveUp": ["letter"],
   "tools.directions.moveDown": ["letter"],
   "tools.directions.remove": ["letter"],
-  "tools.directions.addAtCentre": [],
+  "tools.directions.addAtCenter": [],
   "tools.directions.addPin": [],
   "tools.directions.droppedPin": [],
   "tools.directions.route": [],
@@ -494,7 +494,7 @@ const EXPECTED_PLACEHOLDERS: Record<MessageKey, readonly string[]> = {
   "layers.status.loadFailedNetwork": [],
   "layers.status.loadFailedOffline": [],
   "layers.status.loadFailedInvalid": [],
-  "layers.status.loadFailedUnauthorised": [],
+  "layers.status.loadFailedUnauthorized": [],
   "layers.status.loadFailedServer": [],
   "layers.status.loadFailedRateLimited": [],
   "layers.identify.hint": [],
@@ -653,13 +653,13 @@ describe("the plural category check", () => {
       ),
     ).toEqual([]);
     expect(missingPluralCategories("ar", "plain {count}")).toEqual([]);
-    expect(missingPluralCategories("en-GB", "one|other")).toEqual([]);
+    expect(missingPluralCategories("en-US", "one|other")).toEqual([]);
   });
 });
 
-describe("the English message catalogue", () => {
+describe("the English message catalog", () => {
   it("has exactly the keys this test expects", () => {
-    expect(Object.keys(EN_GB_CATALOGUE).sort()).toEqual(
+    expect(Object.keys(EN_US_CATALOG).sort()).toEqual(
       Object.keys(EXPECTED_PLACEHOLDERS).sort(),
     );
   });
@@ -667,7 +667,7 @@ describe("the English message catalogue", () => {
   it.each(Object.keys(EXPECTED_PLACEHOLDERS) as MessageKey[])(
     "%s has a non-empty value whose placeholders match MessageParams",
     (key) => {
-      const value = EN_GB_CATALOGUE[key];
+      const value = EN_US_CATALOG[key];
       expect(value.length).toBeGreaterThan(0);
       const keyed = parsePluralForms(value);
       if (/^\s*(zero|one|two|few|many|other)\{/.test(value)) {
@@ -677,7 +677,7 @@ describe("the English message catalogue", () => {
       if (!keyed && value.includes("|")) {
         expect(forms, key).toHaveLength(2);
       }
-      expect(missingPluralCategories("en-GB", value), key).toEqual([]);
+      expect(missingPluralCategories("en-US", value), key).toEqual([]);
       const optional = optionalPlaceholdersOf(key);
       const expected = EXPECTED_PLACEHOLDERS[key]
         .filter((name) => !optional.includes(name))
@@ -702,8 +702,8 @@ describe("the English message catalogue", () => {
   it("gives every key with plural forms a count to choose the form from", () => {
     for (const key of Object.keys(EXPECTED_PLACEHOLDERS) as MessageKey[]) {
       if (
-        EN_GB_CATALOGUE[key].includes("|") ||
-        parsePluralForms(EN_GB_CATALOGUE[key])
+        EN_US_CATALOG[key].includes("|") ||
+        parsePluralForms(EN_US_CATALOG[key])
       ) {
         expect(EXPECTED_PLACEHOLDERS[key], key).toContain("count");
       }

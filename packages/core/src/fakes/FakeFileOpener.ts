@@ -67,9 +67,9 @@ export class FakeFileOpener implements FileOpener {
   /** Waits, as a real picker does, until `choose` or `cancel` settles it. It rejects at once when `failWith("unsupported")` is scripted. */
   open(options: FileOpenOptions): Promise<OpenedFile> {
     this.opens.push(options);
-    this.#settle((waiting) => waiting.reject(new FileOpenError("cancelled")));
+    this.#settle((waiting) => waiting.reject(new FileOpenError("canceled")));
     if (options.signal?.aborted) {
-      return Promise.reject(new FileOpenError("cancelled"));
+      return Promise.reject(new FileOpenError("canceled"));
     }
     if (this.#failure === "unsupported") {
       return Promise.reject(new FileOpenError("unsupported"));
@@ -77,7 +77,7 @@ export class FakeFileOpener implements FileOpener {
     return new Promise<OpenedFile>((resolve, reject) => {
       const onAbort = () =>
         this.#settle((waiting) =>
-          waiting.reject(new FileOpenError("cancelled")),
+          waiting.reject(new FileOpenError("canceled")),
         );
       options.signal?.addEventListener("abort", onAbort, { once: true });
       this.#waiting = {
@@ -113,7 +113,7 @@ export class FakeFileOpener implements FileOpener {
    * @beta
    */
   cancel(): void {
-    this.#settle((waiting) => waiting.reject(new FileOpenError("cancelled")));
+    this.#settle((waiting) => waiting.reject(new FileOpenError("canceled")));
   }
 
   #settle(settle: (waiting: Waiting) => void): void {

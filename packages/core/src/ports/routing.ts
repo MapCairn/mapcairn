@@ -4,7 +4,7 @@ import type { LatLng } from "./geometry";
 import type { DefinitionText } from "./messages";
 
 /**
- * How the traveller moves, which decides the roads and the speed. More may be
+ * How the traveler moves, which decides the roads and the speed. More may be
  * added in a minor release, so a provider rejects a mode it does not offer
  * with `RoutingError` `unsupported`.
  */
@@ -32,10 +32,10 @@ export interface RouteLeg {
   readonly geometry: RouteLineGeometry;
   /** The leg's length and travel time. */
   readonly properties: {
-    /** Length of this leg, in metres. */
-    readonly distance: number;
+    /** Length of this leg, in meters. */
+    readonly distanceMeters: number;
     /** Time to travel this leg, in seconds. */
-    readonly duration: number;
+    readonly durationSeconds: number;
   };
 }
 
@@ -45,7 +45,7 @@ export interface RouteLeg {
 export interface RouteRequest {
   /** At least two positions: where to start, any stops between, and where to end. */
   readonly stops: readonly LatLng[];
-  /** How the traveller moves. */
+  /** How the traveler moves. */
   readonly mode: TravelMode;
   /** Cancels the request. It then rejects with an `aborted` error. */
   readonly signal?: AbortSignal;
@@ -57,10 +57,10 @@ export interface RouteRequest {
 export interface RouteResult {
   /** One feature for each pair of consecutive stops, in order. */
   readonly features: readonly RouteLeg[];
-  /** The whole route's length, in metres. */
-  readonly distance: number;
+  /** The whole route's length, in meters. */
+  readonly distanceMeters: number;
   /** The whole route's travel time, in seconds. */
-  readonly duration: number;
+  readonly durationSeconds: number;
 }
 
 /**
@@ -93,7 +93,7 @@ export interface ReachableAreaRequest {
   readonly origin: LatLng;
   /** The travel time, in minutes. Greater than zero. */
   readonly minutes: number;
-  /** How the traveller moves. */
+  /** How the traveler moves. */
   readonly mode: TravelMode;
   /** Cancels the request. It then rejects with an `aborted` error. */
   readonly signal?: AbortSignal;

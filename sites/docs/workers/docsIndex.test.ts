@@ -18,7 +18,7 @@ describe("loadDocsIndex", () => {
       {
         title: "Theming",
         path: "/guides/theming/",
-        description: "Change the colours of the chrome.",
+        description: "Change the colors of the chrome.",
       },
     ]);
   });
@@ -85,7 +85,7 @@ describe("loadDocsIndex", () => {
     ).toEqual(["Accent"]);
   });
 
-  it("counts a repeated word once towards the cap", async () => {
+  it("counts a repeated word once toward the cap", async () => {
     const index = await loadDocsIndex(fakeAssets(SAMPLE_FILES));
     const repeated = Array.from(
       { length: MAX_QUERY_TERMS * 2 },

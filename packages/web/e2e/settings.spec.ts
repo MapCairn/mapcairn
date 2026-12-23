@@ -16,7 +16,7 @@ test.describe("settings", () => {
     mapPage,
   }) => {
     await mapPage.goto("#map=12.00/51.50000/-0.12000");
-    await expect(mapPage.scaleBar).toHaveAccessibleName(/(metre|kilometre)/);
+    await expect(mapPage.scaleBar).toHaveAccessibleName(/(meter|kilometer)/);
     await mapPage.openSettings();
     const units = page.getByRole("radiogroup", { name: "Units" });
     await expect(units.getByRole("radio", { name: "Metric" })).toBeChecked();

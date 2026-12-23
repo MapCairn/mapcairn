@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { distanceMetres, EARTH_RADIUS_METRES } from "../draw/geo";
+import { distanceMeters, EARTH_RADIUS_METERS } from "../draw/geo";
 import {
   dragHandle,
   type HandleGesture,
@@ -11,7 +11,7 @@ import {
 import { hitTestHandle, type ProjectedHandle } from "../draw/hit";
 import { wrapLongitude } from "../globe/longitude";
 import { placePoint } from "../globe/placement";
-import { mapMetresPerPixel } from "../globe/resolution";
+import { mapMetersPerPixel } from "../globe/resolution";
 import { planRequestedImage, refuseBoxOnGlobe } from "../imageExport/plan";
 import type { VectorTileEncoding } from "../layers/definition";
 import { wrapBearing } from "../numbers/angles";
@@ -267,7 +267,7 @@ export class FakeMapAdapter implements MapAdapter {
     this.#host = host;
     this.#hostSize = { width, height };
     this.#basemap = options.basemap;
-    this.#view = this.#normalise(options.view);
+    this.#view = this.#normalize(options.view);
     this.animationEnabled = !options.reducedMotion;
     this.projection = options.projection ?? "flat";
     this.#destroyed = false;
@@ -302,7 +302,7 @@ export class FakeMapAdapter implements MapAdapter {
     this.setView({ zoom: this.#view.zoom - 1 });
   }
 
-  /** Moves the centre by screen pixels, keeping it on the world, through `setView`. */
+  /** Moves the center by screen pixels, keeping it on the world, through `setView`. */
   panBy(dx: number, dy: number): void {
     if (dx === 0 && dy === 0) {
       return;
@@ -331,7 +331,7 @@ export class FakeMapAdapter implements MapAdapter {
     this.setView({ bearing: 0 });
   }
 
-  /** Sets the view to the box's centre and the zoom that fits it inside the padding and the host's size, not past `maxZoom`. */
+  /** Sets the view to the box's center and the zoom that fits it inside the padding and the host's size, not past `maxZoom`. */
   fitBounds(bounds: Bounds, options: MapFitOptions = {}): void {
     const { top = 0, right = 0, bottom = 0, left = 0 } = options.padding ?? {};
     const southWest = mercatorProject(
@@ -369,7 +369,7 @@ export class FakeMapAdapter implements MapAdapter {
     return this.#basemap?.maxZoom ?? 18;
   }
 
-  /** The pixel of a position in the host's size, centred on the view. It ignores the bearing. */
+  /** The pixel of a position in the host's size, centered on the view. It ignores the bearing. */
   project(latlng: LatLng): PixelPoint {
     const { center, zoom } = this.#view;
     const world = mercatorProject(latlng, zoom);
@@ -380,16 +380,16 @@ export class FakeMapAdapter implements MapAdapter {
     };
   }
 
-  /** On a globe, a place more than a quarter of the way round from the centre is out of sight. */
+  /** On a globe, a place more than a quarter of the way round from the center is out of sight. */
   isVisible(latlng: LatLng): boolean {
     return (
       this.projection === "flat" ||
-      distanceMetres(this.#view.center, latlng) <=
-        (Math.PI / 2) * EARTH_RADIUS_METRES
+      distanceMeters(this.#view.center, latlng) <=
+        (Math.PI / 2) * EARTH_RADIUS_METERS
     );
   }
 
-  /** Records the shape the map is asked to draw. It changes `isVisible` and `metresPerPixel`. */
+  /** Records the shape the map is asked to draw. It changes `isVisible` and `metersPerPixel`. */
   setProjection(projection: MapProjection): void {
     this.projection = projection;
   }
@@ -409,9 +409,9 @@ export class FakeMapAdapter implements MapAdapter {
   }
 
   /** The ground resolution at a latitude, for the flat or globe shape the map was last given. */
-  metresPerPixel(lat: number = this.#view.center.lat): number {
+  metersPerPixel(lat: number = this.#view.center.lat): number {
     const { center, zoom } = this.#view;
-    return mapMetresPerPixel(this.projection, lat, center.lat, zoom);
+    return mapMetersPerPixel(this.projection, lat, center.lat, zoom);
   }
 
   /** Swaps the basemap and emits `load`. It rejects with a `MapEngineError` when `failNextBasemap` or a deferred swap says so, and the old basemap stays. */
@@ -579,7 +579,7 @@ export class FakeMapAdapter implements MapAdapter {
 
   /**
    * The features most recently scripted under the pointer with
-   * `simulateFeatureHits` or `simulateFeatureTap`, still drawn, in the order
+   * `simulateFeatureHits` or `simulateFeatureClick`, still drawn, in the order
    * scripted, whatever the stack: a real adapter lists them topmost first, but
    * the fake cannot find them by position, so a test says what is there and in
    * which order.
@@ -641,7 +641,7 @@ export class FakeMapAdapter implements MapAdapter {
     if (requested && this.#stallImageTiles) {
       this.#stallImageTiles = false;
       throw new MapImageExportError(
-        "timed-out",
+        "timeout",
         "The fake map's tiles did not finish loading.",
       );
     }
@@ -670,7 +670,7 @@ export class FakeMapAdapter implements MapAdapter {
 
   /**
    * Makes the next `toImage` that asks for a size, a pixel ratio or a view
-   * reject with a `timed-out` `MapImageExportError`, as when its tiles never
+   * reject with a `timeout` `MapImageExportError`, as when its tiles never
    * finish loading.
    */
   stallNextImageTiles(): void {
@@ -707,7 +707,7 @@ export class FakeMapAdapter implements MapAdapter {
       this.#emit("handleDrag", {
         id: gesture.id,
         phase: "start",
-        latlng,
+        position: latlng,
         moved: false,
       });
     }
@@ -726,7 +726,7 @@ export class FakeMapAdapter implements MapAdapter {
         this.#emit("handleDrag", {
           id: this.#gesture.id,
           phase: "move",
-          latlng,
+          position: latlng,
           moved: true,
         });
       }
@@ -761,7 +761,7 @@ export class FakeMapAdapter implements MapAdapter {
     this.#emit("handleDrag", {
       id: gesture.id,
       phase: "end",
-      latlng,
+      position: latlng,
       moved: gesture.moved,
     });
   }
@@ -874,15 +874,15 @@ export class FakeMapAdapter implements MapAdapter {
   }
 
   /**
-   * Emits `featureTap` and then `click` for a tap on a drawn point, polygon or
+   * Emits `featureClick` and then `click` for a tap on a drawn point, polygon or
    * line, as an engine does. A feature that is not drawn gets nothing.
    */
-  simulateFeatureTap(layerId: string, featureId: string): void {
+  simulateFeatureClick(layerId: string, featureId: string): void {
     this.simulateFeatureHits([{ layerId, featureId }]);
   }
 
   /**
-   * Emits `featureTap` for a tap that lands on several features at once,
+   * Emits `featureClick` for a tap that lands on several features at once,
    * topmost first, and then `click`. Only features that are drawn count, each
    * once; with none drawn nothing is emitted. They are also what
    * `featuresAt` then reports.
@@ -902,11 +902,11 @@ export class FakeMapAdapter implements MapAdapter {
     if (!top) {
       return;
     }
-    this.#emit("featureTap", { ...top, hits: drawn });
-    this.simulateClick(this.#centreOf(top));
+    this.#emit("featureClick", { ...top, hits: drawn });
+    this.simulateClick(this.#centerOf(top));
   }
 
-  #centreOf(hit: MapFeatureHit): LatLng {
+  #centerOf(hit: MapFeatureHit): LatLng {
     const layer = this.#dataLayers.get(hit.layerId);
     if (layer?.kind === "features") {
       const feature = layer.features.find((f) => f.id === hit.featureId);
@@ -934,7 +934,7 @@ export class FakeMapAdapter implements MapAdapter {
       return;
     }
     this.#emit("click", {
-      latlng: { lat: latlng.lat, lng: wrapLongitude(latlng.lng) },
+      position: { lat: latlng.lat, lng: wrapLongitude(latlng.lng) },
       point: this.project(latlng),
       features,
     });
@@ -1064,7 +1064,7 @@ export class FakeMapAdapter implements MapAdapter {
     );
   }
 
-  #normalise(view: ViewState): ViewState {
+  #normalize(view: ViewState): ViewState {
     return {
       center: {
         lat: clamp(
@@ -1081,7 +1081,7 @@ export class FakeMapAdapter implements MapAdapter {
 
   #applyView(requested: ViewState, byUser = false): void {
     const previous = this.#view;
-    const next = this.#normalise(requested);
+    const next = this.#normalize(requested);
     const moved =
       next.center.lat !== previous.center.lat ||
       next.center.lng !== previous.center.lng;

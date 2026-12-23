@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { ClipboardPort, ClipboardResult } from "@mapcairn/core";
+import type { ClipboardResult, ClipboardWriter } from "@mapcairn/core";
 
 /** Keeps the helper field out of sight without hiding it, because a hidden field cannot be copied from. */
 const HIDDEN_FIELD_STYLE: readonly (readonly [string, string])[] = [
@@ -99,7 +99,7 @@ function copyWithTextarea(doc: Document, text: string): LegacyOutcome {
 }
 
 /**
- * A {@link ClipboardPort} over `navigator.clipboard`, with a legacy fallback.
+ * A {@link ClipboardWriter} over `navigator.clipboard`, with a legacy fallback.
  *
  * @remarks Safari and iOS rules: the async API works only inside a user
  *   gesture, so `writeText` calls `navigator.clipboard.writeText` before any
@@ -113,7 +113,7 @@ function copyWithTextarea(doc: Document, text: string): LegacyOutcome {
  *   either; `unsupported` means neither route exists; `failed` is anything
  *   else.
  */
-export class BrowserClipboard implements ClipboardPort {
+export class BrowserClipboard implements ClipboardWriter {
   readonly #getNavigator: () => ClipboardNavigator | undefined;
   readonly #getDocument: () => Document | undefined;
 

@@ -11,7 +11,7 @@ export type LayerFailure = Exclude<LayerErrorKind, "aborted" | "empty">;
 
 /**
  * Where a layer is: off, on (tiles), loading, loaded, empty, failed, or
- * outside its zoom window. Outside it, the status says the normalised level
+ * outside its zoom window. Outside it, the status says the normalized level
  * to zoom to: `zoom-in` for a query layer too far out to ask for features or
  * a vector tile layer too far out to show, `zoom-out` for a vector tile layer
  * too far in. A raster tile layer is `on` until the map reports that it is still
@@ -19,7 +19,7 @@ export type LayerFailure = Exclude<LayerErrorKind, "aborted" | "empty">;
  * (`tiles-unavailable`, which replaces `tiles-slow`). Either lasts until its
  * tiles change, it is turned off, or the map reports that a tile loaded
  * later, when it is `on` again. A vector tile layer has the same
- * two, and is also `tiles-format` when the map reports that its tiles could
+ * two, and is also `tiles-wrong-format` when the map reports that its tiles could
  * not be read in the encoding its source declares, which lasts until its
  * tiles change or it is turned off.
  */
@@ -28,7 +28,7 @@ export type LayerStatus =
   | { readonly kind: "on" }
   | { readonly kind: "tiles-slow" }
   | { readonly kind: "tiles-unavailable" }
-  | { readonly kind: "tiles-format" }
+  | { readonly kind: "tiles-wrong-format" }
   | { readonly kind: "loading" }
   | {
       readonly kind: "ready";

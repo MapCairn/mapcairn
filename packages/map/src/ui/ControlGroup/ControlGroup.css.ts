@@ -28,10 +28,10 @@ globalStyle(`${controlGroup} > button:last-child`, {
 });
 
 /**
- * Hairline divider between neighbours. `content-box` keeps the 1px line from
+ * Hairline divider between neighbors. `content-box` keeps the 1px line from
  * eating into the 48px target height.
  */
 globalStyle(`${controlGroup} > button + button`, {
   boxSizing: "content-box",
-  borderBlockStart: `1px solid ${tokens.colour.hairline}`,
+  borderBlockStart: `1px solid ${tokens.color.hairline}`,
 });

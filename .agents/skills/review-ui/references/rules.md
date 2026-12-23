@@ -1,6 +1,6 @@
 # Interface rules
 
-Adapted from the Web Interface Guidelines by Vercel Labs (https://github.com/vercel-labs/web-interface-guidelines, commit `434b7f91364665f2f733b310ec54809bf8f37937`, MIT licence, Copyright (c) 2025 Vercel Labs; the licence text is at the end of this file). Rules were kept, reworded for React and vanilla-extract, changed to match `DESIGN.md`, or left out (see the end). Where this file and `DESIGN.md` differ, `DESIGN.md` wins.
+Adapted from the Web Interface Guidelines by Vercel Labs (https://github.com/vercel-labs/web-interface-guidelines, commit `434b7f91364665f2f733b310ec54809bf8f37937`, MIT license, Copyright (c) 2025 Vercel Labs; the license text is at the end of this file). Rules were kept, reworded for React and vanilla-extract, changed to match `DESIGN.md`, or left out (see the end). Where this file and `DESIGN.md` differ, `DESIGN.md` wins.
 
 A rule marked "(lint)" is enforced by the harmony scanner (`pnpm run lint:harmony`) or Biome, so a clean lint run means it holds. The others need a person or a model reading the code. Cite the id in a finding.
 
@@ -10,7 +10,7 @@ A rule marked "(lint)" is enforced by the harmony scanner (`pnpm run lint:harmon
 - **A2** Every interactive component has an accessible name and a stable `data-testid`; every floating element has `data-chrome`. An icon-only button is named for the action ("Zoom in"; lint checks only that it has a name), and a visible label is contained in the name.
 - **A3** A form control has a `<label>` or an accessible name, and the label is clickable.
 - **A4** An image has `alt` (empty when decorative). A decorative SVG is `aria-hidden`, and the words beside a glyph carry the meaning (`markerGlyphTemplate`, `shapeGlyphTemplate`).
-- **A5** Nothing is conveyed by colour alone: a shape, an icon or words go with every colour.
+- **A5** Nothing is conveyed by color alone: a shape, an icon or words go with every color.
 - **A6** Announcements go through `LiveRegion`, and status text through `StatusMessage` (lint: no other live regions). A message that reports a running count carries the whole count. `keep` is for the outcome of something the person did, or a state they would otherwise miss, as `DESIGN.md` (the `LiveRegion` row) says.
 - **A7** Screen-reader-only text is `VisuallyHidden`, nothing else.
 - **A8** Headings are in order (h2, h3, h4 as the sheet nests them). A region has a name. The sheet or panel title is the dialog's name.
@@ -39,7 +39,7 @@ A rule marked "(lint)" is enforced by the harmony scanner (`pnpm run lint:harmon
 - **T1** Type comes from the scale (13, 15, 17 and 22), IBM Plex Sans only, weights 400 and 600 (lint). Figures use `tabular-nums`.
 - **T2** A container copes with long content: `overflowWrap: "anywhere"` or `textOverflow: "ellipsis"`, and `minWidth: 0` on a flex child that holds text. Place names can be very long and in any script.
 - **T3** Empty, short, average and very long inputs all render properly. An empty list says so in words ("No layers are available.").
-- **T4** Copy is British English, with sentence-case headings and button labels (not Title Case), no em dashes, active voice, numerals for counts, and specific button names ("Save image", not "Continue"). An error says what to try next. Match the wording `DESIGN.md` already uses ("Loading layers" has no ellipsis).
+- **T4** Copy is American English, with sentence-case headings and button labels (not Title Case), no em dashes, active voice, numerals for counts, and specific button names ("Save image", not "Continue"). An error says what to try next. Match the wording `DESIGN.md` already uses ("Loading layers" has no ellipsis).
 
 ## Images
 
@@ -61,21 +61,21 @@ A rule marked "(lint)" is enforced by the harmony scanner (`pnpm run lint:harmon
 
 ## Touch
 
-- **H1** Controls are 48 px or more and no target is under 44 px, with 8 px between neighbours. A switch's or slider thumb's hit area is larger than what it draws.
+- **H1** Controls are 48 px or more and no target is under 44 px, with 8 px between neighbors. A switch's or slider thumb's hit area is larger than what it draws.
 - **H2** `touch-action: manipulation` is set once, globally, in `packages/web/src/global.css.ts`, so it is not a per-control rule. A sheet or panel that scrolls uses `overscroll-behavior: contain`.
 - **H3** While something is dragged, text selection is off. Every drag, swipe, pinch and long press has a button or key equivalent.
 - **H4** `autoFocus` is rare. Move focus on purpose, as a card's heading takes it when a tap opens the card, and never on first load on a phone.
 
 ## Layout and surfaces
 
-- **L1** The chrome element (`MapChromeElement`) owns the position of everything floating over the map. `position: absolute` or `fixed` is only for floating surfaces (lint). Neighbours push apart in flow layout with gaps from the spacing scale (4, 8, 12, 16, 24, 32), and a z-index is a named layer (lint).
+- **L1** The chrome element (`MapChromeElement`) owns the position of everything floating over the map. `position: absolute` or `fixed` is only for floating surfaces (lint). Neighbors push apart in flow layout with gaps from the spacing scale (4, 8, 12, 16, 24, 32), and a z-index is a named layer (lint).
 - **L2** Full-bleed layouts use `env(safe-area-inset-*)`. Prefer flex and grid over measuring in script.
 - **L3** A surface is translucent with an opaque fallback and the `-webkit-` prefix, and becomes opaque with no blur under `prefers-contrast: more` and `prefers-reduced-transparency`.
 
-## Theme and colour
+## Theme and color
 
-- **D1** Light and dark are equally polished. Colour comes from the role tokens only (lint). Contrast is WCAG 2.2 AA in both themes, over the worst-case backdrops. A native `select` or date input sets its own `background-color` and `color`.
-- **D2** Nothing branches on a basemap id, layer id or provider. Data colours are named slots of `dataPalette`: categories use categorical slots and steps use ordinal ones, each with a shape, size or words beside it.
+- **D1** Light and dark are equally polished. Color comes from the role tokens only (lint). Contrast is WCAG 2.2 AA in both themes, over the worst-case backdrops. A native `select` or date input sets its own `background-color` and `color`.
+- **D2** Nothing branches on a basemap id, layer id or provider. Data colors are named slots of `dataPalette`: categories use categorical slots and steps use ordinal ones, each with a shape, size or words beside it.
 
 ## Rendering on the server
 
@@ -84,16 +84,16 @@ A rule marked "(lint)" is enforced by the harmony scanner (`pnpm run lint:harmon
 
 ## Locale
 
-- **O1** Dates, numbers, coordinates, units and zoom go through the core formatters or `Intl`, never a hand-written format. A time in UTC says UTC. Copy, `aria-label`s and announcements come from the message catalogue by key (`t`, `plural`), never inline text, and a host string in another language than the page (such as an English provider note) carries `lang`.
+- **O1** Dates, numbers, coordinates, units and zoom go through the core formatters or `Intl`, never a hand-written format. A time in UTC says UTC. Copy, `aria-label`s and announcements come from the message catalog by key (`t`, `plural`), never inline text, and a host string in another language than the page (such as an English provider note) carries `lang`.
 
 ## Components
 
-- **C1** Use the primitives that exist: `IconButton` (`iconButtonTemplate` in a Lit element), `controlGroupTemplate` (a Lit template), `Switch` and `Slider` (each a private Lit element behind a React part), `SegmentedControlElement` (a private Lit element with no React part), `Sheet`, `Icon`. The reference host draws icons through `server/Icon.tsx` from `icons.generated.ts`, 24 px; React icons (`@phosphor-icons/react` imported by name, through `Icon`) remain only in the documentation site and the examples (lint covers the import form and the size and stroke props); a Lit element draws one with `drawIcon` (`DESIGN.md`, "Tokens"). No colour outside the documented sets (the chrome's one accent, the map identity roles, the data palette and the syntax palette for docs code samples), and no second icon set or font, and no Shadow DOM component library.
-- **C2** A component matches its row in "Components and accessibility contracts" in `DESIGN.md`. If the behaviour changed, the row changed in the same pull request.
+- **C1** Use the primitives that exist: `IconButton` (`iconButtonTemplate` in a Lit element), `controlGroupTemplate` (a Lit template), `Switch` and `Slider` (each a private Lit element behind a React part), `SegmentedControlElement` (a private Lit element with no React part), `Sheet`, `Icon`. The reference host draws icons through `server/Icon.tsx` from `icons.generated.ts`, 24 px; React icons (`@phosphor-icons/react` imported by name, through `Icon`) remain only in the documentation site and the examples (lint covers the import form and the size and stroke props); a Lit element draws one with `drawIcon` (`DESIGN.md`, "Tokens"). No color outside the documented sets (the chrome's one accent, the map identity roles, the data palette and the syntax palette for docs code samples), and no second icon set or font, and no Shadow DOM component library.
+- **C2** A component matches its row in "Components and accessibility contracts" in `DESIGN.md`. If the behavior changed, the row changed in the same pull request.
 
 ## Anti-patterns to flag
 
-`user-scalable=no` or `maximum-scale=1` (lint); `onPaste` with `preventDefault`; `transition: all`; `outline: none` without `focusRingStyle` (lint); a click handler on a `<div>` or `<span>`; an image without dimensions; an icon button without a name (lint); a hand-written date or number format; `autoFocus` with no reason; an action only a gesture can do; a second live region (lint); a raw colour, spacing, radius, font size or z-index (lint); an inline `style` (lint).
+`user-scalable=no` or `maximum-scale=1` (lint); `onPaste` with `preventDefault`; `transition: all`; `outline: none` without `focusRingStyle` (lint); a click handler on a `<div>` or `<span>`; an image without dimensions; an icon button without a name (lint); a hand-written date or number format; `autoFocus` with no reason; an action only a gesture can do; a second live region (lint); a raw color, spacing, radius, font size or z-index (lint); an inline `style` (lint).
 
 ## Left out on purpose
 
@@ -103,10 +103,10 @@ These Web Interface Guidelines rules do not apply here, so do not flag their abs
 - Ending loading text with "…", curly quotes and non-breaking spaces in copy (not decided here; follow `DESIGN.md` wording).
 - Tailwind class names, `nuqs`, a Next.js `priority` image prop and `<Link>` from another router.
 - Putting state in query parameters (the address fragment is used so nothing is sent to a server).
-- Virtualising lists above 50 items (the project caps and pages them), and hand-written font preload links.
+- Virtualizing lists above 50 items (the project caps and pages them), and hand-written font preload links.
 - Detecting language from `Accept-Language` (the server renders the default language and the client resolves the stored or browser language, `ARCHITECTURE.md` "The language setting") and `translate="no"`.
 
-## Licence of the source
+## License of the source
 
 MIT License
 

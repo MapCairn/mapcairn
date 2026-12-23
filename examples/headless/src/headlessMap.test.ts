@@ -21,7 +21,7 @@ import {
 
 const BRIGHT = getBasemap("bright");
 if (!BRIGHT) {
-  throw new Error("The built-in catalogue has no Bright basemap.");
+  throw new Error("The built-in catalog has no Bright basemap.");
 }
 
 /** The id of the basemap the fake draws, read from the event it emits when that basemap has no tiles. */
@@ -96,7 +96,7 @@ describe("showMap", () => {
     if (!place) {
       throw new Error("There are no places.");
     }
-    adapter.simulateFeatureTap(PLACES_LAYER_ID, place.id);
+    adapter.simulateFeatureClick(PLACES_LAYER_ID, place.id);
     expect(statuses.at(-1)).toBe(`Selected ${place.name}.`);
   });
 
@@ -214,21 +214,21 @@ describe("showMap", () => {
     expect(busy.at(-1)).toBe(false);
   });
 
-  it("names the places at the centre of the map on Enter", async () => {
+  it("names the places at the center of the map on Enter", async () => {
     const { adapter, map, statuses } = await start();
     const place = PLACES[0];
     if (!place) {
       throw new Error("There are no places.");
     }
-    adapter.simulateFeatureTap(PLACES_LAYER_ID, place.id);
+    adapter.simulateFeatureClick(PLACES_LAYER_ID, place.id);
     expect(map.handleKey(press("Enter"))).toBe(true);
-    expect(statuses.at(-1)).toBe(`At the centre of the map: ${place.name}.`);
+    expect(statuses.at(-1)).toBe(`At the center of the map: ${place.name}.`);
   });
 
-  it("says so on Enter when no place is at the centre", async () => {
+  it("says so on Enter when no place is at the center", async () => {
     const { map, statuses } = await start();
     expect(map.handleKey(press("Enter"))).toBe(true);
-    expect(statuses.at(-1)).toBe("No place at the centre of the map.");
+    expect(statuses.at(-1)).toBe("No place at the center of the map.");
   });
 
   it("follows a change of the reduced motion preference", async () => {

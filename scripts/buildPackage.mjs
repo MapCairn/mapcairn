@@ -242,7 +242,7 @@ async function buildJavaScript(folder, entries, stylesheet, inlined) {
  * The text of an inlined package's module as `dist` keeps it: the bundler's
  * comment that names the file in this machine's install tree and the link to
  * its source map are removed, since the map is not shipped and the module is
- * another project's built file (its licence is in the notices file).
+ * another project's built file (its license is in the notices file).
  *
  * @param {string} text The module as the build wrote it.
  * @returns {string}

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  type BasemapCatalogue,
+  type BasemapCatalog,
   DEFAULT_BASEMAP_BACKGROUND,
-  type MessageCatalogue,
+  type MessageCatalog,
   resolveText,
 } from "@mapcairn/core";
 
@@ -15,7 +15,7 @@ export interface BasemapTileContent {
   readonly name: string;
   /** The preview image's address. None means the tile draws its swatch and requests no image. */
   readonly preview: string | undefined;
-  /** The colour of the swatch drawn without a preview or when the preview fails. */
+  /** The color of the swatch drawn without a preview or when the preview fails. */
   readonly swatch: string;
   /** Whether this is the basemap that is shown. */
   readonly selected: boolean;
@@ -45,9 +45,9 @@ export interface BasemapPickerContent {
   readonly unavailableNote: string;
   /** The label of the button that clears every unavailable mark. */
   readonly tryAgain: string;
-  /** Whether the button is shown: while any basemap is marked, even one the catalogue does not hold. */
+  /** Whether the button is shown: while any basemap is marked, even one the catalog does not hold. */
   readonly offerRetry: boolean;
-  /** One tile for each basemap the catalogue offers, in its order. */
+  /** One tile for each basemap the catalog offers, in its order. */
   readonly tiles: readonly BasemapTileContent[];
   /** The Map shape field that follows the tiles. */
   readonly shape: MapShapeField;
@@ -55,19 +55,19 @@ export interface BasemapPickerContent {
 
 /**
  * Decides what the basemap picker says and shows: every word looked up by key
- * in the catalogue, the tile of each basemap on offer, which one is shown and
+ * in the catalog, the tile of each basemap on offer, which one is shown and
  * the choices of the Map shape field that follows them.
- * An id that names no basemap on offer is shown as the catalogue's default. The
- * swatch of a basemap with none of its own is the light default's land colour,
+ * An id that names no basemap on offer is shown as the catalog's default. The
+ * swatch of a basemap with none of its own is the light default's land color,
  * which stays the same in both themes.
  */
 export function basemapPickerContent(
-  messages: MessageCatalogue,
-  catalogue: BasemapCatalogue,
+  messages: MessageCatalog,
+  catalog: BasemapCatalog,
   value: string,
   unavailable: ReadonlySet<string>,
 ): BasemapPickerContent {
-  const shown = catalogue.resolve(value);
+  const shown = catalog.resolve(value);
   const shownId = shown.id;
   return {
     title: messages.t("panels.mapStyle.title", {}),
@@ -83,7 +83,7 @@ export function basemapPickerContent(
         { value: "globe", label: messages.t("settings.mapShape.globe", {}) },
       ],
     },
-    tiles: catalogue.basemaps.map((basemap) => ({
+    tiles: catalog.basemaps.map((basemap) => ({
       id: basemap.id,
       name: resolveText(messages, basemap.name),
       preview: basemap.thumbnail,

@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <title>Mascot 2, the waymarker: a three-stone cairn with a pennant on a pole and a compass set into the middle stone</title>
   <!-- Mascot 2 has no face. It is a cairn doing its job: a small pennant on top, and a compass
-       disc set into the middle stone with the needle turned off the vertical. Colours come from
+       disc set into the middle stone with the needle turned off the vertical. Colors come from
        the custom properties named stone, halo and ink, with the brand blue, white and a dark
-       grey as the fallbacks. -->
+       gray as the fallbacks. -->
   <style>
     .stone { fill: var(--stone, #0d70d4); stroke: var(--stone, #0d70d4); }
     .halo { fill: var(--halo, #fff); stroke: var(--halo, #fff); }

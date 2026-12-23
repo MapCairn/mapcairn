@@ -20,7 +20,7 @@ import { fileURLToPath } from "node:url";
 import { isEntryPoint } from "../entryPoint.mjs";
 import {
   classifyRequest,
-  colourProblems,
+  colorProblems,
   decodePng,
   pixelAt,
   workerProblems,
@@ -42,7 +42,7 @@ const REPO = path.resolve(
   "..",
 );
 
-/** The colour of the default basemap's background layer (Bright's `background`). */
+/** The color of the default basemap's background layer (Bright's `background`). */
 const BRIGHT_BACKGROUND = "#f8f4f0";
 
 /** How long the map may take to draw, and how long a blocked page may take to report. */
@@ -222,7 +222,7 @@ export async function drawnFrame(
       height: 1,
     },
   });
-  return colourProblems(pixelAt(decodePng(shot), 0, 0), BRIGHT_BACKGROUND);
+  return colorProblems(pixelAt(decodePng(shot), 0, 0), BRIGHT_BACKGROUND);
 }
 
 /**

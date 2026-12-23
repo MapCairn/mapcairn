@@ -25,7 +25,7 @@ const DOCS_STORY_HEIGHT = "560px";
 const preview: Preview = {
   globalTypes: {
     theme: {
-      description: "Colour theme of the page and the map",
+      description: "Color theme of the page and the map",
       toolbar: { title: "Theme", icon: "circlehollow", items: [...THEMES] },
     },
     textSize: {

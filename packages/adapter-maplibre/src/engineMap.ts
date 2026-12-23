@@ -27,7 +27,7 @@ export interface EngineMapSettings {
  * supported) and the adapter adds no controls, markers or popups.
  * @remarks It passes no MapLibre `locale`: the only strings MapLibre supplies
  *   belong to controls the adapter does not add, to the canvas label that
- *   `neutraliseEngineAccessibility` removes, to the cooperative-gesture help
+ *   `neutralizeEngineAccessibility` removes, to the cooperative-gesture help
  *   text (off), and to markers and popups the interface does not use, so none
  *   is shown and there is none to translate.
  */
@@ -80,7 +80,7 @@ export function engineMapOptions({
  *   canvas, so clicking it focuses the host. MapLibre's keyboard handler
  *   listens on the canvas container, so it only gets keys while focus is inside.
  */
-export function neutraliseEngineAccessibility(map: MapLibreMap): void {
+export function neutralizeEngineAccessibility(map: MapLibreMap): void {
   const canvas = map.getCanvas();
   canvas.removeAttribute("role");
   canvas.removeAttribute("aria-label");

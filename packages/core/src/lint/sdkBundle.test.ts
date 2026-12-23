@@ -301,14 +301,14 @@ describe("THIRD-PARTY-NOTICES.md", () => {
   const notices = () =>
     readFileSync(path.join(SDK, "THIRD-PARTY-NOTICES.md"), "utf8");
 
-  it("names what the bundle holds, each with its licence and text, and nothing it does not hold", () => {
+  it("names what the bundle holds, each with its license and text, and nothing it does not hold", () => {
     const text = notices();
     for (const name of ["maplibre-gl", "lit", "@vanilla-extract/recipes"]) {
       expect(text, name).toMatch(
         new RegExp(`^## ${name.replace("/", "\\/")} \\d`, "m"),
       );
     }
-    expect(text).toMatch(/Licence: MIT/);
+    expect(text).toMatch(/License: MIT/);
     expect(text).not.toMatch(/^## @mapcairn\//m);
     expect(text).not.toMatch(/^## vite /m);
     // The interface is Lit, so no React package and no React icon package is

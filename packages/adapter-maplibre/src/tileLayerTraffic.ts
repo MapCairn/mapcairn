@@ -11,7 +11,7 @@ import type { TileLayerReport, TileSourceRegistry } from "./dataLayerStore";
  * How long, in milliseconds, a tile data layer may have tiles asked for and
  * none loaded before the adapter reports it as slow (`tileLayerSlow`). It runs
  * from the first tile asked for and is not pushed back by later ones. It is a
- * judgement, not a measured figure: long enough that a provider that is merely
+ * judgment, not a measured figure: long enough that a provider that is merely
  * slow to render a tile is not flagged. A late 404 can still turn the report
  * into `tileLayerUnavailable`.
  *

@@ -17,10 +17,10 @@ interface Frame {
   readonly main: number;
   readonly toc: number | null;
   readonly h1Size: string;
-  readonly h1Colour: string;
+  readonly h1Color: string;
   readonly h1Weight: string;
   readonly bodySize: string;
-  readonly linkColour: string | null;
+  readonly linkColor: string | null;
   readonly linkDecoration: string | null;
 }
 
@@ -46,10 +46,10 @@ function frameOf(page: Page): Promise<Frame> {
       main: left("main h1") ?? -1,
       toc: left(".table-of-contents"),
       h1Size: h1.fontSize,
-      h1Colour: h1.color,
+      h1Color: h1.color,
       h1Weight: h1.fontWeight,
       bodySize: style("main .markdown p").fontSize,
-      linkColour: link?.color ?? null,
+      linkColor: link?.color ?? null,
       linkDecoration: link?.textDecorationLine ?? null,
     };
   }, SIDE);
@@ -61,7 +61,7 @@ for (const theme of THEMES) {
   }) => {
     await prepare(page, theme, 1440);
     await open(page, DOC);
-    // With nothing stored, the site follows the system's colour scheme, as the product page does.
+    // With nothing stored, the site follows the system's color scheme, as the product page does.
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
     const doc = await frameOf(page);
     await open(page, POST);
@@ -70,21 +70,21 @@ for (const theme of THEMES) {
     expect(post.main).toBe(doc.main);
     expect(post.toc).toBe(doc.toc);
     expect(post.h1Size).toBe(doc.h1Size);
-    expect(post.h1Colour).toBe(doc.h1Colour);
+    expect(post.h1Color).toBe(doc.h1Color);
     expect(post.h1Weight).toBe(doc.h1Weight);
     expect(post.bodySize).toBe(doc.bodySize);
-    expect(post.linkColour).toBe(doc.linkColour);
+    expect(post.linkColor).toBe(doc.linkColor);
     expect(post.linkDecoration).toBe(doc.linkDecoration);
     await open(page, LIST);
     const list = await frameOf(page);
     expect(list.side).toBe(doc.side);
     expect(list.main).toBe(doc.main);
     expect(list.h1Size).toBe(doc.h1Size);
-    expect(list.h1Colour).toBe(doc.h1Colour);
+    expect(list.h1Color).toBe(doc.h1Color);
   });
 }
 
-test("a blog list title is a heading of the documentation's title step, in the text colour", async ({
+test("a blog list title is a heading of the documentation's title step, in the text color", async ({
   page,
 }) => {
   await prepare(page, "light", 1440);
@@ -94,7 +94,7 @@ test("a blog list title is a heading of the documentation's title step, in the t
     .first()
     .evaluate((h) => {
       const s = getComputedStyle(h);
-      return { size: s.fontSize, colour: s.color };
+      return { size: s.fontSize, color: s.color };
     });
   await open(page, LIST);
   const title = page.locator("main article header h2 a").first();
@@ -102,12 +102,12 @@ test("a blog list title is a heading of the documentation's title step, in the t
     const s = getComputedStyle(a);
     return {
       size: s.fontSize,
-      colour: s.color,
+      color: s.color,
       decoration: s.textDecorationLine,
     };
   });
   expect(style.size).toBe(docH2.size);
-  expect(style.colour).toBe(docH2.colour);
+  expect(style.color).toBe(docH2.color);
   expect(style.decoration).toBe("none");
 });
 

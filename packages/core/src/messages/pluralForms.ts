@@ -38,7 +38,7 @@ export function parsePluralForms(
 }
 
 /**
- * The plural forms of a catalogue value by category: its category-keyed
+ * The plural forms of a catalog value by category: its category-keyed
  * forms, or the first two legacy `one|other` forms as "one" and "other", or
  * `undefined` for a plain value.
  */

@@ -27,11 +27,11 @@ import { describeArea, describeDistance } from "../units/measurement";
  * Every message the single live region announces is built here as a key and
  * its parameters (see `Message`), so wording is reviewed in one place, tests
  * can pin it, and the one place that speaks it formats it with the active
- * catalogue. The English is in `messages/en-GB.ts`: plain, neutral British
+ * catalog. The English is in `messages/en-US.ts`: plain, neutral
  * English, each error saying what happened and what to do next.
  *
  * Every export here is `@internal`: the interface speaks these, and a host
- * changes the words through the message catalogue, not by calling them.
+ * changes the words through the message catalog, not by calling them.
  */
 
 /**
@@ -48,7 +48,7 @@ const SEARCH_ERROR_MESSAGES: Readonly<Record<SearchFailure, Message>> = {
   "rate-limited": message("error.search.rate-limited", {}),
   server: message("error.search.server", {}),
   invalid: message("error.search.invalid", {}),
-  unauthorised: message("error.search.unauthorised", {}),
+  unauthorized: message("error.search.unauthorized", {}),
 };
 
 const LAYER_ERROR_MESSAGES: Readonly<
@@ -56,7 +56,7 @@ const LAYER_ERROR_MESSAGES: Readonly<
 > = {
   network: (name) => message("announce.layerLoadFailed", { name }),
   invalid: (name) => message("announce.layerInvalid", { name }),
-  unauthorised: (name) => message("announce.layerUnauthorised", { name }),
+  unauthorized: (name) => message("announce.layerUnauthorized", { name }),
   server: (name) => message("announce.layerServerFailed", { name }),
   "rate-limited": (name) => message("announce.layerRateLimited", { name }),
 };
@@ -106,7 +106,7 @@ export function announceImageFailed(): Message {
 }
 
 /**
- * The keyboard route found no feature at the centre of the map.
+ * The keyboard route found no feature at the center of the map.
  *
  * @internal
  */
@@ -213,7 +213,7 @@ function levelToZoomInTo(level: number): number {
 
 /**
  * The level to zoom out below for a layer that is too far in to show. The
- * engine hides a layer from its `maxzoom` itself, so the level is one to go
+ * engine hides a layer from its `maxZoom` itself, so the level is one to go
  * below, rounded down to one decimal so that the level shown is enough.
  */
 function levelToZoomOutBelow(level: number): number {
@@ -222,7 +222,7 @@ function levelToZoomOutBelow(level: number): number {
 
 /**
  * The status line of a layer that is too far out to load, naming the
- * normalised zoom level to zoom in to. The level comes from the layer's
+ * normalized zoom level to zoom in to. The level comes from the layer's
  * definition, so a layer without a zoom window never gets this line.
  *
  * @internal
@@ -309,14 +309,14 @@ export function announceLayerMoved(
 }
 
 /**
- * What a change to the layer catalogue did, for {@link announceCatalogueChange}.
+ * What a change to the layer catalog did, for {@link announceCatalogChange}.
  *
  * @internal
  */
-export interface CatalogueChange {
-  /** The names of enabled layers the catalogue no longer holds, which were turned off. */
+export interface CatalogChange {
+  /** The names of enabled layers the catalog no longer holds, which were turned off. */
   readonly turnedOff: readonly MessagePart[];
-  /** How many layers the link named that the catalogue does not have for this person. */
+  /** How many layers the link named that the catalog does not have for this person. */
   readonly linkUnavailable: number;
   /** How many definitions the host supplied that were left out. Zero says nothing. */
   readonly skipped: number;
@@ -324,12 +324,12 @@ export interface CatalogueChange {
   readonly added: number;
   /** How many layers a refresh removed from a list that was already shown. Zero says nothing. */
   readonly removed: number;
-  /** The first list the catalogue gave is empty, which is worth saying after the wait. */
+  /** The first list the catalog gave is empty, which is worth saying after the wait. */
   readonly empty: boolean;
 }
 
 /**
- * The catalogue's layers are still being fetched.
+ * The catalog's layers are still being fetched.
  *
  * @internal
  */
@@ -338,7 +338,7 @@ export function describeLayersLoading(): Message {
 }
 
 /**
- * The catalogue could not be loaded at all.
+ * The catalog could not be loaded at all.
  *
  * @internal
  */
@@ -347,7 +347,7 @@ export function describeLayersLoadFailed(): Message {
 }
 
 /**
- * The catalogue loaded and holds no layers.
+ * The catalog loaded and holds no layers.
  *
  * @internal
  */
@@ -394,7 +394,7 @@ function describeLayerChanges(added: number, removed: number): Message {
 }
 
 /**
- * One message for one change to the catalogue, in a fixed order: the layers
+ * One message for one change to the catalog, in a fixed order: the layers
  * that were turned off, the layers of the link that are not available, how
  * many definitions could not be shown, what a refresh added and removed, and
  * that the first list is empty. Null when none of them applies. A transition
@@ -402,9 +402,7 @@ function describeLayerChanges(added: number, removed: number): Message {
  *
  * @internal
  */
-export function announceCatalogueChange(
-  change: CatalogueChange,
-): Message | null {
+export function announceCatalogChange(change: CatalogChange): Message | null {
   const parts = [
     change.turnedOff.length > 0
       ? announceLayersUnavailable(change.turnedOff)
@@ -615,7 +613,7 @@ export function announceTilesRecovered(name: MessagePart): Message {
 }
 
 /**
- * "Show on map" centred the map on a feature.
+ * "Show on map" centered the map on a feature.
  *
  * @internal
  */
@@ -726,11 +724,11 @@ export function announceSuggestionsUnavailable(): Message {
  * @internal
  */
 export function announceLocationFound(
-  accuracyMetres: number,
+  accuracyMeters: number,
   units: UnitSystem,
 ): Message {
   return message("announce.locationFound", {
-    accuracy: describeDistance(accuracyMetres, units),
+    accuracy: describeDistance(accuracyMeters, units),
   });
 }
 
@@ -917,18 +915,18 @@ export function announceStopMoved(index: number, total: number): Message {
 }
 
 /**
- * Announced when a route is found: how far, how long, and how it is travelled.
+ * Announced when a route is found: how far, how long, and how it is traveled.
  *
  * @internal
  */
 export function announceRouteFound(
-  metres: number,
+  meters: number,
   seconds: number,
   mode: TravelMode,
   units: UnitSystem,
 ): Message {
   return message("announce.routeFound", {
-    distance: describeDistance(metres, units),
+    distance: describeDistance(meters, units),
     duration: describeDuration(seconds),
     mode: travelModeParticiple(mode),
   });
@@ -941,14 +939,14 @@ export function announceRouteFound(
  */
 export function announceAreaFound(
   minutes: number,
-  squareMetres: number,
+  squareMeters: number,
   mode: TravelMode,
   units: UnitSystem,
 ): Message {
   return message("announce.areaFound", {
     count: minutes,
     mode: travelModeParticiple(mode),
-    area: describeArea(squareMetres, units),
+    area: describeArea(squareMeters, units),
   });
 }
 
@@ -969,8 +967,8 @@ export function announceRoutingError(
  *
  * @internal
  */
-export function announceRoutingCancelled(): Message {
-  return message("announce.routingCancelled", {});
+export function announceRoutingCanceled(): Message {
+  return message("announce.routingCanceled", {});
 }
 
 /**

@@ -29,9 +29,9 @@ export interface MapContextValue {
    * Overlays read it to curve long lines and hide the far side.
    */
   readonly projection: MapProjection;
-  /** Normalised zoom limits of the active basemap. */
+  /** Normalized zoom limits of the active basemap. */
   readonly minZoom: number;
-  /** The highest normalised zoom the active basemap allows. */
+  /** The highest normalized zoom the active basemap allows. */
   readonly maxZoom: number;
   /** False once the zoom is at `maxZoom`. */
   readonly canZoomIn: boolean;

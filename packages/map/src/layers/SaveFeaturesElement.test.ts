@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { FakeMessageCatalogue } from "@mapcairn/core";
+import { FakeMessageCatalog } from "@mapcairn/core";
 import { screen } from "@testing-library/dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mountElement, unmountElements } from "../elementTestUtils";
@@ -12,10 +12,7 @@ import type { SaveFeaturesElement } from "./SaveFeaturesElement";
 import { saveFeaturesContent } from "./saveFeaturesContent";
 
 const tags = definePrivateElements();
-const content = saveFeaturesContent(
-  new FakeMessageCatalogue(),
-  "Sample points",
-);
+const content = saveFeaturesContent(new FakeMessageCatalog(), "Sample points");
 
 interface SaveProperties {
   readonly outcome?: string | null;

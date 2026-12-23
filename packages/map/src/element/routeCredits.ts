@@ -3,7 +3,7 @@
 import {
   type AttributionEntry,
   type DefinitionText,
-  type MessageCatalogue,
+  type MessageCatalog,
   resolveText,
 } from "@mapcairn/core";
 import { isWebAddress } from "../ui/linkAddress";
@@ -21,7 +21,7 @@ function isDefinitionText(value: unknown): value is DefinitionText {
  * One of the provider's credits as the map's credits list it, with a link only
  * to a web address, or nothing for an entry with no words to show.
  */
-function listed(entry: unknown, messages: MessageCatalogue) {
+function listed(entry: unknown, messages: MessageCatalog) {
   const { text, href } = (entry ?? {}) as {
     readonly text?: unknown;
     readonly href?: unknown;
@@ -49,7 +49,7 @@ function listed(entry: unknown, messages: MessageCatalogue) {
  */
 export function routeCredits(
   asked: unknown,
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
   layerCredits: readonly AttributionEntry[],
 ): readonly AttributionEntry[] {
   const byWords = new Map<string, AttributionEntry>();

@@ -7,14 +7,14 @@ import {
 } from "@mapcairn/core";
 
 /**
- * How far apart, in kilometres, two places with the same name and the same
- * area may lie and still be one place: a town and its boundary, whose centres
- * differ by less than a kilometre.
+ * How far apart, in kilometers, two places with the same name and the same
+ * area may lie and still be one place: a town and its boundary, whose centers
+ * differ by less than a kilometer.
  */
 const SAME_AREA_KM = 5;
 
 /**
- * How far apart, in kilometres, two places with the same name may lie and
+ * How far apart, in kilometers, two places with the same name may lie and
  * still be one place whatever their areas say: a short walk.
  */
 const SHORT_WALK_KM = 0.1;
@@ -33,8 +33,8 @@ function plain(text: string | undefined): string {
     .join(" ");
 }
 
-/** The great-circle distance between two places, in kilometres. */
-function kilometresBetween(a: LatLng, b: LatLng): number {
+/** The great-circle distance between two places, in kilometers. */
+function kilometersBetween(a: LatLng, b: LatLng): number {
   return (
     measureLineDistance([
       [a.lng, a.lat],
@@ -47,7 +47,7 @@ function samePlace(a: SearchResult, b: SearchResult): boolean {
   if (plain(a.label) !== plain(b.label)) {
     return false;
   }
-  const apart = kilometresBetween(a.centre, b.centre);
+  const apart = kilometersBetween(a.center, b.center);
   const area = plain(a.secondaryLabel);
   const sameArea = area !== "" && area === plain(b.secondaryLabel);
   return apart <= SHORT_WALK_KM || (sameArea && apart <= SAME_AREA_KM);
@@ -57,8 +57,8 @@ function samePlace(a: SearchResult, b: SearchResult): boolean {
  * Drops the suggestions that are the same place as an earlier one, so a town
  * and its boundary, which a geocoder lists as two features, show as one line.
  * Two places are the same when their names match and either they lie within
- * about a hundred metres of each other, or they share an area (a second line
- * that is not empty) and lie within about five kilometres. Names and areas are
+ * about a hundred meters of each other, or they share an area (a second line
+ * that is not empty) and lie within about five kilometers. Names and areas are
  * compared without case, combining accents or extra spaces. A different name at
  * the same position is a different place. The first of each stays, so the
  * order does not change. The list itself comes back when nothing repeats.

@@ -22,7 +22,7 @@ export const DEFAULT_VECTOR_BASEMAP_ID = "bright";
 export const DEFAULT_VECTOR_BASEMAP_NAME = "Bright";
 
 /**
- * The light default basemap's land colour as computed CSS, which the map
+ * The light default basemap's land color as computed CSS, which the map
  * region shows before the map draws, in the light theme.
  */
 export const DEFAULT_VECTOR_BASEMAP_BACKGROUND = "rgb(248, 244, 240)";
@@ -57,7 +57,7 @@ export const FIORD_BASEMAP_ID = "fiord";
 export const FIORD_BASEMAP_NAME = "Fiord";
 
 /**
- * Fiord's land colour as computed CSS, which the map region shows before the
+ * Fiord's land color as computed CSS, which the map region shows before the
  * map draws, in the dark theme.
  */
 export const FIORD_BASEMAP_BACKGROUND = "rgb(69, 81, 110)";

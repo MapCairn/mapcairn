@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import {
   createFakeMapAdapterFactory,
-  EN_GB_CATALOGUE,
+  EN_US_CATALOG,
   MapEngineError,
 } from "@mapcairn/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -45,8 +45,8 @@ describe("a mounted map on a device with no WebGL", () => {
 
     const found = await message(element);
 
-    expect(found.textContent).toContain(EN_GB_CATALOGUE["app.webgl.title"]);
-    expect(found.textContent).toContain(EN_GB_CATALOGUE["app.webgl.advice"]);
+    expect(found.textContent).toContain(EN_US_CATALOG["app.webgl.title"]);
+    expect(found.textContent).toContain(EN_US_CATALOG["app.webgl.advice"]);
     expect(element.querySelector("[data-map-host]")?.contains(found)).toBe(
       true,
     );
@@ -61,7 +61,7 @@ describe("a mounted map on a device with no WebGL", () => {
       expect(
         element.querySelector('[data-testid="live-region-assertive"]')
           ?.textContent,
-      ).toContain(EN_GB_CATALOGUE["app.webgl.title"]),
+      ).toContain(EN_US_CATALOG["app.webgl.title"]),
     );
   });
 });

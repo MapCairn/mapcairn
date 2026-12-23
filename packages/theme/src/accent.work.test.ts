@@ -9,7 +9,7 @@ vi.mock("./contrastPairs", async (importOriginal) => {
   return { ...actual, measurePair: vi.fn(actual.measurePair) };
 });
 
-/** An input no lightness can pass: both surfaces are mid grey. */
+/** An input no lightness can pass: both surfaces are mid gray. */
 const noPass = { light: { surface: "#595959", surfaceRaised: "#595959" } };
 
 beforeEach(() => {

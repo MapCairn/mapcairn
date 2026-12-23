@@ -2,23 +2,23 @@
 // Copyright MapCairn contributors
 import { DEGREES_TO_RADIANS } from "../numbers/angles";
 import { clamp } from "../numbers/clamp";
-import { WGS84_SEMI_MAJOR_METRES } from "../numbers/earth";
+import { WGS84_SEMI_MAJOR_METERS } from "../numbers/earth";
 import type { LatLng } from "../ports/geometry";
 import { MAX_MERCATOR_LATITUDE } from "../zoom/zoom";
 import { GeometryError } from "./errors";
 
-/** The radius, in metres, of the sphere Web Mercator (EPSG:3857) uses. */
-const EARTH_RADIUS = WGS84_SEMI_MAJOR_METRES;
+/** The radius, in meters, of the sphere Web Mercator (EPSG:3857) uses. */
+const EARTH_RADIUS = WGS84_SEMI_MAJOR_METERS;
 
 /**
- * Half the width of the world square, in metres: the easting at 180 degrees.
+ * Half the width of the world square, in meters: the easting at 180 degrees.
  *
  * @internal
  */
 export const WEB_MERCATOR_HALF_WORLD = Math.PI * EARTH_RADIUS;
 
 /**
- * A position in Web Mercator (EPSG:3857), in metres.
+ * A position in Web Mercator (EPSG:3857), in meters.
  */
 export interface WebMercatorPoint {
   /** The distance from the left edge of the world, in pixels at the zoom it was made for. */

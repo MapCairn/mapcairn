@@ -87,7 +87,7 @@ export interface ChromeState {
   readonly endStackCrowded: boolean;
   /** Whether the bar under the search pill gives way to the bottom row. */
   readonly barCrowded: boolean;
-  /** Where the bottom-centre slot (the Draw toolbar and any status lines above it) starts, in px from the container's top, once it is lifted clear of the sheet, or null while it is empty. */
+  /** Where the bottom-center slot (the Draw toolbar and any status lines above it) starts, in px from the container's top, once it is lifted clear of the sheet, or null while it is empty. */
   readonly toolbarTop: number | null;
   /** The lower edge of what floats at the top start, in px from the container's top: the search pill, and the bar under it in the panel layout while no side panel is open. Null before the first measurement. */
   readonly topStartBottom: number | null;
@@ -284,8 +284,8 @@ class Session implements ChromeSession {
       `${bottomEndRiseAt(next, this.#lifts)}px`,
     );
     root.style.setProperty(
-      chromeVars.popoverCentreRise,
-      `${next.popoverCentreRise}px`,
+      chromeVars.popoverCenterRise,
+      `${next.popoverCenterRise}px`,
     );
     const popover = root.querySelector<HTMLElement>(
       '[data-chrome="attribution-popover"]',
@@ -397,7 +397,7 @@ class Session implements ChromeSession {
       mapKeyCrowded: settled.mapKeyCrowded,
       endStackCrowded: settled.endStackCrowded,
       barCrowded: settled.barCrowded,
-      toolbarTop: settled.centreTop,
+      toolbarTop: settled.centerTop,
       topStartBottom: this.#topStartBottom(),
       endStackEdge: this.#endStackEdge(),
       endStackMaxHeight: settled.room?.endStackMaxHeight ?? null,

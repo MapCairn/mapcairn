@@ -17,7 +17,7 @@ import {
 /** What the map last showed, which a query layer asks for features around. */
 export interface QueryView {
   readonly area: Bounds;
-  /** The normalised zoom. */
+  /** The normalized zoom. */
   readonly zoom: number;
 }
 
@@ -132,7 +132,7 @@ export function rememberWindows(
 
 /**
  * Works out what has to change for the layers to have what they want. A
- * request is cancelled, or a settled one forgotten, when its key is no
+ * request is canceled, or a settled one forgotten, when its key is no
  * longer wanted (including a layer that is no longer wanted at all). A load
  * starts for each wanted request that is neither in flight nor settled, so
  * a layer that has settled is not loaded again because another was turned

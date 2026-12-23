@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
-import { FakeMessageCatalogue } from "../fakes/FakeMessageCatalogue";
+import { FakeMessageCatalog } from "../fakes/FakeMessageCatalog";
 import { describeSlotStart } from "../layers/dateTime";
 import { formatMessage } from "../messages/formatMessage";
 import type { RequestFailureKind, SearchErrorKind } from "../ports/errors";
@@ -12,7 +12,7 @@ import {
   announceAddressNotFound,
   announceAreaFound,
   announceBasemap,
-  announceCatalogueChange,
+  announceCatalogChange,
   announceCoordinateResult,
   announceCopied,
   announceDetailError,
@@ -47,7 +47,7 @@ import {
   announcePinDropped,
   announceProjection,
   announceRouteFound,
-  announceRoutingCancelled,
+  announceRoutingCanceled,
   announceRoutingError,
   announceSearchError,
   announceSearchPicked,
@@ -70,7 +70,7 @@ import {
   announceTilesWrongFormat,
   announceTimeMoved,
   announceZoom,
-  type CatalogueChange,
+  type CatalogChange,
   describeLayersLoadFailed,
   describeLayersLoading,
   describeLayersRefreshFailed,
@@ -85,7 +85,7 @@ import {
 
 /** The English text of a message, as the live region would say it; null stays null. */
 const english = (value: Message | null) =>
-  value === null ? null : formatMessage(new FakeMessageCatalogue(), value);
+  value === null ? null : formatMessage(new FakeMessageCatalog(), value);
 
 /** A chosen slot, as the layer's status line words it. */
 const WHEN = describeSlotStart("2026-11-11t1300");
@@ -141,7 +141,7 @@ describe("search announcements", () => {
     expect(english(announceSearchError("invalid"))).toBe(
       "Search failed. Try again.",
     );
-    expect(english(announceSearchError("unauthorised"))).toBe(
+    expect(english(announceSearchError("unauthorized"))).toBe(
       "Access to search was refused.",
     );
   });
@@ -157,13 +157,13 @@ describe("search announcements", () => {
 describe("location announcements", () => {
   it("reports the accuracy in the chosen units", () => {
     expect(english(announceLocationFound(20, "metric"))).toBe(
-      "Location found, accuracy about 20 metres",
+      "Location found, accuracy about 20 meters",
     );
     expect(english(announceLocationFound(1, "metric"))).toBe(
-      "Location found, accuracy about 1 metre",
+      "Location found, accuracy about 1 meter",
     );
     expect(english(announceLocationFound(5000, "metric"))).toBe(
-      "Location found, accuracy about 5 kilometres",
+      "Location found, accuracy about 5 kilometers",
     );
     expect(english(announceLocationFound(20, "imperial"))).toBe(
       "Location found, accuracy about 66 feet",
@@ -229,7 +229,7 @@ describe("map and panel announcements", () => {
   });
 
   it("describes the panel height", () => {
-    expect(english(announceDetent("peek"))).toBe("Panel minimised");
+    expect(english(announceDetent("peek"))).toBe("Panel minimized");
     expect(english(announceDetent("half"))).toBe("Panel half height");
     expect(english(announceDetent("full"))).toBe("Panel full height");
   });
@@ -286,8 +286,8 @@ describe("layer announcements", () => {
     );
   });
 
-  describe("a change to the catalogue", () => {
-    const NOTHING: CatalogueChange = {
+  describe("a change to the catalog", () => {
+    const NOTHING: CatalogChange = {
       turnedOff: [],
       linkUnavailable: 0,
       skipped: 0,
@@ -298,16 +298,14 @@ describe("layer announcements", () => {
 
     it("names the one layer that is no longer available", () => {
       expect(
-        english(
-          announceCatalogueChange({ ...NOTHING, turnedOff: ["Rainfall"] }),
-        ),
+        english(announceCatalogChange({ ...NOTHING, turnedOff: ["Rainfall"] })),
       ).toBe("Rainfall is no longer available and was turned off.");
     });
 
     it("counts several layers that are no longer available", () => {
       expect(
         english(
-          announceCatalogueChange({
+          announceCatalogChange({
             ...NOTHING,
             turnedOff: ["Rainfall", "Wind"],
           }),
@@ -317,44 +315,44 @@ describe("layer announcements", () => {
 
     it("says how many layers in the link are not available, in the singular for one", () => {
       expect(
-        english(announceCatalogueChange({ ...NOTHING, linkUnavailable: 1 })),
+        english(announceCatalogChange({ ...NOTHING, linkUnavailable: 1 })),
       ).toBe("1 layer in the link is not available.");
       expect(
-        english(announceCatalogueChange({ ...NOTHING, linkUnavailable: 3 })),
+        english(announceCatalogChange({ ...NOTHING, linkUnavailable: 3 })),
       ).toBe("3 layers in the link are not available.");
     });
 
     it("says how many layers could not be shown, in the singular for one", () => {
-      expect(english(announceCatalogueChange({ ...NOTHING, skipped: 1 }))).toBe(
+      expect(english(announceCatalogChange({ ...NOTHING, skipped: 1 }))).toBe(
         "1 layer could not be shown.",
       );
-      expect(english(announceCatalogueChange({ ...NOTHING, skipped: 3 }))).toBe(
+      expect(english(announceCatalogChange({ ...NOTHING, skipped: 3 }))).toBe(
         "3 layers could not be shown.",
       );
     });
 
     it("says what an update added and removed, leaving out a part that is zero", () => {
       expect(
-        english(announceCatalogueChange({ ...NOTHING, added: 1, removed: 1 })),
+        english(announceCatalogChange({ ...NOTHING, added: 1, removed: 1 })),
       ).toBe("Layers updated: 1 added, 1 removed.");
-      expect(english(announceCatalogueChange({ ...NOTHING, added: 2 }))).toBe(
+      expect(english(announceCatalogChange({ ...NOTHING, added: 2 }))).toBe(
         "Layers updated: 2 added.",
       );
       expect(
-        english(announceCatalogueChange({ ...NOTHING, removed: 12_345 })),
+        english(announceCatalogChange({ ...NOTHING, removed: 12_345 })),
       ).toBe("Layers updated: 12,345 removed.");
     });
 
     it("says there are no layers when the first list is empty", () => {
-      expect(
-        english(announceCatalogueChange({ ...NOTHING, empty: true })),
-      ).toBe("No layers are available.");
+      expect(english(announceCatalogChange({ ...NOTHING, empty: true }))).toBe(
+        "No layers are available.",
+      );
     });
 
     it("composes one message in a fixed order: layers turned off, the link note, the skipped count, updated, then empty", () => {
       expect(
         english(
-          announceCatalogueChange({
+          announceCatalogChange({
             turnedOff: ["Rainfall"],
             linkUnavailable: 2,
             skipped: 1,
@@ -369,11 +367,11 @@ describe("layer announcements", () => {
     });
 
     it("has nothing to say when nothing changed", () => {
-      expect(english(announceCatalogueChange(NOTHING))).toBeNull();
+      expect(english(announceCatalogChange(NOTHING))).toBeNull();
     });
   });
 
-  describe("the state of the catalogue", () => {
+  describe("the state of the catalog", () => {
     it("words the layers still loading, the failed load and the failed refresh", () => {
       expect(english(describeLayersLoading())).toBe("Loading layers");
       expect(english(describeNoLayers())).toBe("No layers are available.");
@@ -412,7 +410,7 @@ describe("layer announcements", () => {
 
   it("says when the keyboard route finds nothing", () => {
     expect(english(announceNoFeaturesHere())).toBe(
-      "No features at the centre of the map.",
+      "No features at the center of the map.",
     );
   });
 
@@ -459,7 +457,7 @@ describe("layer announcements", () => {
     expect(english(announceLayerError("Earthquakes", "invalid"))).toBe(
       "Earthquakes could not load: the provider sent bad data. Try later.",
     );
-    expect(english(announceLayerError("Earthquakes", "unauthorised"))).toBe(
+    expect(english(announceLayerError("Earthquakes", "unauthorized"))).toBe(
       "Earthquakes could not load: access was refused.",
     );
     expect(english(announceLayerError("Earthquakes", "server"))).toBe(
@@ -485,13 +483,13 @@ describe("layer announcements", () => {
 
   it("says a tile layer found no imagery for the chosen time, or could not load", () => {
     expect(english(describeTilesUnavailable(WHEN))).toBe(
-      "No data was found for 13:00 UTC on 11 November 2026. Try another.",
+      "No data was found for 13:00 UTC on November 11, 2026. Try another.",
     );
     expect(english(describeTilesUnavailable(null))).toBe(
       "Could not load. Check your connection.",
     );
     expect(english(announceTilesUnavailable("Rainfall", WHEN))).toBe(
-      "Rainfall: No data was found for 13:00 UTC on 11 November 2026. Try another.",
+      "Rainfall: No data was found for 13:00 UTC on November 11, 2026. Try another.",
     );
     expect(english(announceTilesUnavailable("Rainfall", null))).toBe(
       "Rainfall: Could not load. Check your connection.",
@@ -550,7 +548,7 @@ describe("directions announcements", () => {
 
   it("gives a route's distance, time and mode in words", () => {
     expect(english(announceRouteFound(12_400, 1080, "drive", "metric"))).toBe(
-      "Route found, 12.4 kilometres, 18 minutes driving",
+      "Route found, 12.4 kilometers, 18 minutes driving",
     );
     expect(
       english(announceRouteFound(1609.344, 3900, "walk", "imperial")),
@@ -559,7 +557,7 @@ describe("directions announcements", () => {
 
   it("gives an area's time, mode and size in words", () => {
     expect(english(announceAreaFound(15, 3_200_000, "cycle", "metric"))).toBe(
-      "Area reachable within 15 minutes cycling found, covering 3.2 square kilometres",
+      "Area reachable within 15 minutes cycling found, covering 3.2 square kilometers",
     );
     expect(
       english(announceAreaFound(1, 3_200_000, "cycle", "metric")),
@@ -573,7 +571,7 @@ describe("directions announcements", () => {
   });
 
   it("confirms a cancel and a clear", () => {
-    expect(english(announceRoutingCancelled())).toBe("Cancelled");
+    expect(english(announceRoutingCanceled())).toBe("Canceled");
     expect(english(announceDirectionsCleared())).toBe("Directions cleared");
   });
 });
@@ -587,7 +585,7 @@ describe("stop limit and time announcements", () => {
 
   it("names the nearest time a layer moved to", () => {
     expect(english(announceTimeMoved("2026-11-09t0600"))).toBe(
-      "Time moved to 06:00 UTC on 9 November 2026, the nearest available.",
+      "Time moved to 06:00 UTC on November 9, 2026, the nearest available.",
     );
   });
 });
@@ -647,29 +645,29 @@ describe("announcements are keys and parameters, formatted at the edge", () => {
   it("carries a distance as a nested message, not as text", () => {
     expect(announceLocationFound(25, "metric")).toEqual({
       key: "announce.locationFound",
-      params: { accuracy: { key: "units.metre", params: { count: 25 } } },
+      params: { accuracy: { key: "units.meter", params: { count: 25 } } },
     });
   });
 
-  it("rounds a zoom level to one decimal for the catalogue to format", () => {
+  it("rounds a zoom level to one decimal for the catalog to format", () => {
     expect(announceZoom(12.46)).toEqual({
       key: "announce.zoom",
       params: { level: 12.5 },
     });
   });
 
-  it("groups a count for the language of the catalogue that formats it", () => {
-    const german = new FakeMessageCatalogue({ language: "de" });
+  it("groups a count for the language of the catalog that formats it", () => {
+    const german = new FakeMessageCatalog({ language: "de" });
     expect(formatMessage(german, announceLayerLoaded("Erdbeben", 12_345))).toBe(
       "Erdbeben: 12.345 shown on the map.",
     );
     expect(
       formatMessage(german, announceRouteFound(1250, 600, "walk", "metric")),
-    ).toContain("1,25 kilometres");
+    ).toContain("1,25 kilometers");
   });
 
   it("names a pin's position the same way in every language", () => {
-    const german = new FakeMessageCatalogue({ language: "de" });
+    const german = new FakeMessageCatalog({ language: "de" });
     expect(
       formatMessage(
         german,

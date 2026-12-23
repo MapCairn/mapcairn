@@ -410,7 +410,7 @@ function Hero({ release }: { readonly release: ReleaseFacts }) {
   );
 }
 
-/** The footer: where the project is made, the licence, the source and the pages an adopter looks for next, the playground and the privacy policy. */
+/** The footer: where the project is made, the license, the source and the pages an adopter looks for next, the playground and the privacy policy. */
 function ProductFooter() {
   return (
     <footer class={styles.footer}>
@@ -419,7 +419,7 @@ function ProductFooter() {
         Built with love in South Africa.
       </p>
       <p class={styles.footerLine}>
-        MapCairn is open source under the Apache-2.0 licence.
+        MapCairn is open source under the Apache-2.0 license.
       </p>
       <nav aria-label="Footer" class={styles.footerNav}>
         <ul class={styles.footerLinks}>
@@ -439,7 +439,7 @@ function ProductFooter() {
 /**
  * The product page at `/`, ordered by what an evaluator needs to decide: the
  * hero (what it is, the playground, the install command), the playground at
- * work, what you get, when it fits, the licence, cost and readiness, the
+ * work, what you get, when it fits, the license, cost and readiness, the
  * smallest mount, the remaining questions, then the relief strip and the
  * footer.
  *
@@ -453,7 +453,7 @@ function ProductFooter() {
  *   is linked from the header, the hero's button and the footer.
  *   Its first element is the inline script that sends an old map link
  *   (`/#map=...`) on to the playground before the page paints. It is English
- *   only, by decision, so it sets `lang="en-GB"` on its own root whatever
+ *   only, by decision, so it sets `lang="en-US"` on its own root whatever
  *   language the playground is in. It runs no framework script: its copy
  *   buttons are server-rendered hidden and a second inline script, the last
  *   element, shows them and announces through the page's own live regions
@@ -464,7 +464,7 @@ export function ProductPage({ release }: { readonly release: ReleaseFacts }) {
   return (
     <div
       class={styles.scroller}
-      lang="en-GB"
+      lang="en-US"
       dir="ltr"
       data-testid="product-page"
       {...DOCUMENT_SCROLL}

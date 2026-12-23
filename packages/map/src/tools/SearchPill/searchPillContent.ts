@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { MessageCatalogue } from "@mapcairn/core";
+import type { MessageCatalog } from "@mapcairn/core";
 import { type SearchErrorWords, searchErrorWords } from "./searchErrorWords";
 
 /** Every word the search pill says. */
@@ -30,12 +30,12 @@ export interface SearchPillContent {
 }
 
 /**
- * What the search pill says, looked up in the catalogue key by key, so the
- * element it is drawn by holds no copy and calls no catalogue. The landmark's
+ * What the search pill says, looked up in the catalog key by key, so the
+ * element it is drawn by holds no copy and calls no catalog. The landmark's
  * name comes from the caller because it depends on the map's label.
  */
 export function searchPillContent(
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
   landmarkName: string,
 ): SearchPillContent {
   const { t } = messages;

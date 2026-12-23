@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  type CatalogueFailure,
-  type CatalogueRefresh,
+  type CatalogFailure,
+  type CatalogRefresh,
   type FakeMapAdapter,
   type LayerDefinition,
   SAMPLE_ALERT_LAYER,
@@ -18,7 +18,7 @@ import type { Scenario, Steps } from "../scenario";
 
 /**
  * A rainfall layer whose key has words and no swatches, because the provider
- * draws the colours.
+ * draws the colors.
  */
 export const RAINFALL_LAYER: TileLayerDefinition = {
   ...SAMPLE_TIME_LAYER,
@@ -62,7 +62,7 @@ export const POINTS = [
   samplePoint("c", { value: 2 }, [18.5, -33.9]),
 ];
 
-/** Opens the layers sheet and waits for its basemaps, which it holds whatever the catalogue holds. */
+/** Opens the layers sheet and waits for its basemaps, which it holds whatever the catalog holds. */
 async function openSheet({ element }: Steps): Promise<void> {
   await pressButton(element, "chrome.bar.layers");
   await untilShown(element, "sheet-section-basemap");
@@ -112,7 +112,7 @@ async function openPointCard(steps: Steps): Promise<void> {
       POINTS.length,
     ),
   );
-  engine(steps).simulateFeatureTap(SAMPLE_FEED_LAYER.id, "a");
+  engine(steps).simulateFeatureClick(SAMPLE_FEED_LAYER.id, "a");
   await byTestId(steps.element, "feature-card-select");
 }
 
@@ -121,8 +121,8 @@ function engine({ services }: Steps): FakeMapAdapter {
   return services.fakes.maps[0] as FakeMapAdapter;
 }
 
-/** A catalogue that could not load, for the reason given. */
-function catalogueFailing(reason: CatalogueFailure): Scenario {
+/** A catalog that could not load, for the reason given. */
+function catalogFailing(reason: CatalogFailure): Scenario {
   return {
     tools: "layers",
     script: ({ fakes }) => fakes.layers.setState({ status: "failed", reason }),
@@ -130,8 +130,8 @@ function catalogueFailing(reason: CatalogueFailure): Scenario {
   };
 }
 
-/** A catalogue that has its list and is being refreshed, or failed to be. */
-function refreshing(refresh: CatalogueRefresh): Scenario {
+/** A catalog that has its list and is being refreshed, or failed to be. */
+function refreshing(refresh: CatalogRefresh): Scenario {
   return {
     tools: "layers",
     script: ({ fakes }) =>
@@ -145,20 +145,20 @@ function refreshing(refresh: CatalogueRefresh): Scenario {
   };
 }
 
-/** The states of the layer catalogue, one for each way it can fail and each stage of a refresh. */
-export const CATALOGUE_STATES = {
+/** The states of the layer catalog, one for each way it can fail and each stage of a refresh. */
+export const CATALOG_STATES = {
   failures: {
-    network: catalogueFailing("network"),
-    unauthorised: catalogueFailing("unauthorised"),
-    "rate-limited": catalogueFailing("rate-limited"),
-    server: catalogueFailing("server"),
-    invalid: catalogueFailing("invalid"),
-  } satisfies Record<CatalogueFailure, Scenario>,
+    network: catalogFailing("network"),
+    unauthorized: catalogFailing("unauthorized"),
+    "rate-limited": catalogFailing("rate-limited"),
+    server: catalogFailing("server"),
+    invalid: catalogFailing("invalid"),
+  } satisfies Record<CatalogFailure, Scenario>,
   refreshes: {
     idle: refreshing("idle"),
     loading: refreshing("loading"),
     failed: refreshing("failed"),
-  } satisfies Record<CatalogueRefresh, Scenario>,
+  } satisfies Record<CatalogRefresh, Scenario>,
 } as const;
 
 /** The states of the layers sheet. */
@@ -178,10 +178,10 @@ export const LAYERS_SCENARIOS = {
     script: ({ fakes }) => fakes.layers.setLayers(LAYERS),
     play: openLayers,
   },
-  CatalogueNetworkError: CATALOGUE_STATES.failures.network,
-  CatalogueInvalid: CATALOGUE_STATES.failures.invalid,
-  Refreshing: CATALOGUE_STATES.refreshes.loading,
-  RefreshFailed: CATALOGUE_STATES.refreshes.failed,
+  CatalogNetworkError: CATALOG_STATES.failures.network,
+  CatalogInvalid: CATALOG_STATES.failures.invalid,
+  Refreshing: CATALOG_STATES.refreshes.loading,
+  RefreshFailed: CATALOG_STATES.refreshes.failed,
   SomeSkipped: {
     tools: "layers",
     script: ({ fakes }) =>

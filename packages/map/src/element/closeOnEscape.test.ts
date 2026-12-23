@@ -55,7 +55,7 @@ describe("closeOnEscape", () => {
     expect(controller.escape).not.toHaveBeenCalled();
   });
 
-  it("ignores other keys, and an Escape a handler has cancelled, so a page can keep it", () => {
+  it("ignores other keys, and an Escape a handler has canceled, so a page can keep it", () => {
     const { element } = mounted();
     const controller = { escape: vi.fn() };
     closeOnEscape(element, controller);

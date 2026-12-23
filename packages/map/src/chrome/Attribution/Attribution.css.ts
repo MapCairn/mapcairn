@@ -39,8 +39,8 @@ export const onMapIcon = style({
   selectors: {
     "&:focus-visible": focusRingStyle,
     '&:hover:not([aria-disabled="true"])': {
-      backgroundColor: tokens.colour.surface,
-      backgroundImage: `linear-gradient(${tokens.colour.hairline}, ${tokens.colour.hairline})`,
+      backgroundColor: tokens.color.surface,
+      backgroundImage: `linear-gradient(${tokens.color.hairline}, ${tokens.color.hairline})`,
     },
   },
 });
@@ -62,7 +62,7 @@ function roomAboveStep(
     | typeof chromeVars.bottomEndBesideRoom
     | typeof chromeVars.bottomEndBesideBarRoom,
 ): string {
-  return `calc(${chromeVar(room, "100vh")} - ${popoverStep} - ${chromeVar(chromeVars.popoverCentreRise, "0px")})`;
+  return `calc(${chromeVar(room, "100vh")} - ${popoverStep} - ${chromeVar(chromeVars.popoverCenterRise, "0px")})`;
 }
 
 /**
@@ -88,7 +88,7 @@ function roomAboveButtonStep(
  * stack and the bottom row, less the step it sits above that row, so it stops
  * a gap below the end stack above it. It
  * sits a gap above the top of the whole bottom row, not just the button
- * (`bottomEndRise` is how far a taller neighbour, such as the readout with
+ * (`bottomEndRise` is how far a taller neighbor, such as the readout with
  * the cursor coordinates, reaches above the button), so it never covers the
  * scale bar or the coordinates beside the button; the rise is a transform, so
  * it slides when the readout's height changes (from `data-settled="true"`, with
@@ -108,12 +108,12 @@ export const popover = style({
   position: "absolute",
   insetBlockEnd: `calc(100% + ${popoverStep})`,
   transform: `translateY(calc(-1 * ${chromeVar(chromeVars.bottomEndRise, "0px")}))`,
-  // The extra rise over a toolbar or message in the bottom-centre slot it shares
+  // The extra rise over a toolbar or message in the bottom-center slot it shares
   // width with. It is `translate`, which no transition covers, and the chrome
   // writes it in the observer callback that sees the slot change, so the popover
   // is clear of the slot in that frame and never slides over it, unlike the
   // readout's rise above, which is a `transform` that slides.
-  translate: `0 calc(-1 * ${chromeVar(chromeVars.popoverCentreRise, "0px")})`,
+  translate: `0 calc(-1 * ${chromeVar(chromeVars.popoverCenterRise, "0px")})`,
   insetInlineEnd: 0,
   zIndex: zLayer("chromeRaised"),
   boxSizing: "border-box",
@@ -130,10 +130,10 @@ export const popover = style({
   // would lift above the popover's own edge. The list carries it.
   paddingBlock: 0,
   paddingInline: tokens.space.md,
-  border: `1px solid ${tokens.colour.chromeBorder}`,
+  border: `1px solid ${tokens.color.chromeBorder}`,
   borderRadius: tokens.radius.control,
   boxShadow: tokens.shadow.floating,
-  color: tokens.colour.text,
+  color: tokens.color.text,
   fontFamily: tokens.type.family,
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
@@ -197,19 +197,19 @@ export const list = style({
  * not read as one of them.
  */
 export const about = style({
-  borderBlockStart: `1px solid ${tokens.colour.hairline}`,
+  borderBlockStart: `1px solid ${tokens.color.hairline}`,
 });
 
 /**
- * A credit link: underlined so it is not identified by colour alone, and at
- * least the compact target tall, with its text centred, so it is easy to hit
+ * A credit link: underlined so it is not identified by color alone, and at
+ * least the compact target tall, with its text centered, so it is easy to hit
  * inside the popover.
  */
 export const link = style({
   display: "inline-flex",
   alignItems: "center",
   minBlockSize: fixedCompactTarget,
-  color: tokens.colour.accent,
+  color: tokens.color.accent,
   textDecorationLine: "underline",
   borderRadius: tokens.radius.inner,
   selectors: {

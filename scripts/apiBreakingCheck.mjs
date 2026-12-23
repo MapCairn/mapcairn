@@ -227,7 +227,7 @@ function findings(title, changes) {
  * @param {import("./release/apiChanges.mjs").ReportSource} input.after The reports in the pull request.
  * @param {import("./release/apiChanges.mjs").ReportSource | null} [input.released] The reports at the last release tag, when there is one.
  * @param {(line: string) => void} input.log Receives the annotations.
- * @param {(text: string) => void} input.summarise Receives the job summary text.
+ * @param {(text: string) => void} input.summarize Receives the job summary text.
  * @param {"error" | "warning"} [input.severity] How a finding is reported; `SEVERITY` by default.
  * @returns {number} 1 when the finding is an error, otherwise 0.
  */
@@ -240,7 +240,7 @@ export function runApiBreakingCheck({
   after,
   released = null,
   log,
-  summarise,
+  summarize,
   severity = SEVERITY,
 }) {
   if (skipReason({ author, labels, title }) !== null) {
@@ -257,7 +257,7 @@ export function runApiBreakingCheck({
   for (const line of lines) {
     log(`::${severity} title=Breaking API change::${escapeAnnotation(line)}`);
   }
-  summarise(
+  summarize(
     `### Breaking API change\n\n${lines.map((line) => `- ${line}`).join("\n")}\n`,
   );
   return severity === "error" ? 1 : 0;
@@ -346,10 +346,10 @@ export function readReports(baseRef, root = ".") {
  *
  * @param {Record<string, string | undefined>} env
  * @param {(line: string) => void} log
- * @param {(text: string) => void} summarise
+ * @param {(text: string) => void} summarize
  * @returns {number}
  */
-export function runFromEnvironment(env, log, summarise) {
+export function runFromEnvironment(env, log, summarize) {
   try {
     const reports = readReports(env.BASE_REF ?? "main");
     if (reports === null) {
@@ -365,7 +365,7 @@ export function runFromEnvironment(env, log, summarise) {
       body: env.PR_BODY ?? "",
       ...reports,
       log,
-      summarise,
+      summarize,
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);

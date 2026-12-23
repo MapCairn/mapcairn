@@ -6,7 +6,7 @@ import {
   FakeRoutingProvider,
   type LayerFeature,
   type LayersLoadContext,
-  type MapFeatureTap,
+  type MapFeatureClick,
   SAMPLE_FEED_LAYER,
   SAMPLE_TILE_LAYER,
   type Services,
@@ -170,7 +170,7 @@ describe("layers", () => {
     expect(element.hasAttribute("data-mapcairn")).toBe(false);
   });
 
-  it("report a tap on a feature as a featuretap event, and not while drawing", async () => {
+  it("report a tap on a feature as a featureClick event, and not while drawing", async () => {
     const source = sourceWithFeatures();
     const tools = harness();
     const element = container();
@@ -179,8 +179,8 @@ describe("layers", () => {
       layers: [SAMPLE_FEED_LAYER],
       services: { layerSource: source },
     });
-    const taps: MapFeatureTap[] = [];
-    handle.on("featuretap", (tap) => taps.push(tap));
+    const taps: MapFeatureClick[] = [];
+    handle.on("featureClick", (tap) => taps.push(tap));
     await drawn(handle);
     await openMapOptions(element);
     (await layerSwitch(element, SAMPLE_FEED_LAYER.id)).click();
@@ -189,7 +189,7 @@ describe("layers", () => {
         { id: SAMPLE_FEED_LAYER.id, kind: "features", count: 1 },
       ]),
     );
-    tools.adapters[0]?.simulateFeatureTap(SAMPLE_FEED_LAYER.id, FEATURE.id);
+    tools.adapters[0]?.simulateFeatureClick(SAMPLE_FEED_LAYER.id, FEATURE.id);
     expect(taps).toEqual([
       expect.objectContaining({
         layerId: SAMPLE_FEED_LAYER.id,
@@ -202,7 +202,7 @@ describe("layers", () => {
         element.querySelector('[data-testid="draw-toolbar"]'),
       ).not.toBeNull(),
     );
-    tools.adapters[0]?.simulateFeatureTap(SAMPLE_FEED_LAYER.id, FEATURE.id);
+    tools.adapters[0]?.simulateFeatureClick(SAMPLE_FEED_LAYER.id, FEATURE.id);
     expect(taps).toHaveLength(1);
   });
 });
@@ -263,7 +263,7 @@ describe("languages", () => {
       mountOn(element, harness(), {
         tools: ["layers", "settings"],
         languages: [AFRIKAANS],
-        language: "en-GB",
+        language: "en-US",
       }),
     );
     (await button(element, "Settings")).click();
@@ -278,7 +278,7 @@ describe("languages", () => {
         language: "fr",
       }),
     ).toThrow(
-      'language "fr" is not offered. Use one of: en-GB, af, or add it to languages.',
+      'language "fr" is not offered. Use one of: en-US, af, or add it to languages.',
     );
   });
 });
@@ -435,7 +435,7 @@ describe("two maps with their own languages and layers", () => {
 
 describe("the layers function", () => {
   it("is not asked again once the map is destroyed", async () => {
-    let catalogue: Services["layers"] | undefined;
+    let catalog: Services["layers"] | undefined;
     const load = vi.fn(() => Promise.resolve([SAMPLE_FEED_LAYER]));
     const tools = harness();
     const element = container();
@@ -446,7 +446,7 @@ describe("the layers function", () => {
         {
           ...tools.dependencies,
           decorateServices: (services: Services) => {
-            catalogue = services.layers;
+            catalog = services.layers;
             return services;
           },
         },
@@ -459,7 +459,7 @@ describe("the layers function", () => {
     await vi.waitFor(() => expect(errors).toHaveLength(1));
     expect(load).toHaveBeenCalledTimes(1);
     handle.destroy();
-    await catalogue?.refresh();
+    await catalog?.refresh();
     await Promise.resolve();
     expect(load).toHaveBeenCalledTimes(1);
   });
@@ -496,7 +496,7 @@ describe("lang and dir on the map's element", () => {
   it("are English and left to right, with no languages", async () => {
     const element = container();
     await drawn(mountOn(element, harness()));
-    await vi.waitFor(() => expect(element.getAttribute("lang")).toBe("en-GB"));
+    await vi.waitFor(() => expect(element.getAttribute("lang")).toBe("en-US"));
     expect(element.getAttribute("dir")).toBe("ltr");
   });
 
@@ -536,7 +536,7 @@ describe("lang and dir on the map's element", () => {
     element.setAttribute("lang", "fr");
     const handle = mountOn(element, harness());
     await drawn(handle);
-    await vi.waitFor(() => expect(element.getAttribute("lang")).toBe("en-GB"));
+    await vi.waitFor(() => expect(element.getAttribute("lang")).toBe("en-US"));
     expect(element.getAttribute("dir")).toBe("rtl");
     handle.destroy();
     expect(element.getAttribute("dir")).toBe("rtl");

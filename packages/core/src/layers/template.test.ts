@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { describe, expect, it, vi } from "vitest";
-import { FakeMessageCatalogue } from "../fakes/FakeMessageCatalogue";
+import { FakeMessageCatalog } from "../fakes/FakeMessageCatalog";
 import { createFormatterRegistry } from "./formatters";
 import { readPath } from "./paths";
 import {
@@ -85,7 +85,7 @@ describe("formatTemplate", () => {
   const formatters = createFormatterRegistry();
   const context = {
     now: Date.UTC(2026, 10, 9, 12, 0, 0),
-    catalogue: new FakeMessageCatalogue(),
+    catalog: new FakeMessageCatalog(),
   };
 
   it("fills fields through named formatters", () => {
@@ -100,7 +100,7 @@ describe("formatTemplate", () => {
   });
 
   it("uses a host translation while preserving and reordering source fields", () => {
-    const catalogue = new FakeMessageCatalogue({
+    const catalog = new FakeMessageCatalog({
       layerTemplates: {
         "example.magnitude": "{place}: magnitude {value|number}",
       },
@@ -113,7 +113,7 @@ describe("formatTemplate", () => {
         },
         { place: "Alpha", value: 4.25 },
         formatters,
-        { ...context, catalogue },
+        { ...context, catalog },
       ),
     ).toBe("Alpha: magnitude 4.3");
   });
@@ -128,13 +128,13 @@ describe("formatTemplate", () => {
       "{place}: magnitude {value}",
       "{place}: magnitude {value|number} {value|number}",
     ]) {
-      const catalogue = new FakeMessageCatalogue({
+      const catalog = new FakeMessageCatalog({
         layerTemplates: { "example.magnitude": translation },
       });
       expect(
         formatTemplate(template, { place: "Alpha", value: 4.25 }, formatters, {
           ...context,
-          catalogue,
+          catalog,
         }),
       ).toBe("Alpha: magnitude 4.3");
     }
@@ -151,16 +151,16 @@ describe("formatTemplate", () => {
         key: "example.magnitude",
         text: "Magnitude {value|number}",
       };
-      const catalogue = new FakeMessageCatalogue({
+      const catalog = new FakeMessageCatalog({
         language: "af",
         layerTemplates: { "example.magnitude": text },
       });
 
-      expect(resolveLayerTemplate(template, catalogue)).toBe(template.text);
-      expect(resolveLayerTemplate(template, catalogue)).toBe(template.text);
+      expect(resolveLayerTemplate(template, catalog)).toBe(template.text);
+      expect(resolveLayerTemplate(template, catalog)).toBe(template.text);
       expect(warn).toHaveBeenCalledOnce();
       expect(warn).toHaveBeenCalledWith(
-        'MessageCatalogue: "af" has an invalid layer template translation for "example.magnitude"; falling back to source text.',
+        'MessageCatalog: "af" has an invalid layer template translation for "example.magnitude"; falling back to source text.',
       );
     } finally {
       warn.mockRestore();
@@ -171,12 +171,12 @@ describe("formatTemplate", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     try {
       const template = { key: "example.unit", text: "  " };
-      const catalogue = new FakeMessageCatalogue({
+      const catalog = new FakeMessageCatalog({
         language: "af",
         layerTemplates: { "example.unit": " " },
       });
 
-      expect(resolveLayerTemplate(template, catalogue)).toBe(template.text);
+      expect(resolveLayerTemplate(template, catalog)).toBe(template.text);
       expect(warn).toHaveBeenCalledOnce();
     } finally {
       warn.mockRestore();
@@ -187,11 +187,11 @@ describe("formatTemplate", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     try {
       const template = { key: "example.unit", text: "  " };
-      const catalogue = new FakeMessageCatalogue({
+      const catalog = new FakeMessageCatalog({
         layerTemplates: { "example.unit": template.text },
       });
 
-      expect(resolveLayerTemplate(template, catalogue)).toBe(template.text);
+      expect(resolveLayerTemplate(template, catalog)).toBe(template.text);
       expect(warn).toHaveBeenCalledOnce();
     } finally {
       warn.mockRestore();
@@ -205,13 +205,13 @@ describe("formatTemplate", () => {
         key: "example.magnitude",
         text: "Magnitude {value|number}",
       };
-      expect(resolveLayerTemplate(template, new FakeMessageCatalogue())).toBe(
+      expect(resolveLayerTemplate(template, new FakeMessageCatalog())).toBe(
         template.text,
       );
       expect(
         resolveLayerTemplate(
           template,
-          new FakeMessageCatalogue({
+          new FakeMessageCatalog({
             layerTemplates: { "example.magnitude": template.text },
           }),
         ),
@@ -223,7 +223,7 @@ describe("formatTemplate", () => {
   });
 
   it("uses the source when a translation is missing or inherited", () => {
-    const catalogue = new FakeMessageCatalogue({
+    const catalog = new FakeMessageCatalog({
       layerTemplates: Object.create({
         "example.magnitude": "Translated {value|number}",
       }),
@@ -236,7 +236,7 @@ describe("formatTemplate", () => {
         },
         { value: 4.25 },
         formatters,
-        { ...context, catalogue },
+        { ...context, catalog },
       ),
     ).toBe("Magnitude 4.3");
   });

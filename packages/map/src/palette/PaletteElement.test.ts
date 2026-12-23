@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { PaletteCommand, PaletteGroup } from "@mapcairn/core";
+import type { MapCommand, MapCommandGroup } from "@mapcairn/core";
 import { fireEvent, screen, within } from "@testing-library/dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -23,14 +23,14 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const TOOLS: PaletteGroup = { id: "tools", title: "Tools", order: 0 };
-const STYLE: PaletteGroup = { id: "style", title: "Map style", order: 1 };
+const TOOLS: MapCommandGroup = { id: "tools", title: "Tools", order: 0 };
+const STYLE: MapCommandGroup = { id: "style", title: "Map style", order: 1 };
 
 function command(
   id: string,
   title: string,
-  extra: Partial<PaletteCommand> = {},
-): PaletteCommand {
+  extra: Partial<MapCommand> = {},
+): MapCommand {
   return { id, title, group: TOOLS, run: () => undefined, ...extra };
 }
 
@@ -38,11 +38,11 @@ interface Made {
   readonly element: PaletteElement;
   readonly focusMap: ReturnType<typeof vi.fn<() => void>>;
   /** The commands the registry gives, which a test may replace. */
-  commands: readonly PaletteCommand[];
+  commands: readonly MapCommand[];
 }
 
 /** A palette made as `createMountedPalette` makes it, drawn and not yet opened. */
-async function made(commands: readonly PaletteCommand[]): Promise<Made> {
+async function made(commands: readonly MapCommand[]): Promise<Made> {
   const result: Made = {
     element: document.createElement(tags.palette) as PaletteElement,
     focusMap: vi.fn<() => void>(),
@@ -167,7 +167,7 @@ describe("the footer", () => {
 });
 
 describe("opening the dialog", () => {
-  it("shows a modal dialog named by its heading, with focus in the labelled field", async () => {
+  it("shows a modal dialog named by its heading, with focus in the labeled field", async () => {
     const palette = await made(ALPHABET);
     await openFrom(palette);
 

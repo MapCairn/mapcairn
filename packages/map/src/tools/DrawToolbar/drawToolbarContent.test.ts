@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import {
   type DrawShape,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   type LatLng,
 } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
@@ -33,7 +33,7 @@ const TRIANGLE = [at(0, 0), at(1, 0), at(0, 1)];
 describe("drawToolbarContent", () => {
   it("says every word of the toolbar, with the landmark's name as it was given", () => {
     const content = drawToolbarContent(
-      new FakeMessageCatalogue(),
+      new FakeMessageCatalog(),
       "Drawing of Hiking",
     );
 
@@ -47,8 +47,8 @@ describe("drawToolbarContent", () => {
         { value: "circle", label: "Circle" },
         { value: "point", label: "Point" },
       ],
-      addPoint: "Add point at map centre",
-      movePoint: "Move point to map centre",
+      addPoint: "Add point at map center",
+      movePoint: "Move point to map center",
       addPointLabel: "Add point",
       movePointLabel: "Move point",
       shapesLabel: "Shapes",
@@ -64,7 +64,7 @@ describe("drawToolbarContent", () => {
       done: "Done",
       previousPoint: "Previous point",
       nextPoint: "Next point",
-      insertPoint: "Add after this point, at the map centre",
+      insertPoint: "Add after this point, at the map center",
       insertPointLabel: "Add after",
       selectPointFirst: "Select a point first",
       atFewestPoints: "A line keeps two points, an area three",
@@ -74,20 +74,20 @@ describe("drawToolbarContent", () => {
       smallerRadiusLabel: "Smaller",
       largerRadius: "Larger radius",
       largerRadiusLabel: "Larger",
-      radiusToCentre: "Set radius to map centre",
-      radiusToCentreLabel: "Centre",
+      radiusToCenter: "Set radius to map center",
+      radiusToCenterLabel: "Center",
       hints: {
         point: "Tap the map to place a point, or use Add point.",
         line: "Tap the map to add points, or use Add point.",
         polygon: "Tap the map to add corners, or use Add point.",
-        circle: "Tap the centre, then a point on the edge, or use Add point.",
+        circle: "Tap the center, then a point on the edge, or use Add point.",
       },
       selectedHint: "Drag a point, or use the arrow keys. Esc steps back.",
     });
   });
 
-  it("looks each word up by its own key, in the catalogue's language", () => {
-    const messages = new FakeMessageCatalogue({
+  it("looks each word up by its own key, in the catalog's language", () => {
+    const messages = new FakeMessageCatalog({
       language: "af",
       overrides: {
         "tools.draw.toolbar": "Teken",
@@ -96,7 +96,7 @@ describe("drawToolbarContent", () => {
         "tools.draw.mode.line": "Lyn",
         "tools.draw.mode.polygon": "Veelhoek",
         "tools.draw.mode.circle": "Sirkel",
-        "tools.addPointAtCentre": "Voeg punt by",
+        "tools.addPointAtCenter": "Voeg punt by",
         "tools.draw.movePoint": "Skuif punt",
         "tools.draw.undo": "Ontdoen",
         "tools.draw.redo": "Herdoen",
@@ -111,7 +111,7 @@ describe("drawToolbarContent", () => {
         "tools.draw.removePoint": "Verwyder",
         "tools.draw.smallerRadius": "Kleiner",
         "tools.draw.largerRadius": "Groter",
-        "tools.draw.radiusToCentre": "Radius",
+        "tools.draw.radiusToCenter": "Radius",
         "tools.draw.selectedHint": "Gekies",
       },
     });
@@ -141,12 +141,12 @@ describe("drawToolbarContent", () => {
     expect(content.removePoint).toBe("Verwyder");
     expect(content.smallerRadius).toBe("Kleiner");
     expect(content.largerRadius).toBe("Groter");
-    expect(content.radiusToCentre).toBe("Radius");
+    expect(content.radiusToCenter).toBe("Radius");
     expect(content.selectedHint).toBe("Gekies");
   });
 
-  it("asks for the hint of every kind by its key, so a mode change needs no catalogue", () => {
-    const messages = new FakeMessageCatalogue();
+  it("asks for the hint of every kind by its key, so a mode change needs no catalog", () => {
+    const messages = new FakeMessageCatalog();
 
     drawToolbarContent(messages, "Drawing");
 
@@ -158,7 +158,7 @@ describe("drawToolbarContent", () => {
 });
 
 describe("selectedGroupLabel", () => {
-  const messages = new FakeMessageCatalogue();
+  const messages = new FakeMessageCatalog();
 
   it("names a line or polygon by how many points it has, not by its label", () => {
     expect(selectedGroupLabel(messages, shape("polygon", TRIANGLE), null)).toBe(
@@ -182,7 +182,7 @@ describe("selectedGroupLabel", () => {
     expect(
       selectedGroupLabel(
         messages,
-        { ...shape("circle", [at(0, 0)]), radiusMetres: 5 } as DrawShape,
+        { ...shape("circle", [at(0, 0)]), radiusMeters: 5 } as DrawShape,
         0,
       ),
     ).toBe("Radius");
@@ -190,7 +190,7 @@ describe("selectedGroupLabel", () => {
 });
 
 describe("selectedGroupOf", () => {
-  const messages = new FakeMessageCatalogue();
+  const messages = new FakeMessageCatalog();
 
   it("has no group while nothing is selected", () => {
     expect(selectedGroupOf(messages, null, false, null)).toEqual({
@@ -229,7 +229,7 @@ describe("selectedGroupOf", () => {
     expect(
       selectedGroupOf(
         messages,
-        { ...shape("circle", [at(0, 0)]), radiusMetres: 5 } as DrawShape,
+        { ...shape("circle", [at(0, 0)]), radiusMeters: 5 } as DrawShape,
         false,
         0,
       ),

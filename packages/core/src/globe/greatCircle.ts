@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import { DEGREES_TO_RADIANS } from "../numbers/angles";
 import type { LatLng } from "../ports/geometry";
-import { MAX_MERCATOR_LATITUDE, NORMALISED_TILE_SIZE } from "../zoom/zoom";
+import { MAX_MERCATOR_LATITUDE, NORMALIZED_TILE_SIZE } from "../zoom/zoom";
 
 /**
  * The furthest, in pixels, a straight piece of a line drawn over a globe may
@@ -16,7 +16,7 @@ export const GLOBE_CHORD_TOLERANCE_PX = 0.5;
 /**
  * The most pieces one segment is cut into. It bounds the work for a very long
  * segment seen close up, where most of it is off the screen anyway. At
- * normalised zoom 13, where the engine has finished blending the globe into a
+ * normalized zoom 13, where the engine has finished blending the globe into a
  * flat map, a half-turn segment needs 908 pieces to stay within
  * {@link GLOBE_CHORD_TOLERANCE_PX}, so the cap never shortens a curve the
  * globe draws.
@@ -26,25 +26,25 @@ export const GLOBE_CHORD_TOLERANCE_PX = 0.5;
 export const MAX_GREAT_CIRCLE_STEPS = 1024;
 
 /**
- * The radius of the globe on the screen, in pixels, at a normalised zoom and
- * view centre latitude.
+ * The radius of the globe on the screen, in pixels, at a normalized zoom and
+ * view center latitude.
  * @remarks MapLibre GL JS 6.17 (`getGlobeRadiusPixels` in
  *   `src/geo/projection/globe_utils.ts`) sizes the globe as
- *   `worldSize / (2π) / planetScaleAtLatitude(centre)`, where
- *   `planetScaleAtLatitude` is the cosine of the centre latitude, clamped at
- *   Mercator's limit, so that a feature at the centre is the same size on the
+ *   `worldSize / (2π) / planetScaleAtLatitude(center)`, where
+ *   `planetScaleAtLatitude` is the cosine of the center latitude, clamped at
+ *   Mercator's limit, so that a feature at the center is the same size on the
  *   globe as on the flat map. MapLibre's `worldSize` is `512 * 2 ** zoom` in
- *   its own zoom, which is `256 * 2 ** zoom` in the normalised zoom.
+ *   its own zoom, which is `256 * 2 ** zoom` in the normalized zoom.
  *
  * @internal
  */
 export function globeRadiusPixels(
-  normalisedZoom: number,
-  centreLatitude: number,
+  normalizedZoom: number,
+  centerLatitude: number,
 ): number {
-  const latitude = Math.min(Math.abs(centreLatitude), MAX_MERCATOR_LATITUDE);
+  const latitude = Math.min(Math.abs(centerLatitude), MAX_MERCATOR_LATITUDE);
   return (
-    (NORMALISED_TILE_SIZE * 2 ** normalisedZoom) /
+    (NORMALIZED_TILE_SIZE * 2 ** normalizedZoom) /
     (2 * Math.PI) /
     Math.cos(latitude * DEGREES_TO_RADIANS)
   );
@@ -87,7 +87,7 @@ function toPosition([x, y, z]: Vector): LatLng {
 }
 
 /**
- * The angle at the centre of the Earth between two positions, in radians.
+ * The angle at the center of the Earth between two positions, in radians.
  *
  * @internal
  */
@@ -115,7 +115,7 @@ const MIN_ARC_SINE = 1e-12;
  * @internal
  */
 export interface GreatCircleArc {
-  /** The angle at the centre of the Earth between the two positions, in radians. */
+  /** The angle at the center of the Earth between the two positions, in radians. */
   readonly angle: number;
   /** Whether one great circle joins them (false when they are the same or exactly opposite). */
   readonly unique: boolean;

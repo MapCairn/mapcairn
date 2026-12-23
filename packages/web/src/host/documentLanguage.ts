@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  type LanguageCatalogue,
+  type LanguageCatalog,
   languageDirection,
   resolveLanguage,
 } from "@mapcairn/core";
@@ -11,7 +11,7 @@ export interface DocumentLanguageInputs {
   /** The language the interface speaks now. */
   readonly language: string;
   /** The languages the host offers, or `undefined` when it offers none to choose between. */
-  readonly languages: LanguageCatalogue | undefined;
+  readonly languages: LanguageCatalog | undefined;
   /** The tag the person chose, or `null` to follow the browser's languages. */
   readonly choice: string | null;
   /** The browser's languages, most preferred first. */

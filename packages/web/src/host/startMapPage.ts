@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import {
   createMessageStore,
-  type MessageCatalogue,
+  type MessageCatalog,
   type MessageStore,
   resolveText,
   type Services,
@@ -95,7 +95,7 @@ function handOver(element: MapCairnMapElement, placeholder: Element): void {
  */
 function showStartFailure(
   placeholder: Element,
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
   reload: () => void,
 ): void {
   const card = placeholder.ownerDocument.createElement("div");
@@ -135,7 +135,7 @@ function showStartFailure(
 export function startMapPage(deps: MapPageDependencies): void {
   const { document: doc } = deps;
   deps.installErrorReporting();
-  let messages: MessageCatalogue = ENGLISH;
+  let messages: MessageCatalog = ENGLISH;
   try {
     buildMapPage(deps, (store) => {
       messages = store.getState().messages;

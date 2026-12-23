@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  createMessageCatalogue,
-  EN_GB_CATALOGUE,
+  createMessageCatalog,
+  EN_US_CATALOG,
   legendFor,
-  type MessageCatalogue,
+  type MessageCatalog,
   resolveText,
 } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
@@ -13,23 +13,23 @@ import { HOST_MESSAGES } from "./hostMessages";
 
 /**
  * A ceiling just above the longest description, so that two sentences cannot
- * grow back into a paragraph. A colour scale belongs in the layer's key.
+ * grow back into a paragraph. A color scale belongs in the layer's key.
  */
 const MAX_DESCRIPTION_LENGTH = 200;
 const MAX_SENTENCES = 2;
 const SENTENCE_END = /[.!?](?:\s|$)/g;
 
-const CATALOGUES: ReadonlyArray<{
+const CATALOGS: ReadonlyArray<{
   readonly language: string;
   readonly strings: Readonly<Record<string, string>>;
-  readonly catalogue: MessageCatalogue;
-  /** What each rainfall key must say, as the layers' only colour scale. */
+  readonly catalog: MessageCatalog;
+  /** What each rainfall key must say, as the layers' only color scale. */
   readonly rainfallKey: readonly RegExp[];
 }> = [
   {
     language: "English",
-    strings: { ...EN_GB_CATALOGUE, ...HOST_MESSAGES },
-    catalogue: createMessageCatalogue("en-GB", EN_GB_CATALOGUE),
+    strings: { ...EN_US_CATALOG, ...HOST_MESSAGES },
+    catalog: createMessageCatalog("en-US", EN_US_CATALOG),
     rainfallKey: [
       /up to about 1 mm per hour: green/,
       /1 to 4: yellow and orange/,
@@ -41,17 +41,17 @@ const CATALOGUES: ReadonlyArray<{
   },
 ];
 
-function descriptionsIn(catalogue: MessageCatalogue) {
+function descriptionsIn(catalog: MessageCatalog) {
   return LAYER_DEFINITIONS.map((definition) => ({
     id: definition.id,
-    text: resolveText(catalogue, definition.description),
+    text: resolveText(catalog, definition.description),
   }));
 }
 
-describe.each(CATALOGUES)(
+describe.each(CATALOGS)(
   "the layer descriptions in $language",
-  ({ catalogue, rainfallKey }) => {
-    it.each(descriptionsIn(catalogue))(
+  ({ catalog, rainfallKey }) => {
+    it.each(descriptionsIn(catalog))(
       "say what $id shows in one or two short sentences",
       ({ text }) => {
         expect(text.match(SENTENCE_END)?.length).toBeLessThanOrEqual(
@@ -65,10 +65,10 @@ describe.each(CATALOGUES)(
       LAYER_DEFINITIONS.filter(({ id }) => id.startsWith("rainfall")).map(
         (definition) => ({
           id: definition.id,
-          rows: legendFor(definition, catalogue).entries,
+          rows: legendFor(definition, catalog).entries,
         }),
       ),
-    )("keep the whole colour scale of $id in its key, as words", ({ rows }) => {
+    )("keep the whole color scale of $id in its key, as words", ({ rows }) => {
       const scale = rows.map((row) => row.label).join(" ");
       for (const part of rainfallKey) {
         expect(scale).toMatch(part);
@@ -77,8 +77,8 @@ describe.each(CATALOGUES)(
     });
 
     it.each(
-      descriptionsIn(catalogue).filter(({ id }) => id.startsWith("rainfall")),
-    )("leave the colour scale out of the description of $id", ({ text }) => {
+      descriptionsIn(catalog).filter(({ id }) => id.startsWith("rainfall")),
+    )("leave the color scale out of the description of $id", ({ text }) => {
       expect(text).not.toMatch(/\bgreen/);
     });
   },
@@ -87,16 +87,16 @@ describe.each(CATALOGUES)(
 /** A basemap named in running text, as "the Streets basemap" is. */
 const NAMED_BASEMAPS = [/the (\p{Lu}\p{L}*) basemap/gu];
 
-describe.each(CATALOGUES)(
+describe.each(CATALOGS)(
   "the basemaps the $language text names",
-  ({ strings, catalogue }) => {
+  ({ strings, catalog }) => {
     it("are all offered", () => {
-      const keys = Object.keys(EN_GB_CATALOGUE) as Array<
-        keyof typeof EN_GB_CATALOGUE
+      const keys = Object.keys(EN_US_CATALOG) as Array<
+        keyof typeof EN_US_CATALOG
       >;
       const offered = keys
         .filter((key) => /^basemap\.\w+\.name$/.test(key))
-        .map((key) => resolveText(catalogue, key));
+        .map((key) => resolveText(catalog, key));
       const named = Object.values(strings).flatMap((value) =>
         NAMED_BASEMAPS.flatMap((pattern) =>
           [...value.matchAll(pattern)].map((match) => match[1]),

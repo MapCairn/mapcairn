@@ -3,10 +3,10 @@
 import type {
   BasemapDefinition,
   LatLng,
+  MapCommandSource,
   MapEngineError,
-  MapFeatureTap,
+  MapFeatureClick,
   MessageStore,
-  PaletteSource,
   SearchResult,
   Services,
   ThemeChoice,
@@ -36,7 +36,7 @@ export interface MapCairnMapEventMap {
   /** The map was clicked or tapped: `detail` is the position. */
   "mapcairn-click": CustomEvent<LatLng>;
   /** A point, shape or line of a layer was tapped. */
-  "mapcairn-feature-tap": CustomEvent<MapFeatureTap>;
+  "mapcairn-feature-click": CustomEvent<MapFeatureClick>;
   /**
    * Something went wrong: `detail` is a `MapCairnError` when the map could not
    * be drawn from what the element was given, and a `MapEngineError` when the
@@ -102,7 +102,7 @@ export interface MapCairnMapElement extends HTMLElement {
   /**
    * The layers a person can turn on, as definitions or a function that loads
    * them. They are given once: leave this unset unless `services.layers` is
-   * `emptyLayerCatalogue` itself, as any other catalogue counts as given, an
+   * `emptyLayerCatalog` itself, as any other catalog counts as given, an
    * empty one included. Setting it draws the map again.
    */
   layers: MapCairnOptions["layers"];
@@ -250,13 +250,13 @@ export interface MapCairnMapElement extends HTMLElement {
   clearOverlay(id: string): void;
   /**
    * Shows a search result as the search box does: fits its `bounds` to at most
-   * zoom 16, or moves to its `centre` at zoom 14 when it has none. Does nothing
-   * while the element has no map. A centre or bounds that are not valid are sent
+   * zoom 16, or moves to its `center` at zoom 14 when it has none. Does nothing
+   * while the element has no map. A center or bounds that are not valid are sent
    * as `mapcairn-error`. See {@link MapHandle.showResult}.
    */
-  showResult(result: Pick<SearchResult, "centre" | "bounds">): void;
+  showResult(result: Pick<SearchResult, "center" | "bounds">): void;
   /**
-   * Adds commands to the command palette, which `openPalette()` shows. The
+   * Adds commands to the command palette, which `openCommandPalette()` shows. The
    * source is a function the palette calls each time it opens and again just
    * before it runs a command. A command of yours beats one of the SDK's with
    * the same `id`, and returning `false` from its `enabledWhen` hides that one.
@@ -265,14 +265,14 @@ export interface MapCairnMapElement extends HTMLElement {
    * the map is drawn, and the source stays across redraws until it is removed.
    * See {@link MapHandle.registerCommands}.
    */
-  registerCommands(source: PaletteSource): () => void;
+  registerCommands(source: MapCommandSource): () => void;
   /**
    * Shows the command palette. Does nothing while the element has no map.
    * The `commands` tool opens it for the person, from a Commands button and a
    * keyboard shortcut; a page that leaves that tool out calls this from its
-   * own control. See {@link MapHandle.openPalette}.
+   * own control. See {@link MapHandle.openCommandPalette}.
    */
-  openPalette(): void;
+  openCommandPalette(): void;
 
   /** Listens for one of the element's events, typed by its name. */
   addEventListener<K extends keyof MapCairnMapEventMap>(

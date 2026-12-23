@@ -14,7 +14,7 @@ describe("leadOf", () => {
 
   it("is empty when the heading is followed by a list", () => {
     expect(
-      leadOf("## Tokens\n\n- **Colour:** one.\n- **Basemap:** two.\n"),
+      leadOf("## Tokens\n\n- **Color:** one.\n- **Basemap:** two.\n"),
     ).toBe("");
   });
 
@@ -28,7 +28,7 @@ describe("leadOf", () => {
     const body = [
       "## Tokens",
       "",
-      "- **Syntax palette:** the colours of code.",
+      "- **Syntax palette:** the colors of code.",
       "",
       "  | Role | Light |",
       "  | ---- | ----- |",

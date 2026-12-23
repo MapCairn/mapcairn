@@ -15,7 +15,7 @@ import {
 } from "@mapcairn/core";
 import { errorKind } from "./layerStatus";
 
-/** The most layers one tap asks, in catalogue order. A tap that could ask more says how many it asked. */
+/** The most layers one tap asks, in catalog order. A tap that could ask more says how many it asked. */
 export const MAX_IDENTIFY_LAYERS = 4;
 
 /**
@@ -41,7 +41,7 @@ export interface IdentifiableLayer {
 
 /** What {@link identifiableLayers} reads. */
 export interface IdentifyInputs {
-  /** Every layer in the catalogue, in order. */
+  /** Every layer in the catalog, in order. */
   readonly definitions: readonly LayerDefinition[];
   /** The ids of the layers that are on. */
   readonly enabled: readonly string[];
@@ -51,7 +51,7 @@ export interface IdentifyInputs {
   readonly now: number;
 }
 
-/** The layers that are on and answer a tap, in catalogue order. */
+/** The layers that are on and answer a tap, in catalog order. */
 export function identifiableLayers({
   definitions,
   enabled,
@@ -103,7 +103,7 @@ export function askableLayers(
   );
 }
 
-/** How one layer's request ended. A cancelled one is neither shown nor said. */
+/** How one layer's request ended. A canceled one is neither shown nor said. */
 export type IdentifyAnswer =
   | {
       readonly kind: "found";
@@ -111,7 +111,7 @@ export type IdentifyAnswer =
       readonly features: readonly LayerFeature[];
     }
   | { readonly kind: "failed"; readonly layer: IdentifiableLayer }
-  | { readonly kind: "cancelled"; readonly layer: IdentifiableLayer };
+  | { readonly kind: "canceled"; readonly layer: IdentifiableLayer };
 
 /** What a batch of answers comes to: what to store, what to open and what to say. */
 export interface IdentifyOutcome {
@@ -126,8 +126,8 @@ export interface IdentifyOutcome {
 }
 
 /**
- * What a batch of answers comes to, or null when every layer was cancelled,
- * which opens and says nothing. A cancelled layer is left out of what was
+ * What a batch of answers comes to, or null when every layer was canceled,
+ * which opens and says nothing. A canceled layer is left out of what was
  * asked and of what was available, because it is no longer there to ask.
  * `available` is how many layers could have been asked, so the report can say
  * when the cap held some back.
@@ -138,7 +138,7 @@ export function outcomeOf(
 ): IdentifyOutcome | null {
   const found = answers.filter((answer) => answer.kind === "found");
   const failed = answers.filter((answer) => answer.kind === "failed");
-  const cancelled = answers.length - found.length - failed.length;
+  const canceled = answers.length - found.length - failed.length;
   if (found.length + failed.length === 0) {
     return null;
   }
@@ -159,7 +159,7 @@ export function outcomeOf(
     report: {
       found: hits.length,
       asked: found.length + failed.length,
-      available: available - cancelled,
+      available: available - canceled,
       failed: failed.map(({ layer }) => textOrMessage(layer.definition.name)),
     },
   };
@@ -167,7 +167,7 @@ export function outcomeOf(
 
 /**
  * The answers with those that no longer describe what is shown set to
- * cancelled: a layer that is off now, or whose tiles are not the ones it was
+ * canceled: a layer that is off now, or whose tiles are not the ones it was
  * asked about, whether it answered or failed. `current` is each layer that is
  * on and answers a tap, with its tile URL, as {@link IdentifyRun.abortStale}
  * reads it.
@@ -177,10 +177,10 @@ export function stillCurrent(
   current: ReadonlyMap<string, string>,
 ): IdentifyAnswer[] {
   return answers.map((answer) =>
-    answer.kind === "cancelled" ||
+    answer.kind === "canceled" ||
     current.get(answer.layer.definition.id) === answer.layer.tiles
       ? answer
-      : { kind: "cancelled", layer: answer.layer },
+      : { kind: "canceled", layer: answer.layer },
   );
 }
 
@@ -199,7 +199,7 @@ export class IdentifyRun {
   /**
    * Asks one layer what is at `at`. Resolves, never rejects: with the
    * features, as failed (the source failed, or the layer ran out of
-   * {@link IDENTIFY_TIMEOUT_MS}), or as cancelled when it was aborted for
+   * {@link IDENTIFY_TIMEOUT_MS}), or as canceled when it was aborted for
    * another reason.
    */
   ask(
@@ -219,7 +219,7 @@ export class IdentifyRun {
       controller.abort();
     }, IDENTIFY_TIMEOUT_MS);
     const stopped = (): IdentifyAnswer => ({
-      kind: timedOut ? "failed" : "cancelled",
+      kind: timedOut ? "failed" : "canceled",
       layer,
     });
     return new Promise<IdentifyAnswer>((resolve) => {

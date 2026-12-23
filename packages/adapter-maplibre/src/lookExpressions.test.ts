@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { propertyLook, ruleLook } from "./lookExpressions";
 
 const LOOK: MapShapeLook = {
-  colour: "#0072b2",
+  color: "#0072b2",
   fillOpacity: 0.5,
   pattern: "solid",
   dash: "solid",
@@ -13,7 +13,7 @@ const LOOK: MapShapeLook = {
 };
 
 const OTHER: MapShapeLook = {
-  colour: "#e69f00",
+  color: "#e69f00",
   fillOpacity: 0.8,
   pattern: "dots",
   dash: "dashed",
@@ -23,7 +23,7 @@ const OTHER: MapShapeLook = {
 describe("propertyLook", () => {
   it("reads each attribute from the feature's own properties", () => {
     expect(propertyLook()).toEqual({
-      colour: ["get", "colour"],
+      color: ["get", "color"],
       fillOpacity: ["get", "fillOpacity"],
       width: ["get", "width"],
       pattern: ["get", "pattern"],
@@ -35,7 +35,7 @@ describe("propertyLook", () => {
 describe("ruleLook", () => {
   it("turns a fixed rule into literals and says which pattern and dash are fixed", () => {
     expect(ruleLook({ kind: "fixed", look: OTHER })).toEqual({
-      colour: "#e69f00",
+      color: "#e69f00",
       fillOpacity: 0.8,
       width: 3,
       pattern: "dots",
@@ -129,7 +129,7 @@ describe("ruleLook", () => {
       cases: [],
       fallback: OTHER,
     });
-    expect(look?.colour).toBe("#e69f00");
+    expect(look?.color).toBe("#e69f00");
   });
 
   it("steps over the number, the first look below the second minimum and for a missing value", () => {
@@ -151,7 +151,7 @@ describe("ruleLook", () => {
       100,
       6,
     ]);
-    expect(look?.colour).toEqual([
+    expect(look?.color).toEqual([
       "step",
       ["to-number", ["get", "density"], 10],
       "#0072b2",

@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import type { AttributionEntry } from "@mapcairn/core";
 import { memoLast } from "../lit/memoLast";
-import { catalogueView } from "./catalogueView";
+import { catalogView } from "./catalogView";
 import type { DataLayers } from "./dataLayers";
 import type { DataLayersSession } from "./dataLayersSession";
 import {
@@ -38,7 +38,7 @@ export function createDataLayersReader(
 ): DataLayersReader {
   const { now } = session;
   let collated: { language: string; collator: Intl.Collator } | undefined;
-  const statusMemo = memoLast<DataLayers["catalogue"]>();
+  const statusMemo = memoLast<DataLayers["catalog"]>();
   const layersMemo = memoLast<DataLayers["layers"]>();
   const selectedMemo = memoLast<DataLayers["selected"]>();
   const choicesMemo = memoLast<DataLayers["choices"]>();
@@ -55,7 +55,7 @@ export function createDataLayersReader(
       }
       const { collator } = collated;
       const snapshot = session.getSnapshot();
-      const { state, catalogue, awaited, definitions, byId } = snapshot;
+      const { state, catalog, awaited, definitions, byId } = snapshot;
       const year = String(new Date(now()).getUTCFullYear());
       return wholeMemo([snapshot, collator, year], () => {
         const layers = layersMemo([collator, definitions, state], () =>
@@ -63,10 +63,10 @@ export function createDataLayersReader(
         );
         return {
           layers,
-          catalogue: statusMemo([catalogue, awaited], () =>
-            catalogueView(catalogue, awaited),
+          catalog: statusMemo([catalog, awaited], () =>
+            catalogView(catalog, awaited),
           ),
-          retryCatalogue: session.retryCatalogue,
+          retryCatalog: session.retryCatalog,
           selected: selectedMemo(
             [layers, state.identified, state.selection],
             () => selectedOf(layers, state.identified, state.selection),

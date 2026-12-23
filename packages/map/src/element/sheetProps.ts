@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type {
-  MessageCatalogue,
+  MessageCatalog,
   ReadingDirection,
   SheetSection,
   UnitSystem,
@@ -33,7 +33,7 @@ import {
   directionsPart,
   directionsServicesOf,
 } from "../tools";
-import type { FreeCentreReader } from "../tools/Directions/freeCentreTarget";
+import type { FreeCenterReader } from "../tools/Directions/freeCenterTarget";
 import type { Announce } from "../ui";
 import type { HostText } from "./hostText";
 import { mountedShortcuts } from "./mountedShortcuts";
@@ -63,17 +63,17 @@ export interface SheetInputs {
   /**
    * The map's engine adapter once it exists, which "Show on map", an import
    * and Save image move or read, and its view, which decides where "at the
-   * map centre" is.
+   * map center" is.
    */
   readonly map: Pick<MapContextValue, "adapter" | "view">;
   /** Reads the middle of what the chrome leaves free, one for each map so its answer stays the same while nothing moves. */
-  readonly freeCentre: FreeCentreReader;
+  readonly freeCenter: FreeCenterReader;
   /** What the Layers and Shapes sections reach the page with. */
   readonly sheetServices: SheetServices;
   /** Whether the device says it is online, which words a failed layer load. */
   readonly online: boolean;
-  /** The catalogue the sheet words itself and its announcements from. */
-  readonly messages: MessageCatalogue;
+  /** The catalog the sheet words itself and its announcements from. */
+  readonly messages: MessageCatalog;
   /** Speaks the sheet's announcements. */
   readonly announce: Announce;
   /** Whether the person prefers reduced motion. */
@@ -120,7 +120,7 @@ export function mountedSheetProps(
     draw,
     directions,
     map,
-    freeCentre,
+    freeCenter,
     sheetServices,
     online,
     messages,
@@ -167,7 +167,7 @@ export function mountedSheetProps(
     },
     directionsServicesOf(
       reads.directions,
-      freeCentre.read(chromeGeometryOf(chromeState), map, direction),
+      freeCenter.read(chromeGeometryOf(chromeState), map, direction),
       direction,
     ),
   );
@@ -184,7 +184,7 @@ export function mountedSheetProps(
             lookupNote: text.pinLookupNote,
           }
         : undefined,
-      onDropPin: controller.dropPinAtCentre,
+      onDropPin: controller.dropPinAtCenter,
       onShowPin: controller.showPin,
       layersPart: layersInputs,
       imageShapes: tools.has("draw") ? draw.shapes : undefined,
@@ -244,7 +244,7 @@ export function mountedSheetProps(
 function pinTakeover(
   { surface }: MapControllerState,
   pin: SheetParts["pin"],
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
   hasPanel: boolean,
   leavePin: () => void,
 ): SheetTakeover | null {

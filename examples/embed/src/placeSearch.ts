@@ -141,7 +141,7 @@ function toSearchResult(raw: unknown): SearchResult | null {
     id: item.id,
     label: item.name,
     ...(item.area ? { secondaryLabel: item.area } : {}),
-    centre: { lat: item.lat, lng: item.lon },
+    center: { lat: item.lat, lng: item.lon },
     ...(bounds ? { bounds } : {}),
   };
 }
@@ -158,7 +158,7 @@ function toSearchResults(body: unknown): readonly SearchResult[] {
 
 /**
  * Requests one path of the service and returns its parsed JSON. Turns every
- * failure into the port's errors: a cancelled signal is a `PortAbortError`,
+ * failure into the port's errors: a canceled signal is a `PortAbortError`,
  * no answer is `network`, an error status is the kind `failureKindForStatus`
  * gives, and an unreadable body is `invalid`. Whether the device is offline
  * is the map's to say, not the provider's.

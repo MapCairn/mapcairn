@@ -28,8 +28,8 @@ import {
   workerRefusalProblems,
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
 } from "../../../../scripts/release/bundleLeg.mjs";
-import { BUILT_IN_BASEMAP_CATALOGUE } from "../basemaps";
-import { EN_GB_CATALOGUE } from "../messages/en-GB";
+import { BUILT_IN_BASEMAP_CATALOG } from "../basemaps";
+import { EN_US_CATALOG } from "../messages/en-US";
 
 const PAGE = "http://127.0.0.1:4196";
 
@@ -37,7 +37,7 @@ describe("the bundle leg's policy", () => {
   it("is the policy the embed example builds for a host with the built-in basemaps, and no inline source", () => {
     expect(BUNDLE_POLICY).toBe(
       buildContentSecurityPolicy({
-        basemaps: [BUILT_IN_BASEMAP_CATALOGUE.basemaps[0]].filter(
+        basemaps: [BUILT_IN_BASEMAP_CATALOG.basemaps[0]].filter(
           (basemap) => basemap !== undefined,
         ),
         layers: [],
@@ -398,10 +398,8 @@ describe("privateElementProblems", () => {
     expect(privateElementProblems(good)).toEqual([]);
   });
 
-  it("waits for the words the English catalogue gives the globe", () => {
-    expect(GLOBE_ANNOUNCEMENT).toBe(
-      EN_GB_CATALOGUE["announce.projection.globe"],
-    );
+  it("waits for the words the English catalog gives the globe", () => {
+    expect(GLOBE_ANNOUNCEMENT).toBe(EN_US_CATALOG["announce.projection.globe"]);
   });
 
   it.each([
@@ -655,7 +653,7 @@ describe("workerRefusalProblems", () => {
 });
 
 describe("the language page of the bundle leg", () => {
-  const english = EN_GB_CATALOGUE["chrome.endStack.zoomIn"];
+  const english = EN_US_CATALOG["chrome.endStack.zoomIn"];
   const supplied = LANGUAGE_CONTROL_LABEL;
 
   it("reads the label the page's own language gives the zoom button", () => {

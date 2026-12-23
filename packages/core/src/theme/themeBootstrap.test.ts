@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
-import type { LanguageOption } from "../messages/languageCatalogue";
+import type { LanguageOption } from "../messages/languageCatalog";
 import { parseThemeChoice, resolveTheme } from "./theme";
 import { buildThemeBootstrapScript } from "./themeBootstrap";
 import {
@@ -228,19 +228,19 @@ describe("buildThemeBootstrapScript", () => {
   });
 
   it("sets lang to a stored language the host offers", () => {
-    const offered = ["en-GB", "af"];
+    const offered = ["en-US", "af"];
     expect(run("light", "light", { language: '"af"', offered }).lang).toBe(
       "af",
     );
-    expect(run("light", "light", { language: '"en-GB"', offered }).lang).toBe(
-      "en-GB",
+    expect(run("light", "light", { language: '"en-US"', offered }).lang).toBe(
+      "en-US",
     );
   });
 
   it("sets right-to-left direction for a stored offered language before paint", () => {
     const result = run("light", "light", {
       language: '"ar"',
-      offered: ["en-GB", "ar"],
+      offered: ["en-US", "ar"],
     });
     expect(result.lang).toBe("ar");
     expect(result.dir).toBe("rtl");
@@ -249,7 +249,7 @@ describe("buildThemeBootstrapScript", () => {
   it("leaves a fixed page's language and direction alone", () => {
     const result = run("light", "light", {
       language: '"ar"',
-      offered: ["en-GB", "ar"],
+      offered: ["en-US", "ar"],
       fixedLanguage: true,
     });
     expect(result.lang).toBeUndefined();
@@ -278,7 +278,7 @@ describe("buildThemeBootstrapScript", () => {
   });
 
   it("leaves lang alone for no stored language, an unoffered or invalid one, or no offered list", () => {
-    const offered = ["en-GB", "af"];
+    const offered = ["en-US", "af"];
     for (const language of [null, '"fr"', "af", "{", "null", '"AF"']) {
       expect(
         run("light", "light", { language, offered }).lang,
@@ -309,8 +309,8 @@ describe("buildThemeBootstrapScript", () => {
     expect(script).toBe(buildThemeBootstrapScript());
     expect(script).not.toContain("\n");
     expect(new TextEncoder().encode(script).length).toBeLessThan(1000);
-    const withLanguages = buildThemeBootstrapScript(["en-GB", "af"]);
-    expect(withLanguages).toBe(buildThemeBootstrapScript(["en-GB", "af"]));
+    const withLanguages = buildThemeBootstrapScript(["en-US", "af"]);
+    expect(withLanguages).toBe(buildThemeBootstrapScript(["en-US", "af"]));
     expect(new TextEncoder().encode(withLanguages).length).toBeLessThan(1200);
   });
 

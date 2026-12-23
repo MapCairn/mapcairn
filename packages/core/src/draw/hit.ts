@@ -128,7 +128,7 @@ function insideRing(at: PixelPoint, ring: readonly PixelPoint[]): boolean {
 
 /** The ring a shape's interior is tested against, or null for a shape with none. */
 function hitRing(shape: DrawShape): readonly LatLng[] | null {
-  if (shape.kind === "circle" && shape.radiusMetres !== undefined) {
+  if (shape.kind === "circle" && shape.radiusMeters !== undefined) {
     return shapeRing(shape);
   }
   if (shape.kind === "polygon" && shape.vertices.length >= 3) {

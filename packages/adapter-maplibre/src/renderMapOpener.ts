@@ -28,10 +28,10 @@ export interface RenderMapOpenerHost {
   sourceMap(): MapLibreMap | undefined;
   /** The shape the ui chose; it wins over any projection a style asks for. */
   projection(): MapProjection;
-  /** The zoom limits of the current basemap, in normalised zoom. */
+  /** The zoom limits of the current basemap, in normalized zoom. */
   zoomLimits(): { readonly min: number; readonly max: number };
-  /** The engine's zoom for a normalised zoom. */
-  engineZoom(normalisedZoom: number): number;
+  /** The engine's zoom for a normalized zoom. */
+  engineZoom(normalizedZoom: number): number;
   /** Sets the chosen shape on `map`. */
   applyProjection(map: MapLibreMap): void;
   /** The engine's request transform, the same as the map on screen has. */

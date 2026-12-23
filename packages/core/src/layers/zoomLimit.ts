@@ -12,12 +12,12 @@ import {
  * @internal
  */
 export function hasZoomWindow(definition: LayerDefinition): boolean {
-  const { minzoom, maxzoom } = zoomWindow(definition);
-  return minzoom !== undefined || maxzoom !== undefined;
+  const { minZoom, maxZoom } = zoomWindow(definition);
+  return minZoom !== undefined || maxZoom !== undefined;
 }
 
 /**
- * Which way to zoom for a layer to show, and to which normalised zoom level.
+ * Which way to zoom for a layer to show, and to which normalized zoom level.
  * `zoom-in` means the view is wider than the layer's minimum, and `zoom-out`
  * that it is closer than the layer's maximum.
  */
@@ -27,26 +27,26 @@ export type ZoomLimit =
 
 /**
  * The zoom a layer's own definition asks for: a query layer's
- * `source.minzoom`, and a vector tile layer's `minzoom` and `maxzoom`. Both
- * are normalised levels, so they compare with the map's zoom as they stand.
- * A raster tile source's `maxzoom` is not one: it is the deepest tile level
+ * `source.minZoom`, and a vector tile layer's `minZoom` and `maxZoom`. Both
+ * are normalized levels, so they compare with the map's zoom as they stand.
+ * A raster tile source's `maxZoom` is not one: it is the deepest tile level
  * the service has, and the engine scales beyond it.
  */
 function zoomWindow(definition: LayerDefinition): {
-  readonly minzoom?: number;
-  readonly maxzoom?: number;
+  readonly minZoom?: number;
+  readonly maxZoom?: number;
 } {
   if (isQueryLayer(definition)) {
-    return { minzoom: definition.source.minzoom };
+    return { minZoom: definition.source.minZoom };
   }
   if (isVectorTileLayer(definition)) {
-    return { minzoom: definition.minzoom, maxzoom: definition.maxzoom };
+    return { minZoom: definition.minZoom, maxZoom: definition.maxZoom };
   }
   return {};
 }
 
 /**
- * Which way to zoom for a layer to show at a normalised `zoom`, or null when
+ * Which way to zoom for a layer to show at a normalized `zoom`, or null when
  * the zoom is inside its window or it has none. Built from the definition
  * alone, so it names no layer.
  *
@@ -56,12 +56,12 @@ export function layerZoomLimit(
   definition: LayerDefinition,
   zoom: number,
 ): ZoomLimit | null {
-  const { minzoom, maxzoom } = zoomWindow(definition);
-  if (minzoom !== undefined && zoom < minzoom) {
-    return { kind: "zoom-in", level: minzoom };
+  const { minZoom, maxZoom } = zoomWindow(definition);
+  if (minZoom !== undefined && zoom < minZoom) {
+    return { kind: "zoom-in", level: minZoom };
   }
-  if (maxzoom !== undefined && zoom >= maxzoom) {
-    return { kind: "zoom-out", level: maxzoom };
+  if (maxZoom !== undefined && zoom >= maxZoom) {
+    return { kind: "zoom-out", level: maxZoom };
   }
   return null;
 }

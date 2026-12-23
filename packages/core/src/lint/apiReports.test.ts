@@ -19,7 +19,7 @@ import {
   generateReports,
   main,
   run,
-  summariseMessages,
+  summarizeMessages,
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
 } from "../../../../scripts/apiReports.mjs";
 import {
@@ -143,9 +143,9 @@ describe("changedLines", () => {
   });
 });
 
-describe("summariseMessages", () => {
+describe("summarizeMessages", () => {
   it("counts the messages of each kind", () => {
-    const summary = summariseMessages([
+    const summary = summarizeMessages([
       { id: "ae-undocumented" },
       { id: "ae-undocumented" },
       { id: "tsdoc-param-tag-with-invalid-name" },

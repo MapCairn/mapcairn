@@ -5,8 +5,8 @@
 ```ts
 
 import type { BasemapDefinition } from '@mapcairn/core';
-import type { ClipboardPort } from '@mapcairn/core';
 import type { ClipboardResult } from '@mapcairn/core';
+import type { ClipboardWriter } from '@mapcairn/core';
 import type { DevicePreferences } from '@mapcairn/core';
 import type { DevicePreferencesValue } from '@mapcairn/core';
 import type { DrawnLayer } from '@mapcairn/core';
@@ -21,7 +21,7 @@ import type { FileSaver } from '@mapcairn/core';
 import type { FileSaveResult } from '@mapcairn/core';
 import type { IdentifiableLayerDefinition } from '@mapcairn/core';
 import type { LatLng } from '@mapcairn/core';
-import type { LayerCatalogue } from '@mapcairn/core';
+import type { LayerCatalog } from '@mapcairn/core';
 import type { LayerDefinition } from '@mapcairn/core';
 import type { LayerSource } from '@mapcairn/core';
 import { LocationErrorKind } from '@mapcairn/core';
@@ -29,7 +29,7 @@ import type { LocationFix } from '@mapcairn/core';
 import type { LocationProvider } from '@mapcairn/core';
 import type { MapAdapter } from '@mapcairn/core';
 import type { MapHostElement } from '@mapcairn/core';
-import type { MessageCatalogue } from '@mapcairn/core';
+import type { MessageCatalog } from '@mapcairn/core';
 import type { MessageKey } from '@mapcairn/core';
 import type { OpenedFile } from '@mapcairn/core';
 import type { QueryArea } from '@mapcairn/core';
@@ -64,7 +64,7 @@ export interface ClipboardControls {
 
 // @public
 export interface ClipboardSubject {
-    readonly clipboard: ClipboardPort;
+    readonly clipboard: ClipboardWriter;
     readonly controls: ClipboardControls;
 }
 
@@ -169,15 +169,15 @@ export interface FileSaverSubject {
 export const HOST_SUPPLIED_PORT_NAMES: readonly ["featureQuery", "selection"];
 
 // @public
-export interface LayerCatalogueControls {
+export interface LayerCatalogControls {
     readonly layers: readonly LayerDefinition[];
     settle(): Promise<void>;
 }
 
 // @public
-export interface LayerCatalogueSubject {
-    readonly catalogue: LayerCatalogue;
-    readonly controls: LayerCatalogueControls;
+export interface LayerCatalogSubject {
+    readonly catalog: LayerCatalog;
+    readonly controls: LayerCatalogControls;
 }
 
 // @public
@@ -233,11 +233,11 @@ export interface MapAdapterControls {
     simulateBasemapUnavailable(): void;
     simulateClick(latlng: LatLng): void;
     simulateFatalError(): void;
+    simulateFeatureClick(layerId: string, featureId: string): void;
     simulateFeatureHits(hits: readonly {
         readonly layerId: string;
         readonly featureId: string;
     }[]): void;
-    simulateFeatureTap(layerId: string, featureId: string): void;
     simulateLoading(loading: boolean): void;
     simulateTileError(): void;
     simulateTileFormatFailure(layerId: string): void;
@@ -255,14 +255,14 @@ export interface MapAdapterSubject {
 }
 
 // @public
-export interface MessageCatalogueFixture {
-    readonly create: () => MessageCatalogue;
+export interface MessageCatalogFixture {
+    readonly create: () => MessageCatalog;
     readonly createIsolating: (language: string, options: {
         readonly direction?: "ltr" | "rtl";
         readonly isolateParameters?: boolean;
-    }) => MessageCatalogue;
-    readonly createMissingKey: (key: MessageKey) => MessageCatalogue;
-    readonly createWith: (language: string, values: Partial<Record<MessageKey, string>>, numberingSystem?: string) => MessageCatalogue;
+    }) => MessageCatalog;
+    readonly createMissingKey: (key: MessageKey) => MessageCatalog;
+    readonly createWith: (language: string, values: Partial<Record<MessageKey, string>>, numberingSystem?: string) => MessageCatalog;
 }
 
 // @public
@@ -283,10 +283,10 @@ export interface PortContractRunners {
     readonly featureQuery: typeof runFeatureQueryContract;
     readonly fileOpener: typeof runFileOpenerContract;
     readonly fileSaver: typeof runFileSaverContract;
-    readonly layers: typeof runLayerCatalogueContract;
+    readonly layers: typeof runLayerCatalogContract;
     readonly layerSource: typeof runLayerSourceContract;
     readonly location: typeof runLocationProviderContract;
-    readonly messages: typeof runMessageCatalogueContract;
+    readonly messages: typeof runMessageCatalogContract;
     readonly preferences: typeof runDevicePreferencesContract;
     readonly routing: typeof runRoutingProviderContract;
     readonly search: typeof runSearchProviderContract;
@@ -346,7 +346,7 @@ export function runFileOpenerContract(name: string, create: () => FileOpenerSubj
 export function runFileSaverContract(name: string, create: () => FileSaverSubject): void;
 
 // @public
-export function runLayerCatalogueContract(name: string, create: () => LayerCatalogueSubject): void;
+export function runLayerCatalogContract(name: string, create: () => LayerCatalogSubject): void;
 
 // @public
 export function runLayerSourceContract(name: string, create: () => LayerSourceSubject): void;
@@ -358,7 +358,7 @@ export function runLocationProviderContract(name: string, create: () => Location
 export function runMapAdapterContract(name: string, create: () => MapAdapterSubject): void;
 
 // @public
-export function runMessageCatalogueContract(name: string, fixture: MessageCatalogueFixture): void;
+export function runMessageCatalogContract(name: string, fixture: MessageCatalogFixture): void;
 
 // @public
 export function runRoutingProviderContract(name: string, create: () => RoutingProviderSubject): void;

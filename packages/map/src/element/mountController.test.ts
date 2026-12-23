@@ -5,12 +5,12 @@ import {
   announcePinCleared,
   announcePinDropped,
   type BasemapDefinition,
-  BUILT_IN_BASEMAP_CATALOGUE,
+  BUILT_IN_BASEMAP_CATALOG,
   createFakeServices,
-  createMessageCatalogue,
-  EN_GB_CATALOGUE,
-  emptyLayerCatalogue,
-  FakeLayerCatalogue,
+  createMessageCatalog,
+  EN_US_CATALOG,
+  emptyLayerCatalog,
+  FakeLayerCatalog,
   type FakeMapAdapter,
   formatMessage,
   type LatLng,
@@ -19,7 +19,7 @@ import {
   MemoryUrlState,
   SAMPLE_TILE_LAYER,
   type Services,
-  serialiseUrlHash,
+  serializeUrlHash,
   type UrlStateValue,
   type ViewState,
 } from "@mapcairn/core";
@@ -166,7 +166,7 @@ afterEach(async () => {
 
 describe("a view the page writes as the element draws the map again", () => {
   it("is where the redrawn map is, over what the map saved before", async () => {
-    const services = createFakeServices({ layers: emptyLayerCatalogue });
+    const services = createFakeServices({ layers: emptyLayerCatalog });
     const element = hostElement(services);
     document.body.append(element);
     await vi.waitFor(() => expect(element.map).toBeDefined());
@@ -199,7 +199,7 @@ class HeldUrlState extends MemoryUrlState {
 }
 
 describe("a new list of basemaps and an id only it has, written in one turn", () => {
-  const [bright, other] = BUILT_IN_BASEMAP_CATALOGUE.basemaps as readonly [
+  const [bright, other] = BUILT_IN_BASEMAP_CATALOG.basemaps as readonly [
     BasemapDefinition,
     BasemapDefinition,
   ];
@@ -231,7 +231,7 @@ describe("a new list of basemaps and an id only it has, written in one turn", ()
   ])("draws it on the new map, with %s", async (_name, steps, url) => {
     const tools = harness();
     const services = createFakeServices({
-      layers: emptyLayerCatalogue,
+      layers: emptyLayerCatalog,
       createMapAdapter: tools.dependencies.createMapAdapter,
       url,
     });
@@ -305,7 +305,7 @@ describe("what a mounted map keeps", () => {
     const { handle } = await mountedOver(state);
     handle.setView(LINKED, { animate: false });
     await vi.waitFor(() => expect(state.url.writes.length).toBeGreaterThan(0));
-    expect(serialiseUrlHash(state.url.read())).toBe(
+    expect(serializeUrlHash(state.url.read())).toBe(
       "#map=12.35/-26.20410/28.04730&basemap=bright",
     );
     handle.destroy();
@@ -328,7 +328,7 @@ describe("what a mounted map keeps", () => {
     expect(state.url.read().layers?.enabled).toEqual([id]);
   });
 
-  it("follows the layer catalogue and the selection while it is drawn, and stops following when it is destroyed", async () => {
+  it("follows the layer catalog and the selection while it is drawn, and stops following when it is destroyed", async () => {
     let following = 0;
     const count = <
       T extends {
@@ -358,7 +358,7 @@ describe("what a mounted map keeps", () => {
           ...tools.dependencies,
           decorateServices: (services: Services) => ({
             ...services,
-            layers: count(new FakeLayerCatalogue([SAMPLE_TILE_LAYER])),
+            layers: count(new FakeLayerCatalog([SAMPLE_TILE_LAYER])),
             selection: count(new MemoryFeatureSelection()),
           }),
         },
@@ -382,7 +382,7 @@ describe("what a mounted map keeps", () => {
     });
     handle.setView(LINKED, { animate: false });
     await vi.waitFor(() => expect(state.url.read().view).toEqual(LINKED));
-    expect(serialiseUrlHash(state.url.read())).toBe(
+    expect(serializeUrlHash(state.url.read())).toBe(
       "#map=12.35/-26.20410/28.04730&basemap=bright",
     );
     expect(warn).toHaveBeenCalledTimes(1);
@@ -516,7 +516,7 @@ describe("the pin on a mounted map", () => {
     await gone(element, MARKER);
     await vi.waitFor(() => expect(document.activeElement).toBe(map));
     const cleared = formatMessage(
-      createMessageCatalogue("en-GB", EN_GB_CATALOGUE),
+      createMessageCatalog("en-US", EN_US_CATALOG),
       announcePinCleared(),
     );
     await vi.waitFor(() => expect(words(element)).toContain(cleared), {
@@ -565,7 +565,7 @@ describe("the pin on a mounted map", () => {
     );
   });
 
-  it("is dropped at the place pressed, not at the centre", async () => {
+  it("is dropped at the place pressed, not at the center", async () => {
     const { element, tools } = await mountedOver(hostState(), {
       tools: ["layers"],
     });
@@ -581,7 +581,7 @@ describe("the pin on a mounted map", () => {
     const pressed = tools.adapters[0]?.unproject(point);
     expect(pressed).not.toEqual(tools.adapters[0]?.getView().center);
     const said = formatMessage(
-      createMessageCatalogue("en-GB", EN_GB_CATALOGUE),
+      createMessageCatalog("en-US", EN_US_CATALOG),
       announcePinDropped(pressed as LatLng),
     );
     await vi.waitFor(() => expect(words(element)).toContain(said), {
@@ -630,7 +630,7 @@ describe("the sheet of a mounted map", () => {
     (await button(element, "Resize panel")).click();
 
     const said = formatMessage(
-      createMessageCatalogue("en-GB", EN_GB_CATALOGUE),
+      createMessageCatalog("en-US", EN_US_CATALOG),
       announceDetent("full"),
     );
     await vi.waitFor(() =>
@@ -646,7 +646,7 @@ describe("an element's first map over a shared link", () => {
   it("starts where the link says, which the page's markup does not override", async () => {
     const url = new MemoryUrlState({ view: LINKED });
     const element = hostElement(
-      createFakeServices({ layers: emptyLayerCatalogue, url }),
+      createFakeServices({ layers: emptyLayerCatalog, url }),
     );
     element.setAttribute("zoom", "5");
     document.body.append(element);

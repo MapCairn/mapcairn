@@ -3,8 +3,8 @@
 import { test as base, expect } from "@playwright/test";
 import { MapPage } from "./pages/MapPage";
 import {
-  type CatalogueText,
-  catalogueText,
+  type CatalogText,
+  catalogText,
   offerSampleLanguages,
   SAMPLE_LANGUAGES,
   storedLanguage,
@@ -53,7 +53,7 @@ export interface MapCairnFixtures {
   /** Console messages from the page, in order. */
   readonly consoleMessages: string[];
   /** The text of the language the page speaks, by message key. */
-  readonly messages: CatalogueText;
+  readonly messages: CatalogText;
 }
 
 /**
@@ -119,7 +119,7 @@ export const test = base.extend<MapCairnFixtures & MapCairnOptions>({
   direction: ["ltr", { option: true }],
   language: [null, { option: true }],
   messages: async ({ language }, use) => {
-    await use(catalogueText(language));
+    await use(catalogText(language));
   },
   consoleMessages: async ({ page }, use) => {
     const messages: string[] = [];
@@ -157,7 +157,7 @@ export const test = base.extend<MapCairnFixtures & MapCairnOptions>({
       const scripted = await page.evaluate(
         () =>
           window.__MAPCAIRN_TEST_SERVICES__ !== undefined ||
-          window.__MAPCAIRN_TEST_CATALOGUE__ !== undefined,
+          window.__MAPCAIRN_TEST_CATALOG__ !== undefined,
       );
       if (scripted) {
         expect(

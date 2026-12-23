@@ -6,7 +6,7 @@ import {
   gestureTable,
   overBudget,
   percentile,
-  summariseRuns,
+  summarizeRuns,
 } from "./frameStats";
 
 const run = (overrides: Partial<GestureRun> = {}): GestureRun => ({
@@ -36,9 +36,9 @@ describe("percentile", () => {
   });
 });
 
-describe("summariseRuns", () => {
+describe("summarizeRuns", () => {
   it("pools the gaps of every run and takes the median of the per-run counts", () => {
-    const summary = summariseRuns([
+    const summary = summarizeRuns([
       run({ gaps: [10, 20], longFrames: [], layouts: 4 }),
       run({ gaps: [30, 40], longFrames: [70], layouts: 8 }),
       run({ gaps: [50, 60], longFrames: [70, 80, 90], layouts: 6 }),
@@ -52,7 +52,7 @@ describe("summariseRuns", () => {
   });
 
   it("counts the long frames and layouts of a run, not of all runs together", () => {
-    const summary = summariseRuns([run(), run()]);
+    const summary = summarizeRuns([run(), run()]);
     expect(summary.longFrames).toBe(2);
   });
 });
@@ -63,7 +63,7 @@ describe("overBudget", () => {
   it("says nothing while every figure is inside the budget", () => {
     expect(
       overBudget(
-        { ...summariseRuns([run({ gaps: [30, 30, 30, 30, 100] })]) },
+        { ...summarizeRuns([run({ gaps: [30, 30, 30, 30, 100] })]) },
         budget,
         "Drag pan",
       ),
@@ -72,7 +72,7 @@ describe("overBudget", () => {
 
   it("names each figure that is over, with the figure and the limit", () => {
     const problems = overBudget(
-      summariseRuns([run({ gaps: [200, 300, 500] })]),
+      summarizeRuns([run({ gaps: [200, 300, 500] })]),
       budget,
       "Wheel zoom",
     );
@@ -87,7 +87,7 @@ describe("overBudget", () => {
 describe("gestureTable", () => {
   it("sets the gestures side by side in whole units", () => {
     const table = gestureTable({
-      "Drag pan": summariseRuns([run()]),
+      "Drag pan": summarizeRuns([run()]),
     });
     const [header, rule, row] = table.split("\n");
     expect(header).toContain("Gesture");

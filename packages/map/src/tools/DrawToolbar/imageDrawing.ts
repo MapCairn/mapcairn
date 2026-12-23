@@ -5,7 +5,7 @@ import {
   imageMarksFor,
   type MapImageDrawing,
 } from "@mapcairn/core";
-import { parseColour, toHex, tokenValues } from "@mapcairn/theme";
+import { parseColor, toHex, tokenValues } from "@mapcairn/theme";
 
 /**
  * The shapes as a drawing for a saved map image, in the light theme's draw ink
@@ -22,10 +22,10 @@ export function drawingForImage(
   if (marks.length === 0) {
     return undefined;
   }
-  const colours = tokenValues.themeValues.light.colour;
+  const colors = tokenValues.themeValues.light.color;
   return {
-    colour: toHex(parseColour(colours.mapDrawLine)),
-    halo: toHex(parseColour(colours.mapHalo)),
+    color: toHex(parseColor(colors.mapDrawLine)),
+    halo: toHex(parseColor(colors.mapHalo)),
     marks,
   };
 }

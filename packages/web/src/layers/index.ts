@@ -3,10 +3,10 @@
 import {
   createDecoderRegistry,
   createFormatterRegistry,
-  createMessageCatalogue,
-  createStaticLayerCatalogue,
-  EN_GB_CATALOGUE,
-  type LayerCatalogue,
+  createMessageCatalog,
+  createStaticLayerCatalog,
+  EN_US_CATALOG,
+  type LayerCatalog,
   type LayerDefinition,
   resolveText,
 } from "@mapcairn/core";
@@ -30,8 +30,8 @@ const modules = import.meta.glob<LayerDefinition>("./definitions/*.ts", {
   import: "default",
 });
 
-/** The words the host's catalogue order is judged by, so it is the same in every language. */
-const ENGLISH = createMessageCatalogue("en-GB", EN_GB_CATALOGUE);
+/** The words the host's catalog order is judged by, so it is the same in every language. */
+const ENGLISH = createMessageCatalog("en-US", EN_US_CATALOG);
 
 /** A definition's group and name in English, joined so groups sort before names. */
 function sortKey(definition: LayerDefinition): string {
@@ -39,7 +39,7 @@ function sortKey(definition: LayerDefinition): string {
 }
 
 /** English collation, fixed so the server and the browser order layers alike. */
-const ENGLISH_ORDER = new Intl.Collator("en-GB");
+const ENGLISH_ORDER = new Intl.Collator("en-US");
 
 /**
  * The host's layers, ordered by group and then by name, as the English words
@@ -50,15 +50,15 @@ export const LAYER_DEFINITIONS: readonly LayerDefinition[] = Object.values(
 ).sort((a, b) => ENGLISH_ORDER.compare(sortKey(a), sortKey(b)));
 
 /**
- * The catalogue the composition root hands the ui, checked against the tile
+ * The catalog the composition root hands the ui, checked against the tile
  * placeholders the map adapter fills (`MapAdapter.urlPlaceholders`). It validates every
  * definition once, so a broken one stops the app at start-up in development
  * and in tests rather than when someone turns it on.
  */
-export function createHostLayerCatalogue(
+export function createHostLayerCatalog(
   urlPlaceholders: readonly string[],
-): LayerCatalogue {
-  return createStaticLayerCatalogue(LAYER_DEFINITIONS, {
+): LayerCatalog {
+  return createStaticLayerCatalog(LAYER_DEFINITIONS, {
     decoders: LAYER_DECODERS,
     formatters: LAYER_FORMATTERS,
     urlPlaceholders,

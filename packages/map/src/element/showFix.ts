@@ -8,8 +8,8 @@ import {
 
 /** The closest zoom a location fix is fitted to. */
 const LOCATE_ZOOM = 15;
-/** The most of a coarse fix's accuracy circle that is fitted, in metres, so a very coarse fix does not zoom the map out to a region. */
-const LOCATE_MAX_FIT_RADIUS_METRES = 25_000;
+/** The most of a coarse fix's accuracy circle that is fitted, in meters, so a very coarse fix does not zoom the map out to a region. */
+const LOCATE_MAX_FIT_RADIUS_METERS = 25_000;
 /** Space kept clear around the fitted circle, in pixels. */
 const LOCATE_FIT_PADDING_PX = 32;
 
@@ -29,7 +29,7 @@ export function showFix(
   adapter.fitBounds(
     boundsAroundPoint(
       fix.position,
-      Math.min(fix.accuracyMetres, LOCATE_MAX_FIT_RADIUS_METRES),
+      Math.min(fix.accuracyMeters, LOCATE_MAX_FIT_RADIUS_METERS),
     ),
     {
       maxZoom: LOCATE_ZOOM,

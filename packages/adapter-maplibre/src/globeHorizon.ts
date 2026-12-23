@@ -47,7 +47,7 @@ function clippingPlaneOf(
   }
 }
 
-/** Where `place` is on the unit sphere, in the engine's axes: y towards the north pole, z towards longitude 0 on the equator. */
+/** Where `place` is on the unit sphere, in the engine's axes: y toward the north pole, z toward longitude 0 on the equator. */
 function onUnitSphere(place: LatLng): [number, number, number] {
   const lambda = place.lng * DEGREES_TO_RADIANS;
   const phi = place.lat * DEGREES_TO_RADIANS;

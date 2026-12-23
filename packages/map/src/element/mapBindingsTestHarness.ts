@@ -9,8 +9,8 @@ import type {
   FakeServices,
   FormatterRegistry,
   MapAdapter,
-  MapFeatureTap,
-  MessageCatalogue,
+  MapFeatureClick,
+  MessageCatalog,
   UnitSystem,
 } from "@mapcairn/core";
 import type { DataLayers } from "../layers/dataLayers";
@@ -27,16 +27,16 @@ const noop = () => undefined;
 
 /** What {@link mountLayersBinding} is given. */
 export interface MountLayersBindingOptions {
-  /** The services the catalogue and the source come from. */
+  /** The services the catalog and the source come from. */
   readonly services: FakeServices;
   /** The engine to draw on, or null for a map that has none yet. */
   readonly adapter: MapAdapter | null;
-  /** The catalogue the labels are worded in. Defaults to the services'. */
-  readonly messages?: MessageCatalogue;
+  /** The catalog the labels are worded in. Defaults to the services'. */
+  readonly messages?: MessageCatalog;
   /** The clock. Defaults to `Date.now`. */
   readonly now?: () => number;
   /** Told of each tap on a drawn feature. */
-  readonly onFeatureTap?: (tap: MapFeatureTap) => void;
+  readonly onFeatureClick?: (tap: MapFeatureClick) => void;
   /** The app says taps mean something else. */
   readonly ignoreTaps?: boolean;
   /** The formatters card templates may name. Defaults to the built-ins. */
@@ -49,8 +49,8 @@ export interface MountedLayersBinding {
   readonly layers: () => DataLayers;
   /** Changes whether the app says taps mean something else. */
   readonly setIgnoreTaps: (ignoring: boolean) => void;
-  /** Hands the bindings and the reader another catalogue, as a change of language does. */
-  readonly setMessages: (messages: MessageCatalogue) => void;
+  /** Hands the bindings and the reader another catalog, as a change of language does. */
+  readonly setMessages: (messages: MessageCatalog) => void;
   /** Stops the bindings and the session, as the map leaving the page does. */
   readonly unmount: () => void;
 }
@@ -61,12 +61,12 @@ export function mountLayersBinding({
   adapter,
   messages = services.messages,
   now = Date.now,
-  onFeatureTap,
+  onFeatureClick,
   ignoreTaps = false,
   formatters = DEFAULT_FORMATTERS,
 }: MountLayersBindingOptions): MountedLayersBinding {
   const session = createDataLayersSession({
-    catalogue: services.layers,
+    catalog: services.layers,
     layerSource: services.layerSource,
     now,
     announce: () => noop,
@@ -81,7 +81,7 @@ export function mountLayersBinding({
         messages: current.messages,
         formatters,
         ignoreTaps: current.ignoreTaps,
-        onFeatureTap,
+        onFeatureClick,
       },
     },
     draw: { handles: NO_HANDLES, onHandleDrag: noop, onHandleHover: noop },
@@ -105,7 +105,7 @@ export function mountLayersBinding({
 
 /** What {@link mountDrawBinding} is given. */
 export interface MountDrawBindingOptions {
-  /** The services the ports and the catalogue come from. */
+  /** The services the ports and the catalog come from. */
   readonly services: FakeServices;
   /** The engine to give the handles to. */
   readonly adapter: MapAdapter;

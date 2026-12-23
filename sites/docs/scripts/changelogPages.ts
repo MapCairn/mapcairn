@@ -54,9 +54,9 @@ export function parseChangelog(text: string): Release[] {
   }));
 }
 
-/** The date as people write it in British English, such as `22 November 2026`. */
+/** The date as people write it in American English, such as `November 22, 2026`. */
 function formatDate(iso: string): string {
-  return new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat("en-US", {
     dateStyle: "long",
     timeZone: "UTC",
   }).format(new Date(iso));

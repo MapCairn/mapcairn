@@ -40,7 +40,7 @@ export const MAX_DIRECTION_STOPS = 10;
 export const AREA_MINUTES = [5, 10, 15, 30] as const;
 
 /**
- * Every way of travelling, in the order the interface lists them.
+ * Every way of traveling, in the order the interface lists them.
  *
  * @internal
  */
@@ -193,7 +193,7 @@ export function routeBounds(
 }
 
 /**
- * The ground area of the reachable areas together, in square metres.
+ * The ground area of the reachable areas together, in square meters.
  *
  * @internal
  */
@@ -234,8 +234,8 @@ export function routingErrorMessage(
       return message("error.routing.invalid", {});
     case "unsupported":
       return message("error.routing.unsupported", {});
-    case "unauthorised":
-      return message("error.routing.unauthorised", {});
+    case "unauthorized":
+      return message("error.routing.unauthorized", {});
     case "server":
       return message("error.routing.server", {});
     default:

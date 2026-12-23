@@ -3,7 +3,7 @@
 import {
   announceDetent,
   computeDetentHeights,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
 } from "@mapcairn/core";
 import { fireEvent, screen } from "@testing-library/dom";
 import {
@@ -68,14 +68,14 @@ function flushFrames(): void {
   }
 }
 
-/** The sheet's callbacks, and the catalogue and announcer it is given, as these tests hand them over. */
+/** The sheet's callbacks, and the catalog and announcer it is given, as these tests hand them over. */
 interface Setup {
   readonly props: SheetProps;
-  readonly messages: FakeMessageCatalogue;
+  readonly messages: FakeMessageCatalog;
 }
 
 function setup(overrides: Partial<SheetProps> = {}): Setup {
-  const messages = new FakeMessageCatalogue();
+  const messages = new FakeMessageCatalog();
   return {
     messages,
     props: {
@@ -102,7 +102,7 @@ function setup(overrides: Partial<SheetProps> = {}): Setup {
   };
 }
 
-/** Draws the sheet in the page as the chrome does: one set of words kept for the catalogue. */
+/** Draws the sheet in the page as the chrome does: one set of words kept for the catalog. */
 function mount(state: Setup) {
   const wordsOf = createSheetWords();
   const partProps = (props: SheetProps): SheetPartProps => ({
@@ -158,8 +158,8 @@ describe("sheetPart", () => {
     expect(sheet()).toHaveAttribute("id", "map-options-sheet");
   });
 
-  it("words itself, and announces, with the catalogue and announcer it is given", () => {
-    const messages = new FakeMessageCatalogue({
+  it("words itself, and announces, with the catalog and announcer it is given", () => {
+    const messages = new FakeMessageCatalog({
       overrides: { "chrome.sheet.close": "Maak toe" },
     });
     const announce = vi.fn();
@@ -287,7 +287,7 @@ describe("sheetPart", () => {
       expect(offset()).toBe(HEIGHTS.full - HEIGHTS.half);
     });
 
-    it("snaps back when the pointer is cancelled", () => {
+    it("snaps back when the pointer is canceled", () => {
       const state = setup({ detent: "half" });
       mount(state);
       press(handle(), 400);

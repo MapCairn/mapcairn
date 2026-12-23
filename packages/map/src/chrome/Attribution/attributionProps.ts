@@ -9,7 +9,7 @@ export type { AttributionAboutLink } from "./creditsContent";
 /**
  * What the map credits for the bottom-end slot are drawn from: a compact "Map
  * credits" button (a 44 px target around a small info glyph) that expands into
- * a labelled region of credit links built with `buildAttribution`.
+ * a labeled region of credit links built with `buildAttribution`.
  *
  * @remarks The credits are shown by themselves once, when the map has
  *   started, because the OpenStreetMap attribution guidelines allow them to

@@ -68,7 +68,7 @@ interface PhotonFeature {
 export interface PhotonSuggestionProviderOptions {
   /**
    * The `fetch` to use. Read lazily from `globalThis` when omitted, so a test
-   * or a polyfill installed after construction is still honoured.
+   * or a polyfill installed after construction is still honored.
    */
   readonly fetch?: typeof fetch;
   /**
@@ -131,7 +131,7 @@ function streetLine(properties: PhotonProperties): string {
 
 /**
  * Splits a feature into a short label and the places around it. A feature
- * with no name, such as a house, is labelled by its street line. Parts that
+ * with no name, such as a house, is labeled by its street line. Parts that
  * repeat the label or one another are dropped.
  */
 function toLabels(properties: PhotonProperties): {
@@ -188,7 +188,7 @@ function toSearchResult(feature: PhotonFeature): SearchResult | null {
   return {
     id: `photon:${osm}`,
     ...labels,
-    centre: { lat, lng },
+    center: { lat, lng },
     ...(bounds ? { bounds } : {}),
   };
 }

@@ -6,11 +6,11 @@ import { isHostText } from "./hostText";
 /**
  * What {@link checkDefinitionTexts} found wrong with one key:
  *
- * - `missing`: a definition uses the key and the catalogue has no entry of
+ * - `missing`: a definition uses the key and the catalog has no entry of
  *   its own for it, so the source text is shown in every language.
- * - `blank`: the catalogue's entry is blank or not text, so the source text
+ * - `blank`: the catalog's entry is blank or not text, so the source text
  *   is shown and `resolveText` warns.
- * - `unused`: the catalogue has an entry that none of the definitions uses.
+ * - `unused`: the catalog has an entry that none of the definitions uses.
  *
  * More kinds may be added in a minor release, so a reader handles a kind it
  * does not know as a problem to report.
@@ -42,7 +42,7 @@ const TEMPLATE_POSITIONS: ReadonlySet<string> = new Set([
   "card.lines",
   "list.secondary",
   "controls.unit",
-  "colour.unit",
+  "color.unit",
   "label.template",
 ]);
 
@@ -111,8 +111,8 @@ function isBlank(entry: unknown): boolean {
  *
  * A plain string and a shipped `MessageKey` are not reported, and neither is
  * a layer template (a card's `title` and `lines`, a list's `secondary`, a
- * control's or colour's `unit` and a label's `template`), whose keys belong
- * to `MessageCatalogue.layerTemplates`. Any other `{ key, text }` object is
+ * control's or color's `unit` and a label's `template`), whose keys belong
+ * to `MessageCatalog.layerTemplates`. Any other `{ key, text }` object is
  * read as a `HostText`, wherever it is. `definitions` can hold anything that
  * carries definition text: layer definitions, basemap definitions, keyboard
  * help lines. The walk reads own properties (getters are read) and the items
@@ -123,7 +123,7 @@ function isBlank(entry: unknown): boolean {
  *   definition that is not in the list shows up as `unused`, so a test that
  *   passes only some of its definitions leaves `unused` out of what it
  *   compares.
- * @param definitionTexts - A catalogue's `definitionTexts` for one language.
+ * @param definitionTexts - A catalog's `definitionTexts` for one language.
  *   With none (or a value that is not an object) every key is `missing`.
  *   An entry that is `undefined` counts as missing, and one that is not
  *   text, or only space, as `blank`.

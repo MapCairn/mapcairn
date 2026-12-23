@@ -46,7 +46,7 @@ export interface FileOpenOptions {
   readonly accept: readonly string[];
   /** The largest file that is read, in bytes. A larger one is refused before it is read. */
   readonly maxBytes: number;
-  /** Cancels the open: a pending picker settles as `cancelled`. */
+  /** Cancels the open: a pending picker settles as `canceled`. */
   readonly signal?: AbortSignal;
 }
 
@@ -67,7 +67,7 @@ export interface OpenedFile {
  *
  * @remarks Call `open` straight from the handler of the press that asked
  *   for it, before any `await`, or a browser may refuse to show the picker.
- *   A second `open` while one is waiting settles the first as `cancelled`.
+ *   A second `open` while one is waiting settles the first as `canceled`.
  */
 export interface FileOpener {
   /** Shows a file picker and resolves with the file the person chose. It rejects with a `FileOpenError` when none is read. */

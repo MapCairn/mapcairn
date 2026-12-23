@@ -8,14 +8,14 @@ const LIGHT_BLUE = "#0d70d4";
 
 /**
  * The same blue family, lightened for Storybook's dark manager. Storybook uses
- * the one colour for links, tabs and the selected row, so it is chosen to keep
+ * the one color for links, tabs and the selected row, so it is chosen to keep
  * 4.5:1 both as text on the dark sidebar and under the selected row's white text.
  */
 const DARK_BLUE = "#4f98ee";
 
 /**
  * The brand image, served from `public` through `staticDirs`: the cairn mark
- * and the title as outlines, which follows the system colour scheme itself.
+ * and the title as outlines, which follows the system color scheme itself.
  */
 export const BRAND_IMAGE = "/logo.svg";
 
@@ -43,7 +43,7 @@ export const dark = create({
 });
 
 /**
- * The theme of the docs pages, which draw in the preview: the manager's colours
+ * The theme of the docs pages, which draw in the preview: the manager's colors
  * with the design system's own typeface, which the preview declares
  * (`stories/plexFace.ts`), in place of Storybook's default.
  */

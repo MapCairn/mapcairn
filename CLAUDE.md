@@ -8,7 +8,7 @@ The skills in `.claude/skills/` (`shape-work`, `design-solution`, `design-ux`, `
 
 In Claude Code the tiers in `AGENTS.md` are `haiku` (small and fast), `sonnet` (default) and `opus` (most capable). Set the `model` parameter of an `Agent` call on purpose: leaving it out inherits the session's model.
 
-`fable` is the model above them, so the rule in `AGENTS.md` on a model above the most capable tier applies to it: never start a `fable` agent or set `model: fable` without that authorisation. If you think a task needs it, say why and ask.
+`fable` is the model above them, so the rule in `AGENTS.md` on a model above the most capable tier applies to it: never start a `fable` agent or set `model: fable` without that authorization. If you think a task needs it, say why and ask.
 
 ## Personal preferences
 

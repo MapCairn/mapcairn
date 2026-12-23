@@ -5,11 +5,11 @@ import { style } from "@vanilla-extract/css";
 import { recipe } from "@vanilla-extract/recipes";
 
 /**
- * The custom property that carries a basemap's own swatch colour (see
+ * The custom property that carries a basemap's own swatch color (see
  * `BasemapDefinition.swatch`). It is set on the element with CSSOM, never as
  * an inline `style` attribute, which the production CSP refuses.
  */
-export const swatchColourVar = "--basemap-swatch";
+export const swatchColorVar = "--basemap-swatch";
 
 /** Three tiles across, with token gaps. */
 export const grid = style({
@@ -31,7 +31,7 @@ export const tile = style({
   padding: tokens.space.xxs,
   borderRadius: tokens.radius.inner,
   cursor: "pointer",
-  color: tokens.colour.text,
+  color: tokens.color.text,
   fontFamily: tokens.type.family,
   selectors: { "&:has(:focus-visible)": focusRingStyle },
 });
@@ -41,7 +41,7 @@ export const tile = style({
  * basemap with no preview, or one whose preview failed, fills the frame with
  * its swatch instead.
  * The 2px border is transparent until selected, when it becomes a ring in the
- * raised surface colour. The accent outline sits outside that ring, so the
+ * raised surface color. The accent outline sits outside that ring, so the
  * selection reads against the sheet on one side and against any thumbnail on
  * the other. Preview and badge share one grid cell, so nothing needs absolute
  * positioning.
@@ -54,7 +54,7 @@ export const thumb = recipe({
     overflow: "hidden",
     border: "2px solid transparent",
     borderRadius: tokens.radius.inner,
-    backgroundColor: tokens.colour.pageBackground,
+    backgroundColor: tokens.color.pageBackground,
     forcedColorAdjust: "none",
   },
   variants: {
@@ -65,8 +65,8 @@ export const thumb = recipe({
     },
     selected: {
       true: {
-        borderColor: tokens.colour.surfaceRaised,
-        outline: `calc(${tokens.focus.outerWidth} + 1px) solid ${tokens.colour.accent}`,
+        borderColor: tokens.color.surfaceRaised,
+        outline: `calc(${tokens.focus.outerWidth} + 1px) solid ${tokens.color.accent}`,
         outlineOffset: 0,
       },
       false: {
@@ -74,7 +74,7 @@ export const thumb = recipe({
           "(hover: hover)": {
             selectors: {
               "label:hover &": {
-                outline: `1px solid ${tokens.colour.controlBoundary}`,
+                outline: `1px solid ${tokens.color.controlBoundary}`,
               },
             },
           },
@@ -103,11 +103,11 @@ export const image = style({
 });
 
 /**
- * A plain colour in place of the preview, for a basemap with no preview or
- * one whose preview failed to load: the basemap's own swatch colour when it
- * has one, else the light default's land colour (set in code), so the tile
+ * A plain color in place of the preview, for a basemap with no preview or
+ * one whose preview failed to load: the basemap's own swatch color when it
+ * has one, else the light default's land color (set in code), so the tile
  * keeps its size without an image. The hairline keeps it visible against a
- * sheet of a similar colour.
+ * sheet of a similar color.
  */
 export const swatch = style({
   display: "block",
@@ -115,15 +115,15 @@ export const swatch = style({
   boxSizing: "border-box",
   width: "100%",
   height: "100%",
-  border: `1px solid ${tokens.colour.hairline}`,
-  backgroundColor: `var(${swatchColourVar}, ${tokens.colour.mapBackground})`,
+  border: `1px solid ${tokens.color.hairline}`,
+  backgroundColor: `var(${swatchColorVar}, ${tokens.color.mapBackground})`,
 });
 
 /**
  * The check badge in the corner of the selected preview: an accent disc with
- * a ring in the raised surface colour. Over a light preview the accent
+ * a ring in the raised surface color. Over a light preview the accent
  * contrasts; over a dark one the ring does. The tick is a shape, so the state
- * never depends on colour.
+ * never depends on color.
  */
 export const badge = style({
   gridArea: "1 / 1",
@@ -136,10 +136,10 @@ export const badge = style({
   width: tokens.size.icon,
   height: tokens.size.icon,
   margin: tokens.space.xxs,
-  border: `2px solid ${tokens.colour.surfaceRaised}`,
+  border: `2px solid ${tokens.color.surfaceRaised}`,
   borderRadius: tokens.radius.round,
-  backgroundColor: tokens.colour.accentFill,
-  color: tokens.colour.accentContrast,
+  backgroundColor: tokens.color.accentFill,
+  color: tokens.color.accentContrast,
   forcedColorAdjust: "none",
 });
 
@@ -155,7 +155,7 @@ export const badgeIcon = style({
 export const dataNote = style({
   display: "block",
   textAlign: "center",
-  color: tokens.colour.textMuted,
+  color: tokens.color.textMuted,
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
   letterSpacing: tokens.type.small.tracking,
@@ -189,7 +189,7 @@ export const shapeField = style({
 /** The visible label above the Map shape control; the group carries the name. */
 export const shapeLabel = style({
   margin: 0,
-  color: tokens.colour.textMuted,
+  color: tokens.color.textMuted,
   fontWeight: tokens.type.weight.semibold,
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,

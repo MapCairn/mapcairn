@@ -7,7 +7,7 @@ import type { Position } from "geojson";
 import { nearestLongitude } from "../globe/longitude";
 
 /**
- * Measures the total length (kilometres) of a line drawn through `positions`,
+ * Measures the total length (kilometers) of a line drawn through `positions`,
  * in order.
  * @param positions - Vertices as `[lon, lat]`, e.g. points a user has clicked
  *   while measuring on a map.
@@ -27,7 +27,7 @@ export function measureLineDistance(
 }
 
 /**
- * Measures the area (square metres) enclosed by `positions`.
+ * Measures the area (square meters) enclosed by `positions`.
  * @param positions - Ring vertices as `[lon, lat]`, e.g. points a user has
  *   clicked while measuring on a map. The ring is closed automatically if
  *   `positions` doesn't already repeat its first point as its last.

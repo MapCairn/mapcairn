@@ -24,12 +24,12 @@ Use the install line in `sites/docs/docs/get-started.md` ("Install"): `npm insta
 
 ## 3. The four tasks
 
-These cover the "First map" and "Customise" steps of "Journeys" in `docs/guides/personas.md`. When your caller names a persona, follow that persona's rows instead, from the documents they name. Do them in order, each from the document named, using only what it and the pages it links say. After each, build and type-check as the guide does (`pnpm run build` in your project, and `pnpm exec tsc --noEmit` if it has a `tsconfig.json`). Look at the map in a browser only if your caller gave you one; otherwise say "not drawn".
+These cover the "First map" and "Customize" steps of "Journeys" in `docs/guides/personas.md`. When your caller names a persona, follow that persona's rows instead, from the documents they name. Do them in order, each from the document named, using only what it and the pages it links say. After each, build and type-check as the guide does (`pnpm run build` in your project, and `pnpm exec tsc --noEmit` if it has a `tsconfig.json`). Look at the map in a browser only if your caller gave you one; otherwise say "not drawn".
 
 1. Render a map: `sites/docs/docs/get-started.md`, "Write the three files", then the README of `packages/sdk` for the install block.
 2. Add a data layer: `sites/docs/docs/guides/layer-definitions.md`.
 3. Swap or add a basemap: `sites/docs/docs/tasks/choose-a-basemap.md`, "Add a basemap of your own", and `sites/docs/docs/guides/extending.md`, "Add a basemap".
-4. Translate one string: `sites/docs/docs/guides/translate-the-sdk.md`, "Use one language of your own" (and "Check a catalogue" if it names a check you can run).
+4. Translate one string: `sites/docs/docs/guides/translate-the-sdk.md`, "Use one language of your own" (and "Check a catalog" if it names a check you can run).
 
 A place where you are stuck is one where the document's text, followed literally, does not give a result that builds or behaves as described: a missing step, an import or name that does not exist, a wrong command, an unexplained term, a version it does not state, or a result you cannot tell from failure. Record it, try the plainest reading once more, then use the smallest workaround you can find from the document set or from the installed types and say what it was. If you cannot go on, mark the task `stuck` and start the next one. Do not invent a fix from outside knowledge and present it as the document's.
 

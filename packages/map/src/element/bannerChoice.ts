@@ -4,7 +4,7 @@ import {
   announceOffline,
   announceTileError,
   formatMessage,
-  type MessageCatalogue,
+  type MessageCatalog,
 } from "@mapcairn/core";
 import type {
   BannerKind,
@@ -18,7 +18,7 @@ import { basemapFailureProps } from "./basemapFailureNotice";
 import { engineNoticeProps } from "./engineNotice";
 import type { ResolvedEngineNotice } from "./hostText";
 
-/** What the banners of the bottom centre are chosen and worded from. */
+/** What the banners of the bottom center are chosen and worded from. */
 export interface BannerInputs {
   readonly controller: MapController;
   readonly banners: BannersView;
@@ -27,8 +27,8 @@ export interface BannerInputs {
   /** The basemap that could not be drawn, if one failed. */
   readonly basemapFailure: BasemapFailureView | null;
   readonly locate: LocateView;
-  /** The words, from the catalogue the map uses. */
-  readonly messages: MessageCatalogue;
+  /** The words, from the catalog the map uses. */
+  readonly messages: MessageCatalog;
   /** Asks the basemap's tiles again. */
   readonly onRetryTiles: () => void;
   /**
@@ -53,7 +53,7 @@ export interface Banner {
 }
 
 /**
- * The status banner of the bottom centre, or null: the notice for a map that
+ * The status banner of the bottom center, or null: the notice for a map that
  * cannot run (in the page's words), the connection notice, the message about
  * a basemap, the tile error or the location error: the one the controller
  * says is leading, and none other. Each is a `StatusMessage`, which is a live

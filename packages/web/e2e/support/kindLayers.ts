@@ -18,8 +18,8 @@ import type { Page } from "@playwright/test";
 const DATA_ORIGIN = "https://earthquake.usgs.gov/kinds";
 const TILE_ORIGIN = "https://tiles.openfreemap.org/kinds";
 
-/** The centre of the sample data: a generic point near Cairo. */
-export const CENTRE = { lat: 30, lng: 31 };
+/** The center of the sample data: a generic point near Cairo. */
+export const CENTER = { lat: 30, lng: 31 };
 
 const base = {
   group: "Kinds",
@@ -46,7 +46,7 @@ export const AREAS: FeedLayerDefinition<FeedShapeStyle> = {
   style: {
     kind: "shapes",
     geometry: "area",
-    colour: {
+    color: {
       kind: "intervals",
       field: "density",
       min: 0,
@@ -67,9 +67,9 @@ export const AREAS: FeedLayerDefinition<FeedShapeStyle> = {
 /** A deliberately unbroken unit label that should wrap inside the legend. */
 export const LONG_UNIT = ` ${"measurements".repeat(20)}`;
 
-const areaColour = AREAS.style.colour;
-if (areaColour.kind !== "intervals") {
-  throw new Error("The sample area layer must use interval colours.");
+const areaColor = AREAS.style.color;
+if (areaColor.kind !== "intervals") {
+  throw new Error("The sample area layer must use interval colors.");
 }
 
 /** The area sample with an unbroken unit label for layout regressions. */
@@ -79,11 +79,11 @@ export const LONG_UNIT_AREAS: FeedLayerDefinition<FeedShapeStyle> = {
   name: "Long-unit areas",
   style: {
     ...AREAS.style,
-    colour: { ...areaColour, unit: LONG_UNIT },
+    color: { ...areaColor, unit: LONG_UNIT },
   },
 };
 
-/** One point inside both polygons, so a tap at the centre finds three features. */
+/** One point inside both polygons, so a tap at the center finds three features. */
 export const POINTS: LayerDefinition = {
   ...base,
   id: "kind-points",
@@ -95,7 +95,7 @@ export const POINTS: LayerDefinition = {
     decoder: "geojson",
     fields: { id: "id", title: "properties.name" },
   },
-  style: { colour: { kind: "fixed", colour: "blue", label: "Point" } },
+  style: { color: { kind: "fixed", color: "blue", label: "Point" } },
   card: { title: "{title}", lines: [] },
   list: {
     secondary: "Point",
@@ -143,7 +143,7 @@ export const HEAT: HeatmapLayerDefinition = {
     radius: { control: "radius" },
     intensity: { control: "intensity" },
     ramp: ["ordinal-1", "ordinal-3", "ordinal-5"],
-    words: ["Sparse", "Moderate", "Dense"],
+    labels: ["Sparse", "Moderate", "Dense"],
   },
   emptyText: "No points.",
 };
@@ -172,9 +172,9 @@ export const QUERY: LayerDefinition = {
     decoder: "geojson",
     fields: { id: "id", title: "properties.name" },
     maxFeatures: 3,
-    minzoom: 6,
+    minZoom: 6,
   },
-  style: { colour: { kind: "fixed", colour: "orange", label: "Item" } },
+  style: { color: { kind: "fixed", color: "orange", label: "Item" } },
   card: { title: "{title}", lines: [] },
   list: {
     secondary: "Item",
@@ -192,28 +192,28 @@ export const VECTOR: LayerDefinition = {
   source: {
     kind: "vector-tiles",
     tiles: `${TILE_ORIGIN}/{z}/{x}/{y}.pbf`,
-    maxzoom: 14,
+    maxZoom: 14,
   },
-  minzoom: 5,
-  maxzoom: 12,
+  minZoom: 5,
+  maxZoom: 12,
   sourceLayers: [
     {
       sourceLayer: "areas",
       style: {
         kind: "shapes",
         geometry: "area",
-        colour: {
+        color: {
           kind: "category",
           field: "kind",
           categories: [
             {
               value: "park",
               label: "Park",
-              colour: "bluish-green",
+              color: "bluish-green",
               pattern: "dots",
             },
           ],
-          other: { label: "Other area", colour: "orange" },
+          other: { label: "Other area", color: "orange" },
         },
         label: { template: "{name}" },
       },
@@ -222,10 +222,10 @@ export const VECTOR: LayerDefinition = {
 };
 
 function square(
-  centre: { lat: number; lng: number },
+  center: { lat: number; lng: number },
   half: number,
 ): [number, number][][] {
-  const { lat, lng } = centre;
+  const { lat, lng } = center;
   return [
     [
       [lng - half, lat - half],
@@ -262,13 +262,13 @@ export async function mockKindData(page: Page): Promise<KindRequests> {
           type: "Feature",
           id: "big",
           properties: { name: "Big area", density: 250 },
-          geometry: { type: "Polygon", coordinates: square(CENTRE, 2) },
+          geometry: { type: "Polygon", coordinates: square(CENTER, 2) },
         },
         {
           type: "Feature",
           id: "small",
           properties: { name: "Small area", density: 120 },
-          geometry: { type: "Polygon", coordinates: square(CENTRE, 0.5) },
+          geometry: { type: "Polygon", coordinates: square(CENTER, 0.5) },
         },
       ]);
     } else if (url.includes("/points.json")) {
@@ -277,7 +277,7 @@ export async function mockKindData(page: Page): Promise<KindRequests> {
           type: "Feature",
           id: "middle",
           properties: { name: "Middle point" },
-          geometry: { type: "Point", coordinates: [CENTRE.lng, CENTRE.lat] },
+          geometry: { type: "Point", coordinates: [CENTER.lng, CENTER.lat] },
         },
       ]);
     } else if (url.includes("/heat.json")) {
@@ -288,7 +288,7 @@ export async function mockKindData(page: Page): Promise<KindRequests> {
           properties: { name: `Heat ${index}`, weight: index + 1 },
           geometry: {
             type: "Point",
-            coordinates: [CENTRE.lng + index * 0.1, CENTRE.lat],
+            coordinates: [CENTER.lng + index * 0.1, CENTER.lat],
           },
         })),
       );
@@ -357,7 +357,7 @@ function identifyLayer(
       kind: "tiles",
       tiles: `${IDENTIFY_ORIGIN}/${key}/{z}/{x}/{y}.png`,
       tileSize: 256,
-      maxzoom: 12,
+      maxZoom: 12,
     },
     identify: {
       url: `${IDENTIFY_ORIGIN}/${key}/query?lng={lng}&lat={lat}`,

@@ -4,7 +4,7 @@ import { CHROME_GAP_PX, ROOT_FONT_SIZE_PX } from "../chromeSpacing";
 import { chromeVars } from "./chromeVars";
 
 /**
- * The least room, in CSS pixels, the map key needs to show: its minimised
+ * The least room, in CSS pixels, the map key needs to show: its minimized
  * chip, a 44 px target inside the panel's 1 px border, rounded up to the 48 px
  * control size. With less, the key's slot gives way.
  */
@@ -34,8 +34,8 @@ export interface MapKeyMeasurements {
   readonly topStartBottom: number;
   /** The size of 1rem in CSS pixels, which is the text size the person chose. */
   readonly remPx: number;
-  /** Whether the key is minimised to its chip, which needs no row. */
-  readonly mapKeyMinimised: boolean;
+  /** Whether the key is minimized to its chip, which needs no row. */
+  readonly mapKeyMinimized: boolean;
   /** How far a toolbar raises the key, zero or negative; CSS adds it to the height this works out. */
   readonly mapKeyRaise: number;
 }
@@ -57,10 +57,10 @@ export interface MapKeyPlacement {
  * a 1 px border (the 48 px floor). Once the text is larger than the default,
  * the open key also needs one row, in rem, to be worth showing: with less it
  * gives way, and its entries stay in the Layers section's "Key for ..." lists.
- * At the default size or smaller, and while minimised, the floor alone applies.
+ * At the default size or smaller, and while minimized, the floor alone applies.
  */
 function leastRoomFor(m: MapKeyMeasurements): number {
-  if (m.mapKeyMinimised || m.remPx <= ROOT_FONT_SIZE_PX) {
+  if (m.mapKeyMinimized || m.remPx <= ROOT_FONT_SIZE_PX) {
     return MAP_KEY_MIN_ROOM_PX;
   }
   return MAP_KEY_MIN_ROOM_PX + MAP_KEY_ROW_REM * m.remPx;

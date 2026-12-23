@@ -7,8 +7,8 @@ import { RAINFALL_KEY } from "./imerg/rainfallKey";
 /**
  * Rainfall estimated from satellites every half hour: the NASA GPM IMERG
  * 30-minute precipitation rate, served by NASA GIBS as WMTS tiles named by
- * the slot's start (`2026-11-11T14:30:00Z`), in millimetres of rain an hour,
- * on the same colour scale as the daily layer, so both share one map key
+ * the slot's start (`2026-11-11T14:30:00Z`), in millimeters of rain an hour,
+ * on the same color scale as the daily layer, so both share one map key
  * (`imerg/rainfallKey.ts`). Level 6 is the deepest tile
  * level. Probed on 2026-11-11: a slot first answered between about five and
  * three quarter hours and six hours ten minutes after it started (14:30 was
@@ -66,7 +66,7 @@ const rainfallHalfHourly: TileLayerDefinition = {
     tiles:
       "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/IMERG_Precipitation_Rate_30min/default/{time}/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png",
     tileSize: 256,
-    maxzoom: 6,
+    maxZoom: 6,
   },
 };
 

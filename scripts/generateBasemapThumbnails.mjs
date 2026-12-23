@@ -21,7 +21,7 @@
  *
  * The images are small screenshots of OpenFreeMap (OpenMapTiles data and
  * OpenStreetMap contributors) and of the OpenStreetMap standard tile layer, so
- * they carry the credits and licences recorded in `ATTRIBUTIONS.md`. The
+ * they carry the credits and licenses recorded in `ATTRIBUTIONS.md`. The
  * page needs the network, and a GPU-less machine falls back to software WebGL.
  * Chromium sends its own user agent and the page's Referer; nothing pretends
  * to be another client, as the OpenStreetMap tile usage policy asks.
@@ -48,12 +48,12 @@ const HEIGHT = 120;
 const SCALE = 2;
 
 /**
- * The Cape Town Waterfront, where the harbour, the shoreline and the street
+ * The Cape Town Waterfront, where the harbor, the shoreline and the street
  * grid all fit. It sits away from the city's own place label, which every
  * style draws far too large for a preview this small.
  */
-const CENTRE = { lat: -33.907, lng: 18.428 };
-/** Normalised (256 px tile) zoom, the convention `BasemapDefinition` uses. Close enough that labels stay small. */
+const CENTER = { lat: -33.907, lng: 18.428 };
+/** Normalized (256 px tile) zoom, the convention `BasemapDefinition` uses. Close enough that labels stay small. */
 const DEFAULT_ZOOM = 13;
 /** Per-basemap zoom where the default does not read well at this size. */
 const ZOOM_OVERRIDES = {};
@@ -150,8 +150,8 @@ function pageFor(basemap, zoom) {
     const map = new maplibregl.Map({
       container: "map",
       style: ${JSON.stringify(styleFor(basemap))},
-      center: [${CENTRE.lng}, ${CENTRE.lat}],
-      // MapLibre counts 512 px tiles, one zoom below the normalised value.
+      center: [${CENTER.lng}, ${CENTER.lat}],
+      // MapLibre counts 512 px tiles, one zoom below the normalized value.
       zoom: ${zoom - 1},
       interactive: false,
       attributionControl: false,

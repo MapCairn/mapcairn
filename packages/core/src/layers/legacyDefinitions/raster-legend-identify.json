@@ -14,21 +14,21 @@
     "kind": "tiles",
     "tiles": "https://tiles.test/hazard/{z}/{y}/{x}.png",
     "tileSize": 256,
-    "maxzoom": 12
+    "maxZoom": 12
   },
   "legend": [
     {
       "label": "Low",
-      "colour": "sky-blue"
+      "color": "sky-blue"
     },
     {
       "label": "High",
-      "colour": "vermillion"
+      "color": "vermillion"
     }
   ],
   "identify": {
     "url": "https://api.test/identify?lng={lng}&lat={lat}",
-    "tolerance": 5,
+    "tolerancePx": 5,
     "decoder": "geojson",
     "records": "results",
     "fields": {

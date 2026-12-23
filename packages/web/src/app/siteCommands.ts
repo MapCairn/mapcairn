@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { PaletteGroup, PaletteSource } from "@mapcairn/core";
+import type { MapCommandGroup, MapCommandSource } from "@mapcairn/core";
 import { PRODUCT_PATH, SOURCE_REPOSITORY_URL } from "../constants/siteConfig";
 import { hostText } from "../i18n/hostMessages";
 import { PRIVACY_HREF } from "./mapElementContent";
@@ -17,7 +17,7 @@ export interface SiteLinks {
  * The group of the commands the SDK does not own, titled as the About block of
  * Help is, so no new word is needed.
  */
-const SITE_GROUP: PaletteGroup = {
+const SITE_GROUP: MapCommandGroup = {
   id: "site",
   title: hostText("host.about.heading"),
   order: 0,
@@ -29,7 +29,7 @@ const SITE_GROUP: PaletteGroup = {
  * word Settings already uses for that link; the others are short titles of
  * their own, and the source command says it opens GitHub in a new tab.
  */
-export function siteCommands({ goTo, openTab }: SiteLinks): PaletteSource {
+export function siteCommands({ goTo, openTab }: SiteLinks): MapCommandSource {
   return () => [
     {
       id: "site.privacy",

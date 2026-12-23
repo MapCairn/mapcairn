@@ -2,7 +2,7 @@
   <title>Mascot 1, the stoneling, lost or offline: the head stone is tipped to one side, the brows are raised and a loose pebble lies on the ground</title>
   <!-- The lost or offline pose: the head stone has slipped and tilts, the eyes are smaller with a
        brow above each that rises toward the middle, the mouth is a wavy line and a small pebble
-       has rolled off. Colours come from the custom properties named stone and halo, with the brand
+       has rolled off. Colors come from the custom properties named stone and halo, with the brand
        blue and white as the fallbacks. -->
   <style>
     .stone { fill: var(--stone, #0d70d4); stroke: var(--stone, #0d70d4); }

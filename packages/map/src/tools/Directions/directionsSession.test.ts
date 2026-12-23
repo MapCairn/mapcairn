@@ -63,7 +63,7 @@ async function flush() {
   await vi.advanceTimersByTimeAsync(0);
 }
 
-const settled = { features: [], distance: 1, duration: 1 };
+const settled = { features: [], distanceMeters: 1, durationSeconds: 1 };
 
 describe("createDirectionsSession", () => {
   beforeEach(() => {
@@ -211,7 +211,7 @@ describe("createDirectionsSession", () => {
       expect(session.getSnapshot().stops).toHaveLength(2);
     });
 
-    it("asks the catalogue for each stop by key and parameters", () => {
+    it("asks the catalog for each stop by key and parameters", () => {
       const { session, services } = setup();
       session.addStop(PARIS);
       session.addStop(BERLIN);
@@ -295,7 +295,7 @@ describe("createDirectionsSession", () => {
       expect(spoken[0]?.text).toMatch(/^Route found, .+ walking$/);
     });
 
-    it("asks the catalogue for the mode and the route by key", async () => {
+    it("asks the catalog for the mode and the route by key", async () => {
       const { session, services } = withTwoStops();
       session.setMode("walk");
       session.requestRoute();
@@ -321,11 +321,11 @@ describe("createDirectionsSession", () => {
                 [13.4, 52.5],
               ],
             },
-            properties: { distance: 1050_000, duration: 36_000 },
+            properties: { distanceMeters: 1050_000, durationSeconds: 36_000 },
           },
         ],
-        distance: 1050_000,
-        duration: 36_000,
+        distanceMeters: 1050_000,
+        durationSeconds: 36_000,
       });
       session.requestRoute();
       await flush();
@@ -351,7 +351,7 @@ describe("createDirectionsSession", () => {
       const held = services.fakes.routing.holdNextRoute();
       session.requestRoute();
       units = "imperial";
-      held.resolve({ features: [], distance: 1609, duration: 60 });
+      held.resolve({ features: [], distanceMeters: 1609, durationSeconds: 60 });
       await flush();
       expect(spoken[0]?.text).toMatch(/mile/);
     });
@@ -372,14 +372,14 @@ describe("createDirectionsSession", () => {
       session.cancel();
       expect(signal?.aborted).toBe(true);
       expect(session.getSnapshot().state).toEqual({ status: "idle" });
-      expect(spoken).toEqual([{ text: "Cancelled", priority: "polite" }]);
+      expect(spoken).toEqual([{ text: "Canceled", priority: "polite" }]);
       held.resolve(settled);
       await flush();
       expect(session.getSnapshot().state).toEqual({ status: "idle" });
       expect(spoken).toHaveLength(1);
     });
 
-    it("ignores the answer of a service that does not stop when cancelled", async () => {
+    it("ignores the answer of a service that does not stop when canceled", async () => {
       let answer: (found: typeof settled) => void = () => undefined;
       const stubborn: RoutingProvider = {
         route: () =>
@@ -443,7 +443,7 @@ describe("createDirectionsSession", () => {
       const first = services.fakes.routing.holdNextRoute();
       session.requestRoute();
       session.requestRoute();
-      first.resolve({ features: [], distance: 1, duration: 1 });
+      first.resolve({ features: [], distanceMeters: 1, durationSeconds: 1 });
       await flush();
       const { state } = session.getSnapshot();
       expect(state.status === "done" && state.result.kind).toBe("route");
@@ -472,7 +472,7 @@ describe("createDirectionsSession", () => {
       ["no-route", /No route found/],
       ["invalid", /cannot be used/],
       ["unsupported", /not available/],
-      ["unauthorised", /Access to the routing service was refused/],
+      ["unauthorized", /Access to the routing service was refused/],
       ["server", /had a problem/],
     ] as const)(
       "shows a %s failure and announces it assertively",
@@ -514,7 +514,7 @@ describe("createDirectionsSession", () => {
       expect(spoken).toEqual([]);
     });
 
-    it("ignores the failure of a request that was cancelled", async () => {
+    it("ignores the failure of a request that was canceled", async () => {
       const { session, services, spoken } = withTwoStops();
       const held = services.fakes.routing.holdNextRoute();
       session.requestRoute();

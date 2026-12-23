@@ -9,18 +9,18 @@ import { OFFERED_LANGUAGE_TAGS } from "./i18n/hostLanguages";
 
 /*
  * The schema.org structured data each page carries, as JSON-LD. Every field
- * states a fact that holds in the repository: the licence is the one in
+ * states a fact that holds in the repository: the license is the one in
  * `LICENSE`, the language the one in the packages' source, the repository the
- * one Help links to. Nothing here is a rating, an organisation with invented
+ * one Help links to. Nothing here is a rating, an organization with invented
  * details or a claim the pages do not make.
  */
 
 /** A JSON-LD node: a plain object with a `@type`. */
 export type JsonLdNode = Readonly<Record<string, unknown>>;
 
-/** The SPDX identifier of the licence, and its canonical page. */
-const LICENCE_ID = "Apache-2.0";
-const LICENCE_URL = `https://spdx.org/licenses/${LICENCE_ID}.html`;
+/** The SPDX identifier of the license, and its canonical page. */
+const LICENSE_ID = "Apache-2.0";
+const LICENSE_URL = `https://spdx.org/licenses/${LICENSE_ID}.html`;
 
 const WEBSITE_ID = `${SITE_URL}/#website`;
 const SOFTWARE_ID = `${SITE_URL}/#software`;
@@ -32,7 +32,7 @@ export function websiteNode(): JsonLdNode {
     "@id": WEBSITE_ID,
     name: "MapCairn",
     url: `${SITE_URL}/`,
-    inLanguage: "en-GB",
+    inLanguage: "en-US",
   };
 }
 
@@ -45,7 +45,7 @@ export function softwareSourceCodeNode(description: string): JsonLdNode {
     description,
     url: `${SITE_URL}/`,
     codeRepository: SOURCE_REPOSITORY_URL,
-    license: LICENCE_URL,
+    license: LICENSE_URL,
     programmingLanguage: "TypeScript",
     runtimePlatform: "Web browser",
     isAccessibleForFree: true,
@@ -63,7 +63,7 @@ export function playgroundNode(description: string): JsonLdNode {
     operatingSystem: "Any",
     browserRequirements: "Requires JavaScript and WebGL.",
     isAccessibleForFree: true,
-    license: LICENCE_URL,
+    license: LICENSE_URL,
     inLanguage: [...OFFERED_LANGUAGE_TAGS],
     isPartOf: { "@id": WEBSITE_ID },
     isBasedOn: { "@id": SOFTWARE_ID },

@@ -9,7 +9,7 @@ import {
   formatShapeMeasure,
   type MapProjection,
   type Message,
-  type MessageCatalogue,
+  type MessageCatalog,
   message,
   selectedShape,
   type UnitSystem,
@@ -27,8 +27,8 @@ export interface DrawReaderInputs {
   readonly active: boolean;
   /** The shape of the map, which decides where handles go on a globe. */
   readonly projection: MapProjection;
-  /** The catalogue the status, the measure and the issue are worded in. */
-  readonly messages: MessageCatalogue;
+  /** The catalog the status, the measure and the issue are worded in. */
+  readonly messages: MessageCatalog;
 }
 
 /** The Draw tool as the interface reads it, for any reader. */
@@ -115,7 +115,7 @@ export function createDrawReader(session: DrawSession): DrawReader {
           importFeedback,
           setMode: session.setMode,
           addPoint: session.addPoint,
-          placeAtCentre: session.placeAtCentre,
+          placeAtCenter: session.placeAtCenter,
           moveSelectedTo: session.moveSelectedTo,
           nudge: session.nudge,
           undo: session.undo,
@@ -127,11 +127,11 @@ export function createDrawReader(session: DrawSession): DrawReader {
           deselect: session.deselect,
           stepVertex: session.stepVertex,
           removeVertex: session.removeVertex,
-          insertAtCentre: session.insertAtCentre,
+          insertAtCenter: session.insertAtCenter,
           deleteSelected: session.deleteSelected,
           deleteShape: session.deleteShape,
           clear: session.clear,
-          setRadiusToCentre: session.setRadiusToCentre,
+          setRadiusToCenter: session.setRadiusToCenter,
           scaleRadius: session.scaleRadius,
           onMapClick: session.onMapClick,
           selectAt: session.selectAt,

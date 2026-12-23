@@ -6,8 +6,8 @@ import {
   circleCircumference,
   circleRing,
   destinationPoint,
-  distanceMetres,
-  EARTH_RADIUS_METRES,
+  distanceMeters,
+  EARTH_RADIUS_METERS,
   polygonSelfIntersects,
   ringSignedArea,
   verticesCollinear,
@@ -16,19 +16,19 @@ import {
 const PARIS = { lat: 48.8566, lng: 2.3522 };
 const NAIROBI = { lat: -1.2921, lng: 36.8219 };
 
-describe("distanceMetres", () => {
+describe("distanceMeters", () => {
   it("is zero between a point and itself", () => {
-    expect(distanceMetres(PARIS, PARIS)).toBe(0);
+    expect(distanceMeters(PARIS, PARIS)).toBe(0);
   });
 
   it("measures one degree of latitude as about 111 km", () => {
-    const metres = distanceMetres({ lat: 0, lng: 0 }, { lat: 1, lng: 0 });
-    expect(metres).toBeCloseTo((Math.PI * EARTH_RADIUS_METRES) / 180, 3);
+    const meters = distanceMeters({ lat: 0, lng: 0 }, { lat: 1, lng: 0 });
+    expect(meters).toBeCloseTo((Math.PI * EARTH_RADIUS_METERS) / 180, 3);
   });
 
   it("is symmetric and plausible between two cities", () => {
-    const there = distanceMetres(PARIS, NAIROBI);
-    expect(there).toBeCloseTo(distanceMetres(NAIROBI, PARIS), 6);
+    const there = distanceMeters(PARIS, NAIROBI);
+    expect(there).toBeCloseTo(distanceMeters(NAIROBI, PARIS), 6);
     expect(there / 1000).toBeGreaterThan(6400);
     expect(there / 1000).toBeLessThan(6600);
   });
@@ -38,14 +38,14 @@ describe("destinationPoint", () => {
   it("goes north by a known distance", () => {
     const moved = destinationPoint(PARIS, 0, 10_000);
     expect(moved.lng).toBeCloseTo(PARIS.lng, 6);
-    expect(distanceMetres(PARIS, moved)).toBeCloseTo(10_000, 3);
+    expect(distanceMeters(PARIS, moved)).toBeCloseTo(10_000, 3);
     expect(moved.lat).toBeGreaterThan(PARIS.lat);
   });
 
-  it("round-trips with distanceMetres at any bearing", () => {
+  it("round-trips with distanceMeters at any bearing", () => {
     for (const bearing of [0, 45, 90, 135, 180, 225, 270, 315]) {
       const moved = destinationPoint(NAIROBI, bearing, 25_000);
-      expect(distanceMetres(NAIROBI, moved)).toBeCloseTo(25_000, 2);
+      expect(distanceMeters(NAIROBI, moved)).toBeCloseTo(25_000, 2);
     }
   });
 
@@ -63,9 +63,9 @@ describe("circleRing", () => {
     expect(ring[0]).not.toEqual(ring[23]);
   });
 
-  it("keeps every point at the radius from the centre", () => {
+  it("keeps every point at the radius from the center", () => {
     for (const point of circleRing(NAIROBI, 1200, 36)) {
-      expect(distanceMetres(NAIROBI, point)).toBeCloseTo(1200, 2);
+      expect(distanceMeters(NAIROBI, point)).toBeCloseTo(1200, 2);
     }
   });
 

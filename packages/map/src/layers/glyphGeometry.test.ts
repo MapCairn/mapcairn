@@ -4,7 +4,7 @@ import { DEFAULT_BASEMAP_BACKGROUND, type PaletteSlot } from "@mapcairn/core";
 import {
   compositeOver,
   contrastRatio,
-  parseColour,
+  parseColor,
   tokenValues,
 } from "@mapcairn/theme";
 import { describe, expect, it } from "vitest";
@@ -24,10 +24,10 @@ describe("hatchPrefix", () => {
 });
 
 describe("shapeGlyphGeometry", () => {
-  it("sizes the swatch and resolves the colour from the palette", () => {
+  it("sizes the swatch and resolves the color from the palette", () => {
     const geometry = shapeGlyphGeometry({
       swatch: "area",
-      colour: "ordinal-3",
+      color: "ordinal-3",
     });
 
     expect(geometry).toMatchObject({
@@ -51,15 +51,15 @@ describe("shapeGlyphGeometry", () => {
       themeValues[theme].opaque.surfaceRaised,
       themeValues[theme].contrastMore.surface,
       compositeOver(
-        themeValues[theme].colour.surface,
+        themeValues[theme].color.surface,
         theme === "light" ? "#ffffff" : "#000000",
       ),
     ];
 
     it("is the light land the map draws a fill on, whatever the theme", () => {
-      expect(
-        shapeGlyphGeometry({ swatch: "area", colour: "blue" }).ground,
-      ).toBe(defaultBasemap);
+      expect(shapeGlyphGeometry({ swatch: "area", color: "blue" }).ground).toBe(
+        defaultBasemap,
+      );
     });
 
     it("sets the swatch off from a light panel by its edge, and from a dark panel by its ground, at 3:1 or better", () => {
@@ -72,14 +72,14 @@ describe("shapeGlyphGeometry", () => {
     });
 
     it("sets every class's blended fill off from the ground or the edge by 3:1 or better", () => {
-      for (const [slot, colour] of Object.entries(tokenValues.dataPalette)) {
+      for (const [slot, color] of Object.entries(tokenValues.dataPalette)) {
         const { fill, fillOpacity, ground } = shapeGlyphGeometry({
           swatch: "area",
-          colour: slot as PaletteSlot,
+          color: slot as PaletteSlot,
         });
-        expect(fill, slot).toBe(colour);
+        expect(fill, slot).toBe(color);
         const blended = compositeOver(
-          { ...parseColour(fill), a: fillOpacity },
+          { ...parseColor(fill), a: fillOpacity },
           ground,
         );
         const best = Math.max(
@@ -92,26 +92,26 @@ describe("shapeGlyphGeometry", () => {
   });
 
   it("defaults the stroke to 1.5 for an area and 3 for a line, and takes a width as given", () => {
-    expect(shapeGlyphGeometry({ swatch: "area", colour: "blue" }).stroke).toBe(
+    expect(shapeGlyphGeometry({ swatch: "area", color: "blue" }).stroke).toBe(
       1.5,
     );
-    expect(shapeGlyphGeometry({ swatch: "line", colour: "blue" }).stroke).toBe(
+    expect(shapeGlyphGeometry({ swatch: "line", color: "blue" }).stroke).toBe(
       3,
     );
     expect(
-      shapeGlyphGeometry({ swatch: "line", colour: "blue", width: 5 }).stroke,
+      shapeGlyphGeometry({ swatch: "line", color: "blue", width: 5 }).stroke,
     ).toBe(5);
   });
 
   it("caps a wide stroke at 6 and draws the casing 3 wider than the stroke", () => {
     const wide = shapeGlyphGeometry({
       swatch: "line",
-      colour: "blue",
+      color: "blue",
       width: 12,
     });
     const narrow = shapeGlyphGeometry({
       swatch: "line",
-      colour: "blue",
+      color: "blue",
       width: 2,
     });
 
@@ -122,7 +122,7 @@ describe("shapeGlyphGeometry", () => {
 
   it("dashes by the style, and not at all for solid", () => {
     const dash = (value: "solid" | "dashed" | "dotted" | undefined) =>
-      shapeGlyphGeometry({ swatch: "line", colour: "blue", dash: value })
+      shapeGlyphGeometry({ swatch: "line", color: "blue", dash: value })
         .dashArray;
 
     expect(dash(undefined)).toBeUndefined();
@@ -135,7 +135,7 @@ describe("shapeGlyphGeometry", () => {
     const hatch = (
       swatch: "area" | "line",
       pattern?: "solid" | "stripes" | "crosshatch" | "dots",
-    ) => shapeGlyphGeometry({ swatch, colour: "blue", pattern }).hatch;
+    ) => shapeGlyphGeometry({ swatch, color: "blue", pattern }).hatch;
 
     expect(hatch("area")).toBeUndefined();
     expect(hatch("area", "solid")).toBeUndefined();
@@ -146,7 +146,7 @@ describe("shapeGlyphGeometry", () => {
 
   it("draws each pattern's marks in the edge ink", () => {
     const marks = (pattern: "stripes" | "crosshatch" | "dots") =>
-      shapeGlyphGeometry({ swatch: "area", colour: "blue", pattern }).hatch
+      shapeGlyphGeometry({ swatch: "area", color: "blue", pattern }).hatch
         ?.marks;
 
     expect(marks("stripes")).toEqual({
@@ -173,7 +173,7 @@ describe("shapeGlyphGeometry", () => {
 
 describe("markerGlyphGeometry", () => {
   const geometry = (shape: "circle" | "square" | "diamond" | "triangle") =>
-    markerGlyphGeometry({ shape, colour: "ordinal-5", radius: 6 });
+    markerGlyphGeometry({ shape, color: "ordinal-5", radius: 6 });
 
   it("sizes the picture to hold the edge and halo past the farthest corner", () => {
     const extent = Math.ceil(6 * 1.15 + edgeWidth + haloWidth);
@@ -198,7 +198,7 @@ describe("markerGlyphGeometry", () => {
     expect(geometry("circle").outline).toEqual({ kind: "circle", r: 6 });
   });
 
-  it("outlines a square at 0.86 of the radius from the centre", () => {
+  it("outlines a square at 0.86 of the radius from the center", () => {
     const half = 6 * 0.86;
     expect(geometry("square").outline).toEqual({
       kind: "rect",

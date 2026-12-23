@@ -44,7 +44,7 @@ const CIRCLE: DrawShape = {
   kind: "circle",
   label: "Circle 1",
   vertices: [p(20, 10)],
-  radiusMetres: 20_000,
+  radiusMeters: 20_000,
   done: true,
 };
 
@@ -143,7 +143,7 @@ describe("drawTemplate", () => {
         { ...LINE, vertices: [p(1, 1)], done: false },
         { ...POLYGON, vertices: [], done: false },
         { ...POLYGON, id: "one", vertices: [p(1, 1)], done: false },
-        { ...CIRCLE, radiusMetres: undefined, done: false },
+        { ...CIRCLE, radiusMeters: undefined, done: false },
       ],
     });
     expect(shapesIn(svg)).toEqual([]);
@@ -305,17 +305,17 @@ describe("drawTemplate", () => {
       expect(points[2]?.[1]).toBeCloseTo(first?.y ?? Number.NaN, 1);
     });
 
-    it("draws a ring through the pointer for a circle being drawn, but nothing at its own centre", async () => {
-      const draft = { ...CIRCLE, radiusMetres: undefined, done: false };
+    it("draws a ring through the pointer for a circle being drawn, but nothing at its own center", async () => {
+      const draft = { ...CIRCLE, radiusMeters: undefined, done: false };
       const away = await drawn({ shapes: [draft], hover: p(20.2, 10) });
       const [ring, ...others] = previewsIn(away.svg, "polygon");
       expect(others).toEqual([]);
       const points = pointsOf(ring);
       expect(points).toHaveLength(48);
-      const centre = away.adapter.project(p(20, 10));
+      const center = away.adapter.project(p(20, 10));
       const through = away.adapter.project(p(20.2, 10));
-      const reach = Math.max(...points.map(([x]) => x ?? 0)) - centre.x;
-      expect(reach).toBeCloseTo(through.x - centre.x, 0);
+      const reach = Math.max(...points.map(([x]) => x ?? 0)) - center.x;
+      expect(reach).toBeCloseTo(through.x - center.x, 0);
       const middle = await drawn({ shapes: [draft], hover: p(20, 10) });
       expect(previewsIn(middle.svg, "polygon")).toHaveLength(0);
     });

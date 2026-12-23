@@ -8,7 +8,7 @@ import { ProductPage } from "./pages/ProductPage";
  * The product page's relief strip, the drawing before the footer: where its
  * marks are, that its two labels are at least 13 px and whole inside the frame
  * at every width and at 200% text, that they clear each other and the marks,
- * and that forced colours keep the strip.
+ * and that forced colors keep the strip.
  */
 
 /** The widths checked: phones, the crop's boundary (36rem, 576 px) either side, a tablet and a desktop. */
@@ -205,13 +205,13 @@ test.describe("the relief strip", () => {
     });
   }
 
-  test("keeps the strip whole in forced colours", async ({ page }) => {
+  test("keeps the strip whole in forced colors", async ({ page }) => {
     await page.emulateMedia({ forcedColors: "active" });
     const product = new ProductPage(page);
     await product.goto();
     await page.getByTestId("survey-art").scrollIntoViewIfNeeded();
     const ink = await page.evaluate(() => {
-      const colourOf = (name: "CanvasText" | "Canvas") => {
+      const colorOf = (name: "CanvasText" | "Canvas") => {
         const probe = document.createElement("span");
         probe.style.setProperty("color", name);
         document.body.append(probe);
@@ -227,8 +227,8 @@ test.describe("the relief strip", () => {
         return getComputedStyle(element);
       };
       return {
-        text: colourOf("CanvasText"),
-        canvas: colourOf("Canvas"),
+        text: colorOf("CanvasText"),
+        canvas: colorOf("Canvas"),
         stone: query('[data-anchor="cairn"] polygon:last-child').fill,
         stoneHalo: query('[data-anchor="cairn"] polygon:first-child').fill,
         line: query('[data-anchor="measure-line"]').stroke,
@@ -238,7 +238,7 @@ test.describe("the relief strip", () => {
         frameEdge: query('[data-testid="survey-art-frame"]').borderTopColor,
       };
     });
-    // Forced colours replace the blue with the system's own colours, so the marks stay visible.
+    // Forced colors replace the blue with the system's own colors, so the marks stay visible.
     expect(ink.stone).toBe(ink.text);
     expect(ink.stoneHalo).toBe(ink.canvas);
     expect(ink.line).toBe(ink.text);

@@ -42,17 +42,17 @@ function worldPixel(
 
 /**
  * Where a place falls in a capture of a view, in CSS pixels from the capture's
- * top left. The view's centre is the capture's middle.
+ * top left. The view's center is the capture's middle.
  */
 export function projectToPixel(
   view: CaptureView,
   latitude: number,
   longitude: number,
 ): { readonly x: number; readonly y: number } {
-  const centre = worldPixel(view.zoom, view.latitude, view.longitude);
+  const center = worldPixel(view.zoom, view.latitude, view.longitude);
   const place = worldPixel(view.zoom, latitude, longitude);
   return {
-    x: view.width / 2 + (place.x - centre.x),
-    y: view.height / 2 + (place.y - centre.y),
+    x: view.width / 2 + (place.x - center.x),
+    y: view.height / 2 + (place.y - center.y),
   };
 }

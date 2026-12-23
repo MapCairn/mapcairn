@@ -48,7 +48,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
     await expect(banner).toBeVisible();
     await waitForStableLayout(page);
-    // axe leaves out colour contrast for the label of a disabled control, so
+    // axe leaves out color contrast for the label of a disabled control, so
     // this scan does not check the note's contrast; DESIGN.md's WCAG 2.2 AA
     // rule still applies to it.
     expect(await axeViolations(page)).toEqual([]);

@@ -78,31 +78,31 @@ describe("createLocateSession", () => {
       state: "found",
       fix: DEFAULT_FAKE_FIX,
       error: null,
-      message: "Location found, accuracy about 25 metres",
+      message: "Location found, accuracy about 25 meters",
     });
     expect(spoken).toEqual([
       {
-        text: "Location found, accuracy about 25 metres",
+        text: "Location found, accuracy about 25 meters",
         priority: undefined,
       },
     ]);
   });
 
-  it("asks the catalogue for the fix and for its accuracy, by key and parameters", async () => {
+  it("asks the catalog for the fix and for its accuracy, by key and parameters", async () => {
     const { session, services } = setup();
     session.locate();
     await flush();
     expect(services.fakes.messages.calls).toContainEqual({
-      key: "units.metre",
+      key: "units.meter",
       params: { count: 25 },
     });
     expect(services.fakes.messages.calls).toContainEqual({
       key: "announce.locationFound",
-      params: { accuracy: "25 metres" },
+      params: { accuracy: "25 meters" },
     });
   });
 
-  it("is locating, with the catalogue's text, while the fix is slow", async () => {
+  it("is locating, with the catalog's text, while the fix is slow", async () => {
     const { session, services, spoken } = setup();
     const held = services.fakes.location.holdNext();
     session.locate();
@@ -198,7 +198,7 @@ describe("createLocateSession", () => {
     expect(session.getSnapshot().error).toBe("unavailable");
   });
 
-  it("keeps an error until cancelled, then goes idle", async () => {
+  it("keeps an error until canceled, then goes idle", async () => {
     const { session, services } = setup();
     services.fakes.location.failWith("denied");
     session.locate();
@@ -268,7 +268,7 @@ describe("createLocateSession", () => {
     const [a, b] = services.fakes.location.locateCalls;
     expect(a?.signal?.aborted).toBe(true);
     expect(b?.signal?.aborted).toBe(false);
-    const newer = { ...DEFAULT_FAKE_FIX, accuracyMetres: 5 };
+    const newer = { ...DEFAULT_FAKE_FIX, accuracyMeters: 5 };
     second.resolve(newer);
     await flush();
     first.reject(new LocationError("denied"));

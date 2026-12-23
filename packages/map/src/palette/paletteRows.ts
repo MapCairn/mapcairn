@@ -2,9 +2,9 @@
 // Copyright MapCairn contributors
 import {
   type DefinitionText,
-  type MessageCatalogue,
+  type MapCommand,
+  type MessageCatalog,
   matchPalette,
-  type PaletteCommand,
   type PaletteMatchTier,
   resolveText,
 } from "@mapcairn/core";
@@ -32,7 +32,7 @@ export interface PaletteGroupView {
 }
 
 function rowOf(
-  command: PaletteCommand,
+  command: MapCommand,
   tier: PaletteMatchTier,
   text: (value: DefinitionText) => string,
 ): PaletteRow {
@@ -67,8 +67,8 @@ function placesGroupOf(
  * follows the others, or comes first when the text reads as coordinates.
  */
 export function paletteGroupsOf(
-  commands: readonly PaletteCommand[],
-  messages: MessageCatalogue,
+  commands: readonly MapCommand[],
+  messages: MessageCatalog,
   query: string,
   search?: SearchRow,
 ): readonly PaletteGroupView[] {

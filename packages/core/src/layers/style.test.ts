@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
-import { FakeMessageCatalogue } from "../fakes/FakeMessageCatalogue";
+import { FakeMessageCatalog } from "../fakes/FakeMessageCatalog";
 import {
   SAMPLE_ALERT_LAYER,
   SAMPLE_AREA_LAYER,
@@ -14,67 +14,65 @@ import {
 import type { PointStyle } from "./definition";
 import { DEFAULT_MARKER_RADIUS, evaluatePointStyle, legendFor } from "./style";
 
-const catalogue = new FakeMessageCatalogue();
+const catalog = new FakeMessageCatalog();
 
 describe("evaluatePointStyle", () => {
   const steps = SAMPLE_FEED_LAYER.style;
 
   it("picks the step and size stop at or below the value", () => {
     expect(evaluatePointStyle(steps, { value: 4 })).toEqual({
-      colour: "ordinal-3",
+      color: "ordinal-3",
       radius: 7,
       shape: "circle",
       label: "3 to 5",
     });
-    expect(evaluatePointStyle(steps, { value: 6.1 }).colour).toBe("ordinal-5");
+    expect(evaluatePointStyle(steps, { value: 6.1 }).color).toBe("ordinal-5");
   });
 
   it("uses the first step and stop below every minimum, or with no value", () => {
     expect(evaluatePointStyle(steps, { value: -1 })).toMatchObject({
-      colour: "ordinal-1",
+      color: "ordinal-1",
       radius: 4,
     });
     expect(evaluatePointStyle(steps, { value: null })).toMatchObject({
-      colour: "ordinal-1",
+      color: "ordinal-1",
       radius: 4,
     });
   });
 
   it("reads numbers written as text", () => {
-    expect(evaluatePointStyle(steps, { value: "5.5" }).colour).toBe(
-      "ordinal-5",
-    );
+    expect(evaluatePointStyle(steps, { value: "5.5" }).color).toBe("ordinal-5");
   });
 
-  it("picks a category's colour, shape and label", () => {
+  it("picks a category's color, shape and label", () => {
     expect(
       evaluatePointStyle(SAMPLE_ALERT_LAYER.style, { level: "Orange" }),
     ).toEqual({
-      colour: "orange",
+      color: "orange",
       radius: DEFAULT_MARKER_RADIUS,
       shape: "square",
       label: "Orange alert",
     });
   });
 
-  it("uses the other colour, and the style's shape, for an unnamed category", () => {
+  it("uses the other color, and the style's shape, for an unnamed category", () => {
     expect(
       evaluatePointStyle(SAMPLE_ALERT_LAYER.style, { level: "Purple" }),
     ).toEqual({
-      colour: "sky-blue",
+      color: "sky-blue",
       radius: DEFAULT_MARKER_RADIUS,
       shape: "circle",
       label: "Other",
     });
   });
 
-  it("draws a fixed colour with the style's shape", () => {
+  it("draws a fixed color with the style's shape", () => {
     const style: PointStyle = {
-      colour: { kind: "fixed", colour: "blue", label: "Event" },
+      color: { kind: "fixed", color: "blue", label: "Event" },
       shape: "diamond",
     };
     expect(evaluatePointStyle(style, {})).toEqual({
-      colour: "blue",
+      color: "blue",
       radius: DEFAULT_MARKER_RADIUS,
       shape: "diamond",
       label: "Event",
@@ -84,13 +82,13 @@ describe("evaluatePointStyle", () => {
 
 describe("legendFor", () => {
   it("lists steps with words and the size each stop draws", () => {
-    expect(legendFor(SAMPLE_FEED_LAYER, catalogue)).toEqual({
+    expect(legendFor(SAMPLE_FEED_LAYER, catalog)).toEqual({
       entries: [
-        { label: "Below 3", colour: "ordinal-1", shape: "circle", radius: 4 },
-        { label: "3 to 5", colour: "ordinal-3", shape: "circle", radius: 7 },
+        { label: "Below 3", color: "ordinal-1", shape: "circle", radius: 4 },
+        { label: "3 to 5", color: "ordinal-3", shape: "circle", radius: 7 },
         {
           label: "5 and above",
-          colour: "ordinal-5",
+          color: "ordinal-5",
           shape: "circle",
           radius: 11,
         },
@@ -99,41 +97,41 @@ describe("legendFor", () => {
   });
 
   it("lists categories with their shapes, and the other entry last", () => {
-    expect(legendFor(SAMPLE_ALERT_LAYER, catalogue).entries).toEqual([
+    expect(legendFor(SAMPLE_ALERT_LAYER, catalog).entries).toEqual([
       {
         label: "Green alert",
-        colour: "bluish-green",
+        color: "bluish-green",
         shape: "circle",
         radius: 6,
       },
-      { label: "Orange alert", colour: "orange", shape: "square", radius: 6 },
+      { label: "Orange alert", color: "orange", shape: "square", radius: 6 },
       {
         label: "Red alert",
-        colour: "vermillion",
+        color: "vermillion",
         shape: "triangle",
         radius: 6,
       },
-      { label: "Other", colour: "sky-blue", shape: "circle", radius: 6 },
+      { label: "Other", color: "sky-blue", shape: "circle", radius: 6 },
     ]);
   });
 
-  it("lists a fixed colour as one entry", () => {
+  it("lists a fixed color as one entry", () => {
     expect(
       legendFor(
         {
           ...SAMPLE_ALERT_LAYER,
-          style: { colour: { kind: "fixed", colour: "blue", label: "Event" } },
+          style: { color: { kind: "fixed", color: "blue", label: "Event" } },
         },
-        catalogue,
+        catalog,
       ).entries,
-    ).toEqual([{ label: "Event", colour: "blue", shape: "circle", radius: 6 }]);
+    ).toEqual([{ label: "Event", color: "blue", shape: "circle", radius: 6 }]);
   });
 
   it("lists an area style's classes with their words, patterns and widths", () => {
-    expect(legendFor(SAMPLE_AREA_LAYER, catalogue).entries).toEqual([
+    expect(legendFor(SAMPLE_AREA_LAYER, catalog).entries).toEqual([
       {
         label: "Up to 100 per km²",
-        colour: "ordinal-1",
+        color: "ordinal-1",
         shape: "square",
         radius: 6,
         swatch: "area",
@@ -143,7 +141,7 @@ describe("legendFor", () => {
       },
       {
         label: "100 to 200 per km²",
-        colour: "ordinal-3",
+        color: "ordinal-3",
         shape: "square",
         radius: 6,
         swatch: "area",
@@ -153,7 +151,7 @@ describe("legendFor", () => {
       },
       {
         label: "200 per km² and above",
-        colour: "ordinal-5",
+        color: "ordinal-5",
         shape: "square",
         radius: 6,
         swatch: "area",
@@ -165,7 +163,7 @@ describe("legendFor", () => {
   });
 
   it("lists a line style's classes as line swatches with their dashes", () => {
-    const entries = legendFor(SAMPLE_LINE_LAYER, catalogue).entries;
+    const entries = legendFor(SAMPLE_LINE_LAYER, catalog).entries;
     expect(entries.map((entry) => entry.swatch)).toEqual([
       "line",
       "line",
@@ -181,24 +179,24 @@ describe("legendFor", () => {
   });
 
   it("names each step of a heatmap's ramp with its density word", () => {
-    expect(legendFor(SAMPLE_HEATMAP_LAYER, catalogue).entries).toEqual([
+    expect(legendFor(SAMPLE_HEATMAP_LAYER, catalog).entries).toEqual([
       {
         label: "Sparse",
-        colour: "ordinal-1",
+        color: "ordinal-1",
         shape: "square",
         radius: 6,
         swatch: "density",
       },
       {
         label: "Moderate",
-        colour: "ordinal-3",
+        color: "ordinal-3",
         shape: "square",
         radius: 6,
         swatch: "density",
       },
       {
         label: "Dense",
-        colour: "ordinal-5",
+        color: "ordinal-5",
         shape: "square",
         radius: 6,
         swatch: "density",
@@ -207,7 +205,7 @@ describe("legendFor", () => {
   });
 
   it("lists every source layer of a vector tile layer in order: areas, roads, then density", () => {
-    const labels = legendFor(SAMPLE_VECTOR_LAYER, catalogue).entries.map(
+    const labels = legendFor(SAMPLE_VECTOR_LAYER, catalog).entries.map(
       (entry) => entry.label,
     );
     expect(labels).toEqual([
@@ -220,7 +218,7 @@ describe("legendFor", () => {
       "Some events",
       "Many events",
     ]);
-    const swatches = legendFor(SAMPLE_VECTOR_LAYER, catalogue).entries.map(
+    const swatches = legendFor(SAMPLE_VECTOR_LAYER, catalog).entries.map(
       (entry) => entry.swatch,
     );
     expect(swatches).toEqual([
@@ -236,28 +234,26 @@ describe("legendFor", () => {
   });
 
   it("uses the tile layer's own legend, or none", () => {
-    expect(legendFor(SAMPLE_TILE_LAYER, catalogue).entries).toEqual([]);
+    expect(legendFor(SAMPLE_TILE_LAYER, catalog).entries).toEqual([]);
     expect(
       legendFor(
         {
           ...SAMPLE_TILE_LAYER,
-          legend: [{ label: "Hazard", colour: "blue" }],
+          legend: [{ label: "Hazard", color: "blue" }],
         },
-        catalogue,
+        catalog,
       ).entries,
-    ).toEqual([
-      { label: "Hazard", colour: "blue", shape: "square", radius: 6 },
-    ]);
+    ).toEqual([{ label: "Hazard", color: "blue", shape: "square", radius: 6 }]);
   });
 
-  it("gives a tile legend row with no colour as words only, for a provider that draws its own", () => {
+  it("gives a tile legend row with no color as words only, for a provider that draws its own", () => {
     expect(
       legendFor(
         {
           ...SAMPLE_TILE_LAYER,
           legend: [{ label: "Light rain, green" }],
         },
-        catalogue,
+        catalog,
       ).entries,
     ).toEqual([
       {
@@ -271,7 +267,7 @@ describe("legendFor", () => {
 });
 
 describe("legendFor with keyed definition text", () => {
-  const scripted = new FakeMessageCatalogue({
+  const scripted = new FakeMessageCatalog({
     overrides: {
       "layers.title": "Onder 2,5",
       "layers.intro": "Groen waarskuwing",
@@ -283,16 +279,16 @@ describe("legendFor with keyed definition text", () => {
 
   it("looks a point step label up and shows a plain one as written", () => {
     const style: PointStyle = {
-      colour: {
+      color: {
         kind: "steps",
         field: "value",
         steps: [
           {
             min: 0,
             label: "layers.title",
-            colour: "ordinal-1",
+            color: "ordinal-1",
           },
-          { min: 3, label: "3 or more", colour: "ordinal-3" },
+          { min: 3, label: "3 or more", color: "ordinal-3" },
         ],
       },
     };
@@ -311,17 +307,17 @@ describe("legendFor with keyed definition text", () => {
       {
         ...SAMPLE_ALERT_LAYER,
         style: {
-          colour: {
+          color: {
             kind: "category",
             field: "level",
             categories: [
               {
                 value: "Green",
                 label: "layers.intro",
-                colour: "bluish-green",
+                color: "bluish-green",
               },
             ],
-            other: { label: "layers.theFeature", colour: "sky-blue" },
+            other: { label: "layers.theFeature", color: "sky-blue" },
           },
         },
       },
@@ -335,9 +331,9 @@ describe("legendFor with keyed definition text", () => {
       {
         ...SAMPLE_ALERT_LAYER,
         style: {
-          colour: {
+          color: {
             kind: "fixed",
-            colour: "blue",
+            color: "blue",
             label: "tools.pin.heading",
           },
         },
@@ -354,16 +350,16 @@ describe("legendFor with keyed definition text", () => {
         style: {
           kind: "shapes",
           geometry: "area",
-          colour: {
+          color: {
             kind: "steps",
             field: "density",
             steps: [
               {
                 min: 0,
                 label: "tools.done",
-                colour: "ordinal-1",
+                color: "ordinal-1",
               },
-              { min: 10, label: "Ten or more", colour: "ordinal-3" },
+              { min: 10, label: "Ten or more", color: "ordinal-3" },
             ],
           },
         },
@@ -383,7 +379,7 @@ describe("legendFor with keyed definition text", () => {
         heatmap: {
           ...SAMPLE_HEATMAP_LAYER.heatmap,
           ramp: ["ordinal-1", "ordinal-3"],
-          words: ["tools.pin.heading", "Dense"],
+          labels: ["tools.pin.heading", "Dense"],
         },
       },
       scripted,
@@ -396,8 +392,8 @@ describe("legendFor with keyed definition text", () => {
       {
         ...SAMPLE_TILE_LAYER,
         legend: [
-          { label: "tools.pin.heading", colour: "blue" },
-          { label: "Plain", colour: "orange" },
+          { label: "tools.pin.heading", color: "blue" },
+          { label: "Plain", color: "orange" },
         ],
       },
       scripted,

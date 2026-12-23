@@ -194,5 +194,5 @@ export function headingAnchors(markdown: string): string[] {
  * own wording for the duty sentences and the last sentence (its tests refuse
  * the word "offer").
  */
-export const LICENCE_DUTY =
-  "If you redistribute the SDK, with or without changes, include a copy of the licence and the NOTICE file, keep its copyright, patent and attribution notices, and say which files you changed. You do not have to publish the source of an app you build with it.";
+export const LICENSE_DUTY =
+  "If you redistribute the SDK, with or without changes, include a copy of the license and the NOTICE file, keep its copyright, patent and attribution notices, and say which files you changed. You do not have to publish the source of an app you build with it.";

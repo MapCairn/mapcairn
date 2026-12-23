@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
-import { FakeMessageCatalogue } from "../fakes/FakeMessageCatalogue";
+import { FakeMessageCatalog } from "../fakes/FakeMessageCatalog";
 import { formatMessage } from "../messages/formatMessage";
 import type { Message } from "../ports/messages";
 import { describeDuration, formatDuration } from "./duration";
 
 /** The English text of a message, as the live region would say it. */
 const english = (value: Message) =>
-  formatMessage(new FakeMessageCatalogue(), value);
+  formatMessage(new FakeMessageCatalog(), value);
 
 describe("formatDuration", () => {
   it.each([
@@ -40,7 +40,7 @@ describe("formatDuration", () => {
 });
 
 describe("formatDuration as a message", () => {
-  it("is keys and counts, joined by the catalogue's own wording", () => {
+  it("is keys and counts, joined by the catalog's own wording", () => {
     expect(formatDuration(3900)).toEqual({
       key: "common.followedBy",
       params: {
@@ -55,7 +55,7 @@ describe("formatDuration as a message", () => {
   });
 
   it("is written in another language's words and order", () => {
-    const afrikaans = new FakeMessageCatalogue({
+    const afrikaans = new FakeMessageCatalog({
       language: "af",
       overrides: {
         "common.followedBy": "{first} en {second}",
@@ -89,7 +89,7 @@ describe("describeDuration", () => {
 });
 
 describe("describeDuration as a message", () => {
-  it("is keys and counts, joined by the catalogue's own wording", () => {
+  it("is keys and counts, joined by the catalog's own wording", () => {
     expect(describeDuration(3900)).toEqual({
       key: "common.followedBy",
       params: {

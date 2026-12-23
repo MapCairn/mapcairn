@@ -18,7 +18,7 @@ export interface ValidateOptions {
   /**
    * Whether coordinates are WGS 84 degrees, so longitude must lie in
    * [-180, 180] and latitude in [-90, 90]. Default `true`. Turn it off for
-   * coordinates in another system, such as Web Mercator metres.
+   * coordinates in another system, such as Web Mercator meters.
    */
   readonly geographic?: boolean;
 }

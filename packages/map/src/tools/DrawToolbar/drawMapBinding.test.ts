@@ -36,7 +36,7 @@ function stubAdapter() {
 const DRAG: MapHandleDrag = {
   id: HANDLE_A.id,
   phase: "start",
-  latlng: { lat: 10, lng: 20 },
+  position: { lat: 10, lng: 20 },
   moved: false,
 };
 

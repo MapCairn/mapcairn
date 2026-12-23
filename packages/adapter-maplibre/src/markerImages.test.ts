@@ -7,7 +7,7 @@ import {
   MARKER_SHAPE_REACH,
   markerImage,
   markerImageName,
-  parseHexColour,
+  parseHexColor,
 } from "./markerImages";
 
 function pixel(image: ReturnType<typeof markerImage>, x: number, y: number) {
@@ -15,20 +15,20 @@ function pixel(image: ReturnType<typeof markerImage>, x: number, y: number) {
   return [...image.data.slice(offset, offset + 4)];
 }
 
-describe("parseHexColour", () => {
-  it("reads six-digit hex colours", () => {
-    expect(parseHexColour("#e69f00")).toEqual([230, 159, 0]);
-    expect(parseHexColour("#0072B2")).toEqual([0, 114, 178]);
+describe("parseHexColor", () => {
+  it("reads six-digit hex colors", () => {
+    expect(parseHexColor("#e69f00")).toEqual([230, 159, 0]);
+    expect(parseHexColor("#0072B2")).toEqual([0, 114, 178]);
   });
 
   it("refuses anything else", () => {
-    expect(() => parseHexColour("orange")).toThrow();
-    expect(() => parseHexColour("#fff")).toThrow();
+    expect(() => parseHexColor("orange")).toThrow();
+    expect(() => parseHexColor("#fff")).toThrow();
   });
 });
 
 describe("markerImageName", () => {
-  it("names one image per shape, colour and whole-pixel radius", () => {
+  it("names one image per shape, color and whole-pixel radius", () => {
     expect(markerImageName("circle", "#E69F00", 6)).toBe(
       "mapcairn-marker:circle:#e69f00:6",
     );
@@ -50,9 +50,9 @@ describe("markerImage", () => {
     Math.ceil(
       radius * ratio * MARKER_SHAPE_REACH + (edgeWidth + haloWidth) * ratio,
     );
-  const rgb = (hex: string) => [...parseHexColour(hex)];
-  /** Equal to within the antialiasing, since the sampled row is half a pixel off the centre line. */
-  const expectColour = (actual: number[], hex: string) => {
+  const rgb = (hex: string) => [...parseHexColor(hex)];
+  /** Equal to within the antialiasing, since the sampled row is half a pixel off the center line. */
+  const expectColor = (actual: number[], hex: string) => {
     rgb(hex).forEach((channel, index) => {
       expect(Math.abs((actual[index] as number) - channel)).toBeLessThanOrEqual(
         4,
@@ -67,7 +67,7 @@ describe("markerImage", () => {
     expect(image.data).toHaveLength(sideFor(12) ** 2 * 4);
   });
 
-  it("fills the centre with the colour and leaves the corners clear", () => {
+  it("fills the center with the color and leaves the corners clear", () => {
     const image = markerImage("circle", "#e69f00", 12);
     const middle = image.width / 2;
     expect(pixel(image, middle, middle)).toEqual([230, 159, 0, 255]);
@@ -86,14 +86,14 @@ describe("markerImage", () => {
         Math.floor(middle + fillEdge + (edgeWidth * ratio) / 2),
         middle,
       );
-      expectColour(edge, tokenValues.dataMarker.edge);
+      expectColor(edge, tokenValues.dataMarker.edge);
       expect(edge[3]).toBe(255);
       const halo = pixel(
         image,
         Math.floor(middle + fillEdge + (edgeWidth + haloWidth / 2) * ratio),
         middle,
       );
-      expectColour(halo, tokenValues.dataMarker.halo);
+      expectColor(halo, tokenValues.dataMarker.halo);
       expect(halo[3]).toBe(255);
       expect(pixel(image, image.width - 1, Math.floor(middle))[3]).toBeLessThan(
         255,

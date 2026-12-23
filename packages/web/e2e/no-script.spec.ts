@@ -23,7 +23,7 @@ test.describe("the map page without scripts", () => {
     await expect(product).toHaveAttribute("href", "/");
     await expect(
       notice.getByRole("link", {
-        name: "View the source code and licence on GitHub",
+        name: "View the source code and license on GitHub",
       }),
     ).toHaveAttribute("href", "https://github.com/MapCairn/mapcairn");
     await expect(

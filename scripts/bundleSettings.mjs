@@ -40,7 +40,7 @@ export function bundleOf(manifest) {
 /**
  * The packages a manifest asks the build to write into `dist`
  * (`mapcairn.inline`). They are development dependencies, so an adopter
- * installs none of them, and their licence texts go in the package's notices
+ * installs none of them, and their license texts go in the package's notices
  * file (`iconStep` in `icons.mjs`).
  *
  * @param {Record<string, any>} manifest The package manifest.

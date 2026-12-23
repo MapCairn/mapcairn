@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  BUILT_IN_BASEMAP_CATALOGUE,
+  BUILT_IN_BASEMAP_CATALOG,
   DEFAULT_BASEMAP_BACKGROUND,
   DEFAULT_DARK_BASEMAP_BACKGROUND,
   defaultBasemapFor,
 } from "@mapcairn/core";
-import { parseColour, toHex, tokenValues } from "@mapcairn/theme";
+import { parseColor, toHex, tokenValues } from "@mapcairn/theme";
 import { describe, expect, it } from "vitest";
-import { HOST_BASEMAP_CATALOGUE } from "./basemaps/hostBasemaps";
+import { HOST_BASEMAP_CATALOG } from "./basemaps/hostBasemaps";
 
 const { representativeBackdrops, themeValues } = tokenValues;
 
 /**
- * `@mapcairn/theme` may not import `@mapcairn/core`, so the land colour of
+ * `@mapcairn/theme` may not import `@mapcairn/core`, so the land color of
  * each theme's default basemap is written in both: as
  * `DEFAULT_BASEMAP_BACKGROUND` and `DEFAULT_DARK_BASEMAP_BACKGROUND` beside
  * the basemap definitions, and as the `defaultBasemap` and `defaultDarkBasemap`
@@ -21,7 +21,7 @@ const { representativeBackdrops, themeValues } = tokenValues;
  * package sees both, so it checks that they agree.
  */
 describe("the map background before the map draws", () => {
-  it("is each default basemap's land colour in the theme's backdrops", () => {
+  it("is each default basemap's land color in the theme's backdrops", () => {
     expect(representativeBackdrops.defaultBasemap).toBe(
       DEFAULT_BASEMAP_BACKGROUND,
     );
@@ -30,27 +30,24 @@ describe("the map background before the map draws", () => {
     );
   });
 
-  it("uses the land colour of the theme's default basemap for the map, in every colour set", () => {
+  it("uses the land color of the theme's default basemap for the map, in every color set", () => {
     const expected = {
       light: DEFAULT_BASEMAP_BACKGROUND,
       dark: DEFAULT_DARK_BASEMAP_BACKGROUND,
     } as const;
     for (const theme of ["light", "dark"] as const) {
-      for (const set of ["colour", "opaque", "contrastMore"] as const) {
+      for (const set of ["color", "opaque", "contrastMore"] as const) {
         expect(
-          toHex(parseColour(themeValues[theme][set].mapBackground)),
+          toHex(parseColor(themeValues[theme][set].mapBackground)),
           `${theme}.${set}`,
         ).toBe(expected[theme]);
       }
     }
   });
 
-  it("matches the swatch of the dark default, so the placeholder and Fiord's picker tile are one colour", () => {
-    for (const catalogue of [
-      BUILT_IN_BASEMAP_CATALOGUE,
-      HOST_BASEMAP_CATALOGUE,
-    ]) {
-      expect(defaultBasemapFor(catalogue, "dark").swatch).toBe(
+  it("matches the swatch of the dark default, so the placeholder and Fiord's picker tile are one color", () => {
+    for (const catalog of [BUILT_IN_BASEMAP_CATALOG, HOST_BASEMAP_CATALOG]) {
+      expect(defaultBasemapFor(catalog, "dark").swatch).toBe(
         DEFAULT_DARK_BASEMAP_BACKGROUND,
       );
     }

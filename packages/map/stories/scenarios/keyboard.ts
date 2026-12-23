@@ -37,13 +37,13 @@ const PLACES: readonly SearchResult[] = [
     id: "cape-town",
     label: "Cape Town",
     secondaryLabel: "Western Cape, South Africa",
-    centre: { lat: -33.9249, lng: 18.4241 },
+    center: { lat: -33.9249, lng: 18.4241 },
   },
   {
     id: "capricorn",
     label: "Capricorn",
     secondaryLabel: "Limpopo, South Africa",
-    centre: { lat: -23.9, lng: 29.4 },
+    center: { lat: -23.9, lng: 29.4 },
   },
 ];
 

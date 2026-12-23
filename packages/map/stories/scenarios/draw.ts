@@ -18,7 +18,7 @@ const BETWEEN_POINTS_PX = 40;
 const LINE_POINTS = 3;
 const AREA_POINTS = 3;
 
-/** A circle's centre and a point on its edge. */
+/** A circle's center and a point on its edge. */
 const CIRCLE_POINTS = 2;
 
 /** A line along a street, to show as a measurement. */
@@ -47,7 +47,7 @@ async function chooseKind(element: HTMLElement, kind: DrawKind): Promise<void> {
   await pressTestId(element, `draw-mode-${kind}`);
 }
 
-/** Adds points at the map's centre, moving the map between them. */
+/** Adds points at the map's center, moving the map between them. */
 async function addPoints(steps: Steps, count: number): Promise<void> {
   const adapter = steps.services.fakes.maps[0] as FakeMapAdapter;
   for (let added = 0; added < count; added += 1) {

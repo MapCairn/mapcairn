@@ -5,13 +5,13 @@ import type { ServerLayerList } from "./serverMetadata";
 
 /**
  * The made-up server's answer: four layers, as a host's own server might
- * describe them. Nothing requests it. `createExampleCatalogue` hands it to
+ * describe them. Nothing requests it. `createExampleCatalog` hands it to
  * `mapServerLayers`, and its URLs are never fetched: the fake layer source
  * answers with {@link SAMPLE_SERVER_FEATURES} instead.
  *
- * Three layers can be mapped (points coloured by category, polygons coloured
+ * Three layers can be mapped (points colored by category, polygons colored
  * by class breaks, and raster tiles with a legend). `survey-notes` has no text
- * field to title a feature with, so the catalogue skips it and says why.
+ * field to title a feature with, so the catalog skips it and says why.
  */
 export const SAMPLE_SERVER_LAYERS: ServerLayerList = {
   layers: [

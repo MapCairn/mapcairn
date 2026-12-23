@@ -9,13 +9,13 @@
  */
 import "@mapcairn/theme/tokens.css";
 import "./fixture.css";
-import { createFakeServices, type PaletteGroup } from "@mapcairn/core";
+import { createFakeServices, type MapCommandGroup } from "@mapcairn/core";
 import { defineMapCairnElement, type MapCairnMapElement } from "../../src";
 import * as styles from "./palette.css";
 
-const TOOLS: PaletteGroup = { id: "page", title: "Page", order: 20 };
-const STYLE: PaletteGroup = { id: "look", title: "Page look", order: 21 };
-const MORE: PaletteGroup = { id: "more", title: "More", order: 22 };
+const TOOLS: MapCommandGroup = { id: "page", title: "Page", order: 20 };
+const STYLE: MapCommandGroup = { id: "look", title: "Page look", order: 21 };
+const MORE: MapCommandGroup = { id: "more", title: "More", order: 22 };
 
 /**
  * Makes the palette state's map, with its commands registered. It is not

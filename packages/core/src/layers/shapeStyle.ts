@@ -3,13 +3,13 @@
 import { formatLocale, formatNumber } from "../format/format";
 import { resolveText } from "../messages/resolveText";
 import type { FieldValue } from "../ports/layers";
-import type { DefinitionText, MessageCatalogue } from "../ports/messages";
+import type { DefinitionText, MessageCatalog } from "../ports/messages";
 import type {
   FeedShapeStyle,
   FillPattern,
   LineDash,
   PaletteSlot,
-  ShapeIntervalColour,
+  ShapeIntervalColor,
   ShapeMarks,
 } from "./definition";
 import { toNumber } from "./numbers";
@@ -43,7 +43,7 @@ export const DEFAULT_FILL_OPACITY = 0.55;
  */
 export interface ShapeAppearance {
   /** The palette slot the shape is drawn in. */
-  readonly colour: PaletteSlot;
+  readonly color: PaletteSlot;
   /** The hatching over a polygon, or `none`. */
   readonly pattern: FillPattern;
   /** The dashing of the outline or line. */
@@ -69,7 +69,7 @@ const MAX_FRACTION_DIGITS = 2;
 /** One class of a style: how it is drawn, and its words, which an interval writes in the language it is asked for. */
 interface ShapeClass {
   readonly appearance: ShapeAppearance;
-  readonly label: (catalogue: MessageCatalogue) => string;
+  readonly label: (catalog: MessageCatalog) => string;
 }
 
 function defaults(style: FeedShapeStyle, marks: ShapeMarks) {
@@ -86,81 +86,79 @@ function defaults(style: FeedShapeStyle, marks: ShapeMarks) {
 
 function classOf(
   style: FeedShapeStyle,
-  colour: PaletteSlot,
+  color: PaletteSlot,
   label: DefinitionText | ShapeClass["label"],
   marks: ShapeMarks,
 ): ShapeClass {
   return {
-    appearance: { colour, ...defaults(style, marks) },
+    appearance: { color, ...defaults(style, marks) },
     label:
       typeof label === "function"
         ? label
-        : (catalogue) => resolveText(catalogue, label),
+        : (catalog) => resolveText(catalog, label),
   };
 }
 
 function intervalLabel(
-  colour: ShapeIntervalColour,
+  color: ShapeIntervalColor,
   index: number,
   width: number,
-  catalogue: MessageCatalogue,
+  catalog: MessageCatalog,
 ): string {
   const unit =
-    colour.unit === undefined
-      ? ""
-      : resolveLayerTemplate(colour.unit, catalogue);
-  const last = colour.ramp.length - 1;
+    color.unit === undefined ? "" : resolveLayerTemplate(color.unit, catalog);
+  const last = color.ramp.length - 1;
   const figure = (value: number) =>
-    formatNumber(value, formatLocale(catalogue), {
+    formatNumber(value, formatLocale(catalog), {
       maximumFractionDigits: MAX_FRACTION_DIGITS,
     });
-  const low = figure(colour.min + index * width);
-  const high = figure(colour.min + (index + 1) * width);
+  const low = figure(color.min + index * width);
+  const high = figure(color.min + (index + 1) * width);
   if (index === 0) {
-    return catalogue.t("layers.interval.upTo", { high, unit });
+    return catalog.t("layers.interval.upTo", { high, unit });
   }
   return index === last
-    ? catalogue.t("layers.interval.andAbove", { low, unit })
-    : catalogue.t("layers.interval.range", { low, high, unit });
+    ? catalog.t("layers.interval.andAbove", { low, unit })
+    : catalog.t("layers.interval.range", { low, high, unit });
 }
 
 function intervalClasses(
   style: FeedShapeStyle,
-  colour: ShapeIntervalColour,
+  color: ShapeIntervalColor,
 ): ShapeClass[] {
-  const width = (colour.max - colour.min) / colour.ramp.length;
-  return colour.ramp.map((slot, index) =>
+  const width = (color.max - color.min) / color.ramp.length;
+  return color.ramp.map((slot, index) =>
     classOf(
       style,
       slot,
-      (catalogue) => intervalLabel(colour, index, width, catalogue),
+      (catalog) => intervalLabel(color, index, width, catalog),
       {
-        pattern: colour.patterns?.[index],
-        dash: colour.dashes?.[index],
-        width: colour.widths?.[index],
+        pattern: color.patterns?.[index],
+        dash: color.dashes?.[index],
+        width: color.widths?.[index],
       },
     ),
   );
 }
 
 function classesOf(style: FeedShapeStyle): readonly ShapeClass[] {
-  const { colour } = style;
-  switch (colour.kind) {
+  const { color } = style;
+  switch (color.kind) {
     case "fixed":
-      return [classOf(style, colour.colour, colour.label, colour)];
+      return [classOf(style, color.color, color.label, color)];
     case "category":
       return [
-        ...colour.categories.map((category) =>
-          classOf(style, category.colour, category.label, category),
+        ...color.categories.map((category) =>
+          classOf(style, category.color, category.label, category),
         ),
-        classOf(style, colour.other.colour, colour.other.label, colour.other),
+        classOf(style, color.other.color, color.other.label, color.other),
       ];
     case "steps":
-      return colour.steps.map((step) =>
-        classOf(style, step.colour, step.label, step),
+      return color.steps.map((step) =>
+        classOf(style, step.color, step.label, step),
       );
     case "intervals":
-      return intervalClasses(style, colour);
+      return intervalClasses(style, color);
   }
 }
 
@@ -182,17 +180,17 @@ export function shapeAppearances(
  * for other values, the steps, the equal intervals worked out from the range,
  * or the one fixed class. Defaults are filled in, so a legend, a map and a
  * list read the same values. The words for an interval are written in
- * `catalogue`'s language.
+ * `catalog`'s language.
  *
  * @internal
  */
 export function shapeClasses(
   style: FeedShapeStyle,
-  catalogue: MessageCatalogue,
+  catalog: MessageCatalog,
 ): readonly ShapeLook[] {
   return classesOf(style).map(({ appearance, label }) => ({
     ...appearance,
-    label: label(catalogue),
+    label: label(catalog),
   }));
 }
 
@@ -214,27 +212,27 @@ export type ShapeEvaluator = (
  */
 export function shapeEvaluator(
   style: FeedShapeStyle,
-  catalogue: MessageCatalogue,
+  catalog: MessageCatalog,
 ): ShapeEvaluator {
-  const { colour } = style;
-  const classes = shapeClasses(style, catalogue);
+  const { color } = style;
+  const classes = shapeClasses(style, catalog);
   const pick = (index: number) => classes[index] as ShapeLook;
-  switch (colour.kind) {
+  switch (color.kind) {
     case "fixed":
       return () => pick(0);
     case "category":
       return (fields) => {
-        const index = colour.categories.findIndex(
-          (category) => category.value === fields[colour.field],
+        const index = color.categories.findIndex(
+          (category) => category.value === fields[color.field],
         );
-        return pick(index === -1 ? colour.categories.length : index);
+        return pick(index === -1 ? color.categories.length : index);
       };
     case "steps":
       return (fields) => {
-        const value = toNumber(fields[colour.field]);
+        const value = toNumber(fields[color.field]);
         let index = 0;
         if (value !== null) {
-          colour.steps.forEach((step, position) => {
+          color.steps.forEach((step, position) => {
             if (step.min <= value) {
               index = position;
             }
@@ -243,12 +241,12 @@ export function shapeEvaluator(
         return pick(index);
       };
     case "intervals": {
-      const width = (colour.max - colour.min) / colour.ramp.length;
+      const width = (color.max - color.min) / color.ramp.length;
       return (fields) => {
-        const value = toNumber(fields[colour.field]);
+        const value = toNumber(fields[color.field]);
         const raw =
-          value === null ? 0 : Math.floor((value - colour.min) / width);
-        return pick(Math.min(Math.max(raw, 0), colour.ramp.length - 1));
+          value === null ? 0 : Math.floor((value - color.min) / width);
+        return pick(Math.min(Math.max(raw, 0), color.ramp.length - 1));
       };
     }
   }
@@ -262,7 +260,7 @@ export function shapeEvaluator(
 export function evaluateShapeStyle(
   style: FeedShapeStyle,
   fields: Readonly<Record<string, FieldValue>>,
-  catalogue: MessageCatalogue,
+  catalog: MessageCatalog,
 ): ShapeLook {
-  return shapeEvaluator(style, catalogue)(fields);
+  return shapeEvaluator(style, catalog)(fields);
 }

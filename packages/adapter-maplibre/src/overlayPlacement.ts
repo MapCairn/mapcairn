@@ -4,7 +4,7 @@ import {
   type LatLng,
   type MapPlacement,
   type MapProjection,
-  mapMetresPerPixel,
+  mapMetersPerPixel,
   type ViewState,
 } from "@mapcairn/core";
 import type { Map as MapLibreMap } from "maplibre-gl";
@@ -69,9 +69,9 @@ export class OverlayPlacement {
     };
   }
 
-  /** Metres a pixel spans at `lat` (the view's centre latitude when omitted), for `view`. */
-  metresPerPixel(view: ViewState, lat?: number): number {
-    return mapMetresPerPixel(
+  /** Meters a pixel spans at `lat` (the view's center latitude when omitted), for `view`. */
+  metersPerPixel(view: ViewState, lat?: number): number {
+    return mapMetersPerPixel(
       this.shape,
       lat ?? view.center.lat,
       view.center.lat,

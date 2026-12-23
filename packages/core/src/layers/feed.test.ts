@@ -336,7 +336,7 @@ describe("decodeDetail", () => {
       SAMPLE_ALERT_LAYER,
       {
         features: [
-          point("centre", {}),
+          point("center", {}),
           {
             id: "track",
             geometry: {

@@ -255,7 +255,7 @@ test.describe("draw import", () => {
       /^Area 1/,
     ]);
     await expect(mapPage.drawShapes).toHaveCount(3);
-    // The sheet takes part of the screen, so the centre sits a little off the shapes.
+    // The sheet takes part of the screen, so the center sits a little off the shapes.
     await expect.poll(() => page.url()).toMatch(/#map=[\d.]+\/48\./);
   });
 
@@ -275,8 +275,8 @@ test.describe("draw import", () => {
     await expect(page.getByTestId("shapes-import-feedback")).toHaveText(
       "2 shapes imported.",
     );
-    // The long way round would frame the world (zoom 2 or less, centred near
-    // longitude 0); the short way is a close view centred near 180.
+    // The long way round would frame the world (zoom 2 or less, centered near
+    // longitude 0); the short way is a close view centered near 180.
     await expect
       .poll(() => distanceFromAntimeridian(hashView(page.url()).lng))
       .toBeLessThan(3);

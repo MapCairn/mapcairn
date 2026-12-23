@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { LatLng, MessageCatalogue, UnitSystem } from "@mapcairn/core";
+import type { LatLng, MessageCatalog, UnitSystem } from "@mapcairn/core";
 import type { MapContextValue } from "../../host";
 
 /**
@@ -17,8 +17,8 @@ import type { MapContextValue } from "../../host";
  */
 export interface MapReadoutProps
   extends Pick<MapContextValue, "adapter" | "view" | "hostElement"> {
-  /** The catalogue the readout's words come from. */
-  readonly messages: MessageCatalogue;
+  /** The catalog the readout's words come from. */
+  readonly messages: MessageCatalog;
   /** The name of the readout's landmark, with the map's label. */
   readonly landmarkName: string;
   /**
@@ -26,7 +26,7 @@ export interface MapReadoutProps
    * of fading when the map is idle.
    */
   readonly reducedMotion: boolean;
-  /** Whether the scale bar is labelled in metric or imperial units. */
+  /** Whether the scale bar is labeled in metric or imperial units. */
   readonly units: UnitSystem;
   /**
    * The position under the pointer, or null to show none. The app passes

@@ -59,7 +59,7 @@ describe.each([
   ["basemap", "dark"],
   ["theme", "dark"],
   ["label", "Depots"],
-  ["language", "en-GB"],
+  ["language", "en-US"],
 ] as const)("the %s property", (name, value) => {
   const write = (element: MapCairnMapElement, to: unknown) =>
     Reflect.set(element, name, to);
@@ -90,7 +90,7 @@ describe("the properties as a map is drawn", () => {
     element.basemap = "dark";
     element.theme = "dark";
     element.label = "Depots";
-    element.language = "en-GB";
+    element.language = "en-US";
     element.tools = ["draw", "settings"];
     document.body.append(element);
     await settle();
@@ -98,7 +98,7 @@ describe("the properties as a map is drawn", () => {
       basemap: "dark",
       theme: "dark",
       label: "Depots",
-      language: "en-GB",
+      language: "en-US",
       tools: ["draw", "settings"],
     });
   });
@@ -113,7 +113,7 @@ describe("the properties as a map is drawn", () => {
       basemap: "dark",
       theme: "light",
       label: "Early",
-      language: "en-GB",
+      language: "en-US",
       tools: ["search"],
     });
     document.body.append(element);
@@ -134,7 +134,7 @@ describe("the properties as a map is drawn", () => {
       basemap: "dark",
       theme: "light",
       label: "Early",
-      language: "en-GB",
+      language: "en-US",
       tools: ["search"],
     });
     expect(Object.hasOwn(element, "tools")).toBe(false);

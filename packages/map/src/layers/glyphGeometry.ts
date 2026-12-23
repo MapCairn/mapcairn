@@ -8,7 +8,7 @@ import {
   type PaletteSlot,
 } from "@mapcairn/core";
 import { tokenValues } from "@mapcairn/theme";
-import { paletteColour } from "./mapFeatures";
+import { paletteColor } from "./mapFeatures";
 
 const { edge, halo, edgeWidth, haloWidth } = tokenValues.dataMarker;
 
@@ -47,7 +47,7 @@ const BOX_INSET = 1.5;
 /** How far a line sits in from the swatch's ends. */
 const LINE_INSET = 2;
 
-/** A stroke is centred on an outline, so one drawn around it is twice as wide to show this much. */
+/** A stroke is centered on an outline, so one drawn around it is twice as wide to show this much. */
 const STROKE_BOTH_SIDES = 2;
 
 /** The strokes of the stripes and of the crosshatch in one cell, as a path. */
@@ -56,17 +56,17 @@ const CROSSHATCH_PATH = `${STRIPES_PATH} M-1,5 L1,7 M0,0 L6,6 M5,-1 L7,1`;
 const STRIPES_STROKE = 1;
 const CROSSHATCH_STROKE = 0.8;
 
-/** The dot of the dots pattern: centred in the cell. */
-const DOT_CENTRE = PATTERN_CELL / 2;
+/** The dot of the dots pattern: centered in the cell. */
+const DOT_CENTER = PATTERN_CELL / 2;
 const DOT_RADIUS = 1.1;
 
 /** How a marker shape's size relates to its radius. */
 const SQUARE_HALF_SIDE = 0.86;
 const DIAMOND_REACH = 1.13;
 const TRIANGLE_SIDE = 1.1;
-/** An equilateral triangle's apex sits twice as far above its centre as its base sits below it, and the base is the side over this. */
+/** An equilateral triangle's apex sits twice as far above its center as its base sits below it, and the base is the side over this. */
 const SQRT_3 = Math.sqrt(3);
-/** The triangle is moved down by this part of the radius, so it looks centred. */
+/** The triangle is moved down by this part of the radius, so it looks centered. */
 const TRIANGLE_NUDGE = 0.15;
 
 /** The dash array of a line style, in swatch pixels. */
@@ -80,7 +80,7 @@ const DASH_ARRAY: Readonly<Record<LineDash, string | undefined>> = {
 export interface ShapeGlyphProps {
   /** An area (a filled box) or a line (a stroke). */
   readonly swatch: "area" | "line";
-  readonly colour: PaletteSlot;
+  readonly color: PaletteSlot;
   /** Hatching over an area's fill. Defaults to none. */
   readonly pattern?: FillPattern;
   /** Dashing of the outline or line. Defaults to solid. */
@@ -94,7 +94,7 @@ export interface MarkerGlyphProps {
   /** The marker's shape: circle, square, triangle or diamond. */
   readonly shape: MarkerShape;
   /** The palette slot the marker is filled with. */
-  readonly colour: PaletteSlot;
+  readonly color: PaletteSlot;
   /** The radius the map draws it at, in CSS pixels. */
   readonly radius: number;
 }
@@ -123,18 +123,18 @@ export interface Hatch {
   readonly marks: PatternMarks;
 }
 
-/** Everything a drawing of a shape glyph needs, as numbers and colours. */
+/** Everything a drawing of a shape glyph needs, as numbers and colors. */
 export interface ShapeGlyphGeometry {
   readonly width: number;
   readonly height: number;
   readonly viewBox: string;
-  /** The palette colour of the fill or the line. */
+  /** The palette color of the fill or the line. */
   readonly fill: string;
   readonly edge: string;
   readonly halo: string;
   readonly fillOpacity: number;
   /**
-   * The land colour of the default light basemap, drawn under an area's fill
+   * The land color of the default light basemap, drawn under an area's fill
    * in both themes so the swatch shows the fill over a light basemap.
    */
   readonly ground: string;
@@ -188,8 +188,8 @@ function patternMarks(pattern: Exclude<FillPattern, "solid">): PatternMarks {
     case "dots":
       return {
         kind: "dot",
-        cx: DOT_CENTRE,
-        cy: DOT_CENTRE,
+        cx: DOT_CENTER,
+        cy: DOT_CENTER,
         r: DOT_RADIUS,
         fill: edge,
       };
@@ -207,12 +207,12 @@ function hatchFor(
 }
 
 /**
- * The numbers and colours of a polygon or line swatch, drawn by the Lit
+ * The numbers and colors of a polygon or line swatch, drawn by the Lit
  * `shapeGlyphTemplate`.
  */
 export function shapeGlyphGeometry({
   swatch,
-  colour,
+  color,
   pattern = "solid",
   dash = "solid",
   width,
@@ -223,7 +223,7 @@ export function shapeGlyphGeometry({
     width: SWATCH_WIDTH,
     height: SWATCH_HEIGHT,
     viewBox: `0 0 ${SWATCH_WIDTH} ${SWATCH_HEIGHT}`,
-    fill: paletteColour(colour),
+    fill: paletteColor(color),
     edge,
     halo,
     fillOpacity: AREA_FILL_OPACITY,
@@ -246,7 +246,7 @@ export function shapeGlyphGeometry({
   };
 }
 
-/** One shape of radius `r` centred on the origin, as the element that draws it. */
+/** One shape of radius `r` centered on the origin, as the element that draws it. */
 export type MarkerOutline =
   | { readonly kind: "circle"; readonly r: number }
   | {
@@ -258,7 +258,7 @@ export type MarkerOutline =
     }
   | { readonly kind: "polygon"; readonly points: string };
 
-/** Everything a drawing of a marker glyph needs, as numbers and colours. */
+/** Everything a drawing of a marker glyph needs, as numbers and colors. */
 export interface MarkerGlyphGeometry {
   /** The side of the square picture. */
   readonly size: number;
@@ -305,14 +305,14 @@ function markerOutline(shape: MarkerShape, r: number): MarkerOutline {
 }
 
 /**
- * The numbers and colours of a marker swatch, drawn by the Lit
+ * The numbers and colors of a marker swatch, drawn by the Lit
  * `markerGlyphTemplate`. A diamond's and a
  * triangle's corners reach past the radius, so the picture makes room for
  * them, the edge and the halo.
  */
 export function markerGlyphGeometry({
   shape,
-  colour,
+  color,
   radius,
 }: MarkerGlyphProps): MarkerGlyphGeometry {
   const extent = Math.ceil(radius * SHAPE_REACH + edgeWidth + haloWidth);
@@ -322,7 +322,7 @@ export function markerGlyphGeometry({
     viewBox: `${-extent} ${-extent} ${size} ${size}`,
     halo,
     edge,
-    fill: paletteColour(colour),
+    fill: paletteColor(color),
     haloStroke: STROKE_BOTH_SIDES * (edgeWidth + haloWidth),
     edgeStroke: STROKE_BOTH_SIDES * edgeWidth,
     outline: markerOutline(shape, radius),

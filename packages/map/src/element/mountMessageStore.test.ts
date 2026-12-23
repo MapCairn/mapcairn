@@ -4,7 +4,7 @@
  * The message store a page makes and hands to its map, so the page and the map
  * speak one language and a retry in the map is the page's retry too.
  */
-import { FakeMessageCatalogue, type MessageStore } from "@mapcairn/core";
+import { FakeMessageCatalog, type MessageStore } from "@mapcairn/core";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   button,
@@ -18,7 +18,7 @@ import { MapCairnError } from "./MapCairnError";
 
 afterEach(destroyMounted);
 
-const AFRIKAANS = new FakeMessageCatalogue({
+const AFRIKAANS = new FakeMessageCatalog({
   language: "af",
   overrides: { "chrome.bar.layers": "Kaartopsies" },
 });

@@ -20,7 +20,7 @@ import { nearestLongitude, unwrapLongitudes } from "./longitude";
 export interface MapPlacement {
   /** Whether the map is flat or a globe. */
   readonly projection: MapProjection;
-  /** The centre and zoom the positions are placed against. */
+  /** The center and zoom the positions are placed against. */
   readonly view: Pick<ViewState, "center" | "zoom">;
   /** The pixel of a position, as the adapter's `project` gives it. */
   project(position: LatLng): PixelPoint;
@@ -48,7 +48,7 @@ export interface PlacedPath {
 
 /**
  * Where one position is drawn, or null when it is beyond the horizon of a
- * globe. On a flat map the copy of the world nearest the view centre is
+ * globe. On a flat map the copy of the world nearest the view center is
  * used, so a mark just across the antimeridian stays on the screen.
  *
  * @internal
@@ -73,7 +73,7 @@ export function placePoint(
  */
 const HORIZON_BISECTIONS = 12;
 
-/** The last visible position on the great circle from `inside` (visible) towards `outside` (hidden). */
+/** The last visible position on the great circle from `inside` (visible) toward `outside` (hidden). */
 function horizonPoint(
   inside: LatLng,
   outside: LatLng,
@@ -105,7 +105,7 @@ function followingIndex(index: number, count: number, closed: boolean): number {
 /**
  * Places a path on the screen. Every segment goes the short way, across the
  * antimeridian when that is shorter, starting on the copy of the world
- * nearest the view centre. On a globe each segment is also cut into pieces
+ * nearest the view center. On a globe each segment is also cut into pieces
  * along its great circle, short enough to stay within
  * `GLOBE_CHORD_TOLERANCE_PX` of the curve, so long lines bend with the
  * sphere, and a piece that goes over the horizon gains a point where it

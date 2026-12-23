@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
-import type { ClipboardPort, ClipboardResult } from "../ports/clipboard";
+import type { ClipboardResult, ClipboardWriter } from "../ports/clipboard";
 
 /** The reasons a copy can fail, as the port defines them. */
 export type ClipboardContractFailure = Extract<
@@ -25,7 +25,7 @@ export interface ClipboardControls {
 /** One clipboard port under test, with its controls. */
 export interface ClipboardSubject {
   /** The clipboard under test. */
-  readonly clipboard: ClipboardPort;
+  readonly clipboard: ClipboardWriter;
   /** How the contract scripts it. */
   readonly controls: ClipboardControls;
 }
@@ -37,14 +37,14 @@ const FAILURES: readonly ClipboardContractFailure[] = [
 ];
 
 /**
- * Runs the shared behavioural suite for a `ClipboardPort`. Every test
+ * Runs the shared behavioral suite for a `ClipboardWriter`. Every test
  * calls `create` for a fresh subject.
  */
 export function runClipboardContract(
   name: string,
   create: () => ClipboardSubject,
 ): void {
-  describe(`ClipboardPort contract: ${name}`, () => {
+  describe(`ClipboardWriter contract: ${name}`, () => {
     it("resolves ok and writes the text when the copy succeeds", async () => {
       const { clipboard, controls } = create();
       controls.willSucceed();

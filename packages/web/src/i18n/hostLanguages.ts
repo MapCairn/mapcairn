@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  createLanguageCatalogue,
-  createMessageCatalogue,
-  EN_GB_CATALOGUE,
-  type LanguageCatalogue,
+  createLanguageCatalog,
+  createMessageCatalog,
+  EN_US_CATALOG,
+  type LanguageCatalog,
   type LanguageOption,
   languageDirection,
-  type MessageCatalogue,
+  type MessageCatalog,
 } from "@mapcairn/core";
 import {
   DEFAULT_LANGUAGE,
@@ -34,7 +34,7 @@ export const OFFERED_LANGUAGES: readonly LanguageOption[] =
 
 /**
  * The reading direction of an offered language, from its option (or, without
- * one, from the tag), for the catalogue to decide whether to isolate the text
+ * one, from the tag), for the catalog to decide whether to isolate the text
  * it substitutes into a sentence.
  */
 function directionOf(tag: string): "ltr" | "rtl" {
@@ -42,23 +42,24 @@ function directionOf(tag: string): "ltr" | "rtl" {
 }
 
 /** The default language's messages, already in the bundle. */
-export const ENGLISH = createMessageCatalogue(
-  DEFAULT_LANGUAGE,
-  EN_GB_CATALOGUE,
-  { direction: directionOf(DEFAULT_LANGUAGE) },
-);
+export const ENGLISH = createMessageCatalog(DEFAULT_LANGUAGE, EN_US_CATALOG, {
+  direction: directionOf(DEFAULT_LANGUAGE),
+});
 
 /**
  * Loads one language's messages.
  * @throws When the host has no messages for `tag`.
  */
-export function loadLanguage(tag: string): MessageCatalogue {
+export function loadLanguage(tag: string): MessageCatalog {
   if (tag === DEFAULT_LANGUAGE) {
     return ENGLISH;
   }
   throw new Error(`The host has no messages for "${tag}".`);
 }
 
-/** The catalogue the reference host passes as `Services.languages`. */
-export const HOST_LANGUAGE_CATALOGUE: LanguageCatalogue =
-  createLanguageCatalogue(OFFERED_LANGUAGES, DEFAULT_LANGUAGE, loadLanguage);
+/** The catalog the reference host passes as `Services.languages`. */
+export const HOST_LANGUAGE_CATALOG: LanguageCatalog = createLanguageCatalog(
+  OFFERED_LANGUAGES,
+  DEFAULT_LANGUAGE,
+  loadLanguage,
+);

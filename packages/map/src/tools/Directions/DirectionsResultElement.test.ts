@@ -114,7 +114,7 @@ describe("the private directions result element", () => {
     expect(screen.getAllByTestId("directions-area")).toHaveLength(1);
   });
 
-  it("drops the isolate controls a right-to-left catalogue writes around a slot, and leaves a missing slot as written", async () => {
+  it("drops the isolate controls a right-to-left catalog writes around a slot, and leaves a missing slot as written", async () => {
     await mountResult({
       kind: "area",
       figures: { template: "x ⁨{minutes}⁩ y {gone}", slots: { minutes: "5" } },

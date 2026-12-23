@@ -1033,7 +1033,7 @@ describe("readWktRecovering", () => {
     expect(used).toBeLessThan(1000);
   });
 
-  it("honours the axis order", () => {
+  it("honors the axis order", () => {
     expect(readings("POINT (1 2) POINT M (1 2 3)")[0]).toEqual({
       type: "Point",
       coordinates: [1, 2],

@@ -14,7 +14,7 @@ import {
 
 /** What {@link layerKeyTemplate} draws. */
 export interface LayerKeyTemplateOptions {
-  /** The rows: one for each colour, shape or class the layer's style draws. */
+  /** The rows: one for each color, shape or class the layer's style draws. */
   readonly entries: readonly LegendEntry[];
   /** The list's accessible name, such as `Key for Earthquakes`. */
   readonly label: string;
@@ -39,9 +39,9 @@ export type LayerKeyLayout = "wrap" | "stacked";
 
 /**
  * A layer's key as a Lit template: one row for
- * each colour, shape or class its style draws, with the same glyph the map
+ * each color, shape or class its style draws, with the same glyph the map
  * uses and the words for it, side by side where they fit or one to a line
- * (`layout`). A row with no colour (imagery whose provider draws the colours)
+ * (`layout`). A row with no color (imagery whose provider draws the colors)
  * has its words and no glyph. The list holds only its rows, so no text sits between them.
  * Nothing is drawn for a layer whose definition has no key.
  */

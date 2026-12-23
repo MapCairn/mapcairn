@@ -70,7 +70,7 @@ describe("createLongPress", () => {
     });
   });
 
-  it("is cancelled by moving further than the tolerance, but not by a smaller wander", () => {
+  it("is canceled by moving further than the tolerance, but not by a smaller wander", () => {
     const { press, onLongPress } = setUp();
 
     press.onPointerDown(pointer());
@@ -96,7 +96,7 @@ describe("createLongPress", () => {
     expect(onLongPress).toHaveBeenCalledTimes(1);
   });
 
-  it("is cancelled by a second pointer, as in a pinch", () => {
+  it("is canceled by a second pointer, as in a pinch", () => {
     const { press, onLongPress } = setUp();
 
     press.onPointerDown(pointer());
@@ -106,7 +106,7 @@ describe("createLongPress", () => {
     expect(onLongPress).not.toHaveBeenCalled();
   });
 
-  it("is cancelled when the pointer is released or cancelled, but not by another pointer's release", () => {
+  it("is canceled when the pointer is released or canceled, but not by another pointer's release", () => {
     const { press, onLongPress } = setUp();
 
     press.onPointerDown(pointer());
@@ -123,7 +123,7 @@ describe("createLongPress", () => {
     expect(onLongPress).toHaveBeenCalledTimes(1);
   });
 
-  it("is cancelled by cancel, which is what a moving map calls", () => {
+  it("is canceled by cancel, which is what a moving map calls", () => {
     const { press, onLongPress } = setUp();
 
     press.onPointerDown(pointer());

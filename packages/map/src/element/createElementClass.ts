@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  createPaletteRegistry,
+  createCommandRegistry,
   type LatLng,
+  type MapCommandSource,
   type MessageStore,
-  type PaletteSource,
   type SearchResult,
   type Services,
   type ThemeChoice,
@@ -32,11 +32,11 @@ import { WORLD_VIEW } from "./validate";
 
 /** What each map event is called on the element. */
 const EVENT_NAMES = {
-  viewchange: "mapcairn-view-change",
+  viewChange: "mapcairn-view-change",
   click: "mapcairn-click",
-  featuretap: "mapcairn-feature-tap",
+  featureClick: "mapcairn-feature-click",
   error: "mapcairn-error",
-  noticeaction: "mapcairn-notice-action",
+  noticeAction: "mapcairn-notice-action",
 } as const satisfies Record<keyof MapHandleEvents, string>;
 
 /** The view attributes, and the part of a view each one sets. */
@@ -194,7 +194,7 @@ export function createElementClass(
     #remount = false;
     readonly #brand: HTMLElement;
     /** The command palette's registry, made once so a page can register before the map is drawn and keep its commands across redraws. */
-    readonly #commands = createPaletteRegistry();
+    readonly #commands = createCommandRegistry();
     /** The layer store the page holds: it reads whichever map is drawn, so it outlives each one. */
     readonly #layersState: MapStore<MapLayersState> = {
       getState: () => this.#handle?.layersState.getState() ?? NO_LAYERS,
@@ -443,16 +443,16 @@ export function createElementClass(
       this.#report(() => this.#handle?.clearOverlay(id));
     }
 
-    showResult(result: Pick<SearchResult, "centre" | "bounds">) {
+    showResult(result: Pick<SearchResult, "center" | "bounds">) {
       this.#report(() => this.#handle?.showResult(result));
     }
 
-    registerCommands(source: PaletteSource) {
+    registerCommands(source: MapCommandSource) {
       return this.#commands.register("host", source);
     }
 
-    openPalette() {
-      this.#handle?.openPalette();
+    openCommandPalette() {
+      this.#handle?.openCommandPalette();
     }
 
     /** Tells the layer store's listeners when what it reads is another state than they last heard of. */
@@ -707,7 +707,7 @@ export function createElementClass(
     #forward(handle: MapHandle) {
       const send = <K extends keyof MapHandleEvents>(type: K) =>
         handle.on(type, (detail) => {
-          if (type === "viewchange") {
+          if (type === "viewChange") {
             this.#asked = detail as ViewState;
           }
           if (type === "error") {

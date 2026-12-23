@@ -429,7 +429,7 @@ describe("runQualityBarCheck", () => {
       diff: SUPPRESSION,
       ...input,
       log: (line: string) => lines.push(line),
-      summarise: (text: string) => summary.push(text),
+      summarize: (text: string) => summary.push(text),
     });
     return { code, lines, summary };
   }
@@ -571,9 +571,9 @@ describe("main", () => {
       (
         _env: Record<string, string>,
         _log: () => undefined,
-        summarise: (text: string) => void,
+        summarize: (text: string) => void,
       ) => {
-        summarise("summary text");
+        summarize("summary text");
         return 0;
       },
       () => undefined,
@@ -591,9 +591,9 @@ describe("main", () => {
       (
         _env: Record<string, string>,
         _log: () => undefined,
-        summarise: (text: string) => void,
+        summarize: (text: string) => void,
       ) => {
-        summarise("summary text");
+        summarize("summary text");
         return 0;
       },
       () => undefined,

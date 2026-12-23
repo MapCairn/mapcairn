@@ -26,7 +26,7 @@ import {
  * Every position comes from `surveyGeometry.ts`, so the marks agree by
  * construction. It depicts no real place and its two figures, the height and
  * the length, are invented decoration: nothing on the page relies on them, and
- * all of it is `aria-hidden`. Every colour is a token through a class. The
+ * all of it is `aria-hidden`. Every color is a token through a class. The
  * anchors a browser test measures carry `data-anchor`.
  */
 

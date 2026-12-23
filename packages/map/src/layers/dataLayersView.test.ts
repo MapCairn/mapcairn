@@ -298,7 +298,7 @@ describe("layerStates", () => {
           tilesUnavailable: { [id]: "t" },
           tilesWrongFormat: { [id]: "t" },
         }),
-      ).toBe("tiles-format");
+      ).toBe("tiles-wrong-format");
     });
   });
 
@@ -523,7 +523,7 @@ describe("creditsOf", () => {
     );
   });
 
-  it("ignores an id the catalogue does not have, and lists none when nothing is on", () => {
+  it("ignores an id the catalog does not have, and lists none when nothing is on", () => {
     expect(creditsOf(["gone"], byId, "2026")).toEqual([]);
     expect(creditsOf([], byId, "2026")).toEqual([]);
   });

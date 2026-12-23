@@ -138,7 +138,7 @@ describe("the identify URL", () => {
 describe("the identify tolerance", () => {
   const toleranceProblems = (tolerance: unknown) =>
     problemsAfter((d) => {
-      identify(d).tolerance = tolerance;
+      identify(d).tolerancePx = tolerance;
     });
 
   it.each([1, 12, 20])("accepts %s pixels", (tolerance) => {
@@ -149,7 +149,7 @@ describe("the identify tolerance", () => {
     "refuses %s, which is not a whole number of pixels from 1 to 20",
     (tolerance) => {
       expect(toleranceProblems(tolerance)).toEqual([
-        "identify.tolerance: must be a whole number from 1 to 20",
+        "identify.tolerancePx: must be a whole number from 1 to 20",
       ]);
     },
   );
@@ -157,7 +157,7 @@ describe("the identify tolerance", () => {
   it("may be left out", () => {
     expect(
       problemsAfter((d) => {
-        delete identify(d).tolerance;
+        delete identify(d).tolerancePx;
       }),
     ).toEqual([]);
   });

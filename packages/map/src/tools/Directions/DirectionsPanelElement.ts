@@ -3,7 +3,7 @@
 import type {
   Bounds,
   LatLng,
-  MessageCatalogue,
+  MessageCatalog,
   ReadingDirection,
   SearchProvider,
   TravelMode,
@@ -76,7 +76,7 @@ import {
 import type { PlaceSearchContent } from "./placeSearchContent";
 import { resultShown, revealResult } from "./resultReveal";
 
-/** A way of travelling's icon as a node the segmented control places, hidden from assistive technology. */
+/** A way of traveling's icon as a node the segmented control places, hidden from assistive technology. */
 function modeIcon(drawing: IconDrawing): HTMLElement {
   const node = document.createElement("span");
   node.className = segmented.icon;
@@ -87,7 +87,7 @@ function modeIcon(drawing: IconDrawing): HTMLElement {
 
 /**
  * The directions tool's panel, drawn as a private element: the stops, the way
- * of travelling, "Get route", the place search, the travel time areas, the
+ * of traveling, "Get route", the place search, the travel time areas, the
  * status block (loading, a failure or the result) and "Clear directions". The
  * stops, the place search, the result card and the travel mode switch are
  * private elements of this copy of the package, each made once while it is
@@ -134,7 +134,7 @@ export class DirectionsPanelElement extends PrivateElement {
   declare status: PanelStatus;
   /** Where the directions stand, which the buttons follow. */
   declare state: DirectionsState;
-  /** The chosen way of travelling. */
+  /** The chosen way of traveling. */
   declare mode: TravelMode;
   /** The page's reading direction, which the mode switch's arrow keys follow. */
   declare direction: ReadingDirection;
@@ -144,15 +144,15 @@ export class DirectionsPanelElement extends PrivateElement {
   declare searchProvider: SearchProvider;
   /** Whether the device says it is online, which words a place search that got no answer. */
   online = true;
-  /** The catalogue the place search words each place with. */
-  declare messages: MessageCatalogue;
+  /** The catalog the place search words each place with. */
+  declare messages: MessageCatalog;
   /** Speaks the place search's outcomes. */
   declare announce: Announce;
 
-  /** Returns the box to favour places inside, read as each search starts. */
+  /** Returns the box to favor places inside, read as each search starts. */
   getBias: (() => Bounds | undefined) | undefined = undefined;
-  /** Called by the button that adds a stop at the map centre. */
-  addAtCentre: (() => void) | undefined = undefined;
+  /** Called by the button that adds a stop at the map center. */
+  addAtCenter: (() => void) | undefined = undefined;
   /** Called by the button that adds the dropped pin. */
   addPin: (() => void) | undefined = undefined;
   /** Called by a row's Move up (`-1`) and Move down (`1`). */
@@ -160,8 +160,8 @@ export class DirectionsPanelElement extends PrivateElement {
   /** Called by a row's Remove, before focus goes to the Stops heading. */
   removeStop: ((id: string) => void) | undefined = undefined;
   /** Called with a place chosen from the search. */
-  addStop: ((centre: LatLng, label: string) => void) | undefined = undefined;
-  /** Called with the way of travelling a person picked. */
+  addStop: ((center: LatLng, label: string) => void) | undefined = undefined;
+  /** Called with the way of traveling a person picked. */
   setMode: ((mode: TravelMode) => void) | undefined = undefined;
   /** Called by Get route. */
   requestRoute: (() => void) | undefined = undefined;
@@ -179,7 +179,7 @@ export class DirectionsPanelElement extends PrivateElement {
 
   readonly #composed = new ComposedElements();
   readonly #modes = this.#modeSwitch();
-  /** Each way of travelling's icon, made once so the switch keeps the same nodes. */
+  /** Each way of traveling's icon, made once so the switch keeps the same nodes. */
   readonly #modeIcons: Readonly<Record<TravelMode, HTMLElement>> = {
     drive: modeIcon(CAR_ICON),
     walk: modeIcon(FOOTPRINTS_ICON),
@@ -210,7 +210,7 @@ export class DirectionsPanelElement extends PrivateElement {
       heading: "",
       hint: "",
       rows: [],
-      addAtCentre: "",
+      addAtCenter: "",
       addPin: null,
       full: false,
       fullHint: null,
@@ -275,7 +275,7 @@ export class DirectionsPanelElement extends PrivateElement {
     stops.headingId = `${this.idPrefix}-stops`;
     stops.headingLevel = this.headingLevel;
     stops.content = this.stopsWords;
-    stops.addAtCentre = () => this.addAtCentre?.();
+    stops.addAtCenter = () => this.addAtCenter?.();
     stops.addPin = () => this.addPin?.();
     stops.moveStop = (id, by) => this.moveStop?.(id, by);
     stops.removeStop = (id) =>
@@ -348,7 +348,7 @@ export class DirectionsPanelElement extends PrivateElement {
     search.messages = this.messages;
     search.announce = this.announce;
     search.getBias = () => this.getBias?.();
-    search.addStop = (centre, label) => this.addStop?.(centre, label);
+    search.addStop = (center, label) => this.addStop?.(center, label);
     return search;
   }
 

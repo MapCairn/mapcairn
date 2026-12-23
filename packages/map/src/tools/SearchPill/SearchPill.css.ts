@@ -82,7 +82,7 @@ export const input = style({
   border: "none",
   borderRadius: tokens.radius.inner,
   backgroundColor: "transparent",
-  color: tokens.colour.text,
+  color: tokens.color.text,
   fontFamily: tokens.type.family,
   fontWeight: tokens.type.weight.regular,
   fontSize: tokens.type.large.size,
@@ -91,9 +91,9 @@ export const input = style({
   textOverflow: "ellipsis",
   selectors: {
     // The pill draws the focus ring (:has(> input:focus-visible)); a transparent
-    // outline hides the browser default but stays visible in forced-colours mode.
+    // outline hides the browser default but stays visible in forced-colors mode.
     "&:focus": { outline: "2px solid transparent" },
-    "&::placeholder": { color: tokens.colour.textMuted, opacity: 1 },
+    "&::placeholder": { color: tokens.color.textMuted, opacity: 1 },
   },
 });
 
@@ -140,24 +140,24 @@ export const listbox = style({
 
 /**
  * One option. The active option has a tint, a start bar (a border, so forced
- * colours still draws it) and a chevron, so it never relies on colour alone.
+ * colors still draws it) and a chevron, so it never relies on color alone.
  */
 export const option = style({
   ...rowBox,
-  color: tokens.colour.text,
+  color: tokens.color.text,
   cursor: "pointer",
   selectors: {
-    "& + &": { borderBlockStart: `1px solid ${tokens.colour.hairline}` },
+    "& + &": { borderBlockStart: `1px solid ${tokens.color.hairline}` },
     '&[aria-selected="true"]': {
-      backgroundColor: tokens.colour.selectedRow,
-      borderInlineStartColor: tokens.colour.accent,
+      backgroundColor: tokens.color.selectedRow,
+      borderInlineStartColor: tokens.color.accent,
     },
   },
   "@media": {
     "(hover: hover)": {
       selectors: {
         '&:hover:not([aria-selected="true"])': {
-          backgroundColor: tokens.colour.hairline,
+          backgroundColor: tokens.color.hairline,
         },
       },
     },
@@ -181,7 +181,7 @@ export const optionLabel = style({ fontWeight: tokens.type.weight.semibold });
 
 /** The quieter second line. */
 export const optionSecondary = style({
-  color: tokens.colour.textMuted,
+  color: tokens.color.textMuted,
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
   letterSpacing: tokens.type.small.tracking,
@@ -190,7 +190,7 @@ export const optionSecondary = style({
 /** The chevron that marks the active option. It takes no space when absent. */
 export const chevron = style({
   flexShrink: 0,
-  color: tokens.colour.accent,
+  color: tokens.color.accent,
 });
 
 /** A line of text in the panel (searching, nothing found, unavailable). */
@@ -201,14 +201,14 @@ export const message = style({
   fontSize: tokens.type.body.size,
   lineHeight: tokens.type.body.lineHeight,
   letterSpacing: tokens.type.body.tracking,
-  color: tokens.colour.text,
+  color: tokens.color.text,
 });
 
 /* The words give way, so a button beside them keeps its own on one line. */
 globalStyle(`${message} > button`, { flexShrink: 0 });
 
 globalStyle(`${listbox} + ${message}`, {
-  borderBlockStart: `1px solid ${tokens.colour.hairline}`,
+  borderBlockStart: `1px solid ${tokens.color.hairline}`,
 });
 
 /**

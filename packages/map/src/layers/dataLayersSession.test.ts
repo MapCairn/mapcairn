@@ -3,7 +3,7 @@
 import {
   type Bounds,
   createFakeServices,
-  FakeLayerCatalogue,
+  FakeLayerCatalog,
   type IdentifyTarget,
   type LayerDefinition,
   type LayersUrlState,
@@ -34,7 +34,7 @@ const RAIN: LayerDefinition = {
 };
 const AREA: Bounds = { west: 2.2, south: 48.8, east: 2.5, north: 48.95 };
 const WIDER_AREA: Bounds = { west: 2.0, south: 48.65, east: 2.6, north: 49.1 };
-const TAP: IdentifyTarget = { latlng: { lat: -33.9, lng: 18.4 }, zoom: 10 };
+const TAP: IdentifyTarget = { position: { lat: -33.9, lng: 18.4 }, zoom: 10 };
 const IMAGERY_TILES = "https://tiles.test/2026-11-08/{z}/{y}/{x}.jpg";
 
 interface Said {
@@ -46,8 +46,8 @@ function setup(
   definitions: readonly LayerDefinition[] = [SAMPLE_FEED_LAYER],
   initial?: LayersUrlState,
 ) {
-  const catalogue = new FakeLayerCatalogue(definitions);
-  const services = createFakeServices({ layers: catalogue });
+  const catalog = new FakeLayerCatalog(definitions);
+  const services = createFakeServices({ layers: catalog });
   const source = services.fakes.layerSource;
   const spoken: Said[] = [];
   const announce = englishAnnounce((text, options) => {
@@ -55,7 +55,7 @@ function setup(
   });
   const knobs = { offline: false };
   const session = createDataLayersSession({
-    catalogue,
+    catalog,
     layerSource: source,
     initial,
     now: () => NOW,
@@ -64,7 +64,7 @@ function setup(
   });
   const stop = session.connect();
   return {
-    catalogue,
+    catalog,
     session,
     source,
     knobs,
@@ -99,12 +99,12 @@ describe("createDataLayersSession", () => {
   });
 
   it("asks for nothing until it is connected, then for what the layers that are on want", async () => {
-    const catalogue = new FakeLayerCatalogue([SAMPLE_FEED_LAYER]);
-    const services = createFakeServices({ layers: catalogue });
+    const catalog = new FakeLayerCatalog([SAMPLE_FEED_LAYER]);
+    const services = createFakeServices({ layers: catalog });
     const source = services.fakes.layerSource;
     source.setFeatures(FEED, [samplePoint("a")]);
     const session = createDataLayersSession({
-      catalogue,
+      catalog,
       layerSource: source,
       initial: { enabled: [FEED], controls: {} },
       now: () => NOW,
@@ -142,7 +142,7 @@ describe("createDataLayersSession", () => {
       expect(source.requests).toHaveLength(1);
     });
 
-    it("loads again on a control change, cancelling the request for the earlier address", async () => {
+    it("loads again on a control change, canceling the request for the earlier address", async () => {
       const { session, source } = setup();
       source.setFeatures(FEED, [samplePoint("a")]);
       const release = source.hold();
@@ -297,7 +297,7 @@ describe("createDataLayersSession", () => {
         expect(source.requests[1]?.area).toEqual(source.requests[0]?.area);
       });
 
-      it("ignores an id the catalogue does not hold, and changes nothing", async () => {
+      it("ignores an id the catalog does not hold, and changes nothing", async () => {
         const { session, source } = setup();
         const before = session.getSnapshot();
         session.refresh("no-such-layer");
@@ -416,7 +416,7 @@ describe("createDataLayersSession", () => {
       return made;
     }
 
-    it("moves a layer towards the top of the map, which is later in the stack, and says where it went counted from the top", async () => {
+    it("moves a layer toward the top of the map, which is later in the stack, and says where it went counted from the top", async () => {
       const { session, said, state } = threeOn();
       await settled();
       session.moveLayer(IMAGERY, "up");
@@ -427,7 +427,7 @@ describe("createDataLayersSession", () => {
       });
     });
 
-    it("moves a layer towards the bottom and says where it went", async () => {
+    it("moves a layer toward the bottom and says where it went", async () => {
       const { session, said, state } = threeOn();
       await settled();
       session.moveLayer(ALERTS, "down");
@@ -517,9 +517,9 @@ describe("createDataLayersSession", () => {
     });
   });
 
-  describe("the catalogue", () => {
+  describe("the catalog", () => {
     it("turns off a layer that goes, aborts its request and says so once", async () => {
-      const { catalogue, source, said, state } = setup(
+      const { catalog, source, said, state } = setup(
         [SAMPLE_FEED_LAYER, SAMPLE_ALERT_LAYER],
         { enabled: [FEED], controls: {} },
       );
@@ -527,20 +527,20 @@ describe("createDataLayersSession", () => {
       const before = said().length;
       const signal = source.requests[0]?.signal;
       expect(signal?.aborted).toBe(false);
-      catalogue.setLayers([SAMPLE_ALERT_LAYER]);
+      catalog.setLayers([SAMPLE_ALERT_LAYER]);
       expect(signal?.aborted).toBe(true);
       expect(state().enabled).toEqual([]);
       expect(said()).toHaveLength(before + 1);
-      catalogue.setLayers([SAMPLE_ALERT_LAYER]);
+      catalog.setLayers([SAMPLE_ALERT_LAYER]);
       expect(said()).toHaveLength(before + 1);
     });
 
-    it("takes the layers in when a catalogue that was loading becomes ready, and waits for them meanwhile", () => {
-      const catalogue = new FakeLayerCatalogue();
-      catalogue.setState({ status: "loading" });
-      const services = createFakeServices({ layers: catalogue });
+    it("takes the layers in when a catalog that was loading becomes ready, and waits for them meanwhile", () => {
+      const catalog = new FakeLayerCatalog();
+      catalog.setState({ status: "loading" });
+      const services = createFakeServices({ layers: catalog });
       const session = createDataLayersSession({
-        catalogue,
+        catalog,
         layerSource: services.fakes.layerSource,
         initial: { enabled: [FEED], controls: {} },
         now: () => NOW,
@@ -550,42 +550,42 @@ describe("createDataLayersSession", () => {
       const stop = session.connect();
       expect(session.getSnapshot().definitions).toEqual([]);
       expect(session.getSnapshot().state.enabled).toEqual([]);
-      catalogue.setLayers([SAMPLE_FEED_LAYER]);
+      catalog.setLayers([SAMPLE_FEED_LAYER]);
       expect(session.getSnapshot().definitions).toEqual([SAMPLE_FEED_LAYER]);
       expect(session.getSnapshot().state.enabled).toEqual([FEED]);
       stop();
     });
 
     it("takes a list that arrived between the first read and connecting", () => {
-      const catalogue = new FakeLayerCatalogue([]);
-      const services = createFakeServices({ layers: catalogue });
+      const catalog = new FakeLayerCatalog([]);
+      const services = createFakeServices({ layers: catalog });
       const session = createDataLayersSession({
-        catalogue,
+        catalog,
         layerSource: services.fakes.layerSource,
         now: () => NOW,
         announce: () => englishAnnounce(() => {}),
         isOffline: () => false,
       });
-      catalogue.setLayers([SAMPLE_FEED_LAYER]);
+      catalog.setLayers([SAMPLE_FEED_LAYER]);
       const stop = session.connect();
       expect(session.getSnapshot().definitions).toEqual([SAMPLE_FEED_LAYER]);
       stop();
     });
 
-    it("stops following the catalogue once it stops", () => {
-      const { catalogue, session, stop } = setup([SAMPLE_FEED_LAYER]);
+    it("stops following the catalog once it stops", () => {
+      const { catalog, session, stop } = setup([SAMPLE_FEED_LAYER]);
       stop();
-      catalogue.setLayers([]);
+      catalog.setLayers([]);
       expect(session.getSnapshot().definitions).toEqual([SAMPLE_FEED_LAYER]);
     });
 
-    it("asks the catalogue to load again only when its load failed", () => {
-      const { catalogue, session } = setup();
-      session.retryCatalogue();
-      expect(catalogue.refreshes).toBe(0);
-      catalogue.setState({ status: "failed", reason: "network" });
-      session.retryCatalogue();
-      expect(catalogue.refreshes).toBe(1);
+    it("asks the catalog to load again only when its load failed", () => {
+      const { catalog, session } = setup();
+      session.retryCatalog();
+      expect(catalog.refreshes).toBe(0);
+      catalog.setState({ status: "failed", reason: "network" });
+      session.retryCatalog();
+      expect(catalog.refreshes).toBe(1);
     });
   });
 
@@ -754,7 +754,7 @@ describe("createDataLayersSession", () => {
       expect(said()).toHaveLength(1);
     });
 
-    it("is cancelled when the session stops", async () => {
+    it("is canceled when the session stops", async () => {
       const { session, source, stop } = setup([RAIN], {
         enabled: ["rain"],
         controls: {},
@@ -778,7 +778,7 @@ describe("createDataLayersSession", () => {
       expect(state().selection).toMatchObject({ layerId: "rain" });
     });
 
-    it("is cancelled by opening a card, and says whether there was one to cancel", async () => {
+    it("is canceled by opening a card, and says whether there was one to cancel", async () => {
       const { session, source, state } = setup([RAIN, SAMPLE_FEED_LAYER], {
         enabled: ["rain", FEED],
         controls: {},

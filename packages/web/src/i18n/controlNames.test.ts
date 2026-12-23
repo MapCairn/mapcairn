@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { EN_GB_CATALOGUE } from "@mapcairn/core";
+import { EN_US_CATALOG } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
 import { HOST_MESSAGES } from "./hostMessages";
 
@@ -8,7 +8,7 @@ import { HOST_MESSAGES } from "./hostMessages";
  * Copy that tells a person where to look ("Choose Draw on the map", "press
  * Get route") names a control by its label. When a control is renamed or
  * removed, that copy keeps the old name until a review notices. This test
- * reads every English string for a capitalised name after an instruction
+ * reads every English string for a capitalized name after an instruction
  * verb and fails when it is not the label of a control: a key under
  * `chrome.` (the bar and the end stack), a sheet title, a `tools.` label or
  * `app.tryAgain`. A name that only starts with a current label, such as
@@ -18,7 +18,7 @@ import { HOST_MESSAGES } from "./hostMessages";
 const INSTRUCTION =
   /\b(?:use|press|choose|select|open|click|tap)\s+([A-Z][^.,;]*)/gi;
 
-/** Capitalised words after an instruction verb that are not controls: keys and file formats. */
+/** Capitalized words after an instruction verb that are not controls: keys and file formats. */
 const NOT_CONTROLS: readonly string[] = [
   "Enter",
   "Escape",
@@ -34,12 +34,12 @@ const NOT_CONTROLS: readonly string[] = [
 /** The words that may follow a control's name in a sentence ("Draw on the map"). */
 const JOINING_WORDS: readonly string[] = ["on", "or", "and", "in", "at", "to"];
 
-/** Catalogue keys that hold the label of a control. */
+/** Catalog keys that hold the label of a control. */
 const CONTROL_KEY = /^(?:chrome\.|app\.sheetTitle\.|tools\.|app\.tryAgain$)/;
 
 /** The labels of the controls: values of the control keys that are a name, not a sentence. */
 function controlLabels(): string[] {
-  return Object.entries(EN_GB_CATALOGUE)
+  return Object.entries(EN_US_CATALOG)
     .filter(([key]) => CONTROL_KEY.test(key))
     .map(([, text]) => text)
     .filter((text) => !text.includes(".") && !text.includes("{"));
@@ -75,7 +75,7 @@ function missingControlNames(
   return missing;
 }
 
-describe("control names in catalogue copy", () => {
+describe("control names in catalog copy", () => {
   const labels = ["Layers", "Draw", "Get route"];
 
   it("fails on a name that no control has", () => {
@@ -102,7 +102,7 @@ describe("control names in catalogue copy", () => {
 
   it("finds no stale control name in the SDK or the reference site's English", () => {
     const texts = [
-      ...Object.values(EN_GB_CATALOGUE),
+      ...Object.values(EN_US_CATALOG),
       ...Object.values(HOST_MESSAGES),
     ];
     const known = controlLabels();

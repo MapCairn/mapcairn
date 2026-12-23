@@ -42,7 +42,7 @@ export const MAP_ARG_TYPES = {
     control: "inline-radio",
     options: valuesOf(THEMES),
     description:
-      "The colour theme, as the `theme` attribute. Unset follows the Theme toolbar.",
+      "The color theme, as the `theme` attribute. Unset follows the Theme toolbar.",
   },
 } as const;
 

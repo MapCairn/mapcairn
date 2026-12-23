@@ -18,7 +18,7 @@ export interface ControlGroupTemplateOptions {
 
 /**
  * Icon buttons stacked on one floating surface, separated by hairlines. It is a
- * plain `group`, not a toolbar, so it adds no arrow-key behaviour.
+ * plain `group`, not a toolbar, so it adds no arrow-key behavior.
  *
  * @remarks The corners and hairlines are drawn by rules that select the
  *   group's own `button` children (`ControlGroup.css`), so nothing may wrap a

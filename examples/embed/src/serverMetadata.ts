@@ -26,13 +26,13 @@ export interface ServerField {
   readonly type: ServerFieldType;
 }
 
-/** Colours every feature alike. */
+/** Colors every feature alike. */
 export interface SimpleRenderer {
   readonly type: "simple";
   readonly label: string;
 }
 
-/** Colours by the value of one attribute, one class for each listed value. */
+/** Colors by the value of one attribute, one class for each listed value. */
 export interface UniqueValueRenderer {
   readonly type: "uniqueValue";
   readonly field: string;
@@ -44,7 +44,7 @@ export interface UniqueValueRenderer {
   readonly otherLabel: string;
 }
 
-/** Colours by the range a numeric attribute falls in, from explicit breaks. */
+/** Colors by the range a numeric attribute falls in, from explicit breaks. */
 export interface ClassBreaksRenderer {
   readonly type: "classBreaks";
   readonly field: string;
@@ -55,7 +55,7 @@ export interface ClassBreaksRenderer {
   }[];
 }
 
-/** Colours by the range a numeric attribute falls in, in equal classes. */
+/** Colors by the range a numeric attribute falls in, in equal classes. */
 export interface EqualIntervalRenderer {
   readonly type: "equalInterval";
   readonly field: string;
@@ -66,7 +66,7 @@ export interface EqualIntervalRenderer {
   readonly unit?: string;
 }
 
-/** How a layer's features are coloured. */
+/** How a layer's features are colored. */
 export type ServerRenderer =
   | SimpleRenderer
   | UniqueValueRenderer
@@ -85,7 +85,7 @@ export interface TileService {
   readonly url: string;
   readonly tileSize: 256 | 512;
   readonly maxZoom: number;
-  /** What the colours in the tiles mean, lowest first. */
+  /** What the colors in the tiles mean, lowest first. */
   readonly legend: readonly { readonly label: string }[];
 }
 

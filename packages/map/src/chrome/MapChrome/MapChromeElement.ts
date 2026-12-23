@@ -35,7 +35,7 @@ import { toolBarPart } from "../ToolBar/toolBarPart";
 import { registerToolBarTargets } from "../ToolBar/toolBarTargets";
 import { isLandscapeBox, isShortBox } from "./chromeBox";
 import type { SlotName } from "./chromeMeasure";
-import type { BottomCentreUse, ChromePartProps } from "./chromePart";
+import type { BottomCenterUse, ChromePartProps } from "./chromePart";
 import type { ChromeSession, ChromeState } from "./chromeSession";
 import * as styles from "./MapChrome.css";
 
@@ -46,7 +46,7 @@ const SLOTS: readonly SlotName[] = [
   "map-key",
   "end-stack",
   "bottom-start",
-  "bottom-centre",
+  "bottom-center",
   "bottom-end",
 ];
 
@@ -68,13 +68,13 @@ const LEAF_TAGS = {
 
 type LeafTagKey = keyof typeof LEAF_TAGS;
 
-/** Whether a use is of the given kind, for finding it in the bottom centre. */
-function usedAs<Kind extends BottomCentreUse["kind"]>(
-  uses: readonly BottomCentreUse[],
+/** Whether a use is of the given kind, for finding it in the bottom center. */
+function usedAs<Kind extends BottomCenterUse["kind"]>(
+  uses: readonly BottomCenterUse[],
   kind: Kind,
-): Extract<BottomCentreUse, { kind: Kind }> | undefined {
+): Extract<BottomCenterUse, { kind: Kind }> | undefined {
   return uses.find(
-    (use): use is Extract<BottomCentreUse, { kind: Kind }> => use.kind === kind,
+    (use): use is Extract<BottomCenterUse, { kind: Kind }> => use.kind === kind,
   );
 }
 
@@ -87,7 +87,7 @@ type ChromePartName =
   | "map"
   | "map-key"
   | "bottom-start"
-  | "bottom-centre"
+  | "bottom-center"
   | "bottom-end";
 
 /**
@@ -103,7 +103,7 @@ const PANEL_TAB_ORDER: readonly ChromePartName[] = [
   "map",
   "map-key",
   "bottom-start",
-  "bottom-centre",
+  "bottom-center",
   "bottom-end",
 ];
 
@@ -115,7 +115,7 @@ const SHEET_TAB_ORDER: readonly ChromePartName[] = [
   "map",
   "map-key",
   "bottom-start",
-  "bottom-centre",
+  "bottom-center",
   "bottom-end",
   "bar",
 ];
@@ -131,7 +131,7 @@ const SHEET_TAB_ORDER: readonly ChromePartName[] = [
  *   under them, on the left), then the end stack on the right. Sheet layout:
  *   top-start, the end stack, the sheet. Then, in both, the map's box (a `main`
  *   landmark or a plain `div`, chosen once, as the first render finds
- *   `mainLandmark`), the map key, bottom-start, bottom-centre and bottom-end,
+ *   `mainLandmark`), the map key, bottom-start, bottom-center and bottom-end,
  *   and in the sheet layout the bar last, because it is the bottom edge. Grid
  *   areas place every slot, so the order is free to follow reading. The host has
  *   no box of its own (`display: contents`).
@@ -160,7 +160,7 @@ export class MapChromeElement extends PrivateElement {
     sheet: { attribute: false },
     mapKey: { attribute: false },
     bottomStart: { attribute: false },
-    bottomCentre: { attribute: false },
+    bottomCenter: { attribute: false },
     bottomEnd: { attribute: false },
   };
 
@@ -181,7 +181,7 @@ export class MapChromeElement extends PrivateElement {
   declare sheet: ChromePartProps["sheet"];
   declare mapKey: ChromePartProps["mapKey"];
   declare bottomStart: ChromePartProps["bottomStart"];
-  declare bottomCentre: ChromePartProps["bottomCentre"];
+  declare bottomCenter: ChromePartProps["bottomCenter"];
   declare bottomEnd: ChromePartProps["bottomEnd"];
 
   readonly #composed = new ComposedElements();
@@ -205,7 +205,7 @@ export class MapChromeElement extends PrivateElement {
     this.state = null;
     this.modal = false;
     this.mainLandmark = true;
-    this.bottomCentre = null;
+    this.bottomCenter = null;
   }
 
   /** The box the map's region is drawn into, once the chrome has drawn, else null. */
@@ -265,7 +265,7 @@ export class MapChromeElement extends PrivateElement {
       map: this.#background(),
       "map-key": this.#mapKey(state),
       "bottom-start": this.#bottomStart(),
-      "bottom-centre": this.#bottomCentre(),
+      "bottom-center": this.#bottomCenter(),
       "bottom-end": this.#bottomEnd(),
     };
     const order = state.layout === "panel" ? PANEL_TAB_ORDER : SHEET_TAB_ORDER;
@@ -392,7 +392,7 @@ export class MapChromeElement extends PrivateElement {
     }
     return (
       this.sheet?.open === true ||
-      usedAs(this.bottomCentre ?? [], "draw") !== undefined
+      usedAs(this.bottomCenter ?? [], "draw") !== undefined
     );
   }
 
@@ -463,8 +463,8 @@ export class MapChromeElement extends PrivateElement {
   }
 
   /** A banner, the lines that say what is being waited for and the draw toolbar, in that order, each in a place of its own so one that stays is not moved. */
-  #bottomCentre(): unknown {
-    const uses = this.bottomCentre;
+  #bottomCenter(): unknown {
+    const uses = this.bottomCenter;
     if (!uses) {
       return nothing;
     }
@@ -473,8 +473,8 @@ export class MapChromeElement extends PrivateElement {
     const locating = usedAs(uses, "locating");
     const draw = usedAs(uses, "draw");
     return this.#slot(
-      "bottom-centre",
-      styles.bottomCentre,
+      "bottom-center",
+      styles.bottomCenter,
       html`${
         banner
           ? this.#leaf(`banner:${banner.key}`, statusMessagePart, banner.props)
@@ -506,7 +506,7 @@ export class MapChromeElement extends PrivateElement {
 
   /** Registers each part's controls as focus targets once it has drawn, and lets them go when it goes. */
   #registerTargets(): void {
-    const draw = this.bottomCentre?.find((use) => use.kind === "draw");
+    const draw = this.bottomCenter?.find((use) => use.kind === "draw");
     this.#targetsOf(
       "search",
       this.topStart?.focus,

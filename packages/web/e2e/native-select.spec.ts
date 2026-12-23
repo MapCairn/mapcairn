@@ -69,7 +69,7 @@ test.describe("the Language select, drawn as a native select with its own caret"
     expect((await drawn(select)).caretOpacity).toBe("0.5");
   });
 
-  test("draws the caret in the text colour under forced colours", async ({
+  test("draws the caret in the text color under forced colors", async ({
     mapPage,
   }) => {
     await mapPage.page.emulateMedia({ forcedColors: "active" });

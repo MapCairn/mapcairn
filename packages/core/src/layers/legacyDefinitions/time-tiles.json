@@ -35,6 +35,6 @@
     "kind": "tiles",
     "tiles": "https://tiles.test/rain/{time}/{z}/{y}/{x}.png",
     "tileSize": 256,
-    "maxzoom": 6
+    "maxZoom": 6
   }
 }

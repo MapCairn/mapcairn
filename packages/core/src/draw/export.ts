@@ -11,7 +11,7 @@ import type { DrawIssue, DrawShape } from "./types";
 const COORDINATE_DECIMALS = 6;
 
 /**
- * The most decimals a coordinate is written with, about 11 micrometres, for a
+ * The most decimals a coordinate is written with, about 11 micrometers, for a
  * shape that six decimals would fold in on itself.
  */
 const MAX_COORDINATE_DECIMALS = 10;
@@ -25,7 +25,7 @@ const JSON_INDENT = 2;
  * room for that; the rings of circles of 1 to 3 m were seen to fold in on
  * themselves. A property test in `import.property.test.ts` holds this limit.
  */
-const ROUNDING_SAFE_RADIUS_METRES = 100;
+const ROUNDING_SAFE_RADIUS_METERS = 100;
 
 function round(value: number, decimals: number): number {
   const factor = 10 ** decimals;
@@ -67,7 +67,7 @@ interface WrittenPositions {
  * The positions of a shape rounded to six decimals, or to more where six
  * would spoil it: the fewest decimals, up to {@link MAX_COORDINATE_DECIMALS},
  * at which the rounded shape is valid. Where none does, as for a circle a few
- * micrometres across, the positions are written as they are, unrounded, so a
+ * micrometers across, the positions are written as they are, unrounded, so a
  * valid shape is never left out. A circle whose outline is not valid in the
  * plane to begin with, because it reaches over a pole or the antimeridian,
  * has nothing for rounding to spoil and is written at six.
@@ -76,7 +76,7 @@ function writtenPositions(shape: DrawShape): WrittenPositions {
   const exact = writtenVertices(shape);
   const atSix = roundedAt(exact, COORDINATE_DECIMALS);
   if (
-    (shape.radiusMetres ?? 0) >= ROUNDING_SAFE_RADIUS_METRES ||
+    (shape.radiusMeters ?? 0) >= ROUNDING_SAFE_RADIUS_METERS ||
     writtenIssue(shape, atSix) === null ||
     writtenIssue(shape, exact) !== null
   ) {
@@ -96,24 +96,24 @@ function writtenPositions(shape: DrawShape): WrittenPositions {
 }
 
 /**
- * A circle's centre and radius as they are written beside its outline: to six
+ * A circle's center and radius as they are written beside its outline: to six
  * and two decimals where the outline is written at six, and exactly as they
  * are where the outline needed more, since six and two would move a circle of
- * a centimetre or two by several times its radius and write one under 5 mm as
+ * a centimeter or two by several times its radius and write one under 5 mm as
  * a radius of 0.
  */
 function circleFigures(
   shape: DrawShape,
   atSix: boolean,
-): { readonly centre: LatLng; readonly radius: number } {
-  const centre = shape.vertices[0] as LatLng;
-  const radius = shape.radiusMetres ?? 0;
+): { readonly center: LatLng; readonly radius: number } {
+  const center = shape.vertices[0] as LatLng;
+  const radius = shape.radiusMeters ?? 0;
   return atSix
     ? {
-        centre: roundedVertex(centre, COORDINATE_DECIMALS),
+        center: roundedVertex(center, COORDINATE_DECIMALS),
         radius: round(radius, MEASURE_DECIMALS),
       }
-    : { centre, radius };
+    : { center, radius };
 }
 
 function toPosition(vertex: LatLng): Position {
@@ -146,7 +146,7 @@ export function exportableShapes(
  * a polygon of 72 positions; coordinates are `[longitude, latitude]` rounded
  * to six decimals (about 10 cm), or to the fewest more, up to ten, at which a
  * small shape that six decimals would fold in on itself is valid again, as a
- * circle with a radius of a metre or two is. A shape that not even ten
+ * circle with a radius of a meter or two is. A shape that not even ten
  * decimals keep valid is written unrounded.
  *
  * @internal
@@ -172,21 +172,21 @@ function geometryOf(shape: DrawShape, vertices: readonly LatLng[]): Geometry {
 }
 
 function properties(shape: DrawShape, atSix: boolean): Record<string, unknown> {
-  const { areaMetres, lengthMetres } = measureShape(shape);
+  const { areaMeters, lengthMeters } = measureShape(shape);
   const result: Record<string, unknown> = {
     name: shape.label,
     type: shape.kind,
   };
-  if (areaMetres !== null) {
-    result.area_m2 = round(areaMetres, MEASURE_DECIMALS);
+  if (areaMeters !== null) {
+    result.area_m2 = round(areaMeters, MEASURE_DECIMALS);
   }
-  if (lengthMetres !== null) {
-    result.length_m = round(lengthMetres, MEASURE_DECIMALS);
+  if (lengthMeters !== null) {
+    result.length_m = round(lengthMeters, MEASURE_DECIMALS);
   }
   if (shape.kind === "circle") {
-    const { centre, radius } = circleFigures(shape, atSix);
+    const { center, radius } = circleFigures(shape, atSix);
     result.radius_m = radius;
-    result.centre = toPosition(centre);
+    result.center = toPosition(center);
   }
   return result;
 }
@@ -194,9 +194,9 @@ function properties(shape: DrawShape, atSix: boolean): Record<string, unknown> {
 /**
  * The shapes as a GeoJSON `FeatureCollection`, one feature each, with the
  * shape's id, its name, its type and its area and length where they apply.
- * A circle also carries `radius_m` and its `centre`, to two and six decimals,
+ * A circle also carries `radius_m` and its `center`, to two and six decimals,
  * or exactly where its outline needed more than six decimals (a circle a few
- * centimetres across). Only {@link exportableShapes} are included.
+ * centimeters across). Only {@link exportableShapes} are included.
  *
  * The numbers are the shape's own: `JSON.stringify` writes one under 1e-6 in
  * exponent notation, so write the file with {@link shapesToGeoJsonText}.
@@ -259,29 +259,29 @@ export function shapesToWkt(shapes: readonly DrawShape[]): string {
  * @internal
  */
 export const SHAPES_CSV_HEADER =
-  "id,type,area_m2,length_m,geometry,radius_m,centre_lng,centre_lat";
+  "id,type,area_m2,length_m,geometry,radius_m,center_lng,center_lat";
 
 function quote(text: string): string {
   return `"${text.replaceAll('"', '""')}"`;
 }
 
-/** A circle's radius and centre, or three empty cells for any other shape. */
+/** A circle's radius and center, or three empty cells for any other shape. */
 function circleCells(shape: DrawShape, atSix: boolean): string[] {
   if (shape.kind !== "circle") {
     return ["", "", ""];
   }
-  const { centre, radius } = circleFigures(shape, atSix);
+  const { center, radius } = circleFigures(shape, atSix);
   return [
     fixedDecimal(radius),
-    fixedDecimal(centre.lng),
-    fixedDecimal(centre.lat),
+    fixedDecimal(center.lng),
+    fixedDecimal(center.lat),
   ];
 }
 
 /**
  * The shapes as CSV text: `id`, `type`, `area_m2`, `length_m`, the GeoJSON
- * geometry as quoted text, and for a circle its `radius_m`, `centre_lng`
- * and `centre_lat`, so a circle can be read back as a circle (written as the
+ * geometry as quoted text, and for a circle its `radius_m`, `center_lng`
+ * and `center_lat`, so a circle can be read back as a circle (written as the
  * GeoJSON properties are, see {@link shapesToGeoJson}). Rows end with
  * CRLF between them, the measures are rounded to two decimals and are empty
  * where they do not apply, and no number has an exponent. Only
@@ -293,15 +293,15 @@ export function shapesToCsv(shapes: readonly DrawShape[]): string {
   const rows = [SHAPES_CSV_HEADER];
   for (const shape of exportableShapes(shapes)) {
     const { vertices, atSix } = writtenPositions(shape);
-    const { areaMetres, lengthMetres } = measureShape(shape);
+    const { areaMeters, lengthMeters } = measureShape(shape);
     rows.push(
       [
         shape.id,
         shape.kind,
-        areaMetres === null ? "" : String(round(areaMetres, MEASURE_DECIMALS)),
-        lengthMetres === null
+        areaMeters === null ? "" : String(round(areaMeters, MEASURE_DECIMALS)),
+        lengthMeters === null
           ? ""
-          : String(round(lengthMetres, MEASURE_DECIMALS)),
+          : String(round(lengthMeters, MEASURE_DECIMALS)),
         quote(withFixedDecimals(JSON.stringify(geometryOf(shape, vertices)))),
         ...circleCells(shape, atSix),
       ].join(","),

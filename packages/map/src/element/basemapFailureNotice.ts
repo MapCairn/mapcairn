@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { type MessageCatalogue, resolveText } from "@mapcairn/core";
+import { type MessageCatalog, resolveText } from "@mapcairn/core";
 import type { BasemapFailureView } from "../controller/types";
 import type { StatusMessageProps } from "../ui";
 
@@ -8,8 +8,8 @@ import type { StatusMessageProps } from "../ui";
 export interface BasemapFailureInputs
   extends Pick<StatusMessageProps, "focusFallback"> {
   readonly failure: BasemapFailureView;
-  /** The words, from the catalogue the map uses. */
-  readonly messages: MessageCatalogue;
+  /** The words, from the catalog the map uses. */
+  readonly messages: MessageCatalog;
   /** Goes back to the basemap the map kept. Dismissing the notice does the same. */
   readonly onGoBack: () => void;
 }

@@ -145,7 +145,7 @@ function pointCollection(id: string, features: readonly MapFeature[]) {
       properties: {
         "mapcairn:layer": id,
         "mapcairn:id": feature.id,
-        icon: markerImageName(feature.shape, feature.colour, feature.radius),
+        icon: markerImageName(feature.shape, feature.color, feature.radius),
         // Larger points are drawn first, so smaller ones stay on top and tappable.
         sort: -feature.radius,
       },
@@ -181,7 +181,7 @@ function styledCollection(id: string, layer: MapStyledShapes) {
         properties: {
           "mapcairn:layer": id,
           "mapcairn:id": shape.id,
-          colour: shape.look.colour,
+          color: shape.look.color,
           fillOpacity: shape.look.fillOpacity,
           pattern: shape.look.pattern,
           dash: shape.look.dash,
@@ -213,8 +213,8 @@ function vectorSource(source: MapVectorTiles["source"]) {
   return {
     type: "vector",
     tiles: [source.tiles],
-    minzoom: source.minzoom,
-    maxzoom: source.maxzoom,
+    minzoom: source.minZoom,
+    maxzoom: source.maxZoom,
     ...(source.encoding ? { encoding: source.encoding } : {}),
   };
 }
@@ -255,7 +255,7 @@ export function planDataLayer(
       };
     }
     case "tiles": {
-      const { tiles, tileSize, maxzoom, bounds } = layer.overlay;
+      const { tiles, tileSize, maxZoom: maxzoom, bounds } = layer.overlay;
       return {
         source: {
           type: "raster",
@@ -275,7 +275,7 @@ export function planDataLayer(
     }
     case "shapes": {
       const {
-        colour,
+        color,
         lineWidth = SHAPE_LINE_WIDTH,
         dash = "solid",
       } = layer.shapes;
@@ -298,7 +298,7 @@ export function planDataLayer(
               false,
             ],
             paint: {
-              "fill-color": colour,
+              "fill-color": color,
               "fill-opacity": SHAPE_FILL_OPACITY,
             },
           },
@@ -308,7 +308,7 @@ export function planDataLayer(
             source: ids.source,
             layout: { "line-cap": "round", "line-join": "round" },
             paint: {
-              "line-color": colour,
+              "line-color": color,
               "line-width": lineWidth,
               ...dashPaint(dash),
             },
@@ -341,16 +341,16 @@ function planStyledShapes(
   const isArea = styled.geometry === "area";
   const layers = isArea ? areaLayers(shape, look) : lineLayers(shape, look);
   const font = labelFont();
-  const labelled = collection.features.some(
+  const labeled = collection.features.some(
     (feature) => feature.properties.label !== "",
   );
-  if (font && labelled) {
+  if (font && labeled) {
     layers.push(
       labelLayer(shape, {
         text: ["get", "label"],
         font,
         along: !isArea,
-        zoom: engineWindow({ minzoom: styled.labelMinZoom }),
+        zoom: engineWindow({ minZoom: styled.labelMinZoom }),
         filter: ["!=", ["get", "label"], ""],
       }),
     );

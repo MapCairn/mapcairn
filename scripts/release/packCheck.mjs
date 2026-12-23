@@ -54,12 +54,12 @@ export const PACKAGES = SDK_PACKAGES;
  * `adapter-maplibre` for the request hook's engine transform and
  * `setLayerOpacity` (`layerOpacity.ts` and the store's `setOpacity`). `theme`
  * and `map` were also raised for the stable token property names
- * (`--mapcairn-colour-surface` in place of `--rogqo00`), which their
+ * (`--mapcairn-color-surface` in place of `--rogqo00`), which their
  * stylesheets repeat at each use. `sdk`
  * keeps the earlier rule, about one and a half times the size of what it holds
  * outside the bundle (see `BUNDLE_CEILINGS`). `theme` was raised from 66,000
  * by the opt-in IBM Plex Sans files it ships (`fonts.css` and two woff2 files,
- * 76,676 bytes, which do not compress further, and the licence text); the
+ * 76,676 bytes, which do not compress further, and the license text); the
  * rest of the package is the size it was. `map` was raised from 461,000 by its
  * second entry point, `browser-services` (about 28,000 bytes), which moved
  * there from the reference host. Raising one is a deliberate edit
@@ -126,7 +126,7 @@ export const EXPECTED_FILES_FIELD = ["dist", "!dist/.built", "NOTICE"];
  * The committed data files a package ships at its root, beside `dist`, by
  * package name. The theme package ships its design tokens
  * (`scripts/designTokens.mjs` writes and checks the file) and the opt-in
- * IBM Plex Sans stylesheet with its font files and licence text
+ * IBM Plex Sans stylesheet with its font files and license text
  * (`fontFiles.test.ts` checks the files against the font package).
  *
  * @type {Record<string, string[]>}
@@ -144,7 +144,7 @@ export const DATA_FILES = {
 
 /**
  * The files at the top of every tarball: the three npm always adds, whatever
- * `files` says, and `NOTICE`, which the licence asks to travel with the code.
+ * `files` says, and `NOTICE`, which the license asks to travel with the code.
  */
 const ROOT_FILES = new Set(["package.json", "README.md", "LICENSE", "NOTICE"]);
 
@@ -261,14 +261,14 @@ export function sourceConditionProblems(manifest) {
   return problems;
 }
 
-/** The licence every SDK package declares. */
-export const EXPECTED_LICENCE = "Apache-2.0";
+/** The license every SDK package declares. */
+export const EXPECTED_LICENSE = "Apache-2.0";
 
 /**
  * The repository URL every SDK package declares. npm's trusted publishing
  * compares it with the GitHub repository the release workflow runs in and
- * refuses a publish when they differ, so it is npm's normalised form with the
- * owner's capitalisation.
+ * refuses a publish when they differ, so it is npm's normalized form with the
+ * owner's capitalization.
  */
 export const EXPECTED_REPOSITORY_URL =
   "git+https://github.com/MapCairn/mapcairn.git";
@@ -798,9 +798,9 @@ export function checkPackage({
   if (manifest.publishConfig?.access !== "public") {
     problems.push('publishConfig: must set "access" to "public"');
   }
-  if (manifest.license !== EXPECTED_LICENCE) {
+  if (manifest.license !== EXPECTED_LICENSE) {
     problems.push(
-      `license: must be "${EXPECTED_LICENCE}", found ${JSON.stringify(manifest.license)}`,
+      `license: must be "${EXPECTED_LICENSE}", found ${JSON.stringify(manifest.license)}`,
     );
   }
   problems.push(...metadataProblems(manifest));

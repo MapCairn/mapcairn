@@ -36,7 +36,7 @@ describe("Icon", () => {
     expect(svg.hasAttribute("aria-label")).toBe(false);
   });
 
-  it("is drawn at the system size, in the colour of the text around it", async () => {
+  it("is drawn at the system size, in the color of the text around it", async () => {
     const svg = await draw("check");
     expect(svg.getAttribute("width")).toBe("1em");
     expect(svg.getAttribute("height")).toBe("1em");

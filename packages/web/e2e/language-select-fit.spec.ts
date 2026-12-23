@@ -3,7 +3,7 @@
 import { expect, test } from "./fixtures";
 import { MapPage } from "./pages/MapPage";
 import {
-  catalogueText,
+  catalogText,
   offerSampleLanguages,
   SAMPLE_LANGUAGES,
   type SampleLanguage,
@@ -36,7 +36,7 @@ const VIEWPORTS = [
 ] as const;
 
 const LANGUAGES = [
-  { name: "English", locale: "en-GB", shown: "English" },
+  { name: "English", locale: "en-US", shown: "English" },
 ] as const;
 
 for (const language of LANGUAGES) {
@@ -49,7 +49,7 @@ for (const language of LANGUAGES) {
           `fits the select at 200% text, ${viewport.width}x${viewport.height}, ${colorScheme}`,
           viewportDetails(viewport),
           async ({ page }) => {
-            const mapPage = new MapPage(page, catalogueText(language.locale));
+            const mapPage = new MapPage(page, catalogText(language.locale));
             await page.setViewportSize(viewport);
             await page.emulateMedia({ colorScheme });
             await mapPage.goto();

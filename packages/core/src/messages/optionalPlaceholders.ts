@@ -13,7 +13,7 @@ export const OPTIONAL_PLACEHOLDERS: Readonly<
   "tools.directions.routeSummary": ["how"],
 };
 
-/** The optional placeholders of `key`, which may be any catalogue's key. */
+/** The optional placeholders of `key`, which may be any catalog's key. */
 export function optionalPlaceholdersOf(key: string): readonly string[] {
   const table: Readonly<Partial<Record<string, readonly string[]>>> =
     OPTIONAL_PLACEHOLDERS;

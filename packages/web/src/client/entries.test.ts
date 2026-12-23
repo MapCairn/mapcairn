@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /** A page with a second language in a template, as the server writes it for a host that offers one. */
 function writePage(): void {
-  document.documentElement.lang = "en-GB";
+  document.documentElement.lang = "en-US";
   document.title = "Privacy policy";
   document.body.innerHTML = `<main>English<template data-language="af" data-title="Second">Second language</template></main>`;
 }
@@ -26,7 +26,7 @@ describe.each(["./privacy", "./error"])("the %s entry", (entry) => {
 
     await import(/* @vite-ignore */ entry);
 
-    expect(document.documentElement.lang).toBe("en-GB");
+    expect(document.documentElement.lang).toBe("en-US");
     expect(document.title).toBe("Privacy policy");
     expect(document.querySelector("main")?.textContent).toContain("English");
   });
@@ -34,7 +34,7 @@ describe.each(["./privacy", "./error"])("the %s entry", (entry) => {
   it("leaves the English page as written for an English device", async () => {
     await import(/* @vite-ignore */ entry);
 
-    expect(document.documentElement.lang).toBe("en-GB");
+    expect(document.documentElement.lang).toBe("en-US");
     expect(document.querySelector("main")?.textContent).toContain("English");
   });
 });

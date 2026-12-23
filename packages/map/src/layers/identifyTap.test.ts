@@ -16,7 +16,7 @@ import {
 import { MAX_IDENTIFY_LAYERS } from "./identifyRun";
 import { createIdentifyTap, type IdentifyTap } from "./identifyTap";
 
-const TAP: IdentifyTarget = { latlng: { lat: -33.9, lng: 18.4 }, zoom: 10 };
+const TAP: IdentifyTarget = { position: { lat: -33.9, lng: 18.4 }, zoom: 10 };
 
 /** An identifiable layer like the sample one, under another id and name. */
 function identifiable(id: string, name: string): IdentifiableLayerDefinition {
@@ -110,7 +110,7 @@ describe("createIdentifyTap", () => {
     expect(harness.getState().identifying).toBe(false);
   });
 
-  it("asks no more than the cap, in catalogue order, and says so", async () => {
+  it("asks no more than the cap, in catalog order, and says so", async () => {
     const layers = Array.from({ length: MAX_IDENTIFY_LAYERS + 1 }, (_, index) =>
       identifiable(`layer-${index}`, `Layer ${index}`),
     );

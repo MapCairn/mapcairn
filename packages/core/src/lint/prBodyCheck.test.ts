@@ -125,7 +125,7 @@ describe("runPrBodyCheck", () => {
       body: GOOD_BODY,
       ...input,
       log: (line: string) => lines.push(line),
-      summarise: (text: string) => summary.push(text),
+      summarize: (text: string) => summary.push(text),
     });
     return { code, lines, summary };
   }
@@ -134,7 +134,7 @@ describe("runPrBodyCheck", () => {
     expect(run({})).toEqual({ code: 0, lines: [], summary: [] });
   });
 
-  it("annotates and summarises each warning, and still exits 0", () => {
+  it("annotates and summarizes each warning, and still exits 0", () => {
     const { code, lines, summary } = run({ body: "" });
     expect(code).toBe(0);
     expect(lines).toHaveLength(2);

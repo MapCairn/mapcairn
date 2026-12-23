@@ -20,7 +20,7 @@ import { HEALTH_BODY } from "./healthBody.mjs";
  * (`sites/storybook/cloudflare.config.ts`): the output of `pnpm run
  * storybook:build`, plus the files the Worker needs and the build does not
  * write (`health`, `robots.txt` and `_headers`). The Worker has no code, so
- * these files are its whole behaviour, and `verifySite` fails the build when
+ * these files are its whole behavior, and `verifySite` fails the build when
  * one is missing or differs from what this module writes.
  *
  *   node scripts/storybookSite.mjs [storybook build folder] [output folder]

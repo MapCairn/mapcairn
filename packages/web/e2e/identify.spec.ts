@@ -16,7 +16,7 @@ import { IDENTIFY_FEEDBACK_MS, TIMER_SLACK_MS } from "./support/timers";
  * test answers their requests, so nothing real is asked.
  */
 
-const AT_CENTRE = "map=7.00/30.00000/31.00000";
+const AT_CENTER = "map=7.00/30.00000/31.00000";
 const FLOOD = "kind-identify-flood";
 const RAIN = "kind-identify-rain";
 
@@ -33,7 +33,7 @@ test.describe("identify at a tap", () => {
   }) => {
     const service = await mockIdentifyData(page);
     service.set("flood", "found");
-    await mapPage.goto(`#layers=${FLOOD}&${AT_CENTRE}`);
+    await mapPage.goto(`#layers=${FLOOD}&${AT_CENTER}`);
     // Moving over the map is not a request; only a tap is.
     const { width, height } = await mapPage.mapSize();
     await page.mouse.move(width / 3, height / 3);
@@ -58,7 +58,7 @@ test.describe("identify at a tap", () => {
     const service = await mockIdentifyData(page);
     service.set("flood", "found");
     service.set("rain", "found");
-    await mapPage.goto(`#layers=${FLOOD},${RAIN}&${AT_CENTRE}`);
+    await mapPage.goto(`#layers=${FLOOD},${RAIN}&${AT_CENTER}`);
     await mapPage.host.click();
     await expect(page.getByTestId("sheet-title")).toHaveText("2 features here");
     await expect(page.getByTestId("sheet-title")).toBeFocused();
@@ -80,7 +80,7 @@ test.describe("identify at a tap", () => {
     const service = await mockIdentifyData(page);
     service.set("flood", "found");
     service.set("rain", "found");
-    await mapPage.goto(`#layers=${FLOOD},${RAIN}&${AT_CENTRE}`);
+    await mapPage.goto(`#layers=${FLOOD},${RAIN}&${AT_CENTER}`);
     await mapPage.host.click();
 
     const sheet = mapPage.sheet;
@@ -106,7 +106,7 @@ test.describe("identify at a tap", () => {
     mapPage,
   }) => {
     await mockIdentifyData(page);
-    await mapPage.goto(`#layers=${FLOOD}&${AT_CENTRE}`);
+    await mapPage.goto(`#layers=${FLOOD}&${AT_CENTER}`);
     await mapPage.host.click();
     await expect(mapPage.politeAnnouncer).toContainText("Nothing found here.");
     await expect(mapPage.sheet).toHaveAttribute("data-state", "closed");
@@ -119,7 +119,7 @@ test.describe("identify at a tap", () => {
   }) => {
     const service = await mockIdentifyData(page);
     service.set("flood", "error");
-    await mapPage.goto(`#layers=${FLOOD}&${AT_CENTRE}`);
+    await mapPage.goto(`#layers=${FLOOD}&${AT_CENTER}`);
     await mapPage.host.click();
     await expect(mapPage.assertiveAnnouncer).toContainText(
       "Sample flood depth did not answer.",
@@ -134,7 +134,7 @@ test.describe("identify at a tap", () => {
     const service = await mockIdentifyData(page);
     service.set("flood", "found");
     service.set("rain", "error");
-    await mapPage.goto(`#layers=${FLOOD},${RAIN}&${AT_CENTRE}`);
+    await mapPage.goto(`#layers=${FLOOD},${RAIN}&${AT_CENTER}`);
     await mapPage.host.click();
     await expect(page.getByTestId("sheet-title")).toHaveText("Gauge 4");
     await expect(mapPage.politeAnnouncer).toContainText(
@@ -150,7 +150,7 @@ test.describe("identify at a tap", () => {
       await page.clock.install();
       const service = await mockIdentifyData(page);
       service.set("flood", "hold");
-      await mapPage.goto(`#layers=${FLOOD}&${AT_CENTRE}`);
+      await mapPage.goto(`#layers=${FLOOD}&${AT_CENTER}`);
       await mapPage.host.click();
       await expect.poll(() => service.queries.length).toBe(1);
       const line = page.getByTestId("identify-status");
@@ -174,7 +174,7 @@ test.describe("identify at a tap", () => {
       await page.clock.install();
       const service = await mockIdentifyData(page);
       service.set("flood", "hold");
-      await mapPage.goto(`#layers=${FLOOD}&${AT_CENTRE}`);
+      await mapPage.goto(`#layers=${FLOOD}&${AT_CENTER}`);
       await mapPage.host.click();
       await expect.poll(() => service.queries.length).toBe(1);
       await page.clock.runFor(IDENTIFY_FEEDBACK_MS + TIMER_SLACK_MS);
@@ -195,7 +195,7 @@ test.describe("identify at a tap", () => {
     }) => {
       const service = await mockIdentifyData(page);
       service.set("flood", "hold");
-      await mapPage.goto(`#layers=${FLOOD}&${AT_CENTRE}`);
+      await mapPage.goto(`#layers=${FLOOD}&${AT_CENTER}`);
       await mapPage.host.click();
       await expect.poll(() => service.queries.length).toBe(1);
       await mapPage.host.click({ position: { x: 40, y: 200 } });
@@ -208,13 +208,13 @@ test.describe("identify at a tap", () => {
   });
 
   test.describe("the I key", () => {
-    test("asks at the centre of the map and opens the card", async ({
+    test("asks at the center of the map and opens the card", async ({
       page,
       mapPage,
     }) => {
       const service = await mockIdentifyData(page);
       service.set("flood", "found");
-      await mapPage.goto(`#layers=${FLOOD}&${AT_CENTRE}`);
+      await mapPage.goto(`#layers=${FLOOD}&${AT_CENTER}`);
       await mapPage.focusMap();
       await page.keyboard.press("i");
       await expect(page.getByTestId("sheet-title")).toHaveText("Gauge 4");
@@ -229,14 +229,14 @@ test.describe("identify at a tap", () => {
       mapPage,
     }) => {
       await mockIdentifyData(page);
-      await mapPage.goto(`#layers=${FLOOD}&${AT_CENTRE}`);
+      await mapPage.goto(`#layers=${FLOOD}&${AT_CENTER}`);
       await mapPage.focusMap();
       await page.keyboard.press("i");
       await expect(mapPage.politeAnnouncer).toContainText(
         "Nothing found here.",
       );
       expect(await mapPage.announcements()).not.toContain(
-        "No features at the centre of the map.",
+        "No features at the center of the map.",
       );
     });
   });
@@ -247,7 +247,7 @@ test.describe("identify at a tap", () => {
       mapPage,
     }) => {
       await mockIdentifyData(page);
-      await mapPage.goto(`#layers=${FLOOD}&${AT_CENTRE}`);
+      await mapPage.goto(`#layers=${FLOOD}&${AT_CENTER}`);
       await mapPage.openMapOptions();
       await expect(page.getByTestId(`layer-identify-hint-${FLOOD}`)).toHaveText(
         "Tap the map to see details for this layer.",

@@ -214,7 +214,7 @@ describe("parseCoordinates of UTM references", () => {
     expect(parseCoordinates("31U 999999999999 999999999999")).toBeNull();
   });
 
-  it("refuses an easting outside 100 000 to 900 000 metres", () => {
+  it("refuses an easting outside 100 000 to 900 000 meters", () => {
     expect(parseCoordinates("31U 099999 5500000")).toBeNull();
     expect(parseCoordinates("31U 900001 5500000")).toBeNull();
     expect(parseCoordinates("31U 100000 5500000")).not.toBeNull();

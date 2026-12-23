@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type {
-  BasemapCatalogue,
-  LanguageCatalogue,
-  LayerCatalogue,
+  BasemapCatalog,
+  LanguageCatalog,
+  LayerCatalog,
   MapAdapterFactory,
   Services,
   ThemeChoice,
@@ -11,7 +11,7 @@ import type {
 
 /**
  * What a map has to work with when it builds its services: its element, what
- * the page gave, and the catalogues settled from the page's plain data and
+ * the page gave, and the catalogs settled from the page's plain data and
  * from what its services already offer.
  *
  * @internal
@@ -22,11 +22,11 @@ export interface MapServicesInput {
   /** The page's `services`, or an empty object. */
   readonly provided: Partial<Services>;
   /** The basemaps offered. */
-  readonly basemaps: BasemapCatalogue;
+  readonly basemaps: BasemapCatalog;
   /** The layers a person can turn on, empty without the Layers tool. */
-  readonly layers: LayerCatalogue;
+  readonly layers: LayerCatalog;
   /** The languages offered, when there is a choice. */
-  readonly languages: LanguageCatalogue | undefined;
+  readonly languages: LanguageCatalog | undefined;
   /** The theme the page wrote, or undefined when it wrote none. */
   readonly theme: ThemeChoice | undefined;
   /** The language the page wrote, or null when it wrote none. */
@@ -59,7 +59,7 @@ export interface MapDefaults {
    */
   readonly checkProvided?: (provided: Partial<Services>) => void;
   /**
-   * The catalogues the page's services already offer. The page may not give
+   * The catalogs the page's services already offer. The page may not give
    * one of these again as plain data.
    */
   offeredBy(

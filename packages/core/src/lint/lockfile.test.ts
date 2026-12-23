@@ -28,9 +28,9 @@ import {
 } from "../../../../scripts/release/consumerCheck.mjs";
 import {
   ALLOWLIST_FILE,
-  checkSdkLicences,
+  checkSdkLicenses,
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
-} from "../../../../scripts/sdkLicences.mjs";
+} from "../../../../scripts/sdkLicenses.mjs";
 import {
   SDK_PACKAGES,
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
@@ -280,7 +280,7 @@ describe("packagesFromPnpmLock", () => {
     });
   });
 
-  it("takes the licence from the installed manifest, in its string form only", () => {
+  it("takes the license from the installed manifest, in its string form only", () => {
     expect(packages[`${STORE}/left-pad@1.3.0`].license).toBe("MIT");
     expect(packages[DEP_SNAPSHOT].license).toBe("Apache-2.0");
     expect(packages[`${STORE}/kept@0.9.0`].license).toBeUndefined();
@@ -293,11 +293,11 @@ describe("packagesFromPnpmLock", () => {
     });
   });
 
-  it("leaves the licence out when the installed manifest is another version of the package", () => {
+  it("leaves the license out when the installed manifest is another version of the package", () => {
     expect(packages[`${STORE}/real-name@4.5.6`].license).toBeUndefined();
   });
 
-  it("flags a package from a git or tarball source and trusts no licence for it", () => {
+  it("flags a package from a git or tarball source and trusts no license for it", () => {
     expect(packages[GIT_SNAPSHOT].nonRegistry).toBe(true);
     expect(packages[GIT_SNAPSHOT].license).toBeUndefined();
     expect(packages[`${STORE}/left-pad@1.3.0`].nonRegistry).toBeUndefined();
@@ -312,7 +312,7 @@ describe("packagesFromPnpmLock", () => {
     expect(packages["node_modules/left-pad"].nonRegistry).toBeUndefined();
   });
 
-  it("leaves the licence out when the package is not installed", () => {
+  it("leaves the license out when the package is not installed", () => {
     expect(read({})[`${STORE}/left-pad@1.3.0`].license).toBeUndefined();
   });
 });
@@ -344,7 +344,7 @@ describe("readLockfile", () => {
     writeFileSync(path.join(target, "package.json"), JSON.stringify(manifest));
   }
 
-  it("finds an installed licence in the store folder pnpm names, peer suffix and scope included", () => {
+  it("finds an installed license in the store folder pnpm names, peer suffix and scope included", () => {
     const root = checkout();
     install(root, "@scope+dep@2.0.1_y@1.0.0", "@scope/dep", {
       name: "@scope/dep",
@@ -409,7 +409,7 @@ describe("the lockfile of this repository", () => {
     },
   );
 
-  it("walks to a tree the licence allowlist accepts", () => {
+  it("walks to a tree the license allowlist accepts", () => {
     const manifests = Object.fromEntries(
       SDK_PACKAGES.map((name: string) => [
         `packages/${name}`,
@@ -424,7 +424,7 @@ describe("the lockfile of this repository", () => {
     const allowlist = JSON.parse(
       readFileSync(path.join(REPO, ALLOWLIST_FILE), "utf8"),
     );
-    const report = checkSdkLicences({
+    const report = checkSdkLicenses({
       lockfile: { packages },
       manifests,
       allowlist,

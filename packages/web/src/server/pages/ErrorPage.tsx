@@ -1,7 +1,7 @@
 /** @jsxImportSource hono/jsx */
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { MessageCatalogue } from "@mapcairn/core";
+import type { MessageCatalog } from "@mapcairn/core";
 import * as styles from "../../app/ErrorPage.css";
 import { ERROR_PAGE_COPY, type ErrorPageKind } from "../../app/errorPageCopy";
 import { PLAYGROUND_PATH } from "../../constants/siteConfig";
@@ -57,7 +57,7 @@ function ErrorContent({ kind }: { readonly kind: ErrorPageKind }) {
 export interface ErrorPageProps {
   readonly kind: ErrorPageKind;
   /** The other offered languages, each in a template for the browser to show (`host/pageLanguage.ts`). */
-  readonly alternatives?: readonly MessageCatalogue[];
+  readonly alternatives?: readonly MessageCatalog[];
 }
 
 /**

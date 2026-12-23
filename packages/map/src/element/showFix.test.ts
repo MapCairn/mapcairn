@@ -6,7 +6,7 @@ import { showFix } from "./showFix";
 
 const FIX: LocationFix = {
   position: { lat: 51.5, lng: -0.12 },
-  accuracyMetres: 30,
+  accuracyMeters: 30,
   timestamp: 0,
 };
 
@@ -28,8 +28,8 @@ describe("showFix", () => {
     const adapter = new FakeMapAdapter();
     const fit = vi.spyOn(adapter, "fitBounds");
 
-    showFix(adapter, { ...FIX, accuracyMetres: 5_000_000 });
-    showFix(adapter, { ...FIX, accuracyMetres: 25_000 });
+    showFix(adapter, { ...FIX, accuracyMeters: 5_000_000 });
+    showFix(adapter, { ...FIX, accuracyMeters: 25_000 });
 
     expect(fit.mock.calls[0]?.[0]).toEqual(fit.mock.calls[1]?.[0]);
   });

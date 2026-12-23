@@ -23,7 +23,7 @@ import {
 /**
  * An empty Prism theme. Highlighting is done by stylesheet rules on the token
  * classes (`src/css/custom.css`), which read the project's tokens, because a
- * theme object makes the framework write colours as inline `style` attributes
+ * theme object makes the framework write colors as inline `style` attributes
  * and the Content-Security-Policy has no inline style.
  */
 const classOnlyPrismTheme = { plain: {}, styles: [] };
@@ -57,7 +57,7 @@ const config: Config = {
   i18n: {
     defaultLocale: "en",
     locales: ["en"],
-    localeConfigs: { en: { htmlLang: "en-GB" } },
+    localeConfigs: { en: { htmlLang: "en-US" } },
   },
   headTags: [
     {
@@ -127,7 +127,7 @@ const config: Config = {
           items: FOOTER_LINKS.map((link) => ({ html: footerAnchor(link) })),
         },
       ],
-      copyright: `Built with love in South Africa. MapCairn is open source under the Apache-2.0 licence. These pages are checked against <code>@mapcairn/sdk</code> ${sdkVersion}, the version in this repository.`,
+      copyright: `Built with love in South Africa. MapCairn is open source under the Apache-2.0 license. These pages are checked against <code>@mapcairn/sdk</code> ${sdkVersion}, the version in this repository.`,
     },
     prism: {
       theme: classOnlyPrismTheme,

@@ -12,7 +12,7 @@ import { PATTERN_IMAGE_PREFIX } from "./patternImages";
 /**
  * How far, in degrees, a fitted map's bounds may fall short of the box it was
  * fitted to. MapLibre fits the box exactly along one axis, so what is left is
- * floating-point error, about 11 metres here.
+ * floating-point error, about 11 meters here.
  */
 export const FIT_TOLERANCE_DEGREES = 0.0001;
 

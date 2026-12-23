@@ -142,7 +142,7 @@ export interface ShippedKeyHelpEntry extends MapKeyHelpEntry {
 export interface MapKeyOptions {
   /** The P key, which drops a pin. Without a pin tool, set false. */
   readonly pin?: boolean;
-  /** The I key, which lists the features at the centre. Without it, set false. */
+  /** The I key, which lists the features at the center. Without it, set false. */
   readonly identify?: boolean;
 }
 

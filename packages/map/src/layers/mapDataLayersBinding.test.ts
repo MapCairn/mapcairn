@@ -3,7 +3,7 @@
 import {
   createFormatterRegistry,
   FakeMapAdapter,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   type FeedLayerDefinition,
   type LayerDefinition,
   type LayersUrlState,
@@ -37,7 +37,7 @@ function setup(
   const harness = createDataLayersHarness(definitions);
   const { services } = harness;
   const session = createDataLayersSession({
-    catalogue: services.layers,
+    catalog: services.layers,
     layerSource: services.fakes.layerSource,
     initial,
     now: () => NOW,
@@ -217,32 +217,32 @@ describe("createMapDataLayersBinding", () => {
     }
 
     it("opens the feature's card through the session, and tells the app", async () => {
-      const onFeatureTap = vi.fn();
-      const { adapter, session } = await drawnPoint({ onFeatureTap });
-      adapter.simulateFeatureTap(POINTS, "a");
+      const onFeatureClick = vi.fn();
+      const { adapter, session } = await drawnPoint({ onFeatureClick });
+      adapter.simulateFeatureClick(POINTS, "a");
       expect(session.getSnapshot().state.selection).toMatchObject({
         layerId: POINTS,
         featureId: "a",
       });
-      expect(onFeatureTap).toHaveBeenCalledTimes(1);
+      expect(onFeatureClick).toHaveBeenCalledTimes(1);
     });
 
     it("does nothing while taps mean something else, and again once they do not", async () => {
-      const onFeatureTap = vi.fn();
+      const onFeatureClick = vi.fn();
       const { adapter, session, binding, options } = await drawnPoint({
         ignoreTaps: true,
       });
-      adapter.simulateFeatureTap(POINTS, "a");
+      adapter.simulateFeatureClick(POINTS, "a");
       expect(session.getSnapshot().state.selection).toBeNull();
-      binding.update({ ...options, ignoreTaps: false, onFeatureTap });
-      adapter.simulateFeatureTap(POINTS, "a");
+      binding.update({ ...options, ignoreTaps: false, onFeatureClick });
+      adapter.simulateFeatureClick(POINTS, "a");
       expect(session.getSnapshot().state.selection).not.toBeNull();
-      expect(onFeatureTap).toHaveBeenCalledTimes(1);
+      expect(onFeatureClick).toHaveBeenCalledTimes(1);
     });
   });
 
   describe("a lookup in flight when taps start to mean something else", () => {
-    const TAP = { latlng: { lat: -33.9, lng: 18.4 }, zoom: 10 };
+    const TAP = { position: { lat: -33.9, lng: 18.4 }, zoom: 10 };
 
     function holdALookup() {
       const page = setup([SAMPLE_IDENTIFY_LAYER]);
@@ -253,7 +253,7 @@ describe("createMapDataLayersBinding", () => {
       return { ...page, pending, release };
     }
 
-    it("is cancelled by a binding that starts while they do", async () => {
+    it("is canceled by a binding that starts while they do", async () => {
       const { session, options, bind, pending, release } = holdALookup();
       bind({ ...options, ignoreTaps: true });
       expect(session.getSnapshot().state.identifying).toBe(false);
@@ -261,10 +261,10 @@ describe("createMapDataLayersBinding", () => {
       expect(await pending).toBeNull();
     });
 
-    it("is cancelled when they start to, and not by an update that leaves them as they were", async () => {
+    it("is canceled when they start to, and not by an update that leaves them as they were", async () => {
       const { session, options, bind, pending, release } = holdALookup();
       const binding = bind();
-      binding.update({ ...options, onFeatureTap: vi.fn() });
+      binding.update({ ...options, onFeatureClick: vi.fn() });
       expect(session.getSnapshot().state.identifying).toBe(true);
       binding.update({ ...options, ignoreTaps: true });
       expect(session.getSnapshot().state.identifying).toBe(false);
@@ -278,7 +278,7 @@ describe("createMapDataLayersBinding", () => {
       ...SAMPLE_AREA_LAYER,
       style: {
         ...SAMPLE_AREA_LAYER.style,
-        label: { template: "{density|number}", minzoom: 3 },
+        label: { template: "{density|number}", minZoom: 3 },
       },
     };
     const labelOf = (adapter: FakeMapAdapter) =>
@@ -292,7 +292,7 @@ describe("createMapDataLayersBinding", () => {
       await vi.waitFor(() => expect(labelOf(adapter)).toBe("1,234,567"));
       binding.update({
         ...options,
-        messages: new FakeMessageCatalogue({ language: "de" }),
+        messages: new FakeMessageCatalog({ language: "de" }),
       });
       expect(labelOf(adapter)).toBe("1.234.567");
     });
@@ -304,7 +304,7 @@ describe("createMapDataLayersBinding", () => {
       session.setEnabled(AREAS, true);
       await vi.waitFor(() => expect(labelOf(adapter)).toBe("1,234,567"));
       const draw = vi.spyOn(adapter, "setStyledShapes");
-      binding.update({ ...options, onFeatureTap: vi.fn() });
+      binding.update({ ...options, onFeatureClick: vi.fn() });
       expect(draw).not.toHaveBeenCalled();
     });
   });

@@ -25,7 +25,7 @@ function defaultDocument(): Document | undefined {
  * @remarks The input is added to the page only while the picker is open and
  *   removed once it settles. Closing the picker fires the input's `cancel`
  *   event in current browsers; where it does not, the open stays waiting
- *   until the next one, which settles it as `cancelled`. A file's size is
+ *   until the next one, which settles it as `canceled`. A file's size is
  *   checked before it is read. A missing `document` or `body`, or a click
  *   the browser refuses, is `unsupported`; a file that cannot be read is
  *   `unreadable`.
@@ -42,7 +42,7 @@ export class BrowserFileOpener implements FileOpener {
     this.#cancelWaiting?.();
     const doc = this.#getDocument();
     if (options.signal?.aborted) {
-      return Promise.reject(new FileOpenError("cancelled"));
+      return Promise.reject(new FileOpenError("canceled"));
     }
     if (!doc?.body) {
       return Promise.reject(new FileOpenError("unsupported"));
@@ -70,7 +70,7 @@ export class BrowserFileOpener implements FileOpener {
       };
       const fail = (kind: FileOpenError["kind"]) =>
         settle(() => reject(new FileOpenError(kind)));
-      const cancel = () => fail("cancelled");
+      const cancel = () => fail("canceled");
       const onChange = () => {
         const file = input.files?.[0];
         if (!file) {

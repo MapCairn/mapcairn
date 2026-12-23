@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import { afterEach, describe, expect, it } from "vitest";
 import type { DrawnLayer } from "../fakes/FakeMapAdapter";
-import { FakeMessageCatalogue } from "../fakes/FakeMessageCatalogue";
+import { FakeMessageCatalog } from "../fakes/FakeMessageCatalog";
 import { readPngSize } from "../fakes/pngHeader";
 import { wrapLongitude } from "../globe/longitude";
 import { MAX_IMAGE_SIDE_PX } from "../imageExport/plan";
@@ -15,7 +15,7 @@ import type {
   MapEditHandle,
   MapEvents,
   MapFeature,
-  MapFeatureTap,
+  MapFeatureClick,
   MapHandleDrag,
   MapHeatmap,
   MapHostElement,
@@ -84,7 +84,7 @@ export interface MapAdapterControls {
   simulateTileLayerRecovery(layerId: string): void;
   /**
    * Makes the engine report a zoom gesture it handles itself (a wheel, a
-   * pinch or a double-click) that leaves the view at the normalised `zoom`.
+   * pinch or a double-click) that leaves the view at the normalized `zoom`.
    */
   simulateUserZoom(zoom: number): void;
   /** Makes the engine fail after it has loaded, the way a crashed worker does. */
@@ -96,7 +96,7 @@ export interface MapAdapterControls {
    * feed layer `layerId`. If no such point is drawn, the tap lands on
    * nothing.
    */
-  simulateFeatureTap(layerId: string, featureId: string): void;
+  simulateFeatureClick(layerId: string, featureId: string): void;
   /**
    * Makes the engine report one tap that lands on several drawn features,
    * topmost first (a point, polygon or line each). The same features are what
@@ -158,11 +158,11 @@ export interface MapAdapterSubject {
   readonly controls: MapAdapterControls;
 }
 
-const CENTRE: LatLng = { lat: -33.9, lng: 18.4 };
+const CENTER: LatLng = { lat: -33.9, lng: 18.4 };
 const NO_ANIMATION = { animate: false } as const;
 
 /**
- * Runs the shared behavioural suite for a `MapAdapter`. Every test calls
+ * Runs the shared behavioral suite for a `MapAdapter`. Every test calls
  * `create` for a fresh, unmounted subject, so tests never share state.
  * A real adapter passes the same suite with its own controls.
  *
@@ -186,7 +186,7 @@ export function runMapAdapterContract(
       zoom: number,
     ): MapMountOptions {
       return {
-        view: { center: CENTRE, zoom, bearing: 0 },
+        view: { center: CENTER, zoom, bearing: 0 },
         basemap: controls.basemap,
         reducedMotion: true,
       };
@@ -241,8 +241,8 @@ export function runMapAdapterContract(
     it("mounts into the host with the requested view and valid zoom limits", async () => {
       const { adapter, zoom } = await mounted();
       const view = adapter.getView();
-      expect(view.center.lat).toBeCloseTo(CENTRE.lat, 3);
-      expect(view.center.lng).toBeCloseTo(CENTRE.lng, 3);
+      expect(view.center.lat).toBeCloseTo(CENTER.lat, 3);
+      expect(view.center.lng).toBeCloseTo(CENTER.lng, 3);
       expect(view.zoom).toBeCloseTo(zoom, 3);
       expect(view.bearing).toBe(0);
       expect(adapter.getMinZoom()).toBeLessThan(adapter.getMaxZoom());
@@ -293,11 +293,11 @@ export function runMapAdapterContract(
       adapter.setView({ zoom: zoom + 1 }, NO_ANIMATION);
       await controls.settle();
       const view = adapter.getView();
-      expect(view.center.lat).toBeCloseTo(CENTRE.lat, 3);
-      expect(view.center.lng).toBeCloseTo(CENTRE.lng, 3);
+      expect(view.center.lat).toBeCloseTo(CENTER.lat, 3);
+      expect(view.center.lng).toBeCloseTo(CENTER.lng, 3);
     });
 
-    it("keeps the normalised zoom inside the basemap limits after setView", async () => {
+    it("keeps the normalized zoom inside the basemap limits after setView", async () => {
       const { adapter, controls } = await mounted();
       const min = adapter.getMinZoom();
       const max = adapter.getMaxZoom();
@@ -341,10 +341,10 @@ export function runMapAdapterContract(
     it("pans by screen pixels, positive x right and positive y down", async () => {
       const { adapter, controls } = await mounted();
       const before = adapter.project(adapter.getView().center);
-      const centre = adapter.getView().center;
+      const center = adapter.getView().center;
       adapter.panBy(100, 50, NO_ANIMATION);
       await controls.settle();
-      const after = adapter.project(centre);
+      const after = adapter.project(center);
       expect(after.x).toBeCloseTo(before.x - 100, 0);
       expect(after.y).toBeCloseTo(before.y - 50, 0);
     });
@@ -419,7 +419,7 @@ export function runMapAdapterContract(
       expect(northEast.x).toBeLessThanOrEqual(controls.hostSize.width + 1);
     });
 
-    it("projects the view centre to the middle of the host", async () => {
+    it("projects the view center to the middle of the host", async () => {
       const { adapter, controls } = await mounted();
       const point = adapter.project(adapter.getView().center);
       expect(Math.abs(point.x - controls.hostSize.width / 2)).toBeLessThan(1);
@@ -428,7 +428,7 @@ export function runMapAdapterContract(
 
     it("round-trips positions and pixels through project and unproject within one pixel", async () => {
       const { adapter } = await mounted();
-      const position = { lat: CENTRE.lat + 0.01, lng: CENTRE.lng + 0.01 };
+      const position = { lat: CENTER.lat + 0.01, lng: CENTER.lng + 0.01 };
       const projected = adapter.project(position);
       const again = adapter.project(adapter.unproject(projected));
       expect(Math.abs(again.x - projected.x)).toBeLessThan(1);
@@ -450,30 +450,30 @@ export function runMapAdapterContract(
       expect(east.lng).toBeLessThan(-170);
       expect(east.lng).toBeGreaterThanOrEqual(-180);
       const clicks: LatLng[] = [];
-      adapter.on("click", (click) => clicks.push(click.latlng));
+      adapter.on("click", (click) => clicks.push(click.position));
       controls.simulateClick({ lat: 0, lng: 180.005 });
       expect(clicks).toHaveLength(1);
       expect(clicks[0]?.lng).toBeCloseTo(-179.995, 6);
     });
 
-    it("halves metres per pixel with every zoom level, within one percent", async () => {
+    it("halves meters per pixel with every zoom level, within one percent", async () => {
       const { adapter, controls, zoom } = await mounted();
-      const coarse = adapter.metresPerPixel(0);
+      const coarse = adapter.metersPerPixel(0);
       adapter.setView({ zoom: zoom + 1 }, NO_ANIMATION);
       await controls.settle();
-      const fine = adapter.metresPerPixel(0);
+      const fine = adapter.metersPerPixel(0);
       expect(coarse / fine).toBeGreaterThan(1.98);
       expect(coarse / fine).toBeLessThan(2.02);
     });
 
-    it("measures at the view centre latitude when no latitude is given", async () => {
+    it("measures at the view center latitude when no latitude is given", async () => {
       const { adapter } = await mounted();
-      expect(adapter.metresPerPixel()).toBeCloseTo(
-        adapter.metresPerPixel(adapter.getView().center.lat),
+      expect(adapter.metersPerPixel()).toBeCloseTo(
+        adapter.metersPerPixel(adapter.getView().center.lat),
         6,
       );
-      expect(adapter.metresPerPixel(60)).toBeLessThan(
-        adapter.metresPerPixel(0),
+      expect(adapter.metersPerPixel(60)).toBeLessThan(
+        adapter.metersPerPixel(0),
       );
     });
 
@@ -525,10 +525,10 @@ export function runMapAdapterContract(
       const { adapter, controls } = await mounted();
       const clicks: MapEvents["click"][] = [];
       adapter.on("click", (event) => clicks.push(event));
-      controls.simulateClick({ lat: CENTRE.lat + 0.01, lng: CENTRE.lng });
+      controls.simulateClick({ lat: CENTER.lat + 0.01, lng: CENTER.lng });
       await controls.settle();
       expect(clicks).toHaveLength(1);
-      expect(clicks[0]?.latlng.lat).toBeCloseTo(CENTRE.lat + 0.01, 3);
+      expect(clicks[0]?.position.lat).toBeCloseTo(CENTER.lat + 0.01, 3);
       expect(typeof clicks[0]?.point.x).toBe("number");
       expect(typeof clicks[0]?.point.y).toBe("number");
       expect(Array.isArray(clicks[0]?.features)).toBe(true);
@@ -658,12 +658,12 @@ export function runMapAdapterContract(
     });
 
     describe("projection", () => {
-      const ANTIPODE: LatLng = { lat: -CENTRE.lat, lng: CENTRE.lng - 180 };
-      const NEAR: LatLng = { lat: CENTRE.lat + 1, lng: CENTRE.lng + 1 };
+      const ANTIPODE: LatLng = { lat: -CENTER.lat, lng: CENTER.lng - 180 };
+      const NEAR: LatLng = { lat: CENTER.lat + 1, lng: CENTER.lng + 1 };
 
       it("sees every place on a flat map, by default", async () => {
         const { adapter } = await mounted();
-        expect(adapter.isVisible(CENTRE)).toBe(true);
+        expect(adapter.isVisible(CENTER)).toBe(true);
         expect(adapter.isVisible(NEAR)).toBe(true);
         expect(adapter.isVisible(ANTIPODE)).toBe(true);
       });
@@ -672,7 +672,7 @@ export function runMapAdapterContract(
         const { adapter, controls } = await mounted();
         adapter.setProjection("globe");
         await controls.settle();
-        expect(adapter.isVisible(CENTRE)).toBe(true);
+        expect(adapter.isVisible(CENTER)).toBe(true);
         expect(adapter.isVisible(NEAR)).toBe(true);
         expect(adapter.isVisible(ANTIPODE)).toBe(false);
       });
@@ -693,14 +693,14 @@ export function runMapAdapterContract(
         expect(adapter.isVisible(ANTIPODE)).toBe(false);
       });
 
-      it("keeps the view centre's ground resolution across the whole globe", async () => {
+      it("keeps the view center's ground resolution across the whole globe", async () => {
         const { adapter, controls } = await mounted();
-        const flatAtCentre = adapter.metresPerPixel();
+        const flatAtCenter = adapter.metersPerPixel();
         adapter.setProjection("globe");
         await controls.settle();
-        expect(adapter.metresPerPixel()).toBeCloseTo(flatAtCentre, 6);
-        expect(adapter.metresPerPixel(60)).toBeCloseTo(flatAtCentre, 6);
-        expect(adapter.metresPerPixel(0)).toBeCloseTo(flatAtCentre, 6);
+        expect(adapter.metersPerPixel()).toBeCloseTo(flatAtCenter, 6);
+        expect(adapter.metersPerPixel(60)).toBeCloseTo(flatAtCenter, 6);
+        expect(adapter.metersPerPixel(0)).toBeCloseTo(flatAtCenter, 6);
       });
 
       it("mounts as a globe when asked, without the camera or zoom changing", async () => {
@@ -1303,11 +1303,11 @@ export function runMapAdapterContract(
 
       it("reports a tap on a drawn point, and nothing once its layer is gone", async () => {
         const { adapter, controls } = await mounted();
-        const taps: MapFeatureTap[] = [];
-        adapter.on("featureTap", (tap) => taps.push(tap));
+        const taps: MapFeatureClick[] = [];
+        adapter.on("featureClick", (tap) => taps.push(tap));
         adapter.setFeatureLayer("quakes", [POINT_A, POINT_B]);
         await controls.settle();
-        controls.simulateFeatureTap("quakes", "b");
+        controls.simulateFeatureClick("quakes", "b");
         expect(taps).toEqual([
           {
             layerId: "quakes",
@@ -1317,7 +1317,7 @@ export function runMapAdapterContract(
         ]);
         adapter.removeLayer("quakes");
         await controls.settle();
-        controls.simulateFeatureTap("quakes", "b");
+        controls.simulateFeatureClick("quakes", "b");
         expect(taps).toHaveLength(1);
       });
 
@@ -1499,18 +1499,18 @@ export function runMapAdapterContract(
 
       it("reports a tap on a styled polygon like a tap on a point", async () => {
         const { adapter, controls } = await mounted();
-        const taps: MapFeatureTap[] = [];
-        adapter.on("featureTap", (tap) => taps.push(tap));
+        const taps: MapFeatureClick[] = [];
+        adapter.on("featureClick", (tap) => taps.push(tap));
         adapter.setStyledShapes("regions", STYLED_AREAS);
         await controls.settle();
-        controls.simulateFeatureTap("regions", "south");
+        controls.simulateFeatureClick("regions", "south");
         expect(taps.map((tap) => tap.featureId)).toEqual(["south"]);
       });
 
       it("reports every feature under a tap, topmost first and once each", async () => {
         const { adapter, controls } = await mounted();
-        const taps: MapFeatureTap[] = [];
-        adapter.on("featureTap", (tap) => taps.push(tap));
+        const taps: MapFeatureClick[] = [];
+        adapter.on("featureClick", (tap) => taps.push(tap));
         adapter.setFeatureLayer("quakes", [POINT_A, POINT_B]);
         adapter.setStyledShapes("regions", STYLED_AREAS);
         stackLayers(adapter, ["regions", "quakes"]);
@@ -1535,8 +1535,8 @@ export function runMapAdapterContract(
 
       it("finds the features under a pixel, and none where nothing is drawn", async () => {
         const { adapter, controls } = await mounted();
-        const centre = adapter.project(CENTRE);
-        expect(adapter.featuresAt(centre)).toEqual([]);
+        const center = adapter.project(CENTER);
+        expect(adapter.featuresAt(center)).toEqual([]);
         adapter.setFeatureLayer("quakes", [POINT_A]);
         adapter.setStyledShapes("regions", STYLED_AREAS);
         stackLayers(adapter, ["regions", "quakes"]);
@@ -1545,13 +1545,13 @@ export function runMapAdapterContract(
           { layerId: "quakes", featureId: "a" },
           { layerId: "regions", featureId: "south" },
         ]);
-        expect(adapter.featuresAt(centre)).toEqual([
+        expect(adapter.featuresAt(center)).toEqual([
           { layerId: "quakes", featureId: "a" },
           { layerId: "regions", featureId: "south" },
         ]);
         adapter.removeLayer("quakes");
         await controls.settle();
-        expect(adapter.featuresAt(centre)).toEqual([
+        expect(adapter.featuresAt(center)).toEqual([
           { layerId: "regions", featureId: "south" },
         ]);
       });
@@ -1560,7 +1560,7 @@ export function runMapAdapterContract(
     describe("hits after a reorder", () => {
       it("finds the features under a pixel topmost first, whichever layer is on top", async () => {
         const { adapter, controls } = await mounted();
-        const centre = adapter.project(CENTRE);
+        const center = adapter.project(CENTER);
         adapter.setFeatureLayer("quakes", [POINT_A]);
         adapter.setStyledShapes("regions", STYLED_AREAS);
         stackLayers(adapter, ["quakes", "regions"]);
@@ -1569,7 +1569,7 @@ export function runMapAdapterContract(
           { layerId: "regions", featureId: "south" },
           { layerId: "quakes", featureId: "a" },
         ]);
-        expect(adapter.featuresAt(centre)).toEqual([
+        expect(adapter.featuresAt(center)).toEqual([
           { layerId: "regions", featureId: "south" },
           { layerId: "quakes", featureId: "a" },
         ]);
@@ -1577,16 +1577,16 @@ export function runMapAdapterContract(
     });
 
     describe("view bounds", () => {
-      it("reports the box the map shows, around the view centre", async () => {
+      it("reports the box the map shows, around the view center", async () => {
         const { adapter } = await mounted();
         const bounds = adapter.getBounds();
-        expect(bounds.west).toBeLessThan(CENTRE.lng);
-        expect(bounds.east).toBeGreaterThan(CENTRE.lng);
-        expect(bounds.south).toBeLessThan(CENTRE.lat);
-        expect(bounds.north).toBeGreaterThan(CENTRE.lat);
+        expect(bounds.west).toBeLessThan(CENTER.lng);
+        expect(bounds.east).toBeGreaterThan(CENTER.lng);
+        expect(bounds.south).toBeLessThan(CENTER.lat);
+        expect(bounds.north).toBeGreaterThan(CENTER.lat);
       });
 
-      it("shrinks as the map zooms in, and follows the centre", async () => {
+      it("shrinks as the map zooms in, and follows the center", async () => {
         const { adapter, controls, zoom } = await mounted();
         const wide = adapter.getBounds();
         adapter.setView({ zoom: zoom + 2 }, NO_ANIMATION);
@@ -1619,13 +1619,13 @@ export function runMapAdapterContract(
         const image = await adapter.toImage({
           attribution: "© Example contributors",
           drawing: {
-            colour: "#1a73c8",
+            color: "#1a73c8",
             halo: "#ffffff",
             marks: [
               {
                 kind: "path",
                 positions: [
-                  CENTRE,
+                  CENTER,
                   { lat: -33.95, lng: 18.5 },
                   { lat: -33.85, lng: 18.45 },
                 ],
@@ -1633,7 +1633,7 @@ export function runMapAdapterContract(
                 fill: true,
                 dashed: false,
               },
-              { kind: "dot", position: CENTRE },
+              { kind: "dot", position: CENTER },
             ],
           },
         });
@@ -1683,7 +1683,7 @@ export function runMapAdapterContract(
           };
         }
 
-        it("returns a PNG for a size and ratio, a box, and a centre and zoom, and leaves the view on screen alone", async () => {
+        it("returns a PNG for a size and ratio, a box, and a center and zoom, and leaves the view on screen alone", async () => {
           const { adapter, controls, zoom } = await mounted();
           adapter.setView({ bearing: 25 }, NO_ANIMATION);
           await controls.settle();
@@ -1730,9 +1730,9 @@ export function runMapAdapterContract(
                 view: { bounds: BOX },
                 attribution: "© Example contributors",
                 drawing: {
-                  colour: "#1a73c8",
+                  color: "#1a73c8",
                   halo: "#ffffff",
-                  marks: [{ kind: "dot", position: CENTRE }],
+                  marks: [{ kind: "dot", position: CENTER }],
                 },
               },
               { width: 320, height: 200 },
@@ -1742,15 +1742,15 @@ export function runMapAdapterContract(
             [
               {
                 size: { width: 320, height: 200 },
-                view: { center: CENTRE, zoom },
+                view: { center: CENTER, zoom },
                 title: "A title",
                 scaleBar: {
                   units: "metric",
-                  messages: new FakeMessageCatalogue(),
+                  messages: new FakeMessageCatalog(),
                 },
                 legend: {
                   title: "Key",
-                  entries: [{ label: "One", colour: "#1a73c8" }],
+                  entries: [{ label: "One", color: "#1a73c8" }],
                 },
               },
               { width: 320, height: 200 },
@@ -1799,7 +1799,7 @@ export function runMapAdapterContract(
             { size: { width: 0, height: 100 } },
             { size: { width: 100, height: Number.NaN } },
             { pixelRatio: -1 },
-            { view: { center: CENTRE, zoom: Number.NaN } },
+            { view: { center: CENTER, zoom: Number.NaN } },
             { view: { bounds: { south: 1, west: 0, north: 0, east: 1 } } },
             // The long form of a box across the antimeridian (west past east)
             // is not drawn; the short form, with east past 180, is.
@@ -1807,11 +1807,11 @@ export function runMapAdapterContract(
             // Nor is a view beyond what the flat map can show.
             { view: { center: { lat: 89, lng: 0 }, zoom: 3 } },
             { view: { center: { lat: 0, lng: 190 }, zoom: 3 } },
-            // A key colour that is not a hex colour, with and without a size.
-            { legend: { entries: [{ label: "One", colour: "red" }] } },
+            // A key color that is not a hex color, with and without a size.
+            { legend: { entries: [{ label: "One", color: "red" }] } },
             {
               size: { width: 100, height: 100 },
-              legend: { entries: [{ label: "One", colour: "#12" }] },
+              legend: { entries: [{ label: "One", color: "#12" }] },
             },
           ];
           for (const request of invalid) {
@@ -1831,7 +1831,7 @@ export function runMapAdapterContract(
           await expect(
             adapter.toImage({ view: { bounds: BOX } }),
           ).rejects.toMatchObject({
-            kind: "timed-out",
+            kind: "timeout",
           });
           expect(adapter.getView()).toEqual(before);
           const again = await adapter.toImage({ view: { bounds: BOX } });
@@ -1848,7 +1848,7 @@ export function runMapAdapterContract(
           expect(await readPngSize(image)).toEqual({ width: 200, height: 100 });
         });
 
-        it("refuses a box view on a globe as invalid for now, and draws a centre and zoom there", async () => {
+        it("refuses a box view on a globe as invalid for now, and draws a center and zoom there", async () => {
           const { adapter, controls, zoom } = await mounted();
           adapter.setProjection("globe");
           await controls.settle();
@@ -1856,7 +1856,7 @@ export function runMapAdapterContract(
             adapter.toImage({ view: { bounds: BOX } }),
           ).rejects.toMatchObject({ kind: "invalid" });
           const image = await adapter.toImage({
-            view: { center: CENTRE, zoom },
+            view: { center: CENTER, zoom },
           });
           expect(image.type).toBe("image/png");
         });
@@ -1899,13 +1899,13 @@ export function runMapAdapterContract(
         const clicks: LatLng[] = [];
         adapter.on("handleDrag", (drag) => drags.push(drag));
         adapter.on("handleHover", (id) => hovers.push(id));
-        adapter.on("click", (click) => clicks.push(click.latlng));
+        adapter.on("click", (click) => clicks.push(click.position));
         return { drags, hovers, clicks };
       }
 
       const HANDLE: MapEditHandle = {
         id: "v0",
-        position: CENTRE,
+        position: CENTER,
         kind: "vertex",
       };
 
@@ -1913,9 +1913,9 @@ export function runMapAdapterContract(
         const { adapter, controls } = await mounted();
         const { drags, clicks } = record(adapter);
         adapter.setEditHandles([HANDLE]);
-        const target = beside(adapter, CENTRE, 60);
-        controls.pointerDown(CENTRE);
-        controls.pointerMove(beside(adapter, CENTRE, 30));
+        const target = beside(adapter, CENTER, 60);
+        controls.pointerDown(CENTER);
+        controls.pointerMove(beside(adapter, CENTER, 30));
         controls.pointerMove(target);
         controls.pointerUp(target);
         controls.simulateClick(target);
@@ -1927,7 +1927,7 @@ export function runMapAdapterContract(
         ]);
         expect(drags.every((drag) => drag.id === "v0")).toBe(true);
         expect(drags.at(-1)?.moved).toBe(true);
-        expect(drags.at(-2)?.latlng.lng).toBeCloseTo(target.lng, 4);
+        expect(drags.at(-2)?.position.lng).toBeCloseTo(target.lng, 4);
         expect(clicks).toEqual([]);
       });
 
@@ -1935,9 +1935,9 @@ export function runMapAdapterContract(
         const { adapter, controls } = await mounted();
         const { drags, clicks } = record(adapter);
         adapter.setEditHandles([HANDLE]);
-        controls.pointerDown(CENTRE);
-        controls.pointerUp(CENTRE);
-        controls.simulateClick(CENTRE);
+        controls.pointerDown(CENTER);
+        controls.pointerUp(CENTER);
+        controls.simulateClick(CENTER);
         expect(drags.map((drag) => drag.phase)).toEqual(["start", "end"]);
         expect(drags[1]?.moved).toBe(false);
         expect(clicks).toEqual([]);
@@ -1947,12 +1947,12 @@ export function runMapAdapterContract(
         const { adapter, controls } = await mounted();
         const { clicks } = record(adapter);
         adapter.setEditHandles([HANDLE]);
-        controls.pointerDown(CENTRE);
-        controls.pointerUp(CENTRE);
-        controls.simulateClick(CENTRE);
-        controls.pointerDown(beside(adapter, CENTRE, 200));
-        controls.pointerUp(beside(adapter, CENTRE, 200));
-        controls.simulateClick(beside(adapter, CENTRE, 200));
+        controls.pointerDown(CENTER);
+        controls.pointerUp(CENTER);
+        controls.simulateClick(CENTER);
+        controls.pointerDown(beside(adapter, CENTER, 200));
+        controls.pointerUp(beside(adapter, CENTER, 200));
+        controls.simulateClick(beside(adapter, CENTER, 200));
         expect(clicks).toHaveLength(1);
       });
 
@@ -1960,9 +1960,9 @@ export function runMapAdapterContract(
         const { adapter, controls } = await mounted();
         const { drags, clicks } = record(adapter);
         adapter.setEditHandles([HANDLE]);
-        const away = beside(adapter, CENTRE, 100);
+        const away = beside(adapter, CENTER, 100);
         controls.pointerDown(away);
-        controls.pointerMove(beside(adapter, CENTRE, 140));
+        controls.pointerMove(beside(adapter, CENTER, 140));
         controls.pointerUp(away);
         controls.simulateClick(away);
         expect(drags).toEqual([]);
@@ -1973,7 +1973,7 @@ export function runMapAdapterContract(
         const { adapter, controls } = await mounted();
         const { drags } = record(adapter);
         adapter.setEditHandles([HANDLE]);
-        const near = beside(adapter, CENTRE, 18);
+        const near = beside(adapter, CENTER, 18);
         controls.pointerDown(near, "mouse");
         controls.pointerUp(near, "mouse");
         expect(drags).toEqual([]);
@@ -1987,8 +1987,8 @@ export function runMapAdapterContract(
         const { drags } = record(adapter);
         adapter.setEditHandles([HANDLE]);
         adapter.setEditHandles([]);
-        controls.pointerDown(CENTRE);
-        controls.pointerUp(CENTRE);
+        controls.pointerDown(CENTER);
+        controls.pointerUp(CENTER);
         expect(drags).toEqual([]);
       });
 
@@ -1997,7 +1997,7 @@ export function runMapAdapterContract(
         adapter.setProjection("globe");
         await controls.settle();
         const { drags } = record(adapter);
-        const farSide: LatLng = { lat: -CENTRE.lat, lng: CENTRE.lng - 180 };
+        const farSide: LatLng = { lat: -CENTER.lat, lng: CENTER.lng - 180 };
         adapter.setEditHandles([{ ...HANDLE, position: farSide }]);
         controls.pointerDown(farSide);
         controls.pointerUp(farSide);
@@ -2012,7 +2012,7 @@ export function runMapAdapterContract(
         adapter.setEditHandles([
           { ...HANDLE, position: { lat: 0, lng: -179.995 } },
         ]);
-        // The copy of the world east of the antimeridian, beside the centre.
+        // The copy of the world east of the antimeridian, beside the center.
         controls.pointerDown({ lat: 0, lng: 180.005 });
         expect(drags.map((drag) => drag.phase)).toEqual(["start"]);
         controls.pointerUp({ lat: 0, lng: 180.005 });
@@ -2023,10 +2023,10 @@ export function runMapAdapterContract(
         const { drags } = record(adapter);
         adapter.setEditHandles([
           HANDLE,
-          { id: "v1", position: beside(adapter, CENTRE, 16), kind: "vertex" },
+          { id: "v1", position: beside(adapter, CENTER, 16), kind: "vertex" },
         ]);
-        controls.pointerDown(beside(adapter, CENTRE, 12));
-        controls.pointerUp(beside(adapter, CENTRE, 12));
+        controls.pointerDown(beside(adapter, CENTER, 12));
+        controls.pointerUp(beside(adapter, CENTER, 12));
         expect(drags[0]?.id).toBe("v1");
       });
 
@@ -2034,9 +2034,9 @@ export function runMapAdapterContract(
         const { adapter, controls } = await mounted();
         const { drags } = record(adapter);
         adapter.setEditHandles([HANDLE]);
-        controls.pointerDown(CENTRE);
+        controls.pointerDown(CENTER);
         adapter.setEditHandles([]);
-        const target = beside(adapter, CENTRE, 50);
+        const target = beside(adapter, CENTER, 50);
         controls.pointerMove(target);
         controls.pointerUp(target);
         expect(drags.map((drag) => drag.phase)).toEqual([
@@ -2051,9 +2051,9 @@ export function runMapAdapterContract(
         const { adapter, controls } = await mounted();
         const { hovers } = record(adapter);
         adapter.setEditHandles([HANDLE]);
-        controls.pointerMove(beside(adapter, CENTRE, 4));
-        controls.pointerMove(beside(adapter, CENTRE, 6));
-        controls.pointerMove(beside(adapter, CENTRE, 80));
+        controls.pointerMove(beside(adapter, CENTER, 4));
+        controls.pointerMove(beside(adapter, CENTER, 6));
+        controls.pointerMove(beside(adapter, CENTER, 80));
         expect(hovers).toEqual(["v0", null]);
       });
 
@@ -2061,7 +2061,7 @@ export function runMapAdapterContract(
         const { adapter, controls } = await mounted();
         const { hovers } = record(adapter);
         adapter.setEditHandles([HANDLE]);
-        controls.pointerMove(beside(adapter, CENTRE, 4), "touch");
+        controls.pointerMove(beside(adapter, CENTER, 4), "touch");
         expect(hovers).toEqual([]);
       });
 
@@ -2069,7 +2069,7 @@ export function runMapAdapterContract(
         const { adapter, controls } = await mounted();
         const { hovers } = record(adapter);
         adapter.setEditHandles([HANDLE]);
-        controls.pointerMove(beside(adapter, CENTRE, 2));
+        controls.pointerMove(beside(adapter, CENTER, 2));
         adapter.setEditHandles([]);
         expect(hovers).toEqual(["v0", null]);
       });
@@ -2080,8 +2080,8 @@ export function runMapAdapterContract(
         adapter.setEditHandles([HANDLE]);
         await adapter.setBasemap(controls.basemap);
         await controls.settle();
-        controls.pointerDown(CENTRE);
-        controls.pointerUp(CENTRE);
+        controls.pointerDown(CENTER);
+        controls.pointerUp(CENTER);
         expect(drags.map((drag) => drag.phase)).toEqual(["start", "end"]);
       });
 
@@ -2092,7 +2092,7 @@ export function runMapAdapterContract(
         adapter.destroy();
         expect(() => {
           adapter.setEditHandles([HANDLE]);
-          controls.pointerDown(CENTRE);
+          controls.pointerDown(CENTER);
         }).not.toThrow();
         expect(drags).toEqual([]);
       });
@@ -2101,7 +2101,7 @@ export function runMapAdapterContract(
 }
 
 const LOOK: MapShapeLook = {
-  colour: "#0072b2",
+  color: "#0072b2",
   fillOpacity: 0.55,
   pattern: "solid",
   dash: "solid",
@@ -2140,7 +2140,7 @@ const STYLED_AREAS: MapStyledShapes = {
           ],
         ],
       },
-      look: { ...LOOK, colour: "#d55e00", pattern: "dots" },
+      look: { ...LOOK, color: "#d55e00", pattern: "dots" },
     },
   ],
   labelMinZoom: 3,
@@ -2165,14 +2165,14 @@ const STYLED_LINES: MapStyledShapes = {
 
 const VECTOR_SOURCE = {
   tiles: "https://vector.test/{z}/{x}/{y}.pbf",
-  minzoom: 0,
-  maxzoom: 14,
+  minZoom: 0,
+  maxZoom: 14,
 } as const;
 
 const VECTOR: MapVectorTiles = {
   source: VECTOR_SOURCE,
-  minzoom: 2,
-  maxzoom: 16,
+  minZoom: 2,
+  maxZoom: 16,
   layers: [
     {
       sourceLayer: "areas",
@@ -2181,9 +2181,9 @@ const VECTOR: MapVectorTiles = {
         kind: "category",
         field: "kind",
         cases: [{ value: "park", look: LOOK }],
-        fallback: { ...LOOK, colour: "#e69f00" },
+        fallback: { ...LOOK, color: "#e69f00" },
       },
-      label: { field: "name", minzoom: 6 },
+      label: { field: "name", minZoom: 6 },
     },
     {
       sourceLayer: "borders",
@@ -2196,7 +2196,7 @@ const VECTOR: MapVectorTiles = {
           { min: 5, look: { ...LOOK, dash: "dashed", width: 3 } },
         ],
       },
-      minzoom: 4,
+      minZoom: 4,
     },
   ],
 };
@@ -2211,7 +2211,7 @@ const HEATMAP_POINTS: MapHeatmap = {
   source: {
     kind: "points",
     points: [
-      { position: CENTRE, weight: 3 },
+      { position: CENTER, weight: 3 },
       { position: { lat: -33.95, lng: 18.5 } },
     ],
   },
@@ -2230,8 +2230,8 @@ const HEATMAP_VECTOR: MapHeatmap = {
 
 const POINT_A: MapFeature = {
   id: "a",
-  position: CENTRE,
-  colour: "#e69f00",
+  position: CENTER,
+  color: "#e69f00",
   radius: 6,
   shape: "circle",
 };
@@ -2239,7 +2239,7 @@ const POINT_A: MapFeature = {
 const POINT_B: MapFeature = {
   id: "b",
   position: { lat: -33.95, lng: 18.5 },
-  colour: "#0072b2",
+  color: "#0072b2",
   radius: 9,
   shape: "triangle",
 };
@@ -2247,11 +2247,11 @@ const POINT_B: MapFeature = {
 const TILES: MapTileOverlay = {
   tiles: "https://tiles.test/2026-11-08/{z}/{y}/{x}.jpg",
   tileSize: 256,
-  maxzoom: 9,
+  maxZoom: 9,
 };
 
 const SHAPES: MapShapes = {
-  colour: "#d55e00",
+  color: "#d55e00",
   geometries: [
     {
       type: "Polygon",

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { MessageCatalogue, SheetSection } from "@mapcairn/core";
+import type { MessageCatalog, SheetSection } from "@mapcairn/core";
 import { html, nothing, type PropertyDeclarations } from "lit";
 import type { LayersSectionElement } from "../../layers/LayersSectionElement";
 import { defineLayersSection } from "../../layers/LayersSectionElement";
@@ -110,8 +110,8 @@ export class SheetContentElement extends PrivateElement {
 
   /** Starts the ids of every heading and control inside. Unique on the page. */
   declare idPrefix: string;
-  /** The active catalogue, or null before the parent has handed it over. */
-  declare messages: MessageCatalogue | null;
+  /** The active catalog, or null before the parent has handed it over. */
+  declare messages: MessageCatalog | null;
   /** The parts to draw. */
   declare parts: SheetParts;
 
@@ -250,7 +250,7 @@ export class SheetContentElement extends PrivateElement {
   /** The element of one part, handed what it draws, or nothing without its inputs. */
   #part<Name extends SheetPartName>(
     name: Name,
-    messages: MessageCatalogue,
+    messages: MessageCatalog,
   ): PrivateElement | typeof nothing {
     const inputs: SheetParts[Name] = this.parts[name];
     if (inputs === undefined) {

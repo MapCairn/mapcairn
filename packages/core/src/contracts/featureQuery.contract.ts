@@ -99,7 +99,7 @@ const ALL_HITS: readonly SelectionHit[] = [...GAUGE_HITS, ...BRIDGE_HITS];
 // requiring a kind added in a minor release.
 const SCRIPTED_FAILURES: readonly ScriptedFeatureQueryFailure[] = [
   "network",
-  "unauthorised",
+  "unauthorized",
   "rate-limited",
   "server",
   "invalid",
@@ -200,7 +200,7 @@ function keys(hits: readonly SelectionHit[]): string[] {
 }
 
 /**
- * Runs the shared behavioural suite for a `FeatureQuery`. Every test
+ * Runs the shared behavioral suite for a `FeatureQuery`. Every test
  * calls `create` for a fresh subject. Beta with `FeatureQuery`.
  *
  * @beta

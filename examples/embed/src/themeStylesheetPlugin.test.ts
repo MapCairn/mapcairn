@@ -6,7 +6,7 @@ import {
   themeStylesheetPlugin,
 } from "./themeStylesheetPlugin";
 
-const CSS = ".a { colour: red; }\n";
+const CSS = ".a { color: red; }\n";
 
 describe("themeStylesheetPlugin", () => {
   it("emits the stylesheet as a file in the build, so a strict policy allows it", () => {

@@ -19,8 +19,8 @@ import { STOP_DISC_RADIUS_PX } from "./directionsMapBinding";
 
 /**
  * The stops of a set of directions, drawn as lettered discs (the letters mean
- * it never depends on colour), and, when `crosshairAt` is given, the
- * crosshair that shows where "Add stop at map centre" will put a stop. A stop
+ * it never depends on color), and, when `crosshairAt` is given, the
+ * crosshair that shows where "Add stop at map center" will put a stop. A stop
  * on the far side of a globe is left out.
  */
 export function directionsOverlayTemplate(

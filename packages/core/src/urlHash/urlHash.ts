@@ -15,7 +15,7 @@ const CONTROL_KEY_PATTERN = /^([a-z][a-z0-9-]{0,63})\.([a-z][a-z0-9-]{0,63})$/;
 const CONTROL_VALUE_PATTERN = /^[a-z0-9._-]{1,32}$/;
 /**
  * The most layer ids a link carries. Both {@link parseLayers} and
- * {@link serialiseLayers} apply it, so an address the app writes is read back
+ * {@link serializeLayers} apply it, so an address the app writes is read back
  * whole. A link with more ids keeps the first of them and counts the rest in
  * `LayersUrlState.dropped`.
  */
@@ -52,7 +52,7 @@ function parseLayers(params: Map<string, string>): LayersUrlState | undefined {
  * Writes the layers that are on, then their control values, leaving out
  * anything unreadable and any layer past {@link MAX_LAYERS}.
  */
-function serialiseLayers(layers: LayersUrlState | undefined): string[] {
+function serializeLayers(layers: LayersUrlState | undefined): string[] {
   const enabled = readableLayerIds(layers?.enabled ?? []).slice(0, MAX_LAYERS);
   if (enabled.length === 0) {
     return [];
@@ -144,7 +144,7 @@ export function parseUrlHash(hash: string): UrlStateValue {
   };
 }
 
-function serialiseView(view: ViewState): string | undefined {
+function serializeView(view: ViewState): string | undefined {
   const { center, zoom, bearing } = view;
   if (![center.lat, center.lng, zoom, bearing].every(Number.isFinite)) {
     return undefined;
@@ -169,9 +169,9 @@ function serialiseView(view: ViewState): string | undefined {
  * is nothing to share. A view with a non-finite number, or a basemap id that
  * {@link parseUrlHash} would reject, is left out.
  */
-export function serialiseUrlHash(value: UrlStateValue): string {
+export function serializeUrlHash(value: UrlStateValue): string {
   const params: string[] = [];
-  const view = value.view ? serialiseView(value.view) : undefined;
+  const view = value.view ? serializeView(value.view) : undefined;
   if (view) {
     params.push(view);
   }
@@ -181,7 +181,7 @@ export function serialiseUrlHash(value: UrlStateValue): string {
   ) {
     params.push(`basemap=${value.basemapId}`);
   }
-  params.push(...serialiseLayers(value.layers));
+  params.push(...serializeLayers(value.layers));
   if (value.shapes !== undefined && SHARE_PATTERN.test(value.shapes)) {
     params.push(`shapes=${value.shapes}`);
   }

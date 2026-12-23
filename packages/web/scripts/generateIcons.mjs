@@ -114,7 +114,7 @@ try {
   const page = await context.newPage();
 
   /**
-   * Rasterises an SVG master at an exact pixel size.
+   * Rasterizes an SVG master at an exact pixel size.
    *
    * @param master - File name in `scripts/icons/`.
    * @param size - Width and height in pixels.

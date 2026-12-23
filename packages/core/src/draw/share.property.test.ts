@@ -124,15 +124,15 @@ const nearbyPositions = fc
     })),
   );
 
-/** Shapes of every size, among them circles of a few centimetres and lines and polygons a few metres across. */
+/** Shapes of every size, among them circles of a few centimeters and lines and polygons a few meters across. */
 const shapesOfAnySize = fc.array(
   fc.oneof(
     shapeInput,
     offGridSmallCircleInput,
-    fc.double({ min: 0.01, max: 3, noNaN: true }).map((radiusMetres) => ({
+    fc.double({ min: 0.01, max: 3, noNaN: true }).map((radiusMeters) => ({
       kind: "circle" as const,
       vertices: [{ lat: 1.5, lng: 2.5 }],
-      radiusMetres,
+      radiusMeters,
     })),
     nearbyPositions.map((vertices) => ({ kind: "line" as const, vertices })),
     nearbyPositions.map((vertices) => ({ kind: "polygon" as const, vertices })),

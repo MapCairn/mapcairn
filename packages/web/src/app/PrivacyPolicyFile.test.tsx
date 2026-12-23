@@ -30,7 +30,7 @@ const page = await privacyPageDom();
 
 /**
  * The text of the rendered page, collapsed. With no services above it the page
- * reads the English catalogue, so this compares the English text, the only
+ * reads the English catalog, so this compares the English text, the only
  * language `PRIVACY.md` is written in.
  */
 function pageText(): string {

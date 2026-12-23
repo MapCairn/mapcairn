@@ -7,7 +7,7 @@ import { axeViolations } from "./support/a11y";
 
 /**
  * Two maps on one page, the e2e-only page at /design/two-maps, with a `label`
- * on each map or, with `?unlabelled`, none. The page holds the one `main`
+ * on each map or, with `?unlabeled`, none. The page holds the one `main`
  * landmark and each map's chrome has the landmarks a screen reader lists.
  */
 const PAGE = "/design/two-maps";
@@ -40,7 +40,7 @@ test.describe("two maps on one page", () => {
   test("repeat their landmark names when no label is given, which axe reports", async ({
     page,
   }) => {
-    await openTwoMaps(page, "?unlabelled");
+    await openTwoMaps(page, "?unlabeled");
 
     // One violation for each landmark both maps repeat: the map, its search,
     // its controls and its scale, and its credits while they show.

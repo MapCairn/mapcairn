@@ -29,7 +29,7 @@ const example: TileLayerDefinition = {
     kind: "tiles",
     tiles: "https://tiles.example.org/{z}/{x}/{y}.png",
     tileSize: 256,
-    maxzoom: 12,
+    maxZoom: 12,
   },
 };
 
@@ -71,19 +71,19 @@ The layers that are on are drawn in a stack, and the order of `#layers=` in a li
 
 ## Check a definition
 
-`validateLayerDefinition(definition, { decoders: createDecoderRegistry(), formatters: createFormatterRegistry(), urlPlaceholders: adapter.urlPlaceholders })` from `@mapcairn/core` takes the registries your host uses and the tile URL placeholders of the map adapter it draws with (the MapLibre adapter fills `{z}`, `{x}`, `{y}` and `{bbox-epsg-3857}`). It returns a list of problems, empty when the definition is valid, and each names its path, such as `identify.fields.id`. A layer a catalogue loads goes through the same check, and is skipped with its problems when it fails.
+`validateLayerDefinition(definition, { decoders: createDecoderRegistry(), formatters: createFormatterRegistry(), urlPlaceholders: adapter.urlPlaceholders })` from `@mapcairn/core` takes the registries your host uses and the tile URL placeholders of the map adapter it draws with (the MapLibre adapter fills `{z}`, `{x}`, `{y}` and `{bbox-epsg-3857}`). It returns a list of problems, empty when the definition is valid, and each names its path, such as `identify.fields.id`. A layer a catalog loads goes through the same check, and is skipped with its problems when it fails.
 
 ## The words in a definition
 
 These fields hold text a person reads: `name`, `description`, `group`, `disclaimer`, `emptyText`, the labels of controls and their options, the labels of a style's classes, sort labels, the card's link label, and the detail source's `label` and `dataCost`. Each takes one of three forms:
 
 - A plain string, shown as written. It is all a layer of your own host needs.
-- `{ key, text }`, a `HostText`, for a host that wants its own text translated. The host supplies `definitionTexts` in its catalogue (see the [translation guide](translate-the-sdk.md)), and `text` is the source and the fallback.
+- `{ key, text }`, a `HostText`, for a host that wants its own text translated. The host supplies `definitionTexts` in its catalog (see the [translation guide](translate-the-sdk.md)), and `text` is the source and the fallback.
 - A `MessageKey`, which is how the SDK's own layers do it.
 
 Card titles and lines, list secondary lines, feed polygon and line labels, and range and interval units are a `LayerTemplate`: a plain string, or an object with a host-defined `key` and source `text`.
 
-- The optional `MessageCatalogue.layerTemplates` record holds a translation by key. `createMessageCatalogue` accepts it in its options.
+- The optional `MessageCatalog.layerTemplates` record holds a translation by key. `createMessageCatalog` accepts it in its options.
 - A translation may reorder placeholders but must keep every source field and formatter, duplicates included. If the key is missing or the placeholders differ, the source text is used.
 - A unit includes its own spacing, such as ` per km²`.
 - Vector-tile labels stay plain property names because the map engine reads them directly, and credits in `attribution` are never translated.
@@ -98,11 +98,11 @@ The example above is a complete tile layer. If the provider fills the part of th
 
 ### Add a key
 
-A tile layer's `legend` is a list of rows, each a `label` and a `colour` from the data palette. The map key and the layer's entry in the sheet draw one swatch and the words for each row.
+A tile layer's `legend` is a list of rows, each a `label` and a `color` from the data palette. The map key and the layer's entry in the sheet draw one swatch and the words for each row.
 
-- When the provider draws the colours, a palette swatch would show a colour the map does not. Leave the `colour` out: the row is words only, with no swatch, so put the colour in the words ("Light, up to about 1 mm per hour: green").
+- When the provider draws the colors, a palette swatch would show a color the map does not. Leave the `color` out: the row is words only, with no swatch, so put the color in the words ("Light, up to about 1 mm per hour: green").
 - Keep the description to one short line and put the scale in the key. The two rainfall layers share one list of such rows.
-- A layer whose first row has no swatch adds no glyph to the minimised key.
+- A layer whose first row has no swatch adds no glyph to the minimized key.
 
 ### Offer a date and a time
 
@@ -138,7 +138,7 @@ A feed is one JSON document of features, fetched when the layer is on.
 - It names its decoder: `geojson`, or one you register.
 - Its `fields` map each decoded field to a dotted path, such as `properties.mag`. `id` and `title` are required.
 - Its style, card and list use templates such as `{time|relative}`.
-- A point style has a colour rule and, optionally, a size and a marker shape. A colour rule needs a shape, a size or the field named on the card, so colour is never the only signal.
+- A point style has a color rule and, optionally, a size and a marker shape. A color rule needs a shape, a size or the field named on the card, so color is never the only signal.
 - `saveFeatures: true` offers a "Save as GeoJSON" and a "Save as CSV" button in the layer's entry, which write the features that are loaded, without asking the provider again. It defaults to false and is the decision of whoever writes the definition: a provider's terms say whether its data may be saved and redistributed, so set it only after reading them. On the reference site the Earthquakes and Countries by population layers set it, with the basis recorded in their definitions and in `ATTRIBUTIONS.md`. It is valid only on a feed or query layer of features (not a heatmap, tile or vector tile layer).
   - The cap is by feature count: a file holds at most `MAX_SAVED_FEATURES` (5,000) features, in the order the provider sent them, whatever their size, and the person is told when it cuts.
   - The file carries the layer's credits and the day it was saved (UTC): as members of the GeoJSON, and in the `credit` and `saved` columns of the CSV.
@@ -149,19 +149,19 @@ The example under [Ask only for what is in view](#ask-only-for-what-is-in-view) 
 
 ## Style polygons and lines
 
-A feed of polygons or lines uses a `shapes` style. Colour is a rule over one field:
+A feed of polygons or lines uses a `shapes` style. Color is a rule over one field:
 
-| Rule        | Colours by                                                               |
-| ----------- | ------------------------------------------------------------------------ |
-| `fixed`     | One colour for every feature.                                            |
-| `category`  | The feature's value for the field.                                       |
-| `steps`     | Explicit class breaks.                                                   |
-| `intervals` | Equal classes between a `min` and a `max`, one ordinal colour per class. |
+| Rule        | Colors by                                                               |
+| ----------- | ----------------------------------------------------------------------- |
+| `fixed`     | One color for every feature.                                            |
+| `category`  | The feature's value for the field.                                      |
+| `steps`     | Explicit class breaks.                                                  |
+| `intervals` | Equal classes between a `min` and a `max`, one ordinal color per class. |
 
 - Each class may also set a `pattern` (`stripes`, `dots`, `crosshatch`), a `dash` and a `width`. A label template draws text with a halo.
-- The colour names a palette slot, never a value.
+- The color names a palette slot, never a value.
 - The key is derived from the style. The Layers section and the map key both draw it, so a layer needs nothing extra to appear in either.
-- Colour is never the only signal, so validation asks for a different pattern, width or dash in every class, or a label that names the field.
+- Color is never the only signal, so validation asks for a different pattern, width or dash in every class, or a label that names the field.
 
 ```ts check
 import type { FeedLayerDefinition, ShapeStyle } from "@mapcairn/sdk";
@@ -169,7 +169,7 @@ import type { FeedLayerDefinition, ShapeStyle } from "@mapcairn/sdk";
 const districts: FeedLayerDefinition<ShapeStyle> = {
   id: "example-districts",
   name: "Districts by density",
-  description: "Example districts shaded by people per square kilometre.",
+  description: "Example districts shaded by people per square kilometer.",
   group: "Boundaries",
   attribution: [{ text: "Example provider", href: "https://example.org/" }],
   controls: [],
@@ -186,7 +186,7 @@ const districts: FeedLayerDefinition<ShapeStyle> = {
   style: {
     kind: "shapes",
     geometry: "area",
-    colour: {
+    color: {
       kind: "intervals",
       field: "density",
       min: 0,
@@ -195,7 +195,7 @@ const districts: FeedLayerDefinition<ShapeStyle> = {
       unit: " per km²",
       patterns: ["solid", "dots", "crosshatch"],
     },
-    label: { template: "{title}", minzoom: 6 },
+    label: { template: "{title}", minZoom: 6 },
   },
   card: { title: "{title}", lines: ["About {density|number} per km²"] },
   list: {
@@ -239,7 +239,7 @@ const density: HeatmapLayerDefinition = {
     radius: { control: "radius" },
     intensity: { control: "intensity" },
     ramp: ["ordinal-1", "ordinal-3", "ordinal-5"],
-    words: ["Sparse", "Moderate", "Dense"],
+    labels: ["Sparse", "Moderate", "Dense"],
   },
   emptyText: "No events to show.",
 };
@@ -254,8 +254,8 @@ A `vector-tiles` layer names a tile URL, a zoom window for the layer, and a styl
 - Rules read tile properties by name, and a label template may name one property, such as `{name}`.
 - Features stay in the tiles, so the layer has a key and no cards.
 - `source.encoding` says how the service encodes its tiles: `"mvt"` (Mapbox Vector Tiles, the default) or `"mlt"` (MapLibre Tile). MapCairn passes it to the map engine, which does the decoding; the SDK carries no decoder and no MapLibre Tile data, and the reference site uses none. If the service answers in the other encoding (a static host that ignores the `Accept` header and serves Mapbox Vector Tiles to a source that says `mlt`, say), the engine cannot read the tiles, and the layer shows "This layer's tiles are in another format." when none of them could be read. The same words appear for any tile the engine cannot parse in the declared encoding, such as an error page or a corrupt tile, though a server answering in the other encoding is the usual cause. A basemap style that sets `encoding: "mlt"` on its own sources needs no setting from you.
-- The source's `minzoom` and `maxzoom` are the tile levels the service has. The layer's and each source layer's `minzoom` and `maxzoom` are the zoom levels they are visible at, from `minzoom` up to but not including `maxzoom`.
-- Outside the layer's own window the status line names the level to zoom to: "Zoom in to level 5 to load this layer." or "Zoom out below level 12 to see this layer." A layer without a window says nothing about zoom, and the source's `maxzoom` does not count as one.
+- The source's `minZoom` and `maxZoom` are the tile levels the service has. The layer's and each source layer's `minZoom` and `maxZoom` are the zoom levels they are visible at, from `minZoom` up to but not including `maxZoom`.
+- Outside the layer's own window the status line names the level to zoom to: "Zoom in to level 5 to load this layer." or "Zoom out below level 12 to see this layer." A layer without a window says nothing about zoom, and the source's `maxZoom` does not count as one.
 - Tile origins go in `connect-src` and `img-src`, as for raster tiles.
 
 ```ts check
@@ -268,37 +268,37 @@ const parks: VectorTileLayerDefinition = {
   group: "Boundaries",
   attribution: [{ text: "Example provider", href: "https://example.org/" }],
   controls: [],
-  source: { kind: "vector-tiles", tiles: "https://tiles.example.org/{z}/{x}/{y}.pbf", maxzoom: 14 },
-  minzoom: 3,
+  source: { kind: "vector-tiles", tiles: "https://tiles.example.org/{z}/{x}/{y}.pbf", maxZoom: 14 },
+  minZoom: 3,
   sourceLayers: [
     {
       sourceLayer: "areas",
       style: {
         kind: "shapes",
         geometry: "area",
-        colour: {
+        color: {
           kind: "category",
           field: "kind",
           categories: [
-            { value: "park", label: "Park", colour: "bluish-green", pattern: "dots" },
-            { value: "water", label: "Water", colour: "sky-blue", pattern: "stripes" },
+            { value: "park", label: "Park", color: "bluish-green", pattern: "dots" },
+            { value: "water", label: "Water", color: "sky-blue", pattern: "stripes" },
           ],
-          other: { label: "Other area", colour: "orange" },
+          other: { label: "Other area", color: "orange" },
         },
       },
     },
     {
       sourceLayer: "roads",
-      minzoom: 8,
+      minZoom: 8,
       style: {
         kind: "shapes",
         geometry: "line",
-        colour: {
+        color: {
           kind: "steps",
           field: "rank",
           steps: [
-            { min: 0, label: "Minor road", colour: "ordinal-2", width: 1.5 },
-            { min: 5, label: "Major road", colour: "ordinal-4", width: 4, dash: "dashed" },
+            { min: 0, label: "Minor road", color: "ordinal-2", width: 1.5 },
+            { min: 5, label: "Major road", color: "ordinal-4", width: 4, dash: "dashed" },
           ],
         },
       },
@@ -315,7 +315,7 @@ For a dataset too large to fetch whole, use a `query` source in place of a `feed
 
 - The URL must use `{west}`, `{south}`, `{east}` and `{north}`. It may use `{limit}`, which is `maxFeatures` plus one so the response shows that more exist.
 - The layer draws at most `maxFeatures` and says "Showing the first N. Zoom in to see more." when there are more.
-- Below `minzoom` it asks for nothing and says "Zoom in to level 9 to load this layer.", naming the normalised zoom level the map readout shows.
+- Below `minZoom` it asks for nothing and says "Zoom in to level 9 to load this layer.", naming the normalized zoom level the map readout shows.
 - A view across the antimeridian is asked for as two boxes, one on each side of the line, each inside -180 to 180. The answers are joined, and a feature in both (the same id and geometry) is kept once.
 - That costs two requests to the provider instead of one, and each half can return up to `maxFeatures` plus one, so such a view can fetch up to twice the data. If either request fails the layer shows its error and nothing partial.
 - For features that live in a database table behind your own backend, [A database table as a layer](serving-layers.md#a-database-table-as-a-layer) walks through the request, the response and what to check.
@@ -336,9 +336,9 @@ const places: FeedLayerDefinition<PointStyle> = {
     decoder: "geojson",
     fields: { id: "id", title: "properties.name", kind: "properties.kind" },
     maxFeatures: 500,
-    minzoom: 9,
+    minZoom: 9,
   },
-  style: { colour: { kind: "fixed", colour: "blue", label: "Place" } },
+  style: { color: { kind: "fixed", color: "blue", label: "Place" } },
   card: { title: "{title}", lines: ["{kind}"] },
   list: {
     secondary: "{kind}",
@@ -352,7 +352,7 @@ export default places;
 
 ## Identify features on a raster layer
 
-A raster tile layer is a picture, so the tiles themselves have no features. To give a tap a card, add an `identify` block to the layer's definition. It names an `https` URL that answers, in JSON, what is at one point. The browser asks only when someone taps the plain map, or presses `I` for the centre of the map, and only while the layer is on. Hover, movement and a layer that is off send nothing.
+A raster tile layer is a picture, so the tiles themselves have no features. To give a tap a card, add an `identify` block to the layer's definition. It names an `https` URL that answers, in JSON, what is at one point. The browser asks only when someone taps the plain map, or presses `I` for the center of the map, and only while the layer is on. Hover, movement and a layer that is off send nothing.
 
 ```ts check
 import type { IdentifiableLayerDefinition } from "@mapcairn/sdk";
@@ -360,7 +360,7 @@ import type { IdentifiableLayerDefinition } from "@mapcairn/sdk";
 const floodDepth: IdentifiableLayerDefinition = {
   id: "example-flood",
   name: "Flood depth",
-  description: "Example modelled flood depth, with the depth at a tap.",
+  description: "Example modeled flood depth, with the depth at a tap.",
   group: "Imagery",
   attribution: [{ text: "Example provider", href: "https://example.org/" }],
   controls: [
@@ -379,11 +379,11 @@ const floodDepth: IdentifiableLayerDefinition = {
     kind: "tiles",
     tiles: "https://tiles.example.org/flood/{period}/{z}/{y}/{x}.png",
     tileSize: 256,
-    maxzoom: 12,
+    maxZoom: 12,
   },
   identify: {
     url: "https://api.example.org/identify/{period}?lng={lng}&lat={lat}&bbox={bbox}&width={width}&height={height}&i={x}&j={y}&zoom={zoom}",
-    tolerance: 12,
+    tolerancePx: 12,
     decoder: "geojson",
     fields: { id: "id", title: "properties.name", depth: "properties.depth" },
     card: { title: "{title}", lines: ["{depth} m deep"] },
@@ -410,8 +410,8 @@ The URL is filled for each tap. Every value is encoded, so a comma goes out as `
 | Placeholder           | Value                                                                                     |
 | --------------------- | ----------------------------------------------------------------------------------------- |
 | `{lng}`, `{lat}`      | The tapped place in WGS 84 degrees, to six decimal places.                                |
-| `{bbox}`              | The box as `minx,miny,maxx,maxy` in EPSG:3857 metres, around the tap.                     |
-| `{width}`, `{height}` | The box's size in pixels, which is 2 × tolerance + 1.                                     |
+| `{bbox}`              | The box as `minx,miny,maxx,maxy` in EPSG:3857 meters, around the tap.                     |
+| `{width}`, `{height}` | The box's size in pixels, which is 2 × `tolerancePx` + 1.                                 |
 | `{x}`, `{y}`          | The tapped pixel's position in the box, which is the tolerance, so the middle of the box. |
 | `{zoom}`              | The map's zoom level, to three decimal places.                                            |
 | A control's id        | The layer's control value, as in its tile URL. `{period}` above.                          |
@@ -419,7 +419,7 @@ The URL is filled for each tap. Every value is encoded, so a comma goes out as `
 - The URL must use `{lng}` and `{lat}`, or all of `{bbox}`, `{width}`, `{height}`, `{x}` and `{y}`.
 - The scheme, host and port must be fixed text, with no placeholder in them.
 - A control or derived variable may not be named `lng`, `lat`, `bbox`, `width`, `height`, `x`, `y` or `zoom`.
-- `tolerance` is a whole number of pixels from 1 to 20, and the default is 12. The box is a square of 2 × tolerance + 1 pixels at the map's zoom, centred on the tap.
+- `tolerancePx` is a whole number of pixels from 1 to 20, and the default is 12. The box is a square of 2 × `tolerancePx` + 1 pixels at the map's zoom, centered on the tap.
 
 For a tap at 0, 0 at zoom 10 with the default tolerance, the request is:
 
@@ -427,7 +427,7 @@ For a tap at 0, 0 at zoom 10 with the default tolerance, the request is:
 https://api.example.org/identify/20?lng=0&lat=0&bbox=-1910.926%2C-1910.926%2C1910.926%2C1910.926&width=25&height=25&i=12&j=12&zoom=10
 ```
 
-The box is neither clamped nor shifted at the edges of the world. A tap's longitude is wrapped to -180 up to 180 first, so a tap at 179.9999 gives a box that runs past the edge of the world. Near a pole, `{bbox}` is centred on latitude 85.0511, the limit of Web Mercator, while `{lat}` keeps the tapped latitude. The server decides what to answer for either, and an answer with nothing in it is read as nothing found.
+The box is neither clamped nor shifted at the edges of the world. A tap's longitude is wrapped to -180 up to 180 first, so a tap at 179.9999 gives a box that runs past the edge of the world. Near a pole, `{bbox}` is centered on latitude 85.0511, the limit of Web Mercator, while `{lat}` keeps the tapped latitude. The server decides what to answer for either, and an answer with nothing in it is read as nothing found.
 
 ### What the answer may hold
 
@@ -444,7 +444,7 @@ Without `records`, a decoder other than the built-in `geojson` gets the answer a
 
 ### Limits
 
-- A tap asks at most 4 tile layers, in catalogue order. A layer is asked only when it is on, has an `identify` block, covers the tapped place, and the map has not reported that it has no imagery.
+- A tap asks at most 4 tile layers, in catalog order. A layer is asked only when it is on, has an `identify` block, covers the tapped place, and the map has not reported that it has no imagery.
 - Any further layers are not asked, and the message says how many were, for example "Asked 4 of 6 layers.".
 - Each request has 8 seconds to answer, and a layer that does not answer in time is named in the message.
 - A layer shows at most 20 features from one answer, and the rest are dropped.

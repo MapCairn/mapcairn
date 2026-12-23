@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { ClipboardPort, LatLng, SearchProvider } from "@mapcairn/core";
+import type { ClipboardWriter, LatLng, SearchProvider } from "@mapcairn/core";
 import { memoLast } from "../../lit/memoLast";
 import type { PartBinding } from "../SheetContent/partBinding";
 import type { PinSectionElement } from "./PinSectionElement";
@@ -14,7 +14,7 @@ export interface PinDetails {
   readonly onClear: () => void;
   /**
    * What the address lookup sends and to whom, shown under the "Look up
-   * address" button, which it describes. Defaults to the catalogue's
+   * address" button, which it describes. Defaults to the catalog's
    * `tools.pin.lookupNote`, which does not name the service because the SDK
    * does not know which one a host uses. A host names its search provider
    * here. Plain text.
@@ -26,14 +26,14 @@ export interface PinDetails {
 export interface PinInputs {
   /** The pin on the map. Without one the section offers no card. */
   readonly pin?: PinDetails;
-  /** Drops a pin at the centre of the map. */
+  /** Drops a pin at the center of the map. */
   readonly dropPin: () => void;
   /** Shows the card of the pin on the map. */
   readonly showPin: () => void;
   /** The provider that looks an address up. */
   readonly search: SearchProvider;
   /** The clipboard the coordinates are written to. */
-  readonly clipboard: ClipboardPort;
+  readonly clipboard: ClipboardWriter;
   /** Whether the clipboard is a real one, so the card offers Copy. */
   readonly canCopy: boolean;
   /** Whether the search provider is a real one, so the card offers the lookup. */

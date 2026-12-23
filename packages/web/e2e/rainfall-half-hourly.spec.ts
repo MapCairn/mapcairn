@@ -10,7 +10,7 @@ const LAYER = "rainfall-half-hourly";
 const TILE_URL =
   /gibs\.earthdata\.nasa\.gov\/wmts\/epsg3857\/best\/IMERG_Precipitation_Rate_30min\/default\/([^/]+)\/GoogleMapsCompatible_Level6\/\d+\/\d+\/\d+\.png/;
 /**
- * The page's clock: 20:14 UTC on 11 November 2026. The layer offers half
+ * The page's clock: 20:14 UTC on November 11, 2026. The layer offers half
  * hours up to seven hours back, so its newest slot is 13:00.
  */
 const NOW = "2026-11-11T20:14:00Z";
@@ -102,9 +102,11 @@ test.describe("half-hourly rainfall layer", () => {
 
     const group = item.getByRole("group", { name: "Half hour shown" });
     await expect(group).toContainText(
-      "Showing 13:00 to 13:30 UTC on 11 November 2026.",
+      "Showing 13:00 to 13:30 UTC on November 11, 2026.",
     );
-    await expect(group).toContainText("Newest: 13:00 UTC on 11 November 2026.");
+    await expect(group).toContainText(
+      "Newest: 13:00 UTC on November 11, 2026.",
+    );
 
     const count = requestedTimes(requests.urls).length;
     await group.getByLabel("Date (UTC)").fill("2026-06-15");
@@ -113,7 +115,7 @@ test.describe("half-hourly rainfall layer", () => {
       .selectOption({ label: "09:30" });
     await expect(page).toHaveURL(new RegExp(`${LAYER}\\.time=2026-06-15t0930`));
     await expect(group).toContainText(
-      "Showing 09:30 to 10:00 UTC on 15 June 2026.",
+      "Showing 09:30 to 10:00 UTC on June 15, 2026.",
     );
     await expect
       .poll(() => requestedTimes(requests.urls).slice(count))
@@ -234,7 +236,7 @@ test.describe("half-hourly rainfall with no imagery for the time shown", () => {
   test.use({ reducedMotion: "reduce" });
 
   const NO_IMAGERY =
-    "No data was found for 13:00 UTC on 11 November 2026. Try another.";
+    "No data was found for 13:00 UTC on November 11, 2026. Try another.";
 
   /** A half hour NASA has no tiles for: the provider answers 404 to each. */
   const missing = (url: string) => requestedTimes([url]).includes(NEWEST);

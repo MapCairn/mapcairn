@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { LatLng } from "../ports/geometry";
-import type { MessageCatalogue } from "../ports/messages";
+import type { MessageCatalog } from "../ports/messages";
 import { dayFormatter, numberFormatter } from "./intlCache";
 
 const DECIMAL_PLACES = 5;
@@ -43,17 +43,17 @@ export interface Hemispheres {
 }
 
 /**
- * The hemisphere letters of `catalogue`'s language, from its
+ * The hemisphere letters of `catalog`'s language, from its
  * `format.hemisphere*` keys, so no code here branches on a language.
  *
  * @internal
  */
-export function hemispheresFor(catalogue: MessageCatalogue): Hemispheres {
+export function hemispheresFor(catalog: MessageCatalog): Hemispheres {
   return {
-    north: catalogue.t("format.hemisphereNorth", {}),
-    south: catalogue.t("format.hemisphereSouth", {}),
-    east: catalogue.t("format.hemisphereEast", {}),
-    west: catalogue.t("format.hemisphereWest", {}),
+    north: catalog.t("format.hemisphereNorth", {}),
+    south: catalog.t("format.hemisphereSouth", {}),
+    east: catalog.t("format.hemisphereEast", {}),
+    west: catalog.t("format.hemisphereWest", {}),
   };
 }
 
@@ -80,22 +80,20 @@ export interface CoordinateWords {
 }
 
 /**
- * The coordinate words of `catalogue`'s language, from its `format.word*`
+ * The coordinate words of `catalog`'s language, from its `format.word*`
  * keys, for `parseCoordinates` to read in addition to its English ones.
  *
  * @internal
  */
-export function coordinateWordsFor(
-  catalogue: MessageCatalogue,
-): CoordinateWords {
+export function coordinateWordsFor(catalog: MessageCatalog): CoordinateWords {
   return {
-    north: catalogue.t("format.wordNorth", {}),
-    south: catalogue.t("format.wordSouth", {}),
-    east: catalogue.t("format.wordEast", {}),
-    west: catalogue.t("format.wordWest", {}),
-    degree: catalogue.t("format.wordDegree", {}),
-    minute: catalogue.t("format.wordMinute", {}),
-    second: catalogue.t("format.wordSecond", {}),
+    north: catalog.t("format.wordNorth", {}),
+    south: catalog.t("format.wordSouth", {}),
+    east: catalog.t("format.wordEast", {}),
+    west: catalog.t("format.wordWest", {}),
+    degree: catalog.t("format.wordDegree", {}),
+    minute: catalog.t("format.wordMinute", {}),
+    second: catalog.t("format.wordSecond", {}),
   };
 }
 
@@ -130,7 +128,7 @@ export function formatLongitude(
 }
 
 /**
- * The locale tag to give `Intl` for numbers and dates: the catalogue's
+ * The locale tag to give `Intl` for numbers and dates: the catalog's
  * language, with its `numberingSystem` as a `-u-nu-` extension when it has
  * one; a malformed system is ignored. Calendars are not touched, so a
  * language keeps its own (Thai years are Buddhist, Persian years are Solar
@@ -138,9 +136,9 @@ export function formatLongitude(
  * language.
  */
 export function formatLocale(
-  catalogue: Pick<MessageCatalogue, "language" | "numberingSystem">,
+  catalog: Pick<MessageCatalog, "language" | "numberingSystem">,
 ): string {
-  const { language, numberingSystem } = catalogue;
+  const { language, numberingSystem } = catalog;
   if (numberingSystem === undefined) {
     return language;
   }
@@ -154,7 +152,7 @@ export function formatLocale(
 /**
  * Formats a number for display with the grouping, decimals and digits of
  * `locale`. The locale is named explicitly so output never depends on the
- * visitor's settings; callers pass `formatLocale(catalogue)`.
+ * visitor's settings; callers pass `formatLocale(catalog)`.
  */
 export function formatNumber(
   value: number,
@@ -174,8 +172,8 @@ export function formatZoom(zoom: number, locale: string): string {
 }
 
 /**
- * Words for the UTC day of `date` in `locale` (`formatLocale(catalogue)`),
- * for example "11 November 2026".
+ * Words for the UTC day of `date` in `locale` (`formatLocale(catalog)`),
+ * for example "November 11, 2026".
  *
  * @internal
  */

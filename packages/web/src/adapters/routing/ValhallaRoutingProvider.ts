@@ -59,7 +59,7 @@ const COSTING_CODES: ReadonlySet<number> = new Set([124, 125]);
 export interface ValhallaRoutingProviderOptions {
   /**
    * The `fetch` to use. Read lazily from `globalThis` when omitted, so a test
-   * or a polyfill installed after construction is still honoured.
+   * or a polyfill installed after construction is still honored.
    */
   readonly fetch?: typeof fetch;
   /**
@@ -97,7 +97,7 @@ export interface ValhallaRoutingProviderOptions {
 const DEFAULT_MAX_RESPONSE_BYTES = 2 * 1024 * 1024;
 
 function abortedError(): RoutingError {
-  return new RoutingError("aborted", "The request was cancelled.");
+  return new RoutingError("aborted", "The request was canceled.");
 }
 
 function throwIfAborted(signal: AbortSignal | undefined): void {
@@ -166,7 +166,10 @@ function toLeg(raw: unknown): RouteLeg {
   return {
     type: "Feature",
     geometry: { type: "LineString", coordinates },
-    properties: { distance: summary.length * 1000, duration: summary.time },
+    properties: {
+      distanceMeters: summary.length * 1000,
+      durationSeconds: summary.time,
+    },
   };
 }
 
@@ -182,8 +185,14 @@ function toRoute(body: unknown): RouteResult {
   const features = legs.map(toLeg);
   return {
     features,
-    distance: features.reduce((sum, leg) => sum + leg.properties.distance, 0),
-    duration: features.reduce((sum, leg) => sum + leg.properties.duration, 0),
+    distanceMeters: features.reduce(
+      (sum, leg) => sum + leg.properties.distanceMeters,
+      0,
+    ),
+    durationSeconds: features.reduce(
+      (sum, leg) => sum + leg.properties.durationSeconds,
+      0,
+    ),
   };
 }
 
@@ -316,7 +325,7 @@ function classifyRefusal(status: number, body: unknown): RoutingError {
  *   `network`, and an aborted signal is `aborted` at every stage (queued,
  *   during the fetch, or while the body is read). An error status carries
  *   its `status`, and is sorted by HTTP status:
- *   - 401 and 403 are `unauthorised`, 429 is `rate-limited` and a 5xx is
+ *   - 401 and 403 are `unauthorized`, 429 is `rate-limited` and a 5xx is
  *     `server`, as `failureKindForStatus` says.
  *   - Another 4xx whose `error_code` is 170, 171, 442 or 443, or whose
  *     `error` text says "No path", "No suitable edges", "Unable to find" or

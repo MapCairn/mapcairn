@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import type { MessageCatalogue } from "@mapcairn/core";
+import type { MessageCatalog } from "@mapcairn/core";
 
-/** The catalogue keys of the names of the interface's landmarks. */
+/** The catalog keys of the names of the interface's landmarks. */
 export type LandmarkNameKey =
   | "host.map.label"
   | "tools.search.label"
@@ -19,7 +19,7 @@ export type LandmarkNameKey =
  * two maps has two names.
  */
 export function landmarkName(
-  { t }: MessageCatalogue,
+  { t }: MessageCatalog,
   key: LandmarkNameKey,
   label: string | undefined,
 ): string {

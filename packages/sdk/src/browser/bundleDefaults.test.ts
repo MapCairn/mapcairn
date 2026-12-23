@@ -350,7 +350,7 @@ describe("the services it builds", () => {
 });
 
 /** A `matchMedia` whose dark query the test flips, and whose listeners it can see. */
-function stubColourScheme(initial: "light" | "dark") {
+function stubColorScheme(initial: "light" | "dark") {
   let dark = initial === "dark";
   const lists: {
     query: string;
@@ -401,8 +401,8 @@ function stubColourScheme(initial: "light" | "dark") {
 }
 
 describe("the theme", () => {
-  it("follows the device's colour scheme by default, and its changes", async () => {
-    const scheme = stubColourScheme("dark");
+  it("follows the device's color scheme by default, and its changes", async () => {
+    const scheme = stubColorScheme("dark");
     const element = container();
     const handle = mountOn(element, harness());
     await drawn(handle);
@@ -418,7 +418,7 @@ describe("the theme", () => {
   });
 
   it("does not follow the device when the page chose a theme", async () => {
-    const scheme = stubColourScheme("dark");
+    const scheme = stubColorScheme("dark");
     const element = container();
     const handle = mountOn(element, harness(), { theme: "light" });
     await drawn(handle);
@@ -426,8 +426,8 @@ describe("the theme", () => {
     expect(element.getAttribute("data-theme")).toBe("light");
   });
 
-  it("stops listening for the device's colour scheme when the map is destroyed", async () => {
-    const scheme = stubColourScheme("light");
+  it("stops listening for the device's color scheme when the map is destroyed", async () => {
+    const scheme = stubColorScheme("light");
     const handle = mountOn(container(), harness());
     await drawn(handle);
     const dark = scheme.lists.filter((entry) =>
@@ -443,7 +443,7 @@ describe("the theme", () => {
   });
 
   it("is each map's own: one map's choice reaches no other", async () => {
-    stubColourScheme("light");
+    stubColorScheme("light");
     const first = container();
     const second = container();
     const a = mountOn(first, harness(), { theme: "light", label: "A" });

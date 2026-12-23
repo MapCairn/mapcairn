@@ -12,7 +12,7 @@ import * as directions from "../../src/tools/Directions/Directions.css";
 import { button } from "../../src/ui/Button/Button.css";
 import { row as listRow } from "../../src/ui/ListRow/ListRow.css";
 import { basemapAreas } from "./basemapAreas";
-import { contrastRows } from "./colour";
+import { contrastRows } from "./color";
 import * as foundations from "./Foundations.stories";
 import { ICON_NAMES, iconName } from "./icons";
 import { identityPage } from "./identity";
@@ -50,15 +50,15 @@ describe("the foundations pages", () => {
   );
 });
 
-describe("the colour contrast table", () => {
-  it("shows an opaque pair at the ratio the theme package's contrast maths gives", () => {
-    const { colour } = tokenValues.themeValues.light;
+describe("the color contrast table", () => {
+  it("shows an opaque pair at the ratio the theme package's contrast math gives", () => {
+    const { color } = tokenValues.themeValues.light;
     const row = contrastRows().find(
       (pair) =>
         pair.foreground === "text" && pair.background === "pageBackground",
     );
     expect(row?.ratios.light).toBeCloseTo(
-      contrastRatio(colour.text, colour.pageBackground),
+      contrastRatio(color.text, color.pageBackground),
       10,
     );
   });
@@ -108,7 +108,7 @@ describe("the identity page", () => {
     expect(headings).toEqual(["Light theme", "Dark theme"]);
   });
 
-  it("draws every basemap area as a named tile in each theme, with the area's colour behind it", () => {
+  it("draws every basemap area as a named tile in each theme, with the area's color behind it", () => {
     const page = identityPage();
     const areaCount = Object.values(basemapAreas).flatMap(Object.values).length;
     for (const theme of ["light", "dark"]) {
@@ -187,7 +187,7 @@ describe("the identity page", () => {
     }
   });
 
-  it("points to the issue that holds the colour-vision check", () => {
+  it("points to the issue that holds the color-vision check", () => {
     const link = identityPage().querySelector(
       'a[href="https://github.com/MapCairn/mapcairn/issues/1552"]',
     );

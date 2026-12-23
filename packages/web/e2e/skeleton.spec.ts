@@ -47,7 +47,7 @@ const inSkeleton = (page: Page) => page.getByTestId("chrome-skeleton");
 const button = (page: Page, label: string) =>
   inSkeleton(page).locator(`button[aria-label="${label}"]`);
 
-/** A labelled button of the skeleton's bar, found by its visible label. */
+/** A labeled button of the skeleton's bar, found by its visible label. */
 const barButton = (page: Page, label: string) =>
   inSkeleton(page)
     .locator('[data-skeleton="bar"] button')
@@ -208,7 +208,7 @@ test.describe("chrome skeleton rendering", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
   for (const colorScheme of ["light", "dark"] as const) {
-    test(`is decorative, on the map colour, with no focusable control and no axe violation in ${colorScheme}`, async ({
+    test(`is decorative, on the map color, with no focusable control and no axe violation in ${colorScheme}`, async ({
       page,
     }) => {
       await page.emulateMedia({ colorScheme });

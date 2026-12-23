@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { expect, test } from "./fixtures";
-import { RAINFALL } from "./support/catalogueLayers";
+import { RAINFALL } from "./support/catalogLayers";
 import { mockLayerProviders } from "./support/layers";
-import { scriptCatalogue } from "./support/services";
+import { scriptCatalog } from "./support/services";
 
 /** A permalink with two layers on, in different groups. */
 const TWO_LAYERS = "#layers=earthquakes,imagery&earthquakes.window=week";
 
-/** How long a scripted catalogue answer is held back. */
+/** How long a scripted catalog answer is held back. */
 const HOLD_MS = 30_000;
 
-test.describe("the Turn off actions and the catalogue status", () => {
+test.describe("the Turn off actions and the catalog status", () => {
   test.use({ reducedMotion: "reduce" });
 
   test("are drawn by elements that add no box, so each sits in the Layers section as before", async ({
@@ -46,20 +46,20 @@ test.describe("the Turn off actions and the catalogue status", () => {
     ).toBe("div");
   });
 
-  test("draw the catalogue status in an element that adds no box", async ({
+  test("draw the catalog status in an element that adds no box", async ({
     page,
     mapPage,
   }) => {
     await mockLayerProviders(page);
     await page.clock.install();
-    await scriptCatalogue(page, ["fail", [RAINFALL]], HOLD_MS);
+    await scriptCatalog(page, ["fail", [RAINFALL]], HOLD_MS);
     await mapPage.goto();
     await mapPage.openMapOptions();
     await page.clock.runFor(HOLD_MS);
 
-    const host = page.getByTestId("catalogue-status").locator("xpath=..");
+    const host = page.getByTestId("catalog-status").locator("xpath=..");
     expect(await host.evaluate((element) => element.localName)).toMatch(
-      /^mapcairn-catalogue-status-\d+$/,
+      /^mapcairn-catalog-status-\d+$/,
     );
     await expect(host).toHaveCSS("display", "contents");
     expect(

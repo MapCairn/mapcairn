@@ -11,7 +11,7 @@ import type {
 import {
   FAKE_HYBRID_BASEMAP,
   MapEngineError,
-  metresPerPixel,
+  metersPerPixel,
 } from "@mapcairn/core";
 import { tokenValues } from "@mapcairn/theme";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -214,7 +214,7 @@ describe("MapLibreMapAdapter", () => {
       });
     });
 
-    it("converts the normalised view and limits to MapLibre's 512 px zoom", async () => {
+    it("converts the normalized view and limits to MapLibre's 512 px zoom", async () => {
       const { map } = await mounted({
         view: { center: { lat: 1, lng: 2 }, zoom: 10, bearing: 45 },
       });
@@ -268,7 +268,7 @@ describe("MapLibreMapAdapter", () => {
       });
     });
 
-    it("recognises MapLibre's GPU error by its class, not by its name", async () => {
+    it("recognizes MapLibre's GPU error by its class, not by its name", async () => {
       const lookalike = new Error("WebGL2 is required");
       lookalike.name = "GPUInitializationError";
       FakeMapLibreMap.nextConstructError = lookalike;
@@ -506,7 +506,7 @@ describe("MapLibreMapAdapter", () => {
   });
 
   describe("view", () => {
-    it("reports the normalised view with a bearing in [0, 360)", async () => {
+    it("reports the normalized view with a bearing in [0, 360)", async () => {
       const { adapter, map } = await mounted();
       map.center = { lng: 18.4, lat: -33.9 };
       map.zoom = 11.5;
@@ -575,7 +575,7 @@ describe("MapLibreMapAdapter", () => {
       ]);
     });
 
-    it("rotates clockwise and normalises the result", async () => {
+    it("rotates clockwise and normalizes the result", async () => {
       const { adapter, map } = await mounted();
       map.bearing = 350;
       adapter.rotateBy(20, { animate: false });
@@ -614,7 +614,7 @@ describe("MapLibreMapAdapter", () => {
       ]);
     });
 
-    it("reports normalised zoom limits", async () => {
+    it("reports normalized zoom limits", async () => {
       const { adapter } = await mounted({ basemap: DARK });
       expect(adapter.getMinZoom()).toBe(2);
       expect(adapter.getMaxZoom()).toBe(14);
@@ -622,23 +622,23 @@ describe("MapLibreMapAdapter", () => {
 
     it("projects and unprojects through the engine as plain objects", async () => {
       const { adapter, map } = await mounted();
-      const centre = adapter.project(MOUNT.view.center);
-      expect(centre).toEqual({
+      const center = adapter.project(MOUNT.view.center);
+      expect(center).toEqual({
         x: FAKE_VIEWPORT_WIDTH / 2,
         y: FAKE_VIEWPORT_HEIGHT / 2,
       });
-      expect(Object.keys(centre)).toEqual(["x", "y"]);
+      expect(Object.keys(center)).toEqual(["x", "y"]);
       const position = adapter.unproject({ x: 10, y: 20 });
       expect(Object.keys(position)).toEqual(["lat", "lng"]);
       expect(map.project([position.lng, position.lat]).x).toBeCloseTo(10, 6);
     });
 
-    it("measures ground resolution with the shared normalised maths", async () => {
+    it("measures ground resolution with the shared normalized math", async () => {
       const { adapter, map } = await mounted();
       map.zoom = 11;
       map.center = { lng: 28, lat: -26.2 };
-      expect(adapter.metresPerPixel()).toBe(metresPerPixel(-26.2, 12));
-      expect(adapter.metresPerPixel(60)).toBe(metresPerPixel(60, 12));
+      expect(adapter.metersPerPixel()).toBe(metersPerPixel(-26.2, 12));
+      expect(adapter.metersPerPixel(60)).toBe(metersPerPixel(60, 12));
     });
 
     it("ignores camera calls before the engine exists", () => {
@@ -716,7 +716,7 @@ describe("MapLibreMapAdapter", () => {
   });
 
   describe("events", () => {
-    it("emits the normalised view for move, moveEnd, zoom and rotate", async () => {
+    it("emits the normalized view for move, moveEnd, zoom and rotate", async () => {
       const { adapter, map } = await mounted();
       const seen: Array<[string, unknown]> = [];
       for (const name of ["move", "moveEnd", "zoom", "rotate"] as const) {
@@ -762,7 +762,7 @@ describe("MapLibreMapAdapter", () => {
       expect(map.callsOf("queryRenderedFeatures")[0]?.args).toEqual([[30, 20]]);
       const event = click.mock.calls[0]?.[0];
       expect(event).toEqual({
-        latlng: { lat: -2, lng: 3 },
+        position: { lat: -2, lng: 3 },
         point: { x: 30, y: 20 },
         features: [
           { name: "Main Road", rank: 3, oneway: false, ref: null },
@@ -777,7 +777,7 @@ describe("MapLibreMapAdapter", () => {
       const point = {
         id: "a",
         position: { lat: 0, lng: 0 },
-        colour: "#e69f00",
+        color: "#e69f00",
         radius: 6,
         shape: "square" as const,
       };
@@ -787,7 +787,7 @@ describe("MapLibreMapAdapter", () => {
         subject.map.fire("style.load");
         subject.adapter.setFeatureLayer("quakes", [point]);
         const taps = vi.fn();
-        subject.adapter.on("featureTap", taps);
+        subject.adapter.on("featureClick", taps);
         return { ...subject, taps };
       }
 
@@ -808,7 +808,7 @@ describe("MapLibreMapAdapter", () => {
         expect(taps).not.toHaveBeenCalled();
       });
 
-      it("adds one marker image per shape, colour and radius", async () => {
+      it("adds one marker image per shape, color and radius", async () => {
         const { map } = await withPoints();
         expect([...map.images.keys()]).toEqual([
           "mapcairn-marker:square:#e69f00:6",
@@ -846,10 +846,10 @@ describe("MapLibreMapAdapter", () => {
             coordinates: [[0, 0] as const, [1, 1] as const],
           },
         ];
-        adapter.setShapeLayer("plain", { geometries, colour: "#0072b2" });
+        adapter.setShapeLayer("plain", { geometries, color: "#0072b2" });
         adapter.setShapeLayer("wide", {
           geometries,
-          colour: "#0072b2",
+          color: "#0072b2",
           lineWidth: 6,
         });
         const width = (id: string) =>
@@ -866,7 +866,7 @@ describe("MapLibreMapAdapter", () => {
         const overlay = {
           tiles: "https://t.test/{z}/{x}/{y}.png",
           tileSize: 256 as const,
-          maxzoom: 9,
+          maxZoom: 9,
         };
         adapter.setTileLayer("bounded", {
           ...overlay,
@@ -885,7 +885,7 @@ describe("MapLibreMapAdapter", () => {
         const overlay = {
           tiles: "https://t.test/{z}/{x}/{y}.png",
           tileSize: 256 as const,
-          maxzoom: 9,
+          maxZoom: 9,
         };
         adapter.setTileLayer("imagery", {
           ...overlay,
@@ -910,7 +910,7 @@ describe("MapLibreMapAdapter", () => {
         adapter.setTileLayer("imagery", {
           tiles: "https://t.test/{z}/{x}/{y}.png",
           tileSize: 256,
-          maxzoom: 9,
+          maxZoom: 9,
         });
         adapter.setLayerOpacity("imagery", 0.5);
         expect(
@@ -1287,7 +1287,7 @@ describe("MapLibreMapAdapter", () => {
       const OVERLAY = {
         tiles: "https://t.test/2026-11-08/{z}/{x}/{y}.png",
         tileSize: 256 as const,
-        maxzoom: 9,
+        maxZoom: 9,
       };
       const SOURCE = "mapcairn:imagery";
 
@@ -2058,7 +2058,7 @@ describe("MapLibreMapAdapter", () => {
       ]);
     });
 
-    it("lays a plain ground in the basemap's swatch colour under the imagery, so a dark basemap is never pale before it draws", async () => {
+    it("lays a plain ground in the basemap's swatch color under the imagery, so a dark basemap is never pale before it draws", async () => {
       const { map } = await mounted({ basemap: FAKE_HYBRID_BASEMAP });
       loadLabelStyle(map);
       expect(map.getLayer("basemap-ground")).toMatchObject({
@@ -2083,7 +2083,7 @@ describe("MapLibreMapAdapter", () => {
         {
           id: "a",
           position: { lat: 0, lng: 0 },
-          colour: "#e69f00",
+          color: "#e69f00",
           radius: 6,
           shape: "square" as const,
         },
@@ -2112,7 +2112,7 @@ describe("MapLibreMapAdapter", () => {
         {
           id: "a",
           position: { lat: 0, lng: 0 },
-          colour: "#e69f00",
+          color: "#e69f00",
           radius: 6,
           shape: "square" as const,
         },
@@ -2148,7 +2148,7 @@ describe("MapLibreMapAdapter", () => {
 
     it("lets the map zoom past the imagery's deepest level, for the labels", async () => {
       const { map } = await mounted({ basemap: FAKE_HYBRID_BASEMAP });
-      // MapLibre counts 512 px tiles, one below the normalised zoom of 17.
+      // MapLibre counts 512 px tiles, one below the normalized zoom of 17.
       expect(map.options.maxZoom).toBe(16);
     });
 
@@ -2176,7 +2176,7 @@ describe("MapLibreMapAdapter", () => {
         {
           id: "a",
           position: { lat: 0, lng: 0 },
-          colour: "#e69f00",
+          color: "#e69f00",
           radius: 6,
           shape: "square" as const,
         },
@@ -2424,7 +2424,7 @@ describe("MapLibreMapAdapter", () => {
       expect(handlers).not.toHaveBeenCalled();
     });
 
-    it("ends a press when the touch is cancelled", async () => {
+    it("ends a press when the touch is canceled", async () => {
       const { adapter, map } = await mounted();
       adapter.setEditHandles([HANDLE]);
       const phases: string[] = [];
@@ -2492,7 +2492,7 @@ describe("MapLibreMapAdapter", () => {
       const { adapter, map } = await mounted();
       adapter.setEditHandles([HANDLE]);
       const longitudes: number[] = [];
-      adapter.on("handleDrag", (drag) => longitudes.push(drag.latlng.lng));
+      adapter.on("handleDrag", (drag) => longitudes.push(drag.position.lng));
       map.fire("mousedown", {
         ...pointerEvent(map, HANDLE.position),
         lngLat: { lat: HANDLE.position.lat, lng: 190 },
@@ -2572,7 +2572,7 @@ describe("MapLibreMapAdapter", () => {
 });
 
 const LOOK: MapShapeLook = {
-  colour: "#0072b2",
+  color: "#0072b2",
   fillOpacity: 0.55,
   pattern: "solid",
   dash: "solid",
@@ -2637,14 +2637,14 @@ const STYLED_LINES: MapStyledShapes = {
 
 const TILE_SOURCE = {
   tiles: "https://vector.test/{z}/{x}/{y}.pbf",
-  minzoom: 0,
-  maxzoom: 14,
+  minZoom: 0,
+  maxZoom: 14,
 } as const;
 
 const VECTOR: MapVectorTiles = {
   source: TILE_SOURCE,
-  minzoom: 3,
-  maxzoom: 17,
+  minZoom: 3,
+  maxZoom: 17,
   layers: [
     {
       sourceLayer: "areas",
@@ -2653,14 +2653,14 @@ const VECTOR: MapVectorTiles = {
         kind: "category",
         field: "kind",
         cases: [{ value: "park", look: { ...LOOK, pattern: "stripes" } }],
-        fallback: { ...LOOK, colour: "#e69f00" },
+        fallback: { ...LOOK, color: "#e69f00" },
       },
-      label: { field: "name", minzoom: 8 },
+      label: { field: "name", minZoom: 8 },
     },
     {
       sourceLayer: "borders",
       geometry: "line",
-      minzoom: 5,
+      minZoom: 5,
       rule: {
         kind: "steps",
         field: "rank",
@@ -2696,8 +2696,8 @@ const HEAT_VECTOR: MapHeatmap = {
     source: TILE_SOURCE,
     sourceLayer: "events",
     weightField: "size",
-    minzoom: 6,
-    maxzoom: 12,
+    minZoom: 6,
+    maxZoom: 12,
   },
   style: HEAT_STYLE,
 };
@@ -2747,7 +2747,7 @@ describe("MapLibreMapAdapter data layers", () => {
         "mapcairn:regions:styled-outline-dotted",
       ]);
       expect(spec(map, "mapcairn:regions:styled-fill").paint).toEqual({
-        "fill-color": ["get", "colour"],
+        "fill-color": ["get", "color"],
         "fill-opacity": ["get", "fillOpacity"],
       });
     });
@@ -2760,7 +2760,7 @@ describe("MapLibreMapAdapter data layers", () => {
         {
           "mapcairn:layer": "regions",
           "mapcairn:id": "north",
-          colour: "#0072b2",
+          color: "#0072b2",
           fillOpacity: 0.55,
           pattern: "dots",
           dash: "dashed",
@@ -2801,7 +2801,7 @@ describe("MapLibreMapAdapter data layers", () => {
       expect(image.data).toHaveLength(16 * 16 * 4);
     });
 
-    it("outlines polygons in the ink colour, with a literal dash array per style", async () => {
+    it("outlines polygons in the ink color, with a literal dash array per style", async () => {
       const { adapter, map } = await ready(STREETS);
       adapter.setStyledShapes("regions", STYLED_AREAS);
       const solid = spec(map, "mapcairn:regions:styled-outline-solid");
@@ -2838,7 +2838,7 @@ describe("MapLibreMapAdapter data layers", () => {
       expect(casing.paint["line-dasharray"]).toEqual([1, 2]);
       expect(
         spec(map, "mapcairn:routes:styled-line-dotted").paint["line-color"],
-      ).toEqual(["get", "colour"]);
+      ).toEqual(["get", "color"]);
     });
 
     describe("labels", () => {
@@ -2855,7 +2855,7 @@ describe("MapLibreMapAdapter data layers", () => {
         expect(label.paint["text-halo-color"]).toBe(
           tokenValues.dataMarker.halo,
         );
-        // Normalised zoom 5 is MapLibre zoom 4.
+        // Normalized zoom 5 is MapLibre zoom 4.
         expect(label.minzoom).toBe(4);
         expect(label.filter).toEqual(["!=", ["get", "label"], ""]);
       });
@@ -2957,7 +2957,7 @@ describe("MapLibreMapAdapter data layers", () => {
     it("converts the layer windows to engine zoom, using the narrower of each", async () => {
       const { adapter, map } = await ready(STREETS);
       adapter.setVectorLayer("districts", VECTOR);
-      // The whole layer shows from normalised zoom 3 to 17: engine 2 to 16.
+      // The whole layer shows from normalized zoom 3 to 17: engine 2 to 16.
       expect(spec(map, "mapcairn:districts:v0-fill")).toMatchObject({
         "source-layer": "areas",
         minzoom: 2,
@@ -3144,7 +3144,7 @@ describe("MapLibreMapAdapter data layers", () => {
       });
     });
 
-    it("ramps the colour from clear at no density to the last colour at full density", async () => {
+    it("ramps the color from clear at no density to the last color at full density", async () => {
       const { adapter, map } = await ready();
       adapter.setHeatmapLayer("density", HEAT_POINTS);
       expect(spec(map, "mapcairn:density:heat").paint["heatmap-color"]).toEqual(
@@ -3209,7 +3209,7 @@ describe("MapLibreMapAdapter data layers", () => {
     const point = {
       id: "a",
       position: { lat: 48.86, lng: 2.35 },
-      colour: "#e69f00",
+      color: "#e69f00",
       radius: 6,
       shape: "circle" as const,
     };
@@ -3220,14 +3220,14 @@ describe("MapLibreMapAdapter data layers", () => {
       adapter.setHeatmapLayer("heat", HEAT_POINTS);
       adapter.setShapeLayer("area", {
         geometries: [polygon(1)],
-        colour: "#d55e00",
+        color: "#d55e00",
       });
       adapter.setStyledShapes("regions", STYLED_AREAS);
       adapter.setVectorLayer("districts", VECTOR);
       adapter.setTileLayer("imagery", {
         tiles: "https://t.test/{z}/{x}/{y}.png",
         tileSize: 256,
-        maxzoom: 9,
+        maxZoom: 9,
       });
       const stack = ["pts", "heat", "area", "regions", "districts", "imagery"];
       adapter.setLayerOrder(stack);
@@ -3298,7 +3298,7 @@ describe("MapLibreMapAdapter data layers", () => {
     const point = {
       id: "a",
       position: { lat: 48.86, lng: 2.35 },
-      colour: "#e69f00",
+      color: "#e69f00",
       radius: 6,
       shape: "circle" as const,
     };
@@ -3389,8 +3389,8 @@ describe("MapLibreMapAdapter data layers", () => {
     it("emits the topmost hit with the whole list on a tap, then the click", async () => {
       const { adapter, map } = await withAll();
       const order: string[] = [];
-      const tap = vi.fn(() => order.push("featureTap"));
-      adapter.on("featureTap", tap);
+      const tap = vi.fn(() => order.push("featureClick"));
+      adapter.on("featureClick", tap);
       adapter.on("click", () => order.push("click"));
       simulateFeatureHits(map, [
         { layerId: "pts", featureId: "a" },
@@ -3404,7 +3404,7 @@ describe("MapLibreMapAdapter data layers", () => {
           { layerId: "regions", featureId: "south" },
         ],
       });
-      expect(order).toEqual(["featureTap", "click"]);
+      expect(order).toEqual(["featureClick", "click"]);
     });
 
     it("finds nothing when the style is not ready or the query throws", async () => {
@@ -3563,7 +3563,7 @@ describe("MapLibreMapAdapter data layers", () => {
 
     describe("drawing", () => {
       const DRAWING = {
-        colour: "#1a73c8",
+        color: "#1a73c8",
         halo: "#ffffff",
         marks: [
           {
@@ -3828,7 +3828,7 @@ describe("MapLibreMapAdapter data layers", () => {
       try {
         const image = adapter.toImage({
           drawing: {
-            colour: "#112233",
+            color: "#112233",
             halo: "#ffffff",
             marks: [{ kind: "dot", position: { lat: -26.15, lng: 28.07 } }],
           },
@@ -3869,12 +3869,12 @@ describe("MapLibreMapAdapter data layers", () => {
       const OVERLAY = {
         tiles: "https://tiles.example/first/{z}/{x}/{y}.png",
         tileSize: 256 as const,
-        maxzoom: 9,
+        maxZoom: 9,
       };
       const POINT = {
         id: "a",
         position: { lat: 10, lng: 20 },
-        colour: "#e69f00",
+        color: "#e69f00",
         radius: 6,
         shape: "square" as const,
       };
@@ -3924,7 +3924,7 @@ describe("MapLibreMapAdapter data layers", () => {
         const render = renderMap();
         expect(render.options).toMatchObject({
           center: [20, 10],
-          // The port's zoom is normalised: MapLibre's is one lower.
+          // The port's zoom is normalized: MapLibre's is one lower.
           zoom: 4,
           bearing: 0,
           pitch: 0,
@@ -3951,7 +3951,7 @@ describe("MapLibreMapAdapter data layers", () => {
         expect(adapter.getView()).toEqual(view);
       });
 
-      // MapLibre loads a raster tile with `fetch`, which honours the data
+      // MapLibre loads a raster tile with `fetch`, which honors the data
       // layers' `no-referrer` policy, unless `refreshExpiredTiles` is false: it
       // then uses an image element that never sets a referrer policy.
       it("never turns off refreshExpiredTiles on the map on screen or the render map", async () => {
@@ -4017,7 +4017,7 @@ describe("MapLibreMapAdapter data layers", () => {
         expect(fit?.args[1]).toEqual({ maxZoom: 21 });
       });
 
-      it("keeps a centre and zoom view within the basemap's zoom limits", async () => {
+      it("keeps a center and zoom view within the basemap's zoom limits", async () => {
         const { adapter } = await readyForRender(DARK);
         await adapter.toImage({
           view: { center: { lat: 0, lng: 0 }, zoom: 30 },
@@ -4034,7 +4034,7 @@ describe("MapLibreMapAdapter data layers", () => {
         adapter.setTileLayer("rain", {
           tiles: "https://t.test/{z}/{x}/{y}.png",
           tileSize: 256,
-          maxzoom: 9,
+          maxZoom: 9,
         });
         adapter.setFeatureLayer("quakes", [POINT]);
         await adapter.toImage({ pixelRatio: 2 });
@@ -4102,13 +4102,13 @@ describe("MapLibreMapAdapter data layers", () => {
           pixelRatio: 2,
           view: { center: { lat: 10, lng: 20 }, zoom: 5 },
           drawing: {
-            colour: "#112233",
+            color: "#112233",
             halo: "#ffffff",
             marks: [{ kind: "dot", position: { lat: 10, lng: 20 } }],
           },
         });
         // The map on screen looks elsewhere, so only the render map puts the
-        // centre of the view in the middle of the fake engine's viewport.
+        // center of the view in the middle of the fake engine's viewport.
         const arc = canvasStub.contexts[0]?.calls.find(
           (call) => call.method === "arc",
         );
@@ -4146,7 +4146,7 @@ describe("MapLibreMapAdapter data layers", () => {
         FakeMapLibreMap.holdIdle = true;
         await expect(
           patient.toImage({ size: { width: 100, height: 100 } }),
-        ).rejects.toMatchObject({ kind: "timed-out" });
+        ).rejects.toMatchObject({ kind: "timeout" });
         const render = latestMap();
         expect(render).not.toBe(map);
         expect(render.removed).toBe(true);

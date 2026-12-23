@@ -5,7 +5,7 @@ import { createInterfaceBridge } from "./interfaceBridge";
 import { type MapLayersState, NO_LAYERS } from "./stores";
 
 const ONE: MapLayersState = {
-  catalogue: "ready",
+  catalog: "ready",
   layers: [{ id: "a", enabled: false, status: "off" }],
 };
 

@@ -132,7 +132,7 @@ function readCode(source, from, onComment, oneGroup) {
 }
 
 /**
- * Reads the template literal that starts at `start`, honouring nested
+ * Reads the template literal that starts at `start`, honoring nested
  * `${ ... }` expressions.
  * @param {string} source
  * @param {number} start
@@ -240,7 +240,7 @@ export function skipBalanced(source, start) {
  */
 
 /**
- * Tokenises comment-stripped source (no JSX text).
+ * Tokenizes comment-stripped source (no JSX text).
  * @param {string} code Output of {@link stripComments}.
  * @param {number} [from] Offset to start at.
  * @param {number} [to] Offset to stop at.

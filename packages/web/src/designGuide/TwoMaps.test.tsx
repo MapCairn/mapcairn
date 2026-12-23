@@ -12,9 +12,9 @@ afterEach(() => {
 });
 
 /** Puts the server's markup for the page in the document. */
-async function renderPage(unlabelled?: boolean): Promise<void> {
+async function renderPage(unlabeled?: boolean): Promise<void> {
   document.body.innerHTML = await renderFragment(
-    <TwoMaps unlabelled={unlabelled} />,
+    <TwoMaps unlabeled={unlabeled} />,
   );
 }
 

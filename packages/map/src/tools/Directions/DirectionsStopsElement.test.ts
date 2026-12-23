@@ -35,14 +35,14 @@ const CONTENT: StopsContent = {
       moveDown: { label: "Move stop B down", disabled: true },
     }),
   ],
-  addAtCentre: "Add stop at map centre",
+  addAtCenter: "Add stop at map center",
   addPin: "Add dropped pin",
   full: false,
   fullHint: null,
 };
 
 interface Callbacks {
-  addAtCentre: () => void;
+  addAtCenter: () => void;
   addPin: () => void;
   moveStop: (id: string, by: -1 | 1) => void;
   removeStop: (id: string) => void;
@@ -50,7 +50,7 @@ interface Callbacks {
 
 function callbacks(): Callbacks {
   return {
-    addAtCentre: vi.fn(),
+    addAtCenter: vi.fn(),
     addPin: vi.fn(),
     moveStop: vi.fn(),
     removeStop: vi.fn(),
@@ -191,18 +191,18 @@ describe("the private directions stops element", () => {
     expect(later).toHaveBeenCalledExactlyOnceWith("a");
   });
 
-  it("adds a stop at the map centre, and the dropped pin when there is one", async () => {
+  it("adds a stop at the map center, and the dropped pin when there is one", async () => {
     const handlers = callbacks();
     await mountStops(CONTENT, handlers);
 
-    const centre = screen.getByTestId("directions-add-centre");
-    expect(centre.textContent).toContain("Add stop at map centre");
-    fireEvent.click(centre);
+    const center = screen.getByTestId("directions-add-center");
+    expect(center.textContent).toContain("Add stop at map center");
+    fireEvent.click(center);
     const pin = screen.getByTestId("directions-add-pin");
     expect(pin.textContent).toContain("Add dropped pin");
     fireEvent.click(pin);
 
-    expect(handlers.addAtCentre).toHaveBeenCalledOnce();
+    expect(handlers.addAtCenter).toHaveBeenCalledOnce();
     expect(handlers.addPin).toHaveBeenCalledOnce();
   });
 
@@ -210,7 +210,7 @@ describe("the private directions stops element", () => {
     await mountStops({ ...CONTENT, addPin: null });
 
     expect(screen.queryByTestId("directions-add-pin")).toBeNull();
-    expect(screen.getByTestId("directions-add-centre")).toBeInTheDocument();
+    expect(screen.getByTestId("directions-add-center")).toBeInTheDocument();
   });
 
   it("disables both adding buttons while the list is full, says why, and does nothing when one is pressed", async () => {
@@ -220,14 +220,14 @@ describe("the private directions stops element", () => {
       handlers,
     );
 
-    const centre = screen.getByTestId("directions-add-centre");
+    const center = screen.getByTestId("directions-add-center");
     const pin = screen.getByTestId("directions-add-pin");
-    expect(centre.getAttribute("aria-disabled")).toBe("true");
+    expect(center.getAttribute("aria-disabled")).toBe("true");
     expect(pin.getAttribute("aria-disabled")).toBe("true");
     expect(screen.getByText("You can add up to 6 stops.")).toBeInTheDocument();
-    fireEvent.click(centre);
+    fireEvent.click(center);
     fireEvent.click(pin);
-    expect(handlers.addAtCentre).not.toHaveBeenCalled();
+    expect(handlers.addAtCenter).not.toHaveBeenCalled();
     expect(handlers.addPin).not.toHaveBeenCalled();
   });
 
@@ -235,7 +235,7 @@ describe("the private directions stops element", () => {
     await mountStops();
 
     expect(
-      screen.getByTestId("directions-add-centre").hasAttribute("aria-disabled"),
+      screen.getByTestId("directions-add-center").hasAttribute("aria-disabled"),
     ).toBe(false);
     expect(screen.queryByText(/You can add/)).toBeNull();
   });

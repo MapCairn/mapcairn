@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  type MessageCatalogue,
-  type PaletteCommand,
+  type MapCommand,
+  type MessageCatalog,
   resolveText,
 } from "@mapcairn/core";
 import { html, nothing, type PropertyDeclarations } from "lit";
@@ -68,7 +68,7 @@ interface View {
 
 /** A command a person chose, which runs once the dialog has closed. */
 interface Pending {
-  readonly command: PaletteCommand;
+  readonly command: MapCommand;
   /** The text in the field when it was chosen, which a failure puts back. */
   readonly query: string;
 }
@@ -132,10 +132,10 @@ export class PaletteElement extends PrivateElement {
 
   /** Every fixed word of the dialog. */
   declare content: PaletteContent;
-  /** The catalogue the rows and the count are worded with. */
-  declare messages: MessageCatalogue;
+  /** The catalog the rows and the count are worded with. */
+  declare messages: MessageCatalog;
   /** Reads the enabled commands, in display order, as the registry resolves them. */
-  readCommands: () => readonly PaletteCommand[] = () => [];
+  readCommands: () => readonly MapCommand[] = () => [];
   /** Puts focus on the map, for when the control the dialog was opened from has gone. */
   focusMap: () => void = () => {};
   /**
@@ -448,7 +448,7 @@ export class PaletteElement extends PrivateElement {
   }
 
   /** The command a row stands for now: a registered one, or the Search row. */
-  #commandOf(id: string): PaletteCommand | undefined {
+  #commandOf(id: string): MapCommand | undefined {
     return id === SEARCH_ROW_ID
       ? this.#searchRow()?.command
       : this.readCommands().find((entry) => entry.id === id);

@@ -6,7 +6,7 @@
  * writing a style through the DOM that go round the style rules.
  */
 import { tokenize } from "./lex.mjs";
-import { checkColours } from "./shared.mjs";
+import { checkColors } from "./shared.mjs";
 
 /** @typedef {import("./shared.mjs").Report} Report */
 
@@ -142,7 +142,7 @@ function checkStyleWrites(code, lineAt, report) {
     );
   }
   for (const match of code.matchAll(/\.setProperty(?=\()/g)) {
-    checkColours(valueTokens(code, match.index + match[0].length), report);
+    checkColors(valueTokens(code, match.index + match[0].length), report);
   }
 }
 

@@ -2,31 +2,31 @@
 // Copyright MapCairn contributors
 import {
   createFakeServices,
-  createLanguageCatalogue,
-  createMessageCatalogue,
+  createLanguageCatalog,
+  createMessageCatalog,
   createMessageStore,
-  EN_GB_CATALOGUE,
-  FakeMessageCatalogue,
-  type MessageCatalogue,
+  EN_US_CATALOG,
+  FakeMessageCatalog,
+  type MessageCatalog,
 } from "@mapcairn/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MAP_TITLE } from "../i18n/pageTitle";
-import { PSEUDO_CATALOGUE, PSEUDO_TAG } from "../testing/pseudoLocale";
+import { PSEUDO_CATALOG, PSEUDO_TAG } from "../testing/pseudoLocale";
 import { followHostLanguage } from "./followHostLanguage";
 
-const PSEUDO = createMessageCatalogue(PSEUDO_TAG, PSEUDO_CATALOGUE);
-const ENGLISH = createMessageCatalogue("en-GB", EN_GB_CATALOGUE);
+const PSEUDO = createMessageCatalog(PSEUDO_TAG, PSEUDO_CATALOG);
+const ENGLISH = createMessageCatalog("en-US", EN_US_CATALOG);
 
-function offering(load: (tag: string) => Promise<MessageCatalogue>) {
+function offering(load: (tag: string) => Promise<MessageCatalog>) {
   return createFakeServices({
     messages: ENGLISH,
-    languages: createLanguageCatalogue(
+    languages: createLanguageCatalog(
       [
-        { tag: "en-GB", label: "English" },
+        { tag: "en-US", label: "English" },
         { tag: "ar", label: "Arabic" },
         { tag: PSEUDO_TAG, label: "English (expanded)" },
       ],
-      "en-GB",
+      "en-US",
       load,
     ),
   });
@@ -74,9 +74,7 @@ describe("followHostLanguage", () => {
   it("follows the language when the person's choice loads, and the title with it", async () => {
     const services = offering((tag) =>
       Promise.resolve(
-        tag === PSEUDO_TAG
-          ? PSEUDO
-          : new FakeMessageCatalogue({ language: tag }),
+        tag === PSEUDO_TAG ? PSEUDO : new FakeMessageCatalog({ language: tag }),
       ),
     );
     services.fakes.settings.set({ language: PSEUDO_TAG });
@@ -90,10 +88,10 @@ describe("followHostLanguage", () => {
 
   it("follows the person changing the choice while the page is open, right to left where the language reads so", async () => {
     const services = offering((tag) =>
-      Promise.resolve(new FakeMessageCatalogue({ language: tag })),
+      Promise.resolve(new FakeMessageCatalog({ language: tag })),
     );
     follow(services);
-    expect(document.documentElement.lang).toBe("en-GB");
+    expect(document.documentElement.lang).toBe("en-US");
 
     services.fakes.settings.set({ language: "ar" });
 
@@ -101,9 +99,9 @@ describe("followHostLanguage", () => {
     expect(document.documentElement.dir).toBe("rtl");
   });
 
-  it("keeps the pre-paint language while its catalogue is loading, then settles on it", async () => {
-    let finish!: (messages: FakeMessageCatalogue) => void;
-    const loading = new Promise<FakeMessageCatalogue>((resolve) => {
+  it("keeps the pre-paint language while its catalog is loading, then settles on it", async () => {
+    let finish!: (messages: FakeMessageCatalog) => void;
+    const loading = new Promise<FakeMessageCatalog>((resolve) => {
       finish = resolve;
     });
     const services = offering(() => loading);
@@ -114,7 +112,7 @@ describe("followHostLanguage", () => {
     expect(document.documentElement.lang).toBe("ar");
     expect(document.documentElement.dir).toBe("rtl");
 
-    finish(new FakeMessageCatalogue({ language: "ar" }));
+    finish(new FakeMessageCatalog({ language: "ar" }));
     await loading;
 
     expect(document.documentElement.lang).toBe("ar");
@@ -123,7 +121,7 @@ describe("followHostLanguage", () => {
 
   it("restores the active language when the pre-paint language fails to load", async () => {
     let fail!: (error: Error) => void;
-    const loading = new Promise<FakeMessageCatalogue>((_, reject) => {
+    const loading = new Promise<FakeMessageCatalog>((_, reject) => {
       fail = reject;
     });
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -136,14 +134,14 @@ describe("followHostLanguage", () => {
 
     fail(new Error("load failed"));
 
-    await vi.waitFor(() => expect(document.documentElement.lang).toBe("en-GB"));
+    await vi.waitFor(() => expect(document.documentElement.lang).toBe("en-US"));
     expect(document.documentElement.dir).toBe("ltr");
     warn.mockRestore();
   });
 
   it("reads the browser's languages when the person has chosen none", async () => {
     const services = offering((tag) =>
-      Promise.resolve(new FakeMessageCatalogue({ language: tag })),
+      Promise.resolve(new FakeMessageCatalog({ language: tag })),
     );
     services.fakes.preferences.set({ languages: ["en-XA"] });
     follow(services);
@@ -155,7 +153,7 @@ describe("followHostLanguage", () => {
 
   it("stops following when told to", async () => {
     const services = offering((tag) =>
-      Promise.resolve(new FakeMessageCatalogue({ language: tag })),
+      Promise.resolve(new FakeMessageCatalog({ language: tag })),
     );
     const stop = follow(services);
     stop();
@@ -163,6 +161,6 @@ describe("followHostLanguage", () => {
     services.fakes.settings.set({ language: "ar" });
     await Promise.resolve();
 
-    expect(document.documentElement.lang).toBe("en-GB");
+    expect(document.documentElement.lang).toBe("en-US");
   });
 });

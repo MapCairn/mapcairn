@@ -25,11 +25,11 @@ const page = buildDesignTokensPage(source);
 const css = buildDesignTokensCss(source);
 
 describe("contrastRows", () => {
-  it("measures text on the surface with the SDK's contrast maths", () => {
-    const colours = source.themeValues.light.colour;
-    const background = compositeOver(colours.surface, colours.pageBackground);
+  it("measures text on the surface with the SDK's contrast math", () => {
+    const colors = source.themeValues.light.color;
+    const background = compositeOver(colors.surface, colors.pageBackground);
     const expected = contrastRatio(
-      compositeOver(colours.text, background),
+      compositeOver(colors.text, background),
       background,
     );
     const row = contrastRows(source, "light").find(
@@ -49,14 +49,14 @@ describe("contrastRows", () => {
     }
   });
 
-  it("reports a pair that falls short when a colour is changed", () => {
+  it("reports a pair that falls short when a color is changed", () => {
     const weak = {
       ...source,
       themeValues: {
         ...source.themeValues,
         light: {
           ...source.themeValues.light,
-          colour: { ...source.themeValues.light.colour, text: "#cccccc" },
+          color: { ...source.themeValues.light.color, text: "#cccccc" },
         },
       },
     };
@@ -67,7 +67,7 @@ describe("contrastRows", () => {
   });
 });
 
-describe("contrastRows, against ratios known independently of the maths", () => {
+describe("contrastRows, against ratios known independently of the math", () => {
   const white = "#ffffff";
   const fixed = {
     ...source,
@@ -75,8 +75,8 @@ describe("contrastRows, against ratios known independently of the maths", () => 
       ...source.themeValues,
       dark: {
         ...source.themeValues.dark,
-        colour: {
-          ...source.themeValues.dark.colour,
+        color: {
+          ...source.themeValues.dark.color,
           pageBackground: white,
           surface: white,
           text: "#000000",
@@ -87,7 +87,7 @@ describe("contrastRows, against ratios known independently of the maths", () => 
     },
   };
 
-  it("measures black on white as 21:1 and mid grey on white as 4.48:1 in the dark theme", () => {
+  it("measures black on white as 21:1 and mid gray on white as 4.48:1 in the dark theme", () => {
     const rows = contrastRows(fixed, "dark");
     const ratioOf = (label: string): number | undefined =>
       rows.find((row) => row.label === label)?.ratio;
@@ -171,7 +171,7 @@ describe("buildDesignTokensPage", () => {
       }));
     const other = { light: "dark", dark: "light" } as const;
     const valuesOf = (theme: "light" | "dark"): string[] => [
-      ...Object.values(source.themeValues[theme].colour),
+      ...Object.values(source.themeValues[theme].color),
       ...Object.values(source.syntaxPalette[theme]),
     ];
 
@@ -213,10 +213,10 @@ describe("buildDesignTokensPage", () => {
     });
   });
 
-  it("lists every colour role of both themes with its value", () => {
+  it("lists every color role of both themes with its value", () => {
     for (const theme of ["light", "dark"] as const) {
       for (const [role, value] of Object.entries(
-        source.themeValues[theme].colour,
+        source.themeValues[theme].color,
       )) {
         expect(page, `${theme} ${role}`).toContain(`\`${role}\``);
         expect(page, `${theme} ${role}`).toContain(`\`${value}\``);
@@ -254,10 +254,10 @@ describe("buildDesignTokensPage", () => {
   it("lists the declarations of each specimen as its text alternative", () => {
     expect(page).toContain("Focus ring");
     expect(page).toContain("outline: focusRingStyle.outline");
-    expect(page).toContain("background: colour.accent");
+    expect(page).toContain("background: color.accent");
   });
 
-  it("lists every syntax role with its colour in both themes", () => {
+  it("lists every syntax role with its color in both themes", () => {
     for (const theme of ["light", "dark"] as const) {
       for (const value of Object.values(source.syntaxPalette[theme])) {
         expect(page).toContain(`\`${value}\``);
@@ -305,11 +305,11 @@ describe("buildDesignTokensCss", () => {
   });
 
   it("scopes the theme variables to the wrapper, so both themes show whatever the reader chose", () => {
-    expect(css).toMatch(/\.dt-theme\s*\{[^}]*--mc-colour-text: var\(--/);
-    expect(css).toContain(`--mc-colour-text: ${tokens.colour.text};`);
+    expect(css).toMatch(/\.dt-theme\s*\{[^}]*--mc-color-text: var\(--/);
+    expect(css).toContain(`--mc-color-text: ${tokens.color.text};`);
   });
 
-  it("colours the swatches from the token references, not from values of its own", () => {
+  it("colors the swatches from the token references, not from values of its own", () => {
     expect(css).toMatch(/\.dt-bg-surface-raised\s*\{\s*background: var\(--/);
     expect(css).toMatch(/\.dt-fg-accent-contrast\s*\{\s*color: var\(--/);
   });
@@ -332,7 +332,7 @@ describe("buildDesignTokensCss", () => {
   it("writes each specimen's declarations from the same data the page lists", () => {
     expect(css).toMatch(
       new RegExp(
-        `\\.dt-button--primary \\{[^}]*background: ${tokens.colour.accentFill.replace(/[\\()]/g, "\\$&")};`,
+        `\\.dt-button--primary \\{[^}]*background: ${tokens.color.accentFill.replace(/[\\()]/g, "\\$&")};`,
       ),
     );
     expect(css).toContain(`outline: ${focusRingStyle.outline};`);

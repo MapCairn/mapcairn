@@ -4,12 +4,12 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { EN_GB_CATALOGUE } from "../messages/en-GB";
+import { EN_US_CATALOG } from "../messages/en-US";
 
 /**
  * `MessageKey` is what an adopter of the SDK translates, and after `1.0.0` a
  * key is never removed. So it holds only the keys some SDK package looks up:
- * text only the reference site shows belongs in the host's own catalogue in
+ * text only the reference site shows belongs in the host's own catalog in
  * `packages/web`. A lookup is a string literal, or a template literal that
  * builds a key from a fixed start and a variable part, in the source of
  * `core`, `map`, `adapter-maplibre` or `sdk`.
@@ -33,7 +33,7 @@ function isLookupSource(file: string): boolean {
     /\.tsx?$/.test(file) &&
     !/\.test\.tsx?$/.test(file) &&
     !/(?:^|[\\/])lint[\\/]/.test(file) &&
-    !/(?:^|[\\/])messages[\\/]en-GB\.ts$/.test(file) &&
+    !/(?:^|[\\/])messages[\\/]en-US\.ts$/.test(file) &&
     !/(?:^|[\\/])ports[\\/]messages\.ts$/.test(file)
   );
 }
@@ -77,7 +77,7 @@ function lookupsIn(sources: readonly string[]): {
 describe("the message keys", () => {
   it("are all looked up by an SDK package", () => {
     const { exact, patterns } = lookupsIn(sdkSources());
-    const unused = Object.keys(EN_GB_CATALOGUE).filter(
+    const unused = Object.keys(EN_US_CATALOG).filter(
       (key) =>
         !exact.has(key) && !patterns.some((pattern) => pattern.test(key)),
     );

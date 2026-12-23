@@ -29,7 +29,7 @@ function findByBase(
  * first of `browserLanguages`, in the browser's own order, that the host
  * offers: an exact tag match, or failing that an offered tag with the same
  * language subtag (so a browser's `"af-ZA"` gets an offered `"af"`, and
- * `"en-ZA"` gets an offered `"en-GB"`). Failing all of those, `fallback`.
+ * `"en-ZA"` gets an offered `"en-US"`). Failing all of those, `fallback`.
  * @param choice - The person's stored choice, or `null` to follow the browser.
  * @param offered - The tags the host offers.
  * @param browserLanguages - The browser's languages, most preferred first.

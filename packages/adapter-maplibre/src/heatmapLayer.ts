@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { MapHeatmapStyle } from "@mapcairn/core";
-import { rgbaColour as rgba } from "./markerImages";
+import { rgbaColor as rgba } from "./markerImages";
 import type { EngineLayer, ZoomWindow } from "./shapeLayers";
 
 /**
- * The `heatmap-color` ramp: clear where there is no density, then the colours
+ * The `heatmap-color` ramp: clear where there is no density, then the colors
  * from the lowest density to the highest, spread evenly up to 1. The clear
- * stop has the first colour's hue, so the engine blends between them without
+ * stop has the first color's hue, so the engine blends between them without
  * a dark fringe.
  */
-export function heatmapColour(ramp: readonly string[]): unknown {
-  const stops = ramp.flatMap((colour, index) => [
+export function heatmapColor(ramp: readonly string[]): unknown {
+  const stops = ramp.flatMap((color, index) => [
     (index + 1) / ramp.length,
-    rgba(colour, 1),
+    rgba(color, 1),
   ]);
   return [
     "interpolate",
@@ -53,7 +53,7 @@ export function heatmapLayer(
       "heatmap-weight": options.weight,
       "heatmap-radius": style.radius,
       "heatmap-intensity": style.intensity,
-      "heatmap-color": heatmapColour(style.ramp),
+      "heatmap-color": heatmapColor(style.ramp),
     },
   };
 }

@@ -45,7 +45,7 @@ export const MAP_NOTES: NonNullable<MapCairnMapElement["notes"]> = {
 
 /**
  * The About block in Help: that the site is open source under the Apache-2.0
- * licence, the way back to the product page at `/`, the documentation and the
+ * license, the way back to the product page at `/`, the documentation and the
  * blog (their addresses from `scripts/siteChrome.json`) and a link to its source code.
  */
 export const MAP_ABOUT: NonNullable<MapCairnMapElement["about"]> = {

@@ -16,9 +16,9 @@ async function openPanel({ element }: Steps): Promise<void> {
   await untilShown(element, "directions-panel");
 }
 
-/** Adds a stop at the map's centre. */
+/** Adds a stop at the map's center. */
 async function addStop(element: HTMLElement): Promise<void> {
-  await pressTestId(element, "directions-add-centre");
+  await pressTestId(element, "directions-add-center");
 }
 
 /** Opens the panel and adds two stops with the map moved between them. */
@@ -50,7 +50,7 @@ export const DIRECTIONS_ERRORS: Readonly<Record<FakeRoutingFailure, Scenario>> =
     "no-route": failing("no-route"),
     "rate-limited": failing("rate-limited"),
     unsupported: failing("unsupported"),
-    unauthorised: failing("unauthorised"),
+    unauthorized: failing("unauthorized"),
     server: failing("server"),
   };
 
@@ -99,7 +99,7 @@ export const DIRECTIONS_SCENARIOS = {
   InvalidRequest: DIRECTIONS_ERRORS.invalid,
   NoRoute: DIRECTIONS_ERRORS["no-route"],
   RateLimited: DIRECTIONS_ERRORS["rate-limited"],
-  AccessRefused: DIRECTIONS_ERRORS.unauthorised,
+  AccessRefused: DIRECTIONS_ERRORS.unauthorized,
   ServerError: DIRECTIONS_ERRORS.server,
   UnsupportedMode: DIRECTIONS_ERRORS.unsupported,
 } as const satisfies Record<string, Scenario>;

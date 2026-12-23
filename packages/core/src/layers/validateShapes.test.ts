@@ -90,80 +90,80 @@ describe("validating a shape style", () => {
     [
       "a label zoom out of range",
       (s) => {
-        s.label = { template: "{title}", minzoom: 40 };
+        s.label = { template: "{title}", minZoom: 40 };
       },
-      "style.label.minzoom:",
+      "style.label.minZoom:",
     ],
     [
-      "an unknown colour kind",
+      "an unknown color kind",
       (s) => {
-        s.colour = { kind: "magic" };
+        s.color = { kind: "magic" };
       },
-      "style.colour.kind:",
+      "style.color.kind:",
     ],
     [
       "an interval style over a field that does not exist",
       (s) => {
-        (s.colour as Json).field = "missing";
+        (s.color as Json).field = "missing";
       },
-      "style.colour.field:",
+      "style.color.field:",
     ],
     [
       "an interval range that is not ascending",
       (s) => {
-        (s.colour as Json).max = -5;
+        (s.color as Json).max = -5;
       },
-      "style.colour: min must be below max",
+      "style.color: min must be below max",
     ],
     [
       "a ramp that is too short",
       (s) => {
-        s.colour = { ...(s.colour as Json), ramp: ["ordinal-1"] };
+        s.color = { ...(s.color as Json), ramp: ["ordinal-1"] };
       },
-      "style.colour.ramp:",
+      "style.color.ramp:",
     ],
     [
-      "a ramp of categorical colours",
+      "a ramp of categorical colors",
       (s) => {
-        (s.colour as Json).ramp = ["orange", "blue", "yellow"];
+        (s.color as Json).ramp = ["orange", "blue", "yellow"];
       },
-      "style.colour.ramp[0]:",
+      "style.color.ramp[0]:",
     ],
     [
       "interval patterns that do not match the ramp",
       (s) => {
-        (s.colour as Json).patterns = ["dots"];
+        (s.color as Json).patterns = ["dots"];
       },
-      "style.colour.patterns:",
+      "style.color.patterns:",
     ],
     [
       "an unknown interval pattern",
       (s) => {
-        (s.colour as Json).patterns = ["solid", "dots", "plaid"];
+        (s.color as Json).patterns = ["solid", "dots", "plaid"];
       },
-      "style.colour.patterns[2]:",
+      "style.color.patterns[2]:",
     ],
     [
       "an interval unit that is not text",
       (s) => {
-        (s.colour as Json).unit = 4;
+        (s.color as Json).unit = 4;
       },
-      "style.colour.unit:",
+      "style.color.unit:",
     ],
     [
-      "a class with colour as the only signal",
+      "a class with color as the only signal",
       (s) => {
-        delete (s.colour as Json).patterns;
+        delete (s.color as Json).patterns;
         delete s.label;
       },
-      "style.colour: colour must not be the only signal",
+      "style.color: color must not be the only signal",
     ],
     [
       "a label that does not name the field",
       (s) => {
-        delete (s.colour as Json).patterns;
+        delete (s.color as Json).patterns;
       },
-      "style.colour: colour must not be the only signal",
+      "style.color: color must not be the only signal",
     ],
   ];
 
@@ -176,7 +176,7 @@ describe("validating a shape style", () => {
   it("accepts a label that names the field as the second signal", () => {
     expect(
       areaWith((s) => {
-        delete (s.colour as Json).patterns;
+        delete (s.color as Json).patterns;
         s.label = { template: "{title}: {density|number}" };
       }),
     ).toEqual([]);
@@ -185,16 +185,16 @@ describe("validating a shape style", () => {
   it("accepts distinct widths or dashes as the second signal", () => {
     expect(
       areaWith((s) => {
-        delete (s.colour as Json).patterns;
+        delete (s.color as Json).patterns;
         delete s.label;
-        (s.colour as Json).widths = [1, 2, 4];
+        (s.color as Json).widths = [1, 2, 4];
       }),
     ).toEqual([]);
     expect(
       areaWith((s) => {
-        delete (s.colour as Json).patterns;
+        delete (s.color as Json).patterns;
         delete s.label;
-        (s.colour as Json).dashes = ["solid", "dashed", "dotted"];
+        (s.color as Json).dashes = ["solid", "dashed", "dotted"];
       }),
     ).toEqual([]);
   });
@@ -202,7 +202,7 @@ describe("validating a shape style", () => {
   it("does not ask a single fixed class for a second signal", () => {
     expect(
       areaWith((s) => {
-        s.colour = { kind: "fixed", colour: "blue", label: "Area" };
+        s.color = { kind: "fixed", color: "blue", label: "Area" };
         delete s.label;
       }),
     ).toEqual([]);
@@ -211,68 +211,68 @@ describe("validating a shape style", () => {
   it("rejects a pattern on a line style", () => {
     expect(
       lineWith((s) => {
-        const colour = s.colour as { categories: Json[] };
-        (colour.categories[0] as Json).pattern = "dots";
+        const color = s.color as { categories: Json[] };
+        (color.categories[0] as Json).pattern = "dots";
       }).some((line) => line.includes("pattern")),
     ).toBe(true);
   });
 
-  const categoryCases: [string, (colour: Json) => void, string][] = [
+  const categoryCases: [string, (color: Json) => void, string][] = [
     [
       "a missing field",
       (c) => {
         c.field = "nothing";
       },
-      "style.colour.field:",
+      "style.color.field:",
     ],
     [
       "no categories",
       (c) => {
         c.categories = [];
       },
-      "style.colour.categories:",
+      "style.color.categories:",
     ],
     [
-      "an ordinal colour for a category",
+      "an ordinal color for a category",
       (c) => {
-        ((c.categories as Json[])[0] as Json).colour = "ordinal-1";
+        ((c.categories as Json[])[0] as Json).color = "ordinal-1";
       },
-      "style.colour.categories[0].colour:",
+      "style.color.categories[0].color:",
     ],
     [
       "a category with no words",
       (c) => {
         ((c.categories as Json[])[0] as Json).label = "";
       },
-      "style.colour.categories[0].label:",
+      "style.color.categories[0].label:",
     ],
     [
       "a duplicate category value",
       (c) => {
         ((c.categories as Json[])[1] as Json).value = "main";
       },
-      "style.colour.categories[1].value:",
+      "style.color.categories[1].value:",
     ],
     [
       "a bad width",
       (c) => {
         ((c.categories as Json[])[0] as Json).width = 0;
       },
-      "style.colour.categories[0].width:",
+      "style.color.categories[0].width:",
     ],
     [
       "a bad dash",
       (c) => {
         ((c.categories as Json[])[0] as Json).dash = "wavy";
       },
-      "style.colour.categories[0].dash:",
+      "style.color.categories[0].dash:",
     ],
     [
       "no other class",
       (c) => {
         c.other = {};
       },
-      "style.colour.other:",
+      "style.color.other:",
     ],
     [
       "all classes alike",
@@ -281,9 +281,9 @@ describe("validating a shape style", () => {
           delete category.width;
           delete category.dash;
         }
-        c.other = { label: "Other route", colour: "orange" };
+        c.other = { label: "Other route", color: "orange" };
       },
-      "style.colour: colour must not be the only signal",
+      "style.color: color must not be the only signal",
     ],
   ];
 
@@ -291,41 +291,41 @@ describe("validating a shape style", () => {
     "rejects a category line style with %s",
     (_name, change, expected) => {
       expect(
-        lineWith((s) => change(s.colour as Json)).some((line) =>
+        lineWith((s) => change(s.color as Json)).some((line) =>
           line.startsWith(expected),
         ),
       ).toBe(true);
     },
   );
 
-  const stepCases: [string, (colour: Json) => void, string][] = [
+  const stepCases: [string, (color: Json) => void, string][] = [
     [
       "descending minimums",
       (c) => {
         (c.steps as Json[]).reverse();
       },
-      "style.colour.steps: minimums must be ascending numbers",
+      "style.color.steps: minimums must be ascending numbers",
     ],
     [
-      "a categorical colour for a step",
+      "a categorical color for a step",
       (c) => {
-        ((c.steps as Json[])[0] as Json).colour = "orange";
+        ((c.steps as Json[])[0] as Json).color = "orange";
       },
-      "style.colour.steps[0].colour:",
+      "style.color.steps[0].color:",
     ],
     [
       "no steps",
       (c) => {
         c.steps = [];
       },
-      "style.colour.steps:",
+      "style.color.steps:",
     ],
     [
       "a missing field",
       (c) => {
         c.field = "nothing";
       },
-      "style.colour.field:",
+      "style.color.field:",
     ],
   ];
 
@@ -334,15 +334,15 @@ describe("validating a shape style", () => {
     (_name, change, expected) => {
       expect(
         areaWith((s) => {
-          s.colour = {
+          s.color = {
             kind: "steps",
             field: "density",
             steps: [
-              { min: 0, label: "Low", colour: "ordinal-1", pattern: "solid" },
-              { min: 10, label: "High", colour: "ordinal-5", pattern: "dots" },
+              { min: 0, label: "Low", color: "ordinal-1", pattern: "solid" },
+              { min: 10, label: "High", color: "ordinal-5", pattern: "dots" },
             ],
           };
-          change(s.colour as Json);
+          change(s.color as Json);
         }).some((line) => line.startsWith(expected)),
       ).toBe(true);
     },
@@ -351,12 +351,12 @@ describe("validating a shape style", () => {
   it("accepts steps whose patterns differ", () => {
     expect(
       areaWith((s) => {
-        s.colour = {
+        s.color = {
           kind: "steps",
           field: "density",
           steps: [
-            { min: 0, label: "Low", colour: "ordinal-1" },
-            { min: 10, label: "High", colour: "ordinal-5", pattern: "dots" },
+            { min: 0, label: "Low", color: "ordinal-1" },
+            { min: 10, label: "High", color: "ordinal-5", pattern: "dots" },
           ],
         };
         delete s.label;
@@ -364,14 +364,14 @@ describe("validating a shape style", () => {
     ).toEqual([]);
   });
 
-  it("rejects a fixed style with a bad colour or no words", () => {
+  it("rejects a fixed style with a bad color or no words", () => {
     const found = areaWith((s) => {
-      s.colour = { kind: "fixed", colour: "mauve", label: "" };
+      s.color = { kind: "fixed", color: "mauve", label: "" };
     });
-    expect(found.some((line) => line.startsWith("style.colour.colour:"))).toBe(
+    expect(found.some((line) => line.startsWith("style.color.color:"))).toBe(
       true,
     );
-    expect(found.some((line) => line.startsWith("style.colour.label:"))).toBe(
+    expect(found.some((line) => line.startsWith("style.color.label:"))).toBe(
       true,
     );
   });

@@ -6,7 +6,7 @@ import { PORT_NAMES } from "../contracts/portRegistry";
 import type { Services } from "../ports/services";
 import { createFakeServices } from "./createFakeServices";
 import { FakeClipboard } from "./FakeClipboard";
-import { FakeLayerCatalogue } from "./FakeLayerCatalogue";
+import { FakeLayerCatalog } from "./FakeLayerCatalog";
 import { FakeMapAdapter } from "./FakeMapAdapter";
 import { SAMPLE_FEED_LAYER } from "./layerFixtures";
 
@@ -89,7 +89,7 @@ describe("createFakeServices", () => {
 
   it("uses an override instead of the fake, leaving the fake available", () => {
     const clipboard = new FakeClipboard();
-    const layers = new FakeLayerCatalogue([SAMPLE_FEED_LAYER]);
+    const layers = new FakeLayerCatalog([SAMPLE_FEED_LAYER]);
     const services = createFakeServices({ clipboard, layers });
     expect(services.clipboard).toBe(clipboard);
     expect(services.layers).toBe(layers);

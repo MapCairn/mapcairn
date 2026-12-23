@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
-import { FakeMessageCatalogue } from "../fakes/FakeMessageCatalogue";
+import { FakeMessageCatalog } from "../fakes/FakeMessageCatalog";
 import { formatMessage } from "../messages/formatMessage";
 import type { Message } from "../ports/messages";
 import {
@@ -18,19 +18,19 @@ import {
 } from "./index";
 
 /** The English text of a message, as the live region would say it. */
-const EN = new FakeMessageCatalogue();
+const EN = new FakeMessageCatalog();
 
 const english = (value: Message) =>
-  formatMessage(new FakeMessageCatalogue(), value);
+  formatMessage(new FakeMessageCatalog(), value);
 
 describe("formatDistance (metric)", () => {
-  it("shows whole metres under a kilometre", () => {
+  it("shows whole meters under a kilometer", () => {
     expect(formatDistance(850, "metric", EN)).toBe("850 m");
     expect(formatDistance(0, "metric", EN)).toBe("0 m");
     expect(formatDistance(849.6, "metric", EN)).toBe("850 m");
   });
 
-  it("switches to kilometres when the rounded metres reach 1,000", () => {
+  it("switches to kilometers when the rounded meters reach 1,000", () => {
     expect(formatDistance(999.4, "metric", EN)).toBe("999 m");
     expect(formatDistance(999.6, "metric", EN)).toBe("1 km");
     expect(formatDistance(1000, "metric", EN)).toBe("1 km");
@@ -59,7 +59,7 @@ describe("formatDistance (imperial)", () => {
 });
 
 describe("formatArea (metric)", () => {
-  it("shows whole square metres under a hectare", () => {
+  it("shows whole square meters under a hectare", () => {
     expect(formatArea(850, "metric", EN)).toBe("850 m²");
     expect(formatArea(0, "metric", EN)).toBe("0 m²");
   });
@@ -71,7 +71,7 @@ describe("formatArea (metric)", () => {
     expect(formatArea(500_000, "metric", EN)).toBe("50 ha");
   });
 
-  it("switches to square kilometres at one square kilometre", () => {
+  it("switches to square kilometers at one square kilometer", () => {
     expect(formatArea(2_500_000, "metric", EN)).toBe("2.5 km²");
     expect(formatArea(250_000_000, "metric", EN)).toBe("250 km²");
   });
@@ -106,10 +106,10 @@ describe("readDistance and readArea", () => {
 
 describe("describeDistance", () => {
   it("spells the unit out, with correct singular and plural", () => {
-    expect(english(describeDistance(20, "metric"))).toBe("20 metres");
-    expect(english(describeDistance(1, "metric"))).toBe("1 metre");
-    expect(english(describeDistance(1250, "metric"))).toBe("1.25 kilometres");
-    expect(english(describeDistance(1000, "metric"))).toBe("1 kilometre");
+    expect(english(describeDistance(20, "metric"))).toBe("20 meters");
+    expect(english(describeDistance(1, "metric"))).toBe("1 meter");
+    expect(english(describeDistance(1250, "metric"))).toBe("1.25 kilometers");
+    expect(english(describeDistance(1000, "metric"))).toBe("1 kilometer");
     expect(english(describeDistance(100, "imperial"))).toBe("328 feet");
     expect(english(describeDistance(0.3048, "imperial"))).toBe("1 foot");
     expect(english(describeDistance(1609.344, "imperial"))).toBe("1 mile");
@@ -119,15 +119,15 @@ describe("describeDistance", () => {
 
 describe("describeArea", () => {
   it("spells the unit out, with correct singular and plural", () => {
-    expect(english(describeArea(850, "metric"))).toBe("850 square metres");
-    expect(english(describeArea(1, "metric"))).toBe("1 square metre");
+    expect(english(describeArea(850, "metric"))).toBe("850 square meters");
+    expect(english(describeArea(1, "metric"))).toBe("1 square meter");
     expect(english(describeArea(12_500, "metric"))).toBe("1.25 hectares");
     expect(english(describeArea(10_000, "metric"))).toBe("1 hectare");
     expect(english(describeArea(2_500_000, "metric"))).toBe(
-      "2.5 square kilometres",
+      "2.5 square kilometers",
     );
     expect(english(describeArea(1_000_000, "metric"))).toBe(
-      "1 square kilometre",
+      "1 square kilometer",
     );
     expect(english(describeArea(100, "imperial"))).toBe("1,076 square feet");
     expect(english(describeArea(0.09290304, "imperial"))).toBe("1 square foot");
@@ -145,19 +145,19 @@ describe("describeArea", () => {
 describe("measurements in another language", () => {
   it("returns the unit's key with the rounded figure, not English", () => {
     expect(describeDistance(1250, "metric")).toEqual({
-      key: "units.kilometre",
+      key: "units.kilometer",
       params: { count: 1.25 },
     });
     expect(describeArea(2_500_000, "metric")).toEqual({
-      key: "units.squareKilometre",
+      key: "units.squareKilometer",
       params: { count: 2.5 },
     });
   });
 
-  it("words a distance in the language of the catalogue that formats it", () => {
-    const afrikaans = new FakeMessageCatalogue({
+  it("words a distance in the language of the catalog that formats it", () => {
+    const afrikaans = new FakeMessageCatalog({
       language: "af",
-      overrides: { "units.kilometre": "{count} kilometer|{count} kilometer" },
+      overrides: { "units.kilometer": "{count} kilometer|{count} kilometer" },
     });
     expect(formatMessage(afrikaans, describeDistance(1250, "metric"))).toBe(
       "1,25 kilometer",
@@ -169,25 +169,21 @@ describe("measurements in another language", () => {
       formatDistance(
         1_234_567,
         "metric",
-        new FakeMessageCatalogue({ language: "de" }),
+        new FakeMessageCatalog({ language: "de" }),
       ),
     ).toBe("1.235 km");
     expect(
-      formatArea(
-        12_500,
-        "metric",
-        new FakeMessageCatalogue({ language: "de" }),
-      ),
+      formatArea(12_500, "metric", new FakeMessageCatalog({ language: "de" })),
     ).toBe("1,25 ha");
   });
 });
 
 describe("unit symbols and the reading pattern", () => {
-  it("takes each distance symbol from the catalogue", () => {
-    const messages = new FakeMessageCatalogue({
+  it("takes each distance symbol from the catalog", () => {
+    const messages = new FakeMessageCatalog({
       overrides: {
-        "units.symbol.metre": "mtr",
-        "units.symbol.kilometre": "kmt",
+        "units.symbol.meter": "mtr",
+        "units.symbol.kilometer": "kmt",
         "units.symbol.foot": "vt",
         "units.symbol.mile": "myl",
       },
@@ -198,12 +194,12 @@ describe("unit symbols and the reading pattern", () => {
     expect(formatDistance(2012, "imperial", messages)).toBe("1.25 myl");
   });
 
-  it("takes each area symbol from the catalogue", () => {
-    const messages = new FakeMessageCatalogue({
+  it("takes each area symbol from the catalog", () => {
+    const messages = new FakeMessageCatalog({
       overrides: {
-        "units.symbol.squareMetre": "m2",
+        "units.symbol.squareMeter": "m2",
         "units.symbol.hectare": "hek",
-        "units.symbol.squareKilometre": "km2",
+        "units.symbol.squareKilometer": "km2",
         "units.symbol.squareFoot": "vt2",
         "units.symbol.acre": "ak",
         "units.symbol.squareMile": "myl2",
@@ -218,19 +214,19 @@ describe("unit symbols and the reading pattern", () => {
   });
 
   it("lets a language put the symbol first, or close up to the figure", () => {
-    const symbolFirst = new FakeMessageCatalogue({
+    const symbolFirst = new FakeMessageCatalog({
       overrides: { "units.reading": "{symbol}\u00A0{number}" },
     });
     expect(formatDistance(1250, "metric", symbolFirst)).toBe("km\u00A01.25");
     expect(formatArea(12_500, "metric", symbolFirst)).toBe("ha\u00A01.25");
-    const closeUp = new FakeMessageCatalogue({
+    const closeUp = new FakeMessageCatalog({
       overrides: { "units.reading": "{number}{symbol}" },
     });
     expect(formatDistance(850, "metric", closeUp)).toBe("850m");
   });
 
-  it("writes the figure in the catalogue's digits and separators", () => {
-    const messages = new FakeMessageCatalogue({ language: "de" });
+  it("writes the figure in the catalog's digits and separators", () => {
+    const messages = new FakeMessageCatalog({ language: "de" });
     expect(formatDistance(1_234_567, "metric", messages)).toBe("1.235 km");
   });
 
@@ -243,15 +239,15 @@ describe("unit symbols and the reading pattern", () => {
 describe("the unit message keys", () => {
   it("are exactly the keys the unit tables hold, whichever way they drift", () => {
     const distanceKeys: Record<DistanceUnitMessageKey, true> = {
-      "units.metre": true,
-      "units.kilometre": true,
+      "units.meter": true,
+      "units.kilometer": true,
       "units.foot": true,
       "units.mile": true,
     };
     const areaKeys: Record<AreaUnitMessageKey, true> = {
-      "units.squareMetre": true,
+      "units.squareMeter": true,
       "units.hectare": true,
-      "units.squareKilometre": true,
+      "units.squareKilometer": true,
       "units.squareFoot": true,
       "units.acre": true,
       "units.squareMile": true,

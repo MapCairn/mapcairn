@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  createMessageCatalogue,
-  EN_GB_CATALOGUE,
-  type MessageCatalogue,
+  createMessageCatalog,
+  EN_US_CATALOG,
+  type MessageCatalog,
 } from "@mapcairn/core";
 import type { LitElement } from "lit";
 
-/** The SDK's English catalogue, for a test that draws a part with no services provider. */
-export const ENGLISH_MESSAGES: MessageCatalogue = createMessageCatalogue(
-  "en-GB",
-  EN_GB_CATALOGUE,
+/** The SDK's English catalog, for a test that draws a part with no services provider. */
+export const ENGLISH_MESSAGES: MessageCatalog = createMessageCatalog(
+  "en-US",
+  EN_US_CATALOG,
 );
 
 const mounted: Element[] = [];

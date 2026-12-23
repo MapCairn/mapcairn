@@ -2,8 +2,8 @@
 // Copyright MapCairn contributors
 import type {
   MapFeature,
+  MapFeatureClick,
   MapFeatureHit,
-  MapFeatureTap,
   MapTileOverlay,
 } from "@mapcairn/core";
 import type {
@@ -148,7 +148,7 @@ function sameTiles(a: MapTileOverlay, b: MapTileOverlay): boolean {
   return (
     a.tiles === b.tiles &&
     a.tileSize === b.tileSize &&
-    a.maxzoom === b.maxzoom &&
+    a.maxZoom === b.maxZoom &&
     sameBounds(a.bounds, b.bounds)
   );
 }
@@ -388,7 +388,7 @@ export class DataLayerStore {
   }
 
   /** The tap at a pixel, made by the topmost feature under it, or null when there are none. */
-  tapAt(x: number, y: number): MapFeatureTap | null {
+  tapAt(x: number, y: number): MapFeatureClick | null {
     const hits = this.hitsAt(x, y);
     const top = hits[0];
     return top
@@ -431,13 +431,13 @@ export class DataLayerStore {
     for (const feature of features) {
       const name = markerImageName(
         feature.shape,
-        feature.colour,
+        feature.color,
         feature.radius,
       );
       if (!map.hasImage(name)) {
         map.addImage(
           name,
-          markerImage(feature.shape, feature.colour, feature.radius),
+          markerImage(feature.shape, feature.color, feature.radius),
           { pixelRatio: MARKER_PIXEL_RATIO },
         );
       }

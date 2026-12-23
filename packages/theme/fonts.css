@@ -6,7 +6,7 @@
  * when the page holds a character in its unicode-range. The face covers
  * weights 400 to 600, the two the interface uses; a request for 700 clamps to
  * 600. The files are in the fonts folder beside this one, under the SIL Open
- * Font Licence 1.1 (fonts/OFL.txt). Serve them from your own origin and allow
+ * Font License 1.1 (fonts/OFL.txt). Serve them from your own origin and allow
  * it in font-src.
  *
  * The family name must match fontFamily in tokenValues.ts.

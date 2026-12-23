@@ -5,7 +5,7 @@ import { expect, test } from "./fixtures";
 
 /**
  * The draw toolbar's layout on a phone: it spans the screen's insets like the
- * bar and the sheet do, its status line is centred on the Shapes button and
+ * bar and the sheet do, its status line is centered on the Shapes button and
  * starts where the controls below it start, and the three actions in its row
  * (Undo, Redo and Delete) carry the same border, so the icon-only two do not
  * read as disabled beside Undo.
@@ -58,7 +58,7 @@ for (const theme of THEMES) {
         await mapPage.startDrawing();
       });
 
-      test("centres the status line on the Shapes button and starts it at the controls' edge", async ({
+      test("centers the status line on the Shapes button and starts it at the controls' edge", async ({
         mapPage,
       }) => {
         const status = await box(mapPage.drawStatus);

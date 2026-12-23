@@ -8,9 +8,9 @@ import type {
 } from "@mapcairn/core";
 import {
   computeScaleBar,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   MAX_IMAGE_SIDE_PX,
-  mapMetresPerPixel,
+  mapMetersPerPixel,
 } from "@mapcairn/core";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -67,7 +67,7 @@ const VISIBLE: VisibleMap = {
 };
 
 const DOT_DRAWING: MapImageDrawing = {
-  colour: "#112233",
+  color: "#112233",
   halo: "#ffffff",
   marks: [{ kind: "dot", position: { lat: 0, lng: 0 } }],
 };
@@ -263,7 +263,7 @@ describe("MapImageExporter", () => {
 
   describe("title, scale bar and legend", () => {
     const WORLD = { width: 1600, height: 1200 };
-    const messages = new FakeMessageCatalogue();
+    const messages = new FakeMessageCatalog();
     const SCALE_BAR = { units: "metric", messages } as const;
     const calls = () => canvasStub.contexts[0]?.calls ?? [];
     const texts = () => calls().filter((call) => call.method === "fillText");
@@ -281,7 +281,7 @@ describe("MapImageExporter", () => {
 
     /** What the bar says for the placement the tests use: the equator at zoom 2. */
     const expectedBar = computeScaleBar({
-      metresPerPixel: mapMetresPerPixel("flat", 0, 0, 2),
+      metersPerPixel: mapMetersPerPixel("flat", 0, 0, 2),
       maxWidthPx: IMAGE_SCALE_BAR_MAX_WIDTH_PX,
       ...SCALE_BAR,
     });
@@ -348,15 +348,15 @@ describe("MapImageExporter", () => {
       expect(methodsOf()).toEqual(["drawImage"]);
     });
 
-    it("draws a key of swatches and labels below the title, each swatch in its colour", async () => {
+    it("draws a key of swatches and labels below the title, each swatch in its color", async () => {
       const { exporter } = setup();
       await exporter.toImage({
         title: "Quakes",
         legend: {
           title: "Magnitude",
           entries: [
-            { label: "Under 4", colour: "#aabbcc" },
-            { label: "4 and over", colour: "#112233" },
+            { label: "Under 4", color: "#aabbcc" },
+            { label: "4 and over", color: "#112233" },
           ],
         },
       });
@@ -383,7 +383,7 @@ describe("MapImageExporter", () => {
       const { exporter } = setup();
       const entries = Array.from({ length: 80 }, (_, index) => ({
         label: `Entry ${index}`,
-        colour: "#445566",
+        color: "#445566",
       }));
       await exporter.toImage({
         title: "Many",
@@ -557,7 +557,7 @@ describe("MapImageExporter", () => {
       const image = exporter.toImage({ pixelRatio: 2 });
       let settled = false;
       const refused = expect(image).rejects.toMatchObject({
-        kind: "timed-out",
+        kind: "timeout",
       });
       void image.catch(() => {
         settled = true;
@@ -579,7 +579,7 @@ describe("MapImageExporter", () => {
       });
       const refused = expect(
         exporter.toImage({ pixelRatio: 2 }),
-      ).rejects.toMatchObject({ kind: "timed-out" });
+      ).rejects.toMatchObject({ kind: "timeout" });
       await vi.advanceTimersByTimeAsync(50);
       await refused;
     });
@@ -678,9 +678,9 @@ describe("MapImageExporter", () => {
 
     it("draws the title, scale bar and key of a requested image, with the render map's placement", async () => {
       const { exporter, host, render } = setupRender();
-      const messages = new FakeMessageCatalogue();
+      const messages = new FakeMessageCatalog();
       const bar = computeScaleBar({
-        metresPerPixel: mapMetresPerPixel("flat", 0, 0, 2),
+        metersPerPixel: mapMetersPerPixel("flat", 0, 0, 2),
         maxWidthPx: IMAGE_SCALE_BAR_MAX_WIDTH_PX,
         units: "imperial",
         messages,
@@ -689,7 +689,7 @@ describe("MapImageExporter", () => {
         pixelRatio: 2,
         title: "Title",
         scaleBar: { units: "imperial", messages },
-        legend: { entries: [{ label: "One", colour: "#445566" }] },
+        legend: { entries: [{ label: "One", color: "#445566" }] },
       });
       expect(host.placement).toHaveBeenCalledWith(render.asMap());
       const texts = (canvasStub.contexts[0]?.calls ?? [])

@@ -3,7 +3,7 @@
 import {
   type LanguageOption,
   languageDirection,
-  type MessageCatalogue,
+  type MessageCatalog,
   message,
 } from "@mapcairn/core";
 import type { Announce } from "../../ui/LiveRegion";
@@ -29,7 +29,7 @@ export interface LanguageItem {
  * @param automatic - The tag Automatic resolves to.
  */
 export function languageItems(
-  t: MessageCatalogue["t"],
+  t: MessageCatalog["t"],
   offered: readonly LanguageOption[],
   automatic: string,
 ): readonly LanguageItem[] {

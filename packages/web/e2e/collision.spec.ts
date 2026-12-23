@@ -317,7 +317,7 @@ for (const { viewport, textSize } of [
  * viewport, theme and chrome state, no two floating elements overlap,
  * none leaves the viewport (apart from the bottom sheet's documented
  * translation below the fold) and every control, the zoom buttons above all,
- * is the element under its own centre, so the credits never cover them.
+ * is the element under its own center, so the credits never cover them.
  *
  * Each run also repeats the states with "Show zoom buttons" switched on,
  * because an explicit "on" never yields to a short screen: that is when the
@@ -369,12 +369,12 @@ const KEYED_LAYERS =
   "#layers=earthquakes,volcano-alerts,fire-alerts,drought-alerts,flood-alerts,cyclones";
 
 /**
- * Brings the map key to open or minimised from the state it starts in, which
- * is minimised on a phone and open on a larger screen.
+ * Brings the map key to open or minimized from the state it starts in, which
+ * is minimized on a phone and open on a larger screen.
  */
 async function setMapKey(
   mapPage: MapPage,
-  state: "open" | "minimised",
+  state: "open" | "minimized",
 ): Promise<void> {
   const expanded = state === "open";
   if (
@@ -390,7 +390,7 @@ async function setMapKey(
 
 /*
  * The map key in the layout collision test (DESIGN.md, "Layout and slots").
- * With layers on, open and minimised, it shares the screen with no other
+ * With layers on, open and minimized, it shares the screen with no other
  * floating element in any chrome state, and stays inside the viewport. It
  * is either shown and clear, or it has given way (`data-crowded`, the
  * credits are open, or the sheet or side panel is open) and is hidden and
@@ -407,7 +407,7 @@ for (const viewport of MAP_KEY_VIEWPORTS) {
       await scriptSearch(page);
       await mapPage.goto(KEYED_LAYERS);
 
-      for (const keyState of ["open", "minimised"] as const) {
+      for (const keyState of ["open", "minimized"] as const) {
         await collapseCredits(mapPage);
         await setMapKey(mapPage, keyState);
         for (const state of CHROME_STATES) {
@@ -642,7 +642,7 @@ test("the cursor coordinates can be selected with the pointer that showed them",
  * a language with longer labels the popover rises to 80 px from the top, and a point at 80 px
  * (free before the coordinates showed) was under it on the CI runner.
  *
- * "Map on every side" first means one resting-point neighbourhood
+ * "Map on every side" first means one resting-point neighborhood
  * ({@link REST_MARGIN_PX}) of map around the point. Only when no point has that
  * much room does it accept {@link CHANNEL_MARGIN_PX}, so a narrow channel
  * counts as a fallback. At 320 px in a language with longer labels the open map key is wide enough
@@ -744,8 +744,8 @@ async function findFreeMapPoint(
         y <= box.bottom + channelMargin;
       const underReadout = (x: number, y: number) =>
         inside(readoutBox, x, y) || inside(popoverBox, x, y);
-      const centreX = document.documentElement.clientWidth / 2;
-      const centreY =
+      const centerX = document.documentElement.clientWidth / 2;
+      const centerY =
         document.documentElement.clientHeight * ANCHOR_HEIGHT_RATIO;
       const nearestWithRoom = (margin: number) => {
         let best: { x: number; y: number } | null = null;
@@ -755,8 +755,8 @@ async function findFreeMapPoint(
           y < document.documentElement.clientHeight;
           y += channelMargin
         ) {
-          for (let x = channelMargin; x < centreX * 2; x += channelMargin) {
-            const distance = Math.hypot(x - centreX, y - centreY);
+          for (let x = channelMargin; x < centerX * 2; x += channelMargin) {
+            const distance = Math.hypot(x - centerX, y - centerY);
             if (underReadout(x, y) || distance >= bestDistance) {
               continue;
             }
@@ -1156,7 +1156,7 @@ test("the credits popover keeps clear of the readout when the side panel opens f
 });
 
 /*
- * The "Looking up what is here" line shares the bottom-centre slot with the
+ * The "Looking up what is here" line shares the bottom-center slot with the
  * toolbars and banners. A tap's lookup is held until the line shows, then the
  * layout is read alone and with the credits popover open, in both themes at
  * every size of the matrix: the line must overlap, hide and leave nothing.

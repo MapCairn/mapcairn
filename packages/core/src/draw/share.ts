@@ -65,7 +65,7 @@ function encodeShape(shape: DrawShape): string {
   if (shape.kind === "circle") {
     return `c${writeNumber(Math.round(first.lat * SCALE))}${writeNumber(
       Math.round(first.lng * SCALE),
-    )}${writeNumber(Math.round(shape.radiusMetres ?? 0))}`;
+    )}${writeNumber(Math.round(shape.radiusMeters ?? 0))}`;
   }
   let lat = 0;
   let lng = 0;
@@ -81,11 +81,11 @@ function encodeShape(shape: DrawShape): string {
 }
 
 /**
- * The least radius, in metres, of a circle a link carries. The radius is
- * written in whole metres, so a smaller circle is left out rather than read
+ * The least radius, in meters, of a circle a link carries. The radius is
+ * written in whole meters, so a smaller circle is left out rather than read
  * back as one that is up to twice the size.
  */
-const MIN_SHARED_RADIUS_METRES = 1;
+const MIN_SHARED_RADIUS_METERS = 1;
 
 /** Whether `input` is a shape the draw rules accept, as a decoded part has to be. */
 function isDrawable(input: DrawShapeInput): boolean {
@@ -96,7 +96,7 @@ function isDrawable(input: DrawShapeInput): boolean {
 
 /**
  * The text of one shape in a link, or null when the link cannot carry it:
- * a circle under {@link MIN_SHARED_RADIUS_METRES}, or a shape that
+ * a circle under {@link MIN_SHARED_RADIUS_METERS}, or a shape that
  * {@link decodeShapes} would not accept as the text reads back, such as a line
  * whose two positions fall on the same unit of 0.00001 degrees or a polygon
  * that collapses on it. Checking what is read back keeps the writer and the
@@ -105,7 +105,7 @@ function isDrawable(input: DrawShapeInput): boolean {
 function linkPart(shape: DrawShape): string | null {
   if (
     shape.kind === "circle" &&
-    (shape.radiusMetres ?? 0) < MIN_SHARED_RADIUS_METRES
+    (shape.radiusMeters ?? 0) < MIN_SHARED_RADIUS_METERS
   ) {
     return null;
   }
@@ -116,9 +116,9 @@ function linkPart(shape: DrawShape): string | null {
 
 /**
  * The finished, valid shapes that {@link encodeShapes} leaves out because a
- * link cannot carry them: a circle of under a metre, and a line or polygon
+ * link cannot carry them: a circle of under a meter, and a line or polygon
  * too small to keep its shape when its positions are whole units of
- * 0.00001 degrees (about a metre). A caller says so, and offers a file.
+ * 0.00001 degrees (about a meter). A caller says so, and offers a file.
  */
 export function unsharableShapes(
   shapes: readonly DrawShape[],
@@ -129,11 +129,11 @@ export function unsharableShapes(
 /**
  * Writes finished, valid shapes as a short text for a link: one letter for
  * the kind (`p` point, `l` line, `g` polygon, `c` circle) and then the
- * positions as whole units of 0.00001 degrees (about a metre), the first
+ * positions as whole units of 0.00001 degrees (about a meter), the first
  * absolute and each later one as the step from the one before, every number
  * zigzagged and packed five bits to a character in the alphabet
  * `A-Z a-z 0-9 - _`. Shapes are separated by a full stop. Only link-safe characters are
- * used, so nothing needs escaping. A circle's radius is in whole metres.
+ * used, so nothing needs escaping. A circle's radius is in whole meters.
  *
  * A shape the link cannot carry (see {@link unsharableShapes}) is left out,
  * and a caller tells the person.
@@ -238,7 +238,7 @@ function decodeShape(part: string): DrawShapeInput | null {
     return {
       kind,
       vertices: [{ lat: lat / SCALE, lng: lng / SCALE }],
-      radiusMetres: radius,
+      radiusMeters: radius,
     };
   }
   const vertices = readVertices(numbers);

@@ -43,8 +43,8 @@ function subjectFor(
           adapter.simulateTileLayerRecovery(layerId),
         simulateLoading: (loading) => adapter.simulateLoading(loading),
         simulateUserZoom: (zoom) => adapter.simulateUserZoom(zoom),
-        simulateFeatureTap: (layerId, featureId) =>
-          adapter.simulateFeatureTap(layerId, featureId),
+        simulateFeatureClick: (layerId, featureId) =>
+          adapter.simulateFeatureClick(layerId, featureId),
         simulateFeatureHits: (hits) => adapter.simulateFeatureHits(hits),
         pointerDown: (latlng, pointer) =>
           adapter.simulatePointerDown(latlng, pointer),
@@ -95,7 +95,7 @@ describe("FakeMapAdapter", () => {
     const TILES = {
       tiles: "https://tiles.test/{z}/{y}/{x}.jpg",
       tileSize: 256 as const,
-      maxzoom: 9,
+      maxZoom: 9,
     };
 
     it("records each refresh of a drawn tile layer, in order", () => {
@@ -124,8 +124,8 @@ describe("FakeMapAdapter", () => {
           kind: "vector",
           source: {
             tiles: "https://v.test/{z}/{x}/{y}.pbf",
-            minzoom: 0,
-            maxzoom: 9,
+            minZoom: 0,
+            maxZoom: 9,
           },
           sourceLayer: "points",
         },
@@ -152,7 +152,7 @@ describe("FakeMapAdapter", () => {
     const TILES = {
       tiles: "https://tiles.test/{z}/{y}/{x}.jpg",
       tileSize: 256 as const,
-      maxzoom: 9,
+      maxZoom: 9,
     };
 
     function watched() {
@@ -408,7 +408,7 @@ describe("FakeMapAdapter", () => {
     expect((await adapter.toImage()).type).toBe("image/png");
     await expect(
       adapter.toImage({ size: { width: 100, height: 100 } }),
-    ).rejects.toMatchObject({ kind: "timed-out" });
+    ).rejects.toMatchObject({ kind: "timeout" });
     expect(
       (await adapter.toImage({ size: { width: 100, height: 100 } })).type,
     ).toBe("image/png");

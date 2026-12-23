@@ -32,7 +32,7 @@ export const dialog = style({
   padding: 0,
   border: "none",
   backgroundColor: "transparent",
-  color: tokens.colour.text,
+  color: tokens.color.text,
   fontFamily: tokens.type.family,
   overflow: "hidden",
   overscrollBehavior: "contain",
@@ -57,7 +57,7 @@ export const dialog = style({
 export const backdrop = style({
   position: "absolute",
   inset: 0,
-  backgroundColor: tokens.colour.scrim,
+  backgroundColor: tokens.color.scrim,
 });
 
 /**
@@ -116,10 +116,10 @@ export const field = style({
   minHeight: tokens.size.control,
   margin: 0,
   paddingInline: tokens.space.md,
-  border: `1px solid ${tokens.colour.controlBoundary}`,
+  border: `1px solid ${tokens.color.controlBoundary}`,
   borderRadius: tokens.radius.control,
   backgroundColor: "transparent",
-  color: tokens.colour.text,
+  color: tokens.color.text,
   fontFamily: tokens.type.family,
   fontWeight: tokens.type.weight.regular,
   fontSize: tokens.type.large.size,
@@ -127,7 +127,7 @@ export const field = style({
   letterSpacing: tokens.type.large.tracking,
   selectors: {
     "&:focus-visible": focusRingStyle,
-    "&::placeholder": { color: tokens.colour.textMuted, opacity: 1 },
+    "&::placeholder": { color: tokens.color.textMuted, opacity: 1 },
   },
 });
 
@@ -161,7 +161,7 @@ export const footer = style({
   gridArea: "footer",
   margin: 0,
   paddingBlockStart: tokens.space.xs,
-  color: tokens.colour.textMuted,
+  color: tokens.color.textMuted,
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
   letterSpacing: tokens.type.small.tracking,
@@ -185,7 +185,7 @@ export const listbox = style({
 
 /**
  * The cue that the list has more rows below: in the list's own grid cell, over
- * its foot, centred. It lets every pointer event through, so a tap on it
+ * its foot, centered. It lets every pointer event through, so a tap on it
  * reaches the row under it.
  */
 export const listMoreCue = style([
@@ -203,7 +203,7 @@ export const group = style({
   display: "flex",
   flexDirection: "column",
   selectors: {
-    "& + &": { borderBlockStart: `1px solid ${tokens.colour.hairline}` },
+    "& + &": { borderBlockStart: `1px solid ${tokens.color.hairline}` },
   },
 });
 
@@ -211,7 +211,7 @@ export const group = style({
 export const groupTitle = style({
   paddingBlock: tokens.space.xs,
   paddingInline: tokens.space.md,
-  color: tokens.colour.textMuted,
+  color: tokens.color.textMuted,
   fontWeight: tokens.type.weight.semibold,
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
@@ -220,7 +220,7 @@ export const groupTitle = style({
 
 /**
  * One row. The active row has a tint and a start bar (a border, so forced
- * colours still draws it), so it never relies on colour alone. A row that
+ * colors still draws it), so it never relies on color alone. A row that
  * cannot run is dimmed and says why.
  */
 export const option = style({
@@ -233,23 +233,23 @@ export const option = style({
   paddingBlock: tokens.space.xs,
   paddingInline: tokens.space.md,
   borderInlineStart: `${tokens.space.xxs} solid transparent`,
-  color: tokens.colour.text,
+  color: tokens.color.text,
   cursor: "pointer",
   fontSize: tokens.type.body.size,
   lineHeight: tokens.type.body.lineHeight,
   letterSpacing: tokens.type.body.tracking,
   selectors: {
     '&[aria-selected="true"]': {
-      backgroundColor: tokens.colour.selectedRow,
-      borderInlineStartColor: tokens.colour.accent,
+      backgroundColor: tokens.color.selectedRow,
+      borderInlineStartColor: tokens.color.accent,
     },
-    '&[aria-disabled="true"]': { color: tokens.colour.textMuted },
+    '&[aria-disabled="true"]': { color: tokens.color.textMuted },
   },
   "@media": {
     "(hover: hover)": {
       selectors: {
         '&:hover:not([aria-selected="true"])': {
-          backgroundColor: tokens.colour.hairline,
+          backgroundColor: tokens.color.hairline,
         },
       },
     },
@@ -267,7 +267,7 @@ export const optionText = style({
 
 /** The reason a row cannot run, in the quieter step. */
 export const reason = style({
-  color: tokens.colour.textMuted,
+  color: tokens.color.textMuted,
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
   letterSpacing: tokens.type.small.tracking,
@@ -276,7 +276,7 @@ export const reason = style({
 /** A row's state, such as On or Current. */
 export const detail = style({
   flexShrink: 0,
-  color: tokens.colour.textMuted,
+  color: tokens.color.textMuted,
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
   letterSpacing: tokens.type.small.tracking,

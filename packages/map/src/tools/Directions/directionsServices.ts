@@ -7,12 +7,12 @@ import type {
   Settings,
 } from "@mapcairn/core";
 import type { DirectionsPartServices } from "./directionsPart";
-import type { FreeCentre } from "./freeCentreTarget";
+import type { FreeCenter } from "./freeCenterTarget";
 
 /** What the Directions panel takes from the services. */
 export type DirectionsServiceReads = Omit<
   DirectionsPartServices,
-  "centre" | "direction"
+  "center" | "direction"
 >;
 
 /** What {@link directionsServiceReadsOf} reads from the services. */
@@ -45,15 +45,15 @@ export function directionsServiceReadsOf({
 
 /**
  * What the Directions panel is given, from what the services say
- * ({@link directionsServiceReadsOf}) and the page: `freeCentre` is the middle
+ * ({@link directionsServiceReadsOf}) and the page: `freeCenter` is the middle
  * of the part of the map the sheet or side panel leaves free, so "at the map
- * centre" is never under the sheet. `direction` is the page's reading
+ * center" is never under the sheet. `direction` is the page's reading
  * direction, given rather than read.
  */
 export function directionsServicesOf(
   reads: DirectionsServiceReads,
-  freeCentre: FreeCentre,
+  freeCenter: FreeCenter,
   direction: ReadingDirection,
 ): DirectionsPartServices {
-  return { ...reads, centre: freeCentre.position, direction };
+  return { ...reads, center: freeCenter.position, direction };
 }

@@ -31,7 +31,7 @@ import {
 const NOW = Date.UTC(2026, 10, 12, 12, 0, 0);
 
 const CAPE_TOWN: IdentifyTarget = {
-  latlng: { lat: -33.9249, lng: 18.4241 },
+  position: { lat: -33.9249, lng: 18.4241 },
   zoom: 10,
 };
 
@@ -80,7 +80,12 @@ describe("identifyUrl", () => {
   });
 
   it("uses the layer's own tolerance for the size of the box and the pixel in it", () => {
-    const url = identifyUrl(identifying({ tolerance: 3 }), {}, NOW, CAPE_TOWN);
+    const url = identifyUrl(
+      identifying({ tolerancePx: 3 }),
+      {},
+      NOW,
+      CAPE_TOWN,
+    );
     expect(url).toContain("&width=7&height=7&i=3&j=3");
     const [minx, , maxx] = boxOf(url);
     expect((maxx as number) - (minx as number)).toBeCloseTo(
@@ -89,7 +94,7 @@ describe("identifyUrl", () => {
     );
   });
 
-  it("fills longitude, latitude and the normalised zoom as written", () => {
+  it("fills longitude, latitude and the normalized zoom as written", () => {
     const url = identifyUrl(
       identifying({
         url: "https://api.test/at?lng={lng}&lat={lat}&zoom={zoom}",
@@ -103,15 +108,15 @@ describe("identifyUrl", () => {
 
   it("does not clamp the box at the edge of the world", () => {
     const url = identifyUrl(SAMPLE_IDENTIFY_LAYER, {}, NOW, {
-      latlng: { lat: 0, lng: 179.9999 },
+      position: { lat: 0, lng: 179.9999 },
       zoom: 10,
     });
     const [, , maxx] = boxOf(url);
     expect(maxx).toBeGreaterThan(20_037_508);
   });
 
-  it("centres the box on the clamped latitude near a pole while {lat} stays as tapped", () => {
-    const target = { latlng: { lat: 89, lng: 0 }, zoom: 10 };
+  it("centers the box on the clamped latitude near a pole while {lat} stays as tapped", () => {
+    const target = { position: { lat: 89, lng: 0 }, zoom: 10 };
     const [, miny, , maxy] = boxOf(
       identifyUrl(SAMPLE_IDENTIFY_LAYER, {}, NOW, target),
     );
@@ -132,7 +137,7 @@ describe("identifyUrl", () => {
       identifying({ url: "https://api.test/at?lng={lng}&lat={lat}" }),
       {},
       NOW,
-      { latlng: { lat: 0.000_001, lng: -0.000_000_4 }, zoom: 3 },
+      { position: { lat: 0.000_001, lng: -0.000_000_4 }, zoom: 3 },
     );
     expect(url).toBe("https://api.test/at?lng=0&lat=0.000001");
     expect(
@@ -140,7 +145,7 @@ describe("identifyUrl", () => {
         identifying({ url: "https://api.test/at?lng={lng}&zoom={zoom}" }),
         {},
         NOW,
-        { latlng: { lat: 1, lng: 10.5 }, zoom: 4 },
+        { position: { lat: 1, lng: 10.5 }, zoom: 4 },
       ),
     ).toBe("https://api.test/at?lng=10.5&zoom=4");
   });
@@ -148,23 +153,23 @@ describe("identifyUrl", () => {
   it.each([
     [
       "a coordinate that is not a number",
-      { latlng: { lat: Number.NaN, lng: 1 }, zoom: 5 },
+      { position: { lat: Number.NaN, lng: 1 }, zoom: 5 },
     ],
     [
       "a longitude that is infinite",
-      { latlng: { lat: 1, lng: Number.POSITIVE_INFINITY }, zoom: 5 },
+      { position: { lat: 1, lng: Number.POSITIVE_INFINITY }, zoom: 5 },
     ],
     [
       "a latitude that is infinite",
-      { latlng: { lat: Number.NEGATIVE_INFINITY, lng: 1 }, zoom: 5 },
+      { position: { lat: Number.NEGATIVE_INFINITY, lng: 1 }, zoom: 5 },
     ],
     [
       "a zoom that is not a number",
-      { latlng: { lat: 1, lng: 1 }, zoom: Number.NaN },
+      { position: { lat: 1, lng: 1 }, zoom: Number.NaN },
     ],
     [
       "a zoom that is infinite",
-      { latlng: { lat: 1, lng: 1 }, zoom: Number.POSITIVE_INFINITY },
+      { position: { lat: 1, lng: 1 }, zoom: Number.POSITIVE_INFINITY },
     ],
   ])("throws a geometry error for %s", (_name, at) => {
     expect(
@@ -211,7 +216,7 @@ describe("identifyUrl", () => {
 
 const decoders = createDecoderRegistry();
 
-const AT: IdentifyTarget = { latlng: { lat: -33.9, lng: 18.4 }, zoom: 12 };
+const AT: IdentifyTarget = { position: { lat: -33.9, lng: 18.4 }, zoom: 12 };
 
 function collection(...features: unknown[]): unknown {
   return { type: "FeatureCollection", features };
@@ -464,7 +469,7 @@ describe("identifyRequestUrl", () => {
     ["a zoom that is not a number", { ...CAPE_TOWN, zoom: Number.NaN }],
     [
       "a latitude that is not a number",
-      { ...CAPE_TOWN, latlng: { lat: Number.NaN, lng: 1 } },
+      { ...CAPE_TOWN, position: { lat: Number.NaN, lng: 1 } },
     ],
   ])("refuses %s with a layer error of kind invalid", (_name, at) => {
     expect(

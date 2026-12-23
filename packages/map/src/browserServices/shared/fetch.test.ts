@@ -21,7 +21,7 @@ describe("defaultFetch", () => {
 });
 
 describe("isAbortError", () => {
-  it("recognises the error a cancelled fetch rejects with", () => {
+  it("recognizes the error a canceled fetch rejects with", () => {
     expect(isAbortError(new DOMException("aborted", "AbortError"))).toBe(true);
   });
 

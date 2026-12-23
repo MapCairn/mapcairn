@@ -79,7 +79,7 @@ export class EditHandleController {
     this.host.emitDrag({
       id: this.gesture.id,
       phase: "start",
-      latlng: positionOf(event.lngLat),
+      position: positionOf(event.lngLat),
       moved: false,
     });
   }
@@ -93,7 +93,7 @@ export class EditHandleController {
         this.host.emitDrag({
           id: this.gesture.id,
           phase: "move",
-          latlng: positionOf(event.lngLat),
+          position: positionOf(event.lngLat),
           moved: true,
         });
       }
@@ -111,7 +111,7 @@ export class EditHandleController {
     }
   }
 
-  /** The pointer going up, or the touch being cancelled: ends the press in progress. */
+  /** The pointer going up, or the touch being canceled: ends the press in progress. */
   release(event: PointerLikeEvent): void {
     const gesture = this.gesture;
     this.gesture = null;
@@ -122,7 +122,7 @@ export class EditHandleController {
     this.host.emitDrag({
       id: gesture.id,
       phase: "end",
-      latlng: positionOf(event.lngLat),
+      position: positionOf(event.lngLat),
       moved: gesture.moved,
     });
   }

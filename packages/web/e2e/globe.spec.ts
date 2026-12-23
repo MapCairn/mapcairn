@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { mercatorUnproject, NORMALISED_TILE_SIZE } from "@mapcairn/core";
+import { mercatorUnproject, NORMALIZED_TILE_SIZE } from "@mapcairn/core";
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { mockLayerProviders } from "./support/layers";
@@ -17,7 +17,7 @@ const POPULATION_TILE =
 
 /** The latitude, in degrees, of the northern edge of row `y` at tile level `z`. */
 function tileNorthLatitude(z: number, y: number): number {
-  return mercatorUnproject({ x: 0, y: y * NORMALISED_TILE_SIZE }, z).lat;
+  return mercatorUnproject({ x: 0, y: y * NORMALIZED_TILE_SIZE }, z).lat;
 }
 
 function shapeGroup(page: Page) {
@@ -70,11 +70,11 @@ test.describe("map shape", () => {
     await expect(mapPage.host).toHaveAttribute("data-projection", "flat");
   });
 
-  test("paints the space around a globe in its own colour, from the first paint after a reload", async ({
+  test("paints the space around a globe in its own color, from the first paint after a reload", async ({
     page,
     mapPage,
   }) => {
-    const colours = () =>
+    const colors = () =>
       page.evaluate(() => {
         const host = document.querySelector("[data-map-host]") as HTMLElement;
         const engine = host.querySelector(".maplibregl-map") as HTMLElement;
@@ -84,17 +84,17 @@ test.describe("map shape", () => {
         ];
       });
     await mapPage.goto(VIEW);
-    const [flatHost, flatEngine] = await colours();
+    const [flatHost, flatEngine] = await colors();
     expect(flatEngine).toBe(flatHost);
 
     await mapPage.openMapOptions();
     await shapeGroup(page).getByRole("radio", { name: "Globe" }).click();
-    await expect.poll(async () => (await colours())[0]).not.toBe(flatHost);
-    const [globeHost, globeEngine] = await colours();
+    await expect.poll(async () => (await colors())[0]).not.toBe(flatHost);
+    const [globeHost, globeEngine] = await colors();
     expect(globeEngine).toBe(globeHost);
 
     // The pre-paint script marks a stored globe, so the placeholder that
-    // shows before the app mounts is already the globe's colour.
+    // shows before the app mounts is already the globe's color.
     await page.reload();
     expect(
       await page.evaluate(() =>
@@ -102,7 +102,7 @@ test.describe("map shape", () => {
       ),
     ).toBe("globe");
     await mapPage.waitForMap();
-    expect((await colours())[0]).toBe(globeHost);
+    expect((await colors())[0]).toBe(globeHost);
   });
 
   test("the population layer asks for no tile wholly south of 60 degrees south, where its provider serves opaque filler that a globe stretches into wedges at the pole", async ({
@@ -168,13 +168,13 @@ test.describe("map shape", () => {
     if (!box) {
       throw new Error("The map has no box.");
     }
-    const centreX = box.x + box.width / 2;
+    const centerX = box.x + box.width / 2;
     // Drag in the upper part of the map: on a phone the pin card's sheet covers the lower half.
     const y = box.y + box.height * 0.3;
     await expect(async () => {
-      await page.mouse.move(centreX - 75, y);
+      await page.mouse.move(centerX - 75, y);
       await page.mouse.down();
-      await page.mouse.move(centreX + 75, y, { steps: 10 });
+      await page.mouse.move(centerX + 75, y, { steps: 10 });
       await page.mouse.up();
       await expect(mapPage.pinMarker).toHaveCount(0, { timeout: 500 });
     }).toPass({ timeout: 15_000 });

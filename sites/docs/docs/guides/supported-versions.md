@@ -64,7 +64,7 @@ This is what an app can rely on across every 1.x release. It promises only what 
 
 - Dropping support for a MapLibre major version is a major release.
 - Widening the range to accept a newer MapLibre major version is a minor release, once the adapter's tests pass against it.
-- Raising the lower bound within the same MapLibre major version is a minor release, when a later engine release fixes something the adapter works around or adds something the SDK needs. It changes no exported name. The release notes of the minor before announce it, and the new bound is never a version the MapLibre project no longer supports. Without this, a workaround for an old engine's behaviour could only be removed with a major release.
+- Raising the lower bound within the same MapLibre major version is a minor release, when a later engine release fixes something the adapter works around or adds something the SDK needs. It changes no exported name. The release notes of the minor before announce it, and the new bound is never a version the MapLibre project no longer supports. Without this, a workaround for an old engine's behavior could only be removed with a major release.
 
 ## What is tested at the edges
 

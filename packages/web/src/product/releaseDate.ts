@@ -9,7 +9,7 @@ export interface ReleaseFacts {
   readonly date: string;
 }
 
-/** The months in British English, January first. */
+/** The months in English, January first. */
 const MONTHS = [
   "January",
   "February",
@@ -39,7 +39,7 @@ function isCalendarDay(year: number, month: number, day: number): boolean {
 }
 
 /**
- * A `YYYY-MM-DD` date as British English writes it ("21 November 2026"),
+ * A `YYYY-MM-DD` date as American English writes it ("November 21, 2026"),
  * from its digits alone, so the time zone of the build cannot move the day.
  * A day the calendar does not have, such as 31 February, is refused.
  */
@@ -55,5 +55,5 @@ export function formatReleaseDate(date: string): string {
   ) {
     throw new Error(`"${date}" is not a date written YYYY-MM-DD.`);
   }
-  return `${day} ${name} ${year}`;
+  return `${name} ${day}, ${year}`;
 }

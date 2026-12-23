@@ -5,7 +5,7 @@ import { MAX_MERCATOR_LATITUDE } from "../zoom/zoom";
 import { boundsAroundPoint } from "./boundsAroundPoint";
 import { measureLineDistance } from "./measurement";
 
-function distanceMetres(
+function distanceMeters(
   a: { lat: number; lng: number },
   b: { lat: number; lng: number },
 ): number {
@@ -18,18 +18,18 @@ function distanceMetres(
 }
 
 describe("boundsAroundPoint", () => {
-  it("is a box reaching the radius north, south, east and west of the centre", () => {
-    const centre = { lat: -33.92, lng: 18.42 };
-    const box = boundsAroundPoint(centre, 1000);
-    const north = { lat: box.north, lng: centre.lng };
-    const south = { lat: box.south, lng: centre.lng };
-    const east = { lat: centre.lat, lng: box.east };
-    const west = { lat: centre.lat, lng: box.west };
+  it("is a box reaching the radius north, south, east and west of the center", () => {
+    const center = { lat: -33.92, lng: 18.42 };
+    const box = boundsAroundPoint(center, 1000);
+    const north = { lat: box.north, lng: center.lng };
+    const south = { lat: box.south, lng: center.lng };
+    const east = { lat: center.lat, lng: box.east };
+    const west = { lat: center.lat, lng: box.west };
     for (const edge of [north, south, east, west]) {
-      expect(distanceMetres(centre, edge)).toBeCloseTo(1000, -1);
+      expect(distanceMeters(center, edge)).toBeCloseTo(1000, -1);
     }
-    expect(box.north + box.south).toBeCloseTo(2 * centre.lat, 9);
-    expect(box.east + box.west).toBeCloseTo(2 * centre.lng, 9);
+    expect(box.north + box.south).toBeCloseTo(2 * center.lat, 9);
+    expect(box.east + box.west).toBeCloseTo(2 * center.lng, 9);
   });
 
   it("is wider in degrees of longitude away from the equator", () => {
@@ -42,11 +42,11 @@ describe("boundsAroundPoint", () => {
   });
 
   it("collapses to the point for no radius, or a radius that is not a number", () => {
-    const centre = { lat: 10, lng: 20 };
+    const center = { lat: 10, lng: 20 };
     const point = { south: 10, west: 20, north: 10, east: 20 };
-    expect(boundsAroundPoint(centre, 0)).toEqual(point);
-    expect(boundsAroundPoint(centre, -5)).toEqual(point);
-    expect(boundsAroundPoint(centre, Number.NaN)).toEqual(point);
+    expect(boundsAroundPoint(center, 0)).toEqual(point);
+    expect(boundsAroundPoint(center, -5)).toEqual(point);
+    expect(boundsAroundPoint(center, Number.NaN)).toEqual(point);
   });
 
   it("stays inside the Web Mercator world in latitude and finite near the poles", () => {
@@ -57,16 +57,16 @@ describe("boundsAroundPoint", () => {
     expect(Number.isFinite(box.east)).toBe(true);
   });
 
-  it("stays centred across the antimeridian, with east past 180 rather than clamped", () => {
-    const centre = { lat: 0, lng: 179.9995 };
-    const box = boundsAroundPoint(centre, 200);
+  it("stays centered across the antimeridian, with east past 180 rather than clamped", () => {
+    const center = { lat: 0, lng: 179.9995 };
+    const box = boundsAroundPoint(center, 200);
     expect(box.east).toBeGreaterThan(180);
-    expect(box.east + box.west).toBeCloseTo(2 * centre.lng, 9);
-    expect(distanceMetres(centre, { lat: 0, lng: box.east })).toBeCloseTo(
+    expect(box.east + box.west).toBeCloseTo(2 * center.lng, 9);
+    expect(distanceMeters(center, { lat: 0, lng: box.east })).toBeCloseTo(
       200,
       0,
     );
-    expect(distanceMetres(centre, { lat: 0, lng: box.west })).toBeCloseTo(
+    expect(distanceMeters(center, { lat: 0, lng: box.west })).toBeCloseTo(
       200,
       0,
     );
@@ -78,10 +78,10 @@ describe("boundsAroundPoint", () => {
     expect(box.east).toBe(360);
   });
 
-  it("stays centred across the antimeridian on the western side too", () => {
-    const centre = { lat: -17, lng: -179.9995 };
-    const box = boundsAroundPoint(centre, 200);
+  it("stays centered across the antimeridian on the western side too", () => {
+    const center = { lat: -17, lng: -179.9995 };
+    const box = boundsAroundPoint(center, 200);
     expect(box.west).toBeLessThan(-180);
-    expect(box.east + box.west).toBeCloseTo(2 * centre.lng, 9);
+    expect(box.east + box.west).toBeCloseTo(2 * center.lng, 9);
   });
 });

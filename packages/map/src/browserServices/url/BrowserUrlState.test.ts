@@ -99,7 +99,7 @@ describe("BrowserUrlState", () => {
     expect(window.location.hash).toBe("#basemap=c");
   });
 
-  it("honours a custom debounce", () => {
+  it("honors a custom debounce", () => {
     const { url, timers } = make({ debounceMs: 50 });
     url.write({ basemapId: "a" });
     expect(timers.delays).toEqual([50]);

@@ -28,11 +28,11 @@ const ROOT = path.resolve(
   "..",
 );
 
-/** The folders whose commits count towards a release. */
+/** The folders whose commits count toward a release. */
 export const SDK_FOLDERS = SDK_PACKAGES.map((name) => `packages/${name}`);
 
 /**
- * Files that stand for behaviour no type shows: links that must keep reading
+ * Files that stand for behavior no type shows: links that must keep reading
  * and definitions that must keep validating (`sites/docs/docs/guides/public-api.md`).
  * Removing or editing an entry is a likely breaking change; adding one is not.
  */
@@ -357,7 +357,7 @@ function contributorsToThank(pullRequests, sources, notices) {
 }
 
 /**
- * The package folders whose commits count towards a release: the SDK packages,
+ * The package folders whose commits count toward a release: the SDK packages,
  * and every package folder that held API reports at the last release tag (the
  * host and other private packages hold none), so a commit that only removes a
  * package the release set no longer lists still counts.

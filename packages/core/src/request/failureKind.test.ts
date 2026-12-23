@@ -8,8 +8,8 @@ import { failureKindForStatus, isRequestFailureKind } from "./failureKind";
 describe("failureKindForStatus", () => {
   it.each([
     [0, "network"],
-    [401, "unauthorised"],
-    [403, "unauthorised"],
+    [401, "unauthorized"],
+    [403, "unauthorized"],
     [429, "rate-limited"],
     [500, "server"],
     [503, "server"],
@@ -50,7 +50,7 @@ describe("REQUEST_FAILURE_KINDS", () => {
       "network",
       "rate-limited",
       "server",
-      "unauthorised",
+      "unauthorized",
     ]);
   });
 

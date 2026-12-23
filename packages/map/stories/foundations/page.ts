@@ -66,7 +66,7 @@ export interface TableSpec {
   readonly rows: readonly (readonly Content[])[];
 }
 
-/** A table in a focusable, labelled region, so a wide one scrolls with the keyboard. */
+/** A table in a focusable, labeled region, so a wide one scrolls with the keyboard. */
 export function dataTable({ caption, headers, rows }: TableSpec): HTMLElement {
   const head = make(
     "tr",

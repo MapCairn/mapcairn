@@ -7,7 +7,7 @@
  *
  * @remarks
  * Run with `pnpm --filter @mapcairn/web run generate:og-image` after the brand copy
- * or colours change. The layout is shared with the product page's card
+ * or colors change. The layout is shared with the product page's card
  * (`generateSdkOgImage.ts`) and lives in `src/product/shareCard.ts`.
  */
 import { fileURLToPath } from "node:url";

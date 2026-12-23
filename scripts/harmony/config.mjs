@@ -12,7 +12,7 @@
  * engine style file, committed basemap assets and map style definitions, tests
  * and fixtures, and build output. The inline script in `packages/web/src/app/themeBootstrap.ts`
  * is a string, so it needs no exemption: no rule here reads inside a string
- * except for colour and selector patterns, and the markup of a Lit template.
+ * except for color and selector patterns, and the markup of a Lit template.
  */
 
 /**
@@ -27,11 +27,11 @@ export const EXEMPT_SURFACES = [
   },
   {
     pattern: /^packages\/theme\/src\/tokenValues\.ts$/,
-    reason: "Token values (colours, scales, z-index numbers) live here.",
+    reason: "Token values (colors, scales, z-index numbers) live here.",
   },
   {
     pattern: /^packages\/theme\/src\/contrast(\.test)?\.ts$/,
-    reason: "Contrast maths and its tests work on raw colour values.",
+    reason: "Contrast math and its tests work on raw color values.",
   },
   {
     pattern: /^packages\/adapter-maplibre\/src\/styles\.css\.ts$/,
@@ -41,7 +41,7 @@ export const EXEMPT_SURFACES = [
   {
     pattern: /^packages\/core\/src\/basemaps\//,
     reason:
-      "Basemap definitions are data: committed basemap assets and map style definitions carry their own colours and fonts.",
+      "Basemap definitions are data: committed basemap assets and map style definitions carry their own colors and fonts.",
   },
 ];
 

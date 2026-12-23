@@ -14,7 +14,7 @@ export async function setOptions(element, options) {
 
 /** Calls the element's own method, which draws nothing until the map is. */
 export function showResult(element, lat, lng) {
-  element.showResult({ centre: { lat, lng } });
+  element.showResult({ center: { lat, lng } });
 }
 
 /** Reads a property back, to show that it holds an object and not text. */

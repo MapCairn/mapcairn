@@ -10,7 +10,7 @@ import { PROPERTY_PARAMETERS } from "../propertyTesting/propertyParameters";
 import { boundsOfPoints } from "./boundsOfPoints";
 import { measureLineDistance } from "./measurement";
 
-/** The widest a generated set reaches either side of its centre, so a set is under half the world wide and its short way is unambiguous. */
+/** The widest a generated set reaches either side of its center, so a set is under half the world wide and its short way is unambiguous. */
 const MAX_OFFSET_DEGREES = 60;
 const MAX_LATITUDE_DEGREES = 60;
 /** How far two longitudes may differ and still be the same place, as `GAP_EPSILON` in `boundsOfPaths`. */
@@ -34,17 +34,17 @@ const offsets = fc.array(
   { minLength: MIN_POINTS, maxLength: MAX_POINTS },
 );
 
-/** A centre longitude anywhere, with a bias to land on and near the antimeridian. */
-const centres = fc.oneof(
+/** A center longitude anywhere, with a bias to land on and near the antimeridian. */
+const centers = fc.oneof(
   fc.double({ min: -180, max: 180, noNaN: true }),
   fc.double({ min: 150, max: 180, noNaN: true }),
   fc.double({ min: -180, max: -150, noNaN: true }),
 );
 
-function placeAt(centre: number, spread: readonly LatLng[]): LatLng[] {
+function placeAt(center: number, spread: readonly LatLng[]): LatLng[] {
   return spread.map(({ lat, lng }) => ({
     lat,
-    lng: wrapLongitude(centre + lng),
+    lng: wrapLongitude(center + lng),
   }));
 }
 
@@ -61,10 +61,10 @@ describe("boundsOfPoints, wherever a set of points sits on the globe", () => {
   /** The same checks the property makes, so a counterexample can be kept as a fixed case. */
   function expectShiftKeepsTheFit(
     spread: readonly LatLng[],
-    centre: number,
+    center: number,
   ): void {
     const reference = placeAt(0, spread);
-    const shifted = placeAt(centre, spread);
+    const shifted = placeAt(center, spread);
     const referenceBounds = boundsOfPoints(reference);
     const shiftedBounds = boundsOfPoints(shifted);
     if (!referenceBounds || !shiftedBounds) {
@@ -89,7 +89,7 @@ describe("boundsOfPoints, wherever a set of points sits on the globe", () => {
     expect(
       Math.abs(
         wrapLongitude(
-          shiftedView.center.lng - (referenceView.center.lng + centre),
+          shiftedView.center.lng - (referenceView.center.lng + center),
         ),
       ),
     ).toBeLessThan(LONGITUDE_TOLERANCE_DEGREES);
@@ -97,15 +97,15 @@ describe("boundsOfPoints, wherever a set of points sits on the globe", () => {
 
   it("keeps the width, the distances and the fit when the set is shifted across the antimeridian", () => {
     fc.assert(
-      fc.property(offsets, centres, (spread, centre) => {
-        expectShiftKeepsTheFit(spread, centre);
+      fc.property(offsets, centers, (spread, center) => {
+        expectShiftKeepsTheFit(spread, center);
       }),
       PROPERTY_PARAMETERS,
     );
   });
 
   it("keeps the fit when the middle of the box lands within rounding of the antimeridian", () => {
-    // A set 120 wide, centred 150 east: its middle is 180 on one side and
+    // A set 120 wide, centered 150 east: its middle is 180 on one side and
     // 180 less a rounding error on the other, which wrap to opposite ends.
     expectShiftKeepsTheFit(
       [
@@ -119,8 +119,8 @@ describe("boundsOfPoints, wherever a set of points sits on the globe", () => {
 
   it("holds every point inside the box it returns", () => {
     fc.assert(
-      fc.property(offsets, centres, (spread, centre) => {
-        const points = placeAt(centre, spread);
+      fc.property(offsets, centers, (spread, center) => {
+        const points = placeAt(center, spread);
         const bounds = boundsOfPoints(points);
         if (!bounds) {
           throw new Error("A finite set has bounds.");

@@ -1,10 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import {
-  EN_GB_CATALOGUE,
-  FakeMessageCatalogue,
-  type LatLng,
-} from "@mapcairn/core";
+import { EN_US_CATALOG, FakeMessageCatalog, type LatLng } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
 import type { PinCardSnapshot } from "../../tools/PinCard/pinCardSession";
 import {
@@ -16,8 +12,8 @@ import {
 const POSITION: LatLng = { lat: -26.2041, lng: 28.0473 };
 
 describe("pinSectionContent", () => {
-  it("looks up every word by key, in the language of the catalogue", () => {
-    const messages = new FakeMessageCatalogue({
+  it("looks up every word by key, in the language of the catalog", () => {
+    const messages = new FakeMessageCatalog({
       language: "af",
       overrides: {
         "panels.pin.title": "Speld",
@@ -72,13 +68,13 @@ describe("pinSectionContent", () => {
     );
   });
 
-  it("says the catalogue's note about the lookup, which names no provider, when the host gives none", () => {
-    const card = pinCardContent(new FakeMessageCatalogue());
-    expect(card.lookupNote).toBe(EN_GB_CATALOGUE["tools.pin.lookupNote"]);
+  it("says the catalog's note about the lookup, which names no provider, when the host gives none", () => {
+    const card = pinCardContent(new FakeMessageCatalog());
+    expect(card.lookupNote).toBe(EN_US_CATALOG["tools.pin.lookupNote"]);
   });
 
   it("says the host's note instead, and keeps an empty one empty", () => {
-    const messages = new FakeMessageCatalogue();
+    const messages = new FakeMessageCatalog();
     expect(pinCardContent(messages, "Sends it to Example.").lookupNote).toBe(
       "Sends it to Example.",
     );

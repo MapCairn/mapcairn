@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { message } from "../messages/formatMessage";
-import type { Message, MessageCatalogue } from "../ports/messages";
+import type { Message, MessageCatalog } from "../ports/messages";
 import type { UnitSystem } from "../ports/settings";
 import {
-  feetToMetres,
-  kilometresToMetres,
-  metresToFeet,
-  metresToKilometres,
-  metresToMiles,
-  milesToMetres,
+  feetToMeters,
+  kilometersToMeters,
+  metersToFeet,
+  metersToKilometers,
+  metersToMiles,
+  milesToMeters,
 } from "../units/conversions";
 import {
   type DistanceUnit,
@@ -21,14 +21,14 @@ import { writeDistanceReading } from "../units/reading";
  * What the scale bar needs to know.
  */
 export interface ScaleBarInput {
-  /** Ground resolution at the map centre, in metres per pixel. */
-  readonly metresPerPixel: number;
+  /** Ground resolution at the map center, in meters per pixel. */
+  readonly metersPerPixel: number;
   /** The widest the bar may be, in CSS pixels. */
   readonly maxWidthPx: number;
-  /** Whether the bar is labelled in metric or imperial units. */
+  /** Whether the bar is labeled in metric or imperial units. */
   readonly units: UnitSystem;
-  /** The catalogue the visible label is written with: its digits, symbols and order. */
-  readonly messages: MessageCatalogue;
+  /** The catalog the visible label is written with: its digits, symbols and order. */
+  readonly messages: MessageCatalog;
 }
 
 /** A scale bar ready to draw and to read aloud. */
@@ -41,7 +41,7 @@ export interface ScaleBar {
   readonly unit: DistanceUnit;
   /** Short visible text, for example "200 m". */
   readonly label: string;
-  /** Spoken text, for example "Scale: 200 metres", as a message to format. */
+  /** Spoken text, for example "Scale: 200 meters", as a message to format. */
   readonly accessibleLabel: Message<"scale.label">;
 }
 
@@ -60,14 +60,14 @@ function niceStep(max: number): number {
   }
 }
 
-function toMetres(value: number, unit: DistanceUnit): number {
+function toMeters(value: number, unit: DistanceUnit): number {
   switch (unit) {
     case "km":
-      return kilometresToMetres(value);
+      return kilometersToMeters(value);
     case "ft":
-      return feetToMetres(value);
+      return feetToMeters(value);
     case "mi":
-      return milesToMetres(value);
+      return milesToMeters(value);
     default:
       return value;
   }
@@ -77,7 +77,7 @@ function buildScaleBar(
   value: number,
   unit: DistanceUnit,
   widthPx: number,
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
 ): ScaleBar {
   return {
     widthPx,
@@ -93,31 +93,31 @@ function buildScaleBar(
 /**
  * Chooses a round-number scale bar that fits in `maxWidthPx`.
  *
- * Steps are 1, 2 or 5 times a power of ten. Metric switches from metres to
- * kilometres at 1,000 m and imperial from feet to miles at one mile. When the
+ * Steps are 1, 2 or 5 times a power of ten. Metric switches from meters to
+ * kilometers at 1,000 m and imperial from feet to miles at one mile. When the
  * input cannot produce a bar (zero, negative or non-finite resolution or
  * width) it returns a zero-width bar instead of throwing.
  */
 export function computeScaleBar(input: ScaleBarInput): ScaleBar {
-  const { metresPerPixel, maxWidthPx, units, messages } = input;
-  const maxMetres = metresPerPixel * maxWidthPx;
-  if (!Number.isFinite(maxMetres) || maxMetres <= 0) {
+  const { metersPerPixel, maxWidthPx, units, messages } = input;
+  const maxMeters = metersPerPixel * maxWidthPx;
+  if (!Number.isFinite(maxMeters) || maxMeters <= 0) {
     return buildScaleBar(0, units === "metric" ? "m" : "ft", 0, messages);
   }
 
   let unit: DistanceUnit;
   let maxInUnit: number;
   if (units === "metric") {
-    const useKilometres = maxMetres >= 1000;
-    unit = useKilometres ? "km" : "m";
-    maxInUnit = useKilometres ? metresToKilometres(maxMetres) : maxMetres;
+    const useKilometers = maxMeters >= 1000;
+    unit = useKilometers ? "km" : "m";
+    maxInUnit = useKilometers ? metersToKilometers(maxMeters) : maxMeters;
   } else {
-    const useMiles = maxMetres >= milesToMetres(1);
+    const useMiles = maxMeters >= milesToMeters(1);
     unit = useMiles ? "mi" : "ft";
-    maxInUnit = useMiles ? metresToMiles(maxMetres) : metresToFeet(maxMetres);
+    maxInUnit = useMiles ? metersToMiles(maxMeters) : metersToFeet(maxMeters);
   }
 
   const value = niceStep(maxInUnit);
-  const widthPx = Math.min(maxWidthPx, toMetres(value, unit) / metresPerPixel);
+  const widthPx = Math.min(maxWidthPx, toMeters(value, unit) / metersPerPixel);
   return buildScaleBar(value, unit, widthPx, messages);
 }

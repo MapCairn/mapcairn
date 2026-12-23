@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import {
   createFormatterRegistry,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   type FeedLayerDefinition,
   SAMPLE_FEED_LAYER,
   SAMPLE_IDENTIFY_LAYER,
@@ -15,7 +15,7 @@ import { featureTitle } from "./featureTitle";
 const formatters = createFormatterRegistry();
 const context = {
   now: Date.UTC(2026, 10, 12, 12),
-  catalogue: new FakeMessageCatalogue(),
+  catalog: new FakeMessageCatalog(),
 };
 
 describe("featureTitle", () => {

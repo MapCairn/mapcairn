@@ -7,7 +7,7 @@ export {
   type AccentRole,
   type DerivedRole,
   type DerivedSource,
-  type FillColours,
+  type FillColors,
   type ResolveAccentOptions,
   resolveAccent,
 } from "./accent";
@@ -19,15 +19,15 @@ export {
   type ThemeShape,
 } from "./checkThemeContrast";
 export type {
-  InvalidColour,
-  InvalidColourReason,
-  ThemeColours,
-} from "./colourReason";
+  InvalidColor,
+  InvalidColorReason,
+  ThemeColors,
+} from "./colorReason";
 export {
-  type ColourInput,
+  type ColorInput,
   compositeOver,
   contrastRatio,
-  parseColour,
+  parseColor,
   type Rgba,
   toHex,
 } from "./contrast";
@@ -35,7 +35,7 @@ export type {
   BackdropName,
   ContrastBackground,
   PairKind,
-  ThemeColourRole,
+  ThemeColorRole,
 } from "./contrastPairs";
 export {
   createThemeStylesheet,
@@ -54,11 +54,11 @@ export {
   tokens,
 } from "./tokens.css";
 /**
- * Every design-token value as plain typed data: the oklch colours, spacing,
+ * Every design-token value as plain typed data: the oklch colors, spacing,
  * sizes and type scale that `tokens` turns into CSS custom properties. Read it
  * where the value itself is needed, such as in a contrast calculation.
  * @beta The names and shapes of the values behind the token contract are the
- *   SDK's to change; a host reads `tokens` and the colour roles, and `ThemeName`
+ *   SDK's to change; a host reads `tokens` and the color roles, and `ThemeName`
  *   and `ZLayerName` are exported on their own.
  */
 export * as tokenValues from "./tokenValues";

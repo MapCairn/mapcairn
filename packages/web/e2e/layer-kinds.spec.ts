@@ -23,7 +23,7 @@ import { settleFrames, TIMER_SLACK_MS, VIEW_SETTLE_MS } from "./support/timers";
  * defined in `support/kindLayers.ts`, and answered by the test.
  */
 
-const AT_CENTRE = "map=7.00/30.00000/31.00000";
+const AT_CENTER = "map=7.00/30.00000/31.00000";
 
 async function expectLegendToFit(
   list: import("@playwright/test").Locator,
@@ -70,7 +70,7 @@ test.describe("layer kinds", () => {
       mapPage,
     }) => {
       const requests = await mockKindData(page);
-      await mapPage.goto(`#layers=kind-heat&${AT_CENTRE}`);
+      await mapPage.goto(`#layers=kind-heat&${AT_CENTER}`);
       await mapPage.openMapOptions();
       await expect(page.getByTestId("layer-status-kind-heat")).toContainText(
         "4 shown",
@@ -209,14 +209,14 @@ test.describe("layer kinds", () => {
         .split(",")
         .map(Number) as [number, number, number, number];
       expect(nextWest).toBeGreaterThan(west);
-      const centre = async () => (await mapPage.hashView())?.lng ?? Number.NaN;
-      await expect.poll(centre).toBeGreaterThan(nextWest);
-      await expect.poll(centre).toBeLessThan(nextEast);
+      const center = async () => (await mapPage.hashView())?.lng ?? Number.NaN;
+      await expect.poll(center).toBeGreaterThan(nextWest);
+      await expect.poll(center).toBeLessThan(nextEast);
     });
   });
 
   test.describe("several features under one tap", () => {
-    async function openAtCentre(page: import("@playwright/test").Page) {
+    async function openAtCenter(page: import("@playwright/test").Page) {
       await mockKindData(page);
     }
 
@@ -224,8 +224,8 @@ test.describe("layer kinds", () => {
       page,
       mapPage,
     }) => {
-      await openAtCentre(page);
-      await mapPage.goto(`#layers=kind-areas,kind-points&${AT_CENTRE}`);
+      await openAtCenter(page);
+      await mapPage.goto(`#layers=kind-areas,kind-points&${AT_CENTER}`);
       await mapPage.openMapOptions();
       await expect(page.getByTestId("layer-status-kind-points")).toContainText(
         "1 shown",
@@ -253,8 +253,8 @@ test.describe("layer kinds", () => {
       page,
       mapPage,
     }) => {
-      await openAtCentre(page);
-      await mapPage.goto(`#layers=kind-areas,kind-points&${AT_CENTRE}`);
+      await openAtCenter(page);
+      await mapPage.goto(`#layers=kind-areas,kind-points&${AT_CENTER}`);
       await mapPage.openMapOptions();
       await expect(page.getByTestId("layer-status-kind-points")).toContainText(
         "1 shown",
@@ -275,7 +275,7 @@ test.describe("layer kinds", () => {
       await mapPage.region.focus();
       await page.keyboard.press("i");
       await expect(mapPage.politeAnnouncer).toContainText(
-        "No features at the centre of the map.",
+        "No features at the center of the map.",
       );
     });
   });
@@ -286,7 +286,7 @@ test.describe("layer kinds", () => {
       mapPage,
     }) => {
       await mockKindData(page);
-      await mapPage.goto(`#layers=kind-areas&${AT_CENTRE}`);
+      await mapPage.goto(`#layers=kind-areas&${AT_CENTER}`);
       await mapPage.openMapOptions();
       await expect(page.getByTestId("layer-status-kind-areas")).toContainText(
         "2 shown",
@@ -333,7 +333,7 @@ test.describe("layer kinds", () => {
     mapPage,
   }) => {
     await mockKindData(page);
-    await mapPage.goto(`#layers=kind-areas,kind-points,kind-heat&${AT_CENTRE}`);
+    await mapPage.goto(`#layers=kind-areas,kind-points,kind-heat&${AT_CENTER}`);
     await mapPage.openMapOptions();
     await expect(page.getByTestId("layer-status-kind-heat")).toContainText(
       "4 shown",
@@ -359,7 +359,7 @@ test.describe("long layer units", () => {
     await mockKindData(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await mapPage.goto(
-      `#layers=kind-long-unit-areas,kind-long-unit-heat&${AT_CENTRE}`,
+      `#layers=kind-long-unit-areas,kind-long-unit-heat&${AT_CENTER}`,
     );
 
     await mapPage.mapKeyToggle.click();

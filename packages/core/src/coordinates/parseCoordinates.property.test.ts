@@ -2,7 +2,7 @@
 // Copyright MapCairn contributors
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { FakeMessageCatalogue } from "../fakes/FakeMessageCatalogue";
+import { FakeMessageCatalog } from "../fakes/FakeMessageCatalog";
 import { formatLatitude, formatLongitude, hemispheresFor } from "../format";
 import { PROPERTY_PARAMETERS } from "../propertyTesting/propertyParameters";
 import {
@@ -36,9 +36,9 @@ const FRAGMENTS = [
 const LAT = fc.integer({ min: -90_000_000, max: 90_000_000 });
 const LNG = fc.integer({ min: -180_000_000, max: 180_000_000 });
 
-const hemispheres = hemispheresFor(new FakeMessageCatalogue());
+const hemispheres = hemispheresFor(new FakeMessageCatalog());
 const afrikaans = hemispheresFor(
-  new FakeMessageCatalogue({
+  new FakeMessageCatalog({
     language: "af",
     overrides: {
       "format.hemisphereEast": "O",
@@ -110,7 +110,7 @@ describe("parseCoordinates properties", () => {
     );
   });
 
-  it("reads degrees, minutes and seconds to within a centimetre", () => {
+  it("reads degrees, minutes and seconds to within a centimeter", () => {
     const dms = fc.record({
       degrees: fc.integer({ min: 0, max: 89 }),
       minutes: fc.integer({ min: 0, max: 59 }),

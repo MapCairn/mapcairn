@@ -34,7 +34,7 @@ function inputs(own: Partial<MapReaderInputs> = {}) {
     layers,
     adapter: adapterOf(HITS),
     identifies: true,
-    freeCentre: () => null,
+    freeCenter: () => null,
     ...own,
   };
   return { all, layers, reader: createMapReader(all) };
@@ -49,7 +49,7 @@ describe("createMapReader", () => {
     expect(reader.drawing.selectAt).toBe(all.draw.selectAt);
     expect(reader.drawing.discardDraft).toBe(all.draw.discardDraft);
     expect(reader.directions.addStop).toBe(all.directions.addStop);
-    expect(reader.freeCentre).toBe(all.freeCentre);
+    expect(reader.freeCenter).toBe(all.freeCenter);
   });
 
   it("counts the features drawn at a pixel, and none when the map does not identify", () => {
@@ -65,25 +65,25 @@ describe("createMapReader", () => {
     ).toBe(0);
   });
 
-  it("opens what is drawn at the centre, focusing it, and says how many there were", () => {
+  it("opens what is drawn at the center, focusing it, and says how many there were", () => {
     const { layers, all, reader } = inputs();
 
-    expect(reader.identification.openDrawnAtCentre()).toBe(2);
+    expect(reader.identification.openDrawnAtCenter()).toBe(2);
 
     expect(all.adapter?.featuresAt).toHaveBeenCalledWith({ x: 5, y: 6 });
     expect(layers.choose).toHaveBeenCalledWith(HITS, { focus: true });
   });
 
-  it("opens nothing at the centre when nothing is drawn there, or the map cannot identify", () => {
+  it("opens nothing at the center when nothing is drawn there, or the map cannot identify", () => {
     const empty = inputs({ adapter: adapterOf([]) });
-    expect(empty.reader.identification.openDrawnAtCentre()).toBe(0);
+    expect(empty.reader.identification.openDrawnAtCenter()).toBe(0);
     expect(empty.layers.choose).not.toHaveBeenCalled();
 
     const off = inputs({ identifies: false });
-    expect(off.reader.identification.openDrawnAtCentre()).toBe(0);
+    expect(off.reader.identification.openDrawnAtCenter()).toBe(0);
     expect(off.layers.choose).not.toHaveBeenCalled();
     expect(
-      inputs({ adapter: null }).reader.identification.openDrawnAtCentre(),
+      inputs({ adapter: null }).reader.identification.openDrawnAtCenter(),
     ).toBe(0);
   });
 
@@ -97,7 +97,7 @@ describe("createMapReader", () => {
     });
 
     expect(layers.identifyAt).toHaveBeenCalledWith(
-      { latlng: place, zoom: 9 },
+      { position: place, zoom: 9 },
       { focus: true },
     );
   });

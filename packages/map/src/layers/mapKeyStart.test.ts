@@ -9,15 +9,15 @@ const PHONE_ON_ITS_SIDE = { width: 844, height: 390 };
 const UNMEASURED = { width: 0, height: 0 };
 
 describe("mapKeyStart", () => {
-  it("opens on a screen that is not a phone and minimises on one, upright or on its side", () => {
-    expect(mapKeyStart(undefined, DESKTOP).minimised).toBe(false);
-    expect(mapKeyStart(undefined, PHONE).minimised).toBe(true);
-    expect(mapKeyStart(undefined, PHONE_ON_ITS_SIDE).minimised).toBe(true);
+  it("opens on a screen that is not a phone and minimizes on one, upright or on its side", () => {
+    expect(mapKeyStart(undefined, DESKTOP).minimized).toBe(false);
+    expect(mapKeyStart(undefined, PHONE).minimized).toBe(true);
+    expect(mapKeyStart(undefined, PHONE_ON_ITS_SIDE).minimized).toBe(true);
   });
 
   it("follows the host's choice over the screen", () => {
-    expect(mapKeyStart(false, PHONE).minimised).toBe(false);
-    expect(mapKeyStart(true, DESKTOP).minimised).toBe(true);
+    expect(mapKeyStart(false, PHONE).minimized).toBe(false);
+    expect(mapKeyStart(true, DESKTOP).minimized).toBe(true);
   });
 
   it("is settled once the screen has been measured, or at once when the host chose", () => {
@@ -27,7 +27,7 @@ describe("mapKeyStart", () => {
     expect(mapKeyStart(false, UNMEASURED).settled).toBe(true);
   });
 
-  it("guesses minimised before the screen is measured, as the chrome does", () => {
-    expect(mapKeyStart(undefined, UNMEASURED).minimised).toBe(true);
+  it("guesses minimized before the screen is measured, as the chrome does", () => {
+    expect(mapKeyStart(undefined, UNMEASURED).minimized).toBe(true);
   });
 });

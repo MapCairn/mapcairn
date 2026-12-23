@@ -1,10 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import {
-  formatLatLng,
-  type LatLng,
-  type MessageCatalogue,
-} from "@mapcairn/core";
+import { formatLatLng, type LatLng, type MessageCatalog } from "@mapcairn/core";
 import {
   type AddressState,
   type CopyStatus,
@@ -22,7 +18,7 @@ export interface PinCardContent {
   readonly lookingUp: string;
   /** Shown after a failed lookup. */
   readonly lookupFailed: string;
-  /** What the lookup sends and to whom: the host's words, or the catalogue's, which name no provider. */
+  /** What the lookup sends and to whom: the host's words, or the catalog's, which name no provider. */
   readonly lookupNote: string;
   /** Shown when there is no address at the pin. */
   readonly noAddress: string;
@@ -40,14 +36,14 @@ export interface PinCardContent {
 export interface PinSectionContent {
   /** The section's heading. */
   readonly title: string;
-  /** The label of the button that drops a pin at the centre of the map. */
+  /** The label of the button that drops a pin at the center of the map. */
   readonly drop: string;
   /** The label of the button that shows the card of the pin on the map. */
   readonly show: string;
 }
 
-/** Every word of the Pin section, looked up by key in the catalogue. */
-export function pinSectionContent({ t }: MessageCatalogue): PinSectionContent {
+/** Every word of the Pin section, looked up by key in the catalog. */
+export function pinSectionContent({ t }: MessageCatalog): PinSectionContent {
   return {
     title: t("panels.pin.title", {}),
     drop: t("panels.pin.drop", {}),
@@ -56,12 +52,12 @@ export function pinSectionContent({ t }: MessageCatalogue): PinSectionContent {
 }
 
 /**
- * Every word of the pin card, looked up by key in the catalogue. A
- * `lookupNote` from the host replaces the catalogue's, and an empty one stays
+ * Every word of the pin card, looked up by key in the catalog. A
+ * `lookupNote` from the host replaces the catalog's, and an empty one stays
  * empty, so a host that has nothing to say there says nothing.
  */
 export function pinCardContent(
-  { t }: MessageCatalogue,
+  { t }: MessageCatalog,
   lookupNote?: string,
 ): PinCardContent {
   return {

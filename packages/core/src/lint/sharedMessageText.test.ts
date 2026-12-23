@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
-import { EN_GB_CATALOGUE } from "../messages/en-GB";
+import { EN_US_CATALOG } from "../messages/en-US";
 import { SHARED_TEXT_GROUPS } from "./sharedMessageText";
 
-/** The keys of the catalogue that share a text with another key, grouped by text. */
+/** The keys of the catalog that share a text with another key, grouped by text. */
 function duplicateGroups(): string[][] {
   const byText = new Map<string, string[]>();
-  for (const [key, text] of Object.entries(EN_GB_CATALOGUE)) {
+  for (const [key, text] of Object.entries(EN_US_CATALOG)) {
     byText.set(text, [...(byText.get(text) ?? []), key]);
   }
   return [...byText.values()].filter((keys) => keys.length > 1);

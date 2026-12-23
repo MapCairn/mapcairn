@@ -60,7 +60,7 @@ function iconClasses(busy: boolean, mirrorInRtl: boolean): string {
 
 /**
  * A text button: the recipe, `type="button"` so it never submits a form, and
- * the busy and disabled behaviour (`aria-busy` and `aria-disabled` only when
+ * the busy and disabled behavior (`aria-busy` and `aria-disabled` only when
  * set, and a click that does nothing, with the button still focusable). It
  * does not `preventDefault` on a click it ignores, because it is always
  * `type="button"` and has no default action to stop. An icon that points along

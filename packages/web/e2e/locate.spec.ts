@@ -32,7 +32,7 @@ test.describe("locate me", () => {
       outcome: "fix",
       lat: -33.9249,
       lng: 18.4241,
-      accuracyMetres: 25,
+      accuracyMeters: 25,
     });
     await mapPage.goto("#map=3.00/0.00000/0.00000");
     await mapPage.locateButton.click();
@@ -45,7 +45,7 @@ test.describe("locate me", () => {
     expect((await mapPage.hashView())?.zoom).toBeGreaterThanOrEqual(15);
     await expect
       .poll(() => mapPage.announcements())
-      .toContain("Location found, accuracy about 25 metres");
+      .toContain("Location found, accuracy about 25 meters");
     await expect(mapPage.locateError).toHaveCount(0);
   });
 
@@ -54,7 +54,7 @@ test.describe("locate me", () => {
       outcome: "fix",
       lat: 1,
       lng: 1,
-      accuracyMetres: 10,
+      accuracyMeters: 10,
       delayMs: 2_000,
     });
     await mapPage.goto();
@@ -113,7 +113,7 @@ test.describe("locate me", () => {
       outcome: "fix",
       lat: 1,
       lng: 1,
-      accuracyMetres: 10,
+      accuracyMeters: 10,
       delayMs: 4_000,
     });
     await mapPage.goto();
@@ -142,7 +142,7 @@ test.describe("locate me", () => {
       outcome: "fix",
       lat: 10,
       lng: 10,
-      accuracyMetres: 50,
+      accuracyMeters: 50,
     });
     await mapPage.locateError
       .getByRole("button", { name: "Try again" })

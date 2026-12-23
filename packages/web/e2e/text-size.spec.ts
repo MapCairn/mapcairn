@@ -22,7 +22,7 @@ import {
  * rest and active, in English and the expanded sample language:
  *
  * - every end stack button can be brought fully into the stack's visible box
- *   and is then the element under its own centre, and Tab reaches each one
+ *   and is then the element under its own center, and Tab reaches each one
  *   with the stack scrolling it into view;
  * - the draw toolbar never takes more than half the screen, and every one of
  *   its buttons can be brought fully into view the same way;
@@ -69,7 +69,7 @@ async function drawShape(mapPage: MapPage): Promise<void> {
 /**
  * Scrolls each button of a scroll container into view, as focusing it would,
  * and returns the ones that are then not fully inside `frame` or not the
- * element under their own centre.
+ * element under their own center.
  */
 function unreachableButtons(
   container: Locator,
@@ -864,7 +864,7 @@ for (const language of [null, "en-XA"] as const) {
       await expectShapeSwitchApart(mapPage, "200% at 320x568");
     });
 
-    test("the fade gives way to a full-strength edge in forced colours, and every control is still reachable", async ({
+    test("the fade gives way to a full-strength edge in forced colors, and every control is still reachable", async ({
       page,
       mapPage,
     }) => {
@@ -891,10 +891,10 @@ for (const language of [null, "en-XA"] as const) {
           const style = getComputedStyle(element);
           return `${style.maskImage}|${style.webkitMaskImage}`;
         });
-        expect(mask, `${name} mask in forced colours`).toBe("none|none");
+        expect(mask, `${name} mask in forced colors`).toBe("none|none");
         expect(
           await unreachableButtons(container, testId),
-          `${name} in forced colours`,
+          `${name} in forced colors`,
         ).toEqual([]);
       }
       await tabThrough(page, page.getByTestId("end-stack"), "end stack");

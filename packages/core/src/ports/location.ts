@@ -8,8 +8,8 @@ import type { LatLng } from "./geometry";
 export interface LocationFix {
   /** Where the device is. */
   readonly position: LatLng;
-  /** The radius, in metres, within which the position is expected to lie. */
-  readonly accuracyMetres: number;
+  /** The radius, in meters, within which the position is expected to lie. */
+  readonly accuracyMeters: number;
   /** Milliseconds since the Unix epoch, as reported by the source. */
   readonly timestamp: number;
 }

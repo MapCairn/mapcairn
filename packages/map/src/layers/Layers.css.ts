@@ -26,7 +26,7 @@ export const selectionRing = style({
 /** The solid halo under a selected feature's dashed outline or ring. */
 export const highlightHalo = style([selectionHalo]);
 
-/** The ring or dashed outline round a feature in the selected set. The dashes are the second signal beside colour. */
+/** The ring or dashed outline round a feature in the selected set. The dashes are the second signal beside color. */
 export const highlightRing = style({
   fill: "none",
   stroke: mapOverlayTokens.selection,
@@ -85,7 +85,7 @@ export const group = style({
   selectors: {
     "& + &": {
       paddingBlockStart: tokens.space.lg,
-      borderBlockStart: `1px solid ${tokens.colour.hairline}`,
+      borderBlockStart: `1px solid ${tokens.color.hairline}`,
     },
   },
 });
@@ -139,7 +139,7 @@ export const undoStatus = style({
   gap: tokens.space.xs,
   boxSizing: "border-box",
   width: "100%",
-  color: tokens.colour.text,
+  color: tokens.color.text,
   fontSize: tokens.type.body.size,
   lineHeight: tokens.type.body.lineHeight,
   letterSpacing: tokens.type.body.tracking,
@@ -162,7 +162,7 @@ export const layerItem = style({
   gap: tokens.space.sm,
   paddingBlock: tokens.space.sm,
   selectors: {
-    "& + &": { borderBlockStart: `1px solid ${tokens.colour.hairline}` },
+    "& + &": { borderBlockStart: `1px solid ${tokens.color.hairline}` },
     // The group's own gap sets the room under its heading.
     "&:first-child": { paddingBlockStart: 0 },
   },
@@ -184,7 +184,7 @@ export const orderRow = style({
   gap: tokens.space.sm,
   minHeight: tokens.size.minTarget,
   selectors: {
-    "& + &": { borderBlockStart: `1px solid ${tokens.colour.hairline}` },
+    "& + &": { borderBlockStart: `1px solid ${tokens.color.hairline}` },
   },
 });
 
@@ -205,7 +205,7 @@ export const orderActions = style({
 /** Muted supporting text: data cost, status, notes. */
 export const muted = style({
   margin: 0,
-  color: tokens.colour.textMuted,
+  color: tokens.color.textMuted,
   ...small,
   fontVariantNumeric: "tabular-nums",
 });
@@ -213,7 +213,7 @@ export const muted = style({
 /** The text above the layers, saying nothing loads until a layer is on. */
 export const intro = style({
   margin: 0,
-  color: tokens.colour.textMuted,
+  color: tokens.color.textMuted,
   ...small,
 });
 
@@ -224,20 +224,20 @@ export const status = style({
   alignItems: "center",
   gap: tokens.space.xs,
   margin: 0,
-  color: tokens.colour.textMuted,
+  color: tokens.color.textMuted,
   ...small,
   fontVariantNumeric: "tabular-nums",
 });
 
-/** The error part of a status line, in the danger colour beside its icon. */
+/** The error part of a status line, in the danger color beside its icon. */
 export const statusError = style({
   display: "inline-flex",
   alignItems: "center",
   gap: tokens.space.xxs,
-  color: tokens.colour.danger,
+  color: tokens.color.danger,
 });
 
-/** A status line's words beside their icon, in the line's own muted colour: waiting, or some layers left out. */
+/** A status line's words beside their icon, in the line's own muted color: waiting, or some layers left out. */
 export const statusNote = style({
   display: "inline-flex",
   alignItems: "center",
@@ -258,12 +258,12 @@ export const disclosure = style({
   gap: tokens.space.xs,
 });
 
-/** A labelled control: the visible label, then the control. */
+/** A labeled control: the visible label, then the control. */
 export const field = style({
   display: "flex",
   flexDirection: "column",
   gap: tokens.space.xxs,
-  color: tokens.colour.textMuted,
+  color: tokens.color.textMuted,
   fontWeight: tokens.type.weight.semibold,
   ...small,
 });
@@ -283,7 +283,7 @@ export const timeField = style({
 export const timeLegend = style({
   padding: 0,
   marginBlockEnd: tokens.space.xs,
-  color: tokens.colour.textMuted,
+  color: tokens.color.textMuted,
   fontWeight: tokens.type.weight.semibold,
   ...small,
 });
@@ -295,7 +295,7 @@ export const timeInputs = style({
   gap: tokens.space.sm,
 });
 
-/** The legend: one entry per colour, each with its words. */
+/** The legend: one entry per color, each with its words. */
 export const legend = style({
   display: "flex",
   flexWrap: "wrap",
@@ -303,7 +303,7 @@ export const legend = style({
   margin: 0,
   padding: 0,
   listStyle: "none",
-  color: tokens.colour.text,
+  color: tokens.color.text,
   ...small,
 });
 
@@ -331,7 +331,7 @@ export const legendLabel = style({
 });
 
 /**
- * One entry of a stacked legend. Every glyph is centred in a column of one
+ * One entry of a stacked legend. Every glyph is centered in a column of one
  * fixed width, so the words line up whatever the markers' sizes.
  */
 export const legendEntryStacked = style({
@@ -356,7 +356,7 @@ export const disclaimer = style({
   alignItems: "flex-start",
   gap: tokens.space.xs,
   margin: 0,
-  color: tokens.colour.text,
+  color: tokens.color.text,
   ...small,
 });
 
@@ -396,7 +396,7 @@ export const listSummary = style({
   alignItems: "center",
   minHeight: tokens.size.minTarget,
   cursor: "pointer",
-  color: tokens.colour.accent,
+  color: tokens.color.accent,
   fontWeight: tokens.type.weight.semibold,
   fontSize: tokens.type.body.size,
   lineHeight: tokens.type.body.lineHeight,
@@ -417,7 +417,7 @@ export const rowItem = style({
   margin: 0,
   padding: 0,
   selectors: {
-    "& + &": { borderBlockStart: `1px solid ${tokens.colour.hairline}` },
+    "& + &": { borderBlockStart: `1px solid ${tokens.color.hairline}` },
   },
 });
 
@@ -434,17 +434,17 @@ export const row = style({
   paddingInline: tokens.space.md,
   border: "none",
   backgroundColor: "transparent",
-  color: tokens.colour.text,
+  color: tokens.color.text,
   fontFamily: tokens.type.family,
   textAlign: "start",
   cursor: "pointer",
   selectors: {
     "&:focus-visible": focusRingStyle,
-    "&:active": { backgroundColor: tokens.colour.hairline },
+    "&:active": { backgroundColor: tokens.color.hairline },
   },
   "@media": {
     "(hover: hover)": {
-      selectors: { "&:hover": { backgroundColor: tokens.colour.hairline } },
+      selectors: { "&:hover": { backgroundColor: tokens.color.hairline } },
     },
   },
 });
@@ -466,7 +466,7 @@ export const rowTitle = style({
 
 /** The row's second line. */
 export const rowSecondary = style({
-  color: tokens.colour.textMuted,
+  color: tokens.color.textMuted,
   ...small,
   fontVariantNumeric: "tabular-nums",
   overflowWrap: "anywhere",
@@ -477,7 +477,7 @@ export const card = style({
   display: "flex",
   flexDirection: "column",
   gap: tokens.space.xs,
-  color: tokens.colour.text,
+  color: tokens.color.text,
   fontSize: tokens.type.body.size,
   lineHeight: tokens.type.body.lineHeight,
   letterSpacing: tokens.type.body.tracking,
@@ -524,7 +524,7 @@ export const cardLevel = style({
 /** The link to the provider's page. */
 export const cardLink = style({
   alignSelf: "flex-start",
-  color: tokens.colour.accent,
+  color: tokens.color.accent,
   selectors: { "&:focus-visible": focusRingStyle },
 });
 

@@ -10,16 +10,16 @@ export interface SearchResult {
   readonly label: string;
   /** A second line, such as the region or country. */
   readonly secondaryLabel?: string;
-  /** Where the map centres when the result is chosen. */
-  readonly centre: LatLng;
-  /** When present, the map fits these bounds instead of centring on a point. */
+  /** Where the map centers when the result is chosen. */
+  readonly center: LatLng;
+  /** When present, the map fits these bounds instead of centering on a point. */
   readonly bounds?: Bounds;
 }
 
 /** Options for a search or a reverse lookup. */
 export interface SearchOptions {
   /**
-   * Favour results inside this box. Optional: an adapter sends it to its
+   * Favor results inside this box. Optional: an adapter sends it to its
    * service, so a host passes it only when its privacy text says so.
    */
   readonly bias?: Bounds;
@@ -32,7 +32,7 @@ export interface SearchOptions {
 /**
  * Finds places by name. Implementations throw `SearchError` for offline,
  * rate-limited or failed requests and `PortAbortError` when the signal fires.
- * When a search runs, and cancelling a superseded one, belong to one ui hook.
+ * When a search runs, and canceling a superseded one, belong to one ui hook.
  * A service's own usage limits (such as Nominatim's one request per second)
  * belong to its implementation, since every caller shares them.
  */

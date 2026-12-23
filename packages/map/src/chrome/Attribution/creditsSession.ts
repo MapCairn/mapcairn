@@ -68,7 +68,7 @@ export interface CreditsPorts {
   returnFocus(): void;
 }
 
-/** The credits' behaviour over time. */
+/** The credits' behavior over time. */
 export interface CreditsSession {
   readonly state: CreditsState;
   /** Takes what is true now. The first showing, a hold and a move follow from it. */
@@ -96,7 +96,7 @@ function after(ms: number, end: () => void): () => () => void {
 }
 
 /**
- * The credits' behaviour, with no DOM and no framework: the first showing when
+ * The credits' behavior, with no DOM and no framework: the first showing when
  * the map has started, and how it ends. The guidelines for
  * OpenStreetMap attribution allow credits to be collapsed only after they have
  * been seen.

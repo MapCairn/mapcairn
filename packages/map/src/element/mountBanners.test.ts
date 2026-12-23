@@ -7,8 +7,8 @@
 import {
   announceOffline,
   announceTileError,
-  createMessageCatalogue,
-  EN_GB_CATALOGUE,
+  createMessageCatalog,
+  EN_US_CATALOG,
   FakeDevicePreferences,
   FakeLayerSource,
   formatMessage,
@@ -34,7 +34,7 @@ afterEach(() => {
   destroyMounted();
 });
 
-const english = createMessageCatalogue("en-GB", EN_GB_CATALOGUE);
+const english = createMessageCatalog("en-US", EN_US_CATALOG);
 /** How long a message that dismisses itself stays, as the host's does. */
 const AUTO_DISMISS_MS = 6000;
 
@@ -325,7 +325,7 @@ describe("the tile error on a mounted map", () => {
   });
 });
 
-describe("the banners in the bottom centre, together", () => {
+describe("the banners in the bottom center, together", () => {
   const failingLocation = {
     locate: () => Promise.reject(new Error("no")),
     watch: () => () => {},

@@ -5,7 +5,7 @@ import { expect, test } from "./fixtures";
 import type { MapPage } from "./pages/MapPage";
 import { collapseCredits, waitForStableLayout } from "./support/states";
 
-/** Paris, at a zoom where a few hundred pixels is a few hundred metres. */
+/** Paris, at a zoom where a few hundred pixels is a few hundred meters. */
 const START = "#map=15.00/48.85660/2.35220";
 
 /** Half the length of the crosshair's arms and its halo, which the toolbar must stay clear of. */
@@ -80,7 +80,7 @@ async function expectPrimaryPinned(
 }
 
 test.describe("the draw toolbar's room", () => {
-  test("leaves the map centre clear on a 320 by 568 screen, with the primary button pinned", async ({
+  test("leaves the map center clear on a 320 by 568 screen, with the primary button pinned", async ({
     page,
     mapPage,
   }) => {
@@ -194,7 +194,7 @@ test.describe("what the toolbar says", () => {
     );
     await expect
       .poll(async () => (await mapPage.announcements()).at(-1))
-      .toMatch(/^Circle 1 finished\. Radius [0-9.,]+ (kilo)?metres?, area /);
+      .toMatch(/^Circle 1 finished\. Radius [0-9.,]+ (kilo)?meters?, area /);
   });
 
   test("puts the hint and the primary button in agreement while a shape is finished", async ({
@@ -229,7 +229,7 @@ test.describe("with the expanded sample language chosen", () => {
     for (const key of [
       "tools.draw.smallerRadiusLabel",
       "tools.draw.largerRadiusLabel",
-      "tools.draw.radiusToCentreLabel",
+      "tools.draw.radiusToCenterLabel",
     ] as const) {
       await expect(
         mapPage.drawToolbar.getByText(messages[key], { exact: true }),

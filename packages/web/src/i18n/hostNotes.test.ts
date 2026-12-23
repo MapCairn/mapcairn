@@ -2,14 +2,14 @@
 // Copyright MapCairn contributors
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { EN_GB_CATALOGUE } from "@mapcairn/core";
+import { EN_US_CATALOG } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
 import { privacyPageDom } from "../testing/privacyPageDom";
 import { HOST_MESSAGES } from "./hostMessages";
 
 const SETTINGS_PRIVACY_NOTE = HOST_MESSAGES["host.notes.privacy"];
 const PIN_LOOKUP_NOTE = HOST_MESSAGES["host.notes.pinLookup"];
-const SEARCH_HELP = EN_GB_CATALOGUE["panels.help.searchDescription"];
+const SEARCH_HELP = EN_US_CATALOG["panels.help.searchDescription"];
 
 /** Collapses line wraps and runs of spaces, as the copies wrap differently. */
 function collapse(text: string): string {

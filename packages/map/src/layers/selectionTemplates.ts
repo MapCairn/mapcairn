@@ -71,10 +71,10 @@ const POINT_RING_RADIUS_PX = 20;
 /** Radius of a check badge, in pixels. */
 const BADGE_RADIUS_PX = 8;
 
-/** How far a point's badge sits right of and above its centre, in pixels. */
+/** How far a point's badge sits right of and above its center, in pixels. */
 const POINT_BADGE_OFFSET_PX = 14;
 
-/** The tick of a check badge, as a path round the badge's centre. */
+/** The tick of a check badge, as a path round the badge's center. */
 const CHECK_PATH = "M-3.5 0.5 L-1 3 L3.5 -2.5";
 
 /** An SVG path along a polygon's rings or a line, in map pixels, or null when it has none or any vertex is out of sight. */
@@ -159,12 +159,12 @@ function pointHighlight(
 function outlineHighlight(
   entry: ShownSelection,
   placement: MapPlacement,
-  centre: PixelPoint | null,
+  center: PixelPoint | null,
 ): OverlayDrawing {
   const paths = prepare(entry.feature).outlines.map(({ points, closed }) =>
     placePath(points, closed, placement),
   );
-  const nearest = centre ? nearestVisibleVertex(paths, centre) : null;
+  const nearest = center ? nearestVisibleVertex(paths, center) : null;
   return svg`<g data-testid="selection-highlight" data-kind="outline">${paths.map(outline)}${nearest ? badge(nearest) : nothing}</g>`;
 }
 
@@ -172,9 +172,9 @@ function outlineHighlight(
  * Marks the features of the selected set on the map, so the set and the map
  * agree on what is chosen. A point gets a ring and a check badge. A line or
  * polygon gets a dashed outline on a halo (the open card's ring is solid) and a
- * badge on the vertex in sight nearest the centre of the view; with no vertex
+ * badge on the vertex in sight nearest the center of the view; with no vertex
  * in sight the outline alone shows. An area seen whole is tinted inside.
- * Colour is never the only signal.
+ * Color is never the only signal.
  *
  * Marks are placed like the draw tool's, so the nearest copy of the world,
  * great-circle curves and the horizon of a globe apply. At most 200 features
@@ -187,7 +187,7 @@ export function selectionHighlightsTemplate(
   bounds: Bounds,
   entries: readonly SelectedEntry[],
 ): OverlayDrawing {
-  const centre = placement.isVisible(placement.view.center)
+  const center = placement.isVisible(placement.view.center)
     ? placement.project(placement.view.center)
     : null;
   const inView: ShownSelection[] = [];
@@ -206,6 +206,6 @@ export function selectionHighlightsTemplate(
   return svg`<g data-testid="selection-highlights">${inView.map((entry) =>
     entry.feature.geometry.type === "Point"
       ? pointHighlight(entry, placement)
-      : outlineHighlight(entry, placement, centre),
+      : outlineHighlight(entry, placement, center),
   )}</g>`;
 }

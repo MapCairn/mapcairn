@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 /**
- * What a labelled map announces, from each tool that announces: every message
+ * What a labeled map announces, from each tool that announces: every message
  * starts with the label, once, as the browser route guide says.
  */
 import {
@@ -32,7 +32,7 @@ interface Mounted {
   readonly adapter: FakeMapAdapter;
 }
 
-async function labelledMap(options: MapCairnOptions): Promise<Mounted> {
+async function labeledMap(options: MapCairnOptions): Promise<Mounted> {
   const tools = harness();
   const element = container();
   const handle = remember(
@@ -77,9 +77,9 @@ const startsWithLabelOnce = (message: string) => {
   expect(message.split(`${LABEL}: `)).toHaveLength(2);
 };
 
-describe("what a labelled map announces", () => {
+describe("what a labeled map announces", () => {
   it("starts with the label when a stop is added", async () => {
-    const mounted = await labelledMap({
+    const mounted = await labeledMap({
       tools: ["directions"],
       services: { routing: new FakeRoutingProvider() },
     });
@@ -90,7 +90,7 @@ describe("what a labelled map announces", () => {
   });
 
   it("starts with the label once when the pin is dropped, which the controller announces", async () => {
-    const mounted = await labelledMap({ tools: ["layers"] });
+    const mounted = await labeledMap({ tools: ["layers"] });
     const region = await find(mounted.element, "[data-map-host]");
     region.dispatchEvent(
       new KeyboardEvent("keydown", {
@@ -103,7 +103,7 @@ describe("what a labelled map announces", () => {
   });
 
   it("starts with the label when a shape is drawn", async () => {
-    const mounted = await labelledMap({ tools: ["draw"] });
+    const mounted = await labeledMap({ tools: ["draw"] });
     (await button(mounted.element, "Draw")).click();
     await find(mounted.element, '[data-testid="draw-toolbar"]');
     mounted.adapter.simulateClick({ lat: 1, lng: 1 });
@@ -113,7 +113,7 @@ describe("what a labelled map announces", () => {
   it("starts with the label when a layer is turned on", async () => {
     const source = new FakeLayerSource();
     source.setFeatures(SAMPLE_FEED_LAYER.id, []);
-    const mounted = await labelledMap({
+    const mounted = await labeledMap({
       tools: ["layers"],
       layers: [SAMPLE_FEED_LAYER],
       services: { layerSource: source },
@@ -135,13 +135,13 @@ describe("what a labelled map announces", () => {
       locate: vi.fn(() =>
         Promise.resolve({
           position: { lat: 51.5, lng: -0.12 },
-          accuracyMetres: 30,
+          accuracyMeters: 30,
           timestamp: 0,
         }),
       ),
       watch: vi.fn(() => () => {}),
     } as unknown as LocationProvider;
-    const mounted = await labelledMap({
+    const mounted = await labeledMap({
       tools: ["locate"],
       services: { location },
     });

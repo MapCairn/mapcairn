@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { filenameFor, imageOptions, saveBlob } from "./saveImage";
 
 const DRAWING: MapImageDrawing = {
-  colour: "#1a73c8",
+  color: "#1a73c8",
   halo: "#ffffff",
   marks: [{ kind: "dot", position: { lat: 1, lng: 2 } }],
 };

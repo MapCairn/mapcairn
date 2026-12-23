@@ -32,7 +32,7 @@ export const label = style({
   display: "flex",
   alignItems: "center",
   minHeight: tokens.size.control,
-  color: tokens.colour.text,
+  color: tokens.color.text,
   fontFamily: tokens.type.family,
   fontWeight: tokens.type.weight.regular,
   fontSize: tokens.type.body.size,
@@ -48,7 +48,7 @@ export const label = style({
 export const description = style({
   marginBlockStart: `calc(${tokens.space.xxs} * -1)`,
   paddingBlockEnd: tokens.space.xs,
-  color: tokens.colour.textMuted,
+  color: tokens.color.textMuted,
   fontFamily: tokens.type.family,
   fontWeight: tokens.type.weight.regular,
   fontSize: tokens.type.small.size,
@@ -60,7 +60,7 @@ export const description = style({
  * The box that holds the input and the drawing of the switch: as wide as the
  * track and at least the minimum target tall, so the pointer target is 44px
  * high while the track keeps its size. It sits inside the row, which is taller
- * still, so the larger box never reaches a neighbour.
+ * still, so the larger box never reaches a neighbor.
  */
 export const control = style({
   boxSizing: "border-box",
@@ -99,7 +99,7 @@ export const input = style({
 /**
  * The visible track. Its edge is `controlBoundary` so the control is
  * identifiable at 3:1 against the surface in both states; on shows an accent
- * fill as well. `forced-color-adjust: none` keeps the mapped system colours,
+ * fill as well. `forced-color-adjust: none` keeps the mapped system colors,
  * otherwise the thumb would vanish into the track.
  */
 export const track = style({
@@ -110,22 +110,22 @@ export const track = style({
   width: trackWidth,
   height: trackHeight,
   padding: trackInset,
-  border: `2px solid ${tokens.colour.controlBoundary}`,
+  border: `2px solid ${tokens.color.controlBoundary}`,
   borderRadius: tokens.radius.pill,
-  backgroundColor: tokens.colour.surfaceRaised,
+  backgroundColor: tokens.color.surfaceRaised,
   forcedColorAdjust: "none",
   pointerEvents: "none",
   selectors: {
     [`${input}[data-state="checked"] + &`]: {
-      backgroundColor: tokens.colour.accentFill,
-      borderColor: tokens.colour.accentFill,
+      backgroundColor: tokens.color.accentFill,
+      borderColor: tokens.color.accentFill,
     },
   },
   "@media": {
     "(hover: hover)": {
       selectors: {
         [`${input}:hover:not(:disabled)[data-state="unchecked"] + &`]: {
-          backgroundColor: tokens.colour.accentTint,
+          backgroundColor: tokens.color.accentTint,
         },
       },
     },
@@ -142,15 +142,15 @@ export const thumb = style({
   height: tokens.size.icon,
   padding: tokens.space.xxs,
   borderRadius: tokens.radius.round,
-  backgroundColor: tokens.colour.controlBoundary,
-  color: tokens.colour.accent,
+  backgroundColor: tokens.color.controlBoundary,
+  color: tokens.color.accent,
   forcedColorAdjust: "none",
   transitionProperty: "transform",
   transitionDuration: tokens.motion.duration.base,
   transitionTimingFunction: tokens.motion.easing,
   selectors: {
     [`${input}[data-state="checked"] + ${track} > &`]: {
-      backgroundColor: tokens.colour.accentContrast,
+      backgroundColor: tokens.color.accentContrast,
       transform: `translateX(${tokens.size.icon})`,
     },
     [`[dir="rtl"] ${input}[data-state="checked"] + ${track} > &`]: {
@@ -159,7 +159,7 @@ export const thumb = style({
   },
 });
 
-/** The tick inside the thumb: a non-colour, non-position cue for the on state. */
+/** The tick inside the thumb: a non-color, non-position cue for the on state. */
 export const tick = style({
   width: "100%",
   height: "100%",

@@ -3,16 +3,16 @@
 import {
   BASEMAPS,
   type BasemapDefinition,
-  createBasemapCatalogue,
+  createBasemapCatalog,
   DEFAULT_BASEMAP_BACKGROUND,
   FAKE_VECTOR_BASEMAP,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
 } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
 import { basemapPickerContent } from "./basemapPickerContent";
 
-const messages = new FakeMessageCatalogue();
-const builtIn = createBasemapCatalogue(BASEMAPS);
+const messages = new FakeMessageCatalog();
+const builtIn = createBasemapCatalog(BASEMAPS);
 const none: ReadonlySet<string> = new Set();
 
 const { thumbnail: _thumbnail, ...withoutThumbnail } = FAKE_VECTOR_BASEMAP;
@@ -24,7 +24,7 @@ const PLAIN: BasemapDefinition = {
 
 describe("basemapPickerContent", () => {
   it("looks the group name and the unavailable note up by their own keys and the retry label up by the shared one", () => {
-    const words = new FakeMessageCatalogue({
+    const words = new FakeMessageCatalog({
       overrides: {
         "panels.basemap.groupLabel": "group-word",
         "panels.basemap.unavailable": "unavailable-word",
@@ -39,12 +39,12 @@ describe("basemapPickerContent", () => {
     expect(content.tryAgain).toBe("again-word");
   });
 
-  it("asks the catalogue for those three keys, the Map style title and the Map shape words, and no others, when no name is keyed", () => {
-    const asked = new FakeMessageCatalogue();
+  it("asks the catalog for those three keys, the Map style title and the Map shape words, and no others, when no name is keyed", () => {
+    const asked = new FakeMessageCatalog();
 
     basemapPickerContent(
       asked,
-      createBasemapCatalogue([PLAIN]),
+      createBasemapCatalog([PLAIN]),
       "fake-plain",
       none,
     );
@@ -88,7 +88,7 @@ describe("basemapPickerContent", () => {
     ]);
   });
 
-  it("has one tile for each basemap the catalogue offers, in its order", () => {
+  it("has one tile for each basemap the catalog offers, in its order", () => {
     const content = basemapPickerContent(messages, builtIn, "positron", none);
 
     expect(content.tiles.map((tile) => tile.id)).toEqual(
@@ -104,7 +104,7 @@ describe("basemapPickerContent", () => {
     ).toEqual(["liberty"]);
   });
 
-  it("selects the catalogue's default for an id it does not hold", () => {
+  it("selects the catalog's default for an id it does not hold", () => {
     for (const value of ["nowhere", "auto"]) {
       const content = basemapPickerContent(messages, builtIn, value, none);
 
@@ -115,15 +115,15 @@ describe("basemapPickerContent", () => {
   });
 
   it("reads a keyed name in the active language and a plain name as written", () => {
-    const words = new FakeMessageCatalogue({
+    const words = new FakeMessageCatalog({
       overrides: { "basemap.dark.name": "Donker" },
     });
-    const catalogue = createBasemapCatalogue([
+    const catalog = createBasemapCatalog([
       { ...PLAIN, id: "keyed", name: "basemap.dark.name" },
       PLAIN,
     ]);
 
-    const content = basemapPickerContent(words, catalogue, "keyed", none);
+    const content = basemapPickerContent(words, catalog, "keyed", none);
 
     expect(content.tiles.map((tile) => tile.name)).toEqual([
       "Donker",
@@ -132,11 +132,11 @@ describe("basemapPickerContent", () => {
   });
 
   it("hands over the preview address of a basemap that has one, and none for one that has none", () => {
-    const catalogue = createBasemapCatalogue([FAKE_VECTOR_BASEMAP, PLAIN]);
+    const catalog = createBasemapCatalog([FAKE_VECTOR_BASEMAP, PLAIN]);
 
     const content = basemapPickerContent(
       messages,
-      catalogue,
+      catalog,
       "fake-vector",
       none,
     );
@@ -147,13 +147,13 @@ describe("basemapPickerContent", () => {
     ]);
   });
 
-  it("gives the swatch colour of a basemap, else the light default's land colour", () => {
-    const catalogue = createBasemapCatalogue([
+  it("gives the swatch color of a basemap, else the light default's land color", () => {
+    const catalog = createBasemapCatalog([
       { ...PLAIN, id: "dark", swatch: "#22262c" },
       PLAIN,
     ]);
 
-    const content = basemapPickerContent(messages, catalogue, "dark", none);
+    const content = basemapPickerContent(messages, catalog, "dark", none);
 
     expect(content.tiles.map((tile) => tile.swatch)).toEqual([
       "#22262c",
@@ -178,7 +178,7 @@ describe("basemapPickerContent", () => {
     ).toBe(false);
   });
 
-  it("offers a retry for a mark on an id the catalogue does not hold, as every mark is cleared together", () => {
+  it("offers a retry for a mark on an id the catalog does not hold, as every mark is cleared together", () => {
     const content = basemapPickerContent(
       messages,
       builtIn,

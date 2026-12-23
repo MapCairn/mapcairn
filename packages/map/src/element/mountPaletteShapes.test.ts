@@ -90,7 +90,7 @@ async function openAndType(
   { element, handle }: Mounted,
   text = "",
 ): Promise<void> {
-  handle.openPalette();
+  handle.openCommandPalette();
   const field = await vi.waitFor(() => {
     const found = element.querySelector<HTMLInputElement>(
       'input[role="combobox"]',

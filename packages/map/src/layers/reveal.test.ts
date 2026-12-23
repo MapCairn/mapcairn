@@ -13,7 +13,7 @@ import {
   FIT_MAX_ZOOM,
   fitClearOfChrome,
   fitPadding,
-  freeCentre,
+  freeCenter,
   REVEAL_CLEARANCE,
   REVEAL_DETENT,
   type RevealGeometry,
@@ -250,9 +250,9 @@ describe("coveredPadding", () => {
   });
 });
 
-describe("freeCentre", () => {
-  it("centres in the free area to the left of a right-to-left panel", () => {
-    expect(freeCentre({ ...DESKTOP, direction: "rtl" })).toEqual({
+describe("freeCenter", () => {
+  it("centers in the free area to the left of a right-to-left panel", () => {
+    expect(freeCenter({ ...DESKTOP, direction: "rtl" })).toEqual({
       x: (1280 - 412) / 2,
       y: 360,
     });
@@ -263,19 +263,19 @@ describe("freeCentre", () => {
       viewportHeight: 844,
       insetBottom: 0,
     });
-    expect(freeCentre(PHONE)).toEqual({
+    expect(freeCenter(PHONE)).toEqual({
       x: 195,
       y: (844 - heights[REVEAL_DETENT]) / 2,
     });
   });
 
   it("is the middle of the map beside the side panel", () => {
-    expect(freeCentre(DESKTOP)).toEqual({ x: (412 + 1280) / 2, y: 360 });
+    expect(freeCenter(DESKTOP)).toEqual({ x: (412 + 1280) / 2, y: 360 });
   });
 
   it("is null before the map has a size", () => {
     expect(
-      freeCentre({ ...PHONE, viewport: { width: 0, height: 0 } }),
+      freeCenter({ ...PHONE, viewport: { width: 0, height: 0 } }),
     ).toBeNull();
   });
 });
@@ -439,7 +439,7 @@ describe("showFeatureOnMap", () => {
     expect(fit.mock.calls[0]?.[1]).toEqual({ padding: fitPadding(geometry) });
   });
 
-  it("centres a point in what the sheet leaves free, from no closer than the regional zoom", () => {
+  it("centers a point in what the sheet leaves free, from no closer than the regional zoom", () => {
     const { map, fit } = spies();
     showFeatureOnMap(map, point, geometry);
     expect(fit).toHaveBeenCalledExactlyOnceWith(
@@ -459,7 +459,7 @@ describe("showFeatureOnMap", () => {
     expect(fit.mock.calls[0]?.[1]?.maxZoom).toBe(9);
   });
 
-  it("only centres the point where there is no map size to keep clear of", () => {
+  it("only centers the point where there is no map size to keep clear of", () => {
     const { map, fit, set } = spies();
     showFeatureOnMap(map, point, {
       ...geometry,

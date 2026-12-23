@@ -9,7 +9,7 @@ import type {
   IdentifyTarget,
   LayerFeature,
 } from "../ports/layers";
-import { EQUATOR_METRES_PER_PIXEL_AT_ZOOM_0 } from "../zoom/zoom";
+import { EQUATOR_METERS_PER_PIXEL_AT_ZOOM_0 } from "../zoom/zoom";
 import { resolveControlValues, templateValues } from "./controls";
 import { type DecoderRegistry, decodeWith, geojsonDecoder } from "./decoders";
 import type { IdentifiableLayerDefinition } from "./definition";
@@ -59,18 +59,18 @@ export const IDENTIFY_VARIABLES: readonly string[] = [
   "zoom",
 ];
 
-/** Decimal places kept in a degree: about eleven centimetres. */
+/** Decimal places kept in a degree: about eleven centimeters. */
 const DEGREE_DECIMALS = 6;
 
-/** Decimal places kept in a metre or a zoom: a millimetre. */
+/** Decimal places kept in a meter or a zoom: a millimeter. */
 const MEASURE_DECIMALS = 3;
 
-/** The half pixel from the tapped pixel's centre to the edge of the box. */
+/** The half pixel from the tapped pixel's center to the edge of the box. */
 const HALF_PIXEL = 0.5;
 
 /**
  * Writes a number rounded to `decimals`, so a long float is cut and a value
- * that rounds to nothing is `0`, never `-0` or `0.000000`. Degrees, metres
+ * that rounds to nothing is `0`, never `-0` or `0.000000`. Degrees, meters
  * and zoom levels are far below the size at which JavaScript would switch to
  * an exponent.
  */
@@ -78,7 +78,7 @@ function plain(value: number, decimals: number): string {
   return String(Number(value.toFixed(decimals)));
 }
 
-/** The box `minx, miny, maxx, maxy` in EPSG:3857 metres, 2t+1 pixels across, centred on the tap. */
+/** The box `minx, miny, maxx, maxy` in EPSG:3857 meters, 2t+1 pixels across, centered on the tap. */
 function boxAround(
   tap: LatLng,
   zoom: number,
@@ -87,15 +87,15 @@ function boxAround(
   if (!Number.isFinite(zoom)) {
     throw new GeometryError("invalid", "A zoom must be a finite number.");
   }
-  const centre = wgs84ToWebMercator(tap);
+  const center = wgs84ToWebMercator(tap);
   const half =
-    ((tolerance + HALF_PIXEL) * EQUATOR_METRES_PER_PIXEL_AT_ZOOM_0) / 2 ** zoom;
-  return [centre.x - half, centre.y - half, centre.x + half, centre.y + half];
+    ((tolerance + HALF_PIXEL) * EQUATOR_METERS_PER_PIXEL_AT_ZOOM_0) / 2 ** zoom;
+  return [center.x - half, center.y - half, center.x + half, center.y + half];
 }
 
 /** The values of {@link IDENTIFY_VARIABLES} for a tap. */
 function identifyValues(
-  { latlng, zoom }: IdentifyTarget,
+  { position: latlng, zoom }: IdentifyTarget,
   tolerance: number,
 ): Readonly<Record<string, string>> {
   const side = String(2 * tolerance + 1);
@@ -103,7 +103,7 @@ function identifyValues(
     lng: plain(latlng.lng, DEGREE_DECIMALS),
     lat: plain(latlng.lat, DEGREE_DECIMALS),
     bbox: boxAround(latlng, zoom, tolerance)
-      .map((metres) => plain(metres, MEASURE_DECIMALS))
+      .map((meters) => plain(meters, MEASURE_DECIMALS))
       .join(","),
     width: side,
     height: side,
@@ -116,17 +116,17 @@ function identifyValues(
 /**
  * The URL that asks a tile layer's service what is at a tap, as a WMS
  * `GetFeatureInfo` request does. The request is a small square picture,
- * `2 * tolerance + 1` pixels across, centred on the tapped pixel: `{width}`
+ * `2 * tolerance + 1` pixels across, centered on the tapped pixel: `{width}`
  * and `{height}` are that size, `{x}` and `{y}` are the tolerance, and
- * `{bbox}` is the picture's box as `minx,miny,maxx,maxy` in EPSG:3857 metres.
+ * `{bbox}` is the picture's box as `minx,miny,maxx,maxy` in EPSG:3857 meters.
  * Every value is encoded, so `{bbox}` goes out with its commas as `%2C`.
  *
  * @remarks The box is neither clamped nor shifted at the edges of the world,
  *   and the server decides what it makes of one. A tap at longitude 179.9999
  *   gives a box that ends past the edge of the world square. Near a pole the
- *   box is centred on latitude 85.0511, the limit of Web Mercator, while
+ *   box is centered on latitude 85.0511, the limit of Web Mercator, while
  *   `{lat}` keeps the latitude tapped. The caller wraps longitude to -180 up
- *   to 180 first. Numbers are rounded to a millimetre, a zoom to three
+ *   to 180 first. Numbers are rounded to a millimeter, a zoom to three
  *   decimals and degrees to six, and written without an exponent.
  * @throws `GeometryError` `invalid` when a coordinate or the zoom is not
  *   finite. A plain `Error` when the template names a variable that has no
@@ -138,7 +138,7 @@ export function identifyUrl(
   now: number,
   at: IdentifyTarget,
 ): string {
-  const { url, tolerance = DEFAULT_IDENTIFY_TOLERANCE_PX } =
+  const { url, tolerancePx: tolerance = DEFAULT_IDENTIFY_TOLERANCE_PX } =
     definition.identify;
   const values = resolveControlValues(definition, controls, now);
   return fillUrlTemplate(url, {
@@ -274,6 +274,6 @@ export function decodeIdentify(
 ): LayerFeature[] {
   const { decoder, fields } = definition.identify;
   return decodeWith(decoders, decoder, raw, fields, (answer) =>
-    prepared(definition, answer, decoders, at.latlng),
+    prepared(definition, answer, decoders, at.position),
   ).slice(0, MAX_IDENTIFIED_FEATURES);
 }

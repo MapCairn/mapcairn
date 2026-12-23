@@ -10,7 +10,7 @@ export const EXCERPT = "src/main.ts, an excerpt";
 
 /**
  * The product page at `/`, located by role and accessible name. It is English
- * only, so its names are written here rather than read from a catalogue.
+ * only, so its names are written here rather than read from a catalog.
  */
 export class ProductPage {
   readonly headline: Locator;

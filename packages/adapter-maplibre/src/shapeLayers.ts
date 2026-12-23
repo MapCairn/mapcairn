@@ -20,22 +20,22 @@ export interface ZoomWindow {
 const ENGINE_MAX_ZOOM = 24;
 
 /**
- * The engine zoom window the layer is visible in, from normalised zoom
- * windows: the narrowest overlap of them all. A normalised zoom is converted,
+ * The engine zoom window the layer is visible in, from normalized zoom
+ * windows: the narrowest overlap of them all. A normalized zoom is converted,
  * because the engine counts 512 px tiles, and kept inside the range the
  * engine accepts.
  */
 export function engineWindow(
   ...windows: readonly {
-    readonly minzoom?: number;
-    readonly maxzoom?: number;
+    readonly minZoom?: number;
+    readonly maxZoom?: number;
   }[]
 ): ZoomWindow {
-  const mins = windows.flatMap(({ minzoom }) =>
-    minzoom === undefined ? [] : [minzoom],
+  const mins = windows.flatMap(({ minZoom }) =>
+    minZoom === undefined ? [] : [minZoom],
   );
-  const maxs = windows.flatMap(({ maxzoom }) =>
-    maxzoom === undefined ? [] : [maxzoom],
+  const maxs = windows.flatMap(({ maxZoom }) =>
+    maxZoom === undefined ? [] : [maxZoom],
   );
   return {
     ...(mins.length > 0
@@ -137,7 +137,7 @@ function dashLayers(
   shape: ShapeSource,
   part: string,
   look: LookExpressions,
-  paint: { colour: EngineValue; width: EngineValue },
+  paint: { color: EngineValue; width: EngineValue },
 ): EngineLayer[] {
   const dashes = look.fixedDash ? [look.fixedDash] : DASHES;
   return dashes.map((dash) => {
@@ -148,7 +148,7 @@ function dashLayers(
       ),
       layout: { "line-join": "round" },
       paint: {
-        "line-color": paint.colour,
+        "line-color": paint.color,
         "line-width": paint.width,
         ...dashPaint(dash),
       },
@@ -168,7 +168,7 @@ export function areaLayers(
   const layers: EngineLayer[] = [
     layerOf(shape, "fill", "fill", {
       filter: onlyFilter(shape),
-      paint: { "fill-color": look.colour, "fill-opacity": look.fillOpacity },
+      paint: { "fill-color": look.color, "fill-opacity": look.fillOpacity },
     }),
   ];
   if (look.fixedPattern !== "solid") {
@@ -188,7 +188,7 @@ export function areaLayers(
   }
   layers.push(
     ...dashLayers(shape, "outline", look, {
-      colour: tokenValues.dataMarker.edge,
+      color: tokenValues.dataMarker.edge,
       width: look.width,
     }),
   );
@@ -197,7 +197,7 @@ export function areaLayers(
 
 /**
  * The layers of lines, bottom first: a wider casing in the palette's halo
- * colour so the line reads on any basemap, then the coloured line. Each is
+ * color so the line reads on any basemap, then the colored line. Each is
  * one layer per dash style.
  */
 export function lineLayers(
@@ -206,11 +206,11 @@ export function lineLayers(
 ): EngineLayer[] {
   return [
     ...dashLayers(shape, "casing", look, {
-      colour: tokenValues.dataMarker.halo,
+      color: tokenValues.dataMarker.halo,
       width: ["+", look.width, CASING_EXTRA],
     }),
     ...dashLayers(shape, "line", look, {
-      colour: look.colour,
+      color: look.color,
       width: look.width,
     }),
   ];
@@ -223,7 +223,7 @@ export interface LabelOptions {
   /** A literal font stack the basemap's glyph server has. */
   readonly font: readonly string[];
   readonly zoom: ZoomWindow;
-  /** Lines carry their label along them; polygons carry it at their centre. */
+  /** Lines carry their label along them; polygons carry it at their center. */
   readonly along: boolean;
   readonly filter?: unknown;
 }

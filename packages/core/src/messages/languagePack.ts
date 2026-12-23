@@ -5,7 +5,7 @@ import type { MessageKey } from "../ports/messages";
 /**
  * The keys the SDK's own interface looks up: every `MessageKey`. A host's own
  * text (a site's data layers, its privacy page) is not in the union; it keeps
- * its own catalogue and reaches the SDK as a `HostText` or as plain text.
+ * its own catalog and reaches the SDK as a `HostText` or as plain text.
  * `lint/messageKeyUse.test.ts` keeps `MessageKey` to the keys an SDK package
  * looks up.
  */

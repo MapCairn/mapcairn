@@ -3,7 +3,7 @@
 import {
   announceSearchResults,
   formatMessage,
-  type MessageCatalogue,
+  type MessageCatalog,
   resolveText,
 } from "@mapcairn/core";
 import type { PaletteShortcut } from "./paletteShortcut";
@@ -30,7 +30,7 @@ export interface PaletteContent {
  * shortcut only when the page has one.
  */
 export function paletteContent(
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
   withSearch: boolean,
   shortcut?: PaletteShortcut,
 ): PaletteContent {
@@ -53,7 +53,7 @@ export function paletteContent(
  * result" or, for none, "No results".
  */
 export function paletteCountText(
-  messages: MessageCatalogue,
+  messages: MessageCatalog,
   count: number,
 ): string {
   return count === 0

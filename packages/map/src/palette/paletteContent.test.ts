@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { createMessageCatalogue, EN_GB_CATALOGUE } from "@mapcairn/core";
+import { createMessageCatalog, EN_US_CATALOG } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
 import { paletteContent, paletteCountText } from "./paletteContent";
 import { paletteShortcutOf } from "./paletteShortcut";
 
-const messages = createMessageCatalogue("en-GB", EN_GB_CATALOGUE);
+const messages = createMessageCatalog("en-US", EN_US_CATALOG);
 
 describe("paletteContent", () => {
-  it("words the dialog from the catalogue, reusing Close and No results", () => {
+  it("words the dialog from the catalog, reusing Close and No results", () => {
     expect(paletteContent(messages, true)).toEqual({
       title: "Commands",
       inputLabel: "Find a place or a command",

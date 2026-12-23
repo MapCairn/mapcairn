@@ -25,7 +25,7 @@ async function mounted(options: MapCairnOptions) {
   const handle = mountOn(element, harness(), options);
   await drawn(handle);
   await vi.waitFor(() =>
-    expect(handle.layersState.getState().catalogue).toBe("ready"),
+    expect(handle.layersState.getState().catalog).toBe("ready"),
   );
   return { element, handle };
 }

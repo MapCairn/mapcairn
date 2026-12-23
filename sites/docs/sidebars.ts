@@ -125,7 +125,7 @@ export const sidebar: SidebarEntry[] = [
       "guides/using-the-reference-site",
       "guides/add-to-the-reference-site",
       "guides/how-the-reference-site-is-built",
-      "guides/licence",
+      "guides/license",
       "roadmap",
     ],
   },

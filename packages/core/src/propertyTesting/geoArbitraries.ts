@@ -6,7 +6,7 @@ import type { LatLng } from "../ports/geometry";
 
 /**
  * The finest step the link and the address bar keep: five decimal places of
- * a degree, about a metre. A position on this grid survives writing and
+ * a degree, about a meter. A position on this grid survives writing and
  * reading unchanged.
  */
 const GRID_UNITS_PER_DEGREE = 100_000;
@@ -114,7 +114,7 @@ const singleGeometry: fc.Arbitrary<Geometry> = fc
 /**
  * A valid GeoJSON geometry in any coordinate system: every kind, with or
  * without a height, and collections of them. Coordinates are any finite
- * number, because Well-Known Text may hold projected metres.
+ * number, because Well-Known Text may hold projected meters.
  */
 export const geoJsonGeometry: fc.Arbitrary<Geometry> = fc.oneof(
   singleGeometry,

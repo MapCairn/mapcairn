@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import { emptyLayerCatalogue, type Services } from "@mapcairn/core";
+import { emptyLayerCatalog, type Services } from "@mapcairn/core";
 import type { MapDefaults } from "./defaults";
 import { requireServices } from "./requireServices";
 
@@ -19,7 +19,7 @@ export const HOST_DEFAULTS: MapDefaults = {
   offeredBy: ({ basemaps, layers, languages }) => ({
     basemaps,
     // A host with no layers of its own supplies this one.
-    layers: layers === emptyLayerCatalogue ? undefined : layers,
+    layers: layers === emptyLayerCatalog ? undefined : layers,
     languages,
   }),
   adapterFactory: (provided) => requireServices(provided).createMapAdapter,

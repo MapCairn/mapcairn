@@ -58,9 +58,9 @@ The five MapCairn packages share one version, and this package takes `@mapcairn/
 
 `TILE_LAYER_SLOW_MS`, how long a tile layer may load before it is reported slow, is also exported and is `@internal`: the project's own tests step a clock past it, and it can change in any release. The adapter class, the engine loader and the options only tests use are not exported, so they can change. The built declarations do not import `maplibre-gl`, so a project that type-checks without the engine installed still works.
 
-## Licence
+## License
 
-`@mapcairn/adapter-maplibre` is licensed under Apache-2.0, an open-source licence that allows commercial use, and the [licence text](https://github.com/MapCairn/mapcairn/blob/main/packages/adapter-maplibre/LICENSE) comes with the package. If you redistribute the SDK, with or without changes, include a copy of the licence and the NOTICE file, keep its copyright, patent and attribution notices, and say which files you changed. You do not have to publish the source of an app you build with it. [What the licence means for your project](https://docs.mapcairn.org/guides/licence/) says it in plain words and is not legal advice. The SDK packages depend only on permissively licensed packages, and `maplibre-gl` is BSD-3-Clause. The [licence section of the repository README](https://github.com/MapCairn/mapcairn#licence) says more.
+`@mapcairn/adapter-maplibre` is licensed under Apache-2.0, an open-source license that allows commercial use, and the [license text](https://github.com/MapCairn/mapcairn/blob/main/packages/adapter-maplibre/LICENSE) comes with the package. If you redistribute the SDK, with or without changes, include a copy of the license and the NOTICE file, keep its copyright, patent and attribution notices, and say which files you changed. You do not have to publish the source of an app you build with it. [What the license means for your project](https://docs.mapcairn.org/guides/license/) says it in plain words and is not legal advice. The SDK packages depend only on permissively licensed packages, and `maplibre-gl` is BSD-3-Clause. The [license section of the repository README](https://github.com/MapCairn/mapcairn#license) says more.
 
 ## Contributing and changes
 

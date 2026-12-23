@@ -10,7 +10,7 @@ import { createChromeSession } from "../chrome/MapChrome/chromeSession";
 import type { MapController, MapControllerState } from "../controller/types";
 import type { DataLayers } from "../layers";
 import type { SheetPartServices } from "../panels";
-import { createFreeCentreReader } from "../tools/Directions/freeCentreTarget";
+import { createFreeCenterReader } from "../tools/Directions/freeCenterTarget";
 import { mountedSheetProps, type SheetInputs } from "./sheetProps";
 
 const { messages } = createFakeServices();
@@ -62,7 +62,7 @@ function propsFor(open: Partial<MapControllerState>) {
     layers,
     draw: { shapes: [] },
     directions: { stops: [], result: null },
-    freeCentre: createFreeCentreReader(),
+    freeCenter: createFreeCenterReader(),
     map: { adapter: null, view: { center: { lat: 0, lng: 0 }, zoom: 3 } },
     sheetServices: { canImport: false, canCopyLink: false },
     online: true,

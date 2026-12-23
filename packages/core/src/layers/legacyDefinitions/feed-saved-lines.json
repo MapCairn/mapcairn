@@ -23,9 +23,9 @@
   "style": {
     "kind": "shapes",
     "geometry": "line",
-    "colour": {
+    "color": {
       "kind": "fixed",
-      "colour": "blue",
+      "color": "blue",
       "label": "Place"
     }
   },

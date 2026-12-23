@@ -3,7 +3,7 @@
 import type { ResolvedTheme } from "./settings";
 
 /**
- * The operating system's colour scheme, and the place the resolved theme is
+ * The operating system's color scheme, and the place the resolved theme is
  * applied. The ui combines it with the stored choice through the core resolver.
  */
 export interface ThemeSource {

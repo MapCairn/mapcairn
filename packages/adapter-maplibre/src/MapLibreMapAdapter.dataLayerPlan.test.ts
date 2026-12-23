@@ -14,7 +14,7 @@ import {
   TEST_ADAPTER_OPTIONS,
 } from "./maplibreTestEngine";
 
-// Characterises what each kind of data layer asks the engine for: the images,
+// Characterizes what each kind of data layer asks the engine for: the images,
 // the source and the style layers, in order. The same expectations held before
 // the planning moved out of the adapter, so they pin that nothing changed.
 vi.mock("maplibre-gl", async () => ({
@@ -52,7 +52,7 @@ const RASTER_BASEMAP: BasemapDefinition = {
 };
 
 const LOOK: MapShapeLook = {
-  colour: "#0072b2",
+  color: "#0072b2",
   fillOpacity: 0.55,
   pattern: "solid",
   dash: "solid",
@@ -103,14 +103,14 @@ const LINES: MapStyledShapes = {
 
 const TILE_SOURCE = {
   tiles: "https://vector.test/{z}/{x}/{y}.pbf",
-  minzoom: 0,
-  maxzoom: 14,
+  minZoom: 0,
+  maxZoom: 14,
 } as const;
 
 const VECTOR: MapVectorTiles = {
   source: TILE_SOURCE,
-  minzoom: 3,
-  maxzoom: 17,
+  minZoom: 3,
+  maxZoom: 17,
   layers: [
     {
       sourceLayer: "areas",
@@ -119,14 +119,14 @@ const VECTOR: MapVectorTiles = {
         kind: "category",
         field: "kind",
         cases: [{ value: "park", look: { ...LOOK, pattern: "stripes" } }],
-        fallback: { ...LOOK, colour: "#e69f00" },
+        fallback: { ...LOOK, color: "#e69f00" },
       },
-      label: { field: "name", minzoom: 8 },
+      label: { field: "name", minZoom: 8 },
     },
     {
       sourceLayer: "borders",
       geometry: "line",
-      minzoom: 5,
+      minZoom: 5,
       rule: {
         kind: "steps",
         field: "rank",
@@ -162,8 +162,8 @@ const HEAT_VECTOR: MapHeatmap = {
     source: TILE_SOURCE,
     sourceLayer: "events",
     weightField: "size",
-    minzoom: 6,
-    maxzoom: 12,
+    minZoom: 6,
+    maxZoom: 12,
   },
   style: HEAT_STYLE,
 };
@@ -172,21 +172,21 @@ const POINTS = [
   {
     id: "a",
     position: { lat: 48.86, lng: 2.35 },
-    colour: "#e69f00",
+    color: "#e69f00",
     radius: 6,
     shape: "circle" as const,
   },
   {
     id: "b",
     position: { lat: -1.29, lng: 36.82 },
-    colour: "#e69f00",
+    color: "#e69f00",
     radius: 9,
     shape: "square" as const,
   },
   {
     id: "c",
     position: { lat: 0, lng: 0 },
-    colour: "#e69f00",
+    color: "#e69f00",
     radius: 6,
     shape: "circle" as const,
   },
@@ -354,13 +354,13 @@ describe("what each data layer kind asks the engine for", () => {
     adapter.setTileLayer("imagery", {
       tiles: "https://tiles.test/{z}/{x}/{y}.png",
       tileSize: 512,
-      maxzoom: 12,
+      maxZoom: 12,
       bounds: [-10, -20, 30, 40],
     });
     adapter.setTileLayer("plain", {
       tiles: "https://tiles.test/p/{z}/{x}/{y}.png",
       tileSize: 256,
-      maxzoom: 9,
+      maxZoom: 9,
     });
     expect(drawn(map)).toMatchInlineSnapshot(`
       {
@@ -410,11 +410,11 @@ describe("what each data layer kind asks the engine for", () => {
   it("draws shapes as a fill and a line over one GeoJSON source", async () => {
     const { adapter, map } = await ready(VECTOR_BASEMAP);
     adapter.setShapeLayer("detail", {
-      colour: "#d55e00",
+      color: "#d55e00",
       geometries: [square, path],
     });
     adapter.setShapeLayer("thin", {
-      colour: "#009e73",
+      color: "#009e73",
       lineWidth: 5,
       geometries: [path],
     });
@@ -612,7 +612,7 @@ describe("what each data layer kind asks the engine for", () => {
             "paint": {
               "fill-color": [
                 "get",
-                "colour",
+                "color",
               ],
               "fill-opacity": [
                 "get",
@@ -782,7 +782,7 @@ describe("what each data layer kind asks the engine for", () => {
                     "type": "Polygon",
                   },
                   "properties": {
-                    "colour": "#0072b2",
+                    "color": "#0072b2",
                     "dash": "dashed",
                     "fillOpacity": 0.55,
                     "label": "North",
@@ -922,7 +922,7 @@ describe("what each data layer kind asks the engine for", () => {
             "paint": {
               "line-color": [
                 "get",
-                "colour",
+                "color",
               ],
               "line-width": [
                 "get",
@@ -948,7 +948,7 @@ describe("what each data layer kind asks the engine for", () => {
             "paint": {
               "line-color": [
                 "get",
-                "colour",
+                "color",
               ],
               "line-dasharray": [
                 3,
@@ -978,7 +978,7 @@ describe("what each data layer kind asks the engine for", () => {
             "paint": {
               "line-color": [
                 "get",
-                "colour",
+                "color",
               ],
               "line-dasharray": [
                 1,
@@ -1042,7 +1042,7 @@ describe("what each data layer kind asks the engine for", () => {
                     "type": "LineString",
                   },
                   "properties": {
-                    "colour": "#0072b2",
+                    "color": "#0072b2",
                     "dash": "solid",
                     "fillOpacity": 0.55,
                     "label": "Main",
@@ -2014,7 +2014,7 @@ describe("what each data layer kind asks the engine for", () => {
     const getStyle = vi.spyOn(map, "getStyle");
     adapter.setFeatureLayer("pts", POINTS);
     adapter.setShapeLayer("detail", {
-      colour: "#d55e00",
+      color: "#d55e00",
       geometries: [square],
     });
     adapter.setHeatmapLayer("density", HEAT_POINTS);

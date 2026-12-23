@@ -79,7 +79,7 @@ describe("the hardcoded copy scanner", () => {
   });
 
   it.each([
-    ["a catalogue lookup", '<p>{t("app.reload", {})}</p>'],
+    ["a catalog lookup", '<p>{t("app.reload", {})}</p>'],
     ["a lookup in an attribute", '<i aria-label={t("k", {})} />'],
     ["a lookup with literal arguments", '<i title={t("k", { a: "b" })} />'],
     ["a number", "<p>{count}</p>"],
@@ -165,7 +165,7 @@ describe("the hardcoded copy scanner on Lit templates", () => {
   });
 
   it.each([
-    ["a catalogue lookup", '<p>${t("app.reload", {})}</p>'],
+    ["a catalog lookup", '<p>${t("app.reload", {})}</p>'],
     ["a lookup in an attribute", '<i aria-label=${t("k", {})}></i>'],
     ["numbers, punctuation and entities", "<p>12 &middot; / &times;</p>"],
     [
@@ -230,7 +230,7 @@ describe("the hardcoded copy scanner on Lit templates", () => {
     ["innerText", '<i .innerText="Close"></i>', ["Close"]],
     ["innerHTML", '<i .innerHTML=${"<b>Close</b>"}></i>', ["<b>Close</b>"]],
     [
-      "a parenthesised conditional",
+      "a parenthesized conditional",
       '<p>${(on ? "Open" : "Closed")}</p>',
       ["Open", "Closed"],
     ],
@@ -307,7 +307,7 @@ describe("the interface source", () => {
     expect(unlisted).toEqual([]);
   });
 
-  it("scans the privacy page, which has no allow-list entry because its text is in the catalogue", () => {
+  it("scans the privacy page, which has no allow-list entry because its text is in the catalog", () => {
     expect(files()).toContain("packages/web/src/app/PrivacyPage.tsx");
     expect(allowList.map((entry) => entry.file)).not.toContain(
       "packages/web/src/app/PrivacyPage.tsx",

@@ -62,7 +62,7 @@ describe("releasePage", () => {
   });
 
   it("opens with the date and moves each heading up a level", () => {
-    expect(page).toContain("# Release 0.2.0\n\nReleased on 1 December 2026.");
+    expect(page).toContain("# Release 0.2.0\n\nReleased on December 1, 2026.");
     expect(page).toContain("\n## What is new\n");
     expect(page).toContain("\n## Upgrade notes\n");
     expect(page).not.toContain("###");

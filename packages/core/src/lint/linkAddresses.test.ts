@@ -94,7 +94,7 @@ const EXEMPT = new Map<string, string>([
   ],
   [
     "browserServices/theme/BrowserThemeSource.ts: setAttribute of an address attribute",
-    "it writes the page's `theme-color`, a colour from a fixed table of two, which is not an address",
+    "it writes the page's `theme-color`, a color from a fixed table of two, which is not an address",
   ],
 ]);
 

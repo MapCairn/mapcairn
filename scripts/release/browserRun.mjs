@@ -25,7 +25,7 @@ import {
   BROWSER_STYLE_URL,
   browserPolicy,
   classifyRequest,
-  colourProblems,
+  colorProblems,
   consumerStyle,
   contentTypeOf,
   decodePng,
@@ -108,7 +108,7 @@ export function closeServer(server) {
 /**
  * The problems with the frame the engine drew: its canvas has a size, and a
  * pixel of the map region, away from the point the style draws, has the
- * style's background colour.
+ * style's background color.
  *
  * @param {import("playwright-core").Page} page
  * @param {import("playwright-core").Locator} host The map region.
@@ -126,7 +126,7 @@ async function drawnFrameProblems(page, host) {
   // Two animation frames after the engine reports idle, so the frame is on
   // screen. The pixel is read from a screenshot because the engine's default
   // is `preserveDrawingBuffer: false`, so the page cannot read the canvas
-  // back; `colourProblems` allows a small rounding difference, which a
+  // back; `colorProblems` allows a small rounding difference, which a
   // byte-for-byte comparison with a reference render would not.
   await page.evaluate(
     () =>
@@ -137,7 +137,7 @@ async function drawnFrameProblems(page, host) {
   const shot = await page.screenshot({
     clip: { x: region.x + 8, y: region.y + 8, width: 1, height: 1 },
   });
-  return colourProblems(pixelAt(decodePng(shot), 0, 0), MAP_BACKGROUND);
+  return colorProblems(pixelAt(decodePng(shot), 0, 0), MAP_BACKGROUND);
 }
 
 /**
@@ -286,7 +286,7 @@ export async function drawRealMap(folder, executablePath) {
     return [
       "the page's request log is empty of the style, the engine and the worker until the page gives the adapter a basemap: ok",
       "the engine's worker came from the page's own origin, and no request went anywhere but that origin and the made-up style: ok",
-      "the style loaded, the map drew a frame whose pixel is the style's background colour, and the canvas has a size: ok",
+      "the style loaded, the map drew a frame whose pixel is the style's background color, and the canvas has a size: ok",
       "the engine container has the map background token and no engine control shows: ok",
       "no Content-Security-Policy violation, console error or uncaught error: ok",
     ];

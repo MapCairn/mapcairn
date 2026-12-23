@@ -61,8 +61,8 @@ export function boundingBoxToBounds(box: BoundingBox): Bounds {
 /**
  * The mean of a geometry's vertices, as a map position. This is a plain
  * average of the positions (a ring's repeated closing position counts once),
- * so a polygon with many vertices along one side leans towards that side. It
- * is not the centre of mass, and for a concave shape it may fall outside it.
+ * so a polygon with many vertices along one side leans toward that side. It
+ * is not the center of mass, and for a concave shape it may fall outside it.
  *
  * @throws `GeometryError` of kind `invalid` for a malformed geometry, `empty` when it
  *   has no positions.
@@ -120,30 +120,30 @@ export function pointInPolygon(
   });
 }
 
-/** Metres along one line of positions, by the shared measurement helper. */
-function lineMetres(positions: readonly Position[]): number {
+/** Meters along one line of positions, by the shared measurement helper. */
+function lineMeters(positions: readonly Position[]): number {
   return (measureLineDistance(positions) ?? 0) * 1000;
 }
 
-/** Square metres inside one ring, by the shared measurement helper. */
-function ringSquareMetres(ring: readonly Position[]): number {
+/** Square meters inside one ring, by the shared measurement helper. */
+function ringSquareMeters(ring: readonly Position[]): number {
   return measurePolygonArea(ring) ?? 0;
 }
 
 function measureLength(geometry: Geometry): number {
   switch (geometry.type) {
     case "LineString":
-      return lineMetres(geometry.coordinates);
+      return lineMeters(geometry.coordinates);
     case "MultiLineString":
     case "Polygon":
       return geometry.coordinates.reduce(
-        (sum, ring) => sum + lineMetres(ring),
+        (sum, ring) => sum + lineMeters(ring),
         0,
       );
     case "MultiPolygon":
       return geometry.coordinates.reduce(
         (sum, polygon) =>
-          sum + polygon.reduce((inner, ring) => inner + lineMetres(ring), 0),
+          sum + polygon.reduce((inner, ring) => inner + lineMeters(ring), 0),
         0,
       );
     case "GeometryCollection":
@@ -161,8 +161,8 @@ function polygonArea(rings: readonly (readonly Position[])[]): number {
   if (outer === undefined) {
     return 0;
   }
-  const holeArea = holes.reduce((sum, hole) => sum + ringSquareMetres(hole), 0);
-  return Math.max(0, ringSquareMetres(outer) - holeArea);
+  const holeArea = holes.reduce((sum, hole) => sum + ringSquareMeters(hole), 0);
+  return Math.max(0, ringSquareMeters(outer) - holeArea);
 }
 
 function measureArea(geometry: Geometry): number {
@@ -185,7 +185,7 @@ function measureArea(geometry: Geometry): number {
 }
 
 /**
- * The length of a geometry in metres, along the ground. A line is its length,
+ * The length of a geometry in meters, along the ground. A line is its length,
  * a polygon its perimeter, holes included, and a collection the sum of its
  * members. A point, and any empty geometry, has no length. It sums the same
  * per-line measure as `measureLineDistance`, so the two agree.
@@ -197,7 +197,7 @@ export function geometryLength(input: GeometryInput): number {
 }
 
 /**
- * The area of a geometry in square metres, on the ground. A polygon's holes
+ * The area of a geometry in square meters, on the ground. A polygon's holes
  * are taken out, a multipolygon and a collection are summed, and anything
  * that covers no area (a point, a line, an empty shape) is 0. It sums the
  * same per-ring measure as `measurePolygonArea`, so the two agree.

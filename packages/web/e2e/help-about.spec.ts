@@ -20,7 +20,7 @@ const VIEWPORTS = [
 test.describe("the About block in Help", () => {
   test.use({ reducedMotion: "reduce" });
 
-  test("names the licence and links to the source code, in a new tab", async ({
+  test("names the license and links to the source code, in a new tab", async ({
     mapPage,
   }) => {
     await mapPage.goto();
@@ -35,7 +35,7 @@ test.describe("the About block in Help", () => {
     await expect(about).toContainText("Apache-2.0");
 
     const link = about.getByRole("link", {
-      name: "View the source code and licence on GitHub (opens in a new tab)",
+      name: "View the source code and license on GitHub (opens in a new tab)",
     });
     await expect(link).toHaveAttribute("href", SOURCE_REPOSITORY_URL);
     await expect(link).toHaveAttribute("target", "_blank");
@@ -72,7 +72,7 @@ test.describe("the About block in Help", () => {
     });
     const docs = about.getByRole("link", { name: "Documentation" });
     const blog = about.getByRole("link", { name: "Blog" });
-    const link = about.getByRole("link", { name: /source code and licence/ });
+    const link = about.getByRole("link", { name: /source code and license/ });
     // Help's own topics hold no control, so the one before the About block is
     // the privacy link at the end of Settings.
     const privacy = mapPage.sheet.getByRole("link", {
@@ -113,7 +113,7 @@ test.describe("the About block in Help", () => {
       "About MapCairn, the SDK behind this map",
       "Documentation",
       "Blog",
-      /View the source code and licence on GitHub/,
+      /View the source code and license on GitHub/,
     ]);
     for (const [name, href] of [
       ["Documentation", DOCS_URL],

@@ -14,7 +14,7 @@ export interface ListRowTemplateOptions {
   readonly secondary?: string;
   /**
    * Marks the row as the current choice. Shown with a check icon and
-   * `aria-current`, so selection does not depend on colour.
+   * `aria-current`, so selection does not depend on color.
    */
   readonly selected?: boolean;
   /** The `data-testid` of the list item. */

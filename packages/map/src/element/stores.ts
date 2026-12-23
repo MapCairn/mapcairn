@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 /**
- * Something a page can read and listen to, in the shape of `LayerCatalogue`:
+ * Something a page can read and listen to, in the shape of `LayerCatalog`:
  * `getState` returns the same object until the state changes, and `subscribe`
  * calls the listener after each change, never from inside `subscribe`, and
  * returns the function that stops it. No method uses `this`, so both can be
@@ -24,7 +24,7 @@ export type MapLayerStatus =
   | "on"
   | "tiles-slow"
   | "tiles-unavailable"
-  | "tiles-format"
+  | "tiles-wrong-format"
   | "loading"
   | "ready"
   | "empty"
@@ -47,25 +47,25 @@ export interface MapLayerState {
  */
 export interface MapLayersState {
   /**
-   * `loading` while the map has not drawn its interface or the catalogue is
-   * still loading, `failed` when the catalogue could not be loaded, and `ready`
+   * `loading` while the map has not drawn its interface or the catalog is
+   * still loading, `failed` when the catalog could not be loaded, and `ready`
    * once the list is known, empty or not.
    */
-  readonly catalogue: "loading" | "ready" | "failed";
-  /** Every layer the map offers, in catalogue order. Empty unless `ready`. */
+  readonly catalog: "loading" | "ready" | "failed";
+  /** Every layer the map offers, in catalog order. Empty unless `ready`. */
   readonly layers: readonly MapLayerState[];
 }
 
 /** The state of a map that has not drawn its interface, or has been removed. */
 export const NO_LAYERS: MapLayersState = Object.freeze({
-  catalogue: "loading",
+  catalog: "loading",
   layers: Object.freeze([]),
 });
 
 /** Whether two states hold the same layers, so a listener is told only of a change. */
 export function sameLayers(a: MapLayersState, b: MapLayersState): boolean {
   return (
-    a.catalogue === b.catalogue &&
+    a.catalog === b.catalog &&
     a.layers.length === b.layers.length &&
     a.layers.every((layer, index) => {
       const other = b.layers[index];

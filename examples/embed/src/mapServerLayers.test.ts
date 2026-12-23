@@ -3,7 +3,7 @@
 import {
   createDecoderRegistry,
   createFormatterRegistry,
-  FakeMessageCatalogue,
+  FakeMessageCatalog,
   type FeedLayerDefinition,
   isFeedLayer,
   type LayerDefinition,
@@ -18,7 +18,7 @@ import { mapServerLayers } from "./mapServerLayers";
 import { SAMPLE_SERVER_LAYERS } from "./sampleServerLayers";
 import type { ServerLayer } from "./serverMetadata";
 
-const catalogue = new FakeMessageCatalogue();
+const catalog = new FakeMessageCatalog();
 
 const OPTIONS = {
   decoders: createDecoderRegistry(),
@@ -34,7 +34,7 @@ function sampleLayer(id: string): ServerLayer {
   return layer;
 }
 
-/** What the catalogue makes of one server layer: the definition or why it was skipped. */
+/** What the catalog makes of one server layer: the definition or why it was skipped. */
 function partition(layer: ServerLayer) {
   return partitionDefinitions(mapServerLayers({ layers: [layer] }), OPTIONS);
 }
@@ -66,7 +66,7 @@ function feedDefinitionOf(layer: ServerLayer): FeedLayerDefinition {
 const POLYGONS_BY_BREAKS = sampleLayer("glens_rainfall");
 
 describe("mapServerLayers", () => {
-  it("maps points coloured by value into a feed with a category style, a card and a filter", () => {
+  it("maps points colored by value into a feed with a category style, a card and a filter", () => {
     const expected: FeedLayerDefinition<PointStyle> = {
       id: "huts-2024",
       name: "Mountain huts",
@@ -90,14 +90,14 @@ describe("mapServerLayers", () => {
         filter: { field: "status", in: ["open", "locked"] },
       },
       style: {
-        colour: {
+        color: {
           kind: "category",
           field: "status",
           categories: [
-            { value: "open", label: "Open", colour: "orange" },
-            { value: "locked", label: "Locked", colour: "sky-blue" },
+            { value: "open", label: "Open", color: "orange" },
+            { value: "locked", label: "Locked", color: "sky-blue" },
           ],
-          other: { label: "Unknown", colour: "bluish-green" },
+          other: { label: "Unknown", color: "bluish-green" },
         },
       },
       card: {
@@ -133,26 +133,26 @@ describe("mapServerLayers", () => {
     expect(card.lines.join(" ")).not.toMatch(/Photo/);
   });
 
-  it("maps class breaks into steps on ordinal colours, with a legend that carries the server's labels", () => {
+  it("maps class breaks into steps on ordinal colors, with a legend that carries the server's labels", () => {
     const definition = feedDefinitionOf(POLYGONS_BY_BREAKS);
     const style = definition.style as ShapeStyle;
 
     expect(style.geometry).toBe("area");
-    expect(style.colour).toEqual({
+    expect(style.color).toEqual({
       kind: "steps",
       field: "rain_mm",
       steps: [
-        { min: 0, label: "Under 1,000 mm", colour: "ordinal-1" },
-        { min: 1000, label: "1,000 to 1,499 mm", colour: "ordinal-2" },
-        { min: 1500, label: "1,500 mm and over", colour: "ordinal-3" },
+        { min: 0, label: "Under 1,000 mm", color: "ordinal-1" },
+        { min: 1000, label: "1,000 to 1,499 mm", color: "ordinal-2" },
+        { min: 1500, label: "1,500 mm and over", color: "ordinal-3" },
       ],
     });
     expect(
-      legendFor(definition, catalogue).entries.map((entry) => entry.label),
+      legendFor(definition, catalog).entries.map((entry) => entry.label),
     ).toEqual(["Under 1,000 mm", "1,000 to 1,499 mm", "1,500 mm and over"]);
   });
 
-  it("names the classified field on a polygon's label, so colour is not its only signal", () => {
+  it("names the classified field on a polygon's label, so color is not its only signal", () => {
     const { style } = feedDefinitionOf(POLYGONS_BY_BREAKS);
 
     expect((style as ShapeStyle).label?.template).toBe(
@@ -175,7 +175,7 @@ describe("mapServerLayers", () => {
 
     const definition = feedDefinitionOf(layer);
 
-    expect((definition.style as ShapeStyle).colour).toEqual({
+    expect((definition.style as ShapeStyle).color).toEqual({
       kind: "intervals",
       field: "rain_mm",
       min: 500,
@@ -183,7 +183,7 @@ describe("mapServerLayers", () => {
       ramp: ["ordinal-1", "ordinal-2", "ordinal-3"],
       unit: " mm",
     });
-    expect(legendFor(definition, catalogue).entries).toHaveLength(3);
+    expect(legendFor(definition, catalog).entries).toHaveLength(3);
   });
 
   it("draws a polyline as a line style", () => {
@@ -195,7 +195,7 @@ describe("mapServerLayers", () => {
     expect((feedDefinitionOf(layer).style as ShapeStyle).geometry).toBe("line");
   });
 
-  it("maps a tile service into a raster layer whose legend is the server's, on ordinal colours", () => {
+  it("maps a tile service into a raster layer whose legend is the server's, on ordinal colors", () => {
     const definition = definitionOf(sampleLayer("snow_cover"));
 
     expect(definition).toEqual({
@@ -209,12 +209,12 @@ describe("mapServerLayers", () => {
         kind: "tiles",
         tiles: "https://example.org/server/snow/{z}/{x}/{y}.png",
         tileSize: 256,
-        maxzoom: 10,
+        maxZoom: 10,
       },
       legend: [
-        { label: "Patchy", colour: "ordinal-1" },
-        { label: "Mostly covered", colour: "ordinal-2" },
-        { label: "Deep", colour: "ordinal-3" },
+        { label: "Patchy", color: "ordinal-1" },
+        { label: "Mostly covered", color: "ordinal-2" },
+        { label: "Deep", color: "ordinal-3" },
       ],
     });
   });
@@ -248,7 +248,7 @@ describe("mapServerLayers", () => {
     expect(skippedProblems(layer)).toEqual(["style: must be an object"]);
   });
 
-  it("skips a layer with more classes than the palette has ordinal colours", () => {
+  it("skips a layer with more classes than the palette has ordinal colors", () => {
     const layer: ServerLayer = {
       ...POLYGONS_BY_BREAKS,
       renderer: {
@@ -259,7 +259,7 @@ describe("mapServerLayers", () => {
     };
 
     expect(skippedProblems(layer)).toEqual([
-      "style.colour.steps[5].colour: must name a palette colour",
+      "style.color.steps[5].color: must name a palette color",
     ]);
   });
 
@@ -281,7 +281,7 @@ describe("mapServerLayers", () => {
     };
 
     expect(skippedProblems(layer)).toEqual([
-      "style.colour.kind: must be fixed, steps or category",
+      "style.color.kind: must be fixed, steps or category",
     ]);
   });
 
@@ -361,7 +361,7 @@ describe("mapServerLayers and the classes of equal intervals", () => {
   it.each([2, 5])("maps %s classes", (classes) => {
     const style = feedDefinitionOf(withClasses(classes)).style as ShapeStyle;
 
-    expect(style.colour).toMatchObject({
+    expect(style.color).toMatchObject({
       kind: "intervals",
       ramp: [
         "ordinal-1",
@@ -374,10 +374,10 @@ describe("mapServerLayers and the classes of equal intervals", () => {
   });
 
   it.each([6, 1e9, 2 ** 32, Number.POSITIVE_INFINITY])(
-    "skips %s classes, which the palette has no colour for, without counting them",
+    "skips %s classes, which the palette has no color for, without counting them",
     (classes) => {
       expect(skippedProblems(withClasses(classes))).toEqual([
-        "style.colour.ramp[5]: must name a palette colour",
+        "style.color.ramp[5]: must name a palette color",
       ]);
     },
   );
@@ -386,7 +386,7 @@ describe("mapServerLayers and the classes of equal intervals", () => {
     "skips %s classes, because equal intervals need at least two",
     (classes) => {
       expect(skippedProblems(withClasses(classes))).toEqual([
-        "style.colour.ramp: must have 2 to 7 classes",
+        "style.color.ramp: must have 2 to 7 classes",
       ]);
     },
   );
@@ -427,7 +427,7 @@ describe("mapServerLayers and the names a server uses", () => {
       "title",
       "title-field",
     ]);
-    expect((definition.style as PointStyle).colour).toMatchObject({
+    expect((definition.style as PointStyle).color).toMatchObject({
       field: "title-field",
     });
   });
@@ -450,7 +450,7 @@ describe("mapServerLayers and the names a server uses", () => {
     expect(definition.source.filter).toEqual({ field: "id-field", in: ["a"] });
   });
 
-  it("colours by the first text field through the name the feature's title has", () => {
+  it("colors by the first text field through the name the feature's title has", () => {
     const layer: ServerLayer = {
       ...HUTS,
       renderer: {
@@ -461,7 +461,7 @@ describe("mapServerLayers and the names a server uses", () => {
       },
     };
 
-    expect((feedDefinitionOf(layer).style as PointStyle).colour).toMatchObject({
+    expect((feedDefinitionOf(layer).style as PointStyle).color).toMatchObject({
       kind: "category",
       field: "title",
     });
@@ -522,7 +522,7 @@ describe("mapServerLayers and the names a server uses", () => {
 });
 
 describe("mapServerLayers and the rest of a layer", () => {
-  it("colours every feature alike for a simple renderer, as a marker and as an area", () => {
+  it("colors every feature alike for a simple renderer, as a marker and as an area", () => {
     const point = feedDefinitionOf({
       ...HUTS,
       renderer: { type: "simple", label: "Hut" },
@@ -533,16 +533,16 @@ describe("mapServerLayers and the rest of a layer", () => {
     });
 
     expect(point.style).toEqual({
-      colour: { kind: "fixed", colour: "orange", label: "Hut" },
+      color: { kind: "fixed", color: "orange", label: "Hut" },
     });
     expect(area.style).toEqual({
       kind: "shapes",
       geometry: "area",
-      colour: { kind: "fixed", colour: "orange", label: "Glen" },
+      color: { kind: "fixed", color: "orange", label: "Glen" },
     });
   });
 
-  it("maps six values and the class for every other value, the most the categorical colours allow", () => {
+  it("maps six values and the class for every other value, the most the categorical colors allow", () => {
     const values = ["a", "b", "c", "d", "e", "f"].map((value) => ({
       value,
       label: value.toUpperCase(),
@@ -557,12 +557,12 @@ describe("mapServerLayers and the rest of a layer", () => {
       },
     };
 
-    expect((feedDefinitionOf(layer).style as PointStyle).colour).toMatchObject({
-      other: { colour: "reddish-purple" },
+    expect((feedDefinitionOf(layer).style as PointStyle).color).toMatchObject({
+      other: { color: "reddish-purple" },
     });
   });
 
-  it("skips seven values, which leave no categorical colour for the other class", () => {
+  it("skips seven values, which leave no categorical color for the other class", () => {
     const values = ["a", "b", "c", "d", "e", "f", "g"].map((value) => ({
       value,
       label: value.toUpperCase(),
@@ -578,7 +578,7 @@ describe("mapServerLayers and the rest of a layer", () => {
     };
 
     expect(skippedProblems(layer)).toEqual([
-      "style.colour.other: must have a label and a categorical colour",
+      "style.color.other: must have a label and a categorical color",
     ]);
   });
 
@@ -595,15 +595,15 @@ describe("mapServerLayers and the rest of a layer", () => {
 
     expect(definitionOf(withLegend(5))).toMatchObject({
       legend: [
-        { label: "Class 1", colour: "ordinal-1" },
-        { label: "Class 2", colour: "ordinal-2" },
-        { label: "Class 3", colour: "ordinal-3" },
-        { label: "Class 4", colour: "ordinal-4" },
-        { label: "Class 5", colour: "ordinal-5" },
+        { label: "Class 1", color: "ordinal-1" },
+        { label: "Class 2", color: "ordinal-2" },
+        { label: "Class 3", color: "ordinal-3" },
+        { label: "Class 4", color: "ordinal-4" },
+        { label: "Class 5", color: "ordinal-5" },
       ],
     });
     expect(skippedProblems(withLegend(6))).toEqual([
-      "legend[5].colour: must name a palette colour",
+      "legend[5].color: must name a palette color",
     ]);
   });
 

@@ -17,7 +17,7 @@ const bundleRoot = workerBundleRoot(webRoot) ?? "";
  *
  * Measured over every file in the bundle: 604,416 bytes, in one script and one
  * stylesheet (the Worker is built as a single module). The stylesheet grew when
- * the token custom properties took readable names (`--mapcairn-colour-surface`
+ * the token custom properties took readable names (`--mapcairn-color-surface`
  * for `--rogqo00`), which every rule repeats. The release facts on
  * the product page read the section headings of `CHANGELOG.md` only
  * (`vite/changelogHeadings.ts`), so a release adds one line, not its notes

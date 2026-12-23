@@ -40,7 +40,7 @@ type ShortUnitKey =
 
 /**
  * Formats a travel time with short units, for example "18 min", "1 h 5 min"
- * or "2 d 3 h", as a message to format with the active catalogue. The time is
+ * or "2 d 3 h", as a message to format with the active catalog. The time is
  * rounded to the minute, and a day or more drops the minutes. Under half a
  * minute, and for a time that is negative or not finite, it reads "Under 1
  * min".
@@ -93,7 +93,7 @@ function trailingUnit({ days, hours, minutes }: DurationParts): Message | null {
 /**
  * Describes a travel time in words for a screen reader, for example "18
  * minutes", "1 hour 5 minutes" or "2 days", as a message to format with the
- * active catalogue. Rounds as {@link formatDuration} does, and says "under a
+ * active catalog. Rounds as {@link formatDuration} does, and says "under a
  * minute" where that reads "Under 1 min".
  *
  * @internal

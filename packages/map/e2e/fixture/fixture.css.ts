@@ -12,7 +12,7 @@ globalStyle("*, *::before, *::after", { boxSizing: "border-box" });
 
 globalStyle("html", {
   colorScheme: "light",
-  backgroundColor: tokens.colour.pageBackground,
+  backgroundColor: tokens.color.pageBackground,
   "@media": { "(prefers-color-scheme: dark)": { colorScheme: "dark" } },
 });
 
@@ -21,11 +21,11 @@ globalStyle("body", {
   fontFamily: tokens.type.family,
   fontSize: tokens.type.body.size,
   lineHeight: tokens.type.body.lineHeight,
-  color: tokens.colour.text,
-  backgroundColor: tokens.colour.pageBackground,
+  color: tokens.color.text,
+  backgroundColor: tokens.color.pageBackground,
 });
 
-/** The centred column the page sits in. */
+/** The centered column the page sits in. */
 export const main = style({
   display: "flex",
   flexDirection: "column",
@@ -66,7 +66,7 @@ export const subTitle = style({
 export const prose = style({
   margin: 0,
   maxWidth: "42rem",
-  color: tokens.colour.textMuted,
+  color: tokens.color.textMuted,
 });
 
 /** Small muted text for the label of a state. */
@@ -74,7 +74,7 @@ export const caption = style({
   fontSize: tokens.type.small.size,
   lineHeight: tokens.type.small.lineHeight,
   letterSpacing: tokens.type.small.tracking,
-  color: tokens.colour.textMuted,
+  color: tokens.color.textMuted,
   fontVariantNumeric: "tabular-nums",
   overflowWrap: "anywhere",
 });
@@ -90,11 +90,11 @@ export const demo = style({
   minWidth: 0,
   padding: tokens.space.md,
   borderRadius: tokens.radius.sheet,
-  backgroundColor: tokens.colour.surfaceRaised,
-  border: `1px solid ${tokens.colour.hairline}`,
+  backgroundColor: tokens.color.surfaceRaised,
+  border: `1px solid ${tokens.color.hairline}`,
 });
 
-/** The states of one component, labelled, wrapping on narrow screens. */
+/** The states of one component, labeled, wrapping on narrow screens. */
 export const states = style({
   display: "flex",
   flexWrap: "wrap",
@@ -105,7 +105,7 @@ export const states = style({
   listStyle: "none",
 });
 
-/** One labelled state of a component, as wide as its content. */
+/** One labeled state of a component, as wide as its content. */
 export const state = style({
   display: "flex",
   flexDirection: "column",

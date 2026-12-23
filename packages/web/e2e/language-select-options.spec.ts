@@ -50,7 +50,7 @@ test("each option names its language and direction, so it is read in that langua
 
   expect(options).toEqual([
     { value: "auto", lang: null, dir: null },
-    { value: "en-GB", lang: "en-GB", dir: "ltr" },
+    { value: "en-US", lang: "en-US", dir: "ltr" },
     { value: "ar", lang: "ar", dir: "rtl" },
     { value: "pt-BR", lang: "pt-BR", dir: "ltr" },
   ]);

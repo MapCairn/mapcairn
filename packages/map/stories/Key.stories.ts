@@ -14,4 +14,4 @@ export default meta;
 export const OneLayer = scenarioStory(scenarios.OneLayer);
 export const SeveralLayers = scenarioStory(scenarios.SeveralLayers);
 export const WordsOnly = scenarioStory(scenarios.WordsOnly);
-export const Minimised = scenarioStory(scenarios.Minimised);
+export const Minimized = scenarioStory(scenarios.Minimized);

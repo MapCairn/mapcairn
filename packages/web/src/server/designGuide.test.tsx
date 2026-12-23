@@ -58,8 +58,8 @@ describe("the two-maps page", () => {
     expect(html).toContain('data-label="Second"');
   });
 
-  it("leaves them unlabelled with the query", async () => {
-    const html = await (await get("/design/two-maps?unlabelled")).text();
+  it("leaves them unlabeled with the query", async () => {
+    const html = await (await get("/design/two-maps?unlabeled")).text();
 
     expect(html).not.toContain("data-label=");
     const template = document.createElement("template");

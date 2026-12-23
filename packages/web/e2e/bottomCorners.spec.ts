@@ -115,7 +115,7 @@ async function controlBoxes(
 
 /**
  * The surfaces that can cover a bottom corner: the sheet or side panel while
- * it is open, and whatever is in the bottom-centre slot (the toolbars).
+ * it is open, and whatever is in the bottom-center slot (the toolbars).
  */
 async function obstructions(page: Page): Promise<Box[]> {
   const open = await page.evaluate(
@@ -126,7 +126,7 @@ async function obstructions(page: Page): Promise<Box[]> {
   );
   const boxes = [
     open ? await boxOf(page, '[data-chrome="sheet"]') : null,
-    await boxOf(page, '[data-chrome="bottom-centre"]'),
+    await boxOf(page, '[data-chrome="bottom-center"]'),
   ];
   return boxes.filter((box): box is Box => box !== null);
 }
@@ -406,7 +406,7 @@ test("a live resize with a tool open lifts the corners where the toolbar spans t
     await page.setViewportSize(size);
     await waitForStableLayout(page);
     const credits = await boxOf(page, CONTROLS.credits);
-    const toolbar = await boxOf(page, '[data-chrome="bottom-centre"]');
+    const toolbar = await boxOf(page, '[data-chrome="bottom-center"]');
     expect(credits, `credits at ${size.width}`).not.toBeNull();
     expect(toolbar, `toolbar at ${size.width}`).not.toBeNull();
     if (size.width < 768) {
@@ -436,7 +436,7 @@ test("the credits and the readout sit a gap above a toolbar that spans their wid
   await collapseCredits(mapPage);
   await mapPage.startDrawing();
   await waitForStableLayout(page);
-  const toolbar = await boxOf(page, '[data-chrome="bottom-centre"]');
+  const toolbar = await boxOf(page, '[data-chrome="bottom-center"]');
   const credits = await boxOf(page, CONTROLS.credits);
   const readout = await boxOf(page, CONTROLS.readout);
   expect(toolbar).not.toBeNull();
@@ -466,7 +466,7 @@ test("the credits popover clears a message that arrives while it is open at tabl
   await waitForStableLayout(page);
 
   const popover = await boxOf(page, '[data-chrome="attribution-popover"]');
-  const notice = await boxOf(page, '[data-chrome="bottom-centre"]');
+  const notice = await boxOf(page, '[data-chrome="bottom-center"]');
   expect(popover).not.toBeNull();
   expect(notice).not.toBeNull();
   // The case proves something only if the notice comes within a gap of the
@@ -481,16 +481,16 @@ test("the credits popover clears a message that arrives while it is open at tabl
   ).toBe(false);
 });
 
-/** A frame in which the popover and the bottom-centre slot were over each other. */
+/** A frame in which the popover and the bottom-center slot were over each other. */
 interface OverFrame {
   readonly frame: number;
   readonly popover: Box;
-  readonly centre: Box;
+  readonly center: Box;
 }
 
 /**
  * Records, on every animation frame while `action` runs and for a few frames
- * after it, whether the credits popover is over the bottom-centre slot. Every
+ * after it, whether the credits popover is over the bottom-center slot. Every
  * sample is read from a ResizeObserver callback that runs after the chrome session's
  * own in the same frame, so it is the state the frame is about to draw. A read
  * from a task between frames is not used: under load it can run after a slot
@@ -505,7 +505,7 @@ async function overFramesDuring(
       running: true,
       frames: 0,
       withSlot: 0,
-      over: [] as { frame: number; popover: Box; centre: Box }[],
+      over: [] as { frame: number; popover: Box; center: Box }[],
     };
     const read = (selector: string) => {
       const rect = document.querySelector(selector)?.getBoundingClientRect();
@@ -520,19 +520,19 @@ async function overFramesDuring(
     };
     const sample = () => {
       const popover = read('[data-chrome="attribution-popover"]:not([hidden])');
-      const centre = read('[data-chrome="bottom-centre"]');
-      if (!popover || !centre) {
+      const center = read('[data-chrome="bottom-center"]');
+      if (!popover || !center) {
         return;
       }
       state.frames += 1;
       state.withSlot += 1;
       const overlap =
-        popover.left < centre.right - 0.5 &&
-        centre.left < popover.right - 0.5 &&
-        popover.top < centre.bottom - 0.5 &&
-        centre.top < popover.bottom - 0.5;
+        popover.left < center.right - 0.5 &&
+        center.left < popover.right - 0.5 &&
+        popover.top < center.bottom - 0.5 &&
+        center.top < popover.bottom - 0.5;
       if (overlap) {
-        state.over.push({ frame: state.frames, popover, centre });
+        state.over.push({ frame: state.frames, popover, center });
       }
     };
     const observer = new ResizeObserver(sample);
@@ -554,7 +554,7 @@ async function overFramesDuring(
     const watched = new Set<Element>();
     const watch = () => {
       for (const target of document.querySelectorAll(
-        '[data-chrome="bottom-centre"], [data-chrome="attribution-popover"]',
+        '[data-chrome="bottom-center"], [data-chrome="attribution-popover"]',
       )) {
         if (!watched.has(target)) {
           watched.add(target);
@@ -593,7 +593,7 @@ async function overFramesDuring(
           running: boolean;
           frames: number;
           withSlot: number;
-          over: { frame: number; popover: Box; centre: Box }[];
+          over: { frame: number; popover: Box; center: Box }[];
         };
       }
     ).__over;
@@ -654,7 +654,7 @@ for (const height of [600, 680]) {
       "the popover shows at least three rows at a time",
     ).toBeGreaterThanOrEqual(MIN_VISIBLE_LINK_ROWS * LINK_ROW_PX);
     const popover = await boxOf(page, '[data-chrome="attribution-popover"]');
-    const toolbar = await boxOf(page, '[data-chrome="bottom-centre"]');
+    const toolbar = await boxOf(page, '[data-chrome="bottom-center"]');
     expect(popover && toolbar && intersects(popover, toolbar)).toBe(false);
   });
 }

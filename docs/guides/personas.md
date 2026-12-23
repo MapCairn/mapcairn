@@ -1,6 +1,6 @@
 # Personas
 
-Who MapCairn is for, so that planning, design and triage have a person to point at. These are working descriptions built from the repository, not research. A claim without a file or an issue beside it is an assumption and is marked as one. Each persona is a role, not a named person or organisation.
+Who MapCairn is for, so that planning, design and triage have a person to point at. These are working descriptions built from the repository, not research. A claim without a file or an issue beside it is an assumption and is marked as one. Each persona is a role, not a named person or organization.
 
 ## Server-side host developer
 
@@ -26,9 +26,9 @@ Who MapCairn is for, so that planning, design and triage have a person to point 
 
 **Needs.** The element to behave in each framework, a small and settled set of properties, events and token names (`public-api.md`), a bundle that does not grow release by release (the size ceilings in `scripts/release/packCheck.mjs`), and accessibility they do not have to rebuild.
 
-**Would leave if.** A minor release renames something they use without a migration note. The element fights their framework's rendering. They need to fork to change a colour.
+**Would leave if.** A minor release renames something they use without a migration note. The element fights their framework's rendering. They need to fork to change a color.
 
-**Not for them.** A React API: the React package was removed in favour of the element.
+**Not for them.** A React API: the React package was removed in favor of the element.
 
 ## Engine integrator
 
@@ -42,7 +42,7 @@ Who MapCairn is for, so that planning, design and triage have a person to point 
 
 **Would leave if.** The ports change shape every minor release, or `core` starts to need a browser global or another package.
 
-**Not for them.** A finished interface in this route, or a way round the licence and dependency rules of the SDK packages (`AGENTS.md`, "About").
+**Not for them.** A finished interface in this route, or a way round the license and dependency rules of the SDK packages (`AGENTS.md`, "About").
 
 ## Host with its own data
 
@@ -101,16 +101,16 @@ How each persona who builds on the SDK adopts it: the document that serves each 
 | Persona                     | Stage     | Served by                                                                                                                                | Proved by                                                                                                                            |
 | --------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | Front-end product developer | First map | `README.md` ("Embed a map"), `sites/docs/docs/get-started.md`                                                                            | `scripts/release/quickstartLeg.mjs` (the README section); manual: `.claude/skills/adopter-check/SKILL.md` (the page)                 |
-| Front-end product developer | Customise | `sites/docs/docs/guides/theming.md`, `sites/docs/docs/tasks/add-a-layer.md`                                                              | `examples/embed` (built in CI)                                                                                                       |
+| Front-end product developer | Customize | `sites/docs/docs/guides/theming.md`, `sites/docs/docs/tasks/add-a-layer.md`                                                              | `examples/embed` (built in CI)                                                                                                       |
 | Front-end product developer | Upgrade   | `sites/docs/docs/guides/public-api.md`                                                                                                   | `scripts/release/upgradeLeg.mjs`                                                                                                     |
 | Server-side host developer  | First map | `sites/docs/docs/guides/browser-route.md`, `sites/docs/docs/tasks/host-on-a-server-rendered-page.md`, `sites/docs/docs/guides/blazor.md` | `scripts/release/browserLeg.mjs` (the `@mapcairn/sdk/browser` route under a strict policy, not the pages; no workflow builds Blazor) |
-| Server-side host developer  | Customise | `sites/docs/docs/guides/browser-route.md`                                                                                                | `packages/web/e2e/browser-route`                                                                                                     |
+| Server-side host developer  | Customize | `sites/docs/docs/guides/browser-route.md`                                                                                                | `packages/web/e2e/browser-route`                                                                                                     |
 | Server-side host developer  | Upgrade   | `sites/docs/docs/guides/public-api.md`                                                                                                   | `scripts/apiBreakingCheck.mjs` (the `browser` API reports)                                                                           |
 | Engine integrator           | First map | `sites/docs/docs/guides/without-react.md`                                                                                                | `scripts/release/headlessLeg.mjs`                                                                                                    |
-| Engine integrator           | Customise | `sites/docs/docs/guides/extending.md`                                                                                                    | `packages/core/src/contracts`                                                                                                        |
+| Engine integrator           | Customize | `sites/docs/docs/guides/extending.md`                                                                                                    | `packages/core/src/contracts`                                                                                                        |
 | Engine integrator           | Upgrade   | `sites/docs/docs/guides/public-api.md`                                                                                                   | `scripts/apiBreakingCheck.mjs`                                                                                                       |
 | Host with its own data      | First map | `sites/docs/docs/guides/layer-definitions.md`                                                                                            | manual: `.claude/skills/adopter-check/SKILL.md`                                                                                      |
-| Host with its own data      | Customise | `sites/docs/docs/guides/extending.md`                                                                                                    | manual: `.claude/skills/adopter-check/SKILL.md`                                                                                      |
+| Host with its own data      | Customize | `sites/docs/docs/guides/extending.md`                                                                                                    | manual: `.claude/skills/adopter-check/SKILL.md`                                                                                      |
 | Host with its own data      | Upgrade   | `sites/docs/docs/guides/layer-definitions.md`                                                                                            | `packages/core/src/layers/legacyDefinitions.test.ts`                                                                                 |
 
 ## Evidence and signals

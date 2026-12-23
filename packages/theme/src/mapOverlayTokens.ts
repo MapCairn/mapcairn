@@ -9,59 +9,59 @@ import { tokens } from "./tokens.css";
  * engine draws it from the hex value of `mapRoute` and `mapRouteCasing`. Overlay components style from these alone, so they
  * look the same on every map engine and never import an engine's styles.
  *
- * Each colour shows over light and dark basemaps by clearing 3:1 itself, or
+ * Each color shows over light and dark basemaps by clearing 3:1 itself, or
  * by its halo (which the pin, the lines and the accuracy outline all draw)
- * clearing 3:1 and the colour clearing 3:1 against the halo;
+ * clearing 3:1 and the color clearing 3:1 against the halo;
  * `contrast.test.ts` enforces it. The fills are translucent by design, so the
  * outline beside them carries the contrast.
  */
 export const mapOverlayTokens = {
-  /** The map element's colour before tiles load. */
-  background: tokens.colour.mapBackground,
+  /** The map element's color before tiles load. */
+  background: tokens.color.mapBackground,
   /** The space around the sphere when the map is drawn as a globe. */
-  globeSpace: tokens.colour.mapGlobeSpace,
+  globeSpace: tokens.color.mapGlobeSpace,
   /** Dropped pin. */
-  pin: tokens.colour.mapPin,
+  pin: tokens.color.mapPin,
   /** Outline that separates a pin or line from the map beneath. */
-  halo: tokens.colour.mapHalo,
+  halo: tokens.color.mapHalo,
   /**
    * A drawn shape's line, point and vertex edge: the magenta draw ink.
    *
    * @beta Added in 0.5.0.
    */
-  drawLine: tokens.colour.mapDrawLine,
+  drawLine: tokens.color.mapDrawLine,
   /**
    * A drawn area's fill.
    *
    * @beta Added in 0.5.0.
    */
-  drawFill: tokens.colour.mapDrawFill,
+  drawFill: tokens.color.mapDrawFill,
   /** The amber measure ink: the crosshair for the next point or stop. */
-  measureLine: tokens.colour.mapMeasureLine,
+  measureLine: tokens.color.mapMeasureLine,
   /** A measured area's fill, in the measure ink. */
-  measureFill: tokens.colour.mapMeasureFill,
+  measureFill: tokens.color.mapMeasureFill,
   /**
    * The ring, outline and check badge of a selected feature, in the SDK's blue.
    *
    * @beta Added in 0.5.0.
    */
-  selection: tokens.colour.mapSelection,
+  selection: tokens.color.mapSelection,
   /**
    * The tint inside a selected area.
    *
    * @beta Added in 0.5.0.
    */
-  selectionFill: tokens.colour.mapSelectionFill,
+  selectionFill: tokens.color.mapSelectionFill,
   /** Location accuracy circle outline. */
-  accuracyStroke: tokens.colour.mapAccuracy,
+  accuracyStroke: tokens.color.mapAccuracy,
   /** Location accuracy circle fill. */
-  accuracyFill: tokens.colour.mapAccuracyFill,
+  accuracyFill: tokens.color.mapAccuracyFill,
   /** The moving arc of the tile-loading indicator. */
-  loadingIndicator: tokens.colour.mapPin,
+  loadingIndicator: tokens.color.mapPin,
   /** The track behind the loading indicator. */
-  loadingTrack: tokens.colour.mapHalo,
+  loadingTrack: tokens.color.mapHalo,
   /** Tile-error banner background. */
-  tileErrorBackground: tokens.colour.dangerTint,
+  tileErrorBackground: tokens.color.dangerTint,
   /** Tile-error banner text and icon. */
-  tileErrorText: tokens.colour.danger,
+  tileErrorText: tokens.color.danger,
 } as const;

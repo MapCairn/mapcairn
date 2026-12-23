@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import {
-  createMessageCatalogue,
-  EN_GB_CATALOGUE,
-  type MessageCatalogue,
+  createMessageCatalog,
+  EN_US_CATALOG,
+  type MessageCatalog,
 } from "@mapcairn/core";
 import { describe, expect, it } from "vitest";
 import { areaOptions } from "./tools/Directions/directionsContent";
@@ -18,10 +18,7 @@ function nameHoldsLabel(name: string, label: string): boolean {
   ).test(name);
 }
 
-const MESSAGES: MessageCatalogue = createMessageCatalogue(
-  "en-GB",
-  EN_GB_CATALOGUE,
-);
+const MESSAGES: MessageCatalog = createMessageCatalog("en-US", EN_US_CATALOG);
 
 describe("label in name", () => {
   const messages = MESSAGES;
@@ -32,7 +29,7 @@ describe("label in name", () => {
       [content.removePointLabel, content.removePoint],
       [content.smallerRadiusLabel, content.smallerRadius],
       [content.largerRadiusLabel, content.largerRadius],
-      [content.radiusToCentreLabel, content.radiusToCentre],
+      [content.radiusToCenterLabel, content.radiusToCenter],
       [content.addPointLabel, content.addPoint],
       [content.movePointLabel, content.movePoint],
       [content.shapesLabel, content.shapesAndExport],

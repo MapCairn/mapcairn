@@ -146,11 +146,11 @@ describe("BrowserDevicePreferences", () => {
   });
 
   it("reads the browser's languages from navigator by default", () => {
-    vi.spyOn(navigator, "languages", "get").mockReturnValue(["af", "en-GB"]);
+    vi.spyOn(navigator, "languages", "get").mockReturnValue(["af", "en-US"]);
     const preferences = new BrowserDevicePreferences({
       getWindow: () => undefined,
     });
-    expect(preferences.get().languages).toEqual(["af", "en-GB"]);
+    expect(preferences.get().languages).toEqual(["af", "en-US"]);
     vi.restoreAllMocks();
   });
 
