@@ -30,6 +30,8 @@ cd my-map
 npm install @mapcairn/sdk maplibre-gl
 ```
 
+Until `1.0.0` is released, write `@mapcairn/sdk@next` in the last line, to install the release candidate these pages describe ([Status](#status)).
+
 The template adds starter files this app does not use. Delete everything in `src` except `main.ts`, which you replace in the next step.
 
 `@mapcairn/sdk` is the one package most apps need. The map element's definition comes from its root, and the MapLibre adapter that draws the map comes from `@mapcairn/sdk/adapter-maplibre`. An adapter connects the SDK to one outside thing, here the MapLibre map engine; the SDK describes each such thing (the map, search, storage) as a port, an interface, and an adapter implements it. An app that never imports the subpath carries no map engine. `maplibre-gl` is a required peer, so a strict package manager wants it listed.
@@ -150,4 +152,4 @@ If the map stays blank, check that `src/page.css` is imported and that no other 
 
 ## Status
 
-The SDK is pre-1.0. While the version starts with `0.`, a minor release can contain a breaking change to the public API, and a patch release is not meant to. A caret range takes patch releases but not the next minor release.
+These pages describe `1.0.0`, which is out as a release candidate. Until it is released, add `@next` to every `@mapcairn` package name when you install, because the plain name still installs `0.8.0`, where some names differ. From `1.0.0` a `1.x` release only adds to the public API, apart from the parts marked `@beta`: [The public API](guides/public-api.md) says what is covered.

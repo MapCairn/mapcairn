@@ -5,7 +5,7 @@
 
 The whole MapCairn SDK from one import: it re-exports `@mapcairn/core`, `@mapcairn/map` and `@mapcairn/theme` from its root, and the MapLibre adapter, `@mapcairn/adapter-maplibre`, at the subpath `@mapcairn/sdk/adapter-maplibre`, so an app learns one package name instead of the four it stands for. The interface is one standard custom element, `<mapcairn-map>`, that works in any framework or none: anywhere HTML and JavaScript run. It is the recommended install. The individual packages are the advanced option, for a host that wants fewer dependencies: `core` has no React or browser dependency, and `theme` installs without the interface.
 
-**Status:** pre-1.0. While the version starts with `0.`, a minor release (the middle number) can contain a breaking change to the public API and a patch release (the last number) is not meant to, so a caret range takes patch releases but not the next minor release. The [changelog](https://github.com/MapCairn/mapcairn/blob/main/CHANGELOG.md) names each breaking change the release finds, and [what counts as the public API](https://docs.mapcairn.org/guides/public-api/) says what is covered.
+**Status:** release candidate for 1.0.0, published under the `next` tag: until `1.0.0`, add `@next` to every `@mapcairn` package name in the install commands below. The public API is meant to stay as it is here; a problem found in the candidate is fixed in the next one. From `1.0.0` a `1.x` release only adds to the public API, apart from the parts marked `@beta`. The [changelog](https://github.com/MapCairn/mapcairn/blob/main/CHANGELOG.md) says what changed, and [what counts as the public API](https://docs.mapcairn.org/guides/public-api/) says what is covered.
 
 ## Install
 

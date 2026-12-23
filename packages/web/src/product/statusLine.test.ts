@@ -10,16 +10,19 @@ const SDK_VERSION: string = JSON.parse(
   readFileSync(path.resolve(__dirname, "../../../sdk/package.json"), "utf8"),
 ).version;
 
-describe("the product page's status line", () => {
-  it("says the SDK is before 1.0", () => {
-    expect(STATUS_LINE).toContain("before version 1.0");
-  });
+/** What the status line must say for a version: not yet 1.0, a candidate for a release, or stable. */
+function wordingFor(version: string): string {
+  if (version.includes("-rc.")) {
+    return "release candidate";
+  }
+  return version.startsWith("0.") ? "before version 1.0" : "It is stable";
+}
 
-  it("is removed or rewritten once the SDK reaches 1.0", () => {
-    const major = Number.parseInt(SDK_VERSION.split(".")[0] ?? "0", 10);
+describe("the product page's status line", () => {
+  it("says what the SDK's version is", () => {
     expect(
-      major,
-      `@mapcairn/sdk is ${SDK_VERSION}, so "${STATUS_LINE}" is no longer true. Remove or rewrite STATUS_LINE in packages/web/src/product/productContent.ts (and the matching sentence in llmsText.ts), then update this test and DESIGN.md.`,
-    ).toBeLessThan(1);
+      STATUS_LINE,
+      `@mapcairn/sdk is ${SDK_VERSION}, so rewrite STATUS_LINE in packages/web/src/product/productContent.ts to say so.`,
+    ).toContain(wordingFor(SDK_VERSION));
   });
 });

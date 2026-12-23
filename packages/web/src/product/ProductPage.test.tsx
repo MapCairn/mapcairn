@@ -576,7 +576,7 @@ describe("the product page stands on its own", () => {
     const first = ready.querySelector("h2")?.nextElementSibling;
     expect(first?.tagName).toBe("P");
     expect(first).toHaveTextContent(
-      "It is before version 1.0 and not stable: a minor release can change the public API, and each release's notes say what to change.",
+      "It is a release candidate for version 1.0, installed with the next tag. From 1.0 a minor release only adds to the public API, apart from the parts marked beta.",
     );
     expect(
       within(ready)

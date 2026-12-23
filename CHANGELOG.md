@@ -4,6 +4,142 @@ What changed in each release of the SDK packages: `@mapcairn/core`, `@mapcairn/m
 
 Each entry says what you can now do and what to change when you upgrade, grouped by what it means for someone using the SDK. The same text is the body of the GitHub Release. The style guide is in `docs/guides/releasing.md`.
 
+## 1.0.0-rc.1 (2026-12-23)
+
+### What is new
+
+**The browser's services in one call.** `createBrowserServices`, from `@mapcairn/sdk/browser-services`, builds what a page needs around the map: position, clipboard, files, theme, the page address, stored settings and the layer source. Pass it your map adapter, and any service of your own replaces the one it would build. ([#1847](https://github.com/MapCairn/mapcairn/pull/1847))
+
+**Passing the MapLibre adapter to the element is a stable part of the API.** `createMapLibreMapAdapter` and handing its result to `<mapcairn-map>` are covered by the 1.x promise. ([#1845](https://github.com/MapCairn/mapcairn/pull/1845))
+
+### What got better
+
+- The interface, the packages and the documents are in American English, and dates read "November 21, 2026". Metric is still the default in every language, and imperial units are one choice away in Settings.
+- Links people have already shared open as they did. A shapes file exported by an earlier release still opens too, circles included.
+- The links in the package READMEs all lead somewhere: the one to Get started did not.
+
+### What to change when you upgrade
+
+From here a `1.x` release only adds, apart from the parts marked `@beta`, so the last renames are in this one. There are no deprecation aliases. TypeScript names most of them for you; the entries on stored definitions and events are the ones to search for by hand.
+
+**Names are spelled in American English.** This holds wherever the word is part of an export, a member, a property of a layer definition, a token path or a CSS custom property: `colour` is `color`, `catalogue` is `catalog`, `centre` is `center`, `Metres` and `Kilometres` are `Meters` and `Kilometers`, and `serialise` is `serialize`. `EN_GB_CATALOGUE` is `EN_US_CATALOG`, and the default language is `en-US`. Generate a theme stylesheet you made with `createThemeStylesheet` again, because it names the old custom properties.
+
+Before:
+
+```ts
+import { createStaticLayerCatalogue, parseColour } from "@mapcairn/sdk";
+flyTo(result.centre);
+```
+
+After:
+
+```ts
+import { createStaticLayerCatalog, parseColor } from "@mapcairn/sdk";
+flyTo(result.center);
+```
+
+**A layer definition uses the new field names.** Update the definitions your app stores or your server sends: `colour` is `color`, `minzoom` and `maxzoom` are `minZoom` and `maxZoom`, `tolerance` in an `identify` block is `tolerancePx`, and `words` on a heatmap is `labels`.
+
+Before:
+
+```json
+{ "colour": "vermillion", "minzoom": 3 }
+```
+
+After:
+
+```json
+{ "color": "vermillion", "minZoom": 3 }
+```
+
+**Search can be absent.** `Services.search` is optional. A host that gives no provider gets no search box and no address lookup, so code that calls it checks first. ([#1847](https://github.com/MapCairn/mapcairn/pull/1847))
+
+Before:
+
+```ts
+await services.search.search(query);
+```
+
+After:
+
+```ts
+await services.search?.search(query);
+```
+
+**The command types say what they are.** `PaletteCommand`, `PaletteGroup` and `PaletteSource` are `MapCommand`, `MapCommandGroup` and `MapCommandSource`, and `openPalette()` is `openCommandPalette()`.
+
+Before:
+
+```ts
+import type { PaletteSource } from "@mapcairn/sdk";
+map.openPalette();
+```
+
+After:
+
+```ts
+import type { MapCommandSource } from "@mapcairn/sdk";
+map.openCommandPalette();
+```
+
+**A click on a feature is a click.** `MapFeatureTap` is `MapFeatureClick`, and the element sends `mapcairn-feature-click`. The events of a map handle are in camel case: `viewChange`, `noticeAction` and `featureClick`.
+
+Before:
+
+```ts
+map.addEventListener("mapcairn-feature-tap", show);
+handle.on("viewchange", save);
+```
+
+After:
+
+```ts
+map.addEventListener("mapcairn-feature-click", show);
+handle.on("viewChange", save);
+```
+
+**A quantity names its unit.** A route and its legs have `distanceMeters` and `durationSeconds` in place of `distance` and `duration`, and a shape's area is `areaSquareMeters` in place of `areaMetres`.
+
+Before:
+
+```ts
+show(route.distance, route.duration);
+```
+
+After:
+
+```ts
+show(route.distanceMeters, route.durationSeconds);
+```
+
+**A position is called a position.** `latlng` is `position` on `MapClickEvent`, `MapHandleDrag` and `IdentifyTarget`. This is for a map adapter or a layer source of your own; the detail of the element's `mapcairn-click` is the position itself, as before.
+
+Before:
+
+```ts
+adapter.on("click", (event) => drop(event.latlng));
+```
+
+After:
+
+```ts
+adapter.on("click", (event) => drop(event.position));
+```
+
+**Three smaller names.** The clipboard port `ClipboardPort` is `ClipboardWriter`, the layer status `"tiles-format"` is `"tiles-wrong-format"`, and the `kind` of an image export that ran out of time is `"timeout"`.
+
+Before:
+
+```ts
+if (error.kind === "timed-out") retry();
+```
+
+After:
+
+```ts
+if (error.kind === "timeout") retry();
+```
+
 ## 0.8.0 (2026-12-18)
 
 ### What is new
