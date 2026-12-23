@@ -172,13 +172,13 @@ function geometryOf(shape: DrawShape, vertices: readonly LatLng[]): Geometry {
 }
 
 function properties(shape: DrawShape, atSix: boolean): Record<string, unknown> {
-  const { areaMeters, lengthMeters } = measureShape(shape);
+  const { areaSquareMeters, lengthMeters } = measureShape(shape);
   const result: Record<string, unknown> = {
     name: shape.label,
     type: shape.kind,
   };
-  if (areaMeters !== null) {
-    result.area_m2 = round(areaMeters, MEASURE_DECIMALS);
+  if (areaSquareMeters !== null) {
+    result.area_m2 = round(areaSquareMeters, MEASURE_DECIMALS);
   }
   if (lengthMeters !== null) {
     result.length_m = round(lengthMeters, MEASURE_DECIMALS);
@@ -293,12 +293,14 @@ export function shapesToCsv(shapes: readonly DrawShape[]): string {
   const rows = [SHAPES_CSV_HEADER];
   for (const shape of exportableShapes(shapes)) {
     const { vertices, atSix } = writtenPositions(shape);
-    const { areaMeters, lengthMeters } = measureShape(shape);
+    const { areaSquareMeters, lengthMeters } = measureShape(shape);
     rows.push(
       [
         shape.id,
         shape.kind,
-        areaMeters === null ? "" : String(round(areaMeters, MEASURE_DECIMALS)),
+        areaSquareMeters === null
+          ? ""
+          : String(round(areaSquareMeters, MEASURE_DECIMALS)),
         lengthMeters === null
           ? ""
           : String(round(lengthMeters, MEASURE_DECIMALS)),

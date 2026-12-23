@@ -134,7 +134,7 @@ describe("measureShape", () => {
   it("measures nothing for a point", () => {
     expect(measureShape(shape({ kind: "point", vertices: [p(1, 1)] }))).toEqual(
       {
-        areaMeters: null,
+        areaSquareMeters: null,
         lengthMeters: null,
       },
     );
@@ -158,8 +158,8 @@ describe("measureShape", () => {
         vertices: [p(0, 0), p(0.01, 0), p(0.01, 0.01), p(0, 0.01)],
       }),
     );
-    expect(measure.areaMeters).toBeGreaterThan(1_200_000);
-    expect(measure.areaMeters).toBeLessThan(1_300_000);
+    expect(measure.areaSquareMeters).toBeGreaterThan(1_200_000);
+    expect(measure.areaSquareMeters).toBeLessThan(1_300_000);
     expect(measure.lengthMeters).toBeCloseTo(4 * 1112, -1);
   });
 
@@ -171,7 +171,7 @@ describe("measureShape", () => {
         vertices: [p(0, 0), p(0, 0.01)],
       }),
     );
-    expect(measure.areaMeters).toBeNull();
+    expect(measure.areaSquareMeters).toBeNull();
     expect(measure.lengthMeters).toBeGreaterThan(1000);
   });
 
@@ -179,14 +179,14 @@ describe("measureShape", () => {
     const measure = measureShape(
       shape({ kind: "circle", vertices: [p(2.35, 48.85)], radiusMeters: 1000 }),
     );
-    expect(measure.areaMeters).toBeCloseTo(Math.PI * 1000 ** 2, -3);
+    expect(measure.areaSquareMeters).toBeCloseTo(Math.PI * 1000 ** 2, -3);
     expect(measure.lengthMeters).toBeCloseTo(2 * Math.PI * 1000, 0);
   });
 
   it("measures a circle with no radius as nothing", () => {
     expect(
       measureShape(shape({ kind: "circle", vertices: [p(0, 0)] })),
-    ).toEqual({ areaMeters: null, lengthMeters: null });
+    ).toEqual({ areaSquareMeters: null, lengthMeters: null });
   });
 });
 
@@ -229,7 +229,10 @@ describe("a polygon across the antimeridian", () => {
       vertices: [p(10, 0), p(30, 0), p(30, 10), p(10, 10)],
     });
     const measured = measureShape(across);
-    expect(measured.areaMeters).toBeCloseTo(elsewhere.areaMeters ?? 0, -3);
+    expect(measured.areaSquareMeters).toBeCloseTo(
+      elsewhere.areaSquareMeters ?? 0,
+      -3,
+    );
     expect(measured.lengthMeters).toBeCloseTo(elsewhere.lengthMeters ?? 0, 3);
   });
 });

@@ -162,16 +162,16 @@ function polygonMeasure(shape: DrawShape): ShapeMeasure {
   const area = measurePolygonArea(positions(vertices));
   const closed =
     vertices.length >= 3 && vertices[0] ? [...vertices, vertices[0]] : vertices;
-  return { areaMeters: area, lengthMeters: lineLength(closed) };
+  return { areaSquareMeters: area, lengthMeters: lineLength(closed) };
 }
 
 function circleMeasure(shape: DrawShape): ShapeMeasure {
   const radius = shape.radiusMeters;
   if (radius === undefined || !(radius > 0)) {
-    return { areaMeters: null, lengthMeters: null };
+    return { areaSquareMeters: null, lengthMeters: null };
   }
   return {
-    areaMeters: circleArea(radius),
+    areaSquareMeters: circleArea(radius),
     lengthMeters: circleCircumference(radius),
   };
 }
@@ -188,9 +188,12 @@ function circleMeasure(shape: DrawShape): ShapeMeasure {
 export function measureShape(shape: DrawShape): ShapeMeasure {
   switch (shape.kind) {
     case "point":
-      return { areaMeters: null, lengthMeters: null };
+      return { areaSquareMeters: null, lengthMeters: null };
     case "line":
-      return { areaMeters: null, lengthMeters: lineLength(shape.vertices) };
+      return {
+        areaSquareMeters: null,
+        lengthMeters: lineLength(shape.vertices),
+      };
     case "polygon":
       return polygonMeasure(shape);
     case "circle":

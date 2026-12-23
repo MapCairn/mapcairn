@@ -83,18 +83,18 @@ export function formatShapeMeasure(
   units: UnitSystem,
   messages: MessageCatalog,
 ): string {
-  const { areaMeters, lengthMeters } = measureShape(shape);
+  const { areaSquareMeters, lengthMeters } = measureShape(shape);
   if (shape.kind === "circle") {
-    return shape.radiusMeters === undefined || areaMeters === null
+    return shape.radiusMeters === undefined || areaSquareMeters === null
       ? ""
       : messages.t("draw.measure.radiusAndArea", {
           radius: formatDistance(shape.radiusMeters, units, messages),
-          area: formatArea(areaMeters, units, messages),
+          area: formatArea(areaSquareMeters, units, messages),
         });
   }
   const parts: string[] = [];
-  if (areaMeters !== null) {
-    parts.push(formatArea(areaMeters, units, messages));
+  if (areaSquareMeters !== null) {
+    parts.push(formatArea(areaSquareMeters, units, messages));
   }
   if (lengthMeters !== null) {
     parts.push(formatDistance(lengthMeters, units, messages));
@@ -116,13 +116,13 @@ export function describeShapeMeasure(
   shape: DrawShape,
   units: UnitSystem,
 ): Message | null {
-  const { areaMeters, lengthMeters } = measureShape(shape);
+  const { areaSquareMeters, lengthMeters } = measureShape(shape);
   if (shape.kind === "circle") {
-    return shape.radiusMeters === undefined || areaMeters === null
+    return shape.radiusMeters === undefined || areaSquareMeters === null
       ? null
       : message("draw.measure.circle", {
           radius: describeDistance(shape.radiusMeters, units),
-          area: describeArea(areaMeters, units),
+          area: describeArea(areaSquareMeters, units),
         });
   }
   if (shape.kind === "line") {
@@ -132,28 +132,28 @@ export function describeShapeMeasure(
           length: describeDistance(lengthMeters, units),
         });
   }
-  if (areaMeters === null) {
+  if (areaSquareMeters === null) {
     return null;
   }
   return lengthMeters === null
     ? message("draw.measure.polygonArea", {
-        area: describeArea(areaMeters, units),
+        area: describeArea(areaSquareMeters, units),
       })
     : message("draw.measure.polygon", {
-        area: describeArea(areaMeters, units),
+        area: describeArea(areaSquareMeters, units),
         perimeter: describeDistance(lengthMeters, units),
       });
 }
 
 /** The measures of a shape as a sentence that follows another, or null when there are none. */
 function measureSentence(shape: DrawShape, units: UnitSystem): Message | null {
-  const { areaMeters, lengthMeters } = measureShape(shape);
+  const { areaSquareMeters, lengthMeters } = measureShape(shape);
   if (shape.kind === "circle") {
-    return shape.radiusMeters === undefined || areaMeters === null
+    return shape.radiusMeters === undefined || areaSquareMeters === null
       ? null
       : message("draw.sentence.circle", {
           radius: describeDistance(shape.radiusMeters, units),
-          area: describeArea(areaMeters, units),
+          area: describeArea(areaSquareMeters, units),
         });
   }
   if (shape.kind === "line") {
@@ -163,15 +163,15 @@ function measureSentence(shape: DrawShape, units: UnitSystem): Message | null {
           length: describeDistance(lengthMeters, units),
         });
   }
-  if (areaMeters === null) {
+  if (areaSquareMeters === null) {
     return null;
   }
   return lengthMeters === null
     ? message("draw.sentence.polygonArea", {
-        area: describeArea(areaMeters, units),
+        area: describeArea(areaSquareMeters, units),
       })
     : message("draw.sentence.polygon", {
-        area: describeArea(areaMeters, units),
+        area: describeArea(areaSquareMeters, units),
         perimeter: describeDistance(lengthMeters, units),
       });
 }

@@ -4588,7 +4588,7 @@ export interface ShapeMarks {
 
 // @internal
 export interface ShapeMeasure {
-    readonly areaMeters: number | null;
+    readonly areaSquareMeters: number | null;
     readonly lengthMeters: number | null;
 }
 

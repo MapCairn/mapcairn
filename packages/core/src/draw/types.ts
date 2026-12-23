@@ -66,7 +66,7 @@ export interface DrawSelection {
  */
 export interface ShapeMeasure {
   /** The enclosed area of a polygon or circle. */
-  readonly areaMeters: number | null;
+  readonly areaSquareMeters: number | null;
   /** A line's length, a polygon's perimeter or a circle's circumference. */
   readonly lengthMeters: number | null;
 }

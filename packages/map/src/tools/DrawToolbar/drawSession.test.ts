@@ -1536,7 +1536,7 @@ describe("createDrawSession showPoints", () => {
     expect(shapes()[0]).toMatchObject({ kind: "line", done: false });
     expect(shapes()[0]?.vertices).toHaveLength(1);
     expect(measureShape(shapes()[0] as DrawShape)).toEqual({
-      areaMeters: null,
+      areaSquareMeters: null,
       lengthMeters: null,
     });
   });
@@ -1555,7 +1555,7 @@ describe("createDrawSession showPoints", () => {
     session.showPoints("polygon", LINE.slice(0, 2));
     expect(shapes()[0]).toMatchObject({ kind: "polygon", done: false });
     const measure = measureShape(shapes()[0] as DrawShape);
-    expect(measure.areaMeters).toBeNull();
+    expect(measure.areaSquareMeters).toBeNull();
     expect(measure.lengthMeters).toBeGreaterThan(0);
   });
 
@@ -1564,7 +1564,7 @@ describe("createDrawSession showPoints", () => {
     session.showPoints("polygon", BOW_TIE);
     const shape = shapes()[0] as DrawShape;
     expect(shape.vertices).toHaveLength(4);
-    expect(measureShape(shape).areaMeters).toBe(
+    expect(measureShape(shape).areaSquareMeters).toBe(
       measurePolygonArea(BOW_TIE.map((at) => [at.lng, at.lat])),
     );
     session.finish();
