@@ -19,8 +19,14 @@ describe("the addresses that have moved", () => {
     expect(redirects).toContainEqual(["/guides/licence/", ...target]);
   });
 
+  it("sends the address of Get started that published package READMEs link to, to the home page", () => {
+    expect(redirects).toContainEqual(["/get-started", "/", "301"]);
+    expect(redirects).toContainEqual(["/get-started/", "/", "301"]);
+  });
+
   it("sends every moved guide to a guide that exists", () => {
-    for (const [, target = ""] of redirects) {
+    const guides = redirects.filter(([from]) => from?.startsWith("/guides/"));
+    for (const [, target = ""] of guides) {
       const source = new URL(
         `../docs/${target.replace(/^\/|\/$/g, "")}.md`,
         import.meta.url,

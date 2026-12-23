@@ -69,7 +69,7 @@ describe("circleRing", () => {
     }
   });
 
-  it("starts due east and runs anticlockwise", () => {
+  it("starts due east and runs counterclockwise", () => {
     const ring = circleRing(PARIS, 1000, 8);
     expect(ring[0]?.lat).toBeCloseTo(PARIS.lat, 4);
     expect(ring[0]?.lng).toBeGreaterThan(PARIS.lng);
@@ -100,7 +100,7 @@ describe("ringSignedArea", () => {
     { lat: 1, lng: 0 },
   ];
 
-  it("is positive for an anticlockwise ring and negative for a clockwise one", () => {
+  it("is positive for a counterclockwise ring and negative for a clockwise one", () => {
     expect(ringSignedArea(square)).toBeGreaterThan(0);
     expect(ringSignedArea([...square].reverse())).toBeLessThan(0);
   });

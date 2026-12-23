@@ -160,17 +160,30 @@ describe("readmeLinkFindings", () => {
         `[Design](${REPOSITORY}/blob/main/DESIGN.md#the-tokens)`,
         `[Package](${REPOSITORY}/tree/main/packages/core)`,
         `[Extending](https://docs.mapcairn.org/guides/extending/#add-a-layer)`,
-        "[Get started](https://docs.mapcairn.org/get-started/)",
-        "[Home](https://docs.mapcairn.org/)",
+        "[Home](https://docs.mapcairn.org/#install)",
+        "[Tokens](https://docs.mapcairn.org/design/visual-tokens/)",
         "[Back](#set-up)",
       ].join("\n"),
       "packages/core/LICENSE": "license text",
       "packages/core": "",
       "DESIGN.md": "# Design\n\n## The tokens\n",
       "sites/docs/docs/guides/extending.md": "# Extending\n\n## Add a layer\n",
-      "sites/docs/docs/get-started.md": "# Get started\n",
+      "sites/docs/docs/get-started.md":
+        "---\ntitle: Get started\nslug: /\n---\n\n# Get started\n\n## Install\n",
+      "sites/docs/docs/design/visual-tokens.md": "# Tokens\n",
     });
     expect(found).toEqual([]);
+  });
+
+  it("reports the address of a page's file when its front matter serves it somewhere else", () => {
+    const found = findings({
+      "packages/core/README.md":
+        "[Get started](https://docs.mapcairn.org/get-started/)",
+      "sites/docs/docs/get-started.md": "---\nslug: /\n---\n\n# Get started\n",
+    });
+    expect(found.map(({ reason }) => reason)).toEqual([
+      "no page at /get-started/: its file is served at /",
+    ]);
   });
 
   it("reads no link inside a fenced code block", () => {

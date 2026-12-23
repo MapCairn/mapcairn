@@ -28,9 +28,9 @@ import { createMapLibreMapAdapter } from "@mapcairn/sdk/adapter-maplibre";
 import { createBrowserServices } from "@mapcairn/sdk/browser-services";
 ```
 
-[Get started](https://docs.mapcairn.org/get-started/) has a whole app that draws a map, with the engine's worker file.
+[Get started](https://docs.mapcairn.org/) has a whole app that draws a map, with the engine's worker file.
 
-### A page with no React
+### A page with no build step
 
 `@mapcairn/sdk/browser` draws a map on a plain page or a server-rendered one, with no React written and no build step. [A map on a server-rendered page](https://docs.mapcairn.org/guides/browser-route/) is the guide. The `<mapcairn-map>` element is a standard custom element, so it works in any framework or none; CI draws a plain HTML page and a plain Vite app in a browser, and builds and tests a Vite app that draws it from React 19.
 
@@ -67,7 +67,7 @@ Neither `@mapcairn/sdk` nor `@mapcairn/sdk/browser` adds `mapcairn-map` to `HTML
 
 ## Next steps
 
-- Read [Get started](https://docs.mapcairn.org/get-started/) on the documentation site, which also has a page for each common task and the API reference.
+- Read [Get started](https://docs.mapcairn.org/) on the documentation site, which also has a page for each common task and the API reference.
 - [Show a real map](https://docs.mapcairn.org/guides/extending/#show-a-real-map): the adapter, the engine's worker file and a basemap.
 - [Theme the interface with your own colors](https://docs.mapcairn.org/guides/extending/#theme-the-sdk-with-your-own-colors), checked against WCAG 2.2 AA.
 - [Translate the SDK](https://docs.mapcairn.org/guides/translate-the-sdk/) or offer a choice of languages.
@@ -89,7 +89,7 @@ Neither `@mapcairn/sdk` nor `@mapcairn/sdk/browser` adds `mapcairn-map` to `HTML
 | `@mapcairn/sdk/theme`              | `@mapcairn/theme`                                                |
 | `@mapcairn/sdk/styles.css`         | the three stylesheets, in order                                  |
 | `@mapcairn/sdk/fonts.css`          | the opt-in IBM Plex Sans stylesheet, `@mapcairn/theme/fonts.css` |
-| `@mapcairn/sdk/browser`            | `mountMap(element)`, a map for a page with no React              |
+| `@mapcairn/sdk/browser`            | `mountMap(element)`, a map for a page with no bundler            |
 | `@mapcairn/sdk/browser/styles.css` | that map's stylesheet, `browser.css`                             |
 | `@mapcairn/sdk/browser/element`    | registers `<mapcairn-map>` when it is imported                   |
 

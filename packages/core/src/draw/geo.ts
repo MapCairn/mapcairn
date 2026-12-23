@@ -61,7 +61,7 @@ export function destinationPoint(
 
 /**
  * The points of a circle of `radiusMeters` around `center`, as an open ring
- * of `steps` positions that starts due east and runs anticlockwise.
+ * of `steps` positions that starts due east and runs counterclockwise.
  *
  * @internal
  */
@@ -101,7 +101,7 @@ export function circleCircumference(radiusMeters: number): number {
 
 /**
  * The signed area of a ring in square degrees (shoelace, longitude as x):
- * positive when the ring runs anticlockwise on a map. Used for orientation
+ * positive when the ring runs counterclockwise on a map. Used for orientation
  * only, never as a measure.
  *
  * @internal

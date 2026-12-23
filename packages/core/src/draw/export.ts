@@ -120,7 +120,7 @@ function toPosition(vertex: LatLng): Position {
   return [vertex.lng, vertex.lat];
 }
 
-/** A closed ring that runs anticlockwise, as the GeoJSON specification asks of an outer ring. */
+/** A closed ring that runs counterclockwise, as the GeoJSON specification asks of an outer ring. */
 function closedRing(ring: readonly LatLng[]): Position[] {
   const ordered = ringSignedArea(ring) < 0 ? [...ring].reverse() : [...ring];
   const positions = ordered.map(toPosition);

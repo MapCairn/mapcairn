@@ -576,9 +576,7 @@ describe("the README of @mapcairn/sdk", () => {
     const usage = readme.slice(readme.indexOf("## Usage"));
     const section = usage.slice(0, usage.indexOf("\n## ", 5));
     expect(codeBlocks(section)).toHaveLength(1);
-    expect(linkTargets(section)).toContain(
-      "https://docs.mapcairn.org/get-started/",
-    );
+    expect(linkTargets(section)).toContain("https://docs.mapcairn.org/");
   });
 });
 

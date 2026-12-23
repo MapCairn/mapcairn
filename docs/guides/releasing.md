@@ -82,7 +82,7 @@ A job that runs third-party code on `main` could save an Actions cache entry tha
 
 ## Release candidates and the Status line
 
-A candidate is published under `next` (`pnpm run release:plan -- --pre rc`). A `0.x` release goes straight to stable unless the maintainer asks for a candidate. A major version, `1.0.0` included, gets at least one, and `latest` moves only after a person has tried it in an app of their own, installed from `next`: the maintainer or an adopter, and the Release pull request says who and what they drew. A minor release gets one when it changes the shape of the public API or the release pipeline; a patch never does. A problem in a candidate is fixed by a new candidate, because a published version is never replaced.
+A candidate is published under `next` (`pnpm run release:plan --pre rc`). A `0.x` release goes straight to stable unless the maintainer asks for a candidate. A major version, `1.0.0` included, gets at least one, and `latest` moves only after a person has tried it in an app of their own, installed from `next`: the maintainer or an adopter, and the Release pull request says who and what they drew. A minor release gets one when it changes the shape of the public API or the release pipeline; a patch never does. A problem in a candidate is fixed by a new candidate, because a published version is never replaced.
 
 While a version is a prerelease the READMEs' install lines say `@next`; once none is, they do not (`packageReadmes.test.ts` fails otherwise) and every package README and the root README carry this Status line while the version is `0.x` (the root writes its two links as relative paths):
 
