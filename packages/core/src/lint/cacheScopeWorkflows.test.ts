@@ -120,6 +120,7 @@ describe("cache scope in the workflows", () => {
       "github-release",
       "rehearse",
       "npm",
+      "verify-published",
     ]);
     for (const job of release) {
       expect(cacheMode(job), job.name).toBe("none");

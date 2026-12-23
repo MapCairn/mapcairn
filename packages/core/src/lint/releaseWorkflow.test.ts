@@ -93,6 +93,7 @@ describe("release.yml", () => {
       "github-release",
       "rehearse",
       "npm",
+      "verify-published",
     ]);
   });
 
@@ -146,6 +147,7 @@ describe("release.yml", () => {
     ]);
     expect(permissionsOf("npm")).toEqual(["id-token: write", "contents: read"]);
     expect(permissionsOf("rehearse")).toEqual(["contents: read"]);
+    expect(permissionsOf("verify-published")).toEqual(["contents: read"]);
     expect(job("check").join("\n")).toMatch(/^ {4}permissions: \{\}$/m);
     const writes = TEXT.split("\n").filter((line) =>
       /^\s+[\w-]+: write\b/.test(line),
@@ -310,7 +312,13 @@ describe("release.yml", () => {
   });
 
   it("downloads the artifact by its name in every job that uses it", () => {
-    for (const name of ["check", "github-release", "rehearse", "npm"]) {
+    for (const name of [
+      "check",
+      "github-release",
+      "rehearse",
+      "npm",
+      "verify-published",
+    ]) {
       expect(job(name).join("\n"), name).toMatch(
         /actions\/download-artifact@[0-9a-f]{40}\s*\n\s+with:\n\s+name: release-files\n\s+path: release/,
       );
@@ -355,5 +363,41 @@ describe("release.yml", () => {
     expect(lines).toMatch(
       /if: github\.event_name == 'push' && steps\.decide\.outputs\.release == 'true'/,
     );
+  });
+
+  describe("the verify-published job", () => {
+    const text = job("verify-published").join("\n");
+
+    it("runs only after a real publish succeeded, also when publish-existing skipped the GitHub Release", () => {
+      expect(text).toMatch(/^ {4}needs: \[verify, npm\]$/m);
+      // Without a status function a job is skipped when any job before its
+      // needs was skipped, and github-release is on a publish-existing run.
+      expect(text).toContain("!cancelled()");
+      expect(text).toContain("needs.npm.result == 'success'");
+    });
+
+    it("holds nothing the published code could steal: no secret, token or deployment environment", () => {
+      expect(text).toContain("permissions:");
+      expect(text).not.toMatch(/GH_TOKEN|github\.token|secrets\b/);
+      expect(text).not.toMatch(/^ {4}environment:/m);
+    });
+
+    it("compares the registry with the recorded tarballs before it runs what is published", () => {
+      const order = [
+        "pnpm install --frozen-lockfile --ignore-scripts",
+        "playwright install-deps chromium webkit",
+        "playwright install chromium webkit",
+        'tarballs.mjs check release "$DIGESTS" "$NOTES_DIGEST"',
+        'verifyRelease.mjs tarballs "$VERSION" release',
+        'pnpm run release:verify-published "$VERSION" release',
+      ].map((command) => text.indexOf(command));
+      expect(order.every((index) => index > -1)).toBe(true);
+      expect([...order].sort((a, b) => a - b)).toEqual(order);
+      expect(text).not.toContain("--no-provenance");
+    });
+
+    it("fails the run when a gate or a leg fails", () => {
+      expect(text).not.toMatch(/continue-on-error|\|\| true/);
+    });
   });
 });
