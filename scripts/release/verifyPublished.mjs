@@ -48,7 +48,7 @@
  *
  * Run it after the workflow's `npm` job has published. It reads the registry,
  * pinned to `https://registry.npmjs.org/`. The five SDK packages are exempted
- * from the repository's three-day minimum release age for this install,
+ * from the repository's one-day minimum release age for this install,
  * because a version that was published a moment ago would otherwise not
  * install; third-party packages keep the rule.
  *

@@ -17,7 +17,7 @@ Example: a grouped pull request raises `react` in a development range and in `pa
 
 ## 2. Check what the pull request installs
 
-For each version the pull request installs, read its publish date and changelog: `npm view <package>@<version> time --json` and take the entry for that version, or `npm view <package> time.<version>`. The repository sets no minimum release age, so an upgrade merges on a green head like any other; a version with a security fix needs no exception. A new package, a changed maintainer or a name close to a known one is a finding (`review-security`).
+For each version the pull request installs, read its publish date and changelog: `npm view <package>@<version> time --json` and take the entry for that version, or `npm view <package> time.<version>`. pnpm and Dependabot wait until a release is one day old (`AGENTS.md`), so a younger version fails to install: wait for the day to pass, and ask the maintainer when a security fix cannot wait. A new package, a changed maintainer or a name close to a known one is a finding (`review-security`).
 
 ## 3. Restore peer ranges
 

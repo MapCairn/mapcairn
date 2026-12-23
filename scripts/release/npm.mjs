@@ -254,7 +254,7 @@ export function parsePackListing(output) {
 export const REGISTRY_FLAG = "--registry=https://registry.npmjs.org/";
 
 /**
- * Options for reading the registry: the repository's three-day minimum release
+ * Options for reading the registry: the repository's one-day minimum release
  * age hides a version published a moment ago from `npm view`, which a release
  * check must see (a read installs nothing, so the rule for installs is
  * intact); the registry is named; and `--prefer-online` revalidates npm's

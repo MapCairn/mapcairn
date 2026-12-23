@@ -8,8 +8,11 @@ packages:
 # the packages' exact-version ranges on each other expect.
 linkWorkspacePackages: true
 
-# No minimum release age: pnpm's default delay of one day is switched off.
-minimumReleaseAge: 0
+# A release is installed once it is a day old (1440 minutes), which gives a bad one
+# time to be found. The project's own packages are not held back.
+minimumReleaseAge: 1440
+minimumReleaseAgeExclude:
+  - "@mapcairn/*"
 
 # Pinned versions of transitive dependencies, for fixes that the parents have
 # not picked up yet. The first is a plain override, the rest are per parent.

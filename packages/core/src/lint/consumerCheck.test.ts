@@ -390,14 +390,14 @@ describe("pnpm", () => {
     expect(pnpmSkipped({})).not.toMatch(/^::/);
   });
 
-  it("writes strict peers, no automatic peers, a three day release age and the tarballs", () => {
+  it("writes strict peers, no automatic peers, a one day release age and the tarballs", () => {
     expect(
       pnpmSettings({ "@mapcairn/core": "file:../tarballs/core.tgz" }),
     ).toBe(
       [
         "strictPeerDependencies: true",
         "autoInstallPeers: false",
-        "minimumReleaseAge: 4320",
+        "minimumReleaseAge: 1440",
         "overrides:",
         '  "@mapcairn/core": "file:../tarballs/core.tgz"',
         "",

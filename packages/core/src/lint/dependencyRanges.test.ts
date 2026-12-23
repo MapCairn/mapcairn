@@ -87,3 +87,21 @@ describe("third-party dependency ranges", () => {
     expect(root.map(({ section }) => section)).toEqual(["devDependencies"]);
   });
 });
+
+describe("the package age rule", () => {
+  const read = (file: string) => readFileSync(path.join(REPO, file), "utf8");
+
+  it("makes an install wait one day for a new release, except the project's own packages", () => {
+    const settings = read("pnpm-workspace.yaml");
+    expect(settings).toMatch(/^minimumReleaseAge: 1440$/m);
+    expect(settings).toMatch(
+      /^minimumReleaseAgeExclude:\n {2}- "@mapcairn\/\*"$/m,
+    );
+  });
+
+  it("makes Dependabot wait the same day, so its updates install", () => {
+    expect(read(".github/dependabot.yml")).toMatch(
+      /cooldown:\n {6}default-days: 1\n {6}exclude:\n {8}- "@mapcairn\/\*"$/m,
+    );
+  });
+});
