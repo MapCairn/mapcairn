@@ -27,7 +27,7 @@ export type UnitSystem = "metric" | "imperial";
 export interface Settings {
   /** The theme the person chose. */
   readonly theme: ThemeChoice;
-  /** Whether distances are shown in metric or imperial units. */
+  /** The units distances and areas are shown in: `"metric"` (the default, in every language) or `"imperial"`. */
   readonly units: UnitSystem;
   /**
    * Whether to show zoom buttons. `null` means "use the device default":
