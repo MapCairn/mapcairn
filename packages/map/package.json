@@ -38,6 +38,11 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./browser-services": {
+      "@mapcairn/source": "./src/browserServices/index.ts",
+      "types": "./dist/browser-services.d.ts",
+      "default": "./dist/browser-services.js"
+    },
     "./styles.css": {
       "types": "./dist/styles.css.d.ts",
       "default": "./dist/styles.css"

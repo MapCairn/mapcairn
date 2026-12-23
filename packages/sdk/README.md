@@ -19,12 +19,13 @@ The package has no React dependency. `maplibre-gl` (`^6.21.0`) is a required pee
 
 ## Usage
 
-Import the stylesheet once, then what you need from the one package. The adapter comes from its subpath:
+Import the stylesheet once, then what you need from the one package. The adapter and the browser services come from their subpaths:
 
 ```tsx
 import "@mapcairn/sdk/styles.css";
-import { createFakeServices, defineMapCairnElement } from "@mapcairn/sdk";
+import { defineMapCairnElement } from "@mapcairn/sdk";
 import { createMapLibreMapAdapter } from "@mapcairn/sdk/adapter-maplibre";
+import { createBrowserServices } from "@mapcairn/sdk/browser-services";
 ```
 
 [Get started](https://docs.mapcairn.org/get-started/) has a whole app that draws a map, with the engine's worker file.
@@ -84,6 +85,7 @@ Neither `@mapcairn/sdk` nor `@mapcairn/sdk/browser` adds `mapcairn-map` to `HTML
 | `@mapcairn/sdk/core`               | `@mapcairn/core`                                                 |
 | `@mapcairn/sdk/core/contracts`     | `@mapcairn/core/contracts`                                       |
 | `@mapcairn/sdk/adapter-maplibre`   | `@mapcairn/adapter-maplibre`, only at this subpath               |
+| `@mapcairn/sdk/browser-services`   | `@mapcairn/map/browser-services`, only at this subpath           |
 | `@mapcairn/sdk/theme`              | `@mapcairn/theme`                                                |
 | `@mapcairn/sdk/styles.css`         | the three stylesheets, in order                                  |
 | `@mapcairn/sdk/fonts.css`          | the opt-in IBM Plex Sans stylesheet, `@mapcairn/theme/fonts.css` |

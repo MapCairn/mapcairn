@@ -16,15 +16,16 @@ import {
   type RoutingProvider,
   type TravelMode,
 } from "@mapcairn/core";
-import { ROUTING_CREDITS } from "../../constants/routingCredits";
-import { defaultFetch, isAbortError } from "../shared/fetch";
-import { RequestSpacer } from "../shared/RequestSpacer";
 import {
   bodyFailureMessage,
   bodyFailureReason,
+  defaultFetch,
+  isAbortError,
   readJsonWithin,
-} from "../shared/readJson";
-import { withRequestHook } from "../shared/requestHook";
+  withRequestHook,
+} from "@mapcairn/map/browser-services";
+import { ROUTING_CREDITS } from "../../constants/routingCredits";
+import { RequestSpacer } from "../shared/RequestSpacer";
 import { decodePolyline } from "./polyline";
 
 const DEFAULT_ENDPOINT = "https://valhalla1.openstreetmap.de";

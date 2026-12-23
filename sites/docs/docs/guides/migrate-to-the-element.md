@@ -118,15 +118,12 @@ After, in `0.3.0`. Call `defineMapCairnElement()` before the first element is cr
 ```tsx check
 /// <reference types="vite/client" />
 import "@mapcairn/sdk/styles.css";
-import {
-  createFakeServices,
-  defineMapCairnElement,
-  type MapCairnMapElement,
-} from "@mapcairn/sdk";
+import { defineMapCairnElement, type MapCairnMapElement } from "@mapcairn/sdk";
 import { createMapLibreMapAdapter } from "@mapcairn/sdk/adapter-maplibre";
+import { createBrowserServices } from "@mapcairn/sdk/browser-services";
 import { useEffect, useRef } from "react";
 
-const services = createFakeServices({
+const services = createBrowserServices({
   createMapAdapter: () =>
     createMapLibreMapAdapter({
       loadWorkerUrl: async () => {
@@ -150,7 +147,7 @@ export function MapScreen() {
     map.setAttribute("latitude", "-33.92");
     map.setAttribute("longitude", "18.42");
     map.setAttribute("zoom", "11");
-    map.setAttribute("tools", "search");
+    map.setAttribute("tools", "draw locate settings");
     map.services = services;
     node.append(map);
     return () => map.remove();
@@ -212,17 +209,17 @@ import { SearchPill } from "@mapcairn/sdk";
 <SearchPill onSelect={(result) => map.adapter?.setView({ center: result.centre, zoom: 14 })} />;
 ```
 
-After, in `0.3.0`, a search of your own over the `search` port of `services`, with `showResult` on the element to move the map as the search box does (it fits the result's `bounds`, or goes to its `centre`):
+After, in `0.3.0`, a search of your own over the provider you give as `services.search`, with `showResult` on the element to move the map as the search box does (it fits the result's `bounds`, or goes to its `centre`):
 
 ```ts check
-import type { MapCairnMapElement, Services } from "@mapcairn/sdk";
+import type { MapCairnMapElement, SearchProvider } from "@mapcairn/sdk";
 
 export async function searchAndShow(
-  services: Pick<Services, "search">,
+  search: SearchProvider,
   map: MapCairnMapElement,
   query: string,
 ): Promise<void> {
-  const [first] = await services.search.search(query);
+  const [first] = await search.search(query);
   if (first) {
     map.showResult(first);
   }
@@ -244,7 +241,7 @@ What to change: it depends on what the hook read.
 - For text and language: `useMessages`, `useOptionalMessages`, `useFormatMessage`, `useResolveText` and `useLanguageLoad`. Make a message store with `createMessageStore`, which you can also give the element as `messageStore`, and read text with `formatMessage` and `resolveText` of `@mapcairn/core`.
 - For the map and the interface's state: `useAnnounce`, `useBasemapAvailability`, `useChromeLayout`, `useDataLayers`, `useDirections`, `useDraw`, `useFeatureSelection`, `useFocusElement`, `useFocusReturn`, `useFocusTarget`, `useFreeCentre`, `useIdentifyFeedback`, `useLocate`, `useLongPress`, `useMap`, `useMeasure`, `usePlacement`, `useReverseAddress`, `useSearch`, `useSelection`, `useSuggestions` and `useTour`. Use the element: its attributes, properties and events, its `layersState` store and its handle. The hooks about focus, layout, announcements and placement have no replacement.
 
-`services.basemaps`, `services.languages`, `services.selection` and `services.featureQuery` are optional. `useBasemaps` returned `BUILT_IN_BASEMAP_CATALOGUE` of `@mapcairn/core` when the app gave no basemaps.
+`services.search`, `services.basemaps`, `services.languages`, `services.selection` and `services.featureQuery` are optional. `useBasemaps` returned `BUILT_IN_BASEMAP_CATALOGUE` of `@mapcairn/core` when the app gave no basemaps.
 
 Before, in `0.2.0`, a component that switched a layer and read the catalogue and the message text:
 

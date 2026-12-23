@@ -7,6 +7,7 @@ import {
   type MapAdapter,
   type MapEngineError,
   type PaletteRegistry,
+  type SearchProvider,
   type Services,
   type ViewState,
 } from "@mapcairn/core";
@@ -27,7 +28,7 @@ import { createInterfaceBridge } from "./interfaceBridge";
 import { READ_LANGUAGE, wireInterface } from "./interfaceWiring";
 import { type BuiltLayers, buildLayers } from "./layers";
 import { MapCairnError } from "./MapCairnError";
-import { createMountedMap } from "./mountedMap";
+import { createMountedMap, type SearchableServices } from "./mountedMap";
 import { createMountSessions } from "./mountSessions";
 import { sheetServicesOf } from "./sheetServices";
 import { showResult } from "./showResult";
@@ -45,6 +46,12 @@ import { assertLayerId, validateOverlay } from "./validateOverlay";
 
 /** The attribute that marks an element that holds a map, and says whether the map has a label. */
 const MARKER = "data-mapcairn";
+
+/** What stands in for a search the host did not give. The interface offers nothing that would reach it. */
+const NO_SEARCH: SearchProvider = {
+  search: () => Promise.resolve([]),
+  reverse: () => Promise.resolve(null),
+};
 
 type Listeners = {
   [K in keyof MapHandleEvents]: Set<(event: MapHandleEvents[K]) => void>;
@@ -129,7 +136,7 @@ export function mountMapCairnWith(
   const offered = defaults.offeredBy(provided);
   const valid = validateOptions(options, offered);
   defaults.checkProvided?.(provided);
-  const standIns: ReadonlySet<keyof Services> =
+  const declaredStandIns: ReadonlySet<keyof Services> =
     defaults.standIns?.(provided) ?? new Set();
 
   const listeners: Listeners = {
@@ -190,8 +197,13 @@ export function mountMapCairnWith(
     centre: () => tap.mountedAdapter()?.getView().center ?? null,
   });
   tap.rememberView(controller.initialView);
-  const services = {
+  const standIns: ReadonlySet<keyof Services> =
+    built.services.search === undefined
+      ? new Set([...declaredStandIns, "search"])
+      : declaredStandIns;
+  const services: SearchableServices = {
     ...built.services,
+    search: built.services.search ?? NO_SEARCH,
     createMapAdapter: tap.wrap(() =>
       asked.next(built.services.createMapAdapter),
     ),

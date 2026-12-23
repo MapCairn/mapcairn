@@ -2,19 +2,11 @@
 // Copyright MapCairn contributors
 import { createMapLibreMapAdapter } from "@mapcairn/adapter-maplibre";
 import type { MapAdapter, Services } from "@mapcairn/core";
-import { BrowserClipboard } from "../adapters/clipboard/BrowserClipboard";
-import { BrowserFileOpener } from "../adapters/files/BrowserFileOpener";
-import { BrowserFileSaver } from "../adapters/files/BrowserFileSaver";
-import { FetchLayerSource } from "../adapters/layers/FetchLayerSource";
-import { BrowserLocationProvider } from "../adapters/location/BrowserLocationProvider";
+import { createBrowserServices } from "@mapcairn/map/browser-services";
 import { loadWorkerUrl } from "../adapters/maplibre/workerUrl";
-import { BrowserDevicePreferences } from "../adapters/preferences/BrowserDevicePreferences";
 import { ValhallaRoutingProvider } from "../adapters/routing/ValhallaRoutingProvider";
 import { NominatimSearchProvider } from "../adapters/search/NominatimSearchProvider";
 import { PhotonSuggestionProvider } from "../adapters/search/PhotonSuggestionProvider";
-import { LocalStorageSettingsStore } from "../adapters/settings/LocalStorageSettingsStore";
-import { BrowserThemeSource } from "../adapters/theme/BrowserThemeSource";
-import { BrowserUrlState } from "../adapters/url/BrowserUrlState";
 import { HOST_BASEMAP_CATALOGUE } from "../basemaps/hostBasemaps";
 import { ENGLISH, HOST_LANGUAGE_CATALOGUE } from "../i18n/hostLanguages";
 import { createHostLayerCatalogue } from "../layers";
@@ -52,8 +44,9 @@ function tilePlaceholders(
 }
 
 /**
- * The one composition root. Builds every real adapter and returns them as a
- * {@link Services}; nothing else in the app constructs an adapter.
+ * The one composition root. Adds the host's own providers to the SDK's browser
+ * services and returns the {@link Services}; nothing else in the app constructs
+ * an adapter.
  *
  * @remarks Returns a fresh object on every call and keeps no module-level
  *   state, so each page and each test gets its own services. Only the pages'
@@ -77,29 +70,20 @@ export function createServices(options: CreateServicesOptions = {}): Services {
   // until it mounts.
   const createMapAdapter = () => createMapLibreMapAdapter({ loadWorkerUrl });
   const urlPlaceholders = tilePlaceholders(createMapAdapter);
-  const real: Services = {
+  const real = createBrowserServices({
     createMapAdapter,
     search: new NominatimSearchProvider(),
     suggestions: new PhotonSuggestionProvider(),
-    location: new BrowserLocationProvider(),
-    settings: new LocalStorageSettingsStore(),
-    clipboard: new BrowserClipboard(),
-    fileSaver: new BrowserFileSaver(),
-    fileOpener: new BrowserFileOpener(),
-    url: new BrowserUrlState(),
-    theme: new BrowserThemeSource(),
     // The server renders the default language, and the browser's first render
     // matches it; the message store (`createMessageStore`) then swaps in the
     // language the person's setting or browser resolves to, through `languages`.
     messages: ENGLISH,
-    preferences: new BrowserDevicePreferences(),
     layers: createHostLayerCatalogue(urlPlaceholders),
-    layerSource: new FetchLayerSource(),
     routing: new ValhallaRoutingProvider(),
     // A subset of the SDK's built-in basemaps, not the whole list.
     basemaps: HOST_BASEMAP_CATALOGUE,
     languages: HOST_LANGUAGE_CATALOGUE,
-  };
+  });
   const seam =
     import.meta.env.MODE !== "production"
       ? readTestOverrides(urlPlaceholders)

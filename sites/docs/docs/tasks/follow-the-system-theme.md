@@ -13,12 +13,17 @@ The code uses the [`ThemeSource`](../api/core/ThemeSource.md) port. The theme is
 
 ## Follow the system and let people choose
 
-The SDK's stylesheet reads `data-theme` on `<html>` (`light` or `dark`) and follows the system's colour scheme when the attribute is absent. A `ThemeSource` writes the attribute when the person's choice or the system changes. The SDK's fake only records what it is asked to apply, and reports a light system theme, so a host supplies its own. Create `src/theme.ts` with one that uses `matchMedia`, and a `createMap` that names the `settings` tool, where people choose between System, Light and Dark:
+The SDK's stylesheet reads `data-theme` on `<html>` (`light` or `dark`) and follows the system's colour scheme when the attribute is absent. A `ThemeSource` writes the attribute when the person's choice or the system changes. The one in `createBrowserServices` does this, so the app from Get started follows the system already, and its `settings` tool is where people choose between System, Light and Dark. There is nothing to add.
+
+The map follows the system until a person chooses. The Settings button opens a panel with Theme and System, Light and Dark choices. The interface changes with the choice, and so does the basemap: with no `basemap` attribute the element shows Bright in the light theme and Fiord in the dark theme, so the map and the interface change together, until a person picks a basemap of their own. The choice is kept between visits.
+
+## Use a theme source of your own
+
+A page that already has a theme switch, or that keeps the theme somewhere else, passes a `ThemeSource` of its own as `theme`. This one follows the system with `matchMedia`, as the SDK's does: change what `getSystemTheme` and `subscribe` read. Create `src/theme.ts`:
 
 ```ts check
 /// <reference types="vite/client" />
 import {
-  createFakeServices,
   defineMapCairnElement,
   type MapCairnMapElement,
   type ResolvedTheme,
@@ -26,6 +31,7 @@ import {
   type ThemeSource,
 } from "@mapcairn/sdk";
 import { createMapLibreMapAdapter } from "@mapcairn/sdk/adapter-maplibre";
+import { createBrowserServices } from "@mapcairn/sdk/browser-services";
 
 const DARK = "(prefers-color-scheme: dark)";
 
@@ -62,8 +68,8 @@ export function createMap(): MapCairnMapElement {
   map.setAttribute("latitude", "-33.92");
   map.setAttribute("longitude", "18.42");
   map.setAttribute("zoom", "11");
-  map.setAttribute("tools", "search settings");
-  map.services = createFakeServices({
+  map.setAttribute("tools", "settings");
+  map.services = createBrowserServices({
     theme: new PageThemeSource(),
     createMapAdapter,
   });
@@ -77,15 +83,13 @@ In `src/main.ts`, delete `createMapAdapter` and `createMap` and the imports only
 import { createMap } from "./theme";
 ```
 
-The map follows the system until a person chooses. The Settings button opens a panel with Theme and System, Light and Dark choices. The interface changes with the choice, and so does the basemap: with no `basemap` attribute the element shows Bright in the light theme and Fiord in the dark theme, so the map and the interface change together, until a person picks a basemap of their own. The in-memory fake settings do not keep the choice between visits; a persistent settings store does.
-
 ## Choose the theme from your page
 
 The `theme` attribute takes `light`, `dark` or `system`, and changes a map that is showing, so a button of your own does it with `map.setAttribute("theme", "dark")`. The attribute is the page's choice and replaces what the settings had saved, every time it changes and every time the map is drawn again. A person's choice in Settings then lasts until the next redraw. Leave the attribute out to let the settings decide. Removing it from a map that is showing returns the map to `system`, on both definitions of the element. A value that is not one of the three is a `mapcairn-error`.
 
 ## On a server
 
-`PageThemeSource` reads `window`, so build it only in the browser. A host that renders on the server gives the services a source that reports `light` and applies nothing, and sets `data-theme` from a small script in the head before the first paint to avoid a flash ([Content Security Policy](../guides/content-security-policy.md) says how to allow it).
+The element draws in the browser only, so build the services there. A host that renders on the server sets `data-theme` from a small script in the head before the first paint to avoid a flash ([Content Security Policy](../guides/content-security-policy.md) says how to allow it).
 
 ## Related
 

@@ -1150,6 +1150,9 @@ describe("harmony rule scoping", () => {
     expect(
       scanSource("packages/web/src/adapters/clipboard/x.ts", build),
     ).toEqual([]);
+    expect(
+      scanSource("packages/map/src/browserServices/clipboard/x.ts", build),
+    ).toEqual([]);
   });
   it("allows the MapLibre adapter package to build services, as the host's adapters may", () => {
     const build = `export const clip = new BrowserClipboard();`;

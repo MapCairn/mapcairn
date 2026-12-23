@@ -11,10 +11,15 @@ import {
   type SuggestionProvider,
   type SuggestOptions,
 } from "@mapcairn/core";
-import { defaultFetch, isAbortError, throwIfAborted } from "../shared/fetch";
+import {
+  bodyFailureMessage,
+  defaultFetch,
+  isAbortError,
+  readJsonWithin,
+  throwIfAborted,
+  withRequestHook,
+} from "@mapcairn/map/browser-services";
 import { RequestSpacer } from "../shared/RequestSpacer";
-import { bodyFailureMessage, readJsonWithin } from "../shared/readJson";
-import { withRequestHook } from "../shared/requestHook";
 
 const DEFAULT_ENDPOINT = "https://photon.komoot.io/api/";
 const DEFAULT_LIMIT = 5;

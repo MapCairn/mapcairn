@@ -60,8 +60,15 @@ function manifestAt(folder: string): Manifest {
   return JSON.parse(read(`${folder}/package.json`)) as Manifest;
 }
 
-/** The subpath the umbrella offers for one entry point of a package. */
+/**
+ * The subpath the umbrella offers for one entry point of a package. The
+ * package whose main entry is only at the root has its others there too, as
+ * its `styles.css` is.
+ */
 function subpathOf(name: string, key: string): string {
+  if (name === ROOT_ONLY) {
+    return key;
+  }
   return key === "." ? `./${name}` : `./${name}/${key.slice(2)}`;
 }
 
@@ -150,7 +157,7 @@ function collisionsIn(
  * list of names) and the package it comes from.
  */
 const REEXPORT =
-  /^export\s+(?:type\s+)?(\*|\{[^}]*\})\s+from\s+"@mapcairn\/(core|map|theme|adapter-maplibre)(\/contracts)?"$/;
+  /^export\s+(?:type\s+)?(\*|\{[^}]*\})\s+from\s+"@mapcairn\/(core|map|theme|adapter-maplibre)(\/contracts|\/browser-services)?"$/;
 
 /**
  * The statements of a source text, without comments. The project's own

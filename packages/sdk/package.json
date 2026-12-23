@@ -53,6 +53,11 @@
       "types": "./dist/adapterMaplibre.d.ts",
       "default": "./dist/adapterMaplibre.js"
     },
+    "./browser-services": {
+      "@mapcairn/source": "./src/browserServices.ts",
+      "types": "./dist/browserServices.d.ts",
+      "default": "./dist/browserServices.js"
+    },
     "./theme": {
       "@mapcairn/source": "./src/theme.ts",
       "types": "./dist/theme.d.ts",

@@ -8,13 +8,21 @@ import {
   readMediaQuery,
 } from "../shared/mediaQuery";
 
-/** The slice of `window` that reports `online` and `offline`. */
+/**
+ * The slice of `window` that reports `online` and `offline`.
+ *
+ * @internal
+ */
 export interface NetworkEventTarget {
   addEventListener(type: "online" | "offline", listener: () => void): void;
   removeEventListener(type: "online" | "offline", listener: () => void): void;
 }
 
-/** Options for {@link BrowserDevicePreferences}. */
+/**
+ * Options for {@link BrowserDevicePreferences}.
+ *
+ * @internal
+ */
 export interface BrowserDevicePreferencesOptions {
   /** Returns the window that answers `matchMedia`. Called on every access. Defaults to `window`. */
   readonly getWindow?: () => MediaQueryWindow | undefined;
@@ -60,6 +68,8 @@ const FINE_POINTER_QUERY = "(hover: hover) and (pointer: fine)";
  *   changes. While there are subscribers, live `change` listeners keep it
  *   current; with none, each `get()` reads the queries afresh, so a value is
  *   never stale. Listeners fall back to `addListener` on Safari before 14.
+ *
+ * @internal
  */
 export class BrowserDevicePreferences implements DevicePreferences {
   readonly #getWindow: () => MediaQueryWindow | undefined;

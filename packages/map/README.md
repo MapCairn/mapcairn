@@ -59,7 +59,7 @@ map.addEventListener("mapcairn-view-change", (event) => {
 document.body.append(map);
 ```
 
-`createFakeServices` draws no real map. A real one needs an adapter in `services.createMapAdapter`; [Show a real map](https://docs.mapcairn.org/guides/extending/#show-a-real-map) has the adapter, the engine's worker file and a basemap. In React, call `defineMapCairnElement()` before the first render, because React sets an object as a property only on an element that is already defined.
+`createFakeServices` draws no real map and is for tests. For a page people use, `createBrowserServices({ createMapAdapter })` from `@mapcairn/map/browser-services` fills every port a browser can fill (position, clipboard, files, theme, page address, stored settings and the layer source), and any other member of `Services` you pass replaces its own; pass `search`, `suggestions` or `routing` to offer those. It needs a map adapter; [Show a real map](https://docs.mapcairn.org/guides/extending/#show-a-real-map) has the adapter, the engine's worker file and a basemap. In React, call `defineMapCairnElement()` before the first render, because React sets an object as a property only on an element that is already defined.
 
 ## The map element
 

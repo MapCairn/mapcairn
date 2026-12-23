@@ -13,16 +13,13 @@ The code names the `draw` tool of the `<mapcairn-map>` element.
 
 ## Add the tool
 
-The draw tool is one name in `tools`, and needs no provider. Create `src/draw.ts` with this. It has its own `createMap`, with the draw tool where Get started has the search box:
+The draw tool is one name in `tools`, and needs no provider. Create `src/draw.ts` with this. It has its own `createMap`, with only the draw tool:
 
 ```ts check
 /// <reference types="vite/client" />
-import {
-  createFakeServices,
-  defineMapCairnElement,
-  type MapCairnMapElement,
-} from "@mapcairn/sdk";
+import { defineMapCairnElement, type MapCairnMapElement } from "@mapcairn/sdk";
 import { createMapLibreMapAdapter } from "@mapcairn/sdk/adapter-maplibre";
+import { createBrowserServices } from "@mapcairn/sdk/browser-services";
 
 const createMapAdapter = () =>
   createMapLibreMapAdapter({
@@ -41,7 +38,7 @@ export function createMap(): MapCairnMapElement {
   map.setAttribute("longitude", "18.42");
   map.setAttribute("zoom", "13");
   map.setAttribute("tools", "draw");
-  map.services = createFakeServices({ createMapAdapter });
+  map.services = createBrowserServices({ createMapAdapter });
   return map;
 }
 ```
@@ -66,7 +63,7 @@ Shapes stay on the map when the tool closes, and a shape that was not finished g
 
 ## What you provide
 
-Export, copy and import use services you give the element. The file saver, the clipboard and the file opener are three of them, and the link that carries shapes is built by `services.url`. The fakes in Get started do not write real files, so Export gives the person nothing and Import waits for a file that never comes. A host that supplies its own adapters does better. Without a `fileOpener` the Import button is not shown. [Extending MapCairn](../guides/extending.md) lists the ports, the interfaces the SDK defines for what lies outside them.
+Export, copy and import use services you give the element. The file saver, the clipboard and the file opener are three of them, and the link that carries shapes is built by `services.url`. `createBrowserServices` has all of them, so the app from Get started exports, copies and imports real files. Without a `fileOpener` the Import button is not shown. [Extending MapCairn](../guides/extending.md) lists the ports, the interfaces the SDK defines for what lies outside them.
 
 ## When it goes wrong
 

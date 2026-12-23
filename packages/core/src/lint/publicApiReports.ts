@@ -31,6 +31,10 @@ function reportFiles(specifier: string): string[] {
     // The bundle is the umbrella's own code, so its report is the umbrella's.
     return ["packages/sdk/api/browser.api.md"];
   }
+  if (specifier === `${UMBRELLA}/browser-services`) {
+    // The map package is only at the root, so its other entry point is there too.
+    return reportFiles("@mapcairn/map/browser-services");
+  }
   if (specifier.startsWith(`${UMBRELLA}/`)) {
     return reportFiles(`@mapcairn/${specifier.slice(UMBRELLA.length + 1)}`);
   }

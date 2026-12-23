@@ -27,8 +27,8 @@ import {
   tileUrl,
   validateLayerDefinition,
 } from "@mapcairn/core";
+import { DEFAULT_MAX_RESPONSE_BYTES } from "@mapcairn/map/browser-services";
 import { describe, expect, it, vi } from "vitest";
-import { DEFAULT_MAX_RESPONSE_BYTES } from "../adapters/layers/FetchLayerSource";
 import { buildContentSecurityPolicy } from "../constants/securityHeaders";
 import { HOST_MESSAGES, hostText } from "../i18n/hostMessages";
 import {

@@ -2,6 +2,20 @@
 // Copyright MapCairn contributors
 import type { ClipboardPort, ClipboardResult } from "@mapcairn/core";
 
+/** Keeps the helper field out of sight without hiding it, because a hidden field cannot be copied from. */
+const HIDDEN_FIELD_STYLE: readonly (readonly [string, string])[] = [
+  ["position", "fixed"],
+  ["top", "0"],
+  ["left", "0"],
+  ["width", "1px"],
+  ["height", "1px"],
+  ["padding", "0"],
+  ["border", "0"],
+  ["opacity", "0"],
+  // 16px stops iOS Safari zooming the page when the field is focused.
+  ["font-size", "16px"],
+];
+
 /** The slice of `navigator` the clipboard adapter reads. */
 export interface ClipboardNavigator {
   readonly clipboard?: Pick<Clipboard, "writeText"> | undefined;
@@ -60,9 +74,9 @@ function copyWithTextarea(doc: Document, text: string): LegacyOutcome {
   textarea.setAttribute("readonly", "");
   textarea.setAttribute("aria-hidden", "true");
   textarea.setAttribute("tabindex", "-1");
-  // 16px stops iOS Safari zooming the page when the field is focused.
-  textarea.style.cssText =
-    "position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;opacity:0;font-size:16px;";
+  for (const [property, value] of HIDDEN_FIELD_STYLE) {
+    textarea.style.setProperty(property, value);
+  }
   try {
     mountPoint(doc).appendChild(textarea);
     textarea.focus({ preventScroll: true });

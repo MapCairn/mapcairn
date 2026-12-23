@@ -11,6 +11,8 @@ import {
  * replace a header of the same name, in any case) and its credentials mode.
  * Everything else in `base` stays. With nothing from the hook, `base` is
  * returned as it is.
+ *
+ * @internal
  */
 export function applyRequestHookInit(
   base: RequestInit,
@@ -37,6 +39,8 @@ export function applyRequestHookInit(
  *
  * @throws `RequestHookError` when the hook fails or gives anything malformed;
  *   the caller maps it as it maps a `fetch` that fails.
+ *
+ * @beta
  */
 export async function withRequestHook(
   hook: RequestHook | undefined,

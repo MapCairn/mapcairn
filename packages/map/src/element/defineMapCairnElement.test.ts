@@ -238,10 +238,28 @@ describe("the whole of services", () => {
   });
 });
 
+describe("services with no search provider", () => {
+  it("draw the map without the search box, and say how to add one", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { search: _search, ...services } = hostServices();
+    const element = make({ tools: "search draw" });
+    const errors = errorsOf(element);
+    element.services = services;
+    document.body.append(element);
+    await settle();
+
+    expect(errors).toEqual([]);
+    expect(element.map).toBeDefined();
+    expect(element.querySelector('input[type="search"]')).toBeNull();
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining("Pass services.search"),
+    );
+  });
+});
+
 describe("services that are not the whole of Services", () => {
   const REQUIRED = [
     "createMapAdapter",
-    "search",
     "location",
     "settings",
     "clipboard",
@@ -286,13 +304,13 @@ describe("services that are not the whole of Services", () => {
   );
 
   it("names every member that is missing, one a prototype holds included", async () => {
-    const { search, url, ...rest } = hostServices();
+    const { location, url, ...rest } = hostServices();
     const inherited = Object.assign(
-      Object.create({ search }),
+      Object.create({ location }),
       rest,
     ) as Services;
     const errors = await refused(inherited);
-    expect(errors[0]?.message).toContain("services is missing search, url.");
+    expect(errors[0]?.message).toContain("services is missing location, url.");
     expect(url).toBeDefined();
   });
 

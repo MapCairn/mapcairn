@@ -3,8 +3,8 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Settings } from "@mapcairn/core";
+import { LocalStorageSettingsStore } from "@mapcairn/map/browser-services";
 import { describe, expect, it } from "vitest";
-import { LocalStorageSettingsStore } from "../adapters/settings/LocalStorageSettingsStore";
 import { collapse, heading, privacyPageDom } from "../testing/privacyPageDom";
 import { LAST_UPDATED } from "./PrivacyPage";
 

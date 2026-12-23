@@ -403,13 +403,13 @@ interface Exemption {
 
 const EXEMPT: readonly Exemption[] = [
   {
-    file: "packages/web/src/adapters/shared/readJson.ts",
+    file: "packages/map/src/browserServices/shared/readJson.ts",
     line: "getReader()",
     reason:
       "It is the bounded reader: it reads the stream a chunk at a time and stops at the limit.",
   },
   {
-    file: "packages/web/src/adapters/files/BrowserFileOpener.ts",
+    file: "packages/map/src/browserServices/files/BrowserFileOpener.ts",
     line: "file.text()",
     reason:
       "It reads a file the person chose on their own device, not a provider's answer, after refusing one larger than the limit the caller gave.",
@@ -421,7 +421,7 @@ const EXEMPT: readonly Exemption[] = [
       "It reads the visitor's own error report on the server, after a Content-Length gate that refuses one over 32 KiB; it is not a provider's answer.",
   },
   {
-    file: "packages/web/src/adapters/files/BrowserFileOpener.ts",
+    file: "packages/map/src/browserServices/files/BrowserFileOpener.ts",
     line: "resolve({ name: file.name, text })",
     reason:
       "It hands back the text of the chosen file, which the line above read after the size check.",
@@ -496,7 +496,9 @@ function sourceFiles(): string[] {
 /** Whether `text` is also a property name here, so any use of it is a finding. */
 function isStrict(file: string): boolean {
   return (
-    file.includes("/adapters/") || file.startsWith("packages/adapter-maplibre/")
+    file.includes("/adapters/") ||
+    file.startsWith("packages/map/src/browserServices/") ||
+    file.startsWith("packages/adapter-maplibre/")
   );
 }
 
@@ -602,8 +604,8 @@ describe("the source trees' body reads", () => {
         "packages/web/src/adapters/search/NominatimSearchProvider.ts",
         "packages/web/src/adapters/search/PhotonSuggestionProvider.ts",
         "packages/web/src/adapters/routing/ValhallaRoutingProvider.ts",
-        "packages/web/src/adapters/layers/FetchLayerSource.ts",
-        "packages/web/src/adapters/shared/readJson.ts",
+        "packages/map/src/browserServices/layers/FetchLayerSource.ts",
+        "packages/map/src/browserServices/shared/readJson.ts",
         "packages/adapter-maplibre/src/MapLibreMapAdapter.ts",
         "packages/core/src/ports/search.ts",
         "packages/map/src/index.ts",
@@ -643,7 +645,7 @@ describe("the source trees' body reads", () => {
       "packages/web/src/adapters/search/NominatimSearchProvider.ts",
       "packages/web/src/adapters/search/PhotonSuggestionProvider.ts",
       "packages/web/src/adapters/routing/ValhallaRoutingProvider.ts",
-      "packages/web/src/adapters/layers/FetchLayerSource.ts",
+      "packages/map/src/browserServices/layers/FetchLayerSource.ts",
     ]) {
       expect(readFileSync(path.join(REPO, file), "utf8"), file).toContain(
         "readJsonWithin(",

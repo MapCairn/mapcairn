@@ -110,6 +110,7 @@ export const LIVE_REGION_DIRS = [
 /** Directories that may construct adapters and call `createServices`. */
 export const ADAPTER_WIRING_DIRS = [
   "packages/adapter-maplibre/src/",
+  "packages/map/src/browserServices/",
   "packages/web/src/adapters/",
   "packages/web/src/composition/",
   // The browser bundle's own composition root.

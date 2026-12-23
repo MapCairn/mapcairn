@@ -13,7 +13,6 @@ type RequiredMember = {
 /** Typed so that a new required member of `Services` fails to compile until it is listed. */
 const REQUIRED_MEMBERS: Readonly<Record<RequiredMember, true>> = {
   createMapAdapter: true,
-  search: true,
   location: true,
   settings: true,
   clipboard: true,

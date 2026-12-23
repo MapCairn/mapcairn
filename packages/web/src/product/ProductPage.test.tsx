@@ -1040,7 +1040,7 @@ describe("the embedding example", () => {
     expect(css?.code).toMatch(/height:\s*100%/);
   });
 
-  it("imports only the umbrella, its adapter subpath and the page's own style sheet", () => {
+  it("imports only the umbrella, its adapter and browser services subpaths and the page's own style sheet", () => {
     const sources = [
       ...MAIN_CODE.matchAll(/^import (?:[^"]*? from )?"([^"]+)"/gm),
     ].map((match) => match[1]);
@@ -1049,6 +1049,7 @@ describe("the embedding example", () => {
       "./page.css",
       "@mapcairn/sdk",
       "@mapcairn/sdk/adapter-maplibre",
+      "@mapcairn/sdk/browser-services",
     ]);
   });
 
@@ -1113,7 +1114,7 @@ describe("the embedding example", () => {
     const box = screen.getByRole("region", { name: EXCERPT }).parentElement;
     expect(box?.nextElementSibling?.tagName).toBe("P");
     expect(box?.nextElementSibling).toHaveTextContent(
-      /^Search and the rest of the interface run on in-memory stand-ins until you add adapters/,
+      /^The services come from the browser, with no search or directions until you pass a provider/,
     );
     expect(
       within(embed).getByRole("link", { name: "embedding walkthrough" }),

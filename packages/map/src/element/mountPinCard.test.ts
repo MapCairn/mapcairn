@@ -33,7 +33,10 @@ function find(element: HTMLElement, selector: string): Promise<HTMLElement> {
 }
 
 /** A map with a pin dropped, over services that stand in for the named ports. */
-async function withPin(standIns: readonly (keyof Services)[] = []) {
+async function withPin(
+  standIns: readonly (keyof Services)[] = [],
+  change: (built: Services) => Services = (built) => built,
+) {
   const tools = harness();
   const kept: { services?: Services } = {};
   const defaults = {
@@ -41,7 +44,7 @@ async function withPin(standIns: readonly (keyof Services)[] = []) {
       ...tools.dependencies,
       decorateServices: (built) => {
         kept.services = built;
-        return built;
+        return change(built);
       },
     }),
     standIns: () => new Set(standIns),
@@ -92,6 +95,15 @@ describe("the pin card of a mounted map", () => {
     expect(
       (await find(element, '[data-testid="pin-copy-feedback"]')).textContent,
     ).toContain("Copied");
+  });
+
+  it("offers no address lookup when the services have no search provider", async () => {
+    const { element } = await withPin(
+      [],
+      ({ search: _search, ...rest }) => rest,
+    );
+    await find(element, '[data-testid="pin-coordinates"]');
+    expect(element.querySelector('[data-testid="pin-lookup"]')).toBeNull();
   });
 
   it("looks the address up with the search provider it was given, only when asked", async () => {

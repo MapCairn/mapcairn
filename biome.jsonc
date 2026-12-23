@@ -57,32 +57,32 @@
               {
                 "object": "window",
                 "property": "localStorage",
-                "message": "Persistent storage belongs in packages/web/src/adapters behind the SettingsStore port. Use the useSettings hook."
+                "message": "Persistent storage belongs in packages/map/src/browserServices or packages/web/src/adapters, behind the SettingsStore port. Use the useSettings hook."
               },
               {
                 "object": "globalThis",
                 "property": "localStorage",
-                "message": "Persistent storage belongs in packages/web/src/adapters behind the SettingsStore port. Use the useSettings hook."
+                "message": "Persistent storage belongs in packages/map/src/browserServices or packages/web/src/adapters, behind the SettingsStore port. Use the useSettings hook."
               },
               {
                 "object": "self",
                 "property": "localStorage",
-                "message": "Persistent storage belongs in packages/web/src/adapters behind the SettingsStore port. Use the useSettings hook."
+                "message": "Persistent storage belongs in packages/map/src/browserServices or packages/web/src/adapters, behind the SettingsStore port. Use the useSettings hook."
               },
               {
                 "object": "window",
                 "property": "sessionStorage",
-                "message": "Persistent storage belongs in packages/web/src/adapters behind the SettingsStore port. Use the useSettings hook."
+                "message": "Persistent storage belongs in packages/map/src/browserServices or packages/web/src/adapters, behind the SettingsStore port. Use the useSettings hook."
               },
               {
                 "object": "globalThis",
                 "property": "sessionStorage",
-                "message": "Persistent storage belongs in packages/web/src/adapters behind the SettingsStore port. Use the useSettings hook."
+                "message": "Persistent storage belongs in packages/map/src/browserServices or packages/web/src/adapters, behind the SettingsStore port. Use the useSettings hook."
               },
               {
                 "object": "self",
                 "property": "sessionStorage",
-                "message": "Persistent storage belongs in packages/web/src/adapters behind the SettingsStore port. Use the useSettings hook."
+                "message": "Persistent storage belongs in packages/map/src/browserServices or packages/web/src/adapters, behind the SettingsStore port. Use the useSettings hook."
               },
               {
                 "object": "window",
@@ -102,17 +102,17 @@
               {
                 "object": "window",
                 "property": "fetch",
-                "message": "Network access belongs in packages/web/src/adapters behind a port such as SearchProvider."
+                "message": "Network access belongs in packages/map/src/browserServices or packages/web/src/adapters, behind a port such as SearchProvider."
               },
               {
                 "object": "globalThis",
                 "property": "fetch",
-                "message": "Network access belongs in packages/web/src/adapters behind a port such as SearchProvider."
+                "message": "Network access belongs in packages/map/src/browserServices or packages/web/src/adapters, behind a port such as SearchProvider."
               },
               {
                 "object": "self",
                 "property": "fetch",
-                "message": "Network access belongs in packages/web/src/adapters behind a port such as SearchProvider."
+                "message": "Network access belongs in packages/map/src/browserServices or packages/web/src/adapters, behind a port such as SearchProvider."
               },
               {
                 "object": "window",
@@ -176,10 +176,10 @@
           "level": "error",
           "options": {
             "deniedGlobals": {
-              "localStorage": "Persistent storage belongs in packages/web/src/adapters behind the SettingsStore port. Use the useSettings hook.",
-              "sessionStorage": "Persistent storage belongs in packages/web/src/adapters behind the SettingsStore port. Use the useSettings hook.",
+              "localStorage": "Persistent storage belongs in packages/map/src/browserServices or packages/web/src/adapters, behind the SettingsStore port. Use the useSettings hook.",
+              "sessionStorage": "Persistent storage belongs in packages/map/src/browserServices or packages/web/src/adapters, behind the SettingsStore port. Use the useSettings hook.",
               "matchMedia": "Media queries belong in an adapter (ThemeSource or DevicePreferences). Use the matching hook.",
-              "fetch": "Network access belongs in packages/web/src/adapters behind a port such as SearchProvider.",
+              "fetch": "Network access belongs in packages/map/src/browserServices or packages/web/src/adapters, behind a port such as SearchProvider.",
               "location": "URL state belongs in the UrlState adapter. Use the useUrlState hook.",
               "history": "URL state belongs in the UrlState adapter. Use the useUrlState hook."
             }
@@ -511,7 +511,10 @@
       }
     },
     {
-      "includes": ["packages/web/src/adapters/**"],
+      "includes": [
+        "packages/web/src/adapters/**",
+        "packages/map/src/browserServices/**"
+      ],
       "linter": {
         "rules": {
           "nursery": { "noJsRestrictedProperties": "off" },
