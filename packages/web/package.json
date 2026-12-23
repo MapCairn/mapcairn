@@ -100,7 +100,7 @@
     "@mapcairn/map": "0.8.0",
     "@mapcairn/theme": "0.8.0",
     "@vanilla-extract/css": "^1.21.3",
-    "hono": "^4.13.23",
+    "hono": "^4.13.26",
     "maplibre-gl": "^6.21.0",
     "zod": "^4.6.7"
   }
