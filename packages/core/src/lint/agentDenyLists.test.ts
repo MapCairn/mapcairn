@@ -461,9 +461,16 @@ describe("Claude Code, .claude/settings.json", () => {
     }
   });
 
-  it("holds only the publish rules and the reviewers' write guard, never a person's own permissions, and its allowances are the release steps a request names", () => {
+  it("holds only the publish rules, the reviewers' write guard and the pull request footer setting, never a person's own permissions, and its allowances are the release steps a request names", () => {
     const settings = readJson(".claude/settings.json");
-    expect(Object.keys(settings).sort()).toEqual(["hooks", "permissions"]);
+    expect(Object.keys(settings).sort()).toEqual([
+      "attribution",
+      "hooks",
+      "permissions",
+    ]);
+    // Project policy (AGENTS.md): no footer in a pull request, and nothing
+    // here that would turn off the co-author trailer on a commit.
+    expect(settings.attribution).toEqual({ pr: "" });
     expect(settings.hooks).toEqual({
       PreToolUse: [
         {

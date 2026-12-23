@@ -342,6 +342,10 @@ MapCairn is free and stays free, and it is built and kept up by one small team. 
 
 Sponsoring buys no features, priority or access: the code, the documentation and the reference site are the same for everyone.
 
+## How AI is used
+
+Much of the code, tests and documentation in MapCairn is written with AI coding agents, which are built on large language models (LLMs). The maintainers direct that work and are responsible for what is merged. Every change goes through a pull request and has to pass the same required checks, whoever or whatever wrote it. A commit that an AI tool helped write can name the tool in a `Co-Authored-By` trailer, but not every such commit has one.
+
 ## License
 
 MapCairn is licensed under [Apache-2.0](LICENSE), an open-source license that allows commercial use, and each SDK package (`packages/core`, `packages/map`, `packages/theme`, `packages/adapter-maplibre` and `packages/sdk`) carries its own copy and a `NOTICE` file. If you redistribute the SDK, with or without changes, include a copy of the license and the NOTICE file, keep its copyright, patent and attribution notices, and say which files you changed. You do not have to publish the source of an app you build with it. [What the license means for your project](https://docs.mapcairn.org/guides/license/) says it in plain words and is not legal advice.
