@@ -163,6 +163,12 @@ One shape holds across the ports, so a host reads each the same way.
 
 `release:plan` names removed and renamed message keys, but a person still writes them into the release notes and lists the new keys so a host can translate them. One kind of change no check sees needs a person: a stored format changed. While the version is `0.x`, a likely breaking change gives a minor bump; from `1.0.0` it gives a major one (the rules are in the [release guide](https://github.com/MapCairn/mapcairn/blob/main/docs/guides/releasing.md)).
 
+## Which version the documentation describes
+
+The documentation site describes one major version, the current one. A `1.x` release only adds, so one set of pages serves every `1.x` version, and there is no copy for each minor release. The site is published from `main`, so a page can describe an addition a little before it is on npm.
+
+An export or member added after `1.0.0` therefore carries a `@since` TSDoc tag with the version that brings it. The API reference shows an export's tag as "Added in 1.2.0", and a guide that relies on an addition names the version in its text. If something on a page is missing from your install, compare that version with yours. A new major version gets its own set of pages, and the pages of the one before it stay available at an address of their own.
+
 ## How the API grows within 1.x
 
 From `1.0.0`, a `1.x` release only adds. Six rules say what adding may and may not do, so a host written against `1.0.0` keeps compiling, validating and opening links on every later `1.x`, with the exceptions rules 2 and 5 name for a host that switches exhaustively over a layer definition union or an open union, and the one rule 6 names for a host that hand-writes a full object typed as the element. A change that needs one of them broken waits for the next major version.

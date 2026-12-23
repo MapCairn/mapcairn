@@ -67,7 +67,7 @@ describe("shapeGeometry", () => {
     });
   });
 
-  it("writes a polygon as a closed, anticlockwise ring", () => {
+  it("writes a polygon as a closed, counterclockwise ring", () => {
     const geometry = shapeGeometry(POLYGON);
     expect(geometry?.type).toBe("Polygon");
     const ring =
@@ -198,7 +198,7 @@ describe("shapesToWkt", () => {
     expect(lines).toEqual([
       "POINT (2.3522 48.8566)",
       "LINESTRING (2.35 48.85, 2.36 48.86, 2.37 48.85)",
-      // The ring is turned anticlockwise and closed, as in the GeoJSON.
+      // The ring is turned counterclockwise and closed, as in the GeoJSON.
       "POLYGON ((0.01 0, 0.01 0.01, 0 0.01, 0 0, 0.01 0))",
     ]);
   });

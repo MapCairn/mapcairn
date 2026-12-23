@@ -1058,7 +1058,7 @@ describe("published text", () => {
     const HEAD = "## 0.1.0 (2026-12-01)\n\n### What is new\n\n";
     /** The smallest size tried, and how many times the larger run is bigger. */
     const START = 25_000;
-    const FACTOR = 4;
+    const FACTOR = 8;
     /**
      * The small run must cost at least this much CPU time to be measured, and
      * it is also the smallest timing a ratio is taken against: a clock that
@@ -1068,13 +1068,12 @@ describe("published text", () => {
     /** The small size never grows past this, so a shape that stays cheap ends. */
     const MAX_SMALL = 400_000;
     /**
-     * Linear work grows about 4 times from small to large and quadratic work
-     * about 16, but real linear work is not exact: shapes of many short lines
-     * measured 4.5 to 5.5 times for 4 times the size (7 on a loaded machine)
-     * and a quadratic scan measured 12.6 to 14.8 times. The limit sits between
-     * them. A quadratic cost much smaller than that scan would stay under it.
+     * Linear work grows about 8 times from small to large and quadratic work
+     * about 64. Real linear work is not exact: a very long line takes a step
+     * of up to 3 times where its data outgrows the processor's cache, which
+     * makes about 24 times. The limit sits between the two.
      */
-    const MAX_GROWTH = 12;
+    const MAX_GROWTH = 40;
     /**
      * Each timing is the best of the runs so far, small and large taken in
      * turn so a burst of load on the machine hits both. Load only ever makes a
@@ -1088,11 +1087,11 @@ describe("published text", () => {
     const MAX_ROUNDS = 15;
     /**
      * The control case never gets under the limit, so it samples only
-     * MIN_ROUNDS times, and compares sizes six times apart: quadratic work then
-     * grows about 36 times against a limit of 12, so a noisy small run cannot
+     * MIN_ROUNDS times, and compares sizes ten times apart: quadratic work then
+     * grows about 100 times against a limit of 40, so a noisy small run cannot
      * hide it.
      */
-    const CONTROL_FACTOR = 6;
+    const CONTROL_FACTOR = 10;
 
     type Run = (text: string) => unknown;
 

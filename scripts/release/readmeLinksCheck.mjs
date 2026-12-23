@@ -36,6 +36,8 @@ const RETIRED_HOST = "mapcairn.timothybrits.co.za";
 
 const INLINE_LINK = /\]\(([^)\s]+)\)/g;
 const DEFINITION_LINK = /^\[[^\]]+\]:\s+(\S+)/g;
+/** The address a page's front matter pins, read from the block that opens the file. */
+const SLUG = /^---\n(?:(?!---).*\n)*?slug:\s*(\S+)/;
 const FENCE = /^\s*```/;
 const HEADING = /^#{1,6} /;
 
@@ -122,20 +124,25 @@ function anchorProblem(anchor, headings) {
 }
 
 /**
- * The file a documentation-site address is built from, or undefined when no
- * page of the site holds that address. The site serves its pages at the
- * paths the files sit at under `sites/docs/docs`, except the root, which the
- * front matter of one page pins with `slug: /`.
+ * An address path with no slash at its end, which is empty for the root.
  *
- * @param {string} pathname With the leading slash, without the anchor.
- * @returns {string | undefined}
+ * @param {string} pathname
+ * @returns {string}
+ */
+function withoutTrailingSlash(pathname) {
+  return pathname.replace(/\/$/, "");
+}
+
+/**
+ * The file a documentation-site address is built from. The site serves its
+ * pages at the paths the files sit at under `sites/docs/docs`, except a page
+ * whose front matter pins its address with `slug`, as the root page's does.
+ *
+ * @param {string} pathname With the leading slash and no slash at the end.
+ * @returns {string}
  */
 function sitePageOf(pathname) {
-  const withoutSlash = pathname === "/" ? "" : pathname.replace(/\/$/, "");
-  if (withoutSlash === "") {
-    return SITE_HOME;
-  }
-  return `${SITE_DOCS}${withoutSlash}.md`;
+  return pathname === "" ? SITE_HOME : `${SITE_DOCS}${pathname}.md`;
 }
 
 /**
@@ -189,14 +196,16 @@ function webProblem(target, exists, readText) {
     return `links the retired documentation host ${RETIRED_HOST}, which now serves docs.mapcairn.org`;
   }
   if (url.origin === SITE) {
-    const file = sitePageOf(url.pathname);
-    if (file === undefined || readText(file) === undefined) {
+    const pathname = withoutTrailingSlash(url.pathname);
+    const text = readText(sitePageOf(pathname));
+    if (text === undefined) {
       return `no page at ${url.pathname} in ${SITE_DOCS}`;
     }
-    return anchorProblem(
-      url.hash.slice(1),
-      headingAnchors(readText(file) ?? ""),
-    );
+    const served = SLUG.exec(text)?.[1];
+    if (served !== undefined && withoutTrailingSlash(served) !== pathname) {
+      return `no page at ${url.pathname}: its file is served at ${served}`;
+    }
+    return anchorProblem(url.hash.slice(1), headingAnchors(text));
   }
   return repositoryProblem(target, exists, readText);
 }

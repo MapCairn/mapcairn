@@ -10,7 +10,7 @@ The security surface is small. [`docs/assurance-case.md`](../docs/assurance-case
 
 - Cross-site scripting or other injection in the web app (`packages/web`)
 - A vulnerability in an SDK package (`packages/core`, `packages/theme`, `packages/map`, `packages/adapter-maplibre` or `packages/sdk`), such as markup injection through the element or its text, or unsafe handling of an input the package parses (a layer definition, a shared link or an imported file). How a host uses the SDK, and the host's own headers and Content Security Policy, are the host's to secure
-- Abuse of the error-report endpoint (`packages/web/src/routes/log-error.ts`)
+- Abuse of the error-report endpoint (`packages/web/src/server/logError.ts`)
 - The documentation site's MCP endpoint at `docs.mapcairn.org/mcp`: a way to read a file outside the published documentation, to make it request another server, to bypass its origin check, or to make one request cost far more than its limits allow
 - Weaknesses in the Content Security Policy or other response headers
   (`packages/web/public/_headers`)

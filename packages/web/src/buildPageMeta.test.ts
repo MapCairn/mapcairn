@@ -21,6 +21,7 @@ describe("buildPageMeta", () => {
         { property: "og:title", content: "Test title" },
         { property: "og:description", content: "Test description" },
         { property: "og:url", content: "https://example.com/page" },
+        { property: "og:locale", content: "en_US" },
         { name: "twitter:title", content: "Test title" },
         { name: "twitter:description", content: "Test description" },
         { name: "robots", content: "index, follow" },
