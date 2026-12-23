@@ -9,7 +9,7 @@ description: "Review MapCairn interface code (Lit elements and hono/jsx componen
 
 The rules come from the Web Interface Guidelines by Vercel Labs (MIT), rewritten for Lit, vanilla-extract and this project's design system. `references/rules.md` has them, each with an id. The skill needs no network and no tool beyond reading files and running the repository's own linters, so every tool and model can follow it.
 
-Example: asked to review a new panel component, run the linters, read the matching row in `DESIGN.md`, read the file against the rules, and report each gap as one line, such as `packages/map/src/panels/ExamplePanel.tsx:42 - A10 focus is not returned to the opener when the panel closes`.
+Example: asked to review a new panel component, run the linters, read the matching row in `DESIGN.md`, read the file against the rules, and report each gap as one line, such as `packages/map/src/panels/ExamplePanelElement.ts:42 - A10 focus is not returned to the opener when the panel closes`.
 
 ## 1. Choose what to review
 
@@ -38,12 +38,12 @@ Do not flag:
 Group by file, most serious first within a file, one line per finding, in the form `path:line - rule id, what is wrong`. Add the fix only when it is not obvious. A file with no findings says `pass`. End with one line: the number of findings, and which files were not read and why. No preamble and no summary of what the code does.
 
 ```text
-## packages/map/src/panels/ExamplePanel.tsx
+## packages/map/src/panels/ExamplePanelElement.ts
 
-packages/map/src/panels/ExamplePanel.tsx:42 - A10 focus is not returned to the opener when the panel closes
-packages/map/src/panels/ExamplePanel.tsx:77 - M2 chevron rotation ignores reduced motion
+packages/map/src/panels/ExamplePanelElement.ts:42 - A10 focus is not returned to the opener when the panel closes
+packages/map/src/panels/ExamplePanelElement.ts:77 - M2 chevron rotation ignores reduced motion
 
-## packages/map/src/panels/OtherPanel.tsx
+## packages/map/src/panels/OtherPanelElement.ts
 
 pass
 

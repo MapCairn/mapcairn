@@ -17,7 +17,7 @@ Example: an issue asks for one announcement when the device goes offline. Walkin
 ## 1. Read
 
 1. `DESIGN.md`: "Principles", "Layout and slots", the "Components and accessibility contracts" row of every component involved, and the `LiveRegion` row.
-2. The current flow in code: the components and hooks, the existing words in `packages/core/src/messages/en-US.ts` and the message builders in `packages/core/src/announce`, and the Playwright specs for the area. Reuse a component, a key or a builder before adding one; search for an unused one too.
+2. The current flow in code: the elements and their sessions, the existing words in `packages/core/src/messages/en-US.ts` and the message builders in `packages/core/src/announce`, and the Playwright specs for the area. Reuse a component, a key or a builder before adding one; search for an unused one too.
 3. Walk the current flow in the running app where the change is visible (`visual-check` section 1 says how to start it on a free port, section 4 how to stop it and check the port is free). A read-only reviewer does not start the app: it works from the code and asks the caller to run `visual-check`.
 
 ## 2. Flows
@@ -65,7 +65,7 @@ Recovery: what is kept after a failure, how the person retries (only when they a
 
 A table: key, English (en-US), where it shows, placeholders. A new key goes into the `MessageKey` union and `en-US.ts` in the same pull request. English is the only language the project supports, so no translation is written.
 
-- People do not read long text: a message is one short line, a label a few words, and detail goes behind a link (#1831 adds a check). Say each fact once, where it is used.
+- People do not read long text: a message is one short line, a label a few words, and detail goes behind a link. Say each fact once, where it is used.
 - American English, sentence case, plain. Say what happened, then what to do: "Could not load. Check your connection." No blame, no jokes, no exclamation marks.
 - Buttons are verbs, and a visible label is contained in the accessible name.
 - Numbers, units, dates and lists through the catalog's formatters, never joined by hand; counts through `plural`.

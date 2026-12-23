@@ -64,6 +64,6 @@ Look for: overlap or clipping (especially the bottom row at 390 wide), text or i
 
 ## 4. Clean up and report
 
-1. Stop the dev server and every browser you started, and nothing else. Stop only the server you started. Use your tool's own stop or kill-task command; `npm` runs the server as a child, so the whole tree must end. Where you have a process id, `taskkill /PID <pid> /T /F` does it on Windows, and `kill <pid>` plus its children elsewhere. Then run `node scripts/agents/port.mjs 5190` and confirm it says the port is free.
+1. Stop the dev server and every browser you started, and nothing else. Use your tool's own stop or kill-task command; `pnpm` runs the server as a child, so the whole tree must end. Where you have a process id, `taskkill /PID <pid> /T /F` does it on Windows, and `kill <pid>` plus its children elsewhere. Then run `node scripts/agents/port.mjs 5190` and confirm it says the port is free.
 2. Check `git status` shows no image; `.tmp-visual/` must stay uncommitted.
 3. Report under **Seen** (the report in `AGENTS.md`, "Definition of done"): the sizes, themes and basemaps covered, what looked wrong and what you fixed, and what remains. Give the folder's absolute path in the report to your caller only, never in the pull request. An agent does not attach images (`gh` cannot upload them); the pull request describes in words what was seen, as `land-pr` section 1 says.

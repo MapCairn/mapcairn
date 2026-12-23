@@ -1,6 +1,6 @@
 # Interface rules
 
-Adapted from the Web Interface Guidelines by Vercel Labs (https://github.com/vercel-labs/web-interface-guidelines, commit `434b7f91364665f2f733b310ec54809bf8f37937`, MIT license, Copyright (c) 2025 Vercel Labs; the license text is at the end of this file). Rules were kept, reworded for React and vanilla-extract, changed to match `DESIGN.md`, or left out (see the end). Where this file and `DESIGN.md` differ, `DESIGN.md` wins.
+Adapted from the Web Interface Guidelines by Vercel Labs (https://github.com/vercel-labs/web-interface-guidelines, commit `434b7f91364665f2f733b310ec54809bf8f37937`, MIT license, Copyright (c) 2025 Vercel Labs; the license text is at the end of this file). Rules were kept, reworded for Lit, `hono/jsx` and vanilla-extract, changed to match `DESIGN.md`, or left out (see the end). Where this file and `DESIGN.md` differ, `DESIGN.md` wins.
 
 A rule marked "(lint)" is enforced by the harmony scanner (`pnpm run lint:harmony`) or Biome, so a clean lint run means it holds. The others need a person or a model reading the code. Cite the id in a finding.
 
@@ -55,7 +55,7 @@ A rule marked "(lint)" is enforced by the harmony scanner (`pnpm run lint:harmon
 
 ## State and navigation
 
-- **N1** Links use `<a>` or `<Link>`, so a modified click and a middle click work.
+- **N1** Links use `<a>`, so a modified click and a middle click work.
 - **N2** State that should survive a share is in the address fragment (view, basemap, layers, controls, shapes), validated when read. The selection and anything personal never go in it.
 - **N3** A destructive action has Undo or a confirmation ("Turn off all layers" has Undo, with no timer).
 
@@ -79,7 +79,7 @@ A rule marked "(lint)" is enforced by the harmony scanner (`pnpm run lint:harmon
 
 ## Rendering on the server
 
-- **S1** The page is server-rendered on Workers. Outside an adapter, a test or a Playwright spec, lint denies the bare `localStorage`, `sessionStorage`, `matchMedia`, `fetch`, `location` and `history`, the same six on `window`, `globalThis` or `self`, `navigator.geolocation`, `navigator.clipboard` and `document.location`; those belong in an adapter. `packages/core` also denies every property of `window`, `document`, `navigator`, `self` and `globalThis`, and a list of bare globals. Outside core, everything else on `window`, `document` and `navigator` is allowed and is checked by reading. Focus management such as `document.activeElement` is accepted in components (`DESIGN.md` records where it is used). So are reading the clock (`performance.now()`) and `URL.createObjectURL` (`ARCHITECTURE.md`, "Layers and dependency rules"). A value that differs between server and client (time, locale, `matchMedia`, storage) is read after mount or with `useSyncExternalStore`. An input with `value` has `onChange`. `suppressHydrationWarning` only where it is truly needed.
+- **S1** The page is server-rendered on Workers. Outside an adapter, a test or a Playwright spec, lint denies the bare `localStorage`, `sessionStorage`, `matchMedia`, `fetch`, `location` and `history`, the same six on `window`, `globalThis` or `self`, `navigator.geolocation`, `navigator.clipboard` and `document.location`; those belong in an adapter. `packages/core` also denies every property of `window`, `document`, `navigator`, `self` and `globalThis`, and a list of bare globals. Outside core, everything else on `window`, `document` and `navigator` is allowed and is checked by reading. Focus management such as `document.activeElement` is accepted in components (`DESIGN.md` records where it is used). So are reading the clock (`performance.now()`) and `URL.createObjectURL` (`ARCHITECTURE.md`, "Layers and dependency rules"). A value that differs between server and client (time, locale, `matchMedia`, storage) is read after the element connects, never while the server renders.
 - **S2** No inline `style` attribute (lint). A dynamic value is a custom property set through the CSSOM.
 
 ## Locale
@@ -88,7 +88,7 @@ A rule marked "(lint)" is enforced by the harmony scanner (`pnpm run lint:harmon
 
 ## Components
 
-- **C1** Use the primitives that exist: `IconButton` (`iconButtonTemplate` in a Lit element), `controlGroupTemplate` (a Lit template), `Switch` and `Slider` (each a private Lit element behind a React part), `SegmentedControlElement` (a private Lit element with no React part), `Sheet`, `Icon`. The reference host draws icons through `server/Icon.tsx` from `icons.generated.ts`, 24 px; React icons (`@phosphor-icons/react` imported by name, through `Icon`) remain only in the documentation site and the examples (lint covers the import form and the size and stroke props); a Lit element draws one with `drawIcon` (`DESIGN.md`, "Tokens"). No color outside the documented sets (the chrome's one accent, the map identity roles, the data palette and the syntax palette for docs code samples), and no second icon set or font, and no Shadow DOM component library.
+- **C1** Use the primitives that exist: `IconButton` (`iconButtonTemplate` in a Lit element), `controlGroupTemplate` (a Lit template), `Switch`, `Slider` and `SegmentedControlElement` (private Lit elements), `Sheet`, `Icon`. The reference host draws icons through `server/Icon.tsx` from `icons.generated.ts`, 24 px; React icons (`@phosphor-icons/react` imported by name, through `Icon`) remain only in the documentation site (lint covers the import form and the size and stroke props); a Lit element draws one with `drawIcon` (`DESIGN.md`, "Tokens"). No color outside the documented sets (the chrome's one accent, the map identity roles, the data palette and the syntax palette for docs code samples), and no second icon set or font, and no Shadow DOM component library.
 - **C2** A component matches its row in "Components and accessibility contracts" in `DESIGN.md`. If the behavior changed, the row changed in the same pull request.
 
 ## Anti-patterns to flag
