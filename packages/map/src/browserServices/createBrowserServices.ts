@@ -45,11 +45,14 @@ function withoutUndefined(options: BrowserServicesOptions): Partial<Services> {
  *   is the host's decision. The interface offers no search or directions until
  *   the host passes a provider.
  *
- *   Two of the services write outside the map. Settings are kept in
+ *   Two of the services write outside the map. Settings, and the last view
+ *   the person moved to, are kept in
  *   `localStorage` under keys that start with `mapcairn:`, and the view, the
  *   layers and the shapes in a link are written to the page address after the
  *   `#`, with `history.replaceState`. A page that keeps nothing on the device,
- *   or whose router uses the `#`, passes its own `settings` or `url`.
+ *   or whose router uses the `#`, passes its own `settings` or `url`. So does a
+ *   page with more than one map, because there is one address to write: give
+ *   every map but one a `MemoryUrlState`.
  *
  *   Each call builds new services and keeps nothing between calls. Building
  *   them asks nothing of the person and requests nothing.
