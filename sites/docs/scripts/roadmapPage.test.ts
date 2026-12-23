@@ -134,7 +134,7 @@ describe("buildRoadmapPage", () => {
 
   it("says Now and Next are what 1.0.0 needs and Later waits until after it", () => {
     expect(page()).toContain(
-      "Needed for 1.0.0, queued behind Now, in this order.",
+      "Worked on beside 1.0.0, which does not wait for it, in this order.",
     );
     expect(page()).toContain("Waits until after 1.0.0, in this order.");
   });

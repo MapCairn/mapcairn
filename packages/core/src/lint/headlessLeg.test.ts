@@ -5,6 +5,7 @@ import {
   HEADLESS_DIRECT,
   HEADLESS_FORBIDDEN,
   headlessInstallProblems,
+  headlessKeyProblems,
   headlessManifest,
   isHeadlessAppFile,
   // @ts-expect-error The scripts are dependency-free JavaScript with JSDoc types.
@@ -171,5 +172,35 @@ describe("isHeadlessAppFile", () => {
     "README.md",
   ])("leaves %s out", (file) => {
     expect(isHeadlessAppFile(file)).toBe(false);
+  });
+});
+
+describe("headlessKeyProblems", () => {
+  const start = "Centre -33.9200, 18.4200, zoom 11.0.";
+  const panned = "Centre -33.9200, 18.4300, zoom 11.0.";
+  const named = "No place at the centre of the map.";
+
+  it("accepts a status line that follows the arrow key and then Enter", () => {
+    expect(
+      headlessKeyProblems({ start, afterArrow: panned, afterEnter: named }),
+    ).toEqual([]);
+  });
+
+  it("reports an arrow key that left the status line as it was", () => {
+    expect(
+      headlessKeyProblems({ start, afterArrow: start, afterEnter: named }),
+    ).toEqual([expect.stringContaining("arrow key")]);
+  });
+
+  it("reports an arrow key whose status line names no centre", () => {
+    expect(
+      headlessKeyProblems({ start, afterArrow: "", afterEnter: named }),
+    ).toEqual([expect.stringContaining("arrow key")]);
+  });
+
+  it("reports Enter when the status line does not say what is at the centre", () => {
+    expect(
+      headlessKeyProblems({ start, afterArrow: panned, afterEnter: panned }),
+    ).toEqual([expect.stringContaining("Enter")]);
   });
 });

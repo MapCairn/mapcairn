@@ -172,21 +172,24 @@ export async function openUnder(
  * region away from the chrome (the left edge, halfway down).
  *
  * @param {import("playwright-core").Page} page
- * @param {{ pixel?: boolean }} [options] `pixel: false` leaves out the pixel read, for WebKit, where Playwright's screenshot adds an inline `style` element that the policy refuses.
+ * @param {{ pixel?: boolean, region?: string }} [options] `pixel: false` leaves out the pixel read, for WebKit, where Playwright's screenshot adds an inline `style` element that the policy refuses. `region` is the selector of the map region, for a page that draws its own.
  * @returns {Promise<string[]>} The problems with the drawn frame.
  */
-export async function drawnFrame(page, { pixel = true } = {}) {
-  const host = page.locator("[data-map-host]");
+export async function drawnFrame(
+  page,
+  { pixel = true, region: selector = "[data-map-host]" } = {},
+) {
+  const host = page.locator(selector);
   await page.waitForFunction(
-    () => {
-      const region = document.querySelector("[data-map-host]");
+    (wanted) => {
+      const region = document.querySelector(wanted);
       return (
         region !== null &&
         region.getAttribute("aria-busy") === "false" &&
         region.querySelector("canvas.maplibregl-canvas") !== null
       );
     },
-    undefined,
+    selector,
     { timeout: DRAW_TIMEOUT },
   );
   if ((await host.getAttribute("data-state")) === "error") {

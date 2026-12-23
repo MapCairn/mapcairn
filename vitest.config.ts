@@ -47,6 +47,7 @@ export default defineConfig({
         "scripts/release/browserRun.mjs",
         "scripts/release/bundleRun.mjs",
         "scripts/release/chunkRun.mjs",
+        "scripts/release/headlessRun.mjs",
         "scripts/release/quickstartRun.mjs",
         "scripts/release/workerdRun.mjs",
         // Opens every story of the built Storybook in Chromium; the pure parts

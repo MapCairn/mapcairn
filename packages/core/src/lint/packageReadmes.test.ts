@@ -364,12 +364,20 @@ describe("the Next steps list in the README of @mapcairn/sdk", () => {
   });
 });
 
-/** The stable Status text the release guide gives every README. */
-function stableStatus(guide: string): string[] {
+/** The Status texts the release guide gives the READMEs of a release that is not a candidate. */
+function stableStatuses(guide: string): string[] {
   return guide
     .split("\n")
     .map((line) => line.trim())
-    .filter((line) => line.startsWith("**Status:** pre-1.0"));
+    .filter((line) => line.startsWith("**Status:** "));
+}
+
+/** The Status text for a version: the pre-1.0 one under `1.0.0`, and the stable one from then on. */
+function statusFor(guide: string, version: string): string | undefined {
+  const opening = version.startsWith("0.")
+    ? "**Status:** pre-1.0."
+    : "**Status:** stable.";
+  return stableStatuses(guide).find((line) => line.startsWith(opening));
 }
 
 /** The root README's form of the stable Status text: its links are relative. */
@@ -405,7 +413,8 @@ describe("the release guide's Status line for the stable version", () => {
             ) as { readonly version: string }
           ).version,
       );
-      const [status = ""] = stableStatus(guide);
+      const status = statusFor(guide, versions[0] ?? "") ?? "";
+      expect(status).not.toBe("");
       const expected = file === "README.md" ? rootStatus(status) : status;
       const actual = readFileSync(path.join(REPO, file), "utf8")
         .split("\n")
@@ -418,17 +427,39 @@ describe("the release guide's Status line for the stable version", () => {
     },
   );
 
-  it("holds one stable Status line that the Status rules accept once no version is a release candidate", () => {
-    const [status = "", ...others] = stableStatus(guide);
-    expect(others).toEqual([]);
-    expect(status).toMatch(/^\*\*Status:\*\* /);
-    expect(/release candidate/i.test(status)).toBe(false);
-    expect(/not published to npm/i.test(status)).toBe(false);
-    expect(status).toContain(`${DOCUMENTATION_GUIDES}public-api/`);
-    expect(status).toContain(
-      "https://github.com/MapCairn/mapcairn/blob/main/CHANGELOG.md",
+  it("holds one Status line for 0.x and one for 1.0.0 and later", () => {
+    expect(stableStatuses(guide)).toHaveLength(2);
+    expect(statusFor(guide, "0.8.0")).toContain("pre-1.0");
+    expect(statusFor(guide, "1.0.0")).toContain("only adds");
+    expect(statusFor(guide, "1.0.0")).not.toContain("pre-1.0");
+    expect(statusFor(guide, "2.1.3")).toBe(statusFor(guide, "1.0.0"));
+  });
+
+  it("does not call the SDK pre-1.0 in Get started once it is not", () => {
+    const { version } = JSON.parse(
+      readFileSync(path.join(REPO, "packages/sdk/package.json"), "utf8"),
+    ) as { readonly version: string };
+    const getStarted = readFileSync(
+      path.join(REPO, "sites/docs/docs/get-started.md"),
+      "utf8",
+    );
+    expect(getStarted.includes("The SDK is pre-1.0.")).toBe(
+      version.startsWith("0."),
     );
   });
+
+  it.each(["0.8.0", "1.0.0"])(
+    "gives %s a Status line that the Status rules accept once no version is a release candidate",
+    (version) => {
+      const status = statusFor(guide, version) ?? "";
+      expect(/release candidate/i.test(status)).toBe(false);
+      expect(/not published to npm/i.test(status)).toBe(false);
+      expect(status).toContain(`${DOCUMENTATION_GUIDES}public-api/`);
+      expect(status).toContain(
+        "https://github.com/MapCairn/mapcairn/blob/main/CHANGELOG.md",
+      );
+    },
+  );
 
   it("leaves no release-candidate wording in the public API guide's sentence on the Status line", () => {
     const publicApi = readFileSync(
@@ -440,7 +471,7 @@ describe("the release guide's Status line for the stable version", () => {
   });
 
   it("gives no example version in the Status text, and says a patch release is not meant to break", () => {
-    const [status = ""] = stableStatus(guide);
+    const status = statusFor(guide, "0.8.0");
     expect(status).not.toMatch(/0\.2\.0|0\.1\.1/);
     expect(status).toContain(
       "so a caret range takes patch releases but not the next minor release.",

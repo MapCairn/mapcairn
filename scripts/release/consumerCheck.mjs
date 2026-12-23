@@ -2183,7 +2183,49 @@ function checkHeadless({ root, packed, published, versions }) {
     );
     lines.push(`${prefix}@mapcairn/theme/tokens.json imports as JSON: ok`);
   }
-  return lines;
+  return [...lines, ...drawHeadless(app, prefix)];
+}
+
+/**
+ * Draws the built headless page in Chromium under the README's policy line
+ * and works its keyboard (`headlessRun.mjs`). Skips and fails as
+ * `checkRealMap` does.
+ *
+ * @param {string} app The installed and built headless app.
+ * @param {string} prefix Put before each line of the report.
+ * @returns {string[]} One line for each check.
+ */
+function drawHeadless(app, prefix) {
+  const executable = chromiumExecutable(REPO);
+  const plan = browserLegPlan({
+    playwright: playwrightAvailable(REPO),
+    executable,
+  });
+  if (plan.action === "fail") {
+    throw new Error(plan.message);
+  }
+  if (plan.action === "skip") {
+    return [`${prefix}${plan.line}`];
+  }
+  const { policy } = readmeQuickstart(
+    readFileSync(path.join(REPO, "README.md"), "utf8"),
+  );
+  const policyFile = path.join(app, "headless-policy.txt");
+  writeFileSync(policyFile, policy);
+  const lines = JSON.parse(
+    runNode(
+      "draw examples/headless in Chromium",
+      [
+        path.join(REPO, "scripts", "release", "headlessRun.mjs"),
+        path.join(app, "dist"),
+        String(executable),
+        policyFile,
+      ],
+      app,
+      BROWSER_TIMEOUT,
+    ),
+  );
+  return lines.map((line) => `${prefix}in Chromium, ${line}`);
 }
 
 /**

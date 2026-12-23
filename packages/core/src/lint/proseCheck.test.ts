@@ -204,7 +204,7 @@ describe("isChecked", () => {
     "CHANGELOG.md",
     "AGENTS.md",
     "docs/guides/working-with-agents.md",
-    "docs/plans/0017-documentation-site.md",
+    "docs/plans/0007-multi-feature-selection.md",
     ".claude/skills/land-pr/SKILL.md",
     "sites/docs/scripts/repositoryDocs.ts",
     "sites/docs/docs/api/core/index.md",
@@ -297,7 +297,7 @@ describe("isEvergreen", () => {
 
   it.each([
     "CHANGELOG.md",
-    "docs/plans/0017-documentation-site.md",
+    "docs/plans/0007-multi-feature-selection.md",
     "sites/docs/docs/changelog/index.md",
     "sites/docs/docs/api/core/index.md",
     "sites/docs/docs/generated/design.md",

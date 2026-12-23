@@ -17,7 +17,10 @@ const SIZE_NOTE =
 /** What each lane means, in one line under its heading. */
 const LANE_NOTES = new Map([
   ["Now", "Work under way. These run in parallel."],
-  ["Next", "Needed for 1.0.0, queued behind Now, in this order."],
+  [
+    "Next",
+    "Worked on beside 1.0.0, which does not wait for it, in this order.",
+  ],
   ["Later", "Waits until after 1.0.0, in this order."],
 ]);
 

@@ -83,7 +83,7 @@ describe("isChecked", () => {
   it.each([
     "README.md",
     "docs/guides/releasing.md",
-    "docs/plans/0017-documentation-site.md",
+    "docs/plans/0007-multi-feature-selection.md",
     ".claude/skills/land-pr/SKILL.md",
     "packages/web/src/product/productContent.ts",
     "scripts/release/plan.mjs",
