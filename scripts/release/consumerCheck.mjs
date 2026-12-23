@@ -28,7 +28,7 @@
  *
  * Everything happens in a temporary folder outside the repository, which is
  * removed at the end. It installs from the registry, so it needs a network;
- * a three-day minimum age, as an adopter may set, is written there, and
+ * a one-day minimum age, the repository's own, is written there, and
  * the versions of third-party tools come from the root lockfile, which this
  * repository has already installed and tested.
  *
@@ -786,7 +786,7 @@ function runNode(label, args, cwd, timeout) {
 
 /**
  * Copies the fixture to `app`, with the manifest and the repository's
- * `.npmrc` (a three-day minimum release age, as an adopter may set). With `umbrella`
+ * `.npmrc` (a one-day minimum release age). With `umbrella`
  * the app's source imports the umbrella alone (`umbrellaSource`).
  */
 function prepareApp(app, manifest, { umbrella = false } = {}) {
@@ -950,7 +950,7 @@ function builtCss(folder) {
 /**
  * The settings pnpm reads from `pnpm-workspace.yaml`: a missing peer
  * dependency fails the install, none is added automatically, a release must
- * be three days old (pnpm counts the age in minutes), and an SDK package
+ * be a day old (pnpm counts the age in minutes), and an SDK package
  * resolves to its tarball, since none is on the registry yet.
  *
  * @param {Record<string, string>} overrides Package name to `file:` spec.
@@ -1931,7 +1931,7 @@ function buildBrowserPage(app) {
 /**
  * Writes the app the upgrade starts from and installs the latest published
  * release into it: the browser page as the release's tag left it, a manifest
- * that lists the umbrella at that version, and a three-day minimum release age in `.npmrc`.
+ * that lists the umbrella at that version, and a one-day minimum release age in `.npmrc`.
  *
  * @param {{ app: string, versions: Record<string, string>, from: string }} input
  * @returns {void}
@@ -2409,7 +2409,7 @@ function runUpgradeLeg({ root, packed, versions, upgradeFrom }) {
  * installs that version of the five packages from the registry instead of
  * packing the repository's, skips the pnpm install, and audits the
  * signatures of what it installed. The Yarn and Bun installs are skipped
- * for the published packages too, because their three-day release age would
+ * for the published packages too, because their one-day release age would
  * refuse a release made today; with `tarballs` they run on the tarballs.
  *
  * @param {{ published?: string | null, tarballs?: string | null, upgradeFrom?: string | null, integrities?: Record<string, string | undefined> }} [options] `integrities` is the registry's `dist.integrity` of each SDK package, required with `published`. `tarballs` is a folder of the four packed tarballs to check, copied so the originals are untouched; without it the packages are packed here. `upgradeFrom` is the published version the upgrade leg starts from, instead of the latest release, and runs it even when the packed version is not newer.

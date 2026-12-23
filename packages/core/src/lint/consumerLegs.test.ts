@@ -84,14 +84,14 @@ describe("yarn", () => {
     );
   });
 
-  it("uses the node-modules linker, runs no scripts, sends no telemetry and holds a three day age", () => {
+  it("uses the node-modules linker, runs no scripts, sends no telemetry and holds a one day age", () => {
     const settings = yarnSettings();
     expect(settings).toContain("nodeLinker: node-modules");
     expect(settings).toContain("enableScripts: false");
     expect(settings).toContain("enableTelemetry: false");
     expect(settings).toContain("enableImmutableInstalls: false");
     expect(settings).toContain("enableHardenedMode: false");
-    expect(settings).toContain('npmMinimalAgeGate: "3d"');
+    expect(settings).toContain('npmMinimalAgeGate: "1d"');
   });
 
   it("resolves each SDK package to its tarball, as npm overrides do", () => {
@@ -121,15 +121,15 @@ describe("yarn", () => {
 });
 
 describe("npm", () => {
-  it("holds the three day release age, in the days npm counts it in", () => {
-    expect(npmSettings()).toBe("min-release-age=3\n");
+  it("holds the one day release age, in the days npm counts it in", () => {
+    expect(npmSettings()).toBe("min-release-age=1\n");
   });
 });
 
 describe("bun", () => {
-  it("holds the three day release age, in the seconds bun counts it in", () => {
-    expect(BUN_MINIMUM_RELEASE_AGE).toBe(259200);
-    expect(bunSettings()).toContain("minimumReleaseAge = 259200");
+  it("holds the one day release age, in the seconds bun counts it in", () => {
+    expect(BUN_MINIMUM_RELEASE_AGE).toBe(86400);
+    expect(bunSettings()).toContain("minimumReleaseAge = 86400");
   });
 
   it("says a skipped install as a warning annotation on GitHub Actions", () => {

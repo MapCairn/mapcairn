@@ -20,7 +20,7 @@ export const WORKER_CONDITIONS = ["workerd", "worker", "browser"];
 
 /**
  * The Yarn Berry release the check runs, through corepack. It is exact, and
- * older than the repository's three-day minimum release age.
+ * older than the repository's one-day minimum release age.
  */
 export const YARN_VERSION = "4.18.1";
 
@@ -56,10 +56,10 @@ export const BROWSER_TIMEOUT = 3 * 60 * 1000;
 export const REMOTE_SESSION_CHROMIUM = "/opt/pw-browsers/chromium";
 
 /**
- * The minimum release age the throwaway apps hold, in days: the setting an
- * adopter may use, which every package manager leg simulates.
+ * The minimum release age the throwaway apps hold, in days: the
+ * repository's own (`pnpm-workspace.yaml`), which every package manager leg uses.
  */
-export const MINIMUM_RELEASE_AGE_DAYS = 3;
+export const MINIMUM_RELEASE_AGE_DAYS = 1;
 
 /**
  * npm's settings for the throwaway app: the same minimum release age as the
@@ -82,7 +82,7 @@ export const BUN_MINIMUM_RELEASE_AGE = MINIMUM_RELEASE_AGE_DAYS * 24 * 60 * 60;
  * projects use), no lifecycle scripts, no telemetry, a lockfile that may be
  * created (the app has none, and Yarn's hardened mode on a pull request
  * forbids that), and the same minimum
- * release age (three days) an adopter may set.
+ * release age (one day).
  *
  * @returns {string} The text of `.yarnrc.yml`.
  */
@@ -121,8 +121,8 @@ export function yarnManifest(manifest) {
 }
 
 /**
- * Bun's settings for the throwaway app: the same three-day minimum release
- * age an adopter may set, in Bun's own unit.
+ * Bun's settings for the throwaway app: the same one-day minimum release
+ * age, in Bun's own unit.
  *
  * @returns {string} The text of `bunfig.toml`.
  */
@@ -158,7 +158,7 @@ export function yarnSkipped(env = process.env) {
 
 /**
  * The line for a leg that does not run against the published packages: the
- * three-day age these installs hold would refuse the packages just published.
+ * one-day age these installs hold would refuse the packages just published.
  *
  * @param {string} tool The package manager.
  * @param {NodeJS.ProcessEnv} [env] The environment to read.
@@ -166,7 +166,7 @@ export function yarnSkipped(env = process.env) {
  */
 export function publishedSkipped(tool, env = process.env) {
   return skipLine(
-    `the ${tool} install was skipped for the published packages: its three-day release age would refuse a release made today`,
+    `the ${tool} install was skipped for the published packages: its one-day release age would refuse a release made today`,
     env,
   );
 }
@@ -351,7 +351,7 @@ export function bunVersionProblem(version) {
   if (major > 1 || (major === 1 && minor >= 3)) {
     return undefined;
   }
-  return `Bun ${version.trim()} is older than ${BUN_MINIMUM_VERSION}, which is the first to read minimumReleaseAge, so the three-day release age would not hold`;
+  return `Bun ${version.trim()} is older than ${BUN_MINIMUM_VERSION}, which is the first to read minimumReleaseAge, so the one-day release age would not hold`;
 }
 
 /**
