@@ -11,7 +11,7 @@ It has no dependency on another MapCairn package, React, a map engine or a brows
 
 A host that brings its own interface, on any framework, can use this package with [`@mapcairn/adapter-maplibre`](https://github.com/MapCairn/mapcairn/tree/main/packages/adapter-maplibre) alone, with no React and no `@mapcairn/map`. [Build a map without React](https://docs.mapcairn.org/guides/without-react/) has the steps and an example.
 
-**Status:** release candidate for 1.0.0, published under the `next` tag: until `1.0.0`, add `@next` to every `@mapcairn` package name in the install commands below. The public API is meant to stay as it is here; a problem found in the candidate is fixed in the next one. From `1.0.0` a `1.x` release only adds to the public API, apart from the parts marked `@beta`. The [changelog](https://github.com/MapCairn/mapcairn/blob/main/CHANGELOG.md) says what changed, and [what counts as the public API](https://docs.mapcairn.org/guides/public-api/) says what is covered.
+**Status:** stable. A `1.x` release only adds to the public API, apart from the parts marked `@beta`, and a breaking change needs a new major version, so a caret range is safe to use. The [changelog](https://github.com/MapCairn/mapcairn/blob/main/CHANGELOG.md) says what each release changes, and [what counts as the public API](https://docs.mapcairn.org/guides/public-api/) says what is covered.
 
 ## Install
 
