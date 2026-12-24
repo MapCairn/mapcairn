@@ -587,13 +587,23 @@ export class MapLibreMapAdapter implements MapAdapter {
     listen("touchstart", (event) => {
       if (event.points.length === 1) {
         this.editHandles.press(event, "touch");
+      } else {
+        // The engine puts a touch of several fingers between them, which
+        // would pull the handle there.
+        this.editHandles.cancel();
       }
     });
     listen("mousemove", (event) => this.editHandles.move(event, "mouse"));
-    listen("touchmove", (event) => this.editHandles.move(event, "touch"));
+    listen("touchmove", (event) => {
+      // A finger that landed off the map is told of here alone.
+      if (event.points.length > 1) {
+        this.editHandles.cancel();
+      }
+      this.editHandles.move(event, "touch");
+    });
     listen("mouseup", (event) => this.editHandles.release(event));
     listen("touchend", (event) => this.editHandles.release(event));
-    listen("touchcancel", (event) => this.editHandles.release(event));
+    listen("touchcancel", () => this.editHandles.cancel());
     listen("click", (event) => {
       if (this.editHandles.dropsClick()) {
         return;

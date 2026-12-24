@@ -223,6 +223,41 @@ describe("a polygon across the antimeridian", () => {
     expect(validateShape(across)).toBeNull();
   });
 
+  it("is accepted with a notch that reaches back over the antimeridian", () => {
+    const notched = [
+      p(179, 0),
+      p(-179, 0),
+      p(-179, 3),
+      p(179, 3),
+      p(-179.5, 1.5),
+    ];
+    expect(validateShape({ ...across, vertices: notched })).toBeNull();
+  });
+
+  it("is refused when its edges cross as they are drawn", () => {
+    const crossed = [p(170, 0), p(-170, 10), p(-170, 0), p(170, 10)];
+    expect(validateShape({ ...across, vertices: crossed })).toBe(
+      "self-intersecting",
+    );
+  });
+
+  it("is refused when its edges cross as they are drawn and not in plain longitudes", () => {
+    const crossed = [p(-179, -15), p(-178, -14), p(178, -18), p(-177, -18)];
+    expect(validateShape({ ...across, vertices: crossed })).toBe(
+      "self-intersecting",
+    );
+  });
+
+  it("still accepts a ring around a pole", () => {
+    const pole = [p(0, -70), p(90, -71), p(180, -69), p(-90, -70)];
+    expect(validateShape({ ...across, vertices: pole })).toBeNull();
+  });
+
+  it("still accepts a box around the whole world", () => {
+    const world = [p(-180, -80), p(180, -80), p(180, 80), p(-180, 80)];
+    expect(validateShape({ ...across, vertices: world })).toBeNull();
+  });
+
   it("measures the short way round, like the same box elsewhere", () => {
     const elsewhere = measureShape({
       ...across,

@@ -60,8 +60,8 @@ interface PhotonProperties {
 
 /** One feature of Photon's GeoJSON answer. */
 interface PhotonFeature {
-  geometry?: { type?: string; coordinates?: readonly number[] };
-  properties?: PhotonProperties;
+  geometry?: { type?: string; coordinates?: readonly number[] } | null;
+  properties?: PhotonProperties | null;
 }
 
 /** Options for {@link PhotonSuggestionProvider}. */
@@ -106,20 +106,19 @@ function isFiniteNumber(value: unknown): value is number {
 }
 
 function toBounds(extent: PhotonProperties["extent"]): Bounds | undefined {
-  if (extent?.length !== 4 || !extent.every(isFiniteNumber)) {
+  if (
+    !Array.isArray(extent) ||
+    extent.length !== 4 ||
+    !extent.every(isFiniteNumber)
+  ) {
     return undefined;
   }
-  const [west, north, east, south] = extent as readonly [
-    number,
-    number,
-    number,
-    number,
-  ];
+  const [west, north, east, south] = extent as [number, number, number, number];
   return { south, west, north, east };
 }
 
-function text(value: string | undefined): string {
-  return value?.trim() ?? "";
+function text(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
 }
 
 /** The street line of an address, such as "12 Long Street", or nothing. */
@@ -162,16 +161,15 @@ function toLabels(properties: PhotonProperties): {
     : { label, secondaryLabel: secondary.join(", ") };
 }
 
-function toSearchResult(feature: PhotonFeature): SearchResult | null {
-  const coordinates = feature.geometry?.coordinates;
-  const properties = feature.properties;
+function toSearchResult(feature: PhotonFeature | null): SearchResult | null {
+  const coordinates = feature?.geometry?.coordinates;
+  const properties = feature?.properties;
   if (
-    feature.geometry?.type !== "Point" ||
-    coordinates?.length === undefined ||
-    coordinates.length < 2 ||
+    feature?.geometry?.type !== "Point" ||
+    !Array.isArray(coordinates) ||
     !isFiniteNumber(coordinates[0]) ||
     !isFiniteNumber(coordinates[1]) ||
-    properties === undefined
+    !properties
   ) {
     return null;
   }
@@ -263,7 +261,7 @@ export class PhotonSuggestionProvider implements SuggestionProvider {
     }
     const seen = new Set<string>();
     return features
-      .map((feature) => toSearchResult(feature as PhotonFeature))
+      .map((feature) => toSearchResult(feature as PhotonFeature | null))
       .filter((result): result is SearchResult => {
         if (result === null || seen.has(result.id)) {
           return false;

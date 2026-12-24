@@ -736,6 +736,22 @@ test.describe("draw", () => {
       expect(edge.color).not.toBe(edge.fill);
     });
 
+    test("a link copied before the map has moved holds the view and the basemap", async ({
+      page,
+      mapPage,
+    }) => {
+      await scriptClipboard(page);
+      await mapPage.goto();
+      await drawTriangle(mapPage);
+      await mapPage.drawShapesButton.click();
+      await page.getByRole("button", { name: "Copy link with shapes" }).click();
+      await expect(page.getByTestId("shapes-feedback")).toHaveText(
+        "Link copied.",
+      );
+      const [link] = await copiedText(page);
+      expect(link).toMatch(/#map=[^&]+&basemap=[a-z-]+&shapes=/);
+    });
+
     test("shapes never reach the address, only a link the person copies", async ({
       page,
       mapPage,

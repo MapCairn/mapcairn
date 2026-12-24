@@ -13,7 +13,7 @@ import type {
   Map as MapLibreMap,
 } from "maplibre-gl";
 import { heatmapLayer } from "./heatmapLayer";
-import { propertyLook, ruleLook } from "./lookExpressions";
+import { numberProperty, propertyLook, ruleLook } from "./lookExpressions";
 import { markerImageName } from "./markerImages";
 import {
   areaLayers,
@@ -442,7 +442,7 @@ function planHeatmap(id: string, heatmap: MapHeatmap): DrawPlan {
           source: ids.source,
           sourceLayer: source.sourceLayer,
           weight: source.weightField
-            ? ["to-number", ["get", source.weightField], 1]
+            ? numberProperty(source.weightField, 1)
             : 1,
           zoom: engineWindow(source),
         },

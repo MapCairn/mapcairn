@@ -38,6 +38,7 @@ function made(
       active: () => false,
       getAdapter: () => null,
       linkedShapes: () => undefined,
+      linkState: () => ({}),
     },
     layers: { initial: undefined },
   });

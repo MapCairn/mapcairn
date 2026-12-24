@@ -235,6 +235,65 @@ describe("BrowserUrlState", () => {
     expect(window.location.hash).toBe("#basemap=newer");
   });
 
+  it("reads a write that has not reached the address yet", () => {
+    window.history.replaceState(null, "", "/#basemap=old");
+    const { url } = make();
+    url.write({ view: VIEW, basemapId: "new" });
+    expect(window.location.hash).toBe("#basemap=old");
+    expect(url.read()).toEqual({ view: VIEW, basemapId: "new" });
+  });
+
+  it("reads a waiting write as the address will give it, rounded the same way", () => {
+    const { url } = make();
+    url.write({
+      view: { ...VIEW, center: { lat: -33.92491234567, lng: 18.4241 } },
+    });
+    const waiting = url.read();
+    url.flush();
+    expect(waiting).toEqual(url.read());
+  });
+
+  it("drops a waiting write when the page's path changed before it was due", () => {
+    window.history.replaceState(null, "", "/map");
+    const { url, timers } = make();
+    url.write({ basemapId: "dark" });
+    window.history.pushState(null, "", "/about#team");
+    expect(url.read()).toEqual({});
+    timers.runAll();
+    expect(window.location.pathname).toBe("/about");
+    expect(window.location.hash).toBe("#team");
+  });
+
+  it("does not bring a dropped write back when the page's path returns", () => {
+    window.history.replaceState(null, "", "/map");
+    const { url, timers } = make();
+    url.write({ basemapId: "dark" });
+    window.history.replaceState(null, "", "/about");
+    timers.runAll();
+    window.history.replaceState(null, "", "/map");
+    url.flush();
+    expect(window.location.hash).toBe("");
+  });
+
+  it("leaves an address that a person changed while a write waited", () => {
+    window.history.replaceState(null, "", "/map#basemap=old");
+    const { url, timers } = make();
+    url.write({ basemapId: "dark" });
+    window.history.replaceState(null, "", "/map#basemap=pasted");
+    expect(url.read()).toEqual({ basemapId: "pasted" });
+    timers.runAll();
+    expect(window.location.hash).toBe("#basemap=pasted");
+  });
+
+  it("keeps a waiting write when only the query string changed", () => {
+    window.history.replaceState(null, "", "/map?a=1");
+    const { url } = make();
+    url.write({ basemapId: "dark" });
+    window.history.replaceState(null, "", "/map?a=2");
+    url.flush();
+    expect(window.location.href.endsWith("/map?a=2#basemap=dark")).toBe(true);
+  });
+
   it("is inert without a window", () => {
     const { url } = make({
       getWindow: () => undefined,

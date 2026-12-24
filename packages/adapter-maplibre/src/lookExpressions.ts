@@ -42,6 +42,15 @@ export function propertyLook(): LookExpressions {
   };
 }
 
+/**
+ * The number in a feature's property, or `missing` where it has none or holds
+ * something that is not a number. The engine's `to-number` alone reads a
+ * property that is not there as 0 and never reaches its fallback.
+ */
+export function numberProperty(field: string, missing: number): EngineValue {
+  return ["to-number", ["coalesce", ["get", field], missing], missing];
+}
+
 type Attribute<T> = (look: MapShapeLook) => T;
 
 /**
@@ -108,7 +117,7 @@ function compile<T>(rule: MapLookRule, pick: Attribute<T>): EngineValue {
       return [
         "step",
         // A missing or non-numeric value counts as the lowest step.
-        ["to-number", ["get", rule.field], first.min],
+        numberProperty(rule.field, first.min),
         pick(first.look),
         ...later.flatMap(({ min, look }) => [min, pick(look)]),
       ];

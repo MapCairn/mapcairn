@@ -8,8 +8,8 @@ import {
   type XmlReading,
 } from "./xml";
 
-/** A GPX decimal (`xsd:decimal`): an optional sign, digits and an optional fraction, with no exponent, hex or empty text. */
-const GPX_DECIMAL = /^[+-]?\d+(?:\.\d+)?$/;
+/** A GPX decimal (`xsd:decimal`): an optional sign, digits with an optional fraction or a fraction alone (`.5`, `5.`), with no exponent, hex or empty text. */
+const GPX_DECIMAL = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/;
 
 /**
  * How deeply GPX elements may nest. The deepest place a position can sit is

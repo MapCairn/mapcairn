@@ -44,11 +44,11 @@ import {
 /**
  * What the drawing reads from the rest of the map, which the mount holds and
  * the services do not: whether the tool is open, the adapter that is drawing,
- * and the shapes the shared link carries.
+ * the shapes the shared link carries, and what a link to the map now holds.
  */
 export type MountDrawInputs = Pick<
   DrawSessionInputs,
-  "active" | "getAdapter" | "linkedShapes"
+  "active" | "getAdapter" | "linkedShapes" | "linkState"
 >;
 
 /**

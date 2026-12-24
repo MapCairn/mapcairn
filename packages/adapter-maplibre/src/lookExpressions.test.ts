@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { MapLookRule, MapShapeLook } from "@mapcairn/core";
+import { createExpression } from "@maplibre/maplibre-gl-style-spec";
 import { describe, expect, it } from "vitest";
 import { propertyLook, ruleLook } from "./lookExpressions";
 
@@ -19,6 +20,21 @@ const OTHER: MapShapeLook = {
   dash: "dashed",
   width: 3,
 };
+
+/** What the engine makes of an expression for a feature with these properties. */
+function evaluated(
+  expression: unknown,
+  properties: Readonly<Record<string, unknown>>,
+): unknown {
+  const parsed = createExpression(expression, "test");
+  if (parsed.result === "error") {
+    throw new Error(parsed.value.map(({ message }) => message).join("; "));
+  }
+  return parsed.value.evaluate(
+    { zoom: 0 },
+    { type: "Point", properties: { ...properties } },
+  );
+}
 
 describe("propertyLook", () => {
   it("reads each attribute from the feature's own properties", () => {
@@ -144,7 +160,7 @@ describe("ruleLook", () => {
     });
     expect(look?.width).toEqual([
       "step",
-      ["to-number", ["get", "density"], 10],
+      ["to-number", ["coalesce", ["get", "density"], 10], 10],
       1,
       50,
       3,
@@ -153,7 +169,7 @@ describe("ruleLook", () => {
     ]);
     expect(look?.color).toEqual([
       "step",
-      ["to-number", ["get", "density"], 10],
+      ["to-number", ["coalesce", ["get", "density"], 10], 10],
       "#0072b2",
       50,
       "#e69f00",
@@ -161,6 +177,27 @@ describe("ruleLook", () => {
       "#e69f00",
     ]);
   });
+
+  it.each([
+    ["a missing value", {}],
+    ["a null value", { change: null }],
+    ["a value that is not a number", { change: "unknown" }],
+  ])(
+    "draws %s as the lowest step when zero is a higher one",
+    (_, properties) => {
+      const look = ruleLook({
+        kind: "steps",
+        field: "change",
+        steps: [
+          { min: -10, look: LOOK },
+          { min: 0, look: OTHER },
+        ],
+      });
+      expect(evaluated(look?.width, properties)).toBe(LOOK.width);
+      expect(evaluated(look?.width, { change: 0 })).toBe(OTHER.width);
+      expect(evaluated(look?.width, { change: "3" })).toBe(OTHER.width);
+    },
+  );
 
   it("drops steps that do not rise, which the engine would reject", () => {
     const look = ruleLook({
@@ -175,7 +212,7 @@ describe("ruleLook", () => {
     });
     expect(look?.width).toEqual([
       "step",
-      ["to-number", ["get", "density"], 0],
+      ["to-number", ["coalesce", ["get", "density"], 0], 0],
       1,
       5,
       3,

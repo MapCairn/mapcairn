@@ -1182,6 +1182,40 @@ describe("the words and links a page gives as properties", () => {
     expect(test.options[2]).not.toHaveProperty("privacyHref");
   });
 
+  it("takes null as none for the data and the view too, and draws with what is left", async () => {
+    const test = setup();
+    const element = make(test);
+    document.body.append(element);
+    await settle();
+    const given = element as unknown as Record<string, unknown>;
+    for (const name of ["basemaps", "layers", "languages", "view"]) {
+      given[name] = null;
+    }
+    await settle();
+    expect(test.mountFn).toHaveBeenCalledTimes(1);
+    element.languages = [];
+    await settle();
+    given.languages = null;
+    await settle();
+    expect(element.languages).toBeUndefined();
+    expect(test.options.at(-1)).not.toHaveProperty("languages");
+    expect(element.map).toBeDefined();
+  });
+
+  it("takes services set to null as taken away, and draws again when they are back", async () => {
+    const test = setup();
+    const element = make(test);
+    document.body.append(element);
+    await settle();
+    const { services } = element;
+    (element as unknown as { services: null }).services = null;
+    await settle();
+    expect(element.services).toBeUndefined();
+    element.services = services;
+    await settle();
+    expect(element.map).toBeDefined();
+  });
+
   it("keeps what an element was given before it was defined", async () => {
     names += 1;
     const name = `test-words-${names}`;

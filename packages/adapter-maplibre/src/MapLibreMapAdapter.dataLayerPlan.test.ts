@@ -1459,8 +1459,12 @@ describe("what each data layer kind asks the engine for", () => {
                   [
                     "to-number",
                     [
-                      "get",
-                      "rank",
+                      "coalesce",
+                      [
+                        "get",
+                        "rank",
+                      ],
+                      0,
                     ],
                     0,
                   ],
@@ -1486,8 +1490,12 @@ describe("what each data layer kind asks the engine for", () => {
                   [
                     "to-number",
                     [
-                      "get",
-                      "rank",
+                      "coalesce",
+                      [
+                        "get",
+                        "rank",
+                      ],
+                      0,
                     ],
                     0,
                   ],
@@ -1524,8 +1532,12 @@ describe("what each data layer kind asks the engine for", () => {
                   [
                     "to-number",
                     [
-                      "get",
-                      "rank",
+                      "coalesce",
+                      [
+                        "get",
+                        "rank",
+                      ],
+                      0,
                     ],
                     0,
                   ],
@@ -1555,8 +1567,12 @@ describe("what each data layer kind asks the engine for", () => {
                   [
                     "to-number",
                     [
-                      "get",
-                      "rank",
+                      "coalesce",
+                      [
+                        "get",
+                        "rank",
+                      ],
+                      0,
                     ],
                     0,
                   ],
@@ -1593,8 +1609,12 @@ describe("what each data layer kind asks the engine for", () => {
                   [
                     "to-number",
                     [
-                      "get",
-                      "rank",
+                      "coalesce",
+                      [
+                        "get",
+                        "rank",
+                      ],
+                      0,
                     ],
                     0,
                   ],
@@ -1624,8 +1644,12 @@ describe("what each data layer kind asks the engine for", () => {
                   [
                     "to-number",
                     [
-                      "get",
-                      "rank",
+                      "coalesce",
+                      [
+                        "get",
+                        "rank",
+                      ],
+                      0,
                     ],
                     0,
                   ],
@@ -1662,8 +1686,12 @@ describe("what each data layer kind asks the engine for", () => {
                   [
                     "to-number",
                     [
-                      "get",
-                      "rank",
+                      "coalesce",
+                      [
+                        "get",
+                        "rank",
+                      ],
+                      0,
                     ],
                     0,
                   ],
@@ -1686,8 +1714,12 @@ describe("what each data layer kind asks the engine for", () => {
                 [
                   "to-number",
                   [
-                    "get",
-                    "rank",
+                    "coalesce",
+                    [
+                      "get",
+                      "rank",
+                    ],
+                    0,
                   ],
                   0,
                 ],
@@ -1700,8 +1732,12 @@ describe("what each data layer kind asks the engine for", () => {
                 [
                   "to-number",
                   [
-                    "get",
-                    "rank",
+                    "coalesce",
+                    [
+                      "get",
+                      "rank",
+                    ],
+                    0,
                   ],
                   0,
                 ],
@@ -1736,8 +1772,12 @@ describe("what each data layer kind asks the engine for", () => {
                   [
                     "to-number",
                     [
-                      "get",
-                      "rank",
+                      "coalesce",
+                      [
+                        "get",
+                        "rank",
+                      ],
+                      0,
                     ],
                     0,
                   ],
@@ -1760,8 +1800,12 @@ describe("what each data layer kind asks the engine for", () => {
                 [
                   "to-number",
                   [
-                    "get",
-                    "rank",
+                    "coalesce",
+                    [
+                      "get",
+                      "rank",
+                    ],
+                    0,
                   ],
                   0,
                 ],
@@ -1778,8 +1822,12 @@ describe("what each data layer kind asks the engine for", () => {
                 [
                   "to-number",
                   [
-                    "get",
-                    "rank",
+                    "coalesce",
+                    [
+                      "get",
+                      "rank",
+                    ],
+                    0,
                   ],
                   0,
                 ],
@@ -1814,8 +1862,12 @@ describe("what each data layer kind asks the engine for", () => {
                   [
                     "to-number",
                     [
-                      "get",
-                      "rank",
+                      "coalesce",
+                      [
+                        "get",
+                        "rank",
+                      ],
+                      0,
                     ],
                     0,
                   ],
@@ -1838,8 +1890,12 @@ describe("what each data layer kind asks the engine for", () => {
                 [
                   "to-number",
                   [
-                    "get",
-                    "rank",
+                    "coalesce",
+                    [
+                      "get",
+                      "rank",
+                    ],
+                    0,
                   ],
                   0,
                 ],
@@ -1856,8 +1912,12 @@ describe("what each data layer kind asks the engine for", () => {
                 [
                   "to-number",
                   [
-                    "get",
-                    "rank",
+                    "coalesce",
+                    [
+                      "get",
+                      "rank",
+                    ],
+                    0,
                   ],
                   0,
                 ],
@@ -1950,8 +2010,12 @@ describe("what each data layer kind asks the engine for", () => {
               "heatmap-weight": [
                 "to-number",
                 [
-                  "get",
-                  "size",
+                  "coalesce",
+                  [
+                    "get",
+                    "size",
+                  ],
+                  1,
                 ],
                 1,
               ],

@@ -548,6 +548,18 @@ describe("createSuggestionsSession", () => {
       expect(fake.suggestCalls).toHaveLength(SUGGEST_FAILURE_LIMIT + 1);
     });
 
+    it("asks again after the cooldown when the device's clock was set back", async () => {
+      const { ask, fake } = setup();
+      fake.failWith("invalid");
+      await typeAndFail(ask, SUGGEST_FAILURE_LIMIT);
+      fake.clearFailure();
+      vi.setSystemTime(Date.now() - 60 * SUGGEST_COOLDOWN_MS);
+      await advance(SUGGEST_COOLDOWN_MS);
+      ask("back again");
+      await advance(SUGGEST_DEBOUNCE_MS);
+      expect(fake.suggestCalls).toHaveLength(SUGGEST_FAILURE_LIMIT + 1);
+    });
+
     it("shows what comes back after the cooldown", async () => {
       const { session, ask, fake } = setup();
       fake.failWith("invalid");

@@ -27,12 +27,12 @@ const DEFAULT_LIMIT = 6;
 /** The raw item Nominatim returns, for both `search` and `reverse` in `jsonv2` format. */
 interface NominatimItem {
   place_id?: number | string;
-  name?: string;
+  name?: string | null;
   display_name?: string;
   lat?: string;
   lon?: string;
   /** `[south, north, west, east]`, as strings. */
-  boundingbox?: readonly string[];
+  boundingbox?: readonly string[] | null;
 }
 
 /** Options for {@link NominatimSearchProvider}. */
@@ -82,7 +82,7 @@ const DEFAULT_MAX_RESPONSE_BYTES = 256 * 1024;
 function toBounds(
   boundingbox: NominatimItem["boundingbox"],
 ): Bounds | undefined {
-  if (boundingbox?.length !== 4) {
+  if (!Array.isArray(boundingbox) || boundingbox.length !== 4) {
     return undefined;
   }
   const [south, north, west, east] = boundingbox.map((part) =>
@@ -93,7 +93,7 @@ function toBounds(
     north === undefined ||
     west === undefined ||
     east === undefined ||
-    [south, north, west, east].some(Number.isNaN)
+    [south, north, west, east].some((edge) => !Number.isFinite(edge))
   ) {
     return undefined;
   }
@@ -110,7 +110,7 @@ function toLabels(item: NominatimItem): {
   secondaryLabel?: string;
 } {
   const displayName = item.display_name ?? "";
-  const name = item.name?.trim() ?? "";
+  const name = typeof item.name === "string" ? item.name.trim() : "";
   if (name === "") {
     return { label: displayName };
   }
@@ -124,14 +124,16 @@ function toLabels(item: NominatimItem): {
   return rest === "" ? { label: name } : { label: name, secondaryLabel: rest };
 }
 
-function toSearchResult(item: NominatimItem): SearchResult | null {
-  const lat = Number.parseFloat(item.lat ?? "");
-  const lng = Number.parseFloat(item.lon ?? "");
+function toSearchResult(item: NominatimItem | null): SearchResult | null {
+  const lat = Number.parseFloat(item?.lat ?? "");
+  const lng = Number.parseFloat(item?.lon ?? "");
   if (
-    Number.isNaN(lat) ||
-    Number.isNaN(lng) ||
+    !item ||
+    !Number.isFinite(lat) ||
+    !Number.isFinite(lng) ||
     item.place_id === undefined ||
-    item.display_name === undefined
+    item.place_id === null ||
+    typeof item.display_name !== "string"
   ) {
     return null;
   }
@@ -216,7 +218,7 @@ export class NominatimSearchProvider implements SearchProvider {
       throw new SearchError("invalid");
     }
     return payload
-      .map((item) => toSearchResult(item as NominatimItem))
+      .map((item) => toSearchResult(item as NominatimItem | null))
       .filter((result): result is SearchResult => result !== null);
   }
 

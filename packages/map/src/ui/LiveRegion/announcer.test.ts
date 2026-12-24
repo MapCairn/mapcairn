@@ -4,7 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   type AnnouncePriority,
   type Announcer,
+  CLEAR_MS,
   createAnnouncer,
+  DEDUPE_MS,
   THROTTLE_MS,
 } from "./announcer";
 
@@ -45,6 +47,28 @@ describe("the announcer's queue of messages to keep", () => {
       "2 layers turned off. Undo available",
       "2 layers turned back on",
       "Earthquakes: 6 shown",
+    ]);
+  });
+
+  it("goes on speaking when the device's clock is set back", () => {
+    const { announce } = announcer;
+    announce("Zoom 5");
+    vi.setSystemTime(new Date("2025-12-31T00:00:00Z"));
+    announce("Zoom 6");
+    vi.advanceTimersByTime(THROTTLE_MS);
+    expect(spoken()).toEqual(["Zoom 5", "Zoom 6"]);
+  });
+
+  it("empties the region before a message said again later, so it is read again", () => {
+    const { announce } = announcer;
+    announce("No results");
+    vi.advanceTimersByTime(DEDUPE_MS);
+    announce("No results");
+    vi.advanceTimersByTime(CLEAR_MS);
+    expect(written.map(({ text }) => text)).toEqual([
+      "No results",
+      "",
+      "No results",
     ]);
   });
 

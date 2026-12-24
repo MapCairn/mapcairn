@@ -46,7 +46,11 @@ export interface UrlStateValue {
  * debounced inside the real adapter. Parsing and serializing live in core.
  */
 export interface UrlState {
-  /** The shareable state the address holds now. A part that is missing or unreadable is left out. */
+  /**
+   * The shareable state the address holds now, or the last one written when
+   * an adapter that delays its writes has not applied it yet. A part that is
+   * missing or unreadable is left out.
+   */
   read(): UrlStateValue;
   /** Replaces the shareable state in the address. It does not merge with what is there. */
   write(value: UrlStateValue): void;

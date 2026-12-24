@@ -61,7 +61,9 @@ const advance = (ms: number) => vi.advanceTimersByTime(ms);
 
 describe("the private status message element", () => {
   beforeEach(() => {
-    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    vi.useFakeTimers({
+      toFake: ["setTimeout", "clearTimeout", "Date", "performance"],
+    });
     frames = holdFrames();
   });
 

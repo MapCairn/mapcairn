@@ -109,6 +109,7 @@ export function createMapController({
     initialView,
     linkedLayers: link.layers,
     linkedShapes: link.shapes,
+    linkState: saved.linkState,
     getState: store.getState,
     subscribe: store.subscribe,
     connect: readerLink.connect,

@@ -13,6 +13,7 @@ import type {
   PixelPoint,
   Services,
   SheetDetent,
+  UrlStateValue,
   ViewState,
 } from "@mapcairn/core";
 import type { FocusReturn } from "./focusReturn";
@@ -186,6 +187,8 @@ export interface MapController {
   readonly linkedLayers: LayersUrlState | undefined;
   /** The drawn shapes the shared link carries, if it carries any. */
   readonly linkedShapes: string | undefined;
+  /** What a link to the map as it is now holds: its view, basemap and layers. The address holds it only after a change. */
+  readonly linkState: () => UrlStateValue;
   /** The current state. The same object is returned until something changes. */
   readonly getState: () => MapControllerState;
   /** Calls the listener after each change, never from inside `subscribe`. Returns the function that unsubscribes. */
