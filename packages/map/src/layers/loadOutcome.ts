@@ -40,6 +40,10 @@ export interface LoadOutcome {
   readonly spoken: Spoken;
 }
 
+/** What a developer is told whose source resolves to a list. */
+const BARE_LIST =
+  "A LayerSource load must resolve to { features, truncated? }, not a list.";
+
 /**
  * The features a layer draws: a query layer draws at most `maxFeatures` of
  * what came back, and is capped when more than that came back or the source
@@ -67,10 +71,9 @@ export function outcomeOfFeatures(
   now: number,
 ): LoadOutcome {
   if (Array.isArray(loaded)) {
-    throw new LayerError(
-      "invalid",
-      "A LayerSource load must resolve to { features, truncated? }, not a list.",
-    );
+    // The map only says that the layer failed, so the reason goes to the console.
+    console.error(BARE_LIST);
+    throw new LayerError("invalid", BARE_LIST);
   }
   const { features: all, truncated = false } = loaded;
   const { features, capped } = drawn(definition, all, truncated);
@@ -154,7 +157,7 @@ export function outcomeOfFailure(
  * own signal or because the source said it was aborted. `isOffline` is asked
  * when a load fails, not before it, so a failure is worded by what was true then.
  */
-export function loadOutcome(
+export async function loadOutcome(
   source: LayerSource,
   load: WantedLoad & { readonly fresh?: true },
   now: () => number,
@@ -162,20 +165,19 @@ export function loadOutcome(
   isOffline: () => boolean = () => false,
 ): Promise<LoadOutcome | null> {
   const { definition, controls, area, fresh } = load;
-  return source
-    .load({
+  try {
+    const loaded = await source.load({
       definition,
       controls,
       now: now(),
       signal,
       ...(area ? { area } : {}),
       ...(fresh ? { fresh } : {}),
-    })
-    .then(
-      (loaded) => outcomeOfFeatures(definition, loaded, now()),
-      (error: unknown) =>
-        signal.aborted
-          ? null
-          : outcomeOfFailure(definition, error, now(), isOffline()),
-    );
+    });
+    return outcomeOfFeatures(definition, loaded, now());
+  } catch (error) {
+    return signal.aborted
+      ? null
+      : outcomeOfFailure(definition, error, now(), isOffline());
+  }
 }

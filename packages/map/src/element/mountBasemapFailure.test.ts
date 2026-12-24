@@ -10,6 +10,7 @@ import {
   FakeDevicePreferences,
   FakeMapAdapter,
   getBasemap,
+  MapEngineError,
   type MapEvents,
   MemorySettingsStore,
   MemoryUrlState,
@@ -218,6 +219,68 @@ describe("a map that cannot start on a basemap", () => {
         basemap: expect.objectContaining({ id: "bright" }),
       }),
     );
+  });
+
+  it("saves a basemap picked after the engine stopped, and names it in the link", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { element, tools, state } = await opened();
+    tools.adapters[0]?.simulateFatalError();
+    (await radio(element, "liberty")).click();
+    await vi.waitFor(() =>
+      expect(state.settings.get().basemapId).toBe("liberty"),
+    );
+    expect(tools.adapters).toHaveLength(2);
+    expect(state.url.read().basemapId).toBe("liberty");
+  });
+
+  it("asks a later engine for the view the map had, not for one asked before the first draw", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { element, handle, tools } = mounted();
+    handle.setView({ zoom: 9 });
+    await drawn(handle);
+    handle.setView({ zoom: 3 });
+    tools.adapters[0]?.simulateFatalError();
+    (await button(element, "Layers")).click();
+    (await radio(element, "liberty")).click();
+    await vi.waitFor(() => expect(tools.adapters[1]?.mountCount).toBe(1));
+    await vi.waitFor(() =>
+      expect(element.querySelector('[data-testid="engine-error"]')).toBeNull(),
+    );
+    expect(tools.adapters[1]?.getView().zoom).toBe(3);
+    expect(handle.getView().zoom).toBe(3);
+  });
+
+  it("shows the result a page asked for before the map had drawn", async () => {
+    const { handle } = mounted();
+    handle.showResult({ center: { lat: 50, lng: 5 } });
+    await drawn(handle);
+    expect(handle.getView().center).toEqual({ lat: 50, lng: 5 });
+  });
+
+  it("shows the view a page asked for before the first basemap failed", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const tools = harness();
+    let starts = 0;
+    const createMapAdapter = () => {
+      const adapter = tools.dependencies.createMapAdapter() as FakeMapAdapter;
+      const mountAdapter = adapter.mount.bind(adapter);
+      adapter.mount = async (...given) => {
+        starts += 1;
+        if (starts === 1) {
+          throw new MapEngineError("load-failed");
+        }
+        await mountAdapter(...given);
+      };
+      return adapter;
+    };
+    const handle = mountOn(
+      container(),
+      { ...tools, dependencies: { createMapAdapter } },
+      { basemap: "liberty" },
+    );
+    handle.setView({ zoom: 9 });
+    await vi.waitFor(() => expect(handle.getView().zoom).toBe(9));
+    expect(starts).toBe(2);
   });
 
   it("saves the default when the person goes back", async () => {

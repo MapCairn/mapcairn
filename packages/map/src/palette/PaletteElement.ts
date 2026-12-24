@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
+
 import {
   type MapCommand,
   type MessageCatalog,
@@ -11,6 +12,7 @@ import { heldWhile } from "../lit/heldWhile";
 import { X_ICON } from "../lit/icons.generated";
 import { defineUnderFreeName, PrivateElement } from "../lit/PrivateElement";
 import { iconButtonTemplate } from "../ui/IconButton/iconButtonTemplate";
+import { isInputMethodKey } from "../ui/inputMethod";
 import { createLiveAnnouncer } from "../ui/LiveRegion/liveAnnouncer";
 import {
   createLiveRegions,
@@ -51,9 +53,6 @@ export const PALETTE_ANNOUNCE_DELAY_MS = 500;
 
 /** How many rows Page Up and Page Down move the active row by. */
 export const PALETTE_PAGE_ROWS = 6;
-
-/** The key code a browser reports for a key that an input method is handling. */
-const COMPOSITION_KEY_CODE = 229;
 
 let palettes = 0;
 
@@ -634,17 +633,8 @@ export class PaletteElement extends PrivateElement {
     this.#redraw();
   };
 
-  /** Whether an input method is handling the key. Safari ends a composition with a key whose `isComposing` is already false. */
-  #isComposing(event: KeyboardEvent): boolean {
-    return (
-      this.#composing ||
-      event.isComposing ||
-      event.keyCode === COMPOSITION_KEY_CODE
-    );
-  }
-
   readonly #onKeyDown = (event: KeyboardEvent): void => {
-    if (this.#isComposing(event)) {
+    if (this.#composing || isInputMethodKey(event)) {
       return;
     }
     if (event.key === "Escape") {

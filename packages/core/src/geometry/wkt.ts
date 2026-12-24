@@ -670,6 +670,16 @@ class Reader {
     return items;
   }
 
+  /**
+   * The members of a multi geometry. An `EMPTY` one adds nothing to it and
+   * has no form in GeoJSON for every type, so it is left out.
+   */
+  #members<T>(item: () => T): T[] {
+    return this.#list(() => (this.#empty() ? undefined : item())).filter(
+      (member) => member !== undefined,
+    ) as T[];
+  }
+
   #empty(): boolean {
     const token = this.#tokens.peek();
     if (token.kind === "word" && token.text.toUpperCase() === "EMPTY") {
@@ -789,9 +799,9 @@ class Reader {
       case "MULTIPOINT":
         return { type: "MultiPoint", coordinates: this.#multiPoint(position) };
       case "MULTILINESTRING":
-        return { type: "MultiLineString", coordinates: this.#list(line) };
+        return { type: "MultiLineString", coordinates: this.#members(line) };
       case "MULTIPOLYGON":
-        return { type: "MultiPolygon", coordinates: this.#list(polygon) };
+        return { type: "MultiPolygon", coordinates: this.#members(polygon) };
       default: {
         if (depth >= MAX_COLLECTION_DEPTH) {
           throw refuse(
@@ -809,27 +819,20 @@ class Reader {
 
   /** Reads `(1 2, 3 4)` or `((1 2), (3 4))`, but not a mixture of the two. */
   #multiPoint(position: () => Position): Position[] {
-    this.#expect("(");
-    const bracketed = this.#accept("(");
-    const point = (first: boolean): Position => {
-      if (!first) {
-        const at = this.#tokens.peek().at;
-        if (bracketed !== this.#accept("(")) {
-          throw refuse(message("wkt.mixedBrackets", {}), at);
-        }
+    let bracketed: boolean | undefined;
+    return this.#members(() => {
+      const at = this.#tokens.peek().at;
+      const opens = this.#accept("(");
+      bracketed ??= opens;
+      if (bracketed !== opens) {
+        throw refuse(message("wkt.mixedBrackets", {}), at);
       }
       const value = position();
       if (bracketed) {
         this.#expect(")");
       }
       return value;
-    };
-    const points = [point(true)];
-    while (this.#accept(",")) {
-      points.push(point(false));
-    }
-    this.#expect(")");
-    return points;
+    });
   }
 }
 
@@ -838,7 +841,7 @@ class Reader {
  *
  * It reads `POINT`, `LINESTRING`, `POLYGON` (with holes), their `MULTI`
  * forms and `GEOMETRYCOLLECTION`, in any case and with any spacing, the
- * `EMPTY` form of each, and a height as a third number, with or without the
+ * `EMPTY` form of each (an `EMPTY` member of a `MULTI` form is left out), and a height as a third number, with or without the
  * `Z` tag. A `MULTIPOINT` may bracket its points or not. It reads an EWKT
  * `SRID=4326;` prefix and refuses any other SRID as `unsupported`. It does
  * not read a measure (`M`, `ZM`) or curved shapes.
@@ -971,7 +974,10 @@ function writeGeometry(
     return `GEOMETRYCOLLECTION (${members.join(", ")})`;
   }
   const name = geometry.type.toUpperCase();
-  const coordinates = geometry.coordinates as unknown[];
+  const coordinates: unknown[] =
+    geometry.type === "MultiPolygon"
+      ? geometry.coordinates.filter((rings) => rings.length > 0)
+      : geometry.coordinates;
   if (coordinates.length === 0) {
     return `${name} EMPTY`;
   }

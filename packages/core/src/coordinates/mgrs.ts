@@ -139,7 +139,7 @@ const MGRS_PATTERN = /^(\d{1,2})([A-Z])(\s*)([A-Z]{2})\s*([\d\s]{4,11})$/i;
  * A reference is refused when its zone is outside 1 to 60, its band letter
  * or square letters are not MGRS letters, the square letters do not belong
  * to the zone's set, the digits are not of equal count, or the position it
- * names is outside the band the reference names, which bounds it to the
+ * names lies wholly outside the band the reference names, which bounds it to the
  * MGRS grid, 80° S to 84° N. A reference written on a neighboring zone's
  * grid still reads, because the reference suite of the proj4js mgrs
  * package publishes one.
@@ -197,14 +197,22 @@ export function parseMgrs(text: string): LatLng | null {
   // meridian and the easting under the side of a square, so the projection
   // back is always a real position.
   const cornerNorthing = base + Number(northingDigits) * step;
-  const corner = inverse(zone, easting, cornerNorthing, band < "N");
-  if (!latInBand(corner.lat, bandIndex)) {
+  // A coarse square can straddle the edge of its band, and is named by the
+  // band of any part of it.
+  const reachesBand = [0, step].some((north) =>
+    [0, step].some((east) =>
+      latInBand(
+        inverse(zone, easting + east, cornerNorthing + north, band < "N").lat,
+        bandIndex,
+      ),
+    ),
+  );
+  if (!reachesBand) {
     return null;
   }
   // A reference coarser than a meter names a square, not a point, so the
   // answer is the center of the square, as the reference suite's toPoint
-  // returns it. The band is checked on the corner, which the reference
-  // names whatever the precision.
+  // returns it.
   const center = inverse(
     zone,
     easting + step / 2,

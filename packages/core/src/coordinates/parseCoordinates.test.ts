@@ -635,3 +635,24 @@ describe("parseCoordinates with a language's words", () => {
     expect(parseCoordinates(text, HEMISPHERES, WORDS)).toBeNull();
   });
 });
+
+describe("a hemisphere letter written against the value after it", () => {
+  it.each([
+    ["26.2 E28.3", { lat: 26.2, lng: 28.3 }],
+    ["26.2° E28.3°", { lat: 26.2, lng: 28.3 }],
+    ["28.3 S26.2", { lat: -26.2, lng: 28.3 }],
+  ])("belongs to that value in %s", (text, position) => {
+    expect(parseCoordinates(text)).toEqual(position);
+  });
+
+  it.each(["26.2 S28.3 E", "26.2° S28.3° E", "26°12' S28°18' E"])(
+    "belongs to the value before it when the last value has its own, as in %s",
+    (text) => {
+      expect(parseCoordinates(text)).toEqual({ lat: -26.2, lng: 28.3 });
+    },
+  );
+
+  it("belongs to the value before it when it touches both", () => {
+    expect(parseCoordinates("26.2S28.3")).toEqual({ lat: -26.2, lng: 28.3 });
+  });
+});

@@ -229,13 +229,16 @@ export function validateGeometry(
 
 /**
  * Whether a validated geometry holds no positions: empty coordinates, or a
- * collection whose members are all empty.
+ * collection or multi polygon whose members are all empty.
  *
  * @internal
  */
 export function isEmptyGeometry(geometry: Geometry): boolean {
   if (geometry.type === "GeometryCollection") {
     return geometry.geometries.every(isEmptyGeometry);
+  }
+  if (geometry.type === "MultiPolygon") {
+    return geometry.coordinates.every((polygon) => polygon.length === 0);
   }
   return geometry.coordinates.length === 0;
 }

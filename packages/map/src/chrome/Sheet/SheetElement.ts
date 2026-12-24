@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
+
 import {
   announceDetent,
   type ChromeLayout,
@@ -36,6 +37,7 @@ import {
 } from "../../tools/Directions/DirectionsPanelElement";
 import { createDirectionsPanelBinding } from "../../tools/Directions/directionsPanelBinding";
 import { iconButtonTemplate } from "../../ui/IconButton/iconButtonTemplate";
+import { isInputMethodKey } from "../../ui/inputMethod";
 import type { Announce } from "../../ui/LiveRegion/announcer";
 import {
   refreshScrollEdges,
@@ -1016,7 +1018,7 @@ export class SheetElement extends PrivateElement {
   };
 
   readonly #onKeyDown = (event: KeyboardEvent): void => {
-    if (!this.open) {
+    if (!this.open || isInputMethodKey(event)) {
       return;
     }
     if (event.key === "Escape") {

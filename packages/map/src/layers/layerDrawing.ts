@@ -95,7 +95,14 @@ function refreshTiles(
  * with a colon never meet a layer's own id.
  */
 function heatmapId(layerId: string, index: number): string {
-  return `${layerId}:heatmap:${index}`;
+  return `${layerId}${HEATMAP_MARK}${index}`;
+}
+
+const HEATMAP_MARK = ":heatmap:";
+
+/** The id of the layer that something on the map draws, for a heatmap of a vector tile layer or the layer itself. */
+export function drawnLayerId(mapId: string): string {
+  return mapId.split(HEATMAP_MARK)[0] as string;
 }
 
 function opacityOf(layer: DataLayerState): number {

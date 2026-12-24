@@ -44,6 +44,19 @@ describe("validateLayerDefinition", () => {
     }
   });
 
+  it.each([null, true])(
+    "accepts a category whose value is %s, which a field can hold",
+    (value) => {
+      const definition = copy(SAMPLE_ALERT_LAYER);
+      const { color } = definition.style as Json;
+      ((color as Json).categories as Json[])[0] = {
+        ...((color as Json).categories as Json[])[0],
+        value,
+      };
+      expect(problems(definition)).toEqual([]);
+    },
+  );
+
   it("accepts a host-keyed text wherever a definition writes reader-facing words", () => {
     const definition = copy(SAMPLE_FEED_LAYER);
     definition.name = { key: "sample.name", text: "Sample points" };

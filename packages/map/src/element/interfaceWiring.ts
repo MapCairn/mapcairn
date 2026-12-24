@@ -99,8 +99,9 @@ export function wireInterface({
       }
     },
   });
-  follow();
+  // First, so a layer a page turns on as the first ones are published is heard.
   const stopLayers = layers.subscribe(follow);
+  follow();
   return () => {
     stopLayers();
     disconnect();

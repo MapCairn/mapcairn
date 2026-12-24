@@ -1,9 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
+
 import type { DrawKeyEvent, DrawKind } from "@mapcairn/core";
-import { html, nothing, type PropertyDeclarations } from "lit";
+import {
+  html,
+  nothing,
+  type PropertyDeclarations,
+  type PropertyValues,
+} from "lit";
 import { refreshScrollEdges, watchScrollEdges } from "../../chrome/scrollEdges";
 import { drawIcon } from "../../lit/drawIcon";
+import { FocusClaim } from "../../lit/focusClaim";
 import {
   ARROW_U_UP_LEFT_ICON,
   ARROW_U_UP_RIGHT_ICON,
@@ -169,6 +176,8 @@ export class DrawToolbarElement extends PrivateElement {
 
   readonly #reasonId = `draw-point-reason-${++reasonCount}`;
   readonly #modes = this.#modeSwitch();
+  /** Whether the selected shape's controls had the focus when they went. */
+  readonly #groupFocus = new FocusClaim();
   /** What had focus as this element joined the page, before any parent effect or later action moved it. */
   #focusedOnConnection: Element | null = null;
   /** The scroller whose edges are being watched, once it has drawn. */
@@ -269,7 +278,17 @@ export class DrawToolbarElement extends PrivateElement {
     void this.#focusChosenShape();
   }
 
+  protected override update(changed: PropertyValues): void {
+    this.#groupFocus.during(() => super.update(changed));
+  }
+
   protected override updated(): void {
+    if (this.#groupFocus.settle(false)) {
+      this.#focusFirst();
+    }
+    if (this.querySelector("fieldset")?.contains(document.activeElement)) {
+      this.#groupFocus.gained();
+    }
     const scroller = this.querySelector<HTMLElement>(
       `[data-testid="${SCROLLER_TEST_ID}"]`,
     );
@@ -435,6 +454,8 @@ export class DrawToolbarElement extends PrivateElement {
       class=${styles.group}
       data-testid="draw-selected-group"
       data-draw-group=""
+      @focusin=${() => this.#groupFocus.gained()}
+      @focusout=${() => this.#groupFocus.lost()}
     >
       <legend class=${visuallyHidden} data-testid="draw-selected-label">${this.groupLabel}</legend>
       ${this.groupKind === "path" ? this.#pathGroup() : html`<div class=${styles.actions}>${this.#circleButtons()}</div>`}
@@ -585,6 +606,11 @@ export class DrawToolbarElement extends PrivateElement {
     if (document.activeElement !== this.#focusedOnConnection) {
       return;
     }
+    this.#focusFirst();
+  }
+
+  /** Focuses the chosen shape type, or the first button where there is none. */
+  #focusFirst(): void {
     const chosen = this.querySelector<HTMLElement>(
       '[role="radio"][data-state="on"]',
     );

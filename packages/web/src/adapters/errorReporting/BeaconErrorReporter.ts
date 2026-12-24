@@ -76,6 +76,27 @@ function messageOf(error: unknown): string {
     : FALLBACK_MESSAGE;
 }
 
+/**
+ * A web address in an error's text, up to a space or the next address. A
+ * quotation mark or a bracket ends it only where nothing else follows, because
+ * an address can hold one before its hash.
+ */
+const ADDRESS =
+  /https?:\/\/(?:(?!https?:\/\/)\S)*(?!https?:\/\/)[^\s"'`<>()]/gi;
+
+/**
+ * Cuts from each address in a text what can hold a position: the query and
+ * hash of an address on this site, and everything after the origin of any
+ * other, because the path of a tile or a route is a place.
+ */
+function withoutPlaces(value: string, origin: string): string {
+  return value.replace(ADDRESS, (address) =>
+    address.startsWith(`${origin}/`)
+      ? (address.split(/[?#]/, 1)[0] as string)
+      : (/^https?:\/\/[^/?#]+/i.exec(address)?.[0] ?? ""),
+  );
+}
+
 function truncate(value: string): string {
   return value.length > CLIENT_ERROR_REPORT_MAX_FIELD_LENGTH
     ? value.slice(0, CLIENT_ERROR_REPORT_MAX_FIELD_LENGTH)
@@ -90,7 +111,9 @@ function truncate(value: string): string {
  *   away), and falls back to `fetch` with `keepalive`. Every field is cut to
  *   the length the route accepts. The page address is sent as origin and path
  *   only: the hash holds the map view, which after Locate me is the user's
- *   position, and the query is never needed to find a fault. Each distinct
+ *   position, and the query is never needed to find a fault. An address in
+ *   the message or the stack is cut the same way, and one on another origin,
+ *   such as a tile's, to its origin. Each distinct
  *   error (message and stack) is sent once, and one reporter sends at most
  *   {@link MAX_REPORTS_PER_PAGE} reports, so the app keeps one per page load. A
  *   bare "Script error." with no stack, which a browser gives for an error in
@@ -114,8 +137,11 @@ export class BeaconErrorReporter {
       if (!target) {
         return;
       }
-      const message = messageOf(error);
-      const stack = error instanceof Error ? error.stack : undefined;
+      const { origin, pathname } = target.location;
+      const message = withoutPlaces(messageOf(error), origin);
+      const rawStack = error instanceof Error ? error.stack : undefined;
+      const stack =
+        rawStack === undefined ? undefined : withoutPlaces(rawStack, origin);
       if (stack === undefined && OPAQUE_CROSS_ORIGIN_MESSAGE.test(message)) {
         return;
       }
@@ -124,7 +150,6 @@ export class BeaconErrorReporter {
         return;
       }
       this.#sent.add(key);
-      const { origin, pathname } = target.location;
       const report: ClientErrorReport = {
         message: truncate(message),
         stack: stack === undefined ? undefined : truncate(stack),

@@ -298,9 +298,11 @@ describe("the private place search element", () => {
     services.fakes.search.setDefaultResults([NAIROBI, MOMBASA]);
     await search(element, "Kenya");
 
+    results()[1]?.focus();
     fireEvent.click(results()[1] as HTMLElement);
     await settle(element);
 
+    expect(document.activeElement).toBe(screen.getByRole("heading"));
     expect(addStop).toHaveBeenCalledExactlyOnceWith(MOMBASA.center, "Mombasa");
     expect(input().value).toBe("");
     expect(results()).toHaveLength(0);
@@ -354,8 +356,11 @@ describe("the private place search element", () => {
     services.fakes.search.setDefaultResults([NAIROBI]);
     const retry = screen.getByRole("button", { name: "Try again" });
     expect(retry.className).toBe(buttonRecipe({ variant: "quiet" }));
+    retry.focus();
     fireEvent.click(retry);
     await settle(element);
+
+    expect(document.activeElement).toBe(input());
 
     expect(services.fakes.search.searchCalls).toHaveLength(2);
     expect(results()).toHaveLength(1);

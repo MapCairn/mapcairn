@@ -2,7 +2,11 @@
 // Copyright MapCairn contributors
 import type { FieldValue } from "../ports/layers";
 
-/** A decoded field as a number, or null when it is missing or not numeric. */
+/**
+ * A decoded field as a number, or null when it is missing or not numeric.
+ *
+ * @internal
+ */
 export function toNumber(value: FieldValue | undefined): number | null {
   if (typeof value === "number") {
     return value;

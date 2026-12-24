@@ -4,6 +4,7 @@ import {
   html,
   nothing,
   type PropertyDeclarations,
+  type PropertyValues,
   type TemplateResult,
 } from "lit";
 import { repeat } from "lit/directives/repeat.js";
@@ -15,6 +16,7 @@ import {
   MAP_PIN_ICON,
   X_ICON,
 } from "../../lit/icons.generated";
+import { MovedFocus } from "../../lit/movedFocus";
 import { defineUnderFreeName } from "../../lit/PrivateElement";
 import { SectionElement } from "../../panels/Section/SectionElement";
 import { headingTag } from "../../panels/Section/sectionTemplate";
@@ -43,8 +45,8 @@ import type { StopRowContent, StopsContent } from "./directionsContent";
  *
  * It holds no copy and keeps no stops: its parent hands it the words and rows
  * (`stopsContent`) and is told by the callback properties what a person did.
- * Each row is keyed by its stop's id, so a row that moves keeps its nodes. A
- * button that cannot be used (the first stop's Move up, the last stop's Move
+ * Each row is keyed by its stop's id, so a row that moves keeps its nodes,
+ * and the button that was pressed keeps the focus. A button that cannot be used (the first stop's Move up, the last stop's Move
  * down, an adding button while the list is full) is `aria-disabled` and stays
  * focusable, and a press does nothing. The heading can take script focus,
  * which the parent gives it when a Remove takes the focused button away. It is
@@ -69,6 +71,8 @@ export class DirectionsStopsElement extends SectionElement {
   /** Called by a row's Remove with the stop's id. */
   removeStop: ((id: string) => void) | undefined = undefined;
 
+  readonly #focus = new MovedFocus();
+
   constructor() {
     super();
     this.content = {
@@ -82,6 +86,15 @@ export class DirectionsStopsElement extends SectionElement {
     };
   }
 
+  /** The draw is what tells a browser's blur of a moved node from a person moving on. */
+  protected override update(changed: PropertyValues): void {
+    this.#focus.during(() => super.update(changed));
+  }
+
+  protected override updated(): void {
+    this.#focus.settle(this);
+  }
+
   protected override render(): unknown {
     const { content } = this;
     const tag = headingTag(this.headingLevel);
@@ -91,7 +104,7 @@ export class DirectionsStopsElement extends SectionElement {
       ${
         content.rows.length === 0
           ? nothing
-          : html`<ol class=${stopList} data-testid="directions-stops">
+          : html`<ol class=${stopList} data-testid="directions-stops" @focusin=${this.#focus.gained} @focusout=${this.#focus.lost}>
               ${repeat(
                 content.rows,
                 ({ id }) => id,

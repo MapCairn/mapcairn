@@ -68,7 +68,8 @@ import { addPlaceLabel, type PlaceSearchContent } from "./placeSearchContent";
  * submits, by Enter or the button, and only a chosen result adds a stop.
  * While `full` is set no stop can be added, so the Search button and the
  * place buttons are `aria-disabled` and do nothing, and Enter does not search.
- * A place that was chosen empties the box and the list.
+ * A place that was chosen empties the box and the list, and the focus goes to
+ * the heading, so a phone does not open its keyboard over the stops.
  */
 export class PlaceSearchElement extends SectionElement {
   static override properties: PropertyDeclarations = {
@@ -190,7 +191,10 @@ export class PlaceSearchElement extends SectionElement {
       {
         variant: "quiet",
         label: content.retry,
-        onClick: () => this.#search.retry(),
+        onClick: () => {
+          this.#search.retry();
+          this.#focusInput();
+        },
       },
     )}</p>`;
   }
@@ -217,6 +221,12 @@ export class PlaceSearchElement extends SectionElement {
   #choose(place: SearchResult): void {
     this.addStop?.(place.center, place.label);
     this.#search.clear();
+    this.querySelector<HTMLElement>(`#${CSS.escape(this.headingId)}`)?.focus();
+  }
+
+  /** Takes the focus from a button that is about to go to the box, which stays. */
+  #focusInput(): void {
+    this.querySelector("input")?.focus();
   }
 
   /** Searches for the text, unless no stop can be added, which is said once, politely. */

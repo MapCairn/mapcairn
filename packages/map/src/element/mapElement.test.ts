@@ -516,7 +516,7 @@ function lagging() {
   defineElement(name, () => stub);
   const element = document.createElement(name) as MapCairnMapElement;
   document.body.append(element);
-  return { element, asked, listeners };
+  return { element, asked, listeners, handle: stub };
 }
 
 describe("view attributes written one after another", () => {
@@ -574,6 +574,46 @@ describe("view attributes written one after another", () => {
     expect(asked).toEqual([
       { center: { lat: 1, lng: 2 }, zoom: 8, bearing: 90 },
     ]);
+  });
+});
+
+describe("a view the map has not reported when it is drawn again", () => {
+  it("is asked of the new map, which may start on a saved one", async () => {
+    const { element, asked } = lagging();
+    await settle();
+    const view = { center: { lat: 50, lng: 5 }, zoom: 9, bearing: 0 };
+    element.view = view;
+    await settle();
+    element.label = "later";
+    await settle();
+    expect(asked).toEqual([view, view]);
+  });
+
+  it("is not asked again when the map jumped to the nearest view it can show", async () => {
+    const { element, asked, handle, listeners } = lagging();
+    await settle();
+    handle.setView = (given) => {
+      asked.push(given);
+      listeners.get("viewChange")?.({ ...given, zoom: 22 });
+    };
+    const view = { center: { lat: 50, lng: 5 }, zoom: 30, bearing: 0 };
+    element.view = view;
+    await settle();
+    element.label = "later";
+    await settle();
+    expect(asked).toEqual([view]);
+  });
+
+  it("is not asked again once the map has reported where it is", async () => {
+    const { element, asked, listeners } = lagging();
+    await settle();
+    const view = { center: { lat: 50, lng: 5 }, zoom: 9, bearing: 0 };
+    element.view = view;
+    await settle();
+    listeners.get("viewChange")?.({ ...view, zoom: 4 });
+    element.label = "later";
+    await settle();
+    expect(asked).toEqual([view]);
   });
 });
 
@@ -812,6 +852,21 @@ describe("leaving and returning", () => {
     expect(test.handles[0]?.destroy).not.toHaveBeenCalled();
     expect(test.mountFn).toHaveBeenCalledTimes(1);
     expect(element.map).toBe(test.handles[0]);
+  });
+
+  it("draws again when a property is set while it is out of the page for less than a tick", async () => {
+    const test = setup();
+    const element = make(test);
+    element.label = "Old";
+    document.body.append(element);
+    await settle();
+    await element.map?.ready;
+    element.remove();
+    element.label = "New";
+    document.body.append(element);
+    await settle();
+    expect(test.options.at(-1)?.label).toBe("New");
+    expect(test.mountFn).toHaveBeenCalledTimes(2);
   });
 
   it("draws again at the view it left, when it comes back later", async () => {

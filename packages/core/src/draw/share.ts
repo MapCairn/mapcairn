@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import type { LatLng } from "../ports/geometry";
-import { exportableShapes } from "./export";
+import { exportableShapes, foldsTogether } from "./export";
 import type { DrawShapeInput } from "./reducer";
 import { validateShape } from "./shape";
 import type { DrawKind, DrawShape } from "./types";
@@ -98,8 +98,8 @@ function isDrawable(input: DrawShapeInput): boolean {
  * The text of one shape in a link, or null when the link cannot carry it:
  * a circle under {@link MIN_SHARED_RADIUS_METERS}, or a shape that
  * {@link decodeShapes} would not accept as the text reads back, such as a line
- * whose two positions fall on the same unit of 0.00001 degrees or a polygon
- * that collapses on it. Checking what is read back keeps the writer and the
+ * whose two positions fall on the same unit of 0.00001 degrees, or a polygon
+ * that collapses on it or loses a corner to it. Checking what is read back keeps the writer and the
  * reader from disagreeing.
  */
 function linkPart(shape: DrawShape): string | null {
@@ -111,7 +111,12 @@ function linkPart(shape: DrawShape): string | null {
   }
   const text = encodeShape(shape);
   const input = decodeShape(text);
-  return input !== null && isDrawable(input) ? text : null;
+  const carried =
+    input !== null &&
+    isDrawable(input) &&
+    (shape.kind !== "polygon" ||
+      !foldsTogether(shape.vertices, input.vertices));
+  return carried ? text : null;
 }
 
 /**

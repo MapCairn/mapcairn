@@ -174,6 +174,18 @@ function loadReliefStyle(map: FakeMap): void {
 
 const layerIds = (map: FakeMap) => map.styleLayers.map((layer) => layer.id);
 
+/** The number in a property, or `missing` for none, an empty text or a yes or no. */
+const numberIn = (field: string, missing: number) => [
+  "case",
+  [
+    "any",
+    ["==", ["get", field], ""],
+    ["==", ["typeof", ["get", field]], "boolean"],
+  ],
+  missing,
+  ["to-number", ["coalesce", ["get", field], missing], missing],
+];
+
 describe("MapLibreMapAdapter", () => {
   it("is built fresh by the factory", () => {
     const adapter = createMapLibreMapAdapter(TEST_ADAPTER_OPTIONS);
@@ -3047,7 +3059,7 @@ describe("MapLibreMapAdapter data layers", () => {
       const line = spec(map, "mapcairn:districts:v1-line-solid");
       expect(line.paint["line-width"]).toEqual([
         "step",
-        ["to-number", ["coalesce", ["get", "rank"], 0], 0],
+        numberIn("rank", 0),
         1.5,
         5,
         3,
@@ -3061,17 +3073,7 @@ describe("MapLibreMapAdapter data layers", () => {
           true,
           false,
         ],
-        [
-          "==",
-          [
-            "step",
-            ["to-number", ["coalesce", ["get", "rank"], 0], 0],
-            "solid",
-            5,
-            "dashed",
-          ],
-          "solid",
-        ],
+        ["==", ["step", numberIn("rank", 0), "solid", 5, "dashed"], "solid"],
       ]);
     });
 
@@ -3246,7 +3248,7 @@ describe("MapLibreMapAdapter data layers", () => {
         maxzoom: 11,
       });
       expect(spec(map, "mapcairn:events:heat").paint["heatmap-weight"]).toEqual(
-        ["to-number", ["coalesce", ["get", "size"], 1], 1],
+        numberIn("size", 1),
       );
     });
 

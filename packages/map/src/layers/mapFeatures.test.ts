@@ -364,6 +364,22 @@ describe("toMapHeatmap", () => {
     });
   });
 
+  it("reads a weight written as text, as every other number of a field is", () => {
+    const heatmap = toMapHeatmap(
+      SAMPLE_HEATMAP_LAYER,
+      [
+        samplePoint("a", { weight: "3" }),
+        samplePoint("b", { weight: "" }),
+        samplePoint("c", { weight: "Infinity" }),
+      ],
+      {},
+    );
+    expect(
+      heatmap.source.kind === "points" &&
+        heatmap.source.points.map(({ weight }) => weight),
+    ).toEqual([3, 1, 1]);
+  });
+
   it("skips features that are not points", () => {
     const heatmap = toMapHeatmap(
       SAMPLE_HEATMAP_LAYER,
@@ -398,6 +414,40 @@ describe("a vector source that declares its encoding", () => {
 });
 
 describe("toVectorHeatmaps", () => {
+  it.each([
+    ["the layer's window alone", { minZoom: 5, maxZoom: 12 }, {}, [5, 12]],
+    [
+      "its own window inside it",
+      { minZoom: 5, maxZoom: 12 },
+      { minZoom: 8, maxZoom: 9 },
+      [8, 9],
+    ],
+    [
+      "the overlap of the two",
+      { minZoom: 5, maxZoom: 12 },
+      { minZoom: 2, maxZoom: 20 },
+      [5, 12],
+    ],
+    ["neither", {}, {}, [undefined, undefined]],
+  ])("draws a heatmap within %s", (_, layerWindow, ownWindow, expected) => {
+    const { minZoom: _min, maxZoom: _max, ...rest } = SAMPLE_VECTOR_LAYER;
+    const definition = {
+      ...rest,
+      ...layerWindow,
+      sourceLayers: [
+        {
+          sourceLayer: "events",
+          heatmap: SAMPLE_HEATMAP_LAYER.heatmap,
+          ...ownWindow,
+        },
+      ],
+    } as VectorTileLayerDefinition;
+    const source = toVectorHeatmaps(definition, {}, 0)[0]?.source;
+    expect(
+      source?.kind === "vector" && [source.minZoom, source.maxZoom],
+    ).toEqual(expected);
+  });
+
   it("makes a heatmap of each vector source layer that has one", () => {
     const heatmaps = toVectorHeatmaps(SAMPLE_VECTOR_LAYER, {}, 0);
     expect(heatmaps).toHaveLength(1);

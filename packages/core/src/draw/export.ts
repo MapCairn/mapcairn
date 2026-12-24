@@ -4,7 +4,7 @@ import type { Feature, FeatureCollection, Geometry, Position } from "geojson";
 import { fixedDecimal, withFixedDecimals } from "../geometry/fixedDecimal";
 import { formatWkt } from "../geometry/wkt";
 import type { LatLng } from "../ports/geometry";
-import { ringSignedArea } from "./geo";
+import { ringSignedArea, withoutRepeats } from "./geo";
 import { measureShape, shapeRing, validateShape } from "./shape";
 import type { DrawIssue, DrawShape } from "./types";
 
@@ -44,6 +44,19 @@ function writtenVertices(shape: DrawShape): readonly LatLng[] {
   return shape.kind === "circle" ? shapeRing(shape) : shape.vertices;
 }
 
+/**
+ * Whether rounding made a corner of a ring the same as the one before it, which
+ * would lose it.
+ *
+ * @internal
+ */
+export function foldsTogether(
+  exact: readonly LatLng[],
+  rounded: readonly LatLng[],
+): boolean {
+  return withoutRepeats(rounded).length < withoutRepeats(exact).length;
+}
+
 /** What the draw rules find wrong with `vertices` as written for the shape, a circle as the polygon of its outline. */
 function writtenIssue(
   shape: DrawShape,
@@ -74,10 +87,13 @@ interface WrittenPositions {
  */
 function writtenPositions(shape: DrawShape): WrittenPositions {
   const exact = writtenVertices(shape);
+  const holds = (rounded: readonly LatLng[]) =>
+    writtenIssue(shape, rounded) === null &&
+    (shape.kind === "line" || !foldsTogether(exact, rounded));
   const atSix = roundedAt(exact, COORDINATE_DECIMALS);
   if (
     (shape.radiusMeters ?? 0) >= ROUNDING_SAFE_RADIUS_METERS ||
-    writtenIssue(shape, atSix) === null ||
+    holds(atSix) ||
     writtenIssue(shape, exact) !== null
   ) {
     return { vertices: atSix, atSix: true };
@@ -88,7 +104,7 @@ function writtenPositions(shape: DrawShape): WrittenPositions {
     decimals += 1
   ) {
     const rounded = roundedAt(exact, decimals);
-    if (writtenIssue(shape, rounded) === null) {
+    if (holds(rounded)) {
       return { vertices: rounded, atSix: false };
     }
   }

@@ -13,7 +13,12 @@ import type {
   DataLayersSnapshot,
 } from "./dataLayersSession";
 import { layerStates } from "./dataLayersView";
-import { clearDrawn, type DrawnLayers, drawLayers } from "./layerDrawing";
+import {
+  clearDrawn,
+  type DrawnLayers,
+  drawLayers,
+  drawnLayerId,
+} from "./layerDrawing";
 import { inStackOrder } from "./layerStack";
 import type { DataLayerState } from "./layerTypes";
 
@@ -143,16 +148,16 @@ export function createMapDataLayersBinding(
   const stops = [
     session.subscribe(refresh),
     adapter.on("tileLayerSlow", ({ layerId, tiles }) => {
-      session.reportTilesSlow(layerId, tiles);
+      session.reportTilesSlow(drawnLayerId(layerId), tiles);
     }),
     adapter.on("tileLayerUnavailable", ({ layerId, tiles }) => {
-      session.reportTilesUnavailable(layerId, tiles);
+      session.reportTilesUnavailable(drawnLayerId(layerId), tiles);
     }),
     adapter.on("tileLayerWrongFormat", ({ layerId, tiles }) => {
-      session.reportTilesWrongFormat(layerId, tiles);
+      session.reportTilesWrongFormat(drawnLayerId(layerId), tiles);
     }),
     adapter.on("tileLayerRecovered", ({ layerId, tiles }) => {
-      session.reportTilesRecovered(layerId, tiles);
+      session.reportTilesRecovered(drawnLayerId(layerId), tiles);
     }),
     adapter.on("featureClick", (tap) => {
       if (options.ignoreTaps) {

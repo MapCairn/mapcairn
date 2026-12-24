@@ -342,6 +342,15 @@ describe("the private sheet element", () => {
       expect(calls.onClose).not.toHaveBeenCalled();
     });
 
+    it("leaves an Escape that an input method is handling to it", async () => {
+      const { calls } = await mountSheet();
+      for (const init of [{ isComposing: true }, { keyCode: 229 }]) {
+        const event = key(title(), { key: "Escape", ...init });
+        expect(event.defaultPrevented).toBe(false);
+      }
+      expect(calls.onClose).not.toHaveBeenCalled();
+    });
+
     it("leaves other keys alone", async () => {
       const { calls } = await mountSheet();
       expect(key(title(), { key: "a" }).defaultPrevented).toBe(false);
@@ -383,10 +392,17 @@ describe("the private sheet element", () => {
         key(handle(), { key: "Tab", shiftKey: true }).defaultPrevented,
       ).toBe(true);
       expect(close()).toHaveFocus();
-      // From the title, which is not in the tab order, Shift+Tab wraps too.
-      title().focus();
-      key(title(), { key: "Tab", shiftKey: true });
-      expect(close()).toHaveFocus();
+    });
+
+    it("leaves Tab from the title, which is between two controls, to the browser", async () => {
+      await mountSheet({ detent: "full" });
+      for (const shiftKey of [false, true]) {
+        title().focus();
+        expect(key(title(), { key: "Tab", shiftKey }).defaultPrevented).toBe(
+          false,
+        );
+        expect(title()).toHaveFocus();
+      }
     });
 
     it("leaves Tab inside the range to the browser", async () => {

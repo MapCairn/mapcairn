@@ -44,7 +44,44 @@ describe("tabbableIn", () => {
   });
 });
 
+describe("tabbableIn with a disclosure", () => {
+  it("lists the summary, and what is inside only while it is open", () => {
+    const inside =
+      '<summary id="s">More</summary><button id="in">In</button><details open><summary id="n">N</summary></details>';
+    const closed = sheet(`<details>${inside}</details>`);
+    expect(tabbableIn(closed).map(({ id }) => id)).toEqual(["s"]);
+    const open = sheet(`<details open>${inside}</details>`);
+    expect(tabbableIn(open).map(({ id }) => id)).toEqual(["s", "in", "n"]);
+  });
+
+  it("leaves out the summary of one inside a closed one", () => {
+    const nested = sheet(
+      '<details><summary id="o">O</summary><details><summary id="i">I</summary></details></details>',
+    );
+    expect(tabbableIn(nested).map(({ id }) => id)).toEqual(["o"]);
+  });
+});
+
 describe("loopFocus", () => {
+  it("leaves Tab from a summary in the middle to the browser", () => {
+    const container = sheet(
+      '<button id="a">A</button><details><summary id="s">More</summary></details><button id="b">B</button>',
+    );
+    container.querySelector<HTMLElement>("#s")?.focus();
+    expect(loopFocus(container, false)).toBe(false);
+    expect(loopFocus(container, true)).toBe(false);
+  });
+
+  it("leaves Tab from a heading that took script focus to the browser, while a control follows it that way", () => {
+    const container = sheet(
+      '<button id="a">A</button><h2 id="h" tabindex="-1">T</h2><button id="b">B</button>',
+    );
+    container.querySelector<HTMLElement>("#h")?.focus();
+    expect(loopFocus(container, false)).toBe(false);
+    expect(loopFocus(container, true)).toBe(false);
+    expect(document.activeElement?.id).toBe("h");
+  });
+
   it("wraps Tab from the last control to the first", () => {
     const container = sheet(BUTTONS);
     container.querySelector<HTMLElement>("#e")?.focus();
@@ -52,7 +89,7 @@ describe("loopFocus", () => {
     expect(document.activeElement?.id).toBe("a");
   });
 
-  it("wraps Shift+Tab from the first control, or from outside the list, to the last", () => {
+  it("wraps Shift+Tab from the first control, or from a node before it, to the last", () => {
     const container = sheet(`<h2 id="h" tabindex="-1">T</h2>${BUTTONS}`);
     container.querySelector<HTMLElement>("#a")?.focus();
     expect(loopFocus(container, true)).toBe(true);
@@ -62,8 +99,8 @@ describe("loopFocus", () => {
     expect(document.activeElement?.id).toBe("e");
   });
 
-  it("wraps Tab from a node that is not in the list to the first", () => {
-    const container = sheet(`<h2 id="h" tabindex="-1">T</h2>${BUTTONS}`);
+  it("wraps Tab from a node after the last control to the first", () => {
+    const container = sheet(`${BUTTONS}<h2 id="h" tabindex="-1">T</h2>`);
     container.querySelector<HTMLElement>("#h")?.focus();
     expect(loopFocus(container, false)).toBe(true);
     expect(document.activeElement?.id).toBe("a");

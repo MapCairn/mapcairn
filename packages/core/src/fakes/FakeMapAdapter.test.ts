@@ -136,6 +136,34 @@ describe("FakeMapAdapter", () => {
       expect(adapter.refreshedLayers()).toEqual(["tiles"]);
     });
 
+    it("reports the wrong format of a heatmap's tiles again once it is set again", () => {
+      const adapter = new FakeMapAdapter();
+      const reported: string[] = [];
+      adapter.on("tileLayerWrongFormat", ({ layerId }) => {
+        reported.push(layerId);
+      });
+      const draw = () =>
+        adapter.setHeatmapLayer("tiles", {
+          source: {
+            kind: "vector",
+            source: {
+              tiles: "https://v.test/{z}/{x}/{y}.pbf",
+              minZoom: 0,
+              maxZoom: 9,
+            },
+            sourceLayer: "points",
+          },
+          style: { ramp: ["#fee8c8", "#e34a33"], radius: 20, intensity: 1 },
+        });
+      draw();
+      adapter.simulateTileFormatFailure("tiles");
+      adapter.simulateTileFormatFailure("tiles");
+      expect(reported).toEqual(["tiles"]);
+      draw();
+      adapter.simulateTileFormatFailure("tiles");
+      expect(reported).toEqual(["tiles", "tiles"]);
+    });
+
     it("records nothing for an id that is not drawn, a layer with no tiles or a removed layer", () => {
       const adapter = new FakeMapAdapter();
       adapter.setFeatureLayer("quakes", []);

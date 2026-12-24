@@ -31,6 +31,20 @@ describe("closeOnEscape", () => {
     expect(controller.escape).toHaveBeenCalledTimes(1);
   });
 
+  it("leaves an Escape that an input method is handling to it", () => {
+    const { element, inner } = mounted();
+    const controller = { escape: vi.fn() };
+    closeOnEscape(element, controller);
+
+    for (const init of [{ isComposing: true }, { keyCode: 229 }]) {
+      inner.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Escape", bubbles: true, ...init }),
+      );
+    }
+
+    expect(controller.escape).not.toHaveBeenCalled();
+  });
+
   it("closes it too when focus has gone to the page, as after the focused control was removed", () => {
     const { element } = mounted();
     const controller = { escape: vi.fn() };

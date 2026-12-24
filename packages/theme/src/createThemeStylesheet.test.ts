@@ -1450,3 +1450,25 @@ describe("createThemeStylesheet filled controls and the selected row", () => {
     expect(css).not.toContain(rowName);
   });
 });
+
+describe("a translucent text role in the dark theme", () => {
+  it.each(["text", "textMuted", "controlBoundary", "accentContrast"] as const)(
+    "is measured as it is seen: %s",
+    (role) => {
+      const written = { ...themeValues.dark.color }[role];
+      const { r, g, b } = parseColor(written);
+      const result = createThemeStylesheet(
+        {
+          color: {
+            dark: { accent: "#8ab4f8", [role]: `rgba(${r}, ${g}, ${b}, 0.99)` },
+          },
+        },
+        { scope: ".brand" },
+      );
+      expect(result.ok ? [] : result.findings.filter((f) => !f.passes)).toEqual(
+        [],
+      );
+      expect(result.ok).toBe(true);
+    },
+  );
+});

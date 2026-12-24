@@ -82,6 +82,67 @@ describe("BeaconErrorReporter", () => {
       expect(JSON.stringify(body)).not.toContain("-33.92530");
     });
 
+    it("cuts the position out of an address in the message or the stack", async () => {
+      const page = `${window.location.origin}/map`;
+      const error = new Error(
+        `A history state object with URL '${page}?q=home#map=18/-33.92530/18.42410' cannot be created`,
+      );
+      error.stack = [
+        "Error: https://tiles.example/18/144487/157301.pbf?key=abc failed",
+        `    at load (${page}/assets/app.js?v=1:10:5)`,
+        `    at start (${page}/assets/app.js:20:7)`,
+      ].join("\n");
+
+      new BeaconErrorReporter().report(error, "error");
+
+      const [, blob] = sendBeacon.mock.calls[0] as [string, Blob];
+      const body = await readBeaconBody(blob);
+      expect(body.message).toBe(
+        `A history state object with URL '${page}' cannot be created`,
+      );
+      expect(body.stack).toBe(
+        [
+          "Error: https://tiles.example failed",
+          `    at load (${page}/assets/app.js)`,
+          `    at start (${page}/assets/app.js:20:7)`,
+        ].join("\n"),
+      );
+    });
+
+    it.each([
+      ["a bracket before the hash", "/map?q=a(b)#map=18/-33.92530/18.42410"],
+      [
+        "a quotation mark before the hash",
+        "/map?q=a'b#map=18/-33.92530/18.42410",
+      ],
+      [
+        "another address right after it",
+        '","https://tiles.example/18/-33.92530',
+      ],
+    ])("cuts the position out of an address with %s", async (_, rest) => {
+      new BeaconErrorReporter().report(
+        new Error(`at ${window.location.origin}${rest} failed`),
+        "error",
+      );
+
+      const [, blob] = sendBeacon.mock.calls[0] as [string, Blob];
+      const { message } = await readBeaconBody(blob);
+      expect(message).not.toContain("33.92530");
+      expect(message).toMatch(/ failed$/);
+    });
+
+    it("cuts an origin that only starts like this one to its origin", async () => {
+      const other = `${window.location.origin}.other.example`;
+      new BeaconErrorReporter().report(
+        new Error(`${other}/18/144487/157301.pbf failed`),
+        "error",
+      );
+
+      const [, blob] = sendBeacon.mock.calls[0] as [string, Blob];
+      const { message } = await readBeaconBody(blob);
+      expect(message).toBe(`${other} failed`);
+    });
+
     it("sends the same error at most once per page load", () => {
       const reporter = new BeaconErrorReporter();
       const error = new Error("repeat");

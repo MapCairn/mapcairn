@@ -195,6 +195,64 @@ describe("the private draw toolbar element", () => {
       ).toBe("rtl");
     });
 
+    it("takes the focus to the chosen shape when the selected shape's controls go from under it", async () => {
+      const element = await mountToolbar({ groupKind: "path", selected: true });
+      screen.getByTestId("draw-vertex-next").focus();
+
+      element.groupKind = "none";
+      element.selected = false;
+      await settled(element);
+
+      expect(document.activeElement).toBe(radio("Area"));
+    });
+
+    it("takes the focus to the chosen shape when a path's controls give way to a circle's", async () => {
+      const element = await mountToolbar({ groupKind: "path", selected: true });
+      screen.getByTestId("draw-vertex-next").focus();
+
+      element.groupKind = "circle";
+      await settled(element);
+
+      expect(document.activeElement).toBe(radio("Area"));
+    });
+
+    it("still takes the focus on when the controls were drawn again before they went", async () => {
+      const element = await mountToolbar({ groupKind: "path", selected: true });
+      screen.getByTestId("draw-vertex-next").focus();
+      element.groupCaption = "Point 2";
+      await settled(element);
+      expect(document.activeElement).toBe(
+        screen.getByTestId("draw-vertex-next"),
+      );
+
+      element.groupKind = "none";
+      await settled(element);
+
+      expect(document.activeElement).toBe(radio("Area"));
+    });
+
+    it("leaves the focus alone when a person had left those controls for the page", async () => {
+      const element = await mountToolbar({ groupKind: "path", selected: true });
+      screen.getByTestId("draw-vertex-next").focus();
+      screen.getByTestId("draw-vertex-next").blur();
+
+      element.groupKind = "none";
+      await settled(element);
+
+      expect(document.activeElement).toBe(document.body);
+    });
+
+    it("leaves the focus alone when those controls go and it was elsewhere", async () => {
+      const element = await mountToolbar({ groupKind: "path", selected: true });
+      screen.getByTestId("draw-vertex-next").focus();
+      screen.getByTestId("draw-done").focus();
+
+      element.groupKind = "none";
+      await settled(element);
+
+      expect(document.activeElement).toBe(screen.getByTestId("draw-done"));
+    });
+
     it("keeps the same switch node across renders, so it keeps its focus", async () => {
       const element = await mountToolbar();
       const group = screen.getByRole("radiogroup", { name: "Shape to draw" });

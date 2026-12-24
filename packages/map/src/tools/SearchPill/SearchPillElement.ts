@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
+
 import type {
   Bounds,
   MessageCatalog,
@@ -19,6 +20,7 @@ import { defineUnderFreeName, PrivateElement } from "../../lit/PrivateElement";
 import { buttonTemplate } from "../../ui/Button/buttonTemplate";
 import { iconTemplate } from "../../ui/Icon/iconTemplate";
 import { iconButtonTemplate } from "../../ui/IconButton/iconButtonTemplate";
+import { isInputMethodKey } from "../../ui/inputMethod";
 import type { Announce } from "../../ui/LiveRegion";
 import { surface } from "../../ui/Surface/Surface.css";
 import {
@@ -570,7 +572,7 @@ export class SearchPillElement extends PrivateElement {
   };
 
   readonly #onKeyDown = (event: KeyboardEvent): void => {
-    if (event.isComposing) {
+    if (isInputMethodKey(event)) {
       return;
     }
     switch (event.key) {

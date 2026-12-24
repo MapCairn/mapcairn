@@ -75,6 +75,30 @@ async function mountStops(
 describe("the private directions stops element", () => {
   afterEach(unmountElements);
 
+  it("keeps the focus on Move down and on Move up when the row moves", async () => {
+    const [a, b, c] = [row("a", "A"), row("b", "B"), row("c", "C")];
+    const element = await mountStops({ ...CONTENT, rows: [a, b, c] });
+    const down = screen.getByRole("button", { name: "Move stop A down" });
+    down.focus();
+    element.content = { ...CONTENT, rows: [b, a, c] };
+    await element.updateComplete;
+    expect(document.activeElement).toBe(down);
+
+    const up = screen.getByRole("button", { name: "Move stop A up" });
+    up.focus();
+    element.content = { ...CONTENT, rows: [a, b, c] };
+    await element.updateComplete;
+    expect(document.activeElement).toBe(up);
+  });
+
+  it("leaves the focus to its parent when the stop it was on is removed", async () => {
+    const element = await mountStops();
+    screen.getByRole("button", { name: "Remove stop A" }).focus();
+    element.content = { ...CONTENT, rows: [row("b", "B")] };
+    await element.updateComplete;
+    expect(element.contains(document.activeElement)).toBe(false);
+  });
+
   it("is a group named by its heading, drawn in the light DOM", async () => {
     const element = await mountStops();
 

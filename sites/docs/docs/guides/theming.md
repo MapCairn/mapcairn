@@ -47,7 +47,7 @@ export function failingBrandPairs(): string[] {
 
 `createThemeStylesheet(override, { scope })` returns the CSS, or a refusal that holds no CSS and lists the findings, so the SDK keeps its own colors. The scope is `:root`, an `#id` or a `.class`. Use `:root` to theme the whole page, or a class of your own to theme one map. The stylesheet is plain CSS, so it passes `style-src 'self'` when you serve it as a file ([Content Security Policy](content-security-policy.md)).
 
-Run the function when you build the site, not in the visitor's browser, and generate the file again when you upgrade the SDK until `1.0.0`. From `1.0.0` a file you generated keeps applying through `1.x`, because the custom property names it writes do not change, and a role the SDK adds later keeps the SDK's own value until you generate the file again (0.5.0 added `accentFill` and `selectedRow`).
+Run the function when you build the site, not in the visitor's browser. A file you generated keeps applying through `1.x`, because the custom property names it writes do not change, and a role the SDK adds later keeps the SDK's own value until you generate the file again (0.5.0 added `accentFill` and `selectedRow`).
 
 ### With a bundler
 

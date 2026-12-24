@@ -36,6 +36,18 @@ function evaluated(
   );
 }
 
+/** The number in a property, or `missing` for none, an empty text or a yes or no. */
+const numberIn = (field: string, missing: number) => [
+  "case",
+  [
+    "any",
+    ["==", ["get", field], ""],
+    ["==", ["typeof", ["get", field]], "boolean"],
+  ],
+  missing,
+  ["to-number", ["coalesce", ["get", field], missing], missing],
+];
+
 describe("propertyLook", () => {
   it("reads each attribute from the feature's own properties", () => {
     expect(propertyLook()).toEqual({
@@ -160,7 +172,7 @@ describe("ruleLook", () => {
     });
     expect(look?.width).toEqual([
       "step",
-      ["to-number", ["coalesce", ["get", "density"], 10], 10],
+      numberIn("density", 10),
       1,
       50,
       3,
@@ -169,7 +181,7 @@ describe("ruleLook", () => {
     ]);
     expect(look?.color).toEqual([
       "step",
-      ["to-number", ["coalesce", ["get", "density"], 10], 10],
+      numberIn("density", 10),
       "#0072b2",
       50,
       "#e69f00",
@@ -182,6 +194,8 @@ describe("ruleLook", () => {
     ["a missing value", {}],
     ["a null value", { change: null }],
     ["a value that is not a number", { change: "unknown" }],
+    ["an empty text", { change: "" }],
+    ["a yes or no", { change: true }],
   ])(
     "draws %s as the lowest step when zero is a higher one",
     (_, properties) => {
@@ -210,13 +224,7 @@ describe("ruleLook", () => {
         { min: 2, look: LOOK },
       ],
     });
-    expect(look?.width).toEqual([
-      "step",
-      ["to-number", ["coalesce", ["get", "density"], 0], 0],
-      1,
-      5,
-      3,
-    ]);
+    expect(look?.width).toEqual(["step", numberIn("density", 0), 1, 5, 3]);
   });
 
   it("has no look for a step rule without steps", () => {

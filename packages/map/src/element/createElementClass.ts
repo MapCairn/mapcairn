@@ -191,6 +191,8 @@ export function createElementClass(
     #lastView: ViewState | undefined;
     /** The view the element last asked the map for, until the map reports one. */
     #asked: ViewState | undefined;
+    /** A view asked of this map that it has not reported yet, so a new map is asked for it too. */
+    #unreported: ViewState | undefined;
     #upgradedView: ViewState | undefined;
     #pending: ViewParts = {};
     /** A basemap written to a showing map and not yet given to it. */
@@ -587,16 +589,32 @@ export function createElementClass(
       const next = viewFrom(this.#asked ?? handle.getView(), this.#pending);
       this.#pending = {};
       this.#report(() => {
-        if (!sameView(handle.getView(), next)) {
-          handle.setView(next);
-        }
+        this.#askForView(handle, next);
         this.#asked = next;
       });
     }
 
+    /** Moves the map unless it is there already, and remembers the view until the map reports one. */
+    #askForView(handle: MapHandle, next: ViewState) {
+      const before = this.#unreported;
+      if (sameView(handle.getView(), next)) {
+        this.#unreported = undefined;
+        return;
+      }
+      // Set first: a jump is reported before `setView` returns.
+      this.#unreported = next;
+      try {
+        handle.setView(next);
+      } catch (error) {
+        this.#unreported = before;
+        throw error;
+      }
+    }
+
     #dataChanged() {
+      // Kept while out of the page too: the element may be back within the tick.
+      this.#remount = true;
       if (this.isConnected) {
-        this.#remount = true;
         this.#schedule();
       }
     }
@@ -638,7 +656,15 @@ export function createElementClass(
      */
     #redraw() {
       const showing = this.#handle !== undefined;
-      const view = showing ? this.#pending : {};
+      const unreported = this.#unreported;
+      const view: ViewParts = {
+        ...(unreported && {
+          ...unreported.center,
+          zoom: unreported.zoom,
+          bearing: unreported.bearing,
+        }),
+        ...(showing ? this.#pending : {}),
+      };
       const basemap = showing ? this.#pendingBasemap : undefined;
       this.#unmount();
       this.#mount();
@@ -716,6 +742,7 @@ export function createElementClass(
         handle.on(type, (detail) => {
           if (type === "viewChange") {
             this.#asked = detail as ViewState;
+            this.#unreported = undefined;
           }
           if (type === "error") {
             console.error((detail as Error).message);
@@ -763,6 +790,7 @@ export function createElementClass(
       }
       this.#lastView = this.#asked ?? handle.getView();
       this.#asked = undefined;
+      this.#unreported = undefined;
       this.#handle = undefined;
       this.#stopLayersState?.();
       this.#stopLayersState = undefined;
