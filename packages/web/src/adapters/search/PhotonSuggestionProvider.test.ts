@@ -316,6 +316,29 @@ describe("PhotonSuggestionProvider", () => {
       expect(results.map((result) => result.label)).toEqual(["kept"]);
     });
 
+    it("skips features that are not what Photon documents and keeps the rest", async () => {
+      const good = toPhoton({
+        id: "7",
+        label: "Good",
+        center: { lat: 1, lng: 2 },
+      });
+      const fetch = vi.fn(async () =>
+        jsonResponse(
+          collection([
+            null,
+            "text",
+            { ...good, properties: null },
+            { ...good, geometry: null },
+            { ...good, properties: { ...good.properties, name: 7 } },
+            good,
+          ]),
+        ),
+      );
+      const provider = new PhotonSuggestionProvider({ fetch });
+      const results = await provider.suggest("good");
+      expect(results.map(({ label }) => label)).toEqual(["Good"]);
+    });
+
     it("keeps one of two features with the same OpenStreetMap id", async () => {
       const results = await read(
         featureFor({ osm_type: "N", osm_id: 8, name: "Twice" }),

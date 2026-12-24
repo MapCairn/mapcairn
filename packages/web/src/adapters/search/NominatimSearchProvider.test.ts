@@ -309,6 +309,33 @@ describe("NominatimSearchProvider", () => {
     expect(results.every((result) => result.bounds === undefined)).toBe(true);
   });
 
+  it("skips items that are not what Nominatim documents and keeps the rest", async () => {
+    const good = {
+      place_id: 7,
+      display_name: "Good, Place",
+      name: null,
+      lat: "1",
+      lon: "2",
+      boundingbox: null,
+    };
+    const fetch = vi.fn(async () =>
+      jsonResponse([
+        null,
+        "text",
+        { ...good, display_name: 7 },
+        { ...good, display_name: null },
+        { ...good, place_id: null },
+        { ...good, lat: "Infinity" },
+        good,
+      ]),
+    );
+    const provider = new NominatimSearchProvider({ fetch });
+    const results = await provider.search("good");
+    expect(results).toEqual([
+      { id: "7", label: "Good, Place", center: { lat: 1, lng: 2 } },
+    ]);
+  });
+
   it("treats a reverse response with an error field as no place", async () => {
     const fetchMock = vi
       .fn()

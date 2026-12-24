@@ -60,7 +60,7 @@ export class RequestSpacer {
     if (this.#timer !== null || this.#queue.length === 0) {
       return;
     }
-    const delay = this.#nextStart - Date.now();
+    const delay = this.#nextStart - performance.now();
     if (delay <= 0) {
       this.#release();
       return;
@@ -77,7 +77,7 @@ export class RequestSpacer {
       return;
     }
     waiter.signal?.removeEventListener("abort", waiter.onAbort);
-    this.#nextStart = Date.now() + this.#intervalMs;
+    this.#nextStart = performance.now() + this.#intervalMs;
     waiter.resolve();
     this.#schedule();
   }

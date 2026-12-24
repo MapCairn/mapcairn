@@ -107,6 +107,17 @@ describe("RequestSpacer", () => {
     expect(after.error).toBeUndefined();
   });
 
+  it("waits no longer than the interval when the clock is set back", async () => {
+    const spacer = new RequestSpacer(1000);
+    await spacer.wait();
+    vi.setSystemTime(Date.now() - 60 * 60 * 1000);
+
+    const next = track(spacer.wait());
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect(next.settled).toBe(true);
+  });
+
   it("spaces nothing with an interval of zero", async () => {
     const spacer = new RequestSpacer(0);
 
