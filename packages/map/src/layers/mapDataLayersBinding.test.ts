@@ -191,6 +191,21 @@ describe("createMapDataLayersBinding", () => {
     ).toEqual(expect.any(String));
   });
 
+  it("hands on the tile reports of a heatmap as those of its layer", () => {
+    const { adapter, session, bind } = setup([SAMPLE_VECTOR_LAYER]);
+    bind();
+    session.setEnabled(SAMPLE_VECTOR_LAYER.id, true);
+    const heatmap = drawnIds(adapter).find((id) => id.includes(":heatmap:"));
+    expect(heatmap).toBeDefined();
+    adapter.simulateTileFormatFailure(heatmap as string);
+    const state = () => session.getSnapshot().state;
+    expect(state().tilesWrongFormat[SAMPLE_VECTOR_LAYER.id]).toEqual(
+      expect.any(String),
+    );
+    adapter.simulateTileLayerRecovery(heatmap as string);
+    expect(state().tilesWrongFormat).toEqual({});
+  });
+
   it("hands the session each tile report the map makes for a tile layer", () => {
     const { adapter, session, bind } = setup();
     bind();

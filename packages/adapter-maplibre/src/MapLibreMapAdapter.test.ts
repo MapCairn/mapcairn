@@ -42,6 +42,7 @@ vi.mock("maplibre-gl", async () => ({
 vi.mock("maplibre-gl/dist/maplibre-gl.css", () => ({}));
 
 import { IMAGE_WAIT_MS } from "./imageExport";
+import { numberProperty } from "./lookExpressions";
 import {
   createMapLibreMapAdapter,
   MapLibreMapAdapter,
@@ -3047,7 +3048,7 @@ describe("MapLibreMapAdapter data layers", () => {
       const line = spec(map, "mapcairn:districts:v1-line-solid");
       expect(line.paint["line-width"]).toEqual([
         "step",
-        ["to-number", ["coalesce", ["get", "rank"], 0], 0],
+        numberProperty("rank", 0),
         1.5,
         5,
         3,
@@ -3063,13 +3064,7 @@ describe("MapLibreMapAdapter data layers", () => {
         ],
         [
           "==",
-          [
-            "step",
-            ["to-number", ["coalesce", ["get", "rank"], 0], 0],
-            "solid",
-            5,
-            "dashed",
-          ],
+          ["step", numberProperty("rank", 0), "solid", 5, "dashed"],
           "solid",
         ],
       ]);
@@ -3246,7 +3241,7 @@ describe("MapLibreMapAdapter data layers", () => {
         maxzoom: 11,
       });
       expect(spec(map, "mapcairn:events:heat").paint["heatmap-weight"]).toEqual(
-        ["to-number", ["coalesce", ["get", "size"], 1], 1],
+        numberProperty("size", 1),
       );
     });
 

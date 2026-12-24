@@ -31,6 +31,7 @@ import {
   shapeAppearances,
   shapeEvaluator,
   tileUrl,
+  toNumber,
   type VectorTileLayerDefinition,
   wrapLongitude,
 } from "@mapcairn/core";
@@ -311,12 +312,14 @@ export function toMapHeatmap(
         if (feature.geometry.type !== "Point") {
           return [];
         }
-        const raw = weightField ? feature.fields[weightField] : null;
+        const weight = weightField
+          ? toNumber(feature.fields[weightField])
+          : null;
         const [lng, lat] = feature.geometry.coordinates;
         return [
           {
             position: { lat, lng },
-            weight: typeof raw === "number" && Number.isFinite(raw) ? raw : 1,
+            weight: weight !== null && Number.isFinite(weight) ? weight : 1,
           },
         ];
       }),
@@ -326,7 +329,8 @@ export function toMapHeatmap(
 }
 
 /**
- * One heatmap for each heatmap source layer of a vector tile definition, in order.
+ * One heatmap for each heatmap source layer of a vector tile definition, in
+ * order, shown where the layer's zoom window and its own overlap.
  *
  * @internal
  */
@@ -339,6 +343,11 @@ export function toVectorHeatmaps(
     if (!("heatmap" in layer)) {
       return [];
     }
+    const minZoom = Math.max(definition.minZoom ?? 0, layer.minZoom ?? 0);
+    const maxZoom = Math.min(
+      definition.maxZoom ?? Number.POSITIVE_INFINITY,
+      layer.maxZoom ?? Number.POSITIVE_INFINITY,
+    );
     return [
       {
         source: {
@@ -348,8 +357,8 @@ export function toVectorHeatmaps(
           ...(layer.heatmap.weightField
             ? { weightField: layer.heatmap.weightField }
             : {}),
-          ...(layer.minZoom !== undefined ? { minZoom: layer.minZoom } : {}),
-          ...(layer.maxZoom !== undefined ? { maxZoom: layer.maxZoom } : {}),
+          ...(minZoom > 0 ? { minZoom } : {}),
+          ...(Number.isFinite(maxZoom) ? { maxZoom } : {}),
         },
         style: heatmapStyle(layer.heatmap, controls),
       },

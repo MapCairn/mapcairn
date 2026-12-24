@@ -3954,7 +3954,7 @@ export interface PointStyle {
 export type PolygonalGeometry = Polygon | MultiPolygon;
 
 // @internal
-export function polygonSelfIntersects(vertices: readonly LatLng[]): boolean;
+export function polygonSelfIntersects(positions: readonly LatLng[]): boolean;
 
 // @public
 export class PortAbortError extends Error {
@@ -4893,6 +4893,9 @@ export interface TileSource {
 
 // @public
 export function tileUrl(definition: LayerDefinition, controls: ControlValues, now: number): string;
+
+// @internal
+export function toNumber(value: FieldValue | undefined): number | null;
 
 // @internal
 export const TRAVEL_MODES: readonly TravelMode[];

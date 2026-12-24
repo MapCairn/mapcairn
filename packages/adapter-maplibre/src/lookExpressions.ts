@@ -45,10 +45,17 @@ export function propertyLook(): LookExpressions {
 /**
  * The number in a feature's property, or `missing` where it has none or holds
  * something that is not a number. The engine's `to-number` alone reads a
- * property that is not there as 0 and never reaches its fallback.
+ * property that is not there and an empty text as 0, and true as 1, and never
+ * reaches its fallback.
  */
 export function numberProperty(field: string, missing: number): EngineValue {
-  return ["to-number", ["coalesce", ["get", field], missing], missing];
+  const value = ["get", field];
+  return [
+    "case",
+    ["any", ["==", value, ""], ["==", ["typeof", value], "boolean"]],
+    missing,
+    ["to-number", ["coalesce", value, missing], missing],
+  ];
 }
 
 type Attribute<T> = (look: MapShapeLook) => T;

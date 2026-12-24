@@ -534,6 +534,7 @@ export class FakeMapAdapter implements MapAdapter {
 
   /** Stores the heatmap under the id, replacing whatever was there and keeping its place. */
   setHeatmapLayer(id: string, heatmap: MapHeatmap): void {
+    this.#reportedFormats.delete(id);
     this.#dataLayers.set(id, { kind: "heatmap", heatmap });
   }
 
@@ -966,22 +967,30 @@ export class FakeMapAdapter implements MapAdapter {
   }
 
   /**
-   * Emits `tileLayerWrongFormat` for the vector layer `layerId` as it is drawn,
-   * as an engine does when it could not read the layer's tiles in the encoding
+   * Emits `tileLayerWrongFormat` for the vector layer `layerId`, or the
+   * heatmap of vector tiles of that id, as it is drawn, as an engine does when it could not read the layer's tiles in the encoding
    * the source declares and none loaded. A layer that is not a drawn vector
    * layer emits nothing, and a layer reports it at most once each time it is
    * drawn.
    */
   simulateTileFormatFailure(layerId: string): void {
-    const layer = this.#dataLayers.get(layerId);
-    if (layer?.kind !== "vector" || this.#reportedFormats.has(layerId)) {
+    const tiles = this.#vectorTiles(layerId);
+    if (tiles === undefined || this.#reportedFormats.has(layerId)) {
       return;
     }
     this.#reportedFormats.add(layerId);
-    this.#emit("tileLayerWrongFormat", {
-      layerId,
-      tiles: layer.layer.source.tiles,
-    });
+    this.#emit("tileLayerWrongFormat", { layerId, tiles });
+  }
+
+  /** The tile address of a drawn layer that reads vector tiles, a heatmap of them included. */
+  #vectorTiles(layerId: string): string | undefined {
+    const layer = this.#dataLayers.get(layerId);
+    if (layer?.kind === "vector") {
+      return layer.layer.source.tiles;
+    }
+    return layer?.kind === "heatmap" && layer.heatmap.source.kind === "vector"
+      ? layer.heatmap.source.source.tiles
+      : undefined;
   }
 
   /**
@@ -1015,11 +1024,9 @@ export class FakeMapAdapter implements MapAdapter {
       this.#reportedTiles.delete(layerId);
       this.#emit("tileLayerRecovered", { layerId, tiles });
     }
-    if (layer?.kind === "vector" && this.#reportedFormats.delete(layerId)) {
-      this.#emit("tileLayerRecovered", {
-        layerId,
-        tiles: layer.layer.source.tiles,
-      });
+    const vectorTiles = this.#vectorTiles(layerId);
+    if (vectorTiles !== undefined && this.#reportedFormats.delete(layerId)) {
+      this.#emit("tileLayerRecovered", { layerId, tiles: vectorTiles });
     }
   }
 

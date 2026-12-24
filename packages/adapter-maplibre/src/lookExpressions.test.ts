@@ -3,7 +3,7 @@
 import type { MapLookRule, MapShapeLook } from "@mapcairn/core";
 import { createExpression } from "@maplibre/maplibre-gl-style-spec";
 import { describe, expect, it } from "vitest";
-import { propertyLook, ruleLook } from "./lookExpressions";
+import { numberProperty, propertyLook, ruleLook } from "./lookExpressions";
 
 const LOOK: MapShapeLook = {
   color: "#0072b2",
@@ -160,7 +160,7 @@ describe("ruleLook", () => {
     });
     expect(look?.width).toEqual([
       "step",
-      ["to-number", ["coalesce", ["get", "density"], 10], 10],
+      numberProperty("density", 10),
       1,
       50,
       3,
@@ -169,7 +169,7 @@ describe("ruleLook", () => {
     ]);
     expect(look?.color).toEqual([
       "step",
-      ["to-number", ["coalesce", ["get", "density"], 10], 10],
+      numberProperty("density", 10),
       "#0072b2",
       50,
       "#e69f00",
@@ -182,6 +182,8 @@ describe("ruleLook", () => {
     ["a missing value", {}],
     ["a null value", { change: null }],
     ["a value that is not a number", { change: "unknown" }],
+    ["an empty text", { change: "" }],
+    ["a yes or no", { change: true }],
   ])(
     "draws %s as the lowest step when zero is a higher one",
     (_, properties) => {
@@ -212,7 +214,7 @@ describe("ruleLook", () => {
     });
     expect(look?.width).toEqual([
       "step",
-      ["to-number", ["coalesce", ["get", "density"], 0], 0],
+      numberProperty("density", 0),
       1,
       5,
       3,

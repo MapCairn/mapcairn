@@ -1457,16 +1457,42 @@ describe("what each data layer kind asks the engine for", () => {
                 [
                   "step",
                   [
-                    "to-number",
+                    "case",
                     [
-                      "coalesce",
+                      "any",
                       [
-                        "get",
-                        "rank",
+                        "==",
+                        [
+                          "get",
+                          "rank",
+                        ],
+                        "",
+                      ],
+                      [
+                        "==",
+                        [
+                          "typeof",
+                          [
+                            "get",
+                            "rank",
+                          ],
+                        ],
+                        "boolean",
+                      ],
+                    ],
+                    0,
+                    [
+                      "to-number",
+                      [
+                        "coalesce",
+                        [
+                          "get",
+                          "rank",
+                        ],
+                        0,
                       ],
                       0,
                     ],
-                    0,
                   ],
                   "solid",
                   5,
@@ -1488,16 +1514,42 @@ describe("what each data layer kind asks the engine for", () => {
                 [
                   "step",
                   [
-                    "to-number",
+                    "case",
                     [
-                      "coalesce",
+                      "any",
                       [
-                        "get",
-                        "rank",
+                        "==",
+                        [
+                          "get",
+                          "rank",
+                        ],
+                        "",
+                      ],
+                      [
+                        "==",
+                        [
+                          "typeof",
+                          [
+                            "get",
+                            "rank",
+                          ],
+                        ],
+                        "boolean",
+                      ],
+                    ],
+                    0,
+                    [
+                      "to-number",
+                      [
+                        "coalesce",
+                        [
+                          "get",
+                          "rank",
+                        ],
+                        0,
                       ],
                       0,
                     ],
-                    0,
                   ],
                   1.5,
                   5,
@@ -1530,16 +1582,42 @@ describe("what each data layer kind asks the engine for", () => {
                 [
                   "step",
                   [
-                    "to-number",
+                    "case",
                     [
-                      "coalesce",
+                      "any",
                       [
-                        "get",
-                        "rank",
+                        "==",
+                        [
+                          "get",
+                          "rank",
+                        ],
+                        "",
+                      ],
+                      [
+                        "==",
+                        [
+                          "typeof",
+                          [
+                            "get",
+                            "rank",
+                          ],
+                        ],
+                        "boolean",
+                      ],
+                    ],
+                    0,
+                    [
+                      "to-number",
+                      [
+                        "coalesce",
+                        [
+                          "get",
+                          "rank",
+                        ],
+                        0,
                       ],
                       0,
                     ],
-                    0,
                   ],
                   "solid",
                   5,
@@ -1565,16 +1643,42 @@ describe("what each data layer kind asks the engine for", () => {
                 [
                   "step",
                   [
-                    "to-number",
+                    "case",
                     [
-                      "coalesce",
+                      "any",
                       [
-                        "get",
-                        "rank",
+                        "==",
+                        [
+                          "get",
+                          "rank",
+                        ],
+                        "",
+                      ],
+                      [
+                        "==",
+                        [
+                          "typeof",
+                          [
+                            "get",
+                            "rank",
+                          ],
+                        ],
+                        "boolean",
+                      ],
+                    ],
+                    0,
+                    [
+                      "to-number",
+                      [
+                        "coalesce",
+                        [
+                          "get",
+                          "rank",
+                        ],
+                        0,
                       ],
                       0,
                     ],
-                    0,
                   ],
                   1.5,
                   5,
@@ -1607,16 +1711,42 @@ describe("what each data layer kind asks the engine for", () => {
                 [
                   "step",
                   [
-                    "to-number",
+                    "case",
                     [
-                      "coalesce",
+                      "any",
                       [
-                        "get",
-                        "rank",
+                        "==",
+                        [
+                          "get",
+                          "rank",
+                        ],
+                        "",
+                      ],
+                      [
+                        "==",
+                        [
+                          "typeof",
+                          [
+                            "get",
+                            "rank",
+                          ],
+                        ],
+                        "boolean",
+                      ],
+                    ],
+                    0,
+                    [
+                      "to-number",
+                      [
+                        "coalesce",
+                        [
+                          "get",
+                          "rank",
+                        ],
+                        0,
                       ],
                       0,
                     ],
-                    0,
                   ],
                   "solid",
                   5,
@@ -1642,16 +1772,42 @@ describe("what each data layer kind asks the engine for", () => {
                 [
                   "step",
                   [
-                    "to-number",
+                    "case",
                     [
-                      "coalesce",
+                      "any",
                       [
-                        "get",
-                        "rank",
+                        "==",
+                        [
+                          "get",
+                          "rank",
+                        ],
+                        "",
+                      ],
+                      [
+                        "==",
+                        [
+                          "typeof",
+                          [
+                            "get",
+                            "rank",
+                          ],
+                        ],
+                        "boolean",
+                      ],
+                    ],
+                    0,
+                    [
+                      "to-number",
+                      [
+                        "coalesce",
+                        [
+                          "get",
+                          "rank",
+                        ],
+                        0,
                       ],
                       0,
                     ],
-                    0,
                   ],
                   1.5,
                   5,
@@ -1684,16 +1840,42 @@ describe("what each data layer kind asks the engine for", () => {
                 [
                   "step",
                   [
-                    "to-number",
+                    "case",
                     [
-                      "coalesce",
+                      "any",
                       [
-                        "get",
-                        "rank",
+                        "==",
+                        [
+                          "get",
+                          "rank",
+                        ],
+                        "",
+                      ],
+                      [
+                        "==",
+                        [
+                          "typeof",
+                          [
+                            "get",
+                            "rank",
+                          ],
+                        ],
+                        "boolean",
+                      ],
+                    ],
+                    0,
+                    [
+                      "to-number",
+                      [
+                        "coalesce",
+                        [
+                          "get",
+                          "rank",
+                        ],
+                        0,
                       ],
                       0,
                     ],
-                    0,
                   ],
                   "solid",
                   5,
@@ -1712,16 +1894,42 @@ describe("what each data layer kind asks the engine for", () => {
               "line-color": [
                 "step",
                 [
-                  "to-number",
+                  "case",
                   [
-                    "coalesce",
+                    "any",
                     [
-                      "get",
-                      "rank",
+                      "==",
+                      [
+                        "get",
+                        "rank",
+                      ],
+                      "",
+                    ],
+                    [
+                      "==",
+                      [
+                        "typeof",
+                        [
+                          "get",
+                          "rank",
+                        ],
+                      ],
+                      "boolean",
+                    ],
+                  ],
+                  0,
+                  [
+                    "to-number",
+                    [
+                      "coalesce",
+                      [
+                        "get",
+                        "rank",
+                      ],
+                      0,
                     ],
                     0,
                   ],
-                  0,
                 ],
                 "#0072b2",
                 5,
@@ -1730,16 +1938,42 @@ describe("what each data layer kind asks the engine for", () => {
               "line-width": [
                 "step",
                 [
-                  "to-number",
+                  "case",
                   [
-                    "coalesce",
+                    "any",
                     [
-                      "get",
-                      "rank",
+                      "==",
+                      [
+                        "get",
+                        "rank",
+                      ],
+                      "",
+                    ],
+                    [
+                      "==",
+                      [
+                        "typeof",
+                        [
+                          "get",
+                          "rank",
+                        ],
+                      ],
+                      "boolean",
+                    ],
+                  ],
+                  0,
+                  [
+                    "to-number",
+                    [
+                      "coalesce",
+                      [
+                        "get",
+                        "rank",
+                      ],
+                      0,
                     ],
                     0,
                   ],
-                  0,
                 ],
                 1.5,
                 5,
@@ -1770,16 +2004,42 @@ describe("what each data layer kind asks the engine for", () => {
                 [
                   "step",
                   [
-                    "to-number",
+                    "case",
                     [
-                      "coalesce",
+                      "any",
                       [
-                        "get",
-                        "rank",
+                        "==",
+                        [
+                          "get",
+                          "rank",
+                        ],
+                        "",
+                      ],
+                      [
+                        "==",
+                        [
+                          "typeof",
+                          [
+                            "get",
+                            "rank",
+                          ],
+                        ],
+                        "boolean",
+                      ],
+                    ],
+                    0,
+                    [
+                      "to-number",
+                      [
+                        "coalesce",
+                        [
+                          "get",
+                          "rank",
+                        ],
+                        0,
                       ],
                       0,
                     ],
-                    0,
                   ],
                   "solid",
                   5,
@@ -1798,16 +2058,42 @@ describe("what each data layer kind asks the engine for", () => {
               "line-color": [
                 "step",
                 [
-                  "to-number",
+                  "case",
                   [
-                    "coalesce",
+                    "any",
                     [
-                      "get",
-                      "rank",
+                      "==",
+                      [
+                        "get",
+                        "rank",
+                      ],
+                      "",
+                    ],
+                    [
+                      "==",
+                      [
+                        "typeof",
+                        [
+                          "get",
+                          "rank",
+                        ],
+                      ],
+                      "boolean",
+                    ],
+                  ],
+                  0,
+                  [
+                    "to-number",
+                    [
+                      "coalesce",
+                      [
+                        "get",
+                        "rank",
+                      ],
+                      0,
                     ],
                     0,
                   ],
-                  0,
                 ],
                 "#0072b2",
                 5,
@@ -1820,16 +2106,42 @@ describe("what each data layer kind asks the engine for", () => {
               "line-width": [
                 "step",
                 [
-                  "to-number",
+                  "case",
                   [
-                    "coalesce",
+                    "any",
                     [
-                      "get",
-                      "rank",
+                      "==",
+                      [
+                        "get",
+                        "rank",
+                      ],
+                      "",
+                    ],
+                    [
+                      "==",
+                      [
+                        "typeof",
+                        [
+                          "get",
+                          "rank",
+                        ],
+                      ],
+                      "boolean",
+                    ],
+                  ],
+                  0,
+                  [
+                    "to-number",
+                    [
+                      "coalesce",
+                      [
+                        "get",
+                        "rank",
+                      ],
+                      0,
                     ],
                     0,
                   ],
-                  0,
                 ],
                 1.5,
                 5,
@@ -1860,16 +2172,42 @@ describe("what each data layer kind asks the engine for", () => {
                 [
                   "step",
                   [
-                    "to-number",
+                    "case",
                     [
-                      "coalesce",
+                      "any",
                       [
-                        "get",
-                        "rank",
+                        "==",
+                        [
+                          "get",
+                          "rank",
+                        ],
+                        "",
+                      ],
+                      [
+                        "==",
+                        [
+                          "typeof",
+                          [
+                            "get",
+                            "rank",
+                          ],
+                        ],
+                        "boolean",
+                      ],
+                    ],
+                    0,
+                    [
+                      "to-number",
+                      [
+                        "coalesce",
+                        [
+                          "get",
+                          "rank",
+                        ],
+                        0,
                       ],
                       0,
                     ],
-                    0,
                   ],
                   "solid",
                   5,
@@ -1888,16 +2226,42 @@ describe("what each data layer kind asks the engine for", () => {
               "line-color": [
                 "step",
                 [
-                  "to-number",
+                  "case",
                   [
-                    "coalesce",
+                    "any",
                     [
-                      "get",
-                      "rank",
+                      "==",
+                      [
+                        "get",
+                        "rank",
+                      ],
+                      "",
+                    ],
+                    [
+                      "==",
+                      [
+                        "typeof",
+                        [
+                          "get",
+                          "rank",
+                        ],
+                      ],
+                      "boolean",
+                    ],
+                  ],
+                  0,
+                  [
+                    "to-number",
+                    [
+                      "coalesce",
+                      [
+                        "get",
+                        "rank",
+                      ],
+                      0,
                     ],
                     0,
                   ],
-                  0,
                 ],
                 "#0072b2",
                 5,
@@ -1910,16 +2274,42 @@ describe("what each data layer kind asks the engine for", () => {
               "line-width": [
                 "step",
                 [
-                  "to-number",
+                  "case",
                   [
-                    "coalesce",
+                    "any",
                     [
-                      "get",
-                      "rank",
+                      "==",
+                      [
+                        "get",
+                        "rank",
+                      ],
+                      "",
+                    ],
+                    [
+                      "==",
+                      [
+                        "typeof",
+                        [
+                          "get",
+                          "rank",
+                        ],
+                      ],
+                      "boolean",
+                    ],
+                  ],
+                  0,
+                  [
+                    "to-number",
+                    [
+                      "coalesce",
+                      [
+                        "get",
+                        "rank",
+                      ],
+                      0,
                     ],
                     0,
                   ],
-                  0,
                 ],
                 1.5,
                 5,
@@ -2008,16 +2398,42 @@ describe("what each data layer kind asks the engine for", () => {
               "heatmap-intensity": 1.5,
               "heatmap-radius": 20,
               "heatmap-weight": [
-                "to-number",
+                "case",
                 [
-                  "coalesce",
+                  "any",
                   [
-                    "get",
-                    "size",
+                    "==",
+                    [
+                      "get",
+                      "size",
+                    ],
+                    "",
+                  ],
+                  [
+                    "==",
+                    [
+                      "typeof",
+                      [
+                        "get",
+                        "size",
+                      ],
+                    ],
+                    "boolean",
+                  ],
+                ],
+                1,
+                [
+                  "to-number",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "size",
+                    ],
+                    1,
                   ],
                   1,
                 ],
-                1,
               ],
             },
             "source": "mapcairn:events",
