@@ -43,7 +43,7 @@ export const PACKAGES = SDK_PACKAGES;
 /**
  * The most a tarball may weigh, in bytes of the packed `.tgz`. `core`, `theme`,
  * `map` and `adapter-maplibre` are set at the size each has (480,602, 146,146,
- * 455,510 and 67,524 bytes) plus 1%, rounded up to the next 1,000, so a bundled
+ * 455,510 and 68,227 bytes) plus 1%, rounded up to the next 1,000, so a bundled
  * dependency, a stray data file or a source text in a source map fails. `core`
  * was raised for the request error family (`ServiceError`,
  * `failureKindForStatus`, the request failure kinds and their message keys),
@@ -52,7 +52,9 @@ export const PACKAGES = SDK_PACKAGES;
  * Layers sheet's end fade and disclosure handling (`Sheet.css.ts`,
  * `LayerItemElement.ts`), and
  * `adapter-maplibre` for the request hook's engine transform and
- * `setLayerOpacity` (`layerOpacity.ts` and the store's `setOpacity`). `theme`
+ * `setLayerOpacity` (`layerOpacity.ts` and the store's `setOpacity`), and again,
+ * from 68,000, for ending a handle drag that is cut short and for the fallback
+ * of a missing number (`editHandles.ts`, `lookExpressions.ts`). `theme`
  * and `map` were also raised for the stable token property names
  * (`--mapcairn-color-surface` in place of `--rogqo00`), which their
  * stylesheets repeat at each use. `sdk`
@@ -71,7 +73,7 @@ export const SIZE_CEILINGS = {
   core: 486_000,
   theme: 148_000,
   map: 493_000,
-  "adapter-maplibre": 68_000,
+  "adapter-maplibre": 69_000,
   sdk: 25_000,
 };
 
