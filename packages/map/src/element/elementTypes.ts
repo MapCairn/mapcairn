@@ -69,7 +69,8 @@ export interface MapCairnMapEventMap {
  * `regionId`, `mainLandmark`, `notes`, `privacyHref`, `about`, `creditsLink`
  * and `engineNotice`, draw the map again when they change,
  * which resets what the map alone holds, such as a measurement and the pin. A
- * view or a `basemap` written in the same tick applies to the new map. For the
+ * view or a `basemap` written in the same tick applies to the new map, and so
+ * does a view written before that the map has not reached yet. For the
  * rest it reads the link and the saved choices in `services` again, so a `url`
  * of your own whose `read` does not give what was last written, because it
  * delays its writes, can start it on an older view and basemap, even over an
