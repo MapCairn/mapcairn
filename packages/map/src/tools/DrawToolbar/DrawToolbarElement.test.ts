@@ -195,6 +195,28 @@ describe("the private draw toolbar element", () => {
       ).toBe("rtl");
     });
 
+    it("takes the focus to the chosen shape when the selected shape's controls go from under it", async () => {
+      const element = await mountToolbar({ groupKind: "path", selected: true });
+      screen.getByTestId("draw-vertex-next").focus();
+
+      element.groupKind = "none";
+      element.selected = false;
+      await settled(element);
+
+      expect(document.activeElement).toBe(radio("Area"));
+    });
+
+    it("leaves the focus alone when those controls go and it was elsewhere", async () => {
+      const element = await mountToolbar({ groupKind: "path", selected: true });
+      screen.getByTestId("draw-vertex-next").focus();
+      screen.getByTestId("draw-done").focus();
+
+      element.groupKind = "none";
+      await settled(element);
+
+      expect(document.activeElement).toBe(screen.getByTestId("draw-done"));
+    });
+
     it("keeps the same switch node across renders, so it keeps its focus", async () => {
       const element = await mountToolbar();
       const group = screen.getByRole("radiogroup", { name: "Shape to draw" });

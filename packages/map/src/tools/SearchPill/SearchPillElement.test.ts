@@ -808,6 +808,8 @@ describe("the private search pill element", () => {
       await act.press("ArrowDown");
 
       expect(await act.press("Enter", { isComposing: true })).toBe(true);
+      // Safari's key at the end of a composition.
+      expect(await act.press("Enter", { keyCode: 229 })).toBe(true);
 
       expect(onSelect).not.toHaveBeenCalled();
     });

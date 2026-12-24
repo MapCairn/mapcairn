@@ -190,7 +190,10 @@ export class PlaceSearchElement extends SectionElement {
       {
         variant: "quiet",
         label: content.retry,
-        onClick: () => this.#search.retry(),
+        onClick: () => {
+          this.#search.retry();
+          this.#focusInput();
+        },
       },
     )}</p>`;
   }
@@ -217,6 +220,12 @@ export class PlaceSearchElement extends SectionElement {
   #choose(place: SearchResult): void {
     this.addStop?.(place.center, place.label);
     this.#search.clear();
+    this.#focusInput();
+  }
+
+  /** Takes the focus from a button that is about to go to the box, which stays. */
+  #focusInput(): void {
+    this.querySelector("input")?.focus();
   }
 
   /** Searches for the text, unless no stop can be added, which is said once, politely. */

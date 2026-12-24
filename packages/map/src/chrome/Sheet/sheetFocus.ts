@@ -11,19 +11,34 @@ const TABBABLE = [
   "input:not([disabled])",
   "select:not([disabled])",
   "textarea:not([disabled])",
+  "details > summary:first-of-type",
   '[tabindex]:not([tabindex="-1"]):not([data-focus-sentinel])',
 ].join(", ");
 
-/** The controls in the sheet that Tab can reach, in order. One in content that is hidden is not among them. */
+/** Whether a closed disclosure hides the control: it is inside one, and is not its summary. */
+function inClosedDetails(control: HTMLElement): boolean {
+  const closed = control.closest<HTMLElement>("details:not([open])");
+  if (closed === null) {
+    return false;
+  }
+  if (control.parentElement !== closed || control.tagName !== "SUMMARY") {
+    return true;
+  }
+  return closed.parentElement !== null && inClosedDetails(closed.parentElement);
+}
+
+/** The controls in the sheet that Tab can reach, in order. One in content that is hidden, or in a disclosure that is closed, is not among them. */
 export function tabbableIn(container: HTMLElement): HTMLElement[] {
   return [...container.querySelectorAll<HTMLElement>(TABBABLE)].filter(
-    (control) => control.closest("[hidden]") === null,
+    (control) =>
+      control.closest("[hidden]") === null && !inClosedDetails(control),
   );
 }
 
 /**
  * Moves Tab and Shift+Tab around the ends of the sheet, so focus cannot
- * leave it. Returns true when it moved focus.
+ * leave it. While another control follows that way, Tab is the browser's.
+ * Returns true when it moved focus.
  */
 export function loopFocus(container: HTMLElement, backwards: boolean): boolean {
   const tabbable = tabbableIn(container);
@@ -32,18 +47,19 @@ export function loopFocus(container: HTMLElement, backwards: boolean): boolean {
   if (!first || !last) {
     return false;
   }
-  const index = tabbable.indexOf(
-    container.ownerDocument.activeElement as HTMLElement,
+  // Focus can be on something Tab does not reach, such as a heading.
+  const active = container.ownerDocument.activeElement;
+  const way = backwards
+    ? Node.DOCUMENT_POSITION_PRECEDING
+    : Node.DOCUMENT_POSITION_FOLLOWING;
+  const goesOn = tabbable.some(
+    (control) => ((active?.compareDocumentPosition(control) ?? 0) & way) !== 0,
   );
-  if (backwards && index <= 0) {
-    last.focus();
-    return true;
+  if (goesOn) {
+    return false;
   }
-  if (!backwards && (index === -1 || index === tabbable.length - 1)) {
-    first.focus();
-    return true;
-  }
-  return false;
+  (backwards ? last : first).focus();
+  return true;
 }
 
 /**

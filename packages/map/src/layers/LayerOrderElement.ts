@@ -8,8 +8,8 @@ import {
   type TemplateResult,
 } from "lit";
 import { repeat } from "lit/directives/repeat.js";
-import { FocusClaim } from "../lit/focusClaim";
 import { CARET_DOWN_ICON, CARET_UP_ICON } from "../lit/icons.generated";
+import { MovedFocus } from "../lit/movedFocus";
 import { defineUnderFreeName, PrivateElement } from "../lit/PrivateElement";
 import type { HeadingLevel } from "../panels/Section/headingLevel";
 import { subheadingTemplate } from "../panels/Section/sectionTemplate";
@@ -47,8 +47,7 @@ export class LayerOrderElement extends PrivateElement {
   move: ((id: string, direction: MoveDirection) => void) | undefined =
     undefined;
 
-  readonly #claim = new FocusClaim();
-  #lastFocused: HTMLElement | null = null;
+  readonly #focus = new MovedFocus();
 
   constructor() {
     super();
@@ -58,18 +57,11 @@ export class LayerOrderElement extends PrivateElement {
 
   /** The draw is what tells a browser's blur of a moved node from a person moving on. */
   protected override update(changed: PropertyValues): void {
-    this.#claim.during(() => super.update(changed));
+    this.#focus.during(() => super.update(changed));
   }
 
   protected override updated(): void {
-    const handBack = this.#claim.settle(false);
-    const target = this.#lastFocused;
-    if (handBack && target?.isConnected) {
-      target.focus({ preventScroll: true });
-    }
-    if (this.contains(document.activeElement)) {
-      this.#claim.gained();
-    }
+    this.#focus.settle(this);
   }
 
   protected override render(): unknown {
@@ -79,18 +71,13 @@ export class LayerOrderElement extends PrivateElement {
     }
     return html`<div
       class=${styles.group}
-      @focusin=${(event: FocusEvent) => this.#gained(event)}
-      @focusout=${() => this.#claim.lost()}
+      @focusin=${this.#focus.gained}
+      @focusout=${this.#focus.lost}
     >${subheadingTemplate(this.level, view.title)}<ol class=${styles.orderList} data-testid="layer-order">${repeat(
       view.rows,
       ({ id }) => id,
       (row) => this.#row(row),
     )}</ol></div>`;
-  }
-
-  #gained(event: FocusEvent): void {
-    this.#lastFocused = event.target as HTMLElement;
-    this.#claim.gained();
   }
 
   #row({ id, name, up, down }: OrderRow): TemplateResult {
