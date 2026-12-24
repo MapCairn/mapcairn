@@ -71,10 +71,12 @@ export interface MapCairnMapEventMap {
  * which resets what the map alone holds, such as a measurement and the pin. A
  * view or a `basemap` written in the same tick applies to the new map. For the
  * rest it reads the link and the saved choices in `services` again, so a `url`
- * that delays its writes can start it on the view and the basemap the link
- * last held, even over an earlier change by the page. A new object with the
+ * of your own whose `read` does not give what was last written, because it
+ * delays its writes, can start it on an older view and basemap, even over an
+ * earlier change by the page. A new object with the
  * same data is not a change, but keep objects the same from one render to the
- * next where you can. Load the element before the page sets an object on it, because
+ * next where you can. A property set to `null` is one set to `undefined`: none.
+ * Load the element before the page sets an object on it, because
  * an element that is not defined yet takes an object as text.
  */
 export interface MapCairnMapElement extends HTMLElement {

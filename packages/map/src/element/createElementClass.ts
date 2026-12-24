@@ -109,6 +109,11 @@ type ViewAttribute = keyof typeof VIEW_ATTRIBUTES;
 /** The parts of a view that were written and not yet drawn. */
 type ViewParts = { [Part in (typeof VIEW_ATTRIBUTES)[ViewAttribute]]?: number };
 
+/** What a page gave, with none as `undefined`: a framework sets `undefined` or `null` to say none, and both mean it. */
+function noneAsUndefined<T>(value: T | null | undefined): T | undefined {
+  return value ?? undefined;
+}
+
 function isViewAttribute(name: string): name is ViewAttribute {
   return name in VIEW_ATTRIBUTES;
 }
@@ -274,8 +279,7 @@ export function createElementClass(
 
     /** Keeps one of the words and links a page gave, and draws the map again when it differs. */
     #word<K extends keyof HostContent>(key: K, given: HostContent[K] | null) {
-      // A framework sets `undefined` or `null` to say none, and both mean it.
-      const value = given ?? undefined;
+      const value = noneAsUndefined(given);
       if (samePlainData(value, this.#words[key])) {
         return;
       }
@@ -358,38 +362,40 @@ export function createElementClass(
       return this.#services;
     }
     set services(value) {
-      if (sameServices(value, this.#services)) {
+      const given = noneAsUndefined(value);
+      if (sameServices(given, this.#services)) {
         return;
       }
-      this.#services = value;
+      this.#services = given;
       this.#dataChanged();
     }
     get basemaps() {
       return this.#basemaps;
     }
     set basemaps(value) {
-      if (samePlainData(value, this.#basemaps)) {
+      const given = noneAsUndefined(value);
+      if (samePlainData(given, this.#basemaps)) {
         return;
       }
-      this.#basemaps = value;
+      this.#basemaps = given;
       this.#dataChanged();
     }
     get layers() {
       return this.#layers;
     }
     set layers(value) {
-      if (samePlainData(value, this.#layers)) {
+      const given = noneAsUndefined(value);
+      if (samePlainData(given, this.#layers)) {
         return;
       }
-      this.#layers = value;
+      this.#layers = given;
       this.#dataChanged();
     }
     get messageStore() {
       return this.#messageStore;
     }
     set messageStore(value) {
-      // A framework sets `undefined` or `null` to say none, and both mean it.
-      const store = value ?? undefined;
+      const store = noneAsUndefined(value);
       if (store === this.#messageStore) {
         return;
       }
@@ -400,10 +406,11 @@ export function createElementClass(
       return this.#languages;
     }
     set languages(value) {
-      if (samePlainData(value, this.#languages)) {
+      const given = noneAsUndefined(value);
+      if (samePlainData(given, this.#languages)) {
         return;
       }
-      this.#languages = value;
+      this.#languages = given;
       this.#dataChanged();
     }
 
@@ -471,7 +478,7 @@ export function createElementClass(
       return this.#handle?.getView() ?? this.#lastView;
     }
     set view(value) {
-      if (value === undefined) {
+      if (value === undefined || value === null) {
         return;
       }
       if (this.#handle === undefined) {
