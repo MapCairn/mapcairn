@@ -6,6 +6,7 @@ import type {
   LatLng,
   MapEditHandle,
   MapEvents,
+  MapHandleDrag,
 } from "@mapcairn/core";
 import {
   dragHandle,
@@ -43,8 +44,8 @@ export interface EditHandleHost {
 export class EditHandleController {
   private handles: readonly MapEditHandle[] = [];
   private gesture: HandleGesture | null = null;
-  /** Where the pointer of the press in progress last was. */
-  private lastPosition: LatLng | null = null;
+  /** Where the pointer of the last press last was. */
+  private last: LatLng | null = null;
   private hovered: string | null = null;
   /** True after a press on a handle ends, until the next press: the click that follows it is dropped. */
   private swallowClick = false;
@@ -79,13 +80,7 @@ export class EditHandleController {
       return;
     }
     event.preventDefault();
-    this.lastPosition = positionOf(event.lngLat);
-    this.host.emitDrag({
-      id: this.gesture.id,
-      phase: "start",
-      position: this.lastPosition,
-      moved: false,
-    });
+    this.emit(this.gesture, "start", positionOf(event.lngLat));
   }
 
   /** The pointer moving: a drag of the pressed handle, or, for the mouse, the hover over one. */
@@ -94,13 +89,7 @@ export class EditHandleController {
     if (this.gesture) {
       this.gesture = dragHandle(this.gesture, point);
       if (this.gesture.moved) {
-        this.lastPosition = positionOf(event.lngLat);
-        this.host.emitDrag({
-          id: this.gesture.id,
-          phase: "move",
-          position: this.lastPosition,
-          moved: true,
-        });
+        this.emit(this.gesture, "move", positionOf(event.lngLat));
       }
       return;
     }
@@ -118,7 +107,7 @@ export class EditHandleController {
 
   /** The pointer going up: ends the press in progress. */
   release(event: PointerLikeEvent): void {
-    this.end(positionOf(event.lngLat), this.gesture?.moved === true);
+    this.end(this.gesture, positionOf(event.lngLat));
   }
 
   /**
@@ -127,20 +116,24 @@ export class EditHandleController {
    * read, because its position is no longer that finger's.
    */
   cancel(): void {
-    if (this.lastPosition !== null) {
-      this.end(this.lastPosition, true);
+    this.end(this.gesture && { ...this.gesture, moved: true }, this.last);
+  }
+
+  private end(gesture: HandleGesture | null, position: LatLng | null): void {
+    this.gesture = null;
+    if (gesture && position) {
+      this.swallowClick = true;
+      this.emit(gesture, "end", position);
     }
   }
 
-  private end(position: LatLng, moved: boolean): void {
-    const gesture = this.gesture;
-    this.gesture = null;
-    this.lastPosition = null;
-    if (!gesture) {
-      return;
-    }
-    this.swallowClick = true;
-    this.host.emitDrag({ id: gesture.id, phase: "end", position, moved });
+  private emit(
+    { id, moved }: HandleGesture,
+    phase: MapHandleDrag["phase"],
+    position: LatLng,
+  ): void {
+    this.last = position;
+    this.host.emitDrag({ id, phase, position, moved });
   }
 
   /**
@@ -156,7 +149,6 @@ export class EditHandleController {
   /** Forgets the press in progress and the hover, when the map goes away. */
   reset(): void {
     this.gesture = null;
-    this.lastPosition = null;
     this.hovered = null;
   }
 
