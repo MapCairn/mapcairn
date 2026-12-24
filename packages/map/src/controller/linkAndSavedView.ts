@@ -4,6 +4,7 @@ import type {
   LayersUrlState,
   SettingsStore,
   UrlState,
+  UrlStateValue,
   ViewState,
 } from "@mapcairn/core";
 
@@ -35,8 +36,13 @@ export function createLinkAndSavedView({
   let layersReported = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
 
+  const linkState = (): UrlStateValue => ({
+    view,
+    basemapId,
+    ...(layers === undefined ? {} : { layers }),
+  });
   const writeLink = (): void => {
-    url.write({ view, basemapId, ...(layers === undefined ? {} : { layers }) });
+    url.write(linkState());
   };
   const saveView = (): void => {
     timer = undefined;
@@ -44,6 +50,7 @@ export function createLinkAndSavedView({
   };
 
   return {
+    linkState,
     viewChanged: (next: ViewState): void => {
       view = next;
       writeLink();

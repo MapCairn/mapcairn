@@ -56,6 +56,7 @@ const DRAW: MountDrawInputs = {
   active: () => true,
   getAdapter: () => null,
   linkedShapes: () => undefined,
+  linkState: () => ({}),
 };
 
 /** What the controller gives the layers: no link. */
@@ -438,9 +439,10 @@ describe("createMountSessions", () => {
         );
       });
 
-      it("copies a link through the services' clipboard, from the services' address", async () => {
-        const { services, sessions } = setup();
-        services.fakes.url.write({ basemapId: "positron" });
+      it("copies a link through the services' clipboard, to what the map shows", async () => {
+        const { services, sessions } = setup(undefined, {
+          linkState: () => ({ basemapId: "positron" }),
+        });
         await drawnTriangle(sessions);
 
         await sessions.draw.copyLink();

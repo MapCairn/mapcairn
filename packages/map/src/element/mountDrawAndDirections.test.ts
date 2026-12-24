@@ -485,7 +485,7 @@ describe("a shared link's shapes on a mounted map", () => {
     ).toBeNull();
   });
 
-  it("are copied back in the link in the same words", async () => {
+  it("are copied back in the link in the same words, with the view and basemap of a map that has not moved", async () => {
     const clipboard = new FakeClipboard();
     const mounted = await drawnMap(
       { tools: ["draw"] },
@@ -496,7 +496,7 @@ describe("a shared link's shapes on a mounted map", () => {
     (await testId(mounted.element, "shapes-copy-link")).click();
     await vi.waitFor(() => expect(clipboard.written).toHaveLength(1));
     expect(clipboard.written[0]).toBe(
-      "https://mapcairn.example/#shapes=lgkh9BgkztgBA_nm7gC",
+      "https://mapcairn.example/#map=2.00/20.00000/0.00000&basemap=bright&shapes=lgkh9BgkztgBA_nm7gC",
     );
     expect(decodeShapes(LINKED_SHAPES)?.[0]?.kind).toBe("line");
   });

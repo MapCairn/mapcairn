@@ -65,6 +65,7 @@ async function draw(handlers: Handlers = {}) {
       active: () => true,
       getAdapter: () => adapter,
       linkedShapes: () => undefined,
+      linkState: () => ({}),
     },
     layers: { initial: undefined },
   });

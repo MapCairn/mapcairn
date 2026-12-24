@@ -48,6 +48,7 @@ import {
   suggestWktAxisOrder,
   type UnitSystem,
   type UrlState,
+  type UrlStateValue,
   unsharableShapes,
   validateShape,
   type WktAxisOrder,
@@ -142,12 +143,14 @@ export interface DrawSessionInputs {
   readonly fileSaver: () => FileSaver;
   /** Holds the copied link. */
   readonly clipboard: () => ClipboardWriter;
-  /** The address, which a copied link is built from. */
+  /** Builds the address of a copied link. */
   readonly url: () => UrlState;
   /** Asks the person for a file, or undefined when the host has no way to. */
   readonly fileOpener: () => FileOpener | undefined;
   /** The text a shared link carries for the shapes, if any. Read once, when the session is made. */
   readonly linkedShapes: () => string | undefined;
+  /** The view, basemap and layers the map has now, for a copied link. */
+  readonly linkState: () => UrlStateValue;
 }
 
 /** The shapes of a drawing that can be observed, and every action that changes it. */
@@ -705,10 +708,9 @@ export function createDrawSession(inputs: DrawSessionInputs): DrawSession {
       );
       return;
     }
-    const url = inputs.url();
-    const result = await inputs
-      .clipboard()
-      .writeText(url.link({ ...url.read(), shapes: encoded }));
+    // From the map, not the address, which holds nothing until the map moves.
+    const link = inputs.url().link({ ...inputs.linkState(), shapes: encoded });
+    const result = await inputs.clipboard().writeText(link);
     if (!result.ok) {
       report("error", message("tools.draw.linkCopyFailed", {}));
       return;

@@ -216,6 +216,7 @@ export function mountMapCairnWith(
       getAdapter: () => tap.mountedAdapter() ?? null,
       linkedShapes: () =>
         valid.tools.has("draw") ? controller.linkedShapes : undefined,
+      linkState: controller.linkState,
     },
     layers: { initial: controller.linkedLayers },
   });

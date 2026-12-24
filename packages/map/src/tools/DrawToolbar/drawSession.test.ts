@@ -103,6 +103,7 @@ async function setup({
     url: () => fakes.url,
     fileOpener: () => fakes.fileOpener,
     linkedShapes: () => undefined,
+    linkState: () => ({}),
     ...inputs,
   });
   const stop = started ? session.start() : () => {};
@@ -1432,13 +1433,16 @@ describe("createDrawSession", () => {
   });
 
   describe("sharing", () => {
-    it("copies a link that carries the shapes and the current address state", async () => {
-      const rig = await setup();
+    it("copies a link that carries the shapes and what the map shows, whatever the address holds", async () => {
+      const view = { center: { lat: 1, lng: 2 }, zoom: 5, bearing: 0 };
+      const rig = await setup({
+        inputs: { linkState: () => ({ view, basemapId: "dark" }) },
+      });
       rig.services.fakes.url.write({ basemapId: "positron" });
       await drawTriangle(rig);
       await rig.session.copyLink();
       const link = rig.services.fakes.clipboard.written[0] ?? "";
-      expect(link).toContain("#basemap=positron&shapes=");
+      expect(link).toContain("#map=5.00/1.00000/2.00000&basemap=dark&shapes=");
       expect(rig.snap().feedback).toEqual({
         kind: "success",
         text: "Link copied.",

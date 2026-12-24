@@ -310,6 +310,22 @@ describe("the shared link and the saved view", () => {
     expect(services.fakes.url.writes).toHaveLength(1);
   });
 
+  it("says what a link to the map holds before the map has moved, and after, without writing it", () => {
+    const layers = { enabled: ["a"], controls: {} };
+    const { controller, services } = testController({
+      services: withSettings({ lastView: SAVED }),
+      link: { layers },
+    });
+    expect(controller.linkState()).toEqual({
+      view: SAVED,
+      basemapId: "bright",
+      layers,
+    });
+    expect(services.fakes.url.writes).toEqual([]);
+    controller.viewChanged(MOVED);
+    expect(controller.linkState().view).toEqual(MOVED);
+  });
+
   it("saves the last view after a quiet spell, once", () => {
     const { controller, services } = testController();
     controller.viewChanged(PAGE_VIEW);

@@ -37,6 +37,7 @@ function setup() {
     url: () => fakes.url,
     fileOpener: () => fakes.fileOpener,
     linkedShapes: () => undefined,
+    linkState: () => ({}),
   });
   return { session, inputs, reader: createDrawReader(session) };
 }

@@ -142,6 +142,7 @@ export function mountDrawBinding({
     url: () => services.url,
     fileOpener: () => services.fileOpener,
     linkedShapes: () => services.url.read().shapes,
+    linkState: () => ({}),
   });
   const reader = createDrawReader(session);
   const draw = () =>
