@@ -244,7 +244,7 @@ export interface DrawSession {
   readonly exportCsv: () => Promise<void>;
   /** Saves the shapes as a WKT file and sets `feedback` to say how it went. */
   readonly exportWkt: () => Promise<void>;
-  /** Copies a link with the shapes in it, built from the current address. */
+  /** Copies a link to the map as it is now, with the shapes in it. */
   readonly copyLink: () => Promise<void>;
   /**
    * Asks the person for a file and adds its shapes as one undo step. Call it
