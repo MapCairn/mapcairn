@@ -931,6 +931,15 @@ describe("validateLayerDefinition", () => {
       "style.color.categories[0].color:",
     ],
     [
+      "a category with no value",
+      SAMPLE_ALERT_LAYER,
+      (d) => {
+        delete (((d.style as Json).color as Json).categories as Json[])[0]
+          .value;
+      },
+      "style.color.categories[0].value: must be",
+    ],
+    [
       "a category with an ordinal color",
       SAMPLE_ALERT_LAYER,
       (d) => {

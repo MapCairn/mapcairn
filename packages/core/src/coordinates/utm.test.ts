@@ -254,3 +254,9 @@ describe("parseCoordinates of UTM references", () => {
     expect(parseCoordinates("UTM 31U 500000 5500000")).toBeNull();
   });
 });
+
+describe("a position a hair south of the equator", () => {
+  it("is written with a southern band", () => {
+    expect(formatUtm({ lat: -1e-15, lng: 0 })).toBe("31M 166021 9999999");
+  });
+});

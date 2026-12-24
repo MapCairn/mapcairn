@@ -250,19 +250,24 @@ function ringIssue(geometry: unknown) {
   });
 }
 
-/** The issue with a shape's ring rounded to `decimals` places, or null when it is valid. */
+/** What is wrong with a shape's ring rounded to `decimals` places (two corners made one included), or null when it is whole. */
 function ringIssueAt(shape: DrawShape, decimals: number) {
   const factor = 10 ** decimals;
   const round = (value: number) => Math.round(value * factor) / factor;
+  const vertices = shapeRing(shape).map(({ lat, lng }) => ({
+    lat: round(lat),
+    lng: round(lng),
+  }));
+  const corners = new Set(vertices.map(({ lat, lng }) => `${lat} ${lng}`));
+  if (corners.size < vertices.length) {
+    return "repeated";
+  }
   return validateShape({
     id: "ring",
     kind: "polygon",
     label: "Ring",
     done: true,
-    vertices: shapeRing(shape).map(({ lat, lng }) => ({
-      lat: round(lat),
-      lng: round(lng),
-    })),
+    vertices,
   });
 }
 

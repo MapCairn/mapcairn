@@ -99,7 +99,9 @@ export function bandLetterFor(lat: number): string | null {
   if (lat > NORTH_LIMIT || lat < SOUTH_LIMIT) {
     return null;
   }
-  const index = Math.min(BAND_LETTERS.length - 1, Math.floor((lat + 80) / 8));
+  // A latitude a hair south of the equator is lost when 80 is added to it.
+  const last = lat < 0 ? FIRST_NORTHERN_BAND_INDEX - 1 : LAST_BAND_INDEX;
+  const index = Math.min(last, Math.floor((lat + 80) / 8));
   return BAND_LETTERS.charAt(index);
 }
 

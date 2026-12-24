@@ -30,7 +30,9 @@ export function measureLineDistance(
  * Measures the area (square meters) enclosed by `positions`.
  * @param positions - Ring vertices as `[lon, lat]`, e.g. points a user has
  *   clicked while measuring on a map. The ring is closed automatically if
- *   `positions` doesn't already repeat its first point as its last.
+ *   `positions` doesn't already repeat its first point as its last. Each edge
+ *   goes the short way round the world; a ring that goes all the way round
+ *   encloses the pole it is nearer to.
  * @returns The enclosed area, or `null` if there are fewer than three
  *   positions to form a polygon from.
  */
@@ -41,19 +43,74 @@ export function measurePolygonArea(
     return null;
   }
 
-  // Each edge is taken the short way, so a ring across the antimeridian
-  // (170 to -170) is not measured as one that goes round the world.
-  let previous = (positions[0] as Position)[0] as number;
-  const unwrapped = positions.map(([lng, ...rest]): Position => {
-    previous = nearestLongitude(lng as number, previous);
-    return [previous, ...rest];
-  });
-  const first = unwrapped[0] as Position;
-  const last = unwrapped[unwrapped.length - 1] as Position;
-  const ring =
+  const first = positions[0] as Position;
+  const last = positions.at(-1) as Position;
+  const closed =
     first[0] === last[0] && first[1] === last[1]
-      ? unwrapped
-      : [...unwrapped, first];
+      ? positions
+      : [...positions, first];
+  const ring = unwrapRing(closed, crossesWorldBothWays(closed));
+  const start = ring[0] as Position;
+  const end = ring.at(-1) as Position;
+  if (start[0] === end[0]) {
+    return area(polygon([ring]));
+  }
 
-  return area(polygon([ring]));
+  // A ring that ends a whole turn from its start goes round a pole. Which of
+  // the two it goes round is not said, so it is the nearer one.
+  const latitudes = ring.reduce((sum, [, lat]) => sum + (lat as number), 0);
+  const pole = latitudes < 0 ? -POLE_LATITUDE : POLE_LATITUDE;
+  return area(
+    polygon([
+      [...ring, [end[0] as number, pole], [start[0] as number, pole], start],
+    ]),
+  );
+}
+
+/** The latitude of the north pole, in degrees. */
+const POLE_LATITUDE = 90;
+
+/** Half and all of the way round, in degrees of longitude. */
+const HALF_TURN = 180;
+const FULL_TURN = 360;
+
+/** How far an edge along one latitude goes when it spans the whole world, signed, and 0 for any other edge. */
+function worldEdge(from: Position, to: Position): number {
+  const span = (to[0] as number) - (from[0] as number);
+  return Math.abs(span) === FULL_TURN && from[1] === to[1] ? span : 0;
+}
+
+/**
+ * Whether a closed ring has edges from -180 to 180 that cancel out, as a box
+ * around the world has. One such edge alone only names the antimeridian twice.
+ */
+function crossesWorldBothWays(closed: readonly Position[]): boolean {
+  const spans = closed
+    .slice(1)
+    .map((position, index) => worldEdge(closed[index] as Position, position));
+  return (
+    spans.some((span) => span !== 0) &&
+    spans.reduce((sum, span) => sum + span, 0) === 0
+  );
+}
+
+/**
+ * The closed ring with each edge taken the short way, so one across the
+ * antimeridian (170 to -170) is not measured as going round the world.
+ * `keepWorldEdges` leaves the edges that do as they are.
+ */
+function unwrapRing(
+  closed: readonly Position[],
+  keepWorldEdges: boolean,
+): Position[] {
+  let longitude = (closed[0] as Position)[0] as number;
+  return closed.map((position, index): Position => {
+    const before = closed[index - 1] ?? position;
+    const span = (position[0] as number) - (before[0] as number);
+    const asWritten =
+      Math.abs(span) <= HALF_TURN ||
+      (keepWorldEdges && worldEdge(before, position) !== 0);
+    longitude += asWritten ? span : nearestLongitude(span, 0);
+    return [longitude, ...position.slice(1)];
+  });
 }

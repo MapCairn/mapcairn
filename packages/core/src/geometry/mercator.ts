@@ -21,9 +21,9 @@ export const WEB_MERCATOR_HALF_WORLD = Math.PI * EARTH_RADIUS;
  * A position in Web Mercator (EPSG:3857), in meters.
  */
 export interface WebMercatorPoint {
-  /** The distance from the left edge of the world, in pixels at the zoom it was made for. */
+  /** The easting: meters east of the prime meridian, negative to the west. */
   readonly x: number;
-  /** The distance from the top edge of the world, in pixels at the zoom it was made for. */
+  /** The northing: meters north of the equator, negative to the south. */
   readonly y: number;
 }
 

@@ -39,6 +39,8 @@ type Token =
       readonly kind: "hemisphere";
       readonly axis: Axis;
       readonly negative: boolean;
+      /** Whether it is written against the value after it and apart from the one before ("26.2 E28.3"). */
+      readonly leads?: boolean;
     }
   | { readonly kind: "unit"; readonly unit: Unit }
   | { readonly kind: "separator" }
@@ -252,7 +254,14 @@ function readCountedNumber(text: string, index: number): Read | null {
 function readWord(text: string, index: number, words: Words): Read | null {
   const end = runEnd(text, index, isWordCharacter);
   const token = words.get(wordKey(text.slice(index, end)));
-  return token === undefined ? null : { token, end };
+  if (token === undefined) {
+    return null;
+  }
+  const leads =
+    token.kind === "hemisphere" &&
+    WHITE_SPACE.test(text.charAt(index - 1)) &&
+    isDigit(text[end]);
+  return { token: leads ? { ...token, leads } : token, end };
 }
 
 function readToken(text: string, index: number, words: Words): Read | null {
@@ -323,6 +332,14 @@ class TokenReader {
     }
     this.index += 1;
     return token as Extract<Token, { kind: K }>;
+  }
+
+  /** Takes the hemisphere after a value, unless it is written against the next one. */
+  takeTrailingHemisphere(): Extract<Token, { kind: "hemisphere" }> | undefined {
+    const token = this.peek();
+    return token?.kind === "hemisphere" && token.leads
+      ? undefined
+      : this.take("hemisphere");
   }
 
   /** Takes a number followed by the unit, such as the "12" of 12'. */
@@ -406,7 +423,7 @@ function readPart(reader: TokenReader): Part | null {
     }
     degrees += extra;
   }
-  const hemisphere = prefix ?? reader.take("hemisphere");
+  const hemisphere = prefix ?? reader.takeTrailingHemisphere();
   if (hemisphere !== undefined && sign !== undefined) {
     return null;
   }
@@ -469,7 +486,8 @@ function readPair(text: string, words: Words): LatLng | null {
  *   usual symbols or the words degrees, minutes and seconds, and decimal
  *   minutes when there are no seconds
  * - hemisphere letters (N, S, E, W or the words) before or after a value,
- *   in either order; a negative sign cannot be combined with a letter.
+ *   in either order; a negative sign cannot be combined with a letter. One
+ *   written against the value after it ("26.2 E28.3") belongs to that value.
  *   Pass `hemispheres` (`hemispheresFor(catalog)`) to read the letters of
  *   the language in use as well, so "26.20410° S, 28.04730° O" reads back in
  *   a language that writes O for east; N, S, E and W are always read. Pass `words`

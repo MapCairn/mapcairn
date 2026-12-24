@@ -188,3 +188,22 @@ describe("polygonSelfIntersects", () => {
     expect(polygonSelfIntersects([p(0, 0), p(1, 1)])).toBe(false);
   });
 });
+
+describe("polygonSelfIntersects with a repeated position", () => {
+  const p = (lng: number, lat: number) => ({ lat, lng });
+
+  it("accepts one that follows itself, and a last that repeats the first", () => {
+    expect(polygonSelfIntersects([p(0, 0), p(2, 0), p(2, 0), p(0, 2)])).toBe(
+      false,
+    );
+    expect(polygonSelfIntersects([p(0, 0), p(2, 0), p(0, 2), p(0, 0)])).toBe(
+      false,
+    );
+  });
+
+  it("still rejects a ring that comes back to a position later", () => {
+    expect(
+      polygonSelfIntersects([p(0, 0), p(2, 0), p(1, 1), p(0, 0), p(-1, 2)]),
+    ).toBe(true);
+  });
+});

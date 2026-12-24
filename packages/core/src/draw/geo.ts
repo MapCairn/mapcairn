@@ -179,15 +179,20 @@ function edgesDoubleBack(shared: LatLng, a: LatLng, b: LatLng): boolean {
 }
 
 /**
- * Whether the closed ring through `vertices` crosses, touches or doubles back
+ * Whether the closed ring through `positions` crosses, touches or doubles back
  * over itself. Edges are compared in the plane of longitude and latitude,
  * which is exact for the question "do these edges meet" at the scales people
  * draw. Two edges that share only the vertex between them are fine, unless
- * they run back over each other.
+ * they run back over each other. A position that repeats the one before it
+ * makes no edge, the first after the last included.
  *
  * @internal
  */
-export function polygonSelfIntersects(vertices: readonly LatLng[]): boolean {
+export function polygonSelfIntersects(positions: readonly LatLng[]): boolean {
+  const vertices = positions.filter((position, index) => {
+    const before = positions.at(index - 1) as LatLng;
+    return position.lat !== before.lat || position.lng !== before.lng;
+  });
   const count = vertices.length;
   if (count < 3) {
     return false;

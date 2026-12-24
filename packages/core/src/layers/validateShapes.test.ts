@@ -268,6 +268,13 @@ describe("validating a shape style", () => {
       "style.color.categories[0].dash:",
     ],
     [
+      "a category with no value",
+      (c) => {
+        delete ((c.categories as Json[])[0] as Json).value;
+      },
+      "style.color.categories[0].value: must be",
+    ],
+    [
       "no other class",
       (c) => {
         c.other = {};

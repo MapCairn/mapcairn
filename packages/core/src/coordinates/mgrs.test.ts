@@ -337,3 +337,12 @@ describe("parseCoordinates of MGRS references", () => {
     );
   });
 });
+
+describe("a coarse reference whose square reaches into its band", () => {
+  it.each(["32U PU 86 19", "32U PU 864 193", "13T DE 76 27", "33U XP 04 17"])(
+    "reads %s",
+    (text) => {
+      expect(parseCoordinates(text)).not.toBeNull();
+    },
+  );
+});

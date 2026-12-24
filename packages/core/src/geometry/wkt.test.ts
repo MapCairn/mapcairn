@@ -1069,3 +1069,40 @@ describe("startsLikeWkt on later lines and with odd spacing", () => {
     expect(startsLikeWkt("Sridhar")).toBe(false);
   });
 });
+
+describe("a multi geometry with an empty member", () => {
+  it.each([
+    ["MULTIPOINT (EMPTY, (1 2))", "MULTIPOINT ((1 2))"],
+    ["MULTIPOINT ((1 2), EMPTY)", "MULTIPOINT ((1 2))"],
+    ["MULTIPOINT (EMPTY, 1 2)", "MULTIPOINT ((1 2))"],
+    ["MULTILINESTRING ((1 2, 3 4), EMPTY)", "MULTILINESTRING ((1 2, 3 4))"],
+    [
+      "MULTIPOLYGON (EMPTY, ((0 0, 1 0, 1 1, 0 0)))",
+      "MULTIPOLYGON (((0 0, 1 0, 1 1, 0 0)))",
+    ],
+    ["MULTIPOLYGON (EMPTY)", "MULTIPOLYGON EMPTY"],
+  ])("reads %s without it", (text, without) => {
+    expect(formatWkt(parseWkt(text))).toBe(without);
+  });
+
+  it("still refuses points bracketed in two ways", () => {
+    expect(() => parseWkt("MULTIPOINT (EMPTY, (1 2), 3 4)")).toThrow(
+      GeometryError,
+    );
+  });
+
+  it("writes text the reader reads back", () => {
+    const ring = [
+      [0, 0, 5],
+      [1, 0, 5],
+      [1, 1, 5],
+      [0, 0, 5],
+    ];
+    expect(formatWkt({ type: "MultiPolygon", coordinates: [[], [ring]] })).toBe(
+      "MULTIPOLYGON Z (((0 0 5, 1 0 5, 1 1 5, 0 0 5)))",
+    );
+    expect(formatWkt({ type: "MultiPolygon", coordinates: [[]] })).toBe(
+      "MULTIPOLYGON EMPTY",
+    );
+  });
+});

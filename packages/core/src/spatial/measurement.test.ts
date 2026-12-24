@@ -88,3 +88,67 @@ describe("measurePolygonArea", () => {
     expect(measurePolygonArea(open)).toBeCloseTo(measurePolygonArea(closed), 6);
   });
 });
+
+describe("measurePolygonArea of a ring that goes all the way round", () => {
+  /** The area between two latitudes on the sphere turf measures on. */
+  const band = (south: number, north: number) =>
+    2 *
+    Math.PI *
+    6_378_137 ** 2 *
+    (Math.sin((north * Math.PI) / 180) - Math.sin((south * Math.PI) / 180));
+
+  it.each([
+    [
+      "four corners",
+      [
+        [-180, -60],
+        [180, -60],
+        [180, 60],
+        [-180, 60],
+      ],
+    ],
+    [
+      "positions between the corners",
+      [
+        [-180, -60],
+        [0, -60],
+        [180, -60],
+        [180, 60],
+        [0, 60],
+        [-180, 60],
+        [-180, -60],
+      ],
+    ],
+  ])("measures a box around the world given by its %s", (_, ring) => {
+    expect((measurePolygonArea(ring) ?? 0) / band(-60, 60)).toBeCloseTo(1, 2);
+  });
+
+  it.each([80, -80])(
+    "measures the cap around the nearer pole, at %s degrees",
+    (lat) => {
+      const ring = [0, 90, 180, -90].map((lng) => [lng, lat]);
+      expect((measurePolygonArea(ring) ?? 0) / band(80, 90)).toBeCloseTo(1, 2);
+    },
+  );
+
+  it("keeps a ring that names the antimeridian both ways small", () => {
+    const ring = [
+      [179, 0],
+      [180, 0],
+      [-180, 0],
+      [-179, 0],
+      [-179, 1],
+      [179, 1],
+    ];
+    const plain = [
+      [0, 0],
+      [2, 0],
+      [2, 1],
+      [0, 1],
+    ];
+    expect(measurePolygonArea(ring)).toBeCloseTo(
+      measurePolygonArea(plain) ?? 0,
+      -3,
+    );
+  });
+});

@@ -289,3 +289,11 @@ describe("isEmptyGeometry", () => {
     ).toBe(false);
   });
 });
+
+describe("isEmptyGeometry of a multi polygon", () => {
+  it("is true when every member is empty", () => {
+    expect(isEmptyGeometry({ type: "MultiPolygon", coordinates: [[]] })).toBe(
+      true,
+    );
+  });
+});

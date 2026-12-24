@@ -21,6 +21,7 @@ import {
   checkTemplate,
   checkUrl,
   ID,
+  isCategoryValue,
   isDefinitionText,
   isHttpsOrigin,
   isHttpsUrl,
@@ -412,6 +413,9 @@ function checkCategories(
   );
   categories.forEach((category, index) => {
     const path = `style.color.categories[${index}]`;
+    if (!isCategoryValue(category.value)) {
+      problems.add(`${path}.value`, "must be text or a finite number");
+    }
     checkColorSlot(problems, category.color, `${path}.color`, "categorical");
     problems.definitionText(category.label, `${path}.label`);
     if (
