@@ -516,7 +516,7 @@ function lagging() {
   defineElement(name, () => stub);
   const element = document.createElement(name) as MapCairnMapElement;
   document.body.append(element);
-  return { element, asked, listeners };
+  return { element, asked, listeners, handle: stub };
 }
 
 describe("view attributes written one after another", () => {
@@ -587,6 +587,21 @@ describe("a view the map has not reported when it is drawn again", () => {
     element.label = "later";
     await settle();
     expect(asked).toEqual([view, view]);
+  });
+
+  it("is not asked again when the map jumped to the nearest view it can show", async () => {
+    const { element, asked, handle, listeners } = lagging();
+    await settle();
+    handle.setView = (given) => {
+      asked.push(given);
+      listeners.get("viewChange")?.({ ...given, zoom: 22 });
+    };
+    const view = { center: { lat: 50, lng: 5 }, zoom: 30, bearing: 0 };
+    element.view = view;
+    await settle();
+    element.label = "later";
+    await settle();
+    expect(asked).toEqual([view]);
   });
 
   it("is not asked again once the map has reported where it is", async () => {

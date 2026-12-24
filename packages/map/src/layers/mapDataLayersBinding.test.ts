@@ -206,6 +206,28 @@ describe("createMapDataLayersBinding", () => {
     expect(state().tilesWrongFormat).toEqual({});
   });
 
+  it("hands on slow and missing tiles of a heatmap as those of its layer", () => {
+    const { adapter, session, bind } = setup([SAMPLE_VECTOR_LAYER]);
+    const heard = vi.spyOn(adapter, "on");
+    bind();
+    session.setEnabled(SAMPLE_VECTOR_LAYER.id, true);
+    const layerId = drawnIds(adapter).find((id) => id.includes(":heatmap:"));
+    const tiles = SAMPLE_VECTOR_LAYER.source.tiles;
+    const report = (type: string) =>
+      heard.mock.calls
+        .filter(([name]) => name === type)
+        .forEach(([, listener]) => {
+          (listener as (event: unknown) => void)({ layerId, tiles });
+        });
+    const state = () => session.getSnapshot().state;
+    report("tileLayerSlow");
+    expect(Object.keys(state().tilesSlow)).toEqual([SAMPLE_VECTOR_LAYER.id]);
+    report("tileLayerUnavailable");
+    expect(Object.keys(state().tilesUnavailable)).toEqual([
+      SAMPLE_VECTOR_LAYER.id,
+    ]);
+  });
+
   it("hands the session each tile report the map makes for a tile layer", () => {
     const { adapter, session, bind } = setup();
     bind();

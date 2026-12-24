@@ -149,6 +149,30 @@ describe("createDataLayersSession", () => {
       expect(source.requests).toHaveLength(2);
     });
 
+    it("cancels the request of a layer that is turned off", () => {
+      const { session, source } = setup();
+      source.hold();
+      session.setEnabled(FEED, true);
+      session.setEnabled(FEED, false);
+      expect(source.requests[0]?.signal?.aborted).toBe(true);
+    });
+
+    it("loads a layer that a listener turns back on while it was still loading", async () => {
+      const { session, source, state } = setup();
+      source.setFeatures(FEED, [samplePoint("a")]);
+      const release = source.hold();
+      session.setEnabled(FEED, true);
+      session.subscribe(() => {
+        if (!state().enabled.includes(FEED)) {
+          session.setEnabled(FEED, true);
+        }
+      });
+      session.setEnabled(FEED, false);
+      release();
+      await settled();
+      expect(state().results[FEED]?.status.kind).toBe("ready");
+    });
+
     it("makes one request for a turn-on that also says it is on", async () => {
       const { session, source } = setup([SAMPLE_FEED_LAYER, SAMPLE_TILE_LAYER]);
       source.setFeatures(FEED, [samplePoint("a")]);

@@ -8,7 +8,7 @@ import {
   SAMPLE_QUERY_LAYER,
   samplePoint,
 } from "@mapcairn/core";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { inEnglish } from "../ui/LiveRegion/englishAnnounce";
 import {
   loadOutcome,
@@ -20,6 +20,10 @@ import type { WantedLoad } from "./loadRequests";
 const NOW = 1_000;
 const points = (count: number) =>
   Array.from({ length: count }, (_, index) => samplePoint(`p${index}`));
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe("outcomeOfFeatures", () => {
   it("refuses a bare list from a source, which must resolve to { features }", () => {
@@ -281,6 +285,7 @@ describe("loadOutcome", () => {
     ],
     ["resolves to a bare list", async () => points(1)],
   ])("describes a source that %s as a failure", async (_, load) => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
     const outcome = await loadOutcome(
       { load } as unknown as LayerSource,
       wanted,
@@ -288,6 +293,19 @@ describe("loadOutcome", () => {
       new AbortController().signal,
     );
     expect(outcome?.result.status.kind).toBe("error");
+  });
+
+  it("tells a developer whose source resolves to a list what is wrong", async () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    await loadOutcome(
+      { load: async () => points(1) } as unknown as LayerSource,
+      wanted,
+      () => NOW,
+      new AbortController().signal,
+    );
+    expect(logged).toHaveBeenCalledWith(
+      expect.stringContaining("must resolve to { features, truncated? }"),
+    );
   });
 
   it("describes a failure, and says nothing for a load whose signal was aborted", async () => {

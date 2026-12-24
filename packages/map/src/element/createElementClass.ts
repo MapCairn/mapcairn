@@ -589,12 +589,26 @@ export function createElementClass(
       const next = viewFrom(this.#asked ?? handle.getView(), this.#pending);
       this.#pending = {};
       this.#report(() => {
-        if (!sameView(handle.getView(), next)) {
-          handle.setView(next);
-        }
-        this.#unreported = sameView(handle.getView(), next) ? undefined : next;
+        this.#askForView(handle, next);
         this.#asked = next;
       });
+    }
+
+    /** Moves the map unless it is there already, and remembers the view until the map reports one. */
+    #askForView(handle: MapHandle, next: ViewState) {
+      const before = this.#unreported;
+      if (sameView(handle.getView(), next)) {
+        this.#unreported = undefined;
+        return;
+      }
+      // Set first: a jump is reported before `setView` returns.
+      this.#unreported = next;
+      try {
+        handle.setView(next);
+      } catch (error) {
+        this.#unreported = before;
+        throw error;
+      }
     }
 
     #dataChanged() {

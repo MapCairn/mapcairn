@@ -302,7 +302,7 @@ describe("the private place search element", () => {
     fireEvent.click(results()[1] as HTMLElement);
     await settle(element);
 
-    expect(document.activeElement).toBe(input());
+    expect(document.activeElement).toBe(screen.getByRole("heading"));
     expect(addStop).toHaveBeenCalledExactlyOnceWith(MOMBASA.center, "Mombasa");
     expect(input().value).toBe("");
     expect(results()).toHaveLength(0);

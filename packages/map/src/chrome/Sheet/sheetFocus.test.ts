@@ -53,6 +53,13 @@ describe("tabbableIn with a disclosure", () => {
     const open = sheet(`<details open>${inside}</details>`);
     expect(tabbableIn(open).map(({ id }) => id)).toEqual(["s", "in", "n"]);
   });
+
+  it("leaves out the summary of one inside a closed one", () => {
+    const nested = sheet(
+      '<details><summary id="o">O</summary><details><summary id="i">I</summary></details></details>',
+    );
+    expect(tabbableIn(nested).map(({ id }) => id)).toEqual(["o"]);
+  });
 });
 
 describe("loopFocus", () => {

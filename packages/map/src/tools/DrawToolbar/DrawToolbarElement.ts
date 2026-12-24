@@ -283,8 +283,11 @@ export class DrawToolbarElement extends PrivateElement {
   }
 
   protected override updated(): void {
-    if (this.groupKind === "none" && this.#groupFocus.settle(false)) {
+    if (this.#groupFocus.settle(false)) {
       this.#focusFirst();
+    }
+    if (this.querySelector("fieldset")?.contains(document.activeElement)) {
+      this.#groupFocus.gained();
     }
     const scroller = this.querySelector<HTMLElement>(
       `[data-testid="${SCROLLER_TEST_ID}"]`,
