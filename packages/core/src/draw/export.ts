@@ -4,7 +4,7 @@ import type { Feature, FeatureCollection, Geometry, Position } from "geojson";
 import { fixedDecimal, withFixedDecimals } from "../geometry/fixedDecimal";
 import { formatWkt } from "../geometry/wkt";
 import type { LatLng } from "../ports/geometry";
-import { ringSignedArea } from "./geo";
+import { ringSignedArea, withoutRepeats } from "./geo";
 import { measureShape, shapeRing, validateShape } from "./shape";
 import type { DrawIssue, DrawShape } from "./types";
 
@@ -44,19 +44,17 @@ function writtenVertices(shape: DrawShape): readonly LatLng[] {
   return shape.kind === "circle" ? shapeRing(shape) : shape.vertices;
 }
 
-/** Whether rounding made a position the same as the one before it, which would lose a corner of the shape. */
-function foldsTogether(
+/**
+ * Whether rounding made a corner of a ring the same as the one before it, which
+ * would lose it.
+ *
+ * @internal
+ */
+export function foldsTogether(
   exact: readonly LatLng[],
   rounded: readonly LatLng[],
 ): boolean {
-  const repeats = (vertices: readonly LatLng[], index: number) => {
-    const here = vertices[index] as LatLng;
-    const before = vertices.at(index - 1) as LatLng;
-    return here.lat === before.lat && here.lng === before.lng;
-  };
-  return rounded.some(
-    (_, index) => repeats(rounded, index) && !repeats(exact, index),
-  );
+  return withoutRepeats(rounded).length < withoutRepeats(exact).length;
 }
 
 /** What the draw rules find wrong with `vertices` as written for the shape, a circle as the polygon of its outline. */

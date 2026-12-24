@@ -33,11 +33,6 @@ export const SHAPES = ["circle", "square", "triangle", "diamond"];
 /** The largest marker radius in pixels. */
 export const MAX_RADIUS = 24;
 
-/** Whether a value is one a category can match: text or a finite number. */
-export function isCategoryValue(value: unknown): value is string | number {
-  return typeof value === "string" || Number.isFinite(value);
-}
-
 /** Whether a value is a plain object. */
 export function isObject(value: unknown): value is Json {
   return typeof value === "object" && value !== null && !Array.isArray(value);

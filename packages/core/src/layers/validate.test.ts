@@ -44,6 +44,19 @@ describe("validateLayerDefinition", () => {
     }
   });
 
+  it.each([null, true])(
+    "accepts a category whose value is %s, which a field can hold",
+    (value) => {
+      const definition = copy(SAMPLE_ALERT_LAYER);
+      const { color } = definition.style as Json;
+      ((color as Json).categories as Json[])[0] = {
+        ...((color as Json).categories as Json[])[0],
+        value,
+      };
+      expect(problems(definition)).toEqual([]);
+    },
+  );
+
   it("accepts a host-keyed text wherever a definition writes reader-facing words", () => {
     const definition = copy(SAMPLE_FEED_LAYER);
     definition.name = { key: "sample.name", text: "Sample points" };
@@ -929,15 +942,6 @@ describe("validateLayerDefinition", () => {
           "pink";
       },
       "style.color.categories[0].color:",
-    ],
-    [
-      "a category with no value",
-      SAMPLE_ALERT_LAYER,
-      (d) => {
-        delete (((d.style as Json).color as Json).categories as Json[])[0]
-          .value;
-      },
-      "style.color.categories[0].value: must be",
     ],
     [
       "a category with an ordinal color",

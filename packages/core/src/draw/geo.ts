@@ -179,6 +179,19 @@ function edgesDoubleBack(shared: LatLng, a: LatLng, b: LatLng): boolean {
 }
 
 /**
+ * The positions of a closed ring without those that repeat the one before
+ * them, the first after the last included.
+ *
+ * @internal
+ */
+export function withoutRepeats(positions: readonly LatLng[]): LatLng[] {
+  return positions.filter((position, index) => {
+    const before = positions.at(index - 1) as LatLng;
+    return position.lat !== before.lat || position.lng !== before.lng;
+  });
+}
+
+/**
  * Whether the closed ring through `positions` crosses, touches or doubles back
  * over itself. Edges are compared in the plane of longitude and latitude,
  * which is exact for the question "do these edges meet" at the scales people
@@ -189,10 +202,7 @@ function edgesDoubleBack(shared: LatLng, a: LatLng, b: LatLng): boolean {
  * @internal
  */
 export function polygonSelfIntersects(positions: readonly LatLng[]): boolean {
-  const vertices = positions.filter((position, index) => {
-    const before = positions.at(index - 1) as LatLng;
-    return position.lat !== before.lat || position.lng !== before.lng;
-  });
+  const vertices = withoutRepeats(positions);
   const count = vertices.length;
   if (count < 3) {
     return false;

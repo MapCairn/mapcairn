@@ -1733,6 +1733,9 @@ export interface FixedColor {
 // @internal
 export type FocusTarget = "layers" | "settings" | "search" | "draw" | "draw-shapes" | "pin" | "directions";
 
+// @internal
+export function foldsTogether(exact: readonly LatLng[], rounded: readonly LatLng[]): boolean;
+
 // @public
 export function formatArea(squareMeters: number, units: UnitSystem, catalog: MessageCatalog): string;
 
@@ -5035,6 +5038,9 @@ export function webMercatorToWgs84(point: WebMercatorPoint): LatLng;
 
 // @public
 export function wgs84ToWebMercator(position: LatLng): WebMercatorPoint;
+
+// @internal
+export function withoutRepeats(positions: readonly LatLng[]): LatLng[];
 
 // @public
 export type WktAxisOrder = "lng-lat" | "lat-lng";

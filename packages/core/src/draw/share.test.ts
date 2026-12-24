@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
 import { describe, expect, it } from "vitest";
+import type { LatLng } from "../ports/geometry";
 import { cpuMillis } from "../propertyTesting/cpuMillis";
 import {
   decodeShapes,
@@ -157,15 +158,19 @@ describe("shapes a link cannot carry", () => {
     );
   });
 
-  it("shares a polygon with two corners on the same unit, made one", () => {
-    const [first, ...others] = PARIS_POLYGON.vertices;
+  it("leaves out a polygon that would lose a corner, and shares one drawn with a repeated corner", () => {
+    const [first, second, third] = PARIS_POLYGON.vertices as LatLng[];
     const close = { lat: 48.8666002, lng: 2.3572 };
-    const shape = { ...PARIS_POLYGON, vertices: [first, ...others, close] };
-    expect(unsharableShapes([shape as DrawShape])).toEqual([]);
-    const [read] = decodeShapes(encodeShapes([shape as DrawShape]) ?? "") ?? [];
-    expect(
-      new Set(read?.vertices.map(({ lat, lng }) => `${lat} ${lng}`)).size,
-    ).toBe(3);
+    const losing = done({
+      kind: "polygon",
+      vertices: [first, second, third, close] as LatLng[],
+    });
+    expect(unsharableShapes([losing])).toEqual([losing]);
+    const repeated = done({
+      kind: "polygon",
+      vertices: [first, second, third, third] as LatLng[],
+    });
+    expect(unsharableShapes([repeated])).toEqual([]);
   });
 
   it("leaves out a shape with a position outside the world, which the link could not read back", () => {

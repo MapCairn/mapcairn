@@ -15,23 +15,13 @@ const TABBABLE = [
   '[tabindex]:not([tabindex="-1"]):not([data-focus-sentinel])',
 ].join(", ");
 
-/** Whether a closed disclosure hides the control: it is inside one, and is not its summary. */
-function inClosedDetails(control: HTMLElement): boolean {
-  const closed = control.closest<HTMLElement>("details:not([open])");
-  if (closed === null) {
-    return false;
-  }
-  if (control.parentElement !== closed || control.tagName !== "SUMMARY") {
-    return true;
-  }
-  return closed.parentElement !== null && inClosedDetails(closed.parentElement);
-}
+/** What Tab skips: hidden content, and all of a closed disclosure but its summary. */
+const SKIPPED = "[hidden], details:not([open]) > :not(summary:first-of-type)";
 
 /** The controls in the sheet that Tab can reach, in order. One in content that is hidden, or in a disclosure that is closed, is not among them. */
 export function tabbableIn(container: HTMLElement): HTMLElement[] {
   return [...container.querySelectorAll<HTMLElement>(TABBABLE)].filter(
-    (control) =>
-      control.closest("[hidden]") === null && !inClosedDetails(control),
+    (control) => control.closest(SKIPPED) === null,
   );
 }
 

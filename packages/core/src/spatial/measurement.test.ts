@@ -123,14 +123,14 @@ describe("measurePolygonArea of a ring that goes all the way round", () => {
     expect((measurePolygonArea(ring) ?? 0) / band(-60, 60)).toBeCloseTo(1, 2);
   });
 
-  it("does not take a slanted edge 360 degrees wide as one round the world", () => {
+  it("measures a slanted band around the world", () => {
     const ring = [
       [-180, 0],
       [180, 10],
       [180, 20],
       [-180, 10],
     ];
-    expect(measurePolygonArea(ring)).toBeLessThan(1);
+    expect((measurePolygonArea(ring) ?? 0) / band(5, 15)).toBeCloseTo(1, 1);
   });
 
   it.each([80, -80])(

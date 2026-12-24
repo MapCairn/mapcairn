@@ -4,7 +4,6 @@ import { parseTemplate } from "./template";
 import {
   checkColorSlot,
   checkTemplate,
-  isCategoryValue,
   isDefinitionText,
   isObject,
   type Json,
@@ -126,9 +125,6 @@ function checkCategories(
   );
   categories.forEach((category, index) => {
     const path = `style.color.categories[${index}]`;
-    if (!isCategoryValue(category.value)) {
-      problems.add(`${path}.value`, "must be text or a finite number");
-    }
     checkColorSlot(problems, category.color, `${path}.color`, "categorical");
     problems.definitionText(category.label, `${path}.label`);
     checkMarks(problems, category, path, geometry);
