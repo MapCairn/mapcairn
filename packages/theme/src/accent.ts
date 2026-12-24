@@ -217,13 +217,18 @@ function deriveRoles(
   };
 }
 
+/** The contrast of a role on an opaque background, with a translucent role as it is seen over it. */
+function seenContrast(role: string, background: string): number {
+  return contrastRatio(compositeOver(role, background), background);
+}
+
 /**
  * Whether a filled control's background holds WCAG 2.2 AA: the text on it at
  * 4.5:1, and the control at 3:1 against the surface and the raised surface
  * flattened over every representative backdrop.
  */
 function fillHolds(roles: ColorRoles, fill: string): boolean {
-  if (contrastRatio(roles.accentContrast, fill) < AA_TEXT) {
+  if (seenContrast(roles.accentContrast, fill) < AA_TEXT) {
     return false;
   }
   return (["surface", "surfaceRaised"] as const).every((surface) =>
@@ -242,8 +247,8 @@ function fillHolds(roles: ColorRoles, fill: string): boolean {
 function rowHolds(roles: ColorRoles, row: string): boolean {
   return (
     (["text", "textMuted", "accent"] as const).every(
-      (role) => contrastRatio(roles[role], row) >= AA_TEXT,
-    ) && contrastRatio(roles.controlBoundary, row) >= AA_NON_TEXT
+      (role) => seenContrast(roles[role], row) >= AA_TEXT,
+    ) && seenContrast(roles.controlBoundary, row) >= AA_NON_TEXT
   );
 }
 
