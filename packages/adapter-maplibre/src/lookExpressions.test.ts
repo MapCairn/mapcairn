@@ -3,7 +3,7 @@
 import type { MapLookRule, MapShapeLook } from "@mapcairn/core";
 import { createExpression } from "@maplibre/maplibre-gl-style-spec";
 import { describe, expect, it } from "vitest";
-import { numberProperty, propertyLook, ruleLook } from "./lookExpressions";
+import { propertyLook, ruleLook } from "./lookExpressions";
 
 const LOOK: MapShapeLook = {
   color: "#0072b2",
@@ -35,6 +35,18 @@ function evaluated(
     { type: "Point", properties: { ...properties } },
   );
 }
+
+/** The number in a property, or `missing` for none, an empty text or a yes or no. */
+const numberIn = (field: string, missing: number) => [
+  "case",
+  [
+    "any",
+    ["==", ["get", field], ""],
+    ["==", ["typeof", ["get", field]], "boolean"],
+  ],
+  missing,
+  ["to-number", ["coalesce", ["get", field], missing], missing],
+];
 
 describe("propertyLook", () => {
   it("reads each attribute from the feature's own properties", () => {
@@ -160,7 +172,7 @@ describe("ruleLook", () => {
     });
     expect(look?.width).toEqual([
       "step",
-      numberProperty("density", 10),
+      numberIn("density", 10),
       1,
       50,
       3,
@@ -169,7 +181,7 @@ describe("ruleLook", () => {
     ]);
     expect(look?.color).toEqual([
       "step",
-      numberProperty("density", 10),
+      numberIn("density", 10),
       "#0072b2",
       50,
       "#e69f00",
@@ -212,13 +224,7 @@ describe("ruleLook", () => {
         { min: 2, look: LOOK },
       ],
     });
-    expect(look?.width).toEqual([
-      "step",
-      numberProperty("density", 0),
-      1,
-      5,
-      3,
-    ]);
+    expect(look?.width).toEqual(["step", numberIn("density", 0), 1, 5, 3]);
   });
 
   it("has no look for a step rule without steps", () => {

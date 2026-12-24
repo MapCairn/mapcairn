@@ -42,7 +42,6 @@ vi.mock("maplibre-gl", async () => ({
 vi.mock("maplibre-gl/dist/maplibre-gl.css", () => ({}));
 
 import { IMAGE_WAIT_MS } from "./imageExport";
-import { numberProperty } from "./lookExpressions";
 import {
   createMapLibreMapAdapter,
   MapLibreMapAdapter,
@@ -174,6 +173,18 @@ function loadReliefStyle(map: FakeMap): void {
 }
 
 const layerIds = (map: FakeMap) => map.styleLayers.map((layer) => layer.id);
+
+/** The number in a property, or `missing` for none, an empty text or a yes or no. */
+const numberIn = (field: string, missing: number) => [
+  "case",
+  [
+    "any",
+    ["==", ["get", field], ""],
+    ["==", ["typeof", ["get", field]], "boolean"],
+  ],
+  missing,
+  ["to-number", ["coalesce", ["get", field], missing], missing],
+];
 
 describe("MapLibreMapAdapter", () => {
   it("is built fresh by the factory", () => {
@@ -3048,7 +3059,7 @@ describe("MapLibreMapAdapter data layers", () => {
       const line = spec(map, "mapcairn:districts:v1-line-solid");
       expect(line.paint["line-width"]).toEqual([
         "step",
-        numberProperty("rank", 0),
+        numberIn("rank", 0),
         1.5,
         5,
         3,
@@ -3062,11 +3073,7 @@ describe("MapLibreMapAdapter data layers", () => {
           true,
           false,
         ],
-        [
-          "==",
-          ["step", numberProperty("rank", 0), "solid", 5, "dashed"],
-          "solid",
-        ],
+        ["==", ["step", numberIn("rank", 0), "solid", 5, "dashed"], "solid"],
       ]);
     });
 
@@ -3241,7 +3248,7 @@ describe("MapLibreMapAdapter data layers", () => {
         maxzoom: 11,
       });
       expect(spec(map, "mapcairn:events:heat").paint["heatmap-weight"]).toEqual(
-        numberProperty("size", 1),
+        numberIn("size", 1),
       );
     });
 
