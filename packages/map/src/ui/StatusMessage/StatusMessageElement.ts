@@ -268,7 +268,7 @@ export class StatusMessageElement extends PrivateElement {
       return;
     }
     this.#remaining ??= Math.max(this.autoDismissMs, MIN_AUTO_DISMISS_MS);
-    this.#startedAt = Date.now();
+    this.#startedAt = performance.now();
     this.#timer = setTimeout(() => this.#expire(), this.#remaining);
   }
 
@@ -281,7 +281,7 @@ export class StatusMessageElement extends PrivateElement {
     this.#timer = undefined;
     this.#remaining = Math.max(
       0,
-      (this.#remaining ?? 0) - (Date.now() - this.#startedAt),
+      (this.#remaining ?? 0) - (performance.now() - this.#startedAt),
     );
   }
 

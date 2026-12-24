@@ -69,7 +69,7 @@ interface Channel {
 export interface AnnouncerHost {
   /** Writes the text of one live region. */
   readonly setText: (priority: AnnouncePriority, text: string) => void;
-  /** The current time in milliseconds. Defaults to `Date.now`. */
+  /** A clock in milliseconds that is never set back. Defaults to `performance.now`. */
   readonly now?: () => number;
 }
 
@@ -118,7 +118,7 @@ function emptyChannel(): Channel {
  */
 export function createAnnouncer({
   setText,
-  now = Date.now,
+  now = () => performance.now(),
 }: AnnouncerHost): Announcer {
   const channels: Record<AnnouncePriority, Channel> = {
     polite: emptyChannel(),

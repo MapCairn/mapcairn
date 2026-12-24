@@ -166,7 +166,7 @@ export function createSuggestionsSession(
     if (!slowDown && failures < SUGGEST_FAILURE_LIMIT) {
       return;
     }
-    pausedUntil = Date.now() + SUGGEST_COOLDOWN_MS;
+    pausedUntil = performance.now() + SUGGEST_COOLDOWN_MS;
     if (!toldUnavailable) {
       toldUnavailable = true;
       polite(announceSuggestionsUnavailable());
@@ -178,7 +178,7 @@ export function createSuggestionsSession(
     text: string,
     own: AbortController,
   ): Promise<void> {
-    if (Date.now() < pausedUntil) {
+    if (performance.now() < pausedUntil) {
       show(NONE);
       return;
     }
