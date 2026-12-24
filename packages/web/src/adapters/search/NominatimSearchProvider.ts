@@ -64,7 +64,7 @@ export interface NominatimSearchProviderOptions {
   readonly minIntervalMs?: number;
   /**
    * The most bytes of an answer that are read before the request fails as
-   * `"failed"`. Defaults to 256 KiB.
+   * `"invalid"`. Defaults to 256 KiB.
    */
   readonly maxResponseBytes?: number;
 }
