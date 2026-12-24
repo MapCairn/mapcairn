@@ -2448,6 +2448,23 @@ describe("MapLibreMapAdapter", () => {
       });
     });
 
+    it("ends a drag where it was when a finger that is not on the map joins it", async () => {
+      const { adapter, map } = await mounted();
+      adapter.setEditHandles([HANDLE]);
+      const drags: MapEvents["handleDrag"][] = [];
+      adapter.on("handleDrag", (drag) => drags.push(drag));
+      const between = { lat: HANDLE.position.lat + 5, lng: 0 };
+      const point = map.project([between.lng, between.lat]);
+      map.fire("touchstart", pointerEvent(map, HANDLE.position));
+      // Only the move tells of it: the finger landed on another element.
+      map.fire(
+        "touchmove",
+        pointerEvent(map, between, { points: [point, point] }),
+      );
+      expect(drags.map(({ phase }) => phase)).toEqual(["start", "end"]);
+      expect(drags[1]?.position).toEqual(HANDLE.position);
+    });
+
     it("ends a canceled touch where the finger last was, and not as a tap", async () => {
       const { adapter, map } = await mounted();
       adapter.setEditHandles([HANDLE]);

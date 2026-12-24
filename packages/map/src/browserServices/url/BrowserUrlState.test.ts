@@ -275,6 +275,16 @@ describe("BrowserUrlState", () => {
     expect(window.location.hash).toBe("");
   });
 
+  it("leaves an address that a person changed while a write waited", () => {
+    window.history.replaceState(null, "", "/map#basemap=old");
+    const { url, timers } = make();
+    url.write({ basemapId: "dark" });
+    window.history.replaceState(null, "", "/map#basemap=pasted");
+    expect(url.read()).toEqual({ basemapId: "pasted" });
+    timers.runAll();
+    expect(window.location.hash).toBe("#basemap=pasted");
+  });
+
   it("keeps a waiting write when only the query string changed", () => {
     window.history.replaceState(null, "", "/map?a=1");
     const { url } = make();

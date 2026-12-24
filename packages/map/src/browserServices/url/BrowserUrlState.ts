@@ -40,10 +40,21 @@ export interface BrowserUrlStateOptions {
   readonly timers?: UrlStateTimers;
 }
 
-/** A write that has not reached the address, and the path of the page it is for. */
+/** A write that has not reached the address, and the path and hash it is to replace. */
 interface PendingWrite {
   readonly value: UrlStateValue;
   readonly pathname: string | undefined;
+  readonly hash: string | undefined;
+}
+
+/** Whether the address is still the one a write was made for: no navigation or pasted link has replaced it. */
+function isFor(
+  pending: PendingWrite,
+  location: UrlStateWindow["location"] | undefined,
+): boolean {
+  return (
+    pending.pathname === location?.pathname && pending.hash === location?.hash
+  );
 }
 
 const DEFAULT_DEBOUNCE_MS = 300;
@@ -72,7 +83,8 @@ function defaultDocument(): UrlStateDocument | undefined {
  *   the back button is never spammed. The path and query string are kept, and
  *   so is `history.state`. A write
  *   that would not change the hash does nothing, and one still waiting when the
- *   path changes is dropped, because it belongs to the page that was left.
+ *   path or the hash changes is dropped, because it belongs to the address
+ *   that was left.
  *
  *   A pending write is applied at once when the page is hidden or leaves
  *   (`pagehide`, or `visibilitychange` to hidden), which is the only reliable
@@ -108,7 +120,7 @@ export class BrowserUrlState implements UrlState {
       const location = this.#getWindow()?.location;
       const pending = this.#pending;
       return parseUrlHash(
-        pending !== undefined && pending.pathname === location?.pathname
+        pending !== undefined && isFor(pending, location)
           ? serializeUrlHash(pending.value)
           : (location?.hash ?? ""),
       );
@@ -118,9 +130,11 @@ export class BrowserUrlState implements UrlState {
   }
 
   write(value: UrlStateValue): void {
+    const location = this.#getWindow()?.location;
     this.#pending = {
       value,
-      pathname: this.#getWindow()?.location.pathname,
+      pathname: location?.pathname,
+      hash: location?.hash,
     };
     this.#listen();
     this.#cancelTimer();
@@ -154,7 +168,7 @@ export class BrowserUrlState implements UrlState {
     try {
       const { pathname, search } = win.location;
       const hash = serializeUrlHash(pending.value);
-      if (pathname !== pending.pathname || hash === win.location.hash) {
+      if (!isFor(pending, win.location) || hash === win.location.hash) {
         return;
       }
       win.history.replaceState(

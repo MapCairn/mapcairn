@@ -70,6 +70,17 @@ describe("setMode", () => {
     ).not.toBeNull();
   });
 
+  it("returns to the kind of a finished shape that undo opens again", () => {
+    const state = run([
+      ...TRIANGLE,
+      { type: "finish" },
+      { type: "setMode", kind: "line" },
+      { type: "undo" },
+    ]);
+    expect(draftOf(state)?.kind).toBe("polygon");
+    expect(state.mode).toBe("polygon");
+  });
+
   it("changes the mode that new shapes use", () => {
     const state = run([{ type: "setMode", kind: "line" }]);
     expect(state.mode).toBe("line");

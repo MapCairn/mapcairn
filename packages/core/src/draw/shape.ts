@@ -96,12 +96,36 @@ function validatePolygon(vertices: readonly LatLng[]): DrawIssue | null {
   if (verticesCollinear(vertices)) {
     return "degenerate";
   }
-  // A polygon across the antimeridian is drawn the short way round, where
-  // edges that meet in plain longitudes may not.
-  return polygonSelfIntersects(vertices) &&
-    polygonSelfIntersects(unwrapLongitudes(vertices, vertices[0]?.lng ?? 0))
-    ? "self-intersecting"
-    : null;
+  return edgesCross(vertices) ? "self-intersecting" : null;
+}
+
+/** Longitudes further apart than this are drawn the short way, across the antimeridian. */
+const HALF_TURN = 180;
+const FULL_TURN = 360;
+
+/**
+ * Whether a polygon's edges cross or touch as they are drawn, each the short
+ * way round. A ring that goes all the way round, as a box of the whole world
+ * or a ring about a pole does, has no plane it is simple in, so it is refused
+ * only when its edges also cross in plain longitudes.
+ */
+function edgesCross(vertices: readonly LatLng[]): boolean {
+  const first = vertices[0] as LatLng;
+  const spans = vertices.map((vertex, index) =>
+    Math.abs(
+      vertex.lng - (vertices[index - 1] ?? vertices.at(-1) ?? first).lng,
+    ),
+  );
+  if (spans.every((span) => span <= HALF_TURN)) {
+    return polygonSelfIntersects(vertices);
+  }
+  const closed = unwrapLongitudes([...vertices, first], first.lng);
+  const goesRound =
+    closed.at(-1)?.lng !== first.lng || spans.some((span) => span >= FULL_TURN);
+  return (
+    polygonSelfIntersects(closed.slice(0, -1)) &&
+    (!goesRound || polygonSelfIntersects(vertices))
+  );
 }
 
 function validateCircle(shape: DrawShape): DrawIssue | null {
@@ -119,7 +143,8 @@ function validateCircle(shape: DrawShape): DrawIssue | null {
  * Whether a shape could be finished as it stands, and if not, why.
  * @returns `null` when the shape is valid. A line needs two different
  *   positions, a polygon three that are not on one line and whose edges do
- *   not cross or touch, and a circle a radius above zero and within
+ *   not cross or touch as they are drawn (the short way across the
+ *   antimeridian), and a circle a radius above zero and within
  *   {@link MAX_CIRCLE_RADIUS_METERS}. Lines may cross themselves.
  *
  * @internal

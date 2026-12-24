@@ -768,13 +768,15 @@ function followSelection(
   after: DrawState,
   action: DrawAction,
 ): DrawState {
+  const draft = draftOf(after);
   const moved =
+    draft !== null ||
     action.type === "select" ||
     after.selection?.shapeId !== before.selection?.shapeId;
   if (!moved) {
     return after;
   }
-  const shape = draftOf(after) ?? selectedShape(after);
+  const shape = draft ?? selectedShape(after);
   if (!shape || shape.kind === after.mode) {
     return after;
   }

@@ -594,7 +594,13 @@ export class MapLibreMapAdapter implements MapAdapter {
       }
     });
     listen("mousemove", (event) => this.editHandles.move(event, "mouse"));
-    listen("touchmove", (event) => this.editHandles.move(event, "touch"));
+    listen("touchmove", (event) => {
+      // A finger that landed off the map is told of here alone.
+      if (event.points.length > 1) {
+        this.editHandles.cancel();
+      }
+      this.editHandles.move(event, "touch");
+    });
     listen("mouseup", (event) => this.editHandles.release(event));
     listen("touchend", (event) => this.editHandles.release(event));
     listen("touchcancel", () => this.editHandles.cancel());

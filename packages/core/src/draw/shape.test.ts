@@ -241,6 +241,18 @@ describe("a polygon across the antimeridian", () => {
     );
   });
 
+  it("is refused when its edges cross as they are drawn and not in plain longitudes", () => {
+    const crossed = [p(-179, -15), p(-178, -14), p(178, -18), p(-177, -18)];
+    expect(validateShape({ ...across, vertices: crossed })).toBe(
+      "self-intersecting",
+    );
+  });
+
+  it("still accepts a ring around a pole", () => {
+    const pole = [p(0, -70), p(90, -71), p(180, -69), p(-90, -70)];
+    expect(validateShape({ ...across, vertices: pole })).toBeNull();
+  });
+
   it("still accepts a box around the whole world", () => {
     const world = [p(-180, -80), p(180, -80), p(180, 80), p(-180, 80)];
     expect(validateShape({ ...across, vertices: world })).toBeNull();
