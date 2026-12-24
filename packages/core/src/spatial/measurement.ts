@@ -49,7 +49,7 @@ export function measurePolygonArea(
     first[0] === last[0] && first[1] === last[1]
       ? positions
       : [...positions, first];
-  const ring = unwrapRing(closed, crossesWorldBothWays(closed));
+  const ring = ringAsDrawn(closed);
   const start = ring[0] as Position;
   const end = ring.at(-1) as Position;
   if (start[0] === end[0]) {
@@ -92,6 +92,20 @@ function crossesWorldBothWays(closed: readonly Position[]): boolean {
     spans.some((span) => span !== 0) &&
     spans.reduce((sum, span) => sum + span, 0) === 0
   );
+}
+
+/**
+ * The closed ring as it lies on the map. Edges from -180 to 180 go round the
+ * world only where they cancel out and the ring has no width without them, as
+ * a box around the world has none: a ring that has some crosses the
+ * antimeridian and names it twice on each edge.
+ */
+function ringAsDrawn(closed: readonly Position[]): Position[] {
+  const short = unwrapRing(closed, false);
+  const hasWidth = short.some(([longitude]) => longitude !== short[0]?.[0]);
+  return !hasWidth && crossesWorldBothWays(closed)
+    ? unwrapRing(closed, true)
+    : short;
 }
 
 /**

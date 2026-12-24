@@ -157,6 +157,17 @@ describe("shapes a link cannot carry", () => {
     );
   });
 
+  it("shares a polygon with two corners on the same unit, made one", () => {
+    const [first, ...others] = PARIS_POLYGON.vertices;
+    const close = { lat: 48.8666002, lng: 2.3572 };
+    const shape = { ...PARIS_POLYGON, vertices: [first, ...others, close] };
+    expect(unsharableShapes([shape as DrawShape])).toEqual([]);
+    const [read] = decodeShapes(encodeShapes([shape as DrawShape]) ?? "") ?? [];
+    expect(
+      new Set(read?.vertices.map(({ lat, lng }) => `${lat} ${lng}`)).size,
+    ).toBe(3);
+  });
+
   it("leaves out a shape with a position outside the world, which the link could not read back", () => {
     const outside = done({ kind: "point", vertices: [p(400, 95)] }, "o");
     expect(unsharableShapes([outside, POINT])).toEqual([outside]);

@@ -118,7 +118,9 @@ function linkPart(shape: DrawShape): string | null {
  * The finished, valid shapes that {@link encodeShapes} leaves out because a
  * link cannot carry them: a circle of under a meter, and a line or polygon
  * too small to keep its shape when its positions are whole units of
- * 0.00001 degrees (about a meter). A caller says so, and offers a file.
+ * 0.00001 degrees (about a meter). A larger one keeps its place in the link,
+ * with corners that fall on the same unit made one. A caller says what is
+ * left out, and offers a file.
  */
 export function unsharableShapes(
   shapes: readonly DrawShape[],

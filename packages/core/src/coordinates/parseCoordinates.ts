@@ -302,7 +302,12 @@ function tokenize(text: string, words: Words): readonly Token[] | null {
     }
     index = read.end;
   }
-  return tokens;
+  // A letter after the last value too ("26.2 S28.3 E") says each follows its own.
+  return tokens.at(-1)?.kind === "hemisphere"
+    ? tokens.map((token) =>
+        token.kind === "hemisphere" ? { ...token, leads: false } : token,
+      )
+    : tokens;
 }
 
 /** One value of the pair, before it is known whether it is a latitude or a longitude. */
@@ -487,7 +492,8 @@ function readPair(text: string, words: Words): LatLng | null {
  *   minutes when there are no seconds
  * - hemisphere letters (N, S, E, W or the words) before or after a value,
  *   in either order; a negative sign cannot be combined with a letter. One
- *   written against the value after it ("26.2 E28.3") belongs to that value.
+ *   written against the value after it ("26.2 E28.3") belongs to that value,
+ *   unless that value has a letter of its own after it ("26.2 S28.3 E").
  *   Pass `hemispheres` (`hemispheresFor(catalog)`) to read the letters of
  *   the language in use as well, so "26.20410° S, 28.04730° O" reads back in
  *   a language that writes O for east; N, S, E and W are always read. Pass `words`

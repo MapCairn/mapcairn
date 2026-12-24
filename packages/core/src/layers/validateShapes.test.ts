@@ -267,6 +267,15 @@ describe("validating a shape style", () => {
       },
       "style.color.categories[0].dash:",
     ],
+    ...[true, Number.NaN, null, {}].map(
+      (value): [string, (c: Json) => void, string] => [
+        `a category whose value is ${JSON.stringify(value)}`,
+        (c) => {
+          ((c.categories as Json[])[0] as Json).value = value;
+        },
+        "style.color.categories[0].value: must be",
+      ],
+    ),
     [
       "a category with no value",
       (c) => {

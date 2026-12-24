@@ -645,6 +645,13 @@ describe("a hemisphere letter written against the value after it", () => {
     expect(parseCoordinates(text)).toEqual(position);
   });
 
+  it.each(["26.2 S28.3 E", "26.2° S28.3° E", "26°12' S28°18' E"])(
+    "belongs to the value before it when the last value has its own, as in %s",
+    (text) => {
+      expect(parseCoordinates(text)).toEqual({ lat: -26.2, lng: 28.3 });
+    },
+  );
+
   it("belongs to the value before it when it touches both", () => {
     expect(parseCoordinates("26.2S28.3")).toEqual({ lat: -26.2, lng: 28.3 });
   });

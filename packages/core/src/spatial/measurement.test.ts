@@ -123,6 +123,16 @@ describe("measurePolygonArea of a ring that goes all the way round", () => {
     expect((measurePolygonArea(ring) ?? 0) / band(-60, 60)).toBeCloseTo(1, 2);
   });
 
+  it("does not take a slanted edge 360 degrees wide as one round the world", () => {
+    const ring = [
+      [-180, 0],
+      [180, 10],
+      [180, 20],
+      [-180, 10],
+    ];
+    expect(measurePolygonArea(ring)).toBeLessThan(1);
+  });
+
   it.each([80, -80])(
     "measures the cap around the nearer pole, at %s degrees",
     (lat) => {
@@ -131,24 +141,44 @@ describe("measurePolygonArea of a ring that goes all the way round", () => {
     },
   );
 
-  it("keeps a ring that names the antimeridian both ways small", () => {
-    const ring = [
-      [179, 0],
-      [180, 0],
-      [-180, 0],
-      [-179, 0],
-      [-179, 1],
-      [179, 1],
-    ];
-    const plain = [
-      [0, 0],
-      [2, 0],
-      [2, 1],
-      [0, 1],
-    ];
-    expect(measurePolygonArea(ring)).toBeCloseTo(
-      measurePolygonArea(plain) ?? 0,
-      -3,
-    );
-  });
+  it.each([
+    [
+      "one edge",
+      [
+        [179, 0],
+        [180, 0],
+        [-180, 0],
+        [-179, 0],
+        [-179, 1],
+        [179, 1],
+      ],
+    ],
+    [
+      "both edges",
+      [
+        [179, 0],
+        [180, 0],
+        [-180, 0],
+        [-179, 0],
+        [-179, 1],
+        [-180, 1],
+        [180, 1],
+        [179, 1],
+      ],
+    ],
+  ])(
+    "keeps a ring that names the antimeridian both ways on %s small",
+    (_, ring) => {
+      const plain = [
+        [0, 0],
+        [2, 0],
+        [2, 1],
+        [0, 1],
+      ];
+      expect(measurePolygonArea(ring)).toBeCloseTo(
+        measurePolygonArea(plain) ?? 0,
+        -3,
+      );
+    },
+  );
 });
