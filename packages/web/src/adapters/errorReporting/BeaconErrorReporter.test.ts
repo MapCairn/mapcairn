@@ -109,6 +109,40 @@ describe("BeaconErrorReporter", () => {
       );
     });
 
+    it.each([
+      ["a bracket before the hash", "/map?q=a(b)#map=18/-33.92530/18.42410"],
+      [
+        "a quotation mark before the hash",
+        "/map?q=a'b#map=18/-33.92530/18.42410",
+      ],
+      [
+        "another address right after it",
+        '","https://tiles.example/18/-33.92530',
+      ],
+    ])("cuts the position out of an address with %s", async (_, rest) => {
+      new BeaconErrorReporter().report(
+        new Error(`at ${window.location.origin}${rest} failed`),
+        "error",
+      );
+
+      const [, blob] = sendBeacon.mock.calls[0] as [string, Blob];
+      const { message } = await readBeaconBody(blob);
+      expect(message).not.toContain("33.92530");
+      expect(message).toMatch(/ failed$/);
+    });
+
+    it("cuts an origin that only starts like this one to its origin", async () => {
+      const other = `${window.location.origin}.other.example`;
+      new BeaconErrorReporter().report(
+        new Error(`${other}/18/144487/157301.pbf failed`),
+        "error",
+      );
+
+      const [, blob] = sendBeacon.mock.calls[0] as [string, Blob];
+      const { message } = await readBeaconBody(blob);
+      expect(message).toBe(`${other} failed`);
+    });
+
     it("sends the same error at most once per page load", () => {
       const reporter = new BeaconErrorReporter();
       const error = new Error("repeat");

@@ -76,8 +76,13 @@ function messageOf(error: unknown): string {
     : FALLBACK_MESSAGE;
 }
 
-/** A web address in an error's text, up to a space, a quotation mark or a bracket. */
-const ADDRESS = /https?:\/\/[^\s"'`<>()]+/g;
+/**
+ * A web address in an error's text, up to a space or the next address. A
+ * quotation mark or a bracket ends it only where nothing else follows, because
+ * an address can hold one before its hash.
+ */
+const ADDRESS =
+  /https?:\/\/(?:(?!https?:\/\/)\S)*(?!https?:\/\/)[^\s"'`<>()]/gi;
 
 /**
  * Cuts from each address in a text what can hold a position: the query and
@@ -88,7 +93,7 @@ function withoutPlaces(value: string, origin: string): string {
   return value.replace(ADDRESS, (address) =>
     address.startsWith(`${origin}/`)
       ? (address.split(/[?#]/, 1)[0] as string)
-      : (/^https?:\/\/[^/?#]+/.exec(address)?.[0] ?? ""),
+      : (/^https?:\/\/[^/?#]+/i.exec(address)?.[0] ?? ""),
   );
 }
 
