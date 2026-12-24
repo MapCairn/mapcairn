@@ -596,15 +596,16 @@ export interface MapHandleDrag {
   readonly id: string;
   /**
    * `start` when the pointer goes down on the handle, `move` while it travels
-   * (only once it has left the click tolerance), `end` when it is released
-   * or canceled.
+   * (only once it has left the click tolerance), `end` when it is released,
+   * is canceled or is joined by a second finger.
    */
   readonly phase: "start" | "move" | "end";
-  /** Where the pointer is. */
+  /** Where the pointer is, or last was when the press was cut short. */
   readonly position: LatLng;
   /**
    * True once the pointer has traveled beyond the click tolerance since it
-   * went down. An `end` with `moved` false is a tap on the handle.
+   * went down, and on the `end` of a press that was cut short. An `end` with
+   * `moved` false is a tap on the handle.
    */
   readonly moved: boolean;
 }

@@ -2,6 +2,7 @@
 // Copyright MapCairn contributors
 import type {
   BasemapDefinition,
+  MapEvents,
   MapHeatmap,
   MapMountOptions,
   MapShapeLook,
@@ -2424,6 +2425,50 @@ describe("MapLibreMapAdapter", () => {
       expect(handlers).not.toHaveBeenCalled();
     });
 
+    it("ends a drag where it was when a second finger lands, so a pinch does not pull the handle", async () => {
+      const { adapter, map } = await mounted();
+      adapter.setEditHandles([HANDLE]);
+      const drags: MapEvents["handleDrag"][] = [];
+      adapter.on("handleDrag", (drag) => drags.push(drag));
+      const between = {
+        lat: HANDLE.position.lat + 5,
+        lng: HANDLE.position.lng,
+      };
+      const point = map.project([between.lng, between.lat]);
+      map.fire("touchstart", pointerEvent(map, HANDLE.position));
+      // The engine gives a touch with two fingers the point between them.
+      const pinch = pointerEvent(map, between, { points: [point, point] });
+      map.fire("touchstart", pinch);
+      map.fire("touchmove", pinch);
+      map.fire("touchend", pinch);
+      expect(drags.map(({ phase }) => phase)).toEqual(["start", "end"]);
+      expect(drags[1]).toMatchObject({
+        position: HANDLE.position,
+        moved: true,
+      });
+    });
+
+    it("ends a canceled touch where the finger last was, and not as a tap", async () => {
+      const { adapter, map } = await mounted();
+      adapter.setEditHandles([HANDLE]);
+      const drags: MapEvents["handleDrag"][] = [];
+      adapter.on("handleDrag", (drag) => drags.push(drag));
+      map.fire("touchstart", pointerEvent(map, HANDLE.position));
+      // A canceled touch has no fingers left, which the engine reads as its corner.
+      const corner = map.unproject([0, 0]);
+      map.fire("touchcancel", {
+        ...pointerEvent(map, corner),
+        point: { x: 0, y: 0 },
+        points: [],
+      });
+      expect(drags[1]).toEqual({
+        id: HANDLE.id,
+        phase: "end",
+        position: HANDLE.position,
+        moved: true,
+      });
+    });
+
     it("ends a press when the touch is canceled", async () => {
       const { adapter, map } = await mounted();
       adapter.setEditHandles([HANDLE]);
@@ -2985,7 +3030,7 @@ describe("MapLibreMapAdapter data layers", () => {
       const line = spec(map, "mapcairn:districts:v1-line-solid");
       expect(line.paint["line-width"]).toEqual([
         "step",
-        ["to-number", ["get", "rank"], 0],
+        ["to-number", ["coalesce", ["get", "rank"], 0], 0],
         1.5,
         5,
         3,
@@ -3001,7 +3046,13 @@ describe("MapLibreMapAdapter data layers", () => {
         ],
         [
           "==",
-          ["step", ["to-number", ["get", "rank"], 0], "solid", 5, "dashed"],
+          [
+            "step",
+            ["to-number", ["coalesce", ["get", "rank"], 0], 0],
+            "solid",
+            5,
+            "dashed",
+          ],
           "solid",
         ],
       ]);
@@ -3178,7 +3229,7 @@ describe("MapLibreMapAdapter data layers", () => {
         maxzoom: 11,
       });
       expect(spec(map, "mapcairn:events:heat").paint["heatmap-weight"]).toEqual(
-        ["to-number", ["get", "size"], 1],
+        ["to-number", ["coalesce", ["get", "size"], 1], 1],
       );
     });
 
