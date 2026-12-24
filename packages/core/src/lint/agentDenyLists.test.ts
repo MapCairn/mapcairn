@@ -171,14 +171,8 @@ const RELEASE_GATE_COMMANDS = [
   "gh api repos/MapCairn/mapcairn/actions/runs/1/rerun-failed-jobs -X POST",
 ];
 
-/** The one command Claude Code asks about instead of denying. */
-const ASKED_NAME = "publish";
-
-/** The commands Claude Code still denies. */
-const CLAUDE_DENIED_NAMES = NAMES.filter((name) => name !== ASKED_NAME);
-
-/** Publish commands of the release guide and other forms that have to prompt. */
-const ASKED_PUBLISH = [
+/** Publish commands of the release guide and other forms of a publish by hand. */
+const HAND_PUBLISH = [
   "npm publish mapcairn-core-0.1.0-rc.1.tgz --access public --tag next",
   "npm publish /tmp/mapcairn-sdk-0.3.0.tgz --access public --provenance",
   ...LAUNCHED_PUBLISH,
@@ -203,6 +197,33 @@ const ALLOWED_RELEASE_STEPS = [
 const DENIED_GATE_COMMANDS = RELEASE_GATE_COMMANDS.filter(
   (command) => !ALLOWED_RELEASE_STEPS.includes(command),
 );
+
+/** Rewriting a remote branch or tag, or throwing away work that is not committed. */
+const DENIED_GIT_COMMANDS = [
+  "git push --force origin main",
+  "git push origin main --force",
+  "git push -f origin main",
+  "git push origin main -f",
+  "git push origin +main",
+  "git push origin :refs/tags/v1.0.0",
+  "git push origin --delete v1.0.0",
+  "git reset --hard",
+  "git reset --hard origin/main",
+  "git checkout -- packages/core",
+  "git stash drop stash@{0}",
+  "git clean -fdx",
+];
+
+/** Git commands the skills use, which the rules above must not catch. */
+const ORDINARY_GIT_COMMANDS = [
+  "git push -u origin feat/x",
+  "git push --force-with-lease origin feat/x:feat/x",
+  "git push origin --delete feat/old",
+  "git restore packages/core/src/index.ts",
+  "git checkout -b feat/x origin/main",
+  "git stash push -m wip",
+  "git worktree remove .claude/worktrees/x",
+];
 
 /** Deleting a release or an asset, and bypassing a ruleset at merge: denied in Claude Code. */
 const DENIED_GH_COMMANDS = [
@@ -313,7 +334,6 @@ describe("Claude Code, .claude/settings.json", () => {
       permissions: { ask?: string[]; allow?: string[] };
     }
   ).permissions;
-  const askRules = permissions.ask ?? [];
   const allowRules = permissions.allow ?? [];
 
   /** The commands of a list that no rule matches. */
@@ -337,21 +357,25 @@ describe("Claude Code, .claude/settings.json", () => {
     );
   }
 
-  const asked = [...throughEveryLauncher(ASKED_NAME), ...ASKED_PUBLISH];
-
   it.each(["Bash", "PowerShell"])(
-    "asks before a publish in %s however it is started",
+    "denies a publish by hand in %s however it is started",
     (shell) => {
-      expect(unmatched(askRules, shell, asked)).toEqual([]);
+      expect(unmatched(rules, shell, HAND_PUBLISH)).toEqual([]);
     },
   );
 
   it.each(["Bash", "PowerShell"])(
-    "has no deny rule in %s that would beat one of those prompts",
+    "has no deny rule in %s that would beat a release step a request names",
     (shell) => {
-      expect(
-        matched(rules, shell, [...asked, ...ALLOWED_RELEASE_STEPS]),
-      ).toEqual([]);
+      expect(matched(rules, shell, ALLOWED_RELEASE_STEPS)).toEqual([]);
+    },
+  );
+
+  it.each(["Bash", "PowerShell"])(
+    "denies in %s a forced push, a tag removal and throwing work away, and leaves ordinary git alone",
+    (shell) => {
+      expect(unmatched(rules, shell, DENIED_GIT_COMMANDS)).toEqual([]);
+      expect(matched(rules, shell, ORDINARY_GIT_COMMANDS)).toEqual([]);
     },
   );
 
@@ -384,8 +408,8 @@ describe("Claude Code, .claude/settings.json", () => {
     (shell) => {
       expect(
         matched(allowRules, shell, [
-          ...asked,
-          ...CLAUDE_DENIED_NAMES.flatMap(throughEveryLauncher),
+          ...HAND_PUBLISH,
+          ...NAMES.flatMap(throughEveryLauncher),
           ...DENIED_GATE_COMMANDS,
           ...DENIED_GH_COMMANDS,
         ]).filter(
@@ -396,26 +420,28 @@ describe("Claude Code, .claude/settings.json", () => {
   );
 
   it.each(["Bash", "PowerShell"])(
-    "denies every other command in %s however it is started, bare or with arguments",
+    "denies every command in %s however it is started, bare or with arguments",
     (shell) => {
-      const commands = CLAUDE_DENIED_NAMES.flatMap(throughEveryLauncher);
+      const commands = NAMES.flatMap(throughEveryLauncher);
       expect(
         unmatched(rules, shell, [...commands, ...DENIED_GATE_COMMANDS]),
       ).toEqual([]);
     },
   );
 
-  it("denies the other commands through npx and a pinned npx in Bash", () => {
-    const commands = CLAUDE_DENIED_NAMES.flatMap((name) => [
+  it("denies the commands through npx, a pinned npx, corepack and pnpm in Bash", () => {
+    const commands = NAMES.flatMap((name) => [
       ...(COMMANDS.includes(name) ? npmCommands(name, true) : []),
       ...pinnedNpx(name),
       `corepack npm ${name}`,
+      `pnpm exec npm ${name}`,
+      `pnpm dlx npm@11 ${name} --tag next`,
     ]);
     expect(unmatched(rules, "Bash", commands)).toEqual([]);
   });
 
   it.each(["Bash", "PowerShell"])(
-    "denies a staged publish in %s through another launcher, whose publish rules would otherwise only ask",
+    "denies a staged publish in %s through another launcher",
     (shell) => {
       const staged = [
         "pnpm",
@@ -437,20 +463,17 @@ describe("Claude Code, .claude/settings.json", () => {
     },
   );
 
-  it("asks about nothing but a publish", () => {
-    for (const shell of ["Bash", "PowerShell"]) {
-      const others = [
-        ...CLAUDE_DENIED_NAMES.map((name) => `npm ${name} @mapcairn/core`),
-        ...ALLOWED_COMMANDS,
-        ...REGISTRY_QUERIES,
-        ...DENIED_GATE_COMMANDS,
-      ];
-      expect(matched(askRules, shell, others)).toEqual([]);
-    }
-    for (const rule of askRules) {
-      expect(rule).toMatch(/[ (]publish( \*)?\)$/);
-      expect(rule).not.toContain("publish-existing");
-    }
+  it("asks about nothing: a step is allowed or denied", () => {
+    expect(permissions.ask ?? []).toEqual([]);
+  });
+
+  it("repeats every Bash deny rule for PowerShell", () => {
+    const powershell = new Set(innerPatterns(rules, "PowerShell"));
+    expect(
+      innerPatterns(rules, "Bash").filter(
+        (pattern) => !powershell.has(pattern),
+      ),
+    ).toEqual([]);
   });
 
   it("leaves the release skill's commands and the checks alone", () => {
@@ -461,7 +484,7 @@ describe("Claude Code, .claude/settings.json", () => {
     }
   });
 
-  it("holds only the publish rules, the reviewers' write guard and the pull request footer setting, never a person's own permissions, and its allowances are the release steps a request names", () => {
+  it("holds only the publish, git and credential rules, the reviewers' write guard and the pull request footer setting, never a person's own permissions, and its allowances are the release steps a request names", () => {
     const settings = readJson(".claude/settings.json");
     expect(Object.keys(settings).sort()).toEqual([
       "attribution",
@@ -487,7 +510,6 @@ describe("Claude Code, .claude/settings.json", () => {
     });
     expect(Object.keys(settings.permissions as object).sort()).toEqual([
       "allow",
-      "ask",
       "deny",
     ]);
     expect(innerPatterns(allowRules, "Bash").sort()).toEqual([
@@ -498,9 +520,7 @@ describe("Claude Code, .claude/settings.json", () => {
       "gh release *",
       "gh run *",
     ]);
-    expect(
-      [...rules, ...askRules].filter((rule) => rule.includes("release.yml")),
-    ).toEqual([]);
+    expect(rules.filter((rule) => rule.includes("release.yml"))).toEqual([]);
   });
 });
 
