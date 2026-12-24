@@ -760,8 +760,8 @@ function importShapes(
  * selection to a shape of another kind (selecting, importing, undo and redo),
  * the mode becomes that kind, so the switch never reads Line while an area is
  * being edited. A `select` always counts, even of the shape already selected.
- * Choosing a kind while the same shape stays selected is left alone, and so is
- * a shape being drawn, which owns the mode.
+ * Choosing a kind while the same shape stays selected is left alone. A shape
+ * being drawn owns the mode, so undo that brings one back brings its kind.
  */
 function followSelection(
   before: DrawState,
@@ -774,8 +774,8 @@ function followSelection(
   if (!moved) {
     return after;
   }
-  const shape = selectedShape(after);
-  if (!shape || draftOf(after) || shape.kind === after.mode) {
+  const shape = draftOf(after) ?? selectedShape(after);
+  if (!shape || shape.kind === after.mode) {
     return after;
   }
   return { ...after, mode: shape.kind };

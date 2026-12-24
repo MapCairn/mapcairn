@@ -55,6 +55,21 @@ describe("initial state", () => {
 });
 
 describe("setMode", () => {
+  it("returns to the kind of an unfinished shape that undo brings back", () => {
+    const state = run([
+      add(0, 0),
+      add(1, 0),
+      { type: "setMode", kind: "line" },
+      { type: "undo" },
+    ]);
+    expect(draftOf(state)?.kind).toBe("polygon");
+    expect(state.mode).toBe("polygon");
+    // Choosing the kind being drawn keeps the shape.
+    expect(
+      draftOf(drawReducer(state, { type: "setMode", kind: "polygon" })),
+    ).not.toBeNull();
+  });
+
   it("changes the mode that new shapes use", () => {
     const state = run([{ type: "setMode", kind: "line" }]);
     expect(state.mode).toBe("line");

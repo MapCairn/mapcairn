@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
+import { unwrapLongitudes } from "../globe/longitude";
 import { createMessageCatalog } from "../messages/createMessageCatalog";
 import { EN_US_CATALOG } from "../messages/en-US";
 import type { LatLng } from "../ports/geometry";
@@ -95,7 +96,12 @@ function validatePolygon(vertices: readonly LatLng[]): DrawIssue | null {
   if (verticesCollinear(vertices)) {
     return "degenerate";
   }
-  return polygonSelfIntersects(vertices) ? "self-intersecting" : null;
+  // A polygon across the antimeridian is drawn the short way round, where
+  // edges that meet in plain longitudes may not.
+  return polygonSelfIntersects(vertices) &&
+    polygonSelfIntersects(unwrapLongitudes(vertices, vertices[0]?.lng ?? 0))
+    ? "self-intersecting"
+    : null;
 }
 
 function validateCircle(shape: DrawShape): DrawIssue | null {

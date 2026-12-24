@@ -102,19 +102,18 @@ describe("readGpx", () => {
     ]);
   });
 
+  it("reads a fraction with no whole part, and a whole number with a trailing point, as the schema's decimal allows", () => {
+    const { geometries } = read(
+      gpx('<wpt lat="51." lon="-.1278"/><wpt lat=".5" lon="+.25"/>'),
+    );
+    expect(geometries.map(({ coordinates }) => coordinates)).toEqual([
+      [-0.1278, 51],
+      [0.25, 0.5],
+    ]);
+  });
+
   it("gives a point whose position is not a plain decimal a position no shape can use", () => {
-    const bad = [
-      "&#49;",
-      "",
-      "++1",
-      "+",
-      "+-1",
-      "0x1",
-      "1e1",
-      "1.",
-      ".5",
-      " 1",
-    ];
+    const bad = ["&#49;", "", "++1", "+", "+-1", "0x1", "1e1", ".", " 1"];
     const { geometries } = read(
       gpx(
         bad.map((lat) => `<wpt lat="${lat}" lon="2"/>`).join("") +
