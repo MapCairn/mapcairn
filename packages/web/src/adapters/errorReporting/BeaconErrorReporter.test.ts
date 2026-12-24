@@ -82,6 +82,33 @@ describe("BeaconErrorReporter", () => {
       expect(JSON.stringify(body)).not.toContain("-33.92530");
     });
 
+    it("cuts the position out of an address in the message or the stack", async () => {
+      const page = `${window.location.origin}/map`;
+      const error = new Error(
+        `A history state object with URL '${page}?q=home#map=18/-33.92530/18.42410' cannot be created`,
+      );
+      error.stack = [
+        "Error: https://tiles.example/18/144487/157301.pbf?key=abc failed",
+        `    at load (${page}/assets/app.js?v=1:10:5)`,
+        `    at start (${page}/assets/app.js:20:7)`,
+      ].join("\n");
+
+      new BeaconErrorReporter().report(error, "error");
+
+      const [, blob] = sendBeacon.mock.calls[0] as [string, Blob];
+      const body = await readBeaconBody(blob);
+      expect(body.message).toBe(
+        `A history state object with URL '${page}' cannot be created`,
+      );
+      expect(body.stack).toBe(
+        [
+          "Error: https://tiles.example failed",
+          `    at load (${page}/assets/app.js)`,
+          `    at start (${page}/assets/app.js:20:7)`,
+        ].join("\n"),
+      );
+    });
+
     it("sends the same error at most once per page load", () => {
       const reporter = new BeaconErrorReporter();
       const error = new Error("repeat");
