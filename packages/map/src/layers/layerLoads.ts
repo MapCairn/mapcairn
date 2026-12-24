@@ -45,7 +45,10 @@ export interface LayerLoads {
   readonly sync: (wanted: readonly WantedLoad[]) => void;
   /** Tells each layer outside its zoom window which way to zoom, once until it says something else. */
   readonly reportZoomLimits: (limited: readonly LimitedLayer[]) => void;
-  /** Lets go of what these layers last said, so they say it again when it next applies. */
+  /**
+   * Lets go of what these layers last said and loaded, and cancels what they
+   * have in flight, so they load and say it again when it next applies.
+   */
   readonly forget: (ids: Iterable<string>) => void;
   /** Cancels every request in flight and forgets them, which leaves what settled as it is. */
   readonly dispose: () => void;
@@ -115,6 +118,9 @@ export function createLayerLoads(inputs: LayerLoadsInputs): LayerLoads {
     forget(ids) {
       for (const id of ids) {
         announced.delete(id);
+        loadedKeys.delete(id);
+        requests.get(id)?.controller.abort();
+        requests.delete(id);
       }
     },
     dispose() {

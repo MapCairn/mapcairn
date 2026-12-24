@@ -61,27 +61,34 @@ export function createDetailRequest(
         shapes: [],
       },
     }));
-    inputs.layerSource
-      .loadDetail({ definition, feature, signal: controller.signal })
-      .then(
-        (shapes) => {
-          if (controller.signal.aborted) {
-            return;
-          }
-          finish({ status: "shown", shapes });
-          inputs.announce()(
-            announceDetailShown(String(feature.fields.title ?? "")),
-            { priority: "polite" },
-          );
-        },
-        (error: unknown) => {
-          if (errorKind(error) === "aborted" || controller.signal.aborted) {
-            return;
-          }
-          finish({ status: "error", shapes: [] });
-          inputs.announce()(announceDetailError(), { priority: "assertive" });
-        },
+    // Inside a promise, so a host's source that throws is a failure like any other.
+    new Promise<readonly LayerFeature[]>((resolve) => {
+      resolve(
+        inputs.layerSource.loadDetail({
+          definition,
+          feature,
+          signal: controller.signal,
+        }),
       );
+    }).then(
+      (shapes) => {
+        if (controller.signal.aborted) {
+          return;
+        }
+        finish({ status: "shown", shapes });
+        inputs.announce()(
+          announceDetailShown(String(feature.fields.title ?? "")),
+          { priority: "polite" },
+        );
+      },
+      (error: unknown) => {
+        if (errorKind(error) === "aborted" || controller.signal.aborted) {
+          return;
+        }
+        finish({ status: "error", shapes: [] });
+        inputs.announce()(announceDetailError(), { priority: "assertive" });
+      },
+    );
   }
 
   return {

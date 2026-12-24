@@ -25,6 +25,7 @@ const POINTS: readonly LatLng[] = [
 function made(
   canDraw = true,
   layers: readonly LayerDefinition[] = [SAMPLE_FEED_LAYER],
+  started = true,
 ) {
   const services = createFakeServices({
     layers: new FakeLayerCatalog(layers),
@@ -51,21 +52,28 @@ function made(
   const focus = { inside: true };
   const bridge = createInterfaceBridge();
   const stopLayers = sessions.layers.connect();
-  const stop = wireInterface({
-    controller,
-    bridge,
-    sessions,
-    canDraw,
-    focusInside: () => focus.inside,
-  });
+  let stopWiring = () => {};
+  const start = () => {
+    stopWiring = wireInterface({
+      controller,
+      bridge,
+      sessions,
+      canDraw,
+      focusInside: () => focus.inside,
+    });
+  };
+  if (started) {
+    start();
+  }
   return {
+    start,
     focus,
     controller,
     bridge,
     sessions,
     services,
     stop: () => {
-      stop();
+      stopWiring();
       stopLayers();
       sessions.dispose();
     },
@@ -92,6 +100,30 @@ describe("wiring the interface to the handle and the controller", () => {
     );
     sessions.layers.reportTilesSlow(FEED, "a");
     expect(controller.layersChanged).toHaveBeenCalledTimes(2);
+    stop();
+  });
+
+  it("hears a layer that a page turns on while the first layers are published", () => {
+    const { controller, bridge, sessions, start, stop } = made(
+      true,
+      undefined,
+      false,
+    );
+    let asked = false;
+    bridge.layers.subscribe(() => {
+      if (!asked) {
+        asked = true;
+        sessions.layers.setEnabled(FEED, true);
+      }
+    });
+    start();
+    expect(bridge.layers.getState().layers[0]).toMatchObject({
+      id: FEED,
+      enabled: true,
+    });
+    expect(controller.layersChanged).toHaveBeenLastCalledWith(
+      expect.objectContaining({ enabled: [FEED] }),
+    );
     stop();
   });
 

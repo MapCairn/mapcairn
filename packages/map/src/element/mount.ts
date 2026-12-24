@@ -329,19 +329,20 @@ export function mountMapCairnWith(
   const { map, stopEscape, stopLanguage, stopTheme } = drawOrLetGo();
   const overlays = createHostOverlays(tap);
   let destroyed = false;
-  /** Runs `move` on the engine's adapter now, or once the map has drawn; never when it cannot. */
+  /**
+   * Runs `move` on the engine's adapter now, or once a map has drawn, which
+   * may be on a fallback basemap or a later try; never when none does.
+   */
   const whenDrawn = (move: (adapter: MapAdapter) => void) => {
-    const run = () => {
-      const adapter = tap.mountedAdapter();
-      if (adapter) {
-        move(adapter);
-      }
-    };
-    if (tap.mountedAdapter() === undefined) {
-      void tap.ready.then(run, () => {});
+    const adapter = tap.mountedAdapter();
+    if (adapter) {
+      move(adapter);
       return;
     }
-    run();
+    const stop = tap.onMounted((mounted) => {
+      stop();
+      move(mounted);
+    });
   };
 
   return {

@@ -3,6 +3,7 @@
 import {
   createFakeServices,
   LayerError,
+  type LayerSource,
   SAMPLE_FEED_LAYER,
   SAMPLE_QUERY_LAYER,
   samplePoint,
@@ -269,6 +270,24 @@ describe("loadOutcome", () => {
       new AbortController().signal,
     );
     expect(fakes.layerSource.requests[0]?.area).toEqual(area);
+  });
+
+  it.each([
+    [
+      "throws",
+      () => {
+        throw new Error("no");
+      },
+    ],
+    ["resolves to a bare list", async () => points(1)],
+  ])("describes a source that %s as a failure", async (_, load) => {
+    const outcome = await loadOutcome(
+      { load } as unknown as LayerSource,
+      wanted,
+      () => NOW,
+      new AbortController().signal,
+    );
+    expect(outcome?.result.status.kind).toBe("error");
   });
 
   it("describes a failure, and says nothing for a load whose signal was aborted", async () => {

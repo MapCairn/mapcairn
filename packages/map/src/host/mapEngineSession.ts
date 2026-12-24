@@ -269,12 +269,18 @@ export function createMapEngineSession(
   /**
    * Swaps to the basemap that was asked for, if it is not the one drawn. Only a
    * new request or a finished mount asks, so a basemap that failed to load is
-   * not tried again by the next render.
+   * not tried again by the next render. An engine that has stopped cannot
+   * swap, so a new one starts on it.
    */
   const swapToRequested = () => {
-    if (adapter && mountedBasemap && appliedId !== inputs.basemap.id) {
-      applyBasemap(adapter, inputs.basemap);
+    if (!adapter || !mountedBasemap || appliedId === inputs.basemap.id) {
+      return;
     }
+    if (error !== null) {
+      remount();
+      return;
+    }
+    applyBasemap(adapter, inputs.basemap);
   };
 
   /** Brings the mounted adapter, and a failed mount, up to date with the inputs. */

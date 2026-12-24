@@ -50,6 +50,16 @@ function setup(): {
 }
 
 describe("createDetailRequest", () => {
+  it("shows a source that throws as a failure", async () => {
+    const { harness, detail, source } = setup();
+    source.loadDetail = () => {
+      throw new Error("no");
+    };
+    detail.show(SAMPLE_ALERT_LAYER, FEATURE);
+    await settled();
+    expect(harness.getState().detail?.status).toBe("error");
+  });
+
   it("shows the area as loading, then shown with its shapes, and says so politely", async () => {
     const { harness, detail } = setup();
     detail.show(SAMPLE_ALERT_LAYER, FEATURE);

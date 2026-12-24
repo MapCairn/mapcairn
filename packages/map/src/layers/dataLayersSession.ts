@@ -390,6 +390,8 @@ export function createDataLayersSession(
       detailRequest.abort();
     }
     loads.forget(ids);
+    // Looked at again even if a layer is back on before the effects run.
+    seen.wanted = null;
   }
 
   function runEffects(): void {

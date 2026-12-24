@@ -133,6 +133,22 @@ describe("createDataLayersSession", () => {
       expect(said()[0]?.options).toEqual({ priority: "polite" });
     });
 
+    it("loads a layer again that a listener turns back on as it goes off", async () => {
+      const { session, source, state } = setup();
+      source.setFeatures(FEED, [samplePoint("a")]);
+      session.setEnabled(FEED, true);
+      await settled();
+      session.subscribe(() => {
+        if (!state().enabled.includes(FEED)) {
+          session.setEnabled(FEED, true);
+        }
+      });
+      session.setEnabled(FEED, false);
+      await settled();
+      expect(state().results[FEED]?.status.kind).toBe("ready");
+      expect(source.requests).toHaveLength(2);
+    });
+
     it("makes one request for a turn-on that also says it is on", async () => {
       const { session, source } = setup([SAMPLE_FEED_LAYER, SAMPLE_TILE_LAYER]);
       source.setFeatures(FEED, [samplePoint("a")]);

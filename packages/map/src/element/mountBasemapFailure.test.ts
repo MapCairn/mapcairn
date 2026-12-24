@@ -10,6 +10,7 @@ import {
   FakeDevicePreferences,
   FakeMapAdapter,
   getBasemap,
+  MapEngineError,
   type MapEvents,
   MemorySettingsStore,
   MemoryUrlState,
@@ -218,6 +219,32 @@ describe("a map that cannot start on a basemap", () => {
         basemap: expect.objectContaining({ id: "bright" }),
       }),
     );
+  });
+
+  it("shows the view a page asked for before the first basemap failed", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const tools = harness();
+    let starts = 0;
+    const createMapAdapter = () => {
+      const adapter = tools.dependencies.createMapAdapter() as FakeMapAdapter;
+      const mountAdapter = adapter.mount.bind(adapter);
+      adapter.mount = async (...given) => {
+        starts += 1;
+        if (starts === 1) {
+          throw new MapEngineError("load-failed");
+        }
+        await mountAdapter(...given);
+      };
+      return adapter;
+    };
+    const handle = mountOn(
+      container(),
+      { ...tools, dependencies: { createMapAdapter } },
+      { basemap: "liberty" },
+    );
+    handle.setView({ zoom: 9 });
+    await vi.waitFor(() => expect(handle.getView().zoom).toBe(9));
+    expect(starts).toBe(2);
   });
 
   it("saves the default when the person goes back", async () => {

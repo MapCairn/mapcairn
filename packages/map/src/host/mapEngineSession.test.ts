@@ -366,6 +366,18 @@ describe("createMapEngineSession", () => {
     expect(calls.engineErrors).toHaveLength(1);
   });
 
+  it("starts a new engine when another basemap is chosen after the engine stopped", async () => {
+    const { session, host, slot, adapters, inputs } = rig();
+    session.attach(host, slot);
+    await settle();
+    adapters[0]?.simulateFatalError();
+    session.update(inputs({ basemap: FAKE_VECTOR_BASEMAP }));
+    await settle();
+    expect(adapters).toHaveLength(2);
+    expect(adapters[0]?.destroyed).toBe(true);
+    expect(session.getSnapshot().error).toBeNull();
+  });
+
   it("tracks tiles that failed until a later load has none failing", async () => {
     const { session, host, slot, adapters } = rig();
     session.attach(host, slot);
