@@ -40,6 +40,12 @@ export interface BrowserUrlStateOptions {
   readonly timers?: UrlStateTimers;
 }
 
+/** A write that has not reached the address, and the path of the page it is for. */
+interface PendingWrite {
+  readonly value: UrlStateValue;
+  readonly pathname: string | undefined;
+}
+
 const DEFAULT_DEBOUNCE_MS = 300;
 
 const GLOBAL_TIMERS: UrlStateTimers = {
@@ -59,12 +65,14 @@ function defaultDocument(): UrlStateDocument | undefined {
 /**
  * A {@link UrlState} over the page address's hash.
  *
- * @remarks Reads parse `location.hash` with the core `parseUrlHash`. Writes use
+ * @remarks Reads parse `location.hash` with the core `parseUrlHash`, or the
+ *   write still waiting, so a read never gives what a write has replaced. Writes use
  *   `serializeUrlHash`, wait for 300 ms of quiet so a drag is one update, and
  *   change the address with `history.replaceState` only, never `pushState`, so
  *   the back button is never spammed. The path and query string are kept, and
  *   so is `history.state`. A write
- *   that would not change the hash does nothing.
+ *   that would not change the hash does nothing, and one still waiting when the
+ *   path changes is dropped, because it belongs to the page that was left.
  *
  *   A pending write is applied at once when the page is hidden or leaves
  *   (`pagehide`, or `visibilitychange` to hidden), which is the only reliable
@@ -82,7 +90,7 @@ export class BrowserUrlState implements UrlState {
   readonly #getDocument: () => UrlStateDocument | undefined;
   readonly #debounceMs: number;
   readonly #timers: UrlStateTimers;
-  #pending: UrlStateValue | undefined;
+  #pending: PendingWrite | undefined;
   #handle: unknown;
   #hasTimer = false;
   #listening: { window: UrlStateWindow; document?: UrlStateDocument } | null =
@@ -97,14 +105,23 @@ export class BrowserUrlState implements UrlState {
 
   read(): UrlStateValue {
     try {
-      return parseUrlHash(this.#getWindow()?.location.hash ?? "");
+      const location = this.#getWindow()?.location;
+      const pending = this.#pending;
+      return parseUrlHash(
+        pending !== undefined && pending.pathname === location?.pathname
+          ? serializeUrlHash(pending.value)
+          : (location?.hash ?? ""),
+      );
     } catch {
       return {};
     }
   }
 
   write(value: UrlStateValue): void {
-    this.#pending = value;
+    this.#pending = {
+      value,
+      pathname: this.#getWindow()?.location.pathname,
+    };
     this.#listen();
     this.#cancelTimer();
     this.#hasTimer = true;
@@ -125,8 +142,8 @@ export class BrowserUrlState implements UrlState {
   /** Applies a pending write to the address now. Does nothing when none is pending. */
   flush(): void {
     this.#cancelTimer();
-    const value = this.#pending;
-    if (value === undefined) {
+    const pending = this.#pending;
+    if (pending === undefined) {
       return;
     }
     this.#pending = undefined;
@@ -135,11 +152,11 @@ export class BrowserUrlState implements UrlState {
       return;
     }
     try {
-      const hash = serializeUrlHash(value);
-      if (hash === win.location.hash) {
+      const { pathname, search } = win.location;
+      const hash = serializeUrlHash(pending.value);
+      if (pathname !== pending.pathname || hash === win.location.hash) {
         return;
       }
-      const { pathname, search } = win.location;
       win.history.replaceState(
         win.history.state,
         "",
@@ -147,7 +164,7 @@ export class BrowserUrlState implements UrlState {
       );
     } catch {
       // Keep the value for the next flush, unless a newer write replaced it.
-      this.#pending ??= value;
+      this.#pending ??= pending;
     }
   }
 
