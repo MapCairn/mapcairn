@@ -4,6 +4,44 @@ What changed in each release of the SDK packages: `@mapcairn/core`, `@mapcairn/m
 
 Each entry says what you can now do and what to change when you upgrade, grouped by what it means for someone using the SDK. The same text is the body of the GitHub Release. The style guide is in `docs/guides/releasing.md`.
 
+## 1.0.1 (2026-12-28)
+
+### What got better
+
+**Sharing and the page address**
+
+- "Copy link with shapes" names the view, the basemap and the layers the map shows, even before the map has moved. A layer you turn on as soon as the catalog is ready is in the link too. ([#1864](https://github.com/MapCairn/mapcairn/pull/1864), [#1865](https://github.com/MapCairn/mapcairn/pull/1865))
+- A change to the address that is still waiting to be written no longer lands on another page after a client-side navigation. ([#1864](https://github.com/MapCairn/mapcairn/pull/1864))
+
+**The map element**
+
+- `setView` and `showResult` called before the map has drawn are kept when the first basemap fails and the fallback draws. ([#1865](https://github.com/MapCairn/mapcairn/pull/1865))
+- Choosing another basemap after the map engine has stopped starts the map again. ([#1865](https://github.com/MapCairn/mapcairn/pull/1865))
+- A layer source that throws, or resolves to something it should not, shows as an error instead of leaving its layer loading for good. ([#1865](https://github.com/MapCairn/mapcairn/pull/1865))
+- A property you set while moving the element from one container to another is kept, and `null` counts as `undefined` on every object property. ([#1864](https://github.com/MapCairn/mapcairn/pull/1864), [#1865](https://github.com/MapCairn/mapcairn/pull/1865))
+
+**Keyboard and touch**
+
+- Focus stays in place when you move a stop or a layer to the end of its list, choose a place in Directions, or use a draw button that then goes away. Tab wraps at the right control in a full-height sheet. ([#1865](https://github.com/MapCairn/mapcairn/pull/1865))
+- Enter, Escape and the arrow keys no longer choose, close or move anything while an input method is using them. ([#1865](https://github.com/MapCairn/mapcairn/pull/1865))
+- A handle drag that is interrupted by a second finger or a canceled touch ends where the finger last was. ([#1864](https://github.com/MapCairn/mapcairn/pull/1864))
+
+**Shapes, files and coordinates**
+
+- A valid polygon across the antimeridian, or one with a repeated position, is no longer refused as crossing itself. One whose edges do cross as drawn is now refused there, as it is anywhere else, so a link made with 1.0.0 leaves out that shape. ([#1864](https://github.com/MapCairn/mapcairn/pull/1864), [#1865](https://github.com/MapCairn/mapcairn/pull/1865))
+- The area of a ring that goes all the way around the world, or around a pole, is right. ([#1865](https://github.com/MapCairn/mapcairn/pull/1865))
+- More of what people paste and import is read: GPX coordinates written `.5` or `5.`, WKT such as `MULTIPOLYGON (EMPTY, ...)`, and MGRS references of 100 m and 1 km at the edge of a band. `26.2 E28.3` is read as latitude 26.2, longitude 28.3, where 1.0.0 swapped them. ([#1864](https://github.com/MapCairn/mapcairn/pull/1864), [#1865](https://github.com/MapCairn/mapcairn/pull/1865))
+- Undo that brings back an unfinished shape brings back its drawing mode. ([#1864](https://github.com/MapCairn/mapcairn/pull/1864))
+
+**Data layers**
+
+- A feature with no value for a stepped color takes the color of the first step, and one with no heatmap weight counts as 1. Both counted as 0 before, so a layer with gaps in its data can look different. ([#1864](https://github.com/MapCairn/mapcairn/pull/1864))
+- A heatmap weight written as text is read as a number, and a heatmap in a vector tile layer follows the layer's zoom window. ([#1865](https://github.com/MapCairn/mapcairn/pull/1865))
+
+**Packages**
+
+- `@mapcairn/sdk/browser` carries MapLibre GL JS 6.23.1. The peer range stays at `^6.21.0`, so an app that installs the engine itself does not have to change its version. ([#1879](https://github.com/MapCairn/mapcairn/pull/1879))
+
 ## 1.0.0 (2026-12-23)
 
 ### What is new
