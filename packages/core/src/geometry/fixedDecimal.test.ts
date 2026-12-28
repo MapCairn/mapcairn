@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { cpuMillis } from "../propertyTesting/cpuMillis";
 import { PROPERTY_PARAMETERS } from "../propertyTesting/propertyParameters";
@@ -68,8 +68,8 @@ describe("fixedDecimal", () => {
     expect(fixedDecimal(-0)).toBe("0");
   });
 
-  it("never writes an exponent, reads back as the same number and changes nothing else", () => {
-    fc.assert(
+  it("never writes an exponent, reads back as the same number and changes nothing else", async () => {
+    await fc.assert(
       fc.property(
         fc.double({ noNaN: true, noDefaultInfinity: true }),
         (value) => {
@@ -132,8 +132,8 @@ describe("withFixedDecimals", () => {
     expect(withFixedDecimals(json)).toBe(json);
   });
 
-  it("keeps any value it was given, strings included, and leaves no exponent in its numbers", () => {
-    fc.assert(
+  it("keeps any value it was given, strings included, and leaves no exponent in its numbers", async () => {
+    await fc.assert(
       fc.property(
         fc.record({
           numbers: fc.array(
@@ -155,8 +155,8 @@ describe("withFixedDecimals", () => {
 });
 
 describe("withFixedDecimals against the character-by-character reading", () => {
-  it("gives the same text for any run of JSON-like characters", () => {
-    fc.assert(
+  it("gives the same text for any run of JSON-like characters", async () => {
+    await fc.assert(
       fc.property(
         fc.string({ unit: fc.constantFrom(...'-+.eE0123456789"\\ ,[]{}:ab') }),
         (json) => {

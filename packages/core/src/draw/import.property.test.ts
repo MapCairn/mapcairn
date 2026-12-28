@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import fc from "fast-check";
+import * as fc from "fast-check";
 import type { Geometry } from "geojson";
 import { describe, expect, it } from "vitest";
 import { formatWkt, type WktAxisOrder } from "../geometry/wkt";
@@ -179,8 +179,8 @@ function expectWellFormed(result: ShapeImport): void {
 describe("parseShapeFile round trips", () => {
   it(
     "reads back the GeoJSON it exported, as the same shapes",
-    () => {
-      fc.assert(
+    async () => {
+      await fc.assert(
         fc.property(exportable, (inputs) => {
           const text = JSON.stringify(shapesToGeoJson(inputs.map(finishShape)));
           expect(exportedShapes(shapesOf(parseShapeFile(text)))).toEqual(
@@ -195,8 +195,8 @@ describe("parseShapeFile round trips", () => {
 
   it(
     "reads back the CSV it exported, as the same shapes",
-    () => {
-      fc.assert(
+    async () => {
+      await fc.assert(
         fc.property(exportable, (inputs) => {
           const text = shapesToCsv(inputs.map(finishShape));
           expect(exportedShapes(shapesOf(parseShapeFile(text)))).toEqual(
@@ -211,8 +211,8 @@ describe("parseShapeFile round trips", () => {
 
   it(
     "reads back a circle of a few centimeters off the grid with its center and radius exactly, from GeoJSON and CSV, and writes no exponent",
-    () => {
-      fc.assert(
+    async () => {
+      await fc.assert(
         fc.property(offGridSmallCircleInput, (input) => {
           const shapes = [finishShape(input, 0)];
           const texts = [
@@ -233,8 +233,8 @@ describe("parseShapeFile round trips", () => {
     SLOW_PROPERTY_TIMEOUT_MS,
   );
 
-  it("reads any GeoJSON geometry without throwing, keeping only valid shapes", () => {
-    fc.assert(
+  it("reads any GeoJSON geometry without throwing, keeping only valid shapes", async () => {
+    await fc.assert(
       fc.property(geoJsonGeometry, (geometry) => {
         const result = parseShapeFile(JSON.stringify(geometry));
         expect(result.ok).toBe(true);
@@ -248,13 +248,13 @@ describe("parseShapeFile round trips", () => {
 describe("shapeGeometry of a large circle", () => {
   // The export skips its check of the ring for a circle of 100 m or more, on
   // the grounds that rounding to six decimals cannot fold it in on itself.
-  it("is a valid ring at six decimals from 100 m up, away from the poles and the antimeridian", () => {
+  it("is a valid ring at six decimals from 100 m up, away from the poles and the antimeridian", async () => {
     const large = fc.record({
       lat: degreesOnGrid(80),
       lng: degreesOnGrid(170),
       radius: fc.integer({ min: 100, max: MAX_CIRCLE_RADIUS_METERS / 100 }),
     });
-    fc.assert(
+    await fc.assert(
       fc.property(large, ({ lat, lng, radius }) => {
         const geometry = shapeGeometry(
           finishShape(
@@ -301,7 +301,7 @@ describe("parseShapeFile with WKT", () => {
   // importer skips it.
   it(
     "reads back the WKT it exported, as the same geometries to a rounding",
-    () => {
+    async () => {
       const withSmallCircles = fc.array(
         fc.oneof(
           shapeInput.filter((input) => input.kind !== "circle"),
@@ -309,7 +309,7 @@ describe("parseShapeFile with WKT", () => {
         ),
         { minLength: 1, maxLength: 4 },
       );
-      fc.assert(
+      await fc.assert(
         fc.property(withSmallCircles, (inputs) => {
           const shapes = inputs.map(finishShape);
           const read = shapesOf(parseShapeFile(shapesToWkt(shapes)));
@@ -340,8 +340,8 @@ describe("parseShapeFile with WKT", () => {
     SLOW_PROPERTY_TIMEOUT_MS,
   );
 
-  it("reads any WKT geometry, in either axis order, keeping only valid shapes", () => {
-    fc.assert(
+  it("reads any WKT geometry, in either axis order, keeping only valid shapes", async () => {
+    await fc.assert(
       fc.property(
         geoJsonGeometry,
         fc.constantFrom<WktAxisOrder>("lng-lat", "lat-lng"),
@@ -355,8 +355,8 @@ describe("parseShapeFile with WKT", () => {
     );
   });
 
-  it("reads text made of WKT's own parts without throwing", () => {
-    fc.assert(
+  it("reads text made of WKT's own parts without throwing", async () => {
+    await fc.assert(
       fc.property(
         textFromFragments(WKT_FRAGMENTS),
         fc.constantFrom<WktAxisOrder>("lng-lat", "lat-lng"),
@@ -370,8 +370,8 @@ describe("parseShapeFile with WKT", () => {
     );
   });
 
-  it("refuses thousands of tiny shapes, valid or not", () => {
-    fc.assert(
+  it("refuses thousands of tiny shapes, valid or not", async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: MAX_IMPORT_SHAPES + 1, max: 5_000 }),
         fc.boolean(),
@@ -389,8 +389,8 @@ describe("parseShapeFile with WKT", () => {
 });
 
 describe("parseShapeFile with hostile input", () => {
-  it("reads any text without throwing", () => {
-    fc.assert(
+  it("reads any text without throwing", async () => {
+    await fc.assert(
       fc.property(hostileText, (text) => {
         expectWellFormed(parseShapeFile(text));
       }),
@@ -398,8 +398,8 @@ describe("parseShapeFile with hostile input", () => {
     );
   });
 
-  it("reads text made of GeoJSON's own parts without throwing", () => {
-    fc.assert(
+  it("reads text made of GeoJSON's own parts without throwing", async () => {
+    await fc.assert(
       fc.property(textFromFragments(GEOJSON_FRAGMENTS), (text) => {
         expectWellFormed(parseShapeFile(`{${text}`));
       }),
@@ -407,8 +407,8 @@ describe("parseShapeFile with hostile input", () => {
     );
   });
 
-  it("reads text made of the CSV's own parts without throwing", () => {
-    fc.assert(
+  it("reads text made of the CSV's own parts without throwing", async () => {
+    await fc.assert(
       fc.property(textFromFragments(CSV_FRAGMENTS), (text) => {
         expectWellFormed(parseShapeFile(`${shapesToCsv([])}\r\n${text}`));
       }),
@@ -416,8 +416,8 @@ describe("parseShapeFile with hostile input", () => {
     );
   });
 
-  it("refuses deep nesting of any length", () => {
-    fc.assert(
+  it("refuses deep nesting of any length", async () => {
+    await fc.assert(
       fc.property(repeatedFragment("["), (brackets) => {
         const result = parseShapeFile(
           `{"type":"Point","coordinates":${brackets}`,
@@ -428,8 +428,8 @@ describe("parseShapeFile with hostile input", () => {
     );
   });
 
-  it("refuses thousands of tiny shapes, valid or not", () => {
-    fc.assert(
+  it("refuses thousands of tiny shapes, valid or not", async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: MAX_IMPORT_SHAPES + 1, max: 5_000 }),
         fc.boolean(),
@@ -449,8 +449,8 @@ describe("parseShapeFile with hostile input", () => {
     );
   });
 
-  it("imports the valid shapes of a mixed file and counts the rest", () => {
-    fc.assert(
+  it("imports the valid shapes of a mixed file and counts the rest", async () => {
+    await fc.assert(
       fc.property(
         fc.array(
           fc.oneof(
@@ -498,8 +498,8 @@ describe("parseShapeFile with hostile input", () => {
     );
   });
 
-  it("treats __proto__ keys as data and leaves Object.prototype alone", () => {
-    fc.assert(
+  it("treats __proto__ keys as data and leaves Object.prototype alone", async () => {
+    await fc.assert(
       fc.property(textFromFragments(GEOJSON_FRAGMENTS), (text) => {
         parseShapeFile(`{"__proto__":{"polluted":1},${text}}`);
         expect(
@@ -544,8 +544,8 @@ const GPX_FRAGMENTS = [
 ];
 
 describe("parseShapeFile with GPX", () => {
-  it("reads text made of GPX's own parts without throwing", () => {
-    fc.assert(
+  it("reads text made of GPX's own parts without throwing", async () => {
+    await fc.assert(
       fc.property(textFromFragments(GPX_FRAGMENTS), (text) => {
         expectWellFormed(parseShapeFile(`<gpx>${text}`));
         expectWellFormed(parseShapeFile(text));
@@ -554,8 +554,8 @@ describe("parseShapeFile with GPX", () => {
     );
   });
 
-  it("reads a track or a route of any positions back as the same line", () => {
-    fc.assert(
+  it("reads a track or a route of any positions back as the same line", async () => {
+    await fc.assert(
       fc.property(
         fc.array(
           fc.record({
@@ -590,8 +590,8 @@ describe("parseShapeFile with GPX", () => {
     );
   });
 
-  it("refuses deep nesting of any length", () => {
-    fc.assert(
+  it("refuses deep nesting of any length", async () => {
+    await fc.assert(
       fc.property(repeatedFragment("<a>"), (opens) => {
         const result = parseShapeFile(`<gpx>${opens}`);
         expect(result.ok).toBe(false);
@@ -645,8 +645,8 @@ const KML_FRAGMENTS = [
 ];
 
 describe("parseShapeFile with KML", () => {
-  it("reads text made of KML's own parts without throwing", () => {
-    fc.assert(
+  it("reads text made of KML's own parts without throwing", async () => {
+    await fc.assert(
       fc.property(textFromFragments(KML_FRAGMENTS), (text) => {
         expectWellFormed(parseShapeFile(`<kml>${text}`));
         expectWellFormed(parseShapeFile(text));
@@ -655,8 +655,8 @@ describe("parseShapeFile with KML", () => {
     );
   });
 
-  it("reads a line of any positions back as the same line", () => {
-    fc.assert(
+  it("reads a line of any positions back as the same line", async () => {
+    await fc.assert(
       fc.property(
         fc.array(
           fc.record({
@@ -685,8 +685,8 @@ describe("parseShapeFile with KML", () => {
     );
   });
 
-  it("refuses deep nesting of any length", () => {
-    fc.assert(
+  it("refuses deep nesting of any length", async () => {
+    await fc.assert(
       fc.property(repeatedFragment("<Folder>"), (opens) => {
         expect(parseShapeFile(`<kml>${opens}`).ok).toBe(false);
       }),

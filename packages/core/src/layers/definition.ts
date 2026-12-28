@@ -533,10 +533,7 @@ export interface ShapeIntervalColor {
 
 /** How a polygon or line layer is colored. */
 export type ShapeColor =
-  | ShapeFixedColor
-  | ShapeCategoryColor
-  | ShapeStepColor
-  | ShapeIntervalColor;
+  ShapeFixedColor | ShapeCategoryColor | ShapeStepColor | ShapeIntervalColor;
 
 /** Text drawn on each polygon or line, filled from the feature's fields. */
 export interface ShapeLabel<T extends LayerTemplate = string> {

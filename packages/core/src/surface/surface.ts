@@ -8,12 +8,7 @@ import type { SheetDetent } from "../sheet/sheet";
  * @internal
  */
 export type SurfaceKind =
-  | "none"
-  | "sheet"
-  | "search"
-  | "draw"
-  | "pin"
-  | "directions";
+  "none" | "sheet" | "search" | "draw" | "pin" | "directions";
 
 /**
  * The sections of the sheet. `settings` and `help` open from the Settings
@@ -23,12 +18,7 @@ export type SurfaceKind =
  * @internal
  */
 export type SheetSection =
-  | "basemap"
-  | "pin"
-  | "settings"
-  | "help"
-  | "layers"
-  | "shapes";
+  "basemap" | "pin" | "settings" | "help" | "layers" | "shapes";
 
 /**
  * Whether a section belongs to the Settings sheet (Settings and Help) rather

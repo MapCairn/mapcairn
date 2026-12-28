@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { beforeAll, describe, expect, it } from "vitest";
 import { FakeMapAdapter, FakeMapHost } from "../fakes/FakeMapAdapter";
 import { FAKE_RASTER_BASEMAP } from "../fakes/fixtures";
@@ -95,8 +95,8 @@ describe("boundsOfPoints, wherever a set of points sits on the globe", () => {
     ).toBeLessThan(LONGITUDE_TOLERANCE_DEGREES);
   }
 
-  it("keeps the width, the distances and the fit when the set is shifted across the antimeridian", () => {
-    fc.assert(
+  it("keeps the width, the distances and the fit when the set is shifted across the antimeridian", async () => {
+    await fc.assert(
       fc.property(offsets, centers, (spread, center) => {
         expectShiftKeepsTheFit(spread, center);
       }),
@@ -117,8 +117,8 @@ describe("boundsOfPoints, wherever a set of points sits on the globe", () => {
     );
   });
 
-  it("holds every point inside the box it returns", () => {
-    fc.assert(
+  it("holds every point inside the box it returns", async () => {
+    await fc.assert(
       fc.property(offsets, centers, (spread, center) => {
         const points = placeAt(center, spread);
         const bounds = boundsOfPoints(points);

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { wrapLongitude } from "../globe/longitude";
 import type { Bounds } from "../ports/geometry";
@@ -70,8 +70,8 @@ function covers(boxes: readonly Bounds[], lng: number): boolean {
 }
 
 describe("queryWindow and queryBoxes, for views across the antimeridian", () => {
-  it("asks for the same boxes wherever the view is reported, on any copy of the world", () => {
-    fc.assert(
+  it("asks for the same boxes wherever the view is reported, on any copy of the world", async () => {
+    await fc.assert(
       fc.property(views, turns, (view, count) => {
         expect(queryBoxes(queryWindow(shifted(view, count)))).toEqual(
           queryBoxes(queryWindow(view)),
@@ -81,8 +81,8 @@ describe("queryWindow and queryBoxes, for views across the antimeridian", () => 
     );
   });
 
-  it("asks only for boxes inside the world, one or two", () => {
-    fc.assert(
+  it("asks only for boxes inside the world, one or two", async () => {
+    await fc.assert(
       fc.property(views, (view) => {
         const boxes = queryBoxes(queryWindow(view));
         expect(boxes.length).toBeGreaterThanOrEqual(1);
@@ -103,8 +103,8 @@ describe("queryWindow and queryBoxes, for views across the antimeridian", () => 
     expect(covers(queryBoxes(queryWindow(view)), view.east)).toBe(true);
   });
 
-  it("covers every longitude of the view, with no gap", () => {
-    fc.assert(
+  it("covers every longitude of the view, with no gap", async () => {
+    await fc.assert(
       fc.property(
         views,
         fc.double({ min: 0, max: 1, noNaN: true }),
@@ -117,8 +117,8 @@ describe("queryWindow and queryBoxes, for views across the antimeridian", () => 
     );
   });
 
-  it("asks for no longitude twice beyond the line they share, and as much as the window is wide", () => {
-    fc.assert(
+  it("asks for no longitude twice beyond the line they share, and as much as the window is wide", async () => {
+    await fc.assert(
       fc.property(views, (view) => {
         const window = queryWindow(view);
         const boxes = queryBoxes(window);
@@ -139,8 +139,8 @@ describe("queryWindow and queryBoxes, for views across the antimeridian", () => 
     );
   });
 
-  it("splits at the line exactly when the view crosses it", () => {
-    fc.assert(
+  it("splits at the line exactly when the view crosses it", async () => {
+    await fc.assert(
       fc.property(views, (view) => {
         const crosses =
           wrapLongitude(view.west) + (view.east - view.west) > 180;
@@ -158,7 +158,7 @@ describe("queryWindow and queryBoxes, for views across the antimeridian", () => 
     );
   });
 
-  it("asks for a view inside the world as before: one box that holds it", () => {
+  it("asks for a view inside the world as before: one box that holds it", async () => {
     const inside = fc
       .record({
         west: fc.integer({ min: -170 / QUARTER, max: 140 / QUARTER }),
@@ -170,7 +170,7 @@ describe("queryWindow and queryBoxes, for views across the antimeridian", () => 
         south: 0,
         north: 10,
       }));
-    fc.assert(
+    await fc.assert(
       fc.property(inside, (view) => {
         const boxes = queryBoxes(queryWindow(view));
         expect(boxes).toHaveLength(1);

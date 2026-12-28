@@ -136,11 +136,7 @@ function readTag(
  * `too-deep`.
  */
 export type XmlReading =
-  | "ok"
-  | "stopped"
-  | "foreign"
-  | "unreadable"
-  | "too-deep";
+  "ok" | "stopped" | "foreign" | "unreadable" | "too-deep";
 
 /** What a format reads from the elements {@link walkXml} meets. */
 export interface XmlHandler {

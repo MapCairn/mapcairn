@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import fc from "fast-check";
+import * as fc from "fast-check";
 import type { Geometry, Position } from "geojson";
 import type { LatLng } from "../ports/geometry";
 

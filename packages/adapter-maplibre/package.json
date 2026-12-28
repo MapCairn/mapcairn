@@ -64,12 +64,12 @@
   "devDependencies": {
     "@mapcairn/core": "1.0.0",
     "@mapcairn/theme": "1.0.0",
-    "@maplibre/maplibre-gl-style-spec": "^27.1.0",
+    "@maplibre/maplibre-gl-style-spec": "^27.7.0",
     "@vanilla-extract/css": "^1.21.3",
     "@vanilla-extract/vite-plugin": "^5.2.6",
-    "fast-check": "^4.11.0",
+    "fast-check": "^5.0.1",
     "happy-dom": "^21.0.4",
-    "maplibre-gl": "^6.21.0",
+    "maplibre-gl": "^6.23.1",
     "typescript": "^7.1.2",
     "vite": "^8.4.1",
     "vitest": "^5.1.0"

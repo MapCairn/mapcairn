@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { PROPERTY_PARAMETERS } from "../propertyTesting/propertyParameters";
 import { jsonEqual, MAX_JSON_DEPTH } from "./jsonEqual";
@@ -55,8 +55,8 @@ describe("jsonEqual", () => {
     expect(jsonEqual(deep(200_000), deep(200_000))).toBe(false);
   });
 
-  it("agrees with a copy of any JSON value, and with itself", () => {
-    fc.assert(
+  it("agrees with a copy of any JSON value, and with itself", async () => {
+    await fc.assert(
       fc.property(fc.jsonValue(), (value) => {
         expect(jsonEqual(value, JSON.parse(JSON.stringify(value)))).toBe(true);
       }),

@@ -10,12 +10,7 @@
 
 /** The kinds of attribute the server's field list names. */
 export type ServerFieldType =
-  | "oid"
-  | "string"
-  | "integer"
-  | "double"
-  | "date"
-  | "blob";
+  "oid" | "string" | "integer" | "double" | "date" | "blob";
 
 /** One attribute of a layer's features. */
 export interface ServerField {

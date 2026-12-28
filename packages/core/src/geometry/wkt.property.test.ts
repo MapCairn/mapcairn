@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import fc from "fast-check";
+import * as fc from "fast-check";
 import type { Geometry } from "geojson";
 import { describe, expect, it } from "vitest";
 import { failureOf } from "../propertyTesting/failureOf";
@@ -45,8 +45,8 @@ function outcomeOf(text: string): string {
 }
 
 describe("parseWkt", () => {
-  it("reads or refuses any text, never failing in another way", () => {
-    fc.assert(
+  it("reads or refuses any text, never failing in another way", async () => {
+    await fc.assert(
       fc.property(hostileText, (text) => {
         expect(PARSE_OUTCOMES).toContain(outcomeOf(text));
       }),
@@ -54,8 +54,8 @@ describe("parseWkt", () => {
     );
   });
 
-  it("reads or refuses text made of WKT's own parts, never failing in another way", () => {
-    fc.assert(
+  it("reads or refuses text made of WKT's own parts, never failing in another way", async () => {
+    await fc.assert(
       fc.property(textFromFragments(WKT_FRAGMENTS), (text) => {
         expect(PARSE_OUTCOMES).toContain(outcomeOf(text));
       }),
@@ -63,8 +63,8 @@ describe("parseWkt", () => {
     );
   });
 
-  it("refuses collections nested far deeper than it allows", () => {
-    fc.assert(
+  it("refuses collections nested far deeper than it allows", async () => {
+    await fc.assert(
       fc.property(repeatedFragment("GEOMETRYCOLLECTION("), (text) => {
         expect(outcomeOf(text)).toBe("invalid");
       }),
@@ -94,8 +94,8 @@ describe("readWktSequence", () => {
   const sequenceOutcomeOf = (text: string): string =>
     failureOf(GeometryError, () => readWktSequence(text))?.kind ?? "geometries";
 
-  it("reads or refuses any text, never failing in another way", () => {
-    fc.assert(
+  it("reads or refuses any text, never failing in another way", async () => {
+    await fc.assert(
       fc.property(hostileText, (text) => {
         expect(["geometries", ...PARSE_OUTCOMES]).toContain(
           sequenceOutcomeOf(text),
@@ -105,8 +105,8 @@ describe("readWktSequence", () => {
     );
   });
 
-  it("reads or refuses text made of WKT's own parts, never failing in another way", () => {
-    fc.assert(
+  it("reads or refuses text made of WKT's own parts, never failing in another way", async () => {
+    await fc.assert(
       fc.property(textFromFragments(WKT_FRAGMENTS), (text) => {
         expect(["geometries", ...PARSE_OUTCOMES]).toContain(
           sequenceOutcomeOf(text),
@@ -116,8 +116,8 @@ describe("readWktSequence", () => {
     );
   });
 
-  it("reads back geometries written one to a line", () => {
-    fc.assert(
+  it("reads back geometries written one to a line", async () => {
+    await fc.assert(
       fc.property(fc.array(geoJsonGeometry, { minLength: 1 }), (geometries) => {
         const text = geometries
           .map((geometry) => formatWkt(geometry))
@@ -128,8 +128,8 @@ describe("readWktSequence", () => {
     );
   });
 
-  it("reads a latitude-first text as the longitude-first geometry it swaps to", () => {
-    fc.assert(
+  it("reads a latitude-first text as the longitude-first geometry it swaps to", async () => {
+    await fc.assert(
       fc.property(geoJsonGeometry, (geometry) => {
         const text = formatWkt(geometry);
         const swapped = readWktSequence(text, { axisOrder: "lat-lng" });
@@ -143,8 +143,8 @@ describe("readWktSequence", () => {
 });
 
 describe("formatWkt and parseWkt", () => {
-  it("read back the geometry that was written", () => {
-    fc.assert(
+  it("read back the geometry that was written", async () => {
+    await fc.assert(
       fc.property(geoJsonGeometry, (geometry) => {
         expect(parseWkt(formatWkt(geometry))).toEqual(geometry);
       }),

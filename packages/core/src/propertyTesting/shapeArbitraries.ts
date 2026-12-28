@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import fc from "fast-check";
+import * as fc from "fast-check";
 import type { DrawShapeInput } from "../draw/reducer";
 import { MAX_CIRCLE_RADIUS_METERS, validateShape } from "../draw/shape";
 import type { DrawShape } from "../draw/types";

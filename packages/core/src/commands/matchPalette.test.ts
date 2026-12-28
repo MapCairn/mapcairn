@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { PROPERTY_PARAMETERS } from "../propertyTesting/propertyParameters";
 import { matchPalette, type PaletteCandidate } from "./matchPalette";
@@ -212,8 +212,8 @@ describe("matchPalette properties", () => {
     .map((items) => items.map((item, index) => ({ ...item, id: `c${index}` })));
   const anyQuery = fc.oneof(textArbitrary, fc.string({ maxLength: 12 }));
 
-  it("returns each input id at most once and nothing else", () => {
-    fc.assert(
+  it("returns each input id at most once and nothing else", async () => {
+    await fc.assert(
       fc.property(anyQuery, candidatesArbitrary, (query, candidates) => {
         const result = ids(query, candidates);
         const input = new Set(candidates.map((entry) => entry.id));
@@ -225,8 +225,8 @@ describe("matchPalette properties", () => {
     );
   });
 
-  it("returns every candidate in input order for an empty query", () => {
-    fc.assert(
+  it("returns every candidate in input order for an empty query", async () => {
+    await fc.assert(
       fc.property(candidatesArbitrary, (candidates) => {
         const groupsInOrder = [...new Set(candidates.map((c) => c.group))];
         const expected = groupsInOrder.flatMap((group) =>
@@ -239,8 +239,8 @@ describe("matchPalette properties", () => {
     );
   });
 
-  it("gives the same result for upper case and for a query without marks, in these scripts", () => {
-    fc.assert(
+  it("gives the same result for upper case and for a query without marks, in these scripts", async () => {
+    await fc.assert(
       fc.property(textArbitrary, candidatesArbitrary, (query, candidates) => {
         const upper = query.toUpperCase();
         const unmarked = query.normalize("NFD").replace(/\p{M}/gu, "");
@@ -256,8 +256,8 @@ describe("matchPalette properties", () => {
     );
   });
 
-  it("keeps equal candidates in their input order", () => {
-    fc.assert(
+  it("keeps equal candidates in their input order", async () => {
+    await fc.assert(
       fc.property(
         textArbitrary,
         fc.integer({ min: 2, max: 6 }),
@@ -273,8 +273,8 @@ describe("matchPalette properties", () => {
     );
   });
 
-  it("returns a candidate when the query is the start of its title", () => {
-    fc.assert(
+  it("returns a candidate when the query is the start of its title", async () => {
+    await fc.assert(
       fc.property(
         candidatesArbitrary.filter((candidates) => candidates.length > 0),
         fc.nat(),

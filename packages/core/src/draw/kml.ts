@@ -49,11 +49,7 @@ export type KmlGeometry =
  * (it starts as KML but is damaged) or `too-deep`.
  */
 export type KmlReading =
-  | "ok"
-  | "stopped"
-  | "not-kml"
-  | "unreadable"
-  | "too-deep";
+  "ok" | "stopped" | "not-kml" | "unreadable" | "too-deep";
 
 /** What an open element is to the reader, by where it sits. `other` is anything it does not read. */
 type Kind =

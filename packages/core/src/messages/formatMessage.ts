@@ -69,9 +69,7 @@ export function formatMessage(
  * The keys that place two messages one after the other, each with `{first}` and `{second}`.
  */
 export type MessageJoiner =
-  | "common.followedBy"
-  | "common.commaJoined"
-  | "common.dotJoined";
+  "common.followedBy" | "common.commaJoined" | "common.dotJoined";
 
 /**
  * `lead` followed by each of `rest` that is not null, nested in `joiner`

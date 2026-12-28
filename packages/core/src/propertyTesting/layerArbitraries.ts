@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import fc from "fast-check";
+import * as fc from "fast-check";
 import {
   SAMPLE_ALERT_LAYER,
   SAMPLE_AREA_LAYER,

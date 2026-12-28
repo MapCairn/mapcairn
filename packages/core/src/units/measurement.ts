@@ -43,10 +43,7 @@ export interface MeasurementReading<Unit extends string> {
  * The message key that names a distance unit in words, with the count it takes.
  */
 export type DistanceUnitMessageKey =
-  | "units.meter"
-  | "units.kilometer"
-  | "units.foot"
-  | "units.mile";
+  "units.meter" | "units.kilometer" | "units.foot" | "units.mile";
 
 /**
  * The message key that names an area unit in words, with the count it takes.

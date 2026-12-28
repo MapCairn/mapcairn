@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { wrapLongitude } from "../globe/longitude";
 import type { LatLng } from "../ports/geometry";
@@ -185,8 +185,8 @@ const paths = fc.array(fc.array(coordinates, { minLength: 1, maxLength: 6 }), {
 });
 
 describe("boundsOfPaths, for any set of paths", () => {
-  it("holds every vertex and every edge taken the short way", () => {
-    fc.assert(
+  it("holds every vertex and every edge taken the short way", async () => {
+    await fc.assert(
       fc.property(paths, (set) => {
         const bounds = boundsOfPaths(set);
         if (!bounds) {
@@ -263,8 +263,8 @@ function expectedWidth(set: readonly (readonly number[])[]): number {
 }
 
 describe("boundsOfPaths, for whole-degree paths", () => {
-  it("is no wider than the edges and vertices need", () => {
-    fc.assert(
+  it("is no wider than the edges and vertices need", async () => {
+    await fc.assert(
       fc.property(wholeDegrees, (set) => {
         const bounds = boundsOfPaths(
           set.map((line) => line.map((lng) => ({ lat: 0, lng }))),

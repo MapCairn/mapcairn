@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { PROPERTY_PARAMETERS } from "../propertyTesting/propertyParameters";
 import {
@@ -40,8 +40,8 @@ const SHARE_FRAGMENTS = [
 ];
 
 describe("decodeShapes", () => {
-  it("reads any text without throwing", () => {
-    fc.assert(
+  it("reads any text without throwing", async () => {
+    await fc.assert(
       fc.property(hostileText, (text) => {
         decodeShapes(text);
       }),
@@ -49,8 +49,8 @@ describe("decodeShapes", () => {
     );
   });
 
-  it("returns null or valid shapes for text made of the encoding's own parts", () => {
-    fc.assert(
+  it("returns null or valid shapes for text made of the encoding's own parts", async () => {
+    await fc.assert(
       fc.property(textFromFragments(SHARE_FRAGMENTS), (text) => {
         const shapes = decodeShapes(text);
         expect(shapes === null || shapes.length > 0).toBe(true);
@@ -62,8 +62,8 @@ describe("decodeShapes", () => {
     );
   });
 
-  it("refuses a number that never ends", () => {
-    fc.assert(
+  it("refuses a number that never ends", async () => {
+    await fc.assert(
       fc.property(repeatedFragment("g"), (text) => {
         expect(decodeShapes(text)).toBeNull();
       }),
@@ -73,8 +73,8 @@ describe("decodeShapes", () => {
 });
 
 describe("encodeShapes", () => {
-  it("writes only link-safe characters, within the length limit", () => {
-    fc.assert(
+  it("writes only link-safe characters, within the length limit", async () => {
+    await fc.assert(
       fc.property(
         shapeInputs.filter((inputs) => inputs.length > 0),
         (inputs) => {
@@ -88,8 +88,8 @@ describe("encodeShapes", () => {
     );
   });
 
-  it("refuses more shapes than a link may carry", () => {
-    fc.assert(
+  it("refuses more shapes than a link may carry", async () => {
+    await fc.assert(
       fc.property(
         fc.array(shapeInput, {
           minLength: MAX_SHARE_SHAPES + 1,
@@ -141,8 +141,8 @@ const shapesOfAnySize = fc.array(
 );
 
 describe("encodeShapes and unsharableShapes", () => {
-  it("write a link that reads back as every shape but those reported as left out", () => {
-    fc.assert(
+  it("write a link that reads back as every shape but those reported as left out", async () => {
+    await fc.assert(
       fc.property(shapesOfAnySize, (inputs) => {
         const shapes = inputs.map(finishShape);
         const carried =
@@ -157,8 +157,8 @@ describe("encodeShapes and unsharableShapes", () => {
 });
 
 describe("encodeShapes and decodeShapes", () => {
-  it("read back the shapes that were written", () => {
-    fc.assert(
+  it("read back the shapes that were written", async () => {
+    await fc.assert(
       fc.property(
         shapeInputs.filter((inputs) => inputs.length > 0),
         (inputs) => {

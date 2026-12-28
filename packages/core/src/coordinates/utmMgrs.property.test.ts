@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import type { LatLng } from "../ports/geometry";
 import { PROPERTY_PARAMETERS } from "../propertyTesting/propertyParameters";
@@ -55,8 +55,8 @@ const FRAGMENTS = [
 ];
 
 describe("UTM and MGRS properties", () => {
-  it("reads back any position written as a UTM reference", () => {
-    fc.assert(
+  it("reads back any position written as a UTM reference", async () => {
+    await fc.assert(
       fc.property(LAT, LNG, (lat, lng) => {
         const position = { lat: lat / 1e7, lng: lng / 1e7 };
         const text = formatUtm(position);
@@ -69,8 +69,8 @@ describe("UTM and MGRS properties", () => {
     );
   });
 
-  it("reads back any position written as an MGRS reference", () => {
-    fc.assert(
+  it("reads back any position written as an MGRS reference", async () => {
+    await fc.assert(
       fc.property(LAT, LNG, (lat, lng) => {
         const position = { lat: lat / 1e7, lng: lng / 1e7 };
         const text = formatMgrs(position);
@@ -83,8 +83,8 @@ describe("UTM and MGRS properties", () => {
     );
   });
 
-  it("refuses to format exactly the latitudes outside the UTM grid", () => {
-    fc.assert(
+  it("refuses to format exactly the latitudes outside the UTM grid", async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: -900_000_000, max: 900_000_000 }),
         LNG,
@@ -99,8 +99,8 @@ describe("UTM and MGRS properties", () => {
     );
   });
 
-  it("never writes zones 32, 34 and 36 in band X", () => {
-    fc.assert(
+  it("never writes zones 32, 34 and 36 in band X", async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: 720_000_000, max: 840_000_000 }),
         LNG,
@@ -114,8 +114,8 @@ describe("UTM and MGRS properties", () => {
     );
   });
 
-  it("never throws on hostile fragments, and answers in range", () => {
-    fc.assert(
+  it("never throws on hostile fragments, and answers in range", async () => {
+    await fc.assert(
       fc.property(
         fc.oneof(
           hostileText,

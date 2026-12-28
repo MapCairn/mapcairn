@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { PROPERTY_PARAMETERS } from "../propertyTesting/propertyParameters";
 import {
@@ -35,8 +35,8 @@ const HASH_FRAGMENTS = [
 ];
 
 describe("parseUrlHash", () => {
-  it("reads any text without throwing", () => {
-    fc.assert(
+  it("reads any text without throwing", async () => {
+    await fc.assert(
       fc.property(hostileText, (hash) => {
         expect(parseUrlHash(hash)).toBeTypeOf("object");
       }),
@@ -44,8 +44,8 @@ describe("parseUrlHash", () => {
     );
   });
 
-  it("reads text made of the hash's own parts without throwing", () => {
-    fc.assert(
+  it("reads text made of the hash's own parts without throwing", async () => {
+    await fc.assert(
       fc.property(textFromFragments(HASH_FRAGMENTS), (hash) => {
         expect(parseUrlHash(hash)).toBeTypeOf("object");
       }),
@@ -53,8 +53,8 @@ describe("parseUrlHash", () => {
     );
   });
 
-  it("only returns a view that is inside the world", () => {
-    fc.assert(
+  it("only returns a view that is inside the world", async () => {
+    await fc.assert(
       fc.property(textFromFragments(HASH_FRAGMENTS), (hash) => {
         const { view } = parseUrlHash(hash);
         if (view) {
@@ -72,8 +72,8 @@ describe("parseUrlHash", () => {
 });
 
 describe("serializeUrlHash and parseUrlHash", () => {
-  it("keep the layers in the order they are written, which is the order they are drawn in, bottom first", () => {
-    fc.assert(
+  it("keep the layers in the order they are written, which is the order they are drawn in, bottom first", async () => {
+    await fc.assert(
       fc.property(
         fc.shuffledSubarray(["tiles", "areas", "heat", "points", "routes"], {
           minLength: 1,
@@ -89,8 +89,8 @@ describe("serializeUrlHash and parseUrlHash", () => {
     );
   });
 
-  it("read back the state that was written", () => {
-    fc.assert(
+  it("read back the state that was written", async () => {
+    await fc.assert(
       fc.property(urlStateValue, (state) => {
         expect(parseUrlHash(serializeUrlHash(state))).toEqual(state);
       }),

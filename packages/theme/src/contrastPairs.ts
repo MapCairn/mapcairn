@@ -14,11 +14,7 @@ export const AA_NON_TEXT = 3;
  * `representativeBackdrops` with it keeps the two in step at compile time.
  */
 export type BackdropName =
-  | "white"
-  | "black"
-  | "lightMap"
-  | "defaultBasemap"
-  | "defaultDarkBasemap";
+  "white" | "black" | "lightMap" | "defaultBasemap" | "defaultDarkBasemap";
 
 /** What a pair's foreground is: text, or a non-text mark such as an edge or ring. */
 export type PairKind = "text" | "non-text";
@@ -54,10 +50,7 @@ export type ThemeColorRole =
  * a host cannot override; the rest are opaque roles.
  */
 export type ContrastBackground =
-  | ThemeColorRole
-  | "pageBackground"
-  | "mapHalo"
-  | "map";
+  ThemeColorRole | "pageBackground" | "mapHalo" | "map";
 
 /** One foreground-and-background pair that must reach a contrast ratio. */
 export interface ContrastPair {
