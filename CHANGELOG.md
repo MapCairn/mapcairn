@@ -4,6 +4,15 @@ What changed in each release of the SDK packages: `@mapcairn/core`, `@mapcairn/m
 
 Each entry says what you can now do and what to change when you upgrade, grouped by what it means for someone using the SDK. The same text is the body of the GitHub Release. The style guide is in `docs/guides/releasing.md`.
 
+## 1.0.2 (2026-12-28)
+
+### What got better
+
+#### @mapcairn/theme
+
+- The IBM Plex Sans files behind `fonts.css` come from version 6 of the font package. Text keeps its size and spacing, so nothing in your layout moves. ([#1882](https://github.com/MapCairn/mapcairn/pull/1882))
+- `fonts/OFL.txt` carries the font's new license text. It is still the SIL Open Font License 1.1, and it now names "Plex" as a Reserved Font Name: if you change the font files yourself, read what the license says about naming your version. ([#1882](https://github.com/MapCairn/mapcairn/pull/1882))
+
 ## 1.0.1 (2026-12-28)
 
 ### What got better
