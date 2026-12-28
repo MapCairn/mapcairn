@@ -8,7 +8,7 @@ import {
   FAKE_VECTOR_BASEMAP,
 } from "@mapcairn/core";
 import { validateStyleMin } from "@maplibre/maplibre-gl-style-spec";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import type { Map as MapLibreMap, StyleSpecification } from "maplibre-gl";
 import { describe, expect, it } from "vitest";
 import {
@@ -289,16 +289,16 @@ describe("a basemap's id", () => {
     fc.constantFrom(...BASEMAPS.map((basemap) => basemap.id)),
   );
 
-  it("does not change the style styleFor gives", () => {
-    fc.assert(
+  it("does not change the style styleFor gives", async () => {
+    await fc.assert(
       fc.property(anyBasemap, anyId, (basemap, id) => {
         expect(styleFor({ ...basemap, id })).toEqual(styleFor(basemap));
       }),
     );
   });
 
-  it("does not change what composeHybrid does to a style", () => {
-    fc.assert(
+  it("does not change what composeHybrid does to a style", async () => {
+    await fc.assert(
       fc.property(anyBasemap, anyId, (basemap, id) => {
         const original = labelStyle();
         const renamed = labelStyle();

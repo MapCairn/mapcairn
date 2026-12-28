@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import fc from "fast-check";
+import * as fc from "fast-check";
 import type { Polygon } from "geojson";
 import { describe, expect, it } from "vitest";
 import { PROPERTY_PARAMETERS } from "../propertyTesting/propertyParameters";
@@ -62,8 +62,8 @@ function boxContains(a: Box, b: Box): boolean {
 }
 
 describe("geometry predicates on rectangles", () => {
-  it("agree with comparing the edges", () => {
-    fc.assert(
+  it("agree with comparing the edges", async () => {
+    await fc.assert(
       fc.property(box, box, (a, b) => {
         expect(geometryIntersects(polygonOf(a), polygonOf(b))).toBe(
           boxesIntersect(a, b),
@@ -76,8 +76,8 @@ describe("geometry predicates on rectangles", () => {
     );
   });
 
-  it("make within the same question as contains the other way round", () => {
-    fc.assert(
+  it("make within the same question as contains the other way round", async () => {
+    await fc.assert(
       fc.property(box, box, (a, b) => {
         expect(geometryWithin(polygonOf(a), polygonOf(b))).toBe(
           geometryContains(polygonOf(b), polygonOf(a)),
@@ -87,8 +87,8 @@ describe("geometry predicates on rectangles", () => {
     );
   });
 
-  it("make intersects symmetric", () => {
-    fc.assert(
+  it("make intersects symmetric", async () => {
+    await fc.assert(
       fc.property(box, box, (a, b) => {
         expect(geometryIntersects(polygonOf(a), polygonOf(b))).toBe(
           geometryIntersects(polygonOf(b), polygonOf(a)),
@@ -98,8 +98,8 @@ describe("geometry predicates on rectangles", () => {
     );
   });
 
-  it("make anything contained also intersecting", () => {
-    fc.assert(
+  it("make anything contained also intersecting", async () => {
+    await fc.assert(
       fc.property(box, box, (a, b) => {
         if (geometryContains(polygonOf(a), polygonOf(b))) {
           expect(geometryIntersects(polygonOf(a), polygonOf(b))).toBe(true);
@@ -116,8 +116,8 @@ describe("geometry predicates on a point and a rectangle", () => {
     y: fc.integer({ min: 0, max: MAX_EDGE * 2 }),
   });
 
-  it("treat the boundary as touching and the inside as contained", () => {
-    fc.assert(
+  it("treat the boundary as touching and the inside as contained", async () => {
+    await fc.assert(
       fc.property(box, position, (area, { x, y }) => {
         const point = { type: "Point", coordinates: [x, y] } as const;
         const touches =

@@ -59,7 +59,7 @@
   "peerDependencies": {
     "@mapcairn/core": "1.0.0",
     "@mapcairn/theme": "1.0.0",
-    "maplibre-gl": "^6.23.1"
+    "maplibre-gl": "^6.21.0"
   },
   "devDependencies": {
     "@mapcairn/core": "1.0.0",

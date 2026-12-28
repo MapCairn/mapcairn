@@ -3,16 +3,11 @@
 
 /** What a highlighted run of code is. Anything else stays plain text. */
 export type CodeTokenKind =
-  | "keyword"
-  | "string"
-  | "number"
-  | "comment"
-  | "name";
+  "keyword" | "string" | "number" | "comment" | "name";
 
 /** A run of code: plain text, or a token of one kind. */
 export type CodeRun =
-  | string
-  | { readonly kind: CodeTokenKind; readonly text: string };
+  string | { readonly kind: CodeTokenKind; readonly text: string };
 
 /** The TypeScript and JSX keywords the example could use. */
 const KEYWORDS: ReadonlySet<string> = new Set([

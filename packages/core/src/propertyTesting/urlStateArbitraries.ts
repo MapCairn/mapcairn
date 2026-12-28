@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import fc from "fast-check";
+import * as fc from "fast-check";
 import type { ViewState } from "../ports/geometry";
 import type { LayersUrlState, UrlStateValue } from "../ports/url";
 import { positionOnGrid } from "./geoArbitraries";

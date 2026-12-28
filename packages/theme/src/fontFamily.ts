@@ -14,8 +14,7 @@ export type FontFamilyRefusal =
 
 /** The result of reading a font-family list. */
 export type FontFamilyReading =
-  | { ok: true; value: string }
-  | { ok: false; reason: FontFamilyRefusal };
+  { ok: true; value: string } | { ok: false; reason: FontFamilyRefusal };
 
 /**
  * The only characters a list may hold: letters, marks and numbers in any

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { SAMPLE_IDENTIFY_LAYER } from "../fakes/layerFixtures";
 import { wgs84ToWebMercator } from "../geometry/mercator";
@@ -70,8 +70,8 @@ function boxOf(url: string): number[] {
 }
 
 describe("identifyUrl", () => {
-  it("never throws for a tap anywhere on the map at any tolerance", () => {
-    fc.assert(
+  it("never throws for a tap anywhere on the map at any tolerance", async () => {
+    await fc.assert(
       fc.property(anyTap, tolerance, (at, t) => {
         expect(identifyUrl(layerWith(t), {}, NOW, at)).toBeTypeOf("string");
       }),
@@ -79,8 +79,8 @@ describe("identifyUrl", () => {
     );
   });
 
-  it("centers a box of 2t+1 pixels on the tap, whatever the zoom and tolerance", () => {
-    fc.assert(
+  it("centers a box of 2t+1 pixels on the tap, whatever the zoom and tolerance", async () => {
+    await fc.assert(
       fc.property(insideTheWorld, zoom, tolerance, (latlng, z, t) => {
         const url = identifyUrl(layerWith(t), {}, NOW, {
           position: latlng,
@@ -104,8 +104,8 @@ describe("identifyUrl", () => {
     );
   });
 
-  it("puts the tapped pixel in the middle of a picture as wide as the box", () => {
-    fc.assert(
+  it("puts the tapped pixel in the middle of a picture as wide as the box", async () => {
+    await fc.assert(
       fc.property(anyTap, tolerance, (at, t) => {
         const params = new URL(identifyUrl(layerWith(t), {}, NOW, at))
           .searchParams;
@@ -131,8 +131,8 @@ describe("decodeIdentify", () => {
   };
   const at: IdentifyTarget = { position: { lat: 0, lng: 0 }, zoom: 5 };
 
-  it("returns a few features or refuses with a layer error, for any response body", () => {
-    fc.assert(
+  it("returns a few features or refuses with a layer error, for any response body", async () => {
+    await fc.assert(
       fc.property(
         fc.constantFrom(SAMPLE_IDENTIFY_LAYER, records),
         responseBody,

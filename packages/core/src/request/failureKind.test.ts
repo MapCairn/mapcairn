@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { REQUEST_FAILURE_KINDS } from "../ports/errors";
 import { failureKindForStatus, isRequestFailureKind } from "./failureKind";
@@ -27,8 +27,8 @@ describe("failureKindForStatus", () => {
     expect(() => failureKindForStatus(status)).toThrow(RangeError);
   });
 
-  it("names every status from 100 to 599 that is not a success, never as network", () => {
-    fc.assert(
+  it("names every status from 100 to 599 that is not a success, never as network", async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 100, max: 599 }), (status) => {
         if (status >= 200 && status < 300) {
           expect(() => failureKindForStatus(status)).toThrow(RangeError);

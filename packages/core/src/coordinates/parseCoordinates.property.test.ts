@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { FakeMessageCatalog } from "../fakes/FakeMessageCatalog";
 import { formatLatitude, formatLongitude, hemispheresFor } from "../format";
@@ -47,8 +47,8 @@ const afrikaans = hemispheresFor(
 );
 
 describe("parseCoordinates properties", () => {
-  it("never throws, and any position it returns is within range", () => {
-    fc.assert(
+  it("never throws, and any position it returns is within range", async () => {
+    await fc.assert(
       fc.property(
         fc.oneof(hostileText, textFromFragments(FRAGMENTS)),
         (text) => {
@@ -63,8 +63,8 @@ describe("parseCoordinates properties", () => {
     );
   });
 
-  it("answers repeated fragments without trouble", () => {
-    fc.assert(
+  it("answers repeated fragments without trouble", async () => {
+    await fc.assert(
       fc.property(
         fc
           .constantFrom(...FRAGMENTS)
@@ -77,8 +77,8 @@ describe("parseCoordinates properties", () => {
     );
   });
 
-  it("reads back any position written as plain decimals", () => {
-    fc.assert(
+  it("reads back any position written as plain decimals", async () => {
+    await fc.assert(
       fc.property(
         LAT,
         LNG,
@@ -96,8 +96,8 @@ describe("parseCoordinates properties", () => {
     );
   });
 
-  it("reads back what the coordinate formatters write", () => {
-    fc.assert(
+  it("reads back what the coordinate formatters write", async () => {
+    await fc.assert(
       fc.property(LAT, LNG, (lat, lng) => {
         const position = { lat: lat / 1e7, lng: lng / 1e7 };
         const parsed = parseCoordinates(
@@ -110,13 +110,13 @@ describe("parseCoordinates properties", () => {
     );
   });
 
-  it("reads degrees, minutes and seconds to within a centimeter", () => {
+  it("reads degrees, minutes and seconds to within a centimeter", async () => {
     const dms = fc.record({
       degrees: fc.integer({ min: 0, max: 89 }),
       minutes: fc.integer({ min: 0, max: 59 }),
       seconds: fc.integer({ min: 0, max: 599_999 }).map((n) => n / 10_000),
     });
-    fc.assert(
+    await fc.assert(
       fc.property(dms, dms, (south, west) => {
         const text = `${south.degrees}°${south.minutes}'${south.seconds}"S ${west.degrees}°${west.minutes}'${west.seconds}"W`;
         const parsed = parseCoordinates(text);
@@ -137,8 +137,8 @@ describe("parseCoordinates properties", () => {
     );
   });
 
-  it("reads back what the coordinate formatters write with Afrikaans letters", () => {
-    fc.assert(
+  it("reads back what the coordinate formatters write with Afrikaans letters", async () => {
+    await fc.assert(
       fc.property(LAT, LNG, (lat, lng) => {
         const position = { lat: lat / 1e7, lng: lng / 1e7 };
         const text = `${formatLatitude(position.lat, afrikaans)}, ${formatLongitude(position.lng, afrikaans)}`;

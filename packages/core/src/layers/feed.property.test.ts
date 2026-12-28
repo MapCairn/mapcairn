@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { SAMPLE_ALERT_LAYER } from "../fakes/layerFixtures";
 import { LayerError } from "../ports/errors";
@@ -24,8 +24,8 @@ function outcomeOf(decode: () => unknown): string {
 }
 
 describe("decodeFeed", () => {
-  it("decodes or refuses any response body with a layer error", () => {
-    fc.assert(
+  it("decodes or refuses any response body with a layer error", async () => {
+    await fc.assert(
       fc.property(
         fc.constantFrom(...SAMPLE_DEFINITIONS),
         responseBody,
@@ -41,8 +41,8 @@ describe("decodeFeed", () => {
 });
 
 describe("decodeDetail", () => {
-  it("decodes or refuses any response body with a layer error", () => {
-    fc.assert(
+  it("decodes or refuses any response body with a layer error", async () => {
+    await fc.assert(
       fc.property(responseBody, (body) => {
         expect(DECODE_OUTCOMES).toContain(
           outcomeOf(() => decodeDetail(SAMPLE_ALERT_LAYER, body, decoders)),

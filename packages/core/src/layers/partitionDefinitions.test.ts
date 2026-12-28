@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
   SAMPLE_ALERT_LAYER,
@@ -199,7 +199,7 @@ describe("partitionDefinitions", () => {
       expect(result.skipped).toHaveLength(1);
     });
 
-    it("never throws, and keeps every value either kept or skipped, for values of any shape", () => {
+    it("never throws, and keeps every value either kept or skipped, for values of any shape", async () => {
       const hostileValue = fc.oneof(
         fc.anything(),
         fc.constant(
@@ -219,7 +219,7 @@ describe("partitionDefinitions", () => {
         }),
         fc.constantFrom(...SAMPLE_DEFINITIONS),
       );
-      fc.assert(
+      await fc.assert(
         fc.property(fc.array(hostileValue, { maxLength: 8 }), (raw) => {
           const { layers, skipped } = partitionDefinitions(raw, options);
           expect(layers.length + skipped.length).toBe(raw.length);
@@ -229,7 +229,7 @@ describe("partitionDefinitions", () => {
     });
   });
 
-  it("never throws, and every value is kept or skipped, for any list of JSON", () => {
+  it("never throws, and every value is kept or skipped, for any list of JSON", async () => {
     const values = fc.array(
       fc.oneof(
         fc.jsonValue(),
@@ -238,7 +238,7 @@ describe("partitionDefinitions", () => {
       ),
       { maxLength: 12 },
     );
-    fc.assert(
+    await fc.assert(
       fc.property(values, (raw) => {
         const { layers, skipped } = partitionDefinitions(raw, options);
         expect(layers.length + skipped.length).toBe(raw.length);

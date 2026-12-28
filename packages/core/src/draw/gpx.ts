@@ -32,11 +32,7 @@ export type GpxGeometry =
  * (it starts as GPX but is damaged) or `too-deep`.
  */
 export type GpxReading =
-  | "ok"
-  | "stopped"
-  | "not-gpx"
-  | "unreadable"
-  | "too-deep";
+  "ok" | "stopped" | "not-gpx" | "unreadable" | "too-deep";
 
 const ROOT = "gpx";
 const WAYPOINT = "gpx/wpt";

@@ -247,7 +247,7 @@ The rules are a tripwire, not a boundary: `grep -r` over a parent folder, or a p
 
 ## Playwright tests
 
-The `playwright-tests` skill carries the MapCairn rules for the browser tests in `packages/web/e2e/` and points to the procedure that `playwright-core` ships (`node_modules/playwright-core/lib/tools/skills/playwright-cli/SKILL.md`, run with `pnpm exec playwright cli`, Playwright 1.59 or newer; the repository has 1.66.0), so no tool installs a package or copies a vendor skill. It needs a shell and file access, and no MCP server, extension or image reader: a model that cannot read images uses `snapshot` instead of `screenshot` and says what it did not see.
+The `playwright-tests` skill carries the MapCairn rules for the browser tests in `packages/web/e2e/` and points to the procedure that `playwright-core` ships (`node_modules/playwright-core/lib/tools/skills/playwright-cli/SKILL.md`, run with `pnpm exec playwright cli`, Playwright 1.59 or newer; the repository has 1.66.1), so no tool installs a package or copies a vendor skill. It needs a shell and file access, and no MCP server, extension or image reader: a model that cannot read images uses `snapshot` instead of `screenshot` and says what it did not see.
 
 Every tool can follow the skill, because all of them read `AGENTS.md` and a file path in the repository. The skills use no MCP server: Playwright work runs through `pnpm exec playwright cli`, GitHub work through `gh`, and the one committed MCP file, `.mcp.json`, points at the public documentation server. No Chrome DevTools server is configured, because the Playwright command line covers the browser checks and CI runs Lighthouse.
 

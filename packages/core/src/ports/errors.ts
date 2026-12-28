@@ -49,11 +49,7 @@ export class PortAbortError extends Error {
  * does not know as `invalid`.
  */
 export type RequestFailureKind =
-  | "network"
-  | "unauthorized"
-  | "rate-limited"
-  | "server"
-  | "invalid";
+  "network" | "unauthorized" | "rate-limited" | "server" | "invalid";
 
 /**
  * What a {@link ServiceError} may carry besides its kind and message.
@@ -186,10 +182,7 @@ export class LayerError extends ServiceError<LayerErrorKind> {
  * does not know as `network`.
  */
 export type RoutingErrorKind =
-  | RequestFailureKind
-  | "no-route"
-  | "unsupported"
-  | "aborted";
+  RequestFailureKind | "no-route" | "unsupported" | "aborted";
 
 /** The only error a routing provider rejects with. */
 export class RoutingError extends ServiceError<RoutingErrorKind> {
@@ -217,9 +210,7 @@ export class RoutingError extends ServiceError<RoutingErrorKind> {
  * @beta
  */
 export type FeatureQueryErrorKind =
-  | RequestFailureKind
-  | "unsupported"
-  | "aborted";
+  RequestFailureKind | "unsupported" | "aborted";
 
 /**
  * The only error a feature query rejects with. Beta with {@link FeatureQuery}.
@@ -330,10 +321,7 @@ export class MapImageExportError extends MapEngineError {
  * does not know as `unreadable`.
  */
 export type FileOpenErrorKind =
-  | "canceled"
-  | "too-large"
-  | "unreadable"
-  | "unsupported";
+  "canceled" | "too-large" | "unreadable" | "unsupported";
 
 /** The only error a file opener rejects with. */
 export class FileOpenError extends Error {

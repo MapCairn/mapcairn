@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { PROPERTY_PARAMETERS } from "../propertyTesting/propertyParameters";
 import { MAX_MERCATOR_LATITUDE } from "../zoom/zoom";
@@ -41,8 +41,8 @@ const point = fc.record({
 });
 
 describe("wgs84ToWebMercator and webMercatorToWgs84", () => {
-  it("return to the same position after a round trip through meters", () => {
-    fc.assert(
+  it("return to the same position after a round trip through meters", async () => {
+    await fc.assert(
       fc.property(position, (original) => {
         const back = webMercatorToWgs84(wgs84ToWebMercator(original));
         expect(Math.abs(back.lat - original.lat)).toBeLessThan(
@@ -56,8 +56,8 @@ describe("wgs84ToWebMercator and webMercatorToWgs84", () => {
     );
   });
 
-  it("return to the same point after a round trip through degrees", () => {
-    fc.assert(
+  it("return to the same point after a round trip through degrees", async () => {
+    await fc.assert(
       fc.property(point, (original) => {
         const back = wgs84ToWebMercator(webMercatorToWgs84(original));
         expect(Math.abs(back.x - original.x)).toBeLessThan(METERS_TOLERANCE);

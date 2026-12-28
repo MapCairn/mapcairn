@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { FakeMessageCatalog } from "../fakes/FakeMessageCatalog";
 import { fieldValue } from "../propertyTesting/layerArbitraries";
@@ -50,8 +50,8 @@ const fields = fc.dictionary(
 const templates = fc.oneof(hostileText, textFromFragments(TEMPLATE_FRAGMENTS));
 
 describe("parseTemplate", () => {
-  it("lists placeholders with plain names for any text", () => {
-    fc.assert(
+  it("lists placeholders with plain names for any text", async () => {
+    await fc.assert(
       fc.property(templates, (template) => {
         const words = parseTemplate(template).flatMap(({ name, formatter }) =>
           formatter === undefined ? [name] : [name, formatter],
@@ -64,8 +64,8 @@ describe("parseTemplate", () => {
 });
 
 describe("fillUrlTemplate", () => {
-  it("fills any template when every placeholder has a value", () => {
-    fc.assert(
+  it("fills any template when every placeholder has a value", async () => {
+    await fc.assert(
       fc.property(
         templates,
         fc.string({ unit: "grapheme" }),
@@ -80,8 +80,8 @@ describe("fillUrlTemplate", () => {
     );
   });
 
-  it("fills a tile template's placeholders from values and leaves the rest, for any template", () => {
-    fc.assert(
+  it("fills a tile template's placeholders from values and leaves the rest, for any template", async () => {
+    await fc.assert(
       fc.property(
         placeholderNames,
         fc.string({ unit: "grapheme" }),
@@ -96,8 +96,8 @@ describe("fillUrlTemplate", () => {
     );
   });
 
-  it("names the placeholder that has no value", () => {
-    fc.assert(
+  it("names the placeholder that has no value", async () => {
+    await fc.assert(
       fc.property(placeholderNames, (name) => {
         expect(() => fillUrlTemplate(`{${name}}`, {})).toThrow(`{${name}}`);
       }),
@@ -107,8 +107,8 @@ describe("fillUrlTemplate", () => {
 });
 
 describe("formatTemplate", () => {
-  it("fills any template from any fields without throwing", () => {
-    fc.assert(
+  it("fills any template from any fields without throwing", async () => {
+    await fc.assert(
       fc.property(templates, fields, fc.integer(), (template, values, now) => {
         const text = formatTemplate(template, values, formatters, {
           now,

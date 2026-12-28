@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright MapCairn contributors
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 /** The longest piece of hostile text a property generates by default. */
 const MAX_HOSTILE_LENGTH = 2_000;

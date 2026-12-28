@@ -46,11 +46,7 @@ export type ConnectionNoticeKind = "offline" | "online";
  * message about a basemap, or the tile error.
  */
 export type BannerKind =
-  | "engine"
-  | "locate"
-  | "connection"
-  | "basemap"
-  | "tile";
+  "engine" | "locate" | "connection" | "basemap" | "tile";
 
 /** What the engine notice says: the map could not start, or it stopped working. */
 export type EngineNoticeKind = "failed" | "stopped";

@@ -34,9 +34,7 @@ function shortUnit(key: ShortUnitKey, count: number): Message {
 }
 
 type ShortUnitKey =
-  | "duration.short.day"
-  | "duration.short.hour"
-  | "duration.short.minute";
+  "duration.short.day" | "duration.short.hour" | "duration.short.minute";
 
 /**
  * Formats a travel time with short units, for example "18 min", "1 h 5 min"

@@ -120,7 +120,7 @@
     "@mapcairn/theme": "1.0.0"
   },
   "peerDependencies": {
-    "maplibre-gl": "^6.23.1",
+    "maplibre-gl": "^6.21.0",
     "vitest": "^5.1.0"
   },
   "peerDependenciesMeta": {
