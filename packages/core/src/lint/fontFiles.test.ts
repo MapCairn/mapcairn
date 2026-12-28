@@ -41,7 +41,9 @@ describe("the IBM Plex Sans files in the theme package", () => {
       `packages/theme/fonts/OFL.txt differs from the LICENSE of ${FONT_PACKAGE}: copy it again when the package's version changes`,
     ).toBe(true);
     expect(license.toString()).toContain("SIL OPEN FONT LICENSE Version 1.1");
-    expect(license.toString()).toContain("Copyright 2019 IBM Corp.");
+    expect(license.toString()).toContain(
+      'Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"',
+    );
   });
 
   it("is still under the license the shipped text is", () => {
