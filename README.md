@@ -336,15 +336,19 @@ See [`CONTRIBUTING.md`](.github/CONTRIBUTING.md) for checks and conventions, [`G
 
 Everyone is welcome to use the coding agent they prefer, and the same rules in [`AGENTS.md`](AGENTS.md) apply to all of them. [`docs/guides/working-with-agents.md`](docs/guides/working-with-agents.md) lists what Claude Code, Codex, OpenCode, GitHub Copilot, Antigravity, Cursor and Qwen Code read, as checked against their documentation, how to start, and what has not been tried.
 
+## Maintenance
+
+MapCairn has one maintainer. Known bugs get fixed, vulnerabilities are patched and dependencies are updated as needed. Features and questions are taken up when there is time, so there can be quiet periods. [The security policy](.github/SECURITY.md) says which versions get security fixes and how a report is handled.
+
 ## Sponsor MapCairn
 
-MapCairn is free and stays free, and it is built and kept up by one small team. If your company ships a product on it, please [sponsor MapCairn on GitHub](https://github.com/sponsors/MapCairn). Commercial use is what keeps the project maintained: your sponsorship pays for releases, security fixes, accessibility work and the documentation that your own team relies on. A monthly sponsorship is easy to put on a company card, and GitHub issues a receipt for it. Individuals are just as welcome, and a one-off coffee on [Buy Me a Coffee](https://buymeacoffee.com/mapcairn) helps too.
+MapCairn is free and stays free, and it is built and kept up by one maintainer. If your company ships a product on it, please [sponsor MapCairn on GitHub](https://github.com/sponsors/MapCairn). Commercial use is what keeps the project maintained: your sponsorship pays for releases, security fixes, accessibility work and the documentation that your own team relies on. A monthly sponsorship is easy to put on a company card, and GitHub issues a receipt for it. Individuals are just as welcome, and a one-off coffee on [Buy Me a Coffee](https://buymeacoffee.com/mapcairn) helps too.
 
 Sponsoring buys no features, priority or access: the code, the documentation and the reference site are the same for everyone.
 
 ## How AI is used
 
-Much of the code, tests and documentation in MapCairn is written with AI coding agents, which are built on large language models (LLMs). The maintainers direct that work and are responsible for what is merged. Every change goes through a pull request and has to pass the same required checks, whoever or whatever wrote it. A commit that an AI tool helped write can name the tool in a `Co-Authored-By` trailer, but not every such commit has one.
+Much of the code, tests and documentation in MapCairn is written with AI coding agents, which are built on large language models (LLMs). The maintainer directs that work and is responsible for what is merged. Every change goes through a pull request and has to pass the same required checks, whoever or whatever wrote it. A commit that an AI tool helped write can name the tool in a `Co-Authored-By` trailer, but not every such commit has one.
 
 ## License
 
