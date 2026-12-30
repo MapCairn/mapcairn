@@ -4,7 +4,7 @@ How the five SDK packages (`@mapcairn/core`, `@mapcairn/theme`, `@mapcairn/map`,
 
 ## Ground rules
 
-- Releases are cut from `main`. There are no release branches and no backports, except that after `2.0.0` a security fix for the last `1.x` minor release is made on a branch for it, for the six months [SECURITY.md](../../.github/SECURITY.md) promises. The workflow runs from `main` only, so that branch and the workflow change it needs are made before `2.0.0` is released.
+- Releases are cut from `main`. There are no release branches and no backports. Support for `1.x` after `2.0.0` will be decided and announced with `2.0.0` ([SECURITY.md](../../.github/SECURITY.md)). The workflow runs from `main` only, so fixing `1.x` after that would need a release branch and a workflow change first.
 - The five packages are versioned and tagged together: one version, one tag (`v1.2.3`), one GitHub Release, one `CHANGELOG.md`. A security fix is a patch release of all five, announced as a GitHub security advisory and an `npm deprecate` of the affected versions (the maintainer's step). While the version starts with `0.`, a breaking change is normal and is always labeled. `packages/web`, `sites/docs` and the examples are private and never released.
 - Internal dependencies are the exact version (`internalRange` in `scripts/release/semver.mjs`), because `map` and `adapter-maplibre` compile the theme's generated token names into their CSS and those names may change in any release. Only `release:apply` changes versions and ranges.
 - A release starts only from a maintainer's action: merging a Release pull request, or starting the workflow by hand. The `npm` job then waits for a required reviewer of the `npm` environment. No other merge to `main` tags, releases or publishes.

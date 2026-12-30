@@ -1,6 +1,6 @@
 # Security policy
 
-_Last updated: 2026-12-13_
+_Last updated: 2026-12-30_
 
 ## Scope
 
@@ -33,7 +33,8 @@ The full list, with the evidence for each point and the known residual risks, is
 **The SDK packages.** From `1.0.0`:
 
 - The latest `1.x` minor release receives security fixes, each as a patch release.
-- After `2.0.0` is released, the maintainer aims to keep fixing the last `1.x` minor release for six months. This is a target, like the times below, and not a guarantee. The release branch and the workflow path for it are prepared before `2.0.0` is released. An older `1.x` minor release receives no fixes, so the fix for an app on one is to upgrade to the latest minor release, which adds to the API and may raise a stated minimum version, announced in the previous minor's release notes ([The public API](https://docs.mapcairn.org/guides/public-api/)).
+- Support for `1.x` after `2.0.0` will be decided and announced with `2.0.0`.
+- An older `1.x` minor release receives no fixes, so the fix for an app on one is to upgrade to the latest minor release, which adds to the API and may raise a stated minimum version, announced in the previous minor's release notes ([The public API](https://docs.mapcairn.org/guides/public-api/)).
 - A patch release is published for all five packages together, under one version. Each package requires the exact version of the others it was built with, so a fix in one package is a new version of all five. There are no independent patch releases for a single package.
 - Frameworks, Blazor on .NET and Firefox are best effort. What is promised is limited to what a required check runs, as [Supported versions](https://docs.mapcairn.org/guides/supported-versions/) says.
 
@@ -58,7 +59,7 @@ Helpful reports include:
 
 This is a volunteer-maintained open-source project with one maintainer, so these are targets, not guarantees.
 
-1. **Acknowledgment.** The maintainer acknowledges a report within 7 days, from the private advisory or the email address above.
+1. **Acknowledgment.** The maintainer acknowledges a report within 14 days, from the private advisory or the email address above.
 2. **Triage.** The maintainer reproduces the report and decides whether it is a vulnerability in this project, in a dependency or in a third party, and what it is worth: low, medium, high or critical, using the CVSS base score as a guide. You are told the outcome and the reason, including when it is not accepted. Questions go through the same private channel.
 3. **Private fix.** A confirmed issue is fixed in the temporary private fork that GitHub provides for the advisory, with a test that fails before the fix and passes after it. It is not discussed in public issues or pull requests until a fix is ready.
 4. **Target time.** For a confirmed issue of medium severity or higher, the aim is a fix or a mitigation (for example a header change, a layer switched off or a dependency pinned) deployed within 60 days of the acknowledgment. A low-severity issue is fixed in the normal course of work. If a target cannot be met, the reporter is told why.
