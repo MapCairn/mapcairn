@@ -295,12 +295,14 @@ describe("release.yml", () => {
     expect(npmJobProblems(readFileSync(file, "utf8"))).toEqual([]);
   });
 
-  it("publishes the release's own tarballs in the npm job, by absolute path, with no scripts, under the dist-tag the verify job decided and with provenance", () => {
+  it("publishes the release's own tarballs in the npm job, by absolute path, with no scripts, under the dist-tag decided from the tags that exist when it runs, and with provenance", () => {
     const job = npmJobLines(readFileSync(file, "utf8")).join("\n");
     expect(job).toContain(
       'npm publish "$GITHUB_WORKSPACE/release/mapcairn-$name-$VERSION.tgz" --ignore-scripts --tag "$DIST_TAG" --provenance',
     );
-    expect(job).toContain("needs.verify.outputs.dist-tag");
+    expect(job).toContain(
+      'DIST_TAG="$(node scripts/release/verifyRelease.mjs dist-tag "$VERSION")"',
+    );
     expect(job).not.toContain("--dry-run");
     expect(job).not.toContain("MODE");
   });
@@ -543,6 +545,10 @@ function runPublishStep(input: {
         'echo "node $*" >> "$LOG"',
         'short="${3#@mapcairn/}"',
         'case "$2" in',
+        "  dist-tag)",
+        '    if [ "$GIVEN_TAG" = "error" ]; then echo "Could not read the tags" >&2; exit 1; fi',
+        '    echo "$GIVEN_TAG"',
+        "    ;;",
         "  package-state)",
         '    state="$(cat "$FOLDER/states/$short")"',
         '    if [ "$state" = "error" ]; then echo "Could not ask the registry" >&2; exit 1; fi',
@@ -585,7 +591,7 @@ function runPublishStep(input: {
         FOLDER: folder,
         GITHUB_WORKSPACE: folder,
         VERSION: input.version ?? "0.1.0-rc.2",
-        DIST_TAG: input.distTag ?? "next",
+        GIVEN_TAG: input.distTag ?? "next",
       },
     });
     const calls = existsSync(log)
@@ -613,7 +619,9 @@ const ALL_MISSING = {
 function actions(run: StepRun): string[] {
   return run.calls.filter(
     (call) =>
-      !call.includes("package-state") && !call.includes(" dependencies "),
+      !call.includes("package-state") &&
+      !call.includes(" dependencies ") &&
+      !call.includes(" dist-tag "),
   );
 }
 
@@ -1227,6 +1235,16 @@ describe.skipIf(process.platform === "win32")(
       expect(
         actions(run).filter((call) => call.includes("mapcairn-core-")),
       ).toEqual([]);
+    });
+
+    it("publishes nothing when the dist-tag cannot be decided", () => {
+      const run = runPublishStep({
+        mode: "publish",
+        states: ALL_MISSING,
+        distTag: "error",
+      });
+      expect(run.status).not.toBe(0);
+      expect(publishedTarballs(run)).toEqual([]);
     });
 
     it("publishes under the dist-tag it is given, so an older version never takes next or latest", () => {

@@ -778,11 +778,15 @@ function forbiddenInArray(tokens, open) {
 }
 
 /** The text of the `jobs:` section split at its two-space keys. */
-const JOB_KEY = /^ {2}([A-Za-z0-9_-]+):/;
+const JOB_KEY = /^ {2}([^\s#].*)$/;
+/** The name of a job written the plain way. */
+const PLAIN_JOB_NAME = /^([A-Za-z0-9_-]+):/;
 
 /**
  * Where each job of a workflow starts and ends, by line (counting from 1).
- * Without a `jobs:` section the result is empty.
+ * Without a `jobs:` section the result is empty. A key in any other form, such
+ * as a quoted one, starts a job too and is listed as written, so its lines never
+ * count as the job before it.
  *
  * @param {string} text
  * @returns {Map<string, { start: number, end: number }>}
@@ -804,7 +808,7 @@ export function jobRanges(text) {
     const key = JOB_KEY.exec(line);
     if (key !== null) {
       current = { start: i + 1, end: i + 1 };
-      jobs.set(key[1], current);
+      jobs.set(PLAIN_JOB_NAME.exec(key[1])?.[1] ?? key[1], current);
     } else if (current !== undefined) {
       current.end = i + 1;
     }
