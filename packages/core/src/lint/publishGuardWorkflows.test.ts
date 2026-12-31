@@ -3,6 +3,7 @@
 import { spawnSync } from "node:child_process";
 import {
   chmodSync,
+  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -17,6 +18,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   jobRanges,
+  NEXT_TAG_LINE,
   NPM_JOB,
   publishesOnlyDryRuns,
   RELEASE_WORKFLOW,
@@ -266,7 +268,10 @@ const PLAN_NPM_JOB = [
   "",
 ].join("\n");
 
-/** What neither job that runs `npm publish` may hold: a token, an access flag, a hard-coded tag, staging or a tag change. */
+/** The step that moves `next` to a stable release. */
+const MOVE_NEXT_STEP = "Move next to this release";
+
+/** What neither job that runs `npm publish` may hold: a token, an access flag, a hard-coded tag, staging or a tag change (the npm job has one, `NEXT_TAG_LINE`). */
 const FORBIDDEN_IN_PUBLISH_JOBS = [
   "NODE_AUTH_TOKEN",
   "NPM_TOKEN",
@@ -300,8 +305,10 @@ describe("release.yml", () => {
     expect(job).not.toContain("MODE");
   });
 
-  it("holds no token, no staging, no dist-tag change and no access flag", () => {
-    const job = npmJobLines(readFileSync(file, "utf8")).join("\n");
+  it("holds no token, no staging, no access flag and no dist-tag change but the one that moves next", () => {
+    const whole = npmJobLines(readFileSync(file, "utf8")).join("\n");
+    expect(whole.split(NEXT_TAG_LINE)).toHaveLength(2);
+    const job = whole.replace(NEXT_TAG_LINE, "");
     for (const forbidden of FORBIDDEN_IN_PUBLISH_JOBS) {
       expect(job, forbidden).not.toContain(forbidden);
     }
@@ -642,6 +649,122 @@ function packageOrderOf(jobName: string, stepName: string): string[] {
   expect(loop, stepName).not.toBeNull();
   return (loop?.[1] ?? "").trim().split(/\s+/);
 }
+
+/**
+ * Runs the step that moves `next` as a job with these tags would, with the
+ * real `verifyRelease.mjs` in a scratch repository and a fake `npm` that
+ * refuses the packages in `refused`.
+ */
+function runMoveNextStep(input: {
+  tags: string[];
+  refused?: string[];
+}): StepRun {
+  const folder = mkdtempSync(path.join(tmpdir(), "move-next-"));
+  try {
+    const log = path.join(folder, "calls.log");
+    writeFileSync(log, "");
+    const repository = path.join(folder, "repository");
+    mkdirSync(repository);
+    cpSync(path.join(REPO, "scripts"), path.join(repository, "scripts"), {
+      recursive: true,
+    });
+    const git = (...args: string[]) => {
+      const run = spawnSync("git", args, { cwd: repository, encoding: "utf8" });
+      expect(run.status, run.stderr).toBe(0);
+    };
+    git("init", "--quiet");
+    git(
+      ...["-c", "user.name=test", "-c", "user.email=test@example.com"],
+      ...["-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null"],
+      ...["commit", "--quiet", "--allow-empty", "--message", "test"],
+    );
+    for (const tag of input.tags) {
+      git("-c", "tag.gpgsign=false", "tag", tag);
+    }
+    const bin = path.join(folder, "bin");
+    mkdirSync(bin);
+    const shim = path.join(bin, "npm");
+    writeFileSync(
+      shim,
+      '#!/bin/bash\necho "npm $*" >> "$LOG"\n[[ " $REFUSED " != *" $3 "* ]]\n',
+    );
+    chmodSync(shim, 0o755);
+    const script = stepScript(
+      npmJobLines(readFileSync(path.join(REPO, RELEASE_WORKFLOW), "utf8")).join(
+        "\n",
+      ),
+      MOVE_NEXT_STEP,
+    );
+    const result = spawnSync("bash", ["-eo", "pipefail", "-c", script], {
+      cwd: repository,
+      encoding: "utf8",
+      env: {
+        PATH: `${bin}${path.delimiter}${process.env.PATH}`,
+        LOG: log,
+        REFUSED: (input.refused ?? [])
+          .map((name) => `@mapcairn/${name}@1.0.3`)
+          .join(" "),
+        VERSION: "1.0.3",
+      },
+    });
+    return {
+      status: result.status,
+      stdout: result.stdout,
+      calls: readFileSync(log, "utf8").split("\n").filter(Boolean),
+    };
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+}
+
+describe("the step of the npm job that moves next", () => {
+  const job = npmJobLines(
+    readFileSync(path.join(REPO, RELEASE_WORKFLOW), "utf8"),
+  ).join("\n");
+
+  it("comes after the publishing, and moves next to the version the verify job decided", () => {
+    expect(job.indexOf(`- name: ${MOVE_NEXT_STEP}`)).toBeGreaterThan(
+      job.indexOf("- name: Publish the packages"),
+    );
+    expect(job).toContain(
+      `- name: ${MOVE_NEXT_STEP}\n        env:\n          VERSION: \${{ needs.verify.outputs.version }}\n        shell: bash\n`,
+    );
+  });
+
+  describe.skipIf(process.platform === "win32")("run with a fake npm", () => {
+    const everyMove = ["core", "theme", "map", "adapter-maplibre", "sdk"].map(
+      (name) => `npm dist-tag add @mapcairn/${name}@1.0.3 next`,
+    );
+
+    it("moves next to the version for each of the five packages", () => {
+      const run = runMoveNextStep({ tags: ["v1.0.2", "v1.0.3"] });
+      expect(run.status).toBe(0);
+      expect(run.calls).toEqual(everyMove);
+      expect(run.stdout).not.toContain("::warning::");
+    });
+
+    it.each(["v1.1.0-rc.1", "v1.1.0"])(
+      "leaves next alone when %s was tagged while the job waited for its approval or a re-run",
+      (newer) => {
+        const run = runMoveNextStep({ tags: ["v1.0.3", newer] });
+        expect(run.status).toBe(0);
+        expect(run.calls).toEqual([]);
+        expect(run.stdout).toContain("::notice::");
+      },
+    );
+
+    it("warns for a package npm refuses, goes on to the others and stays green, because the packages are published", () => {
+      const run = runMoveNextStep({
+        tags: ["v1.0.2", "v1.0.3"],
+        refused: ["theme"],
+      });
+      expect(run.status).toBe(0);
+      expect(run.calls).toEqual(everyMove);
+      expect(run.stdout.match(/::warning::/g)).toHaveLength(1);
+      expect(run.stdout).toContain("@mapcairn/theme");
+    });
+  });
+});
 
 describe("the order the publishing steps visit the packages in", () => {
   for (const [jobName, stepName] of [

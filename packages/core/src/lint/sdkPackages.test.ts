@@ -174,12 +174,12 @@ function loopLists(text: string, variable: string): string[][] {
 }
 
 describe("the workflows that name the SDK packages", () => {
-  it("publish and rehearse in the order of the list", () => {
+  it("publish, rehearse and move next in the order of the list", () => {
     const loops = loopLists(
       withoutComments(read(".github/workflows/release.yml")),
       "name",
     );
-    expect(loops).toHaveLength(2);
+    expect(loops).toHaveLength(3);
     for (const loop of loops) {
       expect(loop).toEqual(LIST);
     }

@@ -11,6 +11,7 @@
  *   node scripts/release/verifyRelease.mjs package-state <name> <version>
  *   node scripts/release/verifyRelease.mjs dependencies <name> <version> <folder>
  *   node scripts/release/verifyRelease.mjs confirm-published <name> <version>
+ *   node scripts/release/verifyRelease.mjs moves-next <version>
  *
  * `decide` reads these environment variables: `EVENT_NAME` (`push` or
  * `workflow_dispatch`), `MODE` and `VERSION_INPUT` (the dispatch inputs),
@@ -146,6 +147,27 @@ export function distTagFor(version, tagNames) {
   return newer.some((entry) => !isPrerelease(entry.version))
     ? "previous"
     : "latest";
+}
+
+/**
+ * Whether `next` moves to a version once it is published: for a stable release
+ * with no newer tag of any kind, so someone who installs `next` never gets
+ * something older than `latest`, and a newer release candidate keeps `next`.
+ * The `npm` job asks (`moves-next`) just before the move, not in `verify`,
+ * because its approval or a re-run can come after a newer version is tagged.
+ *
+ * @param {string} version
+ * @param {string[]} tagNames The existing `v*` tags.
+ * @returns {boolean}
+ */
+export function movesNext(version, tagNames) {
+  const parsed = parseVersion(version);
+  if (parsed === null || isPrerelease(parsed)) {
+    return false;
+  }
+  return releaseTags(tagNames).every(
+    (entry) => compareVersions(entry.version, parsed) <= 0,
+  );
 }
 
 /**
@@ -744,9 +766,11 @@ if (isEntryPoint(import.meta.url)) {
       printDependencies(rest[0], rest[1], rest[2]);
     } else if (command === "confirm-published" && rest.length === 2) {
       await confirmFromRegistry(rest[0], rest[1]);
+    } else if (command === "moves-next" && rest.length === 1) {
+      console.log(movesNext(rest[0], tagsLocally()));
     } else {
       console.error(
-        "Usage: node scripts/release/verifyRelease.mjs decide | tarballs <version> <folder> | package-state <name> <version> | dependencies <name> <version> <folder> | confirm-published <name> <version>",
+        "Usage: node scripts/release/verifyRelease.mjs decide | tarballs <version> <folder> | package-state <name> <version> | dependencies <name> <version> <folder> | confirm-published <name> <version> | moves-next <version>",
       );
       process.exitCode = 2;
     }
