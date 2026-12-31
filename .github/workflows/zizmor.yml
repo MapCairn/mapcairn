@@ -15,7 +15,7 @@ name: Workflow security lint
 #
 # Both jobs run zizmor's container image directly, with the arguments zizmor's own
 # action passes for these settings. The image is pinned by tag and digest on the one
-# `FROM` line of `.github/zizmor/Dockerfile`, which Dependabot's docker ecosystem
+# `FROM` line of `scripts/scanners/zizmor/Dockerfile`, which Dependabot's docker ecosystem
 # bumps, so a new release needs no hand edit. A test (`scannerPinsWorkflows.test.ts`)
 # fails when that line is not an exact tag and digest, or when the workflow names a
 # second version by hand. To run the same zizmor locally:
@@ -28,7 +28,7 @@ on:
       - ".github/actions/**"
       - ".github/dependabot.yml"
       - ".github/zizmor.yml"
-      - ".github/zizmor/Dockerfile"
+      - "scripts/scanners/zizmor/Dockerfile"
   push:
     branches: [main]
   schedule:
@@ -57,7 +57,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          image=$(sed -n 's/^FROM //p' .github/zizmor/Dockerfile)
+          image=$(sed -n 's/^FROM //p' scripts/scanners/zizmor/Dockerfile)
           docker run --rm -v "$PWD":/scan -w /scan -e GH_TOKEN "$image" \
             --persona=regular --format=github --collect=default --color=always -- .
 
@@ -78,7 +78,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          image=$(sed -n 's/^FROM //p' .github/zizmor/Dockerfile)
+          image=$(sed -n 's/^FROM //p' scripts/scanners/zizmor/Dockerfile)
           docker run --rm -v "$PWD":/scan -w /scan -e GH_TOKEN "$image" \
             --persona=regular --format=sarif --collect=default --color=always -- . \
             > zizmor.sarif
