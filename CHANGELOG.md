@@ -4,6 +4,13 @@ What changed in each release of the SDK packages: `@mapcairn/core`, `@mapcairn/m
 
 Each entry says what you can now do and what to change when you upgrade, grouped by what it means for someone using the SDK. The same text is the body of the GitHub Release. The style guide is in `docs/guides/releasing.md`.
 
+## 1.0.3 (2026-12-31)
+
+### What got better
+
+- Nothing in the packages changes from 1.0.2 except the version number, so there is nothing to do when you upgrade. This is the first release that moves the `next` tag on npm by itself, so installing `@next` no longer gives you something older than `latest`. ([#1890](https://github.com/MapCairn/mapcairn/pull/1890))
+- Node 26 is now supported alongside Node 24. The [supported versions guide](https://github.com/MapCairn/mapcairn/blob/main/sites/docs/docs/guides/supported-versions.md) says what is checked on each. ([#1889](https://github.com/MapCairn/mapcairn/pull/1889))
+
 ## 1.0.2 (2026-12-28)
 
 ### What got better
