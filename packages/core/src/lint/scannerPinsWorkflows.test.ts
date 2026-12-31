@@ -59,10 +59,22 @@ function dependabotEntries(): string[] {
     .slice(1);
 }
 
+describe(".github/dependabot.yml", () => {
+  it("names no docker directory under .github, where GitHub refuses the update's pull request", () => {
+    const docker = dependabotEntries().filter((entry) =>
+      entry.startsWith('package-ecosystem: "docker"'),
+    );
+    expect(docker).toHaveLength(2);
+    for (const entry of docker) {
+      expect(entry).not.toMatch(/director(y|ies):[^\n]*\.github/);
+    }
+  });
+});
+
 describe(".github/workflows/zizmor.yml", () => {
   const source = code("zizmor.yml");
   const dockerfile = readFileSync(
-    path.join(REPO, ".github/zizmor/Dockerfile"),
+    path.join(REPO, "scripts/scanners/zizmor/Dockerfile"),
     "utf8",
   );
   const from = dockerfile.split("\n").filter((line) => /^\s*FROM\s/.test(line));
@@ -77,12 +89,12 @@ describe(".github/workflows/zizmor.yml", () => {
   it("is the only place the workflow gets zizmor from", () => {
     expect(source).not.toMatch(/zizmorcore\/zizmor-action/);
     expect(source).not.toMatch(/^\s+version:/m);
-    expect(source).toContain(".github/zizmor/Dockerfile");
+    expect(source).toContain("scripts/scanners/zizmor/Dockerfile");
   });
 
   it("is kept current by one Dependabot docker entry", () => {
     const entries = dependabotEntries().filter((entry) =>
-      entry.includes('directory: "/.github/zizmor"'),
+      entry.includes('directory: "/scripts/scanners/zizmor"'),
     );
     expect(entries).toHaveLength(1);
     expect(entries[0]).toMatch(/^package-ecosystem: "docker"/);
@@ -90,14 +102,14 @@ describe(".github/workflows/zizmor.yml", () => {
 
   it("runs on a pull request that changes the pinned image", () => {
     const paths = source.match(/pull_request:\n\s+paths:\n((?:\s+- .*\n)+)/);
-    expect(paths?.[1]).toContain('- ".github/zizmor/Dockerfile"');
+    expect(paths?.[1]).toContain('- "scripts/scanners/zizmor/Dockerfile"');
   });
 
   it("runs the pinned image in both jobs, with the persona and collection settings", () => {
     for (const name of ["check", "report"]) {
       const scripts = runScripts(job(source, name));
       expect(scripts, `${name} has one script`).toHaveLength(1);
-      expect(scripts[0]).toContain(".github/zizmor/Dockerfile");
+      expect(scripts[0]).toContain("scripts/scanners/zizmor/Dockerfile");
       expect(scripts[0]).toContain('"$image"');
       expect(scripts[0]).toContain("--persona=regular");
       expect(scripts[0]).toContain("--collect=default");
@@ -138,7 +150,7 @@ describe(".github/workflows/zizmor.yml", () => {
 describe("the TruffleHog scanner pin", () => {
   const source = code("secret-scan.yml");
   const dockerfile = readFileSync(
-    path.join(REPO, ".github/trufflehog/Dockerfile"),
+    path.join(REPO, "scripts/scanners/trufflehog/Dockerfile"),
     "utf8",
   );
   const from = dockerfile.split("\n").filter((line) => /^\s*FROM\s/.test(line));
@@ -153,7 +165,7 @@ describe("the TruffleHog scanner pin", () => {
   it("is the only place the workflow gets the scanner from", () => {
     expect(source).not.toMatch(/trufflesecurity\/trufflehog/);
     expect(source).not.toMatch(/^\s+version:/m);
-    expect(source).toContain(".github/trufflehog/Dockerfile");
+    expect(source).toContain("scripts/scanners/trufflehog/Dockerfile");
   });
 
   it("is kept current by Dependabot's docker ecosystem", () => {
@@ -162,7 +174,7 @@ describe("the TruffleHog scanner pin", () => {
       "utf8",
     );
     expect(dependabot).toMatch(
-      /package-ecosystem:\s*"docker"\s+directory:\s*"\/\.github\/trufflehog"/,
+      /package-ecosystem:\s*"docker"\s+directory:\s*"\/scripts\/scanners\/trufflehog"/,
     );
   });
 

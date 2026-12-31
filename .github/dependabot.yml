@@ -65,17 +65,19 @@ updates:
       github-actions:
         patterns:
           - "*"
-  # The TruffleHog scanner image pinned in `.github/trufflehog/Dockerfile`.
+  # The scanner images are not under `.github`: GitHub refuses a docker update that
+  # changes a file there (dependabot/dependabot-core#15237).
+  # The TruffleHog scanner image pinned in `scripts/scanners/trufflehog/Dockerfile`.
   - package-ecosystem: "docker"
-    directory: "/.github/trufflehog"
+    directory: "/scripts/scanners/trufflehog"
     schedule:
       interval: "weekly"
       day: "thursday"
       time: "12:00"
       timezone: "Africa/Johannesburg"
-  # The zizmor image pinned in `.github/zizmor/Dockerfile`.
+  # The zizmor image pinned in `scripts/scanners/zizmor/Dockerfile`.
   - package-ecosystem: "docker"
-    directory: "/.github/zizmor"
+    directory: "/scripts/scanners/zizmor"
     schedule:
       interval: "weekly"
       day: "thursday"
