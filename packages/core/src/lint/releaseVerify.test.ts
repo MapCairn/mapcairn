@@ -10,6 +10,7 @@ import {
   decidePush,
   distTagFor,
   internalDependencies,
+  movesNext,
   packagePublishState,
   packageState,
   ReleaseRefused,
@@ -709,6 +710,44 @@ describe("distTagFor", () => {
 
   it("never puts an older stable release under latest", () => {
     expect(distTagFor("0.1.1", ["v0.1.0", "v0.2.0"])).toBe("previous");
+  });
+});
+
+describe("movesNext", () => {
+  it("moves next to a stable release that is the newest version of any kind", () => {
+    expect(movesNext("1.0.3", [])).toBe(true);
+    expect(movesNext("1.0.3", ["v1.0.2", "v1.0.3-rc.1"])).toBe(true);
+    expect(movesNext("1.0.3", ["v1.0.2", "v1.0.3"])).toBe(true);
+  });
+
+  it("leaves next on a newer release candidate", () => {
+    expect(movesNext("1.0.3", ["v1.0.2", "v1.1.0-rc.1"])).toBe(false);
+  });
+
+  it("never moves next back to a release older than another", () => {
+    expect(movesNext("1.0.3", ["v1.0.3", "v1.1.0"])).toBe(false);
+  });
+
+  it("does nothing for a prerelease, which is published under next already", () => {
+    expect(movesNext("1.1.0-rc.1", ["v1.0.3"])).toBe(false);
+  });
+
+  it("does nothing for text that is not a version", () => {
+    expect(movesNext("latest", [])).toBe(false);
+  });
+
+  it("is reported with the decision", () => {
+    const dispatch = (version: string, tags: string[]) =>
+      decideDispatch({
+        mode: "publish-existing",
+        version,
+        manifestVersions: () => ({}),
+        tags: () => tags,
+      });
+    expect(dispatch("0.2.0", ["v0.2.0"])).toMatchObject({ moveNext: true });
+    expect(dispatch("0.1.1", ["v0.1.1", "v0.2.0"])).toMatchObject({
+      moveNext: false,
+    });
   });
 });
 

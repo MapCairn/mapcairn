@@ -16,7 +16,7 @@
  * `workflow_dispatch`), `MODE` and `VERSION_INPUT` (the dispatch inputs),
  * `GITHUB_SHA`, `GITHUB_OUTPUT` (where the job outputs go) and `GH_TOKEN`
  * (to read the pull request). It writes the outputs `release`, `version`,
- * `prerelease` and `dist-tag`. Whether a package is on npm is read
+ * `prerelease`, `dist-tag` and `move-next`. Whether a package is on npm is read
  * per package, by the publishing loop, through `package-state`.
  *
  * Exit codes: 0 decided (a push that is not a release is a green run that
@@ -104,6 +104,7 @@ export class ReleaseRefused extends Error {}
  * @property {string | null} version
  * @property {boolean} prerelease
  * @property {string} distTag The npm dist-tag the version is published under.
+ * @property {boolean} moveNext Whether `next` moves to the version once it is published.
  * @property {string} reason One sentence for the run's log.
  */
 
@@ -117,6 +118,7 @@ function skip(reason) {
     version: null,
     prerelease: false,
     distTag: "",
+    moveNext: false,
     reason,
   };
 }
@@ -149,6 +151,25 @@ export function distTagFor(version, tagNames) {
 }
 
 /**
+ * Whether `next` moves to a version once it is published: for a stable release
+ * with no newer tag of any kind, so someone who installs `next` never gets
+ * something older than `latest`, and a newer release candidate keeps `next`.
+ *
+ * @param {string} version
+ * @param {string[]} tagNames The existing `v*` tags.
+ * @returns {boolean}
+ */
+export function movesNext(version, tagNames) {
+  const parsed = parseVersion(version);
+  if (parsed === null || isPrerelease(parsed)) {
+    return false;
+  }
+  return releaseTags(tagNames).every(
+    (entry) => compareVersions(entry.version, parsed) <= 0,
+  );
+}
+
+/**
  * @param {string} version
  * @param {string} reason
  * @param {string[]} tagNames The existing `v*` tags.
@@ -161,6 +182,7 @@ function proceed(version, reason, tagNames) {
     version,
     prerelease: parsed !== null && isPrerelease(parsed),
     distTag: distTagFor(version, tagNames),
+    moveNext: movesNext(version, tagNames),
     reason,
   };
 }
@@ -622,6 +644,7 @@ function decideFromEnvironment() {
     version: decision.version ?? "",
     prerelease: String(decision.prerelease),
     "dist-tag": decision.distTag,
+    "move-next": String(decision.moveNext),
   });
 }
 

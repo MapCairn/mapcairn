@@ -116,6 +116,14 @@ export const DEPLOYMENT_APPROVAL_TEXTS = [
  */
 export const NPM_JOB_COMMANDS = new Set(["publish"]);
 
+/**
+ * The only tag change the `npm` job of `release.yml` may make, as the exact
+ * line: it moves `next` to the version the run published. Any other package,
+ * version, tag or form is refused, so the job can never move `latest`.
+ */
+export const NEXT_TAG_LINE =
+  'if ! npm dist-tag add "@mapcairn/$name@$VERSION" next; then';
+
 /** The workflow file and the job that may publish. */
 export const RELEASE_WORKFLOW = ".github/workflows/release.yml";
 export const NPM_JOB = "npm";
@@ -1275,7 +1283,7 @@ function findingsInFile(file, text) {
  * @returns {boolean}
  */
 function isAllowedInPublishJob(file, text, finding) {
-  if (file !== RELEASE_WORKFLOW || !NPM_JOB_COMMANDS.has(finding.command)) {
+  if (file !== RELEASE_WORKFLOW) {
     return false;
   }
   const ranges = jobRanges(text);
@@ -1287,12 +1295,18 @@ function isAllowedInPublishJob(file, text, finding) {
       finding.line <= range.end
     );
   };
-  if (within(NPM_JOB)) {
-    return true;
-  }
   const logical = logicalLines(text).find(
     (entry) => entry.line === finding.line,
   );
+  if (within(NPM_JOB) && logical?.text.trim() === NEXT_TAG_LINE) {
+    return true;
+  }
+  if (!NPM_JOB_COMMANDS.has(finding.command)) {
+    return false;
+  }
+  if (within(NPM_JOB)) {
+    return true;
+  }
   return (
     within(REHEARSE_JOB) &&
     logical !== undefined &&

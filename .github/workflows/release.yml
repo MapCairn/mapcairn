@@ -97,6 +97,7 @@ jobs:
       version: ${{ steps.decide.outputs.version }}
       prerelease: ${{ steps.decide.outputs.prerelease }}
       dist-tag: ${{ steps.decide.outputs.dist-tag }}
+      move-next: ${{ steps.decide.outputs.move-next }}
       digests: ${{ steps.record.outputs.digests }}
       notes-digest: ${{ steps.record.outputs.notes-digest }}
     steps:
@@ -516,6 +517,24 @@ jobs:
           if [ "${#first_uploads[@]}" -gt 0 ]; then
             exit 1
           fi
+
+      - name: Move next to this release
+        if: needs.verify.outputs.move-next == 'true'
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+        shell: bash
+        # A publish sets one tag, so a stable release moves `latest` and leaves
+        # `next` on an older version. This moves it, unless a newer version is
+        # tagged (`movesNext` in verifyRelease.mjs). It uses the job's OIDC
+        # token, which npm accepts for this only when the package's trusted
+        # publisher allows it. By now the packages are published, so a refusal
+        # is a warning: it must not turn the job red and skip verify-published.
+        run: |
+          for name in core theme map adapter-maplibre sdk; do
+            if ! npm dist-tag add "@mapcairn/$name@$VERSION" next; then
+              echo "::warning::The next tag of @mapcairn/$name was not moved to $VERSION. Check that its trusted publisher allows tag changes, then move it by hand (docs/guides/releasing.md, The maintainer's setup)."
+            fi
+          done
 
   verify-published:
     name: verify-published

@@ -428,6 +428,36 @@ describe("scanSources", () => {
     ]);
   });
 
+  it("allows the one line that moves next in the npm job of release.yml, and no other tag change", () => {
+    const allowed =
+      'if ! npm dist-tag add "@mapcairn/$name@$VERSION" next; then';
+    const workflow = (job: string, line: string) =>
+      [
+        "jobs:",
+        `  ${job}:`,
+        "    steps:",
+        "      - run: |",
+        `          ${line}`,
+        "            exit 1",
+        "          fi",
+        "",
+      ].join("\n");
+    const release = ".github/workflows/release.yml";
+    expect(scan(release, workflow("npm", allowed))).toEqual([]);
+    for (const line of [
+      allowed.replace(" next;", " latest;"),
+      allowed.replace("$VERSION", "1.0.0"),
+      allowed.replace(" add ", " rm "),
+      `${allowed} npm dist-tag add x latest`,
+    ]) {
+      expect(scan(release, workflow("npm", line)), line).not.toEqual([]);
+    }
+    expect(scan(release, workflow("rehearse", allowed))).toHaveLength(1);
+    expect(
+      scan(".github/workflows/ci.yml", workflow("npm", allowed)),
+    ).toHaveLength(1);
+  });
+
   it("allows only a dry run in the rehearse job of release.yml", () => {
     const workflow = [
       "jobs:",
