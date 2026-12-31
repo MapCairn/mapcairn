@@ -69,6 +69,23 @@ describe("closeOnEscape", () => {
     expect(controller.escape).not.toHaveBeenCalled();
   });
 
+  it("with two maps on the page, an Escape with nothing focused closes only the last one used", () => {
+    const a = mounted();
+    const b = mounted();
+    const controllerA = { escape: vi.fn() };
+    const controllerB = { escape: vi.fn() };
+    closeOnEscape(a.element, controllerA);
+    closeOnEscape(b.element, controllerB);
+
+    a.inner.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    b.inner.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+
+    press(document.body, "Escape");
+
+    expect(controllerB.escape).toHaveBeenCalledTimes(1);
+    expect(controllerA.escape).not.toHaveBeenCalled();
+  });
+
   it("ignores other keys, and an Escape a handler has canceled, so a page can keep it", () => {
     const { element } = mounted();
     const controller = { escape: vi.fn() };
