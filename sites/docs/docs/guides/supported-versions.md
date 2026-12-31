@@ -19,7 +19,7 @@ One page for what the SDK is built and tested against, and for what stays true a
 | Bundler          | Vite, with plain Vite and no vanilla-extract plugin; any bundler that handles a CSS import should work, none else is tried |
 | Package managers | npm, pnpm (strict peers), Yarn and Bun; the consumer check installs the packed packages with each of them                  |
 
-The SDK packages declare no Node range (`engines`), so an install never fails on the Node version. The consumer check runs on Node 24 for a pull request and on Node 26 for a release, and a server-rendered host renders on whichever Node it runs. [The promise for 1.x](#the-promise-for-1x) says which Node lines are supported.
+The SDK packages declare no Node range (`engines`), so an install never fails on the Node version. The consumer check runs on Node 24, the oldest supported line, and a server-rendered host renders on whichever Node it runs. [The promise for 1.x](#the-promise-for-1x) says which Node lines are supported.
 
 ## What the repository needs
 
@@ -42,7 +42,7 @@ This is what an app can rely on across every 1.x release. It promises only what 
 
 **Node.** An app needs Node only to build with a bundler or to render the element on a server; in the browser the SDK needs none.
 
-- Promised: Node 26 and Node 24. Node 26 is the line in `.node-version`: the required `build` and `e2e` checks and the hosted sites' builds use it. Node 24 is the oldest line the root `engines` allows (`>=24`): the required `SDK packages` check installs, builds and renders the packed packages on it, and CI also runs the unit tests on it.
+- Promised: Node 26 and Node 24. Node 26 is the line in `.node-version`: the required `build` and `e2e` checks and the hosted sites' builds use it. Node 24 is the oldest line the root `engines` allows (`>=24`): the required `SDK packages` check installs, builds and renders the packed packages on it, for every pull request that changes the packages, their dependencies or the release scripts, and CI also runs the unit tests on it.
 - Best effort: later even-numbered LTS lines are expected to work. A line becomes promised once a required check runs it.
 - A promised Node line is dropped only after Node itself has ended its life, in a minor release, and the release notes of the minor before it say so. An app on a line Node no longer maintains already gets no security fixes from Node, so this is not a breaking change.
 - The SDK packages declare no `engines`: the packages run in the browser, so a field would make a strict installer refuse an install for a Node the SDK never runs on. `engines` is a rule for working on the repository.

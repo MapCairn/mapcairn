@@ -105,14 +105,20 @@ describe("the supported versions guide", () => {
 });
 
 describe("the Node lines CI runs", () => {
-  it("runs the required build check on the line in .node-version", () => {
-    expect(nodeSetup("ci.yml", "build")).toEqual({
-      "node-version-file": ".node-version",
-    });
+  it("runs the required build and e2e checks on the line in .node-version", () => {
+    const current = { "node-version-file": ".node-version" };
+    expect(nodeSetup("ci.yml", "build")).toEqual(current);
+    expect(nodeSetup("playwright.yml", "shard")).toEqual(current);
   });
 
   it("runs the required SDK packages check on the oldest supported line, which also has the corepack its Yarn leg needs", () => {
     expect(nodeSetup("sdk-packages.yml", "sdk-packages")).toEqual({
+      "node-version": Number(OLDEST_NODE),
+    });
+  });
+
+  it("checks the release's own tarballs on the oldest supported line, for the same reason", () => {
+    expect(nodeSetup("release.yml", "check")).toEqual({
       "node-version": Number(OLDEST_NODE),
     });
   });
