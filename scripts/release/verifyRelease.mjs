@@ -512,11 +512,19 @@ function versionsAt(ref) {
   );
 }
 
-/** @returns {string[]} The names of the `v*` tags in this clone. */
+/**
+ * The names of the `v*` tags in this clone. A failed read is an error, because
+ * no tags would make any version look like the newest one.
+ *
+ * @returns {string[]}
+ * @throws {ReleaseRefused}
+ */
 function tagsLocally() {
-  return git(["tag", "--list", "v*"], ROOT)
-    .stdout.split(/\r?\n/)
-    .filter(Boolean);
+  const result = git(["tag", "--list", "v*"], ROOT);
+  if (!result.ok) {
+    throw new ReleaseRefused(`Could not read the tags: ${result.stderr}`);
+  }
+  return result.stdout.split(/\r?\n/).filter(Boolean);
 }
 
 /**

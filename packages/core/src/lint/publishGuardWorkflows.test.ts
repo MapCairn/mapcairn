@@ -725,6 +725,34 @@ function runMoveNextStep(input: {
   }
 }
 
+describe("the tags a publishing job reads", () => {
+  it.each(["dist-tag", "moves-next"])(
+    "fail %s when git cannot list them, so an old version is never taken for the newest",
+    (command) => {
+      const folder = mkdtempSync(path.join(tmpdir(), "no-repository-"));
+      try {
+        cpSync(path.join(REPO, "scripts"), path.join(folder, "scripts"), {
+          recursive: true,
+        });
+        const result = spawnSync(
+          process.execPath,
+          ["scripts/release/verifyRelease.mjs", command, "1.0.3"],
+          {
+            cwd: folder,
+            encoding: "utf8",
+            env: { ...process.env, GIT_DIR: path.join(folder, "missing") },
+          },
+        );
+        expect(result.status).toBe(1);
+        expect(result.stdout).toBe("");
+        expect(result.stderr).toContain("tags");
+      } finally {
+        rmSync(folder, { recursive: true, force: true });
+      }
+    },
+  );
+});
+
 describe("the step of the npm job that moves next", () => {
   const job = npmJobLines(
     readFileSync(path.join(REPO, RELEASE_WORKFLOW), "utf8"),
