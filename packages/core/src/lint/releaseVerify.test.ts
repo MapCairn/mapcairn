@@ -759,25 +759,10 @@ describe("a release older than an existing tag", () => {
     );
   });
 
-  it("reports the dist-tag with the decision", () => {
-    expect(decidePush(releasePush())).toMatchObject({ distTag: "next" });
-  });
-
   it("refuses a subject whose version has a leading zero", () => {
     const decision = decidePush(
       releasePush({ subject: "chore(release): v00.1.0 (#500)" }),
     );
     expect(decision.release).toBe(false);
-  });
-
-  it("gives a publish-existing run of an older stable release a dist-tag that is not latest", () => {
-    expect(
-      decideDispatch({
-        mode: "publish-existing",
-        version: "0.1.1",
-        manifestVersions: () => ({}),
-        tags: () => ["v0.1.1", "v0.2.0"],
-      }),
-    ).toMatchObject({ distTag: "previous" });
   });
 });

@@ -96,7 +96,6 @@ jobs:
       release: ${{ steps.decide.outputs.release }}
       version: ${{ steps.decide.outputs.version }}
       prerelease: ${{ steps.decide.outputs.prerelease }}
-      dist-tag: ${{ steps.decide.outputs.dist-tag }}
       digests: ${{ steps.record.outputs.digests }}
       notes-digest: ${{ steps.record.outputs.notes-digest }}
     steps:
@@ -354,7 +353,6 @@ jobs:
       - name: Dry-run the publishing
         env:
           VERSION: ${{ needs.verify.outputs.version }}
-          DIST_TAG: ${{ needs.verify.outputs.dist-tag }}
         shell: bash
         # The same loop as the `npm` job, with --dry-run and no read-back. A
         # package whose version is on npm is skipped with a notice. A package
@@ -364,6 +362,7 @@ jobs:
         # here (no token), so this proves the tarball, the tag and the version
         # rules, and nothing about trusted publishing.
         run: |
+          DIST_TAG="$(node scripts/release/verifyRelease.mjs dist-tag "$VERSION")"
           for name in core theme map adapter-maplibre sdk; do
             state="$(node scripts/release/verifyRelease.mjs package-state "@mapcairn/$name" "$VERSION")"
             if [ "$state" = "published" ]; then
@@ -442,7 +441,6 @@ jobs:
       - name: Publish the packages
         env:
           VERSION: ${{ needs.verify.outputs.version }}
-          DIST_TAG: ${{ needs.verify.outputs.dist-tag }}
         shell: bash
         # No token and no registry-url: npm exchanges this job's OIDC token
         # for a short-lived credential, and records provenance. --provenance
@@ -467,7 +465,11 @@ jobs:
         # A re-run, once the first upload is done, publishes the skipped ones.
         # The dependencies are read into a variable first, so that a read that
         # fails stops the job instead of reading as no dependencies.
+        # The dist-tag is decided here and not in `verify`, because an approval
+        # or a re-run can come after a newer version was released, and this one
+        # must not take `latest` or `next` back from it.
         run: |
+          DIST_TAG="$(node scripts/release/verifyRelease.mjs dist-tag "$VERSION")"
           first_uploads=()
           to_publish=()
           for name in core theme map adapter-maplibre sdk; do

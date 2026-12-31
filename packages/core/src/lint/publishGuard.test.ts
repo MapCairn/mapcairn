@@ -1127,6 +1127,19 @@ describe("jobRanges", () => {
     ]);
   });
 
+  it.each(['"b"', "'b'", '"\\x62"', "b ", "? b"])(
+    "starts a new job at the key %s, so it never gets what the job before it may do",
+    (key) => {
+      const text = `jobs:\n  npm:\n    runs-on: x\n  ${key}:\n    runs-on: y\n`;
+      expect(jobRanges(text).get("npm")).toEqual({ start: 2, end: 3 });
+    },
+  );
+
+  it("does not end a job at a comment", () => {
+    const text = "jobs:\n  npm:\n    a: x\n  # note\n    b: y\n";
+    expect(jobRanges(text).get("npm")).toEqual({ start: 2, end: 6 });
+  });
+
   it("finds none without a jobs section", () => {
     expect(jobRanges("name: x\n").size).toBe(0);
   });
