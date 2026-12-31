@@ -735,20 +735,6 @@ describe("movesNext", () => {
   it("does nothing for text that is not a version", () => {
     expect(movesNext("latest", [])).toBe(false);
   });
-
-  it("is reported with the decision", () => {
-    const dispatch = (version: string, tags: string[]) =>
-      decideDispatch({
-        mode: "publish-existing",
-        version,
-        manifestVersions: () => ({}),
-        tags: () => tags,
-      });
-    expect(dispatch("0.2.0", ["v0.2.0"])).toMatchObject({ moveNext: true });
-    expect(dispatch("0.1.1", ["v0.1.1", "v0.2.0"])).toMatchObject({
-      moveNext: false,
-    });
-  });
 });
 
 describe("a release older than an existing tag", () => {

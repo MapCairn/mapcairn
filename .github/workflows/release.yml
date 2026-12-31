@@ -97,7 +97,6 @@ jobs:
       version: ${{ steps.decide.outputs.version }}
       prerelease: ${{ steps.decide.outputs.prerelease }}
       dist-tag: ${{ steps.decide.outputs.dist-tag }}
-      move-next: ${{ steps.decide.outputs.move-next }}
       digests: ${{ steps.record.outputs.digests }}
       notes-digest: ${{ steps.record.outputs.notes-digest }}
     steps:
@@ -519,20 +518,25 @@ jobs:
           fi
 
       - name: Move next to this release
-        if: needs.verify.outputs.move-next == 'true'
         env:
           VERSION: ${{ needs.verify.outputs.version }}
         shell: bash
         # A publish sets one tag, so a stable release moves `latest` and leaves
         # `next` on an older version. This moves it, unless a newer version is
-        # tagged (`movesNext` in verifyRelease.mjs). It uses the job's OIDC
+        # tagged (`movesNext` in verifyRelease.mjs). It asks here and not in
+        # `verify`, because an approval or a re-run can come after a newer
+        # version was released. It uses the job's OIDC
         # token, which npm accepts for this only when the package's trusted
         # publisher allows it. By now the packages are published, so a refusal
         # is a warning: it must not turn the job red and skip verify-published.
         run: |
+          if [ "$(node scripts/release/verifyRelease.mjs moves-next "$VERSION")" != "true" ]; then
+            echo "::notice::next stays where it is: $VERSION is a prerelease, or a newer version is tagged."
+            exit 0
+          fi
           for name in core theme map adapter-maplibre sdk; do
             if ! npm dist-tag add "@mapcairn/$name@$VERSION" next; then
-              echo "::warning::The next tag of @mapcairn/$name was not moved to $VERSION. Check that its trusted publisher allows tag changes, then move it by hand (docs/guides/releasing.md, The maintainer's setup)."
+              echo "::warning::The next tag of @mapcairn/$name was not moved to $VERSION. Check that its trusted publisher allows tag changes and that npm is 11.21.0 or later, then move it by hand (docs/guides/releasing.md, The maintainer's setup)."
             fi
           done
 

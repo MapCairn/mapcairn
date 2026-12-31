@@ -11,12 +11,13 @@
  *   node scripts/release/verifyRelease.mjs package-state <name> <version>
  *   node scripts/release/verifyRelease.mjs dependencies <name> <version> <folder>
  *   node scripts/release/verifyRelease.mjs confirm-published <name> <version>
+ *   node scripts/release/verifyRelease.mjs moves-next <version>
  *
  * `decide` reads these environment variables: `EVENT_NAME` (`push` or
  * `workflow_dispatch`), `MODE` and `VERSION_INPUT` (the dispatch inputs),
  * `GITHUB_SHA`, `GITHUB_OUTPUT` (where the job outputs go) and `GH_TOKEN`
  * (to read the pull request). It writes the outputs `release`, `version`,
- * `prerelease`, `dist-tag` and `move-next`. Whether a package is on npm is read
+ * `prerelease` and `dist-tag`. Whether a package is on npm is read
  * per package, by the publishing loop, through `package-state`.
  *
  * Exit codes: 0 decided (a push that is not a release is a green run that
@@ -104,7 +105,6 @@ export class ReleaseRefused extends Error {}
  * @property {string | null} version
  * @property {boolean} prerelease
  * @property {string} distTag The npm dist-tag the version is published under.
- * @property {boolean} moveNext Whether `next` moves to the version once it is published.
  * @property {string} reason One sentence for the run's log.
  */
 
@@ -118,7 +118,6 @@ function skip(reason) {
     version: null,
     prerelease: false,
     distTag: "",
-    moveNext: false,
     reason,
   };
 }
@@ -154,6 +153,8 @@ export function distTagFor(version, tagNames) {
  * Whether `next` moves to a version once it is published: for a stable release
  * with no newer tag of any kind, so someone who installs `next` never gets
  * something older than `latest`, and a newer release candidate keeps `next`.
+ * The `npm` job asks (`moves-next`) just before the move, not in `verify`,
+ * because its approval or a re-run can come after a newer version is tagged.
  *
  * @param {string} version
  * @param {string[]} tagNames The existing `v*` tags.
@@ -182,7 +183,6 @@ function proceed(version, reason, tagNames) {
     version,
     prerelease: parsed !== null && isPrerelease(parsed),
     distTag: distTagFor(version, tagNames),
-    moveNext: movesNext(version, tagNames),
     reason,
   };
 }
@@ -644,7 +644,6 @@ function decideFromEnvironment() {
     version: decision.version ?? "",
     prerelease: String(decision.prerelease),
     "dist-tag": decision.distTag,
-    "move-next": String(decision.moveNext),
   });
 }
 
@@ -767,9 +766,11 @@ if (isEntryPoint(import.meta.url)) {
       printDependencies(rest[0], rest[1], rest[2]);
     } else if (command === "confirm-published" && rest.length === 2) {
       await confirmFromRegistry(rest[0], rest[1]);
+    } else if (command === "moves-next" && rest.length === 1) {
+      console.log(movesNext(rest[0], tagsLocally()));
     } else {
       console.error(
-        "Usage: node scripts/release/verifyRelease.mjs decide | tarballs <version> <folder> | package-state <name> <version> | dependencies <name> <version> <folder> | confirm-published <name> <version>",
+        "Usage: node scripts/release/verifyRelease.mjs decide | tarballs <version> <folder> | package-state <name> <version> | dependencies <name> <version> <folder> | confirm-published <name> <version> | moves-next <version>",
       );
       process.exitCode = 2;
     }

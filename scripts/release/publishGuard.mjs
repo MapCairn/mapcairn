@@ -110,7 +110,8 @@ export const DEPLOYMENT_APPROVAL_TEXTS = [
 ];
 
 /**
- * The only command the `npm` and `rehearse` jobs of `release.yml` may run. The workflow
+ * The only command the `npm` and `rehearse` jobs of `release.yml` may run, apart from
+ * `NEXT_TAG_LINE` in the `npm` job. The workflow
  * publishes directly through trusted publishing (docs/guides/releasing.md,
  * "Publishing directly"), so `stage` is forbidden there like everywhere else.
  */
@@ -118,8 +119,9 @@ export const NPM_JOB_COMMANDS = new Set(["publish"]);
 
 /**
  * The only tag change the `npm` job of `release.yml` may make, as the exact
- * line: it moves `next` to the version the run published. Any other package,
- * version, tag or form is refused, so the job can never move `latest`.
+ * line: it moves `next` to the version the run published. A line that names another
+ * tag or has another form is refused. `publishGuardWorkflows.test.ts` checks
+ * where the step's `VERSION` comes from.
  */
 export const NEXT_TAG_LINE =
   'if ! npm dist-tag add "@mapcairn/$name@$VERSION" next; then';
@@ -1274,7 +1276,7 @@ function findingsInFile(file, text) {
 
 /**
  * Whether a finding in `release.yml` is a command the workflow may run: the
- * `npm` job may publish, and the `rehearse` job may publish with
+ * `npm` job may publish and move `next` (`NEXT_TAG_LINE`), and the `rehearse` job may publish with
  * a `--dry-run` in the same command, as `publishesOnlyDryRuns` reads it.
  *
  * @param {string} file
