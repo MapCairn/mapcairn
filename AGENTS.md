@@ -28,7 +28,7 @@ Open the sections that match the code you are about to touch. A change that alte
 
 ## Commands
 
-Use Node 24 or newer and pnpm 12 or newer. pnpm installs the dependencies and runs the package scripts, which in turn run Node for the tools and scripts. `.node-version` selects Node 24, `engines` in `package.json` requires `node >=24` and `pnpm >=12.25.1`, and `packageManager` pins `pnpm@12.25.1`. `pnpm-workspace.yaml` lists the workspaces and holds pnpm's settings. Cloudflare Workers Builds installs the `packageManager` version. Publishing stays on the npm CLI, and the consumer check installs the packed tarballs with npm, Yarn, pnpm and Bun, as adopters do.
+Use Node 24 or newer and pnpm 12 or newer. pnpm installs the dependencies and runs the package scripts, which in turn run Node for the tools and scripts. `.node-version` selects Node 26, `engines` in `package.json` requires `node >=24` and `pnpm >=12.25.1`, and `packageManager` pins `pnpm@12.25.1`. `pnpm-workspace.yaml` lists the workspaces and holds pnpm's settings. Cloudflare Workers Builds installs the `packageManager` version. Publishing stays on the npm CLI, and the consumer check installs the packed tarballs with npm, Yarn, pnpm and Bun, as adopters do.
 
 The root scripts are `pnpm run dev`, `test`, `test:coverage`, `typecheck`, `lint`, `format`, `build`, `start`, `e2e`, `a11y` and `check` (after `pnpm install`).
 
