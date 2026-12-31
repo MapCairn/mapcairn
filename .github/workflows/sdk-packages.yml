@@ -76,7 +76,10 @@ jobs:
       - if: steps.changed.outputs.run == 'true'
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version-file: .node-version
+          # The oldest line the SDK supports, not the one in `.node-version`, so
+          # a required check proves it. It is also the last line that ships
+          # corepack, which the consumer check's Yarn leg needs.
+          node-version: 24
           cache: pnpm
           cache-dependency-path: pnpm-lock.yaml
       - if: steps.changed.outputs.run == 'true'
